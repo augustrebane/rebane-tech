@@ -33,6 +33,11 @@ Järgmine vestlus: REBANE.TECH OPT 2
 - **Puudu omanikult:** privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`), enne kui mängu teistega jagatakse.
 - Päris lehel proovitud 23.12: konto tegemine, teine seade, kustutamine; Google'i nupp avab Google'i sisselogimislehe. Proovimata: Google'iga lõpuni sisselogimine, kinnitus- ja paroolikiri, päris telefon.
 
+## Inglise keel (tuleb mängu repost)
+
+- Omanik laseb ingliskeelse versiooni teha mängu vestluses; 23.12 oli see pooleli (Gaming `0e1635c`). Mäng teeb kausta `demo/rpg/en/` tööriistaga `rpg/inglise/tolge.js`, keel on `R.keel`. **Poolelioleva tõlkega versiooni siia ei too.**
+- Siin vaja: `too-taevaraud.sh` vahetab konto laused ka `en/` kaustas; `konto/liides.js`, `konto/konto.js` (veateated), `kest.js`, lehe pealkiri ja `privaatsus/` inglise keelde; kest laeb õige keele failid. Kontrolli, et sama kangelane avaneb mõlemas keeles ja konto on ühine.
+
 ## Ootab omaniku otsust
 
 - Privaatsusteate kontaktaadress.
