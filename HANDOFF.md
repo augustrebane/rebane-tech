@@ -20,7 +20,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 - **Avaldatud** 23.12 omaniku kinnitusel: `00102c4` (mäng ja faviconid), siis `5be834b` (uus avaleht, mängu uus versioon, kangelase toomine; kontode kood on kaasas, tollal välja lülitatud).
 - Mäng siin on koopia, ise ei uuene. Uus versioon: `tooriistad/too-taevaraud.sh /tee/Gaming`, testid, commit, omaniku „Kinnitan". Lehel on versioon 1.4 (Gaming `3aaa95c`), avaldatud 23.12.
 - Selle lehe oma failid: `taevaraud/index.html`, `kest.js` (demo mootori asendus), `konto/`, `privaatsus/`, `kaas.jpg`, ikoonid. Kausta `rpg/` ja `js/` ei muudeta siin; skript vahetab ainult kolm konto lauset.
-- Seis on seadmes (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased ise siia üle ei tule; faili toomine (`/taevaraud/#too`, `konto/too.js`) on omaniku soovil harul `arendus` eemaldatud ja kaob lehelt järgmise avaldamisega. Vajadusel on kood commitis `5be834b`. Salvestusfaili reposse ei panda.
+- Seis on seadmes (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased ise siia üle ei tule; faili toomine (`/taevaraud/#too`, `konto/too.js`) on omaniku soovil 23.12 eemaldatud. Vajadusel on kood commitis `5be834b`. Salvestusfaili reposse ei panda.
 - Mängu testid (Gaming, `demo/test/suur/`) käivad siin, kui testi koopias vahetada lehe aadress ja võti ning jätta ära klõps `#bGo`. Testi `f6.js seis` viimane kontroll ootab demolehe hindamiskaarti, mida siin ei ole.
 
 ## Kontod (Firebase; avatud 23.12.2026)
@@ -35,6 +35,5 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
-- Omanik toob kõigepealt oma kangelase `#too` kaudu kontole, siis „Kinnitan": kuldne sisselogimisnupp ja `#too` eemaldamine harule `main`.
 - Privaatsusteate kontaktaadress.
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
