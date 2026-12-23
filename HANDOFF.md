@@ -17,21 +17,20 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Taevaraud (23.12.2026)
 
-- **Avaldatud** 23.12 omaniku kinnitusel (commit `00102c4`): `rebane.tech/taevaraud` ja faviconid. Mängu seis siis: Gaming `e5e467d`.
-- Mäng siin on koopia, ise ei uuene. Uus versioon: `tooriistad/too-taevaraud.sh /tee/Gaming`, testid, commit, omaniku „Kinnitan". Harul `arendus` on Gaming `49e18c2` („koju Koidu külla").
+- **Avaldatud** 23.12 omaniku kinnitusel: `00102c4` (mäng ja faviconid), siis `5be834b` (uus avaleht, mängu uus versioon, kangelase toomine; kontode kood on kaasas, aga välja lülitatud).
+- Mäng siin on koopia, ise ei uuene. Uus versioon: `tooriistad/too-taevaraud.sh /tee/Gaming`, testid, commit, omaniku „Kinnitan". Lehel on Gaming `49e18c2` („koju Koidu külla").
 - Selle lehe oma failid: `taevaraud/index.html`, `kest.js` (demo mootori asendus), `konto/`, `privaatsus/`, `kaas.jpg`, ikoonid. Kausta `rpg/` ja `js/` ei muudeta siin; skript vahetab ainult kolm konto lauset.
 - Seis on seadmes (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased ise siia üle ei tule; faili saab tuua aadressilt `/taevaraud/#too` (`konto/too.js`, liidab mängu enda reeglitega). Salvestusfaili reposse ei panda.
 - Mängu testid (Gaming, `demo/test/suur/`) käivad siin, kui testi koopias vahetada lehe aadress ja võti ning jätta ära klõps `#bGo`. Testi `f6.js seis` viimane kontroll ootab demolehe hindamiskaarti, mida siin ei ole.
 
 ## Kontod (Firebase; valmis, välja lülitatud)
 
-- Omaniku otsus 23.12: Firebase, Google'i või e-posti ja parooliga. Kood on harul `arendus`; nuppu ei näidata, kuni `taevaraud/konto/seaded.js` on `null`.
+- Omaniku otsus 23.12: Firebase, Google'i või e-posti ja parooliga. Kood on ka lehel; nuppu ei näidata, kuni `taevaraud/konto/seaded.js` on `null`.
 - `konto/konto.js`: sisselogimine ja Firestore'i ühendus, mille mäng saab liidesest `window.claude`. `konto/liides.js`: kaardid mängu sees. Reeglid: `firebase/firestore.rules`; seis on dokumendis `kasutajad/<uid>/mangud/taevaraud`, kustutatud kontost jääb märge `kasutajad/<uid>`.
 - Test `firebase/konto-test.js` (emulaator, käivitamine faili alguses): kõik neli osa 0 veaga. Päris projektiga, päris Google'i aknaga, päris kirjadega ja päris telefonis on proovimata.
 - **Avamiseks on vaja omanikult:** Firebase'i projekt (Spark ehk tasuta pakett), sisselogimisviisid Google ja Email/Password, lubatud domeen `rebane.tech`, Firestore Euroopas (`eur3` või `europe-north1`) meie reeglitega, veebirakenduse seaded (`firebaseConfig`) ja privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`).
 
 ## Ootab omaniku otsust
 
-- „Kinnitan": uus avaleht, mängu uus versioon ja kangelase toomine harule `main`.
 - Firebase'i andmed ja kontaktaadress (eelmine jaotis).
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
