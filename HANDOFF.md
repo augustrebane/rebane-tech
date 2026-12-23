@@ -29,11 +29,11 @@ Järgmine vestlus: REBANE.TECH OPT 2
 - `konto/konto.js`: sisselogimine ja Firestore'i ühendus, mille mäng saab liidesest `window.claude`. `konto/liides.js`: kaardid mängu sees. Reeglid: `firebase/firestore.rules`; seis on dokumendis `kasutajad/<uid>/mangud/taevaraud`, kustutatud kontost jääb märge `kasutajad/<uid>`.
 - Test `firebase/konto-test.js` (emulaator, käivitamine faili alguses): kõik neli osa 0 veaga. Päris projektiga, päris Google'i aknaga, päris kirjadega ja päris telefonis on proovimata.
 - Sammud ja see, mis tohib avalik olla: `firebase/JUHEND.md`.
-- **Seis 23.12:** Firebase'i projekt `taevaraud` on olemas; domeen, Firestore, reeglid ja e-posti tee on päris projektiga proovitud (testkontod kustutatud). Harul `arendus` on `seaded.js` täidetud, harul `main` on see `null`.
-- **Puudu omanikult:** Google'i sisselogimisviis (Authentication → Sign-in method; 23.12 vastas projekt OPERATION_NOT_ALLOWED), privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`), siis „Kinnitan". **Ära vii `arendus`-t enne `main`-i: see avaks kontod.**
+- **Seis 23.12:** Firebase'i projekt `taevaraud` on olemas; domeen, Firestore, reeglid ja e-posti tee on päris projektiga proovitud (testkontod kustutatud); Google'i viis on lubatud ja suunab Google'i sisselogimislehele. Harul `arendus` on `seaded.js` täidetud, harul `main` on see `null`.
+- **Puudu omanikult:** privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`), siis „Kinnitan". **Ära vii `arendus`-t enne `main`-i: see avaks kontod.**
 - Proovimata: päris Google'i aken, kinnitus- ja paroolikiri, päris telefon.
 
 ## Ootab omaniku otsust
 
-- Kontode avamine: Google'i sisselogimine, kontaktaadress ja „Kinnitan" (eelmine jaotis).
+- Kontode avamine: kontaktaadress ja „Kinnitan" (eelmine jaotis).
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
