@@ -20,7 +20,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 - **Avaldatud** 23.12 omaniku kinnitusel (commit `00102c4`): `rebane.tech/taevaraud` ja faviconid. Mängu seis siis: Gaming `e5e467d`.
 - Mäng siin on koopia, ise ei uuene. Uus versioon: `tooriistad/too-taevaraud.sh /tee/Gaming`, testid, commit, omaniku „Kinnitan". Harul `arendus` on Gaming `49e18c2` („koju Koidu külla").
 - Selle lehe oma failid: `taevaraud/index.html`, `kest.js` (demo mootori asendus), `konto/`, `privaatsus/`, `kaas.jpg`, ikoonid. Kausta `rpg/` ja `js/` ei muudeta siin; skript vahetab ainult kolm konto lauset.
-- Seis on seadmes (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased siia üle ei tule.
+- Seis on seadmes (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased ise siia üle ei tule; faili saab tuua aadressilt `/taevaraud/#too` (`konto/too.js`, liidab mängu enda reeglitega). Salvestusfaili reposse ei panda.
 - Mängu testid (Gaming, `demo/test/suur/`) käivad siin, kui testi koopias vahetada lehe aadress ja võti ning jätta ära klõps `#bGo`. Testi `f6.js seis` viimane kontroll ootab demolehe hindamiskaarti, mida siin ei ole.
 
 ## Kontod (Firebase; valmis, välja lülitatud)
@@ -32,6 +32,6 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
-- „Kinnitan": uus avaleht ja mängu uus versioon harule `main`.
+- „Kinnitan": uus avaleht, mängu uus versioon ja kangelase toomine harule `main`.
 - Firebase'i andmed ja kontaktaadress (eelmine jaotis).
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
