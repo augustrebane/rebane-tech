@@ -27,11 +27,11 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 - Omaniku otsus 23.12: Firebase, Google'i või e-posti ja parooliga. Avatud omaniku kinnitusel. Väljalülitamiseks pane `taevaraud/konto/seaded.js` väärtuseks `null`: nupp kaob, mäng salvestab seadmesse.
 - `konto/konto.js`: sisselogimine ja Firestore'i ühendus, mille mäng saab liidesest `window.claude`. `konto/liides.js`: kaardid mängu sees. Reeglid: `firebase/firestore.rules`; seis on dokumendis `kasutajad/<uid>/mangud/taevaraud`, kustutatud kontost jääb märge `kasutajad/<uid>`.
-- Test `firebase/konto-test.js` (emulaator, käivitamine faili alguses): kõik neli osa 0 veaga. Päris projektiga, päris Google'i aknaga, päris kirjadega ja päris telefonis on proovimata.
+- Test `firebase/konto-test.js` (emulaator, käivitamine faili alguses): kõik neli osa 0 veaga.
 - Sammud ja see, mis tohib avalik olla: `firebase/JUHEND.md`.
 - **Seis 23.12:** Firebase'i projekt `taevaraud` on olemas; domeen, Firestore, reeglid ja e-posti tee on päris projektiga proovitud (testkontod kustutatud); Google'i viis on lubatud ja suunab Google'i sisselogimislehele.
 - **Puudu omanikult:** privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`), enne kui mängu teistega jagatakse.
-- Proovimata: päris Google'i aken, kinnitus- ja paroolikiri, päris telefon.
+- Päris lehel proovitud 23.12: konto tegemine, teine seade, kustutamine; Google'i nupp avab Google'i sisselogimislehe. Proovimata: Google'iga lõpuni sisselogimine, kinnitus- ja paroolikiri, päris telefon.
 
 ## Ootab omaniku otsust
 
