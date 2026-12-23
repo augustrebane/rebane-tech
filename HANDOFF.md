@@ -46,7 +46,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 ## Ootab omaniku otsust
 
 - Avalehe alla tõmmates värskendamine on avaldatud; päris iPhone'is proovimata (kas brauseri enda värskendusmärk tuleb kaasa?).
-- Mängijate kirjad aadressilt `noreply@rebane.tech` (omanik palus 23.12 ära teha; Firebase'i konsooli ja Zone'i kontole Claude'il ligipääsu ei ole): omanik lisab Firebase'i mallides „customize domain" `rebane.tech`, saadab DNS-kirjete tabeli pildi, Claude annab Zone'i väärtused ja kontrollib DNS-i, omanik vajutab „Apply Custom Domain". „Customize action URL" jääb muutmata. Pärast proovikiri: saatja, link avaneb (lingi aadress ei tohi olla `rebane.tech/__/auth/action`, GitHub Pagesis seda lehte ei ole), ei lähe rämpsposti. 23.12 ei olnud domeenil ühtegi TXT-, MX- ega DMARC-kirjet.
+- Mängijate kirjad aadressilt `noreply@rebane.tech`: Zone'i DNS-is on 24.12 olemas ja kontrollitud SPF (`include:_spf.firebasemail.com`), `firebase=taevaraud`, CNAME `firebase1._domainkey` ja `firebase2._domainkey`, DMARC (`p=none`). Omanik peab Firebase'i kirjamallides ootama „Verification complete" ja vajutama „Apply Custom Domain"; „Customize action URL" jääb muutmata. Siis proovikiri: saatja, link avaneb (mitte `rebane.tech/__/auth/action`), ei lähe rämpsposti (enne muudatust läks: `firebaseapp.bounces.google.com` maine). Kui läheb ikka: parooli muutmise leht rebane.tech-i alla või oma SMTP.
 - Omaniku postkast: iCloud+ (soovitatud) või Zone, valimata. SPF-kirje tohib olla üks: postkasti oma liidetakse Firebase'i omaga. A-kirjeid ei muudeta.
 - Privaatsusteate kontaktaadress.
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
