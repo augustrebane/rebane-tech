@@ -1,6 +1,6 @@
 # Taevaraua kontode avamine
 
-Seis 23.12.2026: sammud 1–6 on tehtud; puudu on samm 7. Avaldatud lehel on kontod välja lülitatud (`taevaraud/konto/seaded.js` on harul `main` `null`). Nuppude nimed võivad Firebase'i konsoolis veidi erineda.
+Seis 23.12.2026: sammud 1–6 on tehtud ja kontod on avatud; puudu on samm 7. Nuppude nimed võivad Firebase'i konsoolis veidi erineda.
 
 ## Omaniku sammud
 

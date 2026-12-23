@@ -17,23 +17,23 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Taevaraud (23.12.2026)
 
-- **Avaldatud** 23.12 omaniku kinnitusel: `00102c4` (mäng ja faviconid), siis `5be834b` (uus avaleht, mängu uus versioon, kangelase toomine; kontode kood on kaasas, aga välja lülitatud).
+- **Avaldatud** 23.12 omaniku kinnitusel: `00102c4` (mäng ja faviconid), siis `5be834b` (uus avaleht, mängu uus versioon, kangelase toomine; kontode kood on kaasas, tollal välja lülitatud).
 - Mäng siin on koopia, ise ei uuene. Uus versioon: `tooriistad/too-taevaraud.sh /tee/Gaming`, testid, commit, omaniku „Kinnitan". Lehel on Gaming `49e18c2` („koju Koidu külla").
 - Selle lehe oma failid: `taevaraud/index.html`, `kest.js` (demo mootori asendus), `konto/`, `privaatsus/`, `kaas.jpg`, ikoonid. Kausta `rpg/` ja `js/` ei muudeta siin; skript vahetab ainult kolm konto lauset.
 - Seis on seadmes (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased ise siia üle ei tule; faili saab tuua aadressilt `/taevaraud/#too` (`konto/too.js`, liidab mängu enda reeglitega). Salvestusfaili reposse ei panda.
 - Mängu testid (Gaming, `demo/test/suur/`) käivad siin, kui testi koopias vahetada lehe aadress ja võti ning jätta ära klõps `#bGo`. Testi `f6.js seis` viimane kontroll ootab demolehe hindamiskaarti, mida siin ei ole.
 
-## Kontod (Firebase; valmis, välja lülitatud)
+## Kontod (Firebase; avatud 23.12.2026)
 
-- Omaniku otsus 23.12: Firebase, Google'i või e-posti ja parooliga. Kood on ka lehel; nuppu ei näidata, kuni `taevaraud/konto/seaded.js` on `null` (nii on see harul `main`).
+- Omaniku otsus 23.12: Firebase, Google'i või e-posti ja parooliga. Avatud omaniku kinnitusel. Väljalülitamiseks pane `taevaraud/konto/seaded.js` väärtuseks `null`: nupp kaob, mäng salvestab seadmesse.
 - `konto/konto.js`: sisselogimine ja Firestore'i ühendus, mille mäng saab liidesest `window.claude`. `konto/liides.js`: kaardid mängu sees. Reeglid: `firebase/firestore.rules`; seis on dokumendis `kasutajad/<uid>/mangud/taevaraud`, kustutatud kontost jääb märge `kasutajad/<uid>`.
 - Test `firebase/konto-test.js` (emulaator, käivitamine faili alguses): kõik neli osa 0 veaga. Päris projektiga, päris Google'i aknaga, päris kirjadega ja päris telefonis on proovimata.
 - Sammud ja see, mis tohib avalik olla: `firebase/JUHEND.md`.
-- **Seis 23.12:** Firebase'i projekt `taevaraud` on olemas; domeen, Firestore, reeglid ja e-posti tee on päris projektiga proovitud (testkontod kustutatud); Google'i viis on lubatud ja suunab Google'i sisselogimislehele. Harul `arendus` on `seaded.js` täidetud, harul `main` on see `null`.
-- **Puudu omanikult:** privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`), siis „Kinnitan". **Ära vii `arendus`-t enne `main`-i: see avaks kontod.**
+- **Seis 23.12:** Firebase'i projekt `taevaraud` on olemas; domeen, Firestore, reeglid ja e-posti tee on päris projektiga proovitud (testkontod kustutatud); Google'i viis on lubatud ja suunab Google'i sisselogimislehele.
+- **Puudu omanikult:** privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`), enne kui mängu teistega jagatakse.
 - Proovimata: päris Google'i aken, kinnitus- ja paroolikiri, päris telefon.
 
 ## Ootab omaniku otsust
 
-- Kontode avamine: kontaktaadress ja „Kinnitan" (eelmine jaotis).
+- Privaatsusteate kontaktaadress.
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
