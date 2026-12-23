@@ -4,9 +4,13 @@
 (() => {
 const K = window.Konto, U = RPG.liides, h = U.h; if (!K || !K.sees) return;
 const G = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const INIMENE = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21c0-4.6 4-7.5 9-7.5s9 2.9 9 7.5z"/></svg>';
 const CSS = `
-.tr-kontonupp{align-self:center;min-height:44px;padding:4px 14px;font:600 16px/1.2 var(--f-sans)!important;color:#ffe3b0;text-align:center!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(226,180,76,.6);text-shadow:0 1px 3px #000,0 0 10px #000}
-.tr-kontokoht{display:flex;flex-direction:column;align-items:stretch}.tr-kontokoht.pikk{margin-bottom:12px}.tr-kontokoht.pikk .tr-konto{margin-bottom:0}.tr-kontokoht.pikk .tr-kontonupp{align-self:flex-start;padding-left:18px}
+.tr .tr-nupp.tr-kontonupp{width:100%;min-height:52px;font-size:18px}
+.tr .tr-nupp.tr-kontonupp.sisse{--nt:#7a4f12;color:#fff3d6;filter:drop-shadow(0 0 9px rgba(255,190,80,.5))}.tr .tr-nupp.tr-kontonupp.sisse svg{color:#ffd487}
+.tr.kunst .tr-nupp.tr-kontonupp.sisse::before{background:linear-gradient(rgba(214,146,38,.62),rgba(120,70,10,.62))}
+.tr .tr-nupp.tr-kontonupp.oota{visibility:hidden}
+.tr-kontokoht{display:flex;flex-direction:column;align-items:stretch;gap:9px}.tr-kontokoht.pikk{margin-bottom:12px}.tr-kontokoht.pikk .tr-konto{margin-bottom:0}
 .tr-kaardikiht:has(.tr-kontovorm){align-items:center!important}
 .tr .tr-kontovorm form,.tr .tr-kontovorm .osa{display:flex;flex-direction:column;gap:10px;margin:0}
 .tr-kontovorm .tr-tekst{font-size:17px}
@@ -27,10 +31,10 @@ const CSS = `
 const vana = U.osad.konto;
 U.osad.konto = L => {
   vana(L); const m = L.m, rida = L.kontorida; let kinni = null, nupud = [];
-  const silt = b => { b.textContent = K.kasutaja ? 'Minu konto' : 'Logi sisse või tee konto'; b.hidden = !K.valmis && !K.viga; };
+  const silt = b => { b.lastChild.textContent = K.kasutaja ? 'Minu konto' : 'Logi sisse või tee konto'; b.classList.toggle('sisse', !K.kasutaja); b.classList.toggle('oota', !K.valmis && !K.viga); };      // koht on kohe olemas, et avaleht laadimise ajal ei hüppaks
   L.kontorida = pikk => {
     const r = rida(pikk); if (m.K) return r; K.varskenda && K.varskenda();                       // mängu ajal ei logita sisse ega välja
-    const b = h('button.tr-kontonupp', { onclick: L.klops(() => { L.heli('klops'); K.kasutaja ? konto() : sisse('sisse'); }, { kindel: 1 }) }); silt(b); nupud = nupud.filter(q => q.isConnected).concat(b); return h('div.tr-kontokoht', { klass: pikk ? 'pikk' : '' }, r, b);
+    const b = h('button.tr-nupp.tr-kontonupp', { onclick: L.klops(() => { L.heli('klops'); K.kasutaja ? konto() : sisse('sisse'); }, { kindel: 1 }) }, h('span', { html: INIMENE, style: 'display:flex' }), h('span')); silt(b); nupud = nupud.filter(q => q.isConnected).concat(b); return h('div.tr-kontokoht', { klass: pikk ? 'pikk' : '' }, b, r);
   };
   const lahti = K.kuula(() => { nupud.forEach(silt); if (K.muutus && !m.K && m.olek === 'avaleht') K.varskenda(); }); L.lahti.push(() => { lahti(); nupud = []; });
 
