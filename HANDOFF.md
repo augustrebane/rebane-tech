@@ -43,7 +43,6 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
-- „Kinnitan": menüü kast ja uus märk harule `main`.
 - Meil: postkasti teenus (iCloud+ või Zone); mängijate kirjad Firebase'i oma domeeniga. Domeen on Zone'is, MX- ja SPF-kirjeid 23.12 ei olnud; SPF-e tohib olla üks, A-kirjeid ei muudeta.
 - Privaatsusteate kontaktaadress.
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
