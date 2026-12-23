@@ -14,6 +14,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 - Omaniku soov: rebaseteemaline avaleht, millel praegu mänge ega muud ei mainita (see kaalub üles CLAUDE.md lause lingi kohta avalehel, kuni omanik ütleb teisiti). Mõte: soome keeles on virmalised „rebasetuled"; virmalised algavad rebase saba otsast.
 - 23.12 lisas omanik soovi: paremal üleval menüü (kolm kriipsu), seal link Taevarauale. Uus leht lisandub menüüsse ühe `<li>` reana (`#lingid`). Mujal avalehel mänge endiselt ei mainita.
+- Menüü link on kast mängu märgi ja nimega. Taevaraua märk (`taevaraud/favicon.svg`, `.ico`, `apple-touch-icon.png`): goti T mängu pealkirjast (Grenze Gotisch, OFL), tahutud raud, hõõguv pragu; nimi eraldi `taevaraud/nimi.svg`. Pealkiri mängu sees tuleb mängu repost ja jäi samaks.
 - Kõik on failis `index.html` (WebGL-taevas, SVG-rebane, sädemed), kirjatüüp `font/bricolage.woff2` (OFL). Vaadatud neljas mõõdus Chromiumis.
 
 ## Taevaraud (23.12.2026)
@@ -42,5 +43,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
+- „Kinnitan": menüü kast ja uus märk harule `main`.
+- Meil: postkasti teenus (iCloud+ või Zone); mängijate kirjad Firebase'i oma domeeniga. Domeen on Zone'is, MX- ja SPF-kirjeid 23.12 ei olnud; SPF-e tohib olla üks, A-kirjeid ei muudeta.
 - Privaatsusteate kontaktaadress.
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
