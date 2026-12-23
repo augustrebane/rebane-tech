@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taevaraud</title>
+<meta name="description" content="Vanakooli 2,5D rollimäng Eesti rahvausundi ainetel. Sügis 1711: rüüsta, kuula esemete lugusid ja leia üles nimed, mille keegi ära viis.">
+<meta name="theme-color" content="#07090a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taevaraud">
+<meta property="og:description" content="Vanakooli 2,5D rollimäng Eesti rahvausundi ainetel. Mängitav telefonis ja arvutis.">
+<meta property="og:url" content="https://rebane.tech/taevaraud/">
+<meta property="og:image" content="https://rebane.tech/taevaraud/kaas.jpg">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body { height:100%; margin:0; background:#07090a; color-scheme:dark; overscroll-behavior:none; }
+  * { box-sizing:border-box; }
+  #stage { position:fixed; inset:0; overflow:hidden; }
+  noscript { position:absolute; inset:0; display:grid; place-items:center; padding:24px; color:#d9cdb4; font:500 17px/1.5 Georgia, serif; text-align:center; }
+  /* Kontole salvestamine töötab ainult Claude'i lehel; siin jääb alles lause „Salvestub ainult sellesse seadmesse." */
+  .tr-konto[data-olek=seade] small { display:none; }
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Taevaraud"><div id="ov" hidden></div><noscript>Taevaraua mängimiseks lülita brauseris JavaScript sisse.</noscript></main>
+<script src="kest.js"></script>
+<script src="js/f6-taevaraud.js"></script>
+<script>Arcade.alusta();</script>
+</body>
+</html>

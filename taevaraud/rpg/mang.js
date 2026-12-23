@@ -1,0 +1,226 @@
+'use strict';
+/* Taevaraud: juhtkood. Ühendab simulatsiooni, mootori, heli, liidese, loodi, loo ja maailma.
+   mang = R.mang.loo(konteiner, env, { lahku }); env.disk hoiab profiili seadmes. Leping: rpg/LEPING.md, jaotis 12.
+
+   mang.samm(dt)       iga kaader
+   mang.olek           'laeb' | 'avaleht' | 'mang' | 'surm' | 'lopp'
+   mang.lahkumas()     leht peidetakse või mängust minnakse: salvesta
+   mang.havita()       kõik kinni
+   mang.konto          salvestus Claude'i kontole (konto.js); seade jääb esmaseks
+   mang.vead           püütud vead (testid nõuavad, et see oleks tühi) */
+(function (G) {
+const R = G.RPG = G.RPG || {};
+const PUUDU = { heli: { ui() {}, sees() {}, syndmus() {}, muusika() {}, taust() {}, samm() {} } };
+const PYSIVAD = ['yhis', 'pinnad1', 'pinnad2', 'seinad1', 'seinad2', 'n_jupp'];      // jäävad videomällu ka piirkonna vahetusel
+
+/* ---------- Profiil: vana, vigane või puuduv salvestus ei tee mängu katki ---------- */
+function loeProfiil(toores) {
+  const P = { v: 1, kangelased: [], aidakast: [], ootel: [], marked: {}, tooraine: { raud: 0, kiri: 0, hing: 0, taevas: 0 }, koodeks: {}, seaded: {}, malestussein: [], pood: {}, konto: {} };
+  let q = null; try { q = toores && typeof toores === 'object' && toores.v === 1 ? R.koopia(toores) : null; } catch (e) { q = null; } const enne = q && R.konto ? R.konto.rasid(q) : null;
+  if (q) for (const k in P) if (q[k] && typeof q[k] === typeof P[k] && Array.isArray(q[k]) === Array.isArray(P[k])) P[k] = q[k];
+  const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  P.kangelased = P.kangelased.filter(K => K && typeof K === 'object' && !Array.isArray(K)).slice(0, R.konto ? R.konto.KOHTI : 6).map(K => {
+    try {
+      K.edu = obj(K.edu); if (R.reeglid.paranda) K = R.reeglid.paranda(K); if (!K) return null; const E = K.edu = obj(K.edu);      // tundmatu klassiga kangelast ei saa mängida
+      if (R.yl && R.yl.paranda) R.yl.paranda(K);
+      for (const k of ['lipud', 'yl', 'tapetud', 'bossid', 'kaidud']) E[k] = obj(E[k]); for (const k of ['teekivid', 'nimed', 'loetud']) E[k] = Array.isArray(E[k]) ? E[k].filter(q => typeof q === 'string') : []; if (typeof E.seeme !== 'number') delete E.seeme; return K;
+    } catch (e) { return null; }
+  }).filter(Boolean);
+  try { if (R.loot && R.loot.kontrolliP) R.loot.kontrolliP(P); } catch (e) { P.aidakast = []; }
+  if (R.konto) { P.konto = R.konto.paranda(P.konto); if (enne) R.konto.parast(P, enne); } return P;
+}
+
+/* ---------- Abiekraan, kui brauser 3D-graafikat ei anna ----------
+   o = { teade, katkes, ise, lahku(), uuesti() }. teade = brauseri enda põhjendus: kuvatõmmiselt on siis näha, milles asi. katkes = graafika kadus mängu ajal.
+   ise = proovib ka ise uuesti: 1,5 s järel ja siis kolm minutit iga 10 s tagant. Chrome hoiab pärast kokkujooksmist 3D-d kinni kaks minutit või kuni brauseri taaskäivitamiseni. */
+function brauser() {
+  const u = (G.navigator && G.navigator.userAgent) || '', B = [['Claude', 'Claude'], ['Edg', 'Edge'], ['OPR', 'Opera'], ['SamsungBrowser', 'Samsung'], ['FxiOS', 'Firefox'], ['Firefox', 'Firefox'], ['CriOS', 'Chrome'], ['Chrome', 'Chrome'], ['Version', 'Safari']]; let n = 'tundmatu brauser';
+  for (const [k, s] of B) { const m = new RegExp(k + '\\/(\\d+)').exec(u); if (m) { n = s + ' ' + m[1]; break; } } return n + ', ' + (/iPhone|iPad/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'ChromeOS' : 'Linux');
+}
+function graafikaAbi(kont, o) {
+  const tel = !!(G.matchMedia && G.matchMedia('(pointer: coarse)').matches), el = (t, css, sisu) => { const e = document.createElement(t); e.style.cssText = css; if (typeof sisu === 'string') e.textContent = sisu; return e; };
+  const alus = el('div', 'position:absolute;inset:0;z-index:999;overflow:auto;touch-action:pan-y;display:flex;padding:24px;background:' + (o.katkes ? 'rgba(7,9,10,.94)' : '#07090a') + ';color:#d9cdb4;font:400 16px/1.5 Georgia,serif'), k = el('div', 'margin:auto;max-width:520px;width:100%'); alus.className = 'rpg-abi'; alus.setAttribute('role', 'alertdialog'); alus.setAttribute('aria-label', '3D-graafika ei tööta');
+  k.appendChild(el('h2', 'margin:0 0 8px;font:600 23px/1.25 Georgia,serif;color:#f0e2c0', o.katkes ? '3D-graafika katkes' : '3D-graafika ei käivitunud'));
+  k.appendChild(el('p', 'margin:0 0 14px', (o.katkes ? 'Brauser võttis mängult 3D-graafika ära.' : 'Brauser ei andnud mängule 3D-graafikat (WebGL2).') + ' Sinu salvestatud kangelasi see ei puuduta. Vajuta „Proovi uuesti“. Kui see ei aita, siis:'));
+  const l = el('ol', 'margin:0 0 18px;padding-left:22px'); for (const s of tel ? ['Sulge brauser või rakendus täielikult ja ava uuesti.', 'Uuenda brauserit ja telefoni tarkvara.', 'Ava mäng mõnes teises brauseris või arvutis.'] : ['Sulge kõik brauseri aknad ja ava brauser uuesti. Kui graafika jooksis kokku, hoiab brauser seda kuni taaskäivitamiseni kinni.', 'Vaata brauseri seadetest jaotist „Süsteem“: graafikakiirendus peab olema sees.', 'Ava mäng mõnes teises brauseris: Chrome, Edge või Firefox.']) l.appendChild(el('li', 'margin:0 0 6px', s)); k.appendChild(l);
+  const r = el('div', 'display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px'), nupp = (t, pea, f) => { const b = el('button', 'min-height:44px;padding:10px 20px;border-radius:4px;cursor:pointer;font:600 16px/1.2 Georgia,serif;border:1px solid ' + (pea ? '#c89b4a' : '#5b4c33') + ';background:' + (pea ? '#4a3517' : '#1b1711') + ';color:#f0e2c0', t); b.type = 'button'; b.addEventListener('click', f); r.appendChild(b); return b; };
+  const olek = el('p', 'margin:0 0 12px;min-height:24px;color:#e0b464', ''); olek.setAttribute('role', 'status'); let aeg = null, kordi = 0; const peata = () => { if (aeg) clearTimeout(aeg); aeg = null; }, proovi = ise => { let ok = false; try { ok = R.mootor.toetatud(true); } catch (e) { /* ei saa */ } if (ok) { peata(); if (o.uuesti) o.uuesti(); } else if (!ise) olek.textContent = 'Brauser ei anna 3D-graafikat veel. Sulge brauser täielikult ja ava uuesti.'; return ok; };
+  if (o.uuesti) nupp('Proovi uuesti', 1, () => proovi(false)); if (o.lahku) nupp('Tagasi menüüsse', 0, () => o.lahku()); k.appendChild(r); k.appendChild(olek);
+  const pohjus = String(o.teade || '').replace(/\s+/g, ' ').trim().slice(0, 260); k.appendChild(el('p', 'margin:0;font:400 13px/1.45 system-ui,sans-serif;color:#9a8f78;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere', 'Vea leidmiseks: ' + brauser() + (pohjus ? '. ' + pohjus : '')));
+  alus.appendChild(k); kont.appendChild(alus); const ootan = () => { aeg = setTimeout(() => { aeg = null; if (!proovi(true) && ++kordi < 18) ootan(); }, kordi ? 10000 : 1500); }; if (o.uuesti && o.ise) ootan();
+  return { el: alus, kinni() { peata(); alus.remove(); } };
+}
+
+let mootorita = 0;                        // mitu korda järjest mootor ei käivitunud
+R.mang = R.mang || {};
+R.mang.loeProfiil = loeProfiil;
+R.mang.loo = (kont, env, o) => {
+  o = o || {};
+  const disk = env && env.disk || { load: () => null, save() {} };
+  const mang = { profiil: loeProfiil(disk.load()), K: null, S: null, ala: null, M: null, H: null, L: null, olek: 'laeb', vead: [], paus: false, kont, aeg: 0, suum: 0 };
+  let elus = true, seis = 0, salvAeg = 0, must = false, vahetus = 0, pinge = 0, kaamX = 0, kaamY = 0, juhtX = 0, juhtY = 0, kaadriJrk = 0, pakidAlal = [];
+  const viga = (kus, e) => { mang.vead.push(kus + ': ' + (e && e.message || e)); if (mang.vead.length < 20 && G.console) console.error('Taevaraud, ' + kus, e); };
+  const ohutu = (kus, f, d) => { try { return f(); } catch (e) { viga(kus, e); return d; } };
+
+  /* ---------- Osad ---------- */
+  /* Heli. Mängul on seadetes oma lülitid. Demolehe helinupp loeb ainult siis, kui mängija neid veel puutunud ei ole, ja siis näitavad seda ka lülitid
+     (varem oli mäng vait, kuigi seadetes seisis „Heli: sees", ja heli tuli alles välja ja sisse lülitades). */
+  { const s = mang.profiil.seaded; if (env && env.sfx && !env.sfx.get() && typeof s.heli !== 'boolean' && typeof s.muusika !== 'boolean') s.heli = s.muusika = false; }
+  const H = mang.H = ohutu('heli', () => (R.heli && R.heli.loo ? R.heli.loo({ sees: mang.profiil.seaded.heli !== false || mang.profiil.seaded.muusika !== false }) : null)) || PUUDU.heli;
+  /* Ilma 3D-graafikata (või kui mootor ei käivitu) jääb mängust alles ainult abiekraan. */
+  const graafikata = (teade, ise) => { const a = graafikaAbi(kont, { teade, ise, lahku: o.lahku, uuesti: o.uuesti }); mang.samm = () => {}; mang.lahkumas = () => {}; mang.havita = () => a.kinni(); mang.olek = 'toetuseta'; return mang; };
+  if (!ohutu('mootor', () => R.mootor && R.mootor.toetatud(true), false)) return graafikata(ohutu('mootor', () => R.mootor.teade(), ''), true);
+  let M = null; try { M = mang.M = R.mootor.loo(kont, { kvaliteet: mang.profiil.seaded.kvaliteet || 'auto', veri: mang.profiil.seaded.veri, varin: mang.profiil.seaded.varin }); mootorita = 0; }
+  catch (e) { mang.vead.push('mootor: ' + (e && e.message || e)); if (G.console) console.warn('Taevaraud, mootor', e); for (const c of kont.querySelectorAll('canvas.rpg-maailm')) c.remove(); return graafikata(String(e && e.message || e), ++mootorita < 3); }      // ise proovib uuesti kuni kaks korda, edasi ainult nupust
+  const seaded = () => mang.profiil.seaded, VOITLUS = { leebe: .67, tava: 1, karm: 1.35 };      // seade „Võitlus": kangelase saadud kahju kordaja
+
+  /* ---------- Salvestus ---------- */
+  let konto = null;                                                       // enne liidest ja ilma failita konto.js ei ole kontot
+  mang.salvesta = kohe => { must = true; if (kohe) { kirjuta(); if (konto) konto.varsti(); } };
+  function kirjuta() { if (!must) return; must = false; salvAeg = 0; if (mang.K && mang.olek === 'mang') mang.K.viimati = Date.now(); ohutu('salvestus', () => disk.save(R.koopia(mang.profiil))); }
+  mang.lahkumas = () => { must = true; if (konto) ohutu('konto', () => konto.enne()); kirjuta(); if (konto) ohutu('konto', () => konto.kohe()); };
+
+  /* ---------- Kaamera ---------- */
+  function suumiVaikimisi() {
+    const w = kont.clientWidth || 390, h = kont.clientHeight || 712, k = Math.sqrt(w * h) / 560;       // telefonis 1, arvutis kuni 1,6
+    return Math.max(.92, Math.min(1.6, k)) * (mang.suum || 1);
+  }
+  function kaamera(dt, kohe) {
+    const S = mang.S; if (!S) return; const me = S.me, s = S.sisend || {}, k = kohe ? 1 : 1 - Math.exp(-dt * 7), q = kohe ? 1 : 1 - Math.exp(-dt * 2.2);
+    let tx = 0, ty = 0; if (s.siht && !mang.L.puude) { tx = (s.siht.x - me.x) * .16; ty = (s.siht.y - me.y) * .16; const d = Math.hypot(tx, ty); if (d > 1.6) { tx *= 1.6 / d; ty *= 1.6 / d; } } else { tx = (s.vx || 0) * 1.1; ty = (s.vy || 0) * 1.1; }
+    // bossivõitluses nihkub pilt bossi poole, aga kangelane ei lähe servale liiga lähedale
+    const b = S.boss; if (b && !b.surnud && !b.peidus && b.arkvel) { const dx = b.x - me.x, dy = b.y - me.y, su = suumiVaikimisi(), w = (kont.clientWidth || 390) * (mang.L.pysti ? .29 : .17), h = (kont.clientHeight || 712) * (mang.L.pysti ? .2 : .24), pea = Math.max(26, Math.min(84, (b.korgus || 1.75) * (b.m || 1) * 17)); if (dx * dx + dy * dy < 400) { const X = Math.max(-w, Math.min(w, (dx + dy) * (mang.L.pysti ? 20 : 16) * su)) / (32 * su), Y = Math.max(-h, Math.min(h, (dx - dy) * 8 * su - pea * su)) / (16 * su); tx += (X + Y) / 2; ty += (X - Y) / 2; } }
+    juhtX += (tx - juhtX) * q; juhtY += (ty - juhtY) * q; kaamX += (me.x - kaamX) * k; kaamY += (me.y - kaamY) * k;
+    // püstises telefonis on nupud all, seega on kangelane keskkohast veidi kõrgemal
+    const puust = mang.L.pysti ? 1.15 : 0; M.kaamera.x = kaamX + juhtX + puust; M.kaamera.y = kaamY + juhtY - puust; M.kaamera.suum = suumiVaikimisi();
+  }
+
+  /* ---------- Piirkonna vahetus ---------- */
+  const kangelasePakid = K => { const q = ohutu('kunst', () => R.reeglid.kunst && R.reeglid.kunst(K), null), o = K.osk || {}; return (q ? [q.kunst].concat(q.kihid || []).filter(Boolean) : ['k_' + K.klass + '_1']).concat(o.jahikoer ? 'a_koer' : [], o.hingekutse ? 'a_hing' : []); };
+  /* Kes tuli mängu pärast laadimist (esemete abilised, kutsutud koletised, hundiks muutumine), selle pildid laeme siis juurde */
+  let puuduT = 0, puuduN = 0; const puuduolevad = dt => { const S = mang.S, uued = []; puuduT += dt; if (puuduT < .25 && S.olendid.length === puuduN) return; puuduT = 0; puuduN = S.olendid.length; for (const o of S.olendid) for (const p of [o.muundus && o.muundus.kunst, o.kunst || o.t]) if (p && !pakidAlal.includes(p) && !uued.includes(p)) uued.push(p); if (uued.length) { pakidAlal = pakidAlal.concat(uued); M.lae(uued).catch(e => viga('pakk', e)); } };
+  const alaTunnus = id => (R.maailm.alad && R.maailm.alad[id]) || {};
+  function alaSeeme(K, id) { const E = K.edu; if (alaTunnus(id).sees || id === 'kaev') return (Math.random() * 4294967295) >>> 0; if (!E.seeme) E.seeme = (R.rasi(String(K.id) + K.nimi) ^ (Math.random() * 4294967295)) >>> 0; return (R.rasi(id) ^ E.seeme) >>> 0; }
+  const hetk = () => new Promise(r => setTimeout(r, 0));
+
+  mang.mine = async (id, koht, lisa) => {
+    const K = mang.K; if (!K || vahetus || !elus) return false; vahetus = 1; lisa = lisa || {};
+    mang.olek = 'laeb'; const L = mang.L; ohutu('liides', () => { L.sulge(); L.laeb(0, lisa.tekst || (alaTunnus(id).nimi || '') + (id === 'kaev' && K.edu.kaev && K.edu.kaev.korrus > 1 ? ', ' + K.edu.kaev.korrus + '. korrus' : '')); }); ohutu('heli', () => H.muusika('laadimine', 0)); await hetk(); await hetk();
+    try {
+      const eelmine = mang.ala && mang.ala.id; ohutu('kaev', () => R.kaev.enne(K, id, eelmine));
+      const ala = R.maailm.tee(id, Object.assign({ seeme: alaSeeme(K, id), raskus: K.raskus, K, kust: eelmine, koht }, lisa.ala));
+      const pakid = [...new Set(PYSIVAD.concat(ohutu('pakid', () => R.maailm.pakid(id, ala), []) || [], kangelasePakid(K), ala.npc && ala.npc.length ? ala.npc.map(n => 'n_' + n.id) : []))];
+      const vanad = pakidAlal.filter(p => !pakid.includes(p)); if (vanad.length) M.vabasta(vanad); pakidAlal = pakid;
+      await M.lae(pakid, k => ohutu('liides', () => L.laeb(typeof k === 'number' ? k * .94 : 0))); if (!elus) return false;
+      await M.ala(ala); if (!elus) return false;                           // laadimisekraan kaob alles siis, kui maa on joonistatud
+      const S = R.sim.loo({ K, ala, seeme: (Math.random() * 4294967295) >>> 0, raskus: K.raskus, needus: id === 'kaev' ? ohutu('kaev', () => R.kaev.sim(K), null) : null }); if (id === 'kaev') ohutu('kaev', () => R.kaev.kangelasele(S, K)); S.leebe = VOITLUS[seaded().voitlus] || 1;
+      const p = leiaKoht(ala, koht, eelmine); if (p) { S.me.x = p.x; S.me.y = p.y; if (S.kohal) S.kohal(p.x, p.y); }
+      mang.ala = ala; mang.S = S; K.edu.ala = id; if (koht === 'teekivi' || !K.edu.teekivid) K.edu.teekivid = K.edu.teekivid || []; seis = 0; juhtX = juhtY = 0; kaamX = S.me.x; kaamY = S.me.y; kaamera(0, true);
+      ohutu('liides', () => L.laeb(1)); mang.olek = 'mang'; vahetus = 0;
+      jaga([{ k: 'saabus', ala: id, nimi: ala.nimi, kust: eelmine, esimene: !(K.edu.kaidud && K.edu.kaidud[id]) }]); (K.edu.kaidud || (K.edu.kaidud = {}))[id] = 1;
+      ohutu('heli', () => { H.taust(ala.taustaheli || ala.muusika || id); H.muusika(ala.muusika || id, 0); }); mang.salvesta(true); mang.kaevKysib = id === 'kaev'; return true;
+    } catch (e) { vahetus = 0; viga('piirkond ' + id, e); mang.olek = mang.S ? 'mang' : 'avaleht'; ohutu('liides', () => mang.L.teade && mang.L.teade('Sinna ei pääse praegu.', { liik: 'ei' })); if (!mang.S && id !== 'kyla') return mang.mine('kyla'); return false; }
+  };
+  function leiaKoht(ala, koht, kust) {
+    if (koht && typeof koht === 'object') return koht;
+    if (koht && ala.kohad && ala.kohad[koht]) return ala.kohad[koht];
+    if (koht) { const q = (ala.obj || []).concat(ala.valjad || []).find(z => z.id === koht || z.p === koht); if (q) return { x: q.x + (q.tx || .9), y: q.y - (q.ty || .9) }; }
+    if (kust) { const v = (ala.valjad || []).find(z => z.ala === kust); if (v && v.sx != null) return { x: v.sx, y: v.sy }; if (v && ala.kohad && ala.kohad['uks_' + kust]) return ala.kohad['uks_' + kust]; }
+    return null;                                                       // simulatsioon paneb kangelase ala.algus kohale
+  }
+
+  /* ---------- Sündmused: üks ja sama jada läheb kõigile ---------- */
+  function jaga(Q) {
+    const K = mang.K, S = mang.S, L = mang.L;
+    for (const e of Q) {
+      if (e.k === 'peatus') seis = Math.max(seis, Math.min(.12, e.t || .05));
+      ohutu('mootor', () => M.syndmus(e, S)); ohutu('heli', () => H.syndmus(e, S)); ohutu('liides', () => L.syndmus(e));
+      if (!K) continue;
+      const mal = ohutu('loot', () => R.loot && R.loot.syndmus && R.loot.syndmus(K, e, S)); if (mal && mal.length) { for (const q of mal) ohutu('liides', () => L.syndmus({ k: 'malestus', ese: q.ese, osa: q.osa })); ohutu('sim', () => S && S.uuenda()); mang.salvesta(); }
+      const yl = ohutu('ülesanded', () => R.yl && R.yl.syndmus && R.yl.syndmus(K, e, mang)); if (yl && yl.length) { for (const q of yl) ohutu('liides', () => L.syndmus(Object.assign({ k: 'yl' }, q))); mang.salvesta(); }
+      const f = TEGU[e.k]; if (f) ohutu('sündmus ' + e.k, () => f(e, K, S, L));
+    }
+  }
+  const TEGU = {
+    minusurm(e, K, S, L) {
+      K.edu.surmad = (+K.edu.surmad || 0) + 1; kirjuta(); if (K.karm) { mang.profiil.malestussein.unshift({ nimi: K.nimi, klass: K.klass, tase: K.tase, kus: mang.ala && mang.ala.nimi, kelle: e.nimi || e.t || '' }); mang.profiil.malestussein.length = Math.min(40, mang.profiil.malestussein.length); mang.profiil.kangelased = mang.profiil.kangelased.filter(q => q !== K); if (konto) konto.kadus(K.id); }
+      mang.olek = 'surm'; ohutu('heli', () => H.muusika('surm', 0)); mang.salvesta(true);
+    },
+    objekt(e, K, S, L) {
+      if (e.tegu === 'raagi') return mang.raagi(e.npc || (e.andmed && e.andmed.npc) || e.id);
+      if (e.tegu === 'loe') { const kiri = e.kiri || (e.andmed && e.andmed.kiri); if (kiri) { if (!K.edu.loetud.includes(kiri)) K.edu.loetud.push(kiri); L.ava('kiri', { id: kiri, nimi: e.silt }) || L.ava('raamat', { kiri }); mang.salvesta(); } return; }
+      if (e.tegu === 'mine') { const a = e.andmed || {}; if (a.ala) mang.mine(a.ala, a.koht); return; }
+      if (e.p === 'teekivi' || e.id === 'teekivi' || /^teekivi/.test(e.id || '')) { const id = mang.ala.id; if (!K.edu.teekivid.includes(id)) { K.edu.teekivid.push(id); jaga([{ k: 'teekivi', ala: id }]); } mang.salvesta(true); if (!e.esimene) L.ava('kaart', { teekivi: 1 }); }
+      if (e.p === 'aidakast' || (e.andmed && e.andmed.ava === 'aidakast')) L.ava('aidakast');
+    },
+    ala(e, K, S) { const v = e.valja && typeof e.valja === 'object' ? e.valja : (mang.ala.valjad || []).find(z => z.id === e.valja); if (v && v.ala) mang.mine(v.ala, v.koht); },
+    tase() { mang.salvesta(true); }, boss(e) { mang.salvesta(true); if (e.id === 'vanapaike' && (e.jark === -1 || e.surnud)) setTimeout(() => { if (elus && mang.olek === 'mang') { mang.olek = 'lopp'; } }, 2600); },
+    korjas(e) { if ((e.mark || e.tooraine) && R.loot && R.loot.korjatud) R.loot.korjatud(mang.profiil, e); mang.salvesta(); if (konto && e.ese && e.ese.h >= 3) konto.varsti(3000); }, hyyti() { mang.salvesta(); }, objektiSeis() { mang.salvesta(); }
+  };
+  mang.jaga = jaga;
+
+  /* ---------- Liidese soovid ---------- */
+  mang.uus = v => {
+    const K = R.reeglid.uusKangelane({ nimi: String(v.nimi || '').trim().slice(0, 20), klass: v.klass, karm: v.karm ? 1 : 0 }); if (v.raskus) K.raskus = v.raskus;
+    ohutu('algvarustus', () => { if (R.loot && R.loot.algvarustus) R.loot.algvarustus(K, mang.profiil); else if (R.loot && !K.varustus.relv) { const l = { sulane: 'koot', kytt: 'vibu', noid: 'sau' }[K.klass], e = R.loot.tee({ tase: 1, h: 0, liik: l, klass: K.klass, rnd: R.juhus(K.id + 'a') }); if (e) K.varustus.relv = e; } });
+    K.viimati = Date.now(); mang.profiil.kangelased.unshift(K); mang.K = K; ohutu('ülesanded', () => R.yl && R.yl.algus && R.yl.algus(K)); mang.salvesta(true); mang.mine('rand', 'algus'); return K;
+  };
+  mang.vali = i => { const K = mang.profiil.kangelased[i]; if (!K || (konto && konto.enneMangu(K.id, () => mang.vali(mang.profiil.kangelased.findIndex(q => q.id === K.id))))) return; K.viimati = Date.now(); mang.profiil.kangelased.splice(i, 1); mang.profiil.kangelased.unshift(K); mang.K = K; mang.mine(alaTunnus(K.edu.ala).nimi && !alaTunnus(K.edu.ala).sees ? K.edu.ala : K.edu.kaidud && !K.edu.kaidud.kyla ? 'rand' : 'kyla', null); };
+  mang.kustuta = i => { const K = mang.profiil.kangelased[i]; if (!K) return; mang.profiil.kangelased.splice(i, 1); if (konto) konto.kadus(K.id); mang.salvesta(true); };
+  mang.raagi = npc => { if (!npc) return; mang.L.ava('dialoog', { npc }); };
+  mang.muutus = () => { const S = mang.S; if (S) { ohutu('sim', () => S.uuenda()); const uued = kangelasePakid(mang.K).filter(p => !pakidAlal.includes(p)); if (uued.length) { pakidAlal = pakidAlal.concat(uued); M.lae(uued).catch(e => viga('pakk', e)); } } mang.salvesta(); };
+  mang.elusta = () => { const K = mang.K, S = mang.S; if (!K) return; if (K.karm) return mang.avalehele(); K.taaler = Math.max(0, K.taaler - Math.floor(K.taaler * .05)); if (S && S.arka) ohutu('sim', () => S.arka()); mang.mine('kyla', null); };
+  mang.avalehele = () => { if (konto) ohutu('konto', () => { konto.enne(); konto.varsti(1000); }); must = true; kirjuta(); if (mang.L.kaardidKinni) mang.L.kaardidKinni(true); mang.L.sulge(); mang.K = null; mang.S = null; mang.ala = null; mang.olek = 'avaleht'; ohutu('heli', () => { H.taust('avaleht'); H.muusika('avaleht', 0); }); };
+  mang.lahku = () => { mang.lahkumas(); if (o.lahku) o.lahku(); };
+  mang.hyya = nimi => { const r = mang.S && mang.S.hyya ? mang.S.hyya(nimi) : { ok: false }; return r; };
+  mang.seade = (k, v) => {
+    if (k === 'heli') { if (env && env.sfx) env.sfx.set(!!v); ohutu('heli', () => H.sees(!!v)); } else if (k === 'muusika') ohutu('heli', () => (H.muusikaSees ? H.muusikaSees(!!v) : 0));
+    else if (k === 'voitlus') { if (mang.S) mang.S.leebe = VOITLUS[v] || 1; } else if (k === 'kvaliteet') ohutu('mootor', () => { const p = M.kvaliteet && M.kvaliteet(v); if (p && p.catch) p.catch(e => viga('kvaliteet', e)); }); else if (k === 'veri' || k === 'varin') ohutu('mootor', () => { if (M.seade) M.seade(k, v); else M[k] = v; }); mang.salvesta();
+  };
+  /* Lõpp: 'sulge' | 'anna' | 'ytle' (nimi mängija kirjutatud). Tagastab { ok, tekst }. */
+  mang.lopp = (valik, nimi) => {
+    const K = mang.K, E = K.edu; E.lipud = E.lipud || {};
+    if (valik === 'ytle') { const oige = ohutu('lugu', () => R.lugu && R.lugu.nimeKontroll && R.lugu.nimeKontroll(nimi), false); if (!oige) return { ok: false }; }
+    E.lipud.lopp = valik; E.lipud['lopp_' + valik] = 1; mang.profiil.koodeks.lopud = Object.assign({}, mang.profiil.koodeks.lopud, { [valik]: 1 });
+    if (valik === 'anna') { E.antudNimi = K.nimi; K.nimi = ''; mang.profiil.koodeks.kellegiMantel = 1; }
+    ohutu('ülesanded', () => R.yl && R.yl.tee && R.yl.tee(K, { lipp: 'lopp_' + valik }, mang)); mang.salvesta(true); return { ok: true };
+  };
+  /* Viimase bossi saak läheb kaasa ka siis, kui mängija seda ise korjata ei jõudnud. */
+  mang.parastLoppu = () => { if (mang.S && mang.K) ohutu('loot', () => R.loot.kogu && R.loot.kogu(mang.profiil, mang.K, mang.S.maas)); mang.olek = 'mang'; mang.mine('kyla', null); };
+
+  /* ---------- Muusika pinge: kui palju vaenlasi on kallal ---------- */
+  function muusika(dt) {
+    const S = mang.S; if (!S || mang.olek !== 'mang') return; let n = 0, boss = 0; for (const q of S.olendid) if (q.kes === 'kuri' && !q.surnud && q.arkvel !== 0 && Math.abs(q.x - S.me.x) < 12 && Math.abs(q.y - S.me.y) < 12) { n += q.eliit ? 2 : 1; if (q.eliit === 3) boss = 1; }
+    const siht = boss ? 1 : Math.min(.85, n / 7); pinge += (siht - pinge) * (1 - Math.exp(-dt * (siht > pinge ? 1.6 : .35))); H.muusika(boss ? 'boss' : mang.ala.muusika || mang.ala.id, pinge);
+  }
+
+  /* ---------- Kaader ---------- */
+  let abi = null;                       // abiekraan, kui graafika kadus ja ei ole nelja sekundiga tagasi tulnud
+  mang.samm = dt => {
+    if (!elus) return; dt = Math.min(.05, Math.max(0, dt)); mang.aeg += dt; const S = mang.S, L = mang.L, K = mang.K, kadu = M.kadunud();      // kuni pilti ei ole, seisab ka võitlus
+    if (kadu > 4 && !abi) { mang.salvesta(true); abi = graafikaAbi(kont, { katkes: true, ise: !K, lahku: o.lahku, uuesti: o.uuesti }); } else if (!kadu && abi) { abi.kinni(); abi = null; }
+    if (S && K && mang.olek === 'mang' && !L.avatud && !mang.paus && !kadu) {
+      K.aeg = (K.aeg || 0) + dt;
+      if (seis > 0) seis -= dt; else ohutu('simulatsioon', () => { for (let k = 0, n = Math.max(1, Math.ceil(dt * 30 - .001)); k < n; k++) S.samm(dt / n); });
+      if (S.synd.length) jaga(S.synd.splice(0)); if (mang.S === S) kaamera(dt);
+      salvAeg += dt; if (salvAeg > 20) { must = true; kirjuta(); }
+    } else if (S && S.synd.length) jaga(S.synd.splice(0));
+    // Põhjatu kaev küsib mälestust kohe, kui laadimisekraan on kadunud; kuni see on andmata, küsib uuesti
+    if (mang.kaevKysib && mang.olek === 'mang' && K && !L.avatud) { const v = ohutu('kaev', () => R.kaev.pakub(K), null); if (v) L.ava('needus', { valikud: v }); else mang.kaevKysib = false; }
+    // paneeli all seisab maailm: telefonis joonistame harva, et aku kestaks
+    if (S && mang.olek === 'mang') puuduolevad(dt);
+    kaadriJrk++; if (mang.olek === 'mang' || mang.olek === 'surm') { const vahe = L.avatud && !L.lai ? 12 : 1; if (kaadriJrk % vahe === 0) ohutu('mootor', () => M.kaader(L.avatud ? dt * .5 : dt, mang.S)); }
+    ohutu('liides', () => L.samm(dt)); ohutu('heli', () => { muusika(dt); H.samm(dt, mang.S); });
+  };
+
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => ohutu('mootor', () => M.suurus())) : null; if (ro) ro.observe(kont);
+  mang.havita = () => { if (!elus) return; mang.lahkumas(); elus = false; if (abi) abi.kinni(); if (konto) konto.havita(); if (ro) ro.disconnect(); ohutu('liides', () => mang.L.havita()); ohutu('mootor', () => M.havita()); ohutu('heli', () => H.havita && H.havita()); };
+
+  /* ---------- Algus ---------- */
+  mang.L = R.liides.loo(kont, mang); ohutu('heli', () => { if (seaded().muusika === false && H.muusikaSees) H.muusikaSees(false); if (seaded().heli === false) H.sees(false); });      // selles järjekorras: kui mõlemad on väljas, ei ärka helimasin hetkekski
+  konto = mang.konto = ohutu('konto', () => (R.konto && R.konto.loo ? R.konto.loo(mang, { loeProfiil, disk, salvesta() { must = true; kirjuta(); } }) : null));
+  mang.valmis = (async () => { ohutu('liides', () => mang.L.laeb(0, 'Taevaraud')); await M.lae(['yhis', 'avapilt'], k => ohutu('liides', () => mang.L.laeb(typeof k === 'number' ? k : 0))).catch(e => viga('laadimine', e)); if (elus) { mang.olek = 'avaleht'; ohutu('heli', () => { H.taust('avaleht'); H.muusika('avaleht', 0); }); } })();
+  return mang;
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = R;
+})(typeof window !== 'undefined' ? window : globalThis);

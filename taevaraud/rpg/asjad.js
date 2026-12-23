@@ -1,0 +1,87 @@
+'use strict';
+/* Taevaraud: maailma asjade nimekiri. Kunst renderdab siit (kirjeldus k), maailmaehitaja paigutab siit, mootor loeb siit mõõdud.
+   Väljad: k kirjeldus; v variante (vaikimisi 1; pildi nimi on siis nimi + number: kask1, kask2 …); h kõrgus meetrites;
+   r põrkeringi raadius (0 = saab läbi käia); a põrkekast [x-mõõt, y-mõõt] keskpunkti ümber; b varjab vaadet ja valgust;
+   l valgus { r raadius m, v [r, g, b], h kõrgus m, vir virvendus 0–1 }; t kõigub tuules; m lebab maas (joonistatakse kõige alla);
+   s käib seina külge: 'x' = seina ees, mis vaatab −y poole, 'y' = +x poole, 'xy' = mõlemas suunas (pildid nimi_x ja nimi_y);
+   o olekud (pildid nimi_olek). Võti = pakk. */
+(function (G) {
+const R = G.RPG = G.RPG || {};
+const tuli = { r: 6, v: [1, .56, .2], h: 1.2, vir: .25 }, kyynal = { r: 4, v: [1, .66, .32], h: 1.3, vir: .15 }, sini = { r: 4, v: [.35, .75, 1], h: .8, vir: .3 }, tr = { r: 4.5, v: [1, .28, .12], h: .6, vir: .1 };
+R.PAKIASJAD = {
+  yhis: {
+    kirst: { k: 'rautatud puukirst', a: [.9, .6], h: .7, o: ['kinni', 'lahti'] }, kirst_suur: { k: 'suur kirjatud pruudikirst, kuldne kiri', a: [1.2, .7], h: .9, o: ['kinni', 'lahti'] },
+    tynn: { k: 'tammevaat', v: 2, r: .35, h: .9 }, kast: { k: 'laudadest kast', v: 2, a: [.7, .7], h: .7 }, kotid: { k: 'viljakotid hunnikus', r: .45, h: .6 }, korv: { k: 'vitstest korv', r: .25, h: .35 },
+    lokkease: { k: 'kividest ring, söed ja halud (leek on eraldi efekt)', r: .5, h: .3, l: tuli }, torvik: { k: 'maasse löödud tõrvik (leek eraldi)', r: .12, h: 1.6, l: tuli }, latern: { k: 'post, mille küljes ripub raudlatern', r: .15, h: 2.1, l: kyynal },
+    teekivi: { k: 'püstine kivi raiutud ringidega, mille sees kumab soe valgus: kiirrändamise koht', r: .5, h: 1.9, b: 0, l: { r: 5, v: [1, .7, .35], h: 1, vir: .05 }, o: ['kustus', 'sees'] },
+    trepp_alla: { k: 'kivitrepp auku', m: 1, h: 0 }, trepp_yles: { k: 'kivitrepp üles, valgus ülevalt', a: [1.6, 1], h: 1.6 }, luugike: { k: 'puust luuk maas', m: 1, h: .1, o: ['kinni', 'lahti'] },
+    kivi: { k: 'sammaldunud maakivi', v: 4, r: .4, h: .6 }, rahn: { k: 'suur rändrahn', v: 3, r: 1.1, h: 1.7, b: 1 }, poosas: { k: 'sügisene põõsas', v: 3, r: .35, h: 1, t: 1 }, luud: { k: 'luuhunnik', v: 2, r: 0, h: .2, m: 1 }, kolju: { k: 'kolju ja paar konti', r: 0, h: .15, m: 1 },
+    silt: { k: 'puust teeviit', r: .12, h: 1.7 }, vanker: { k: 'vana puuvanker', a: [2.6, 1.3], h: 1.4 }, ratas: { k: 'murdunud vankriratas', r: .3, h: .8 }, rohi: { k: 'kõrge kuivanud rohututt', v: 4, r: 0, h: .5, t: 1 }, seened: { k: 'seenepere', v: 2, r: 0, h: .2 }
+  },
+  kyla: {
+    rehielamu: { k: 'suur palkidest rehielamu kõrge õlgkatusega, uks ja kaks väikest akent, millest paistab tuli', v: 2, a: [9, 6], h: 6.5, b: 1, l: kyynal }, ait: { k: 'väike palkait räästaalusega', a: [4, 3], h: 3.8, b: 1 }, saun: { k: 'suitsusaun mättakatusega', a: [4, 3.4], h: 3.2, b: 1 },
+    sepikoda: { k: 'lahtise esiküljega sepikoda, ääs hõõgub', a: [5, 4], h: 4, b: 1, l: tuli }, varjualune: { k: 'kaubitseja varjualune riidest katusega, kaubad riputatud', a: [3, 2.2], h: 2.6, l: kyynal }, kiik: { k: 'suur puust külakiik', a: [4, 1.6], h: 4 }, kaev: { k: 'kooguga kaev, kivist rake', r: .8, h: 3.6 },
+    alasi: { k: 'alasi pakul', r: .4, h: .9 }, laud: { k: 'pikk puulaud kruusidega', a: [2, .9], h: .8, l: kyynal }, pink: { k: 'puupink', a: [1.6, .4], h: .5 }, puuriit: { k: 'korralik puuriit', a: [2.4, .8], h: 1.3 }, heinakuhi: { k: 'heinakuhi varda ümber', r: 1.1, h: 2.4 },
+    aed: { k: 'vitsaed, üks meeter', v: 2, s: 'xy', a: [1, .2], h: 1.1 }, varav: { k: 'puust jalgvärav', s: 'xy', a: [1.2, .2], h: 1.2 }, ounapuu: { k: 'raagus õunapuu paari õunaga', v: 2, r: .3, h: 3.4, t: 1 }, malestussein: { k: 'puust sein täis kootud kindaid, iga kinnas üks nimi', a: [3, .4], h: 2.2, l: kyynal }, kuivatus: { k: 'nöör rippuvate võrkude ja kaladega', a: [2.4, .3], h: 1.8 }, taru: { k: 'õõnestatud pakktaru', r: .3, h: 1.2 }
+  },
+  rand: {
+    paat: { k: 'kaldale tõmmatud puupaat', a: [3.4, 1.3], h: .9 }, vrakk: { k: 'liiva vajunud laeva ribid', a: [5, 2.4], h: 2.4 }, vorgud: { k: 'võrgud vaiadel', a: [2.6, .4], h: 1.7 }, ankur: { k: 'roostes ankur', r: .4, h: 1.45 }, puunott: { k: 'mere uhutud valge puutüvi', a: [2.4, .5], h: .5 },
+    rannakivi: { k: 'märg hall rannakivi', v: 3, r: .7, h: .8 }, korkjad: { k: 'kõrkjatutt', v: 3, r: 0, h: 1.4, t: 1 }, onn: { k: 'kaluri laudonn', a: [3.4, 2.8], h: 3, b: 1 }
+  },
+  talud: {
+    rehi_vare: { k: 'sissevajunud katusega põlenud rehi', v: 2, a: [8, 5.5], h: 4.5, b: 1 }, korsten: { k: 'üksik mantelkorsten, maja ümber ei ole', a: [1.4, 1.4], h: 3.6, b: 1 }, ader: { k: 'puuader mullas', r: .4, h: .8 }, hernehirmutis: { k: 'räbaldunud hernehirmutis', r: .15, h: 1.9 },
+    kiviaed: { k: 'laotud kiviaed, üks meeter', v: 3, s: 'xy', a: [1, .6], h: .9 }, kapsad: { k: 'mädanenud kapsad reas', v: 2, r: 0, h: .3 }, kask: { k: 'kask kollaste lehtedega', v: 3, r: .22, h: 7, t: 1 }, kuusk: { k: 'tihe kuusk', v: 3, r: .3, h: 8, t: 1, b: 1 }, kadakas: { k: 'sambakujuline kadakas', v: 2, r: .4, h: 2.4 }, koerakuut: { k: 'tühi koerakuut ketiga', a: [1, .8], h: .9 }
+  },
+  katku: {
+    haud: { k: 'värske mullahunnik', v: 3, r: 0, h: .35 }, rist: { k: 'puust hauarist', v: 4, r: .12, h: 1.3 }, ratasrist: { k: 'vana kivist ratasrist, sammaldunud', v: 2, r: .3, h: 1.4 }, yhishaud: { k: 'pikk avatud haud, lubjatud, linades kogud', m: 1, a: [5, 2], h: .1 }, surilina: { k: 'linasse mähitud kogu', v: 2, r: 0, h: .3 }, surnukaru: { k: 'surnukäru ühe rattaga, tühi', a: [2, 1.1], h: 1.2 }, labidas: { k: 'mulda löödud labidas', r: .1, h: 1.2 }, lubi: { k: 'lubjatünn ja kühvel', r: .4, h: .9 }, nukk: { k: 'väike kaltsunukk hauakünkal', r: 0, h: .25 }, leinakask: { k: 'raagus kask lintidega', v: 2, r: .22, h: 6, t: 1 }
+  },
+  kirik: {
+    kirikuuks: { k: 'kiriku lubjatud esisein kaarukse ja seitsme tühja nišiga', a: [7, 1.2], h: 6.5, b: 1 }, sammas: { k: 'jäme kivisammas', v: 2, r: .45, h: 3, b: 1 }, sammas_murd: { k: 'murdunud sammas', r: .5, h: 1.2 }, kirikupink: { k: 'puust kirikupink', v: 2, a: [2.2, .6], h: 1 }, altar: { k: 'altar lõhkise linaga', a: [2.2, 1], h: 1.2 }, kantsel: { k: 'puust kantsel', a: [1.3, 1.3], h: 3.4 }, ristimiskivi: { k: 'kivist ristimiskivi', r: .45, h: 1 }, kell: { k: 'maha kukkunud kirikukell', r: .7, h: 1.2 },
+    kyynlajalg: { k: 'rauast mitmeharuline küünlajalg', r: .2, h: 1.5, l: Object.assign({}, kyynal, { h: 1.5 }) }, sarkofaag: { k: 'kivist sarkofaag', v: 2, a: [2.2, 1], h: 1 }, puusark: { k: 'puusärk', a: [2, .8], h: .6, o: ['kinni', 'lahti'] }, hauaplaat: { k: 'raiutud hauaplaat põrandas', v: 3, m: 1, h: 0 }, nissluud: { k: 'nišš koljudega', s: 'xy', h: 1.6 }, seinakyynal: { k: 'seinaküünal', s: 'xy', h: 1.7, l: Object.assign({}, kyynal, { h: 1.63 }) }, ahelad: { k: 'seinast rippuvad ahelad', s: 'xy', h: 1.8 }, amblikuvork: { k: 'nurga ämblikuvõrk', s: 'xy', h: 2.2 }, urnid: { k: 'savist urnid', v: 2, r: .3, h: .6 }
+  },
+  raba: {
+    kuivpuu: { k: 'surnud hall mänd', v: 3, r: .2, h: 4.5 }, rabamand: { k: 'kidur rabamänd', v: 3, r: .2, h: 2.6, t: 1 }, matas: { k: 'puhmastega mätas', v: 4, r: 0, h: .4 }, turbahunnik: { k: 'laotud turbapätsid', a: [1.6, 1], h: 1.1 }, katus: { k: 'vee alt paistev õlgkatus', v: 2, a: [6, 4], h: 2.4, b: 1 }, kaevukook: { k: 'viltu vajunud kaevukook', r: .3, h: 4 }, kellatorn: { k: 'poolenisti uppunud puust kellatorn', a: [3, 3], h: 7, b: 1 }, vaikell: { k: 'rabasse vajunud kirikukell, serval kirjajäänus', r: .8, h: .9 }, pilliroog: { k: 'tihe pilliroog', v: 3, r: 0, h: 2, t: 1 }, laudtee_ots: { k: 'murdunud laudtee ots', v: 2, m: 1, h: .15 }, virvakas: { k: 'sinakas leek kõrre otsas', r: 0, h: .7, l: sini }
+  },
+  ussi: {
+    tilgakivi: { k: 'tilkekivi maast', v: 3, r: .4, h: 1.8, b: 1 }, munad: { k: 'nahkjad ussimunad pesas', v: 2, r: .5, h: .6 }, ussinahk: { k: 'maha aetud hiiglaslik ussinahk', m: 1, h: .3 }, piimakauss: { k: 'väike puust piimakauss', r: 0, h: .15 }, kuldhunnik: { k: 'rabast leitud ohvrikuld ja sõled', r: .7, h: .5, l: { r: 3, v: [1, .8, .35], h: .4, vir: .05 } }, kuma_seen: { k: 'helendavad seened', v: 3, r: 0, h: .4, l: { r: 3, v: [.3, .9, .7], h: .3, vir: .05 } }, juurikas: { k: 'laest rippuvad ja maast tõusvad juured', v: 3, r: .35, h: 2.2 }
+  },
+  mets: {
+    mand: { k: 'kõrge mänd', v: 3, r: .28, h: 9, t: 1 }, tamm: { k: 'vana tamm pruunide lehtedega', v: 2, r: .6, h: 8, t: 1, b: 1 }, lepp: { k: 'raagus lepp', v: 2, r: .2, h: 5.5, t: 1 }, kand: { k: 'sammaldunud känd', v: 3, r: .4, h: .7 }, tyvi: { k: 'langenud puutüvi', v: 2, a: [3.4, .8], h: .8 }, sonajalg: { k: 'pruunistunud sõnajalad', v: 3, r: 0, h: .6, t: 1 }, sipelgapesa: { k: 'sipelgapesa', r: .6, h: .9 }, hiietamm: { k: 'hiiglaslik püha tamm, okstel sajad riideribad', r: 1.3, h: 10, t: 1, b: 1, l: kyynal }, ohvrikivi: { k: 'lohkudega ohvrikivi, lohkudes vesi ja mündid', r: .9, h: .8 }, nimekivi: { k: 'püstine kivi, millelt on nimi maha kraabitud', v: 3, r: .45, h: 1.8 }, lindipuu: { k: 'noor kask lintidega', v: 2, r: .15, h: 3.6, t: 1 }, kalme: { k: 'kivikirstkalme ring', a: [4, 4], h: .7 }, luukell: { k: 'okste küljes rippuvad luud', r: 0, h: 2.4, t: 1 }, seenering: { k: 'nõiaring kärbseseentest', m: 1, h: .2 }
+  },
+  juured: {
+    juuresammas: { k: 'maast lakke keerduv jäme juur', v: 3, r: .6, h: 3, b: 1 }, vaik: { k: 'hõõguv merevaigukarva vaigutilk', v: 3, r: .35, h: .8, l: { r: 4, v: [1, .62, .18], h: .5, vir: .05 } }, kirves: { k: 'tüvesse löödud kirves', s: 'xy', h: 1.5 }, pesa: { k: 'juurtest pesa luudega', r: .7, h: .6 }, kookon: { k: 'juurtesse mässitud kogu', v: 2, r: .35, h: 1.9 }
+  },
+  park: {
+    hekk: { k: 'pügatud, nüüd metsistunud hekk, üks meeter', v: 2, a: [1, 1], h: 2, b: 1 }, hekk_madal: { k: 'madalaks pügatud hekk, üks meeter', a: [1, 1], h: 1.1 }, kuju: { k: 'marmorkuju alusel, nägu maha raiutud', v: 3, a: [.9, .9], h: 2.5 }, purskkaev: { k: 'kuiv purskkaev kala kujuga', r: 1.8, h: 2 }, kivipink: { k: 'kivist pink', a: [1.6, .5], h: .5 }, vaas: { k: 'kivivaas kuivanud roosidega', r: .35, h: 1.3 }, raudvarav: { k: 'kõrge sepistatud raudvärav', a: [3.2, .3], h: 3.2, o: ['kinni', 'lahti'] }, lehtla: { k: 'valge lehtla, värv koorub', a: [3.4, 3.4], h: 4 }, parklatern: { k: 'malmist laternapost', r: .15, h: 2.8, l: Object.assign({}, kyynal, { h: 2.4 }) }, told: { k: 'ümberläinud tõld', a: [3.2, 1.7], h: 1.8 }, moisafassaad: { k: 'härrastemaja esikülg sammaste ja trepiga', a: [14, 2], h: 8, b: 1, l: kyynal }
+  },
+  mois: {
+    pikklaud: { k: 'pikk kaetud söögilaud, toit hallitanud', a: [4, 1.3], h: .9 }, tool: { k: 'kõrge seljatoega tool', v: 3, r: .28, h: 1.2 }, tugitool: { k: 'lõhkine sametist tugitool', v: 2, r: .4, h: 1.1 }, riiul: { k: 'raamaturiiul', v: 2, s: 'xy', a: [1.6, .5], h: 2.3, b: 1 }, kamin: { k: 'marmorkamin tulega', s: 'xy', a: [2, .7], h: 2, l: tuli }, maal: { k: 'õlimaal raamis, nägu on maha põletatud', v: 3, s: 'xy', h: 2.1 }, peegel: { k: 'kõrge kuldraamis peegel', s: 'xy', h: 2.2 }, klavessiin: { k: 'klavessiin', a: [1.7, 1], h: 1.6 }, kapp: { k: 'sahtlitega kapp', s: 'xy', a: [1.3, .5], h: 1.4 }, voodi: { k: 'baldahhiiniga voodi', a: [2.2, 1.7], h: 2.45 }, lyhter: { k: 'alla kukkunud kroonlühter', r: .8, h: .8, l: kyynal }, raudmees: { k: 'tühi turvis alusel', r: .35, h: 1.9 }, kapikell: { k: 'seisev kapikell', s: 'xy', a: [.6, .4], h: 2.2 }, nimetahvel: { k: 'suur vasest tahvel nimega ASCHENFELDT', a: [1.6, .4], h: 2, o: ['terve', 'katki'] }, sambad: { k: 'marmorsammas', r: .4, h: 3, b: 1 }
+  },
+  rauakoda: {
+    sulatusahi: { k: 'suur telliskivist sulatusahi, suu hõõgub', a: [3, 2.4], h: 3.4, b: 1, l: { r: 8, v: [1, .42, .12], h: 1, vir: .15 } }, haamer: { k: 'vesirattaga suur sepavasar', a: [2.6, 1.4], h: 2.4 }, loots: { k: 'nahast lõõts', a: [1.6, .9], h: 1.2 }, valuvorm: { k: 'liivavormid hõõguva rauaga', v: 2, a: [1.6, .9], h: .4, l: { r: 3, v: [1, .4, .1], h: .3, vir: .1 } }, kangid: { k: 'taevaraua kangid virnas', a: [1.2, .8], h: .6, l: tr }, kett: { k: 'laest rippuv kett konksuga', r: 0, h: 3 }, kraana: { k: 'puust kraana', a: [1.4, 1.4], h: 3.4 }, soehunnik: { k: 'sütehunnik', r: .8, h: .7 }
+  },
+  kaevandus: {
+    tugipost: { k: 'kaevanduse tugipostid ja tala', s: 'xy', h: 2.6 }, vagonett: { k: 'maagivagonett', a: [1.4, .9], h: 1 }, roobas: { k: 'rööpad, üks meeter', s: 'xy', m: 1, h: .08 }, kaevurilamp: { k: 'post õlilambiga', r: .12, h: 1.7, l: Object.assign({}, kyynal, { h: 1.52 }) }, maak: { k: 'maagihunnik kirkaga', r: .6, h: .7 }, kristall: { k: 'hõõguvpunane taevaraua kristallikobar', v: 4, r: .45, h: 1.3, l: tr }, redel: { k: 'redel üles pimedusse', s: 'xy', h: 2.8 }, lohkeaine: { k: 'püssirohutünnid', r: .45, h: .9 }
+  },
+  sulg: {
+    seitsekuju: { k: 'muistne kivist kogu, nägu sile', v: 3, a: [1, 1], h: 2.8, b: 1 }, suletykk: { k: 'nimekivi, mille sees hõõgub joon', r: .5, h: 1.6, o: ['kustus', 'sees'], l: tr }, suleuks: { k: 'ümmargune kivist uks seitsme süvendiga', a: [4, .8], h: 3.8, b: 1, o: ['kinni', 'lahti'] }, tulekauss: { k: 'kivist tulekauss (leek eraldi)', r: .5, h: 1.1, l: tuli }, murtudsammas: { k: 'muistne murtud sammas', v: 2, r: .5, h: 1.8 }
+  },
+  haud: {
+    ribi: { k: 'taevarauast hiigelribi, praod hõõguvad', v: 3, r: .7, h: 5, b: 1, l: tr }, tykk: { k: 'maast turritav taevaraua kamakas', v: 3, r: .6, h: 1.2, l: tr }, nimepuu: { k: 'mustast rauast puu, lehtede asemel nimesildid', v: 2, r: .4, h: 4 }, kaed: { k: 'liivaklaasist tõusvad käed', v: 2, r: 0, h: .8 }, syda: { k: 'maast poolenisti paistev kustunud päike: hiiglaslik rauakera pragudega', r: 3, h: 4.5, b: 1, l: { r: 12, v: [1, .25, .1], h: 2, vir: .1 } }
+  }
+};
+R.ASJAD = {};
+for (const pk in R.PAKIASJAD) for (const n in R.PAKIASJAD[pk]) R.ASJAD[n] = Object.assign({ pakk: pk, v: 1, r: 0, h: 1 }, R.PAKIASJAD[pk][n]);
+
+/* Maapinnad: tasase ülaltvaate õmbluseta tekstuur 512 × 512 pikslit, katab 4 × 4 m. vesi: 1 = mootor joonistab veena (tekstuur on põhi). */
+R.PINNAD = {
+  muru: 'sügisene muru, kohati pruun', kulu: 'kahvatu kulu', muda: 'märg muda jälgedega', tee: 'pinnastee vankrirööbastega', munakivi: 'munakivisillutis', pold: 'küntud põld vagudega', liiv: 'rannaliiv kivikestega', adru: 'adru ja klibu', meri: { k: 'tume merevesi', vesi: 1 },
+  sammal: 'paks sammal', turvas: 'must turvas', rabavesi: { k: 'pruun rabavesi', vesi: 1 }, laudtee: 'niisked lauad', mets: 'okkad, oksad ja muld', lehed: 'langenud kaselehed', muld: 'kaevatud hauamuld', kiriku: 'kiriku kivipõrand', krypt: 'tumedad krüptiplaadid', koobas: 'niiske koopapõrand', juurepind: 'mulla sees põimuvad juured',
+  parkett: 'kalasabaparkett, kriimuline', vaip: 'tume punane vaip mustriga', ruudud: 'must-valged kiviplaadid', tellis: 'tellispõrand', raudplaat: 'needitud raudplaadid', tuhk: 'tuhk ja söed', kruus: 'kaevanduse killustik', taevapind: 'must rauakoorik hõõguvate pragudega', klaas: 'sulanud ja tardunud liivaklaas', hall: 'härmatanud rohi'
+};
+/* Seinad: õmbluseta tekstuur 512 × 333 pikslit, katab 4 m laiust ja 2,6 m kõrgust. Mootor joonistab seina kastina (kaks külge ja pealt). */
+R.SEINAD = {
+  kirikusein: 'lubjatud paekivi, krohv koorub', kryptsein: 'suured tumedad kiviplokid', palk: 'tahutud palkide sein, takku vahel', koopasein: 'märg kaljusein', turbasein: 'kihiline turbasein juurtega', juuresein: 'põimunud jämedad juured', tapeet: 'tumeroheline mustriga tapeet, all puitpaneel', tellissein: 'tahmane tellissein', raudsein: 'needitud raudplaadid', kaevur: 'kaljusein puutugedega', sulesein: 'raiutud paekivi, reljeefis näota inimesed', taevasein: 'must taevaraud hõõguvate pragudega'
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = R;
+})(typeof window !== 'undefined' ? window : globalThis);
