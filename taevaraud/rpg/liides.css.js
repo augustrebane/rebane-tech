@@ -376,7 +376,7 @@ U.CSS = `
 .tr-aratund .tr-suurpilt{position:relative;width:132px;height:172px;display:grid;place-items:center}
 .tr-aratund .tr-suurpilt canvas{width:132px;height:172px;object-fit:contain}
 .tr-aratund .tr-read{position:relative;width:100%;display:flex;flex-direction:column;gap:7px;text-align:center}
-.tr-aratund h3{font:600 clamp(28px,8vw,38px)/1.02 var(--f-pealk);color:var(--c);text-shadow:0 2px 4px #000,0 0 22px var(--c);text-wrap:balance}
+.tr-aratund h3{text-align:center;font:600 clamp(28px,8vw,38px)/1.02 var(--f-pealk);color:var(--c);text-shadow:0 2px 4px #000,0 0 22px var(--c);text-wrap:balance}
 .tr-aratund .r{font:500 17px/1.3 var(--f-sans);transition:opacity .45s,filter .45s;text-wrap:balance}
 .tr-aratund .r.ootel{opacity:0;filter:blur(5px)}
 .tr-aratund .r.erivagi{color:#ffd9a8}
@@ -768,6 +768,7 @@ U.CSS = `
 .tr-reake .tr-nupp{align-self:center}
 .tr-konto{display:flex;align-items:center;justify-content:center;gap:9px;margin:1px 0 0;font:500 15px/1.25 var(--f-sans);color:#e6d8ba;text-align:center;text-shadow:0 1px 3px #000,0 0 10px #000}
 .tr-helita{min-height:44px;align-self:center;padding:4px 14px;background:none;border:0;cursor:pointer;font:500 15px/1.25 var(--f-sans);color:#e6d8ba;text-shadow:0 1px 3px #000,0 0 10px #000}
+.tr-versioon{margin:0;text-align:center;font:400 14px/1.3 var(--f-sans);color:#b8ab8e;text-shadow:0 1px 2px #000,0 0 8px #000}
 .tr-helita u{color:#ffd58a;text-underline-offset:3px}
 .tr-konto i{flex:none;width:9px;height:9px;border-radius:50%;background:#8c7f68;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
 .tr-konto[data-olek=korras] i{background:var(--roh)}

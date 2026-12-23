@@ -2,7 +2,7 @@
 /* VI Taevaraud: 2,5D rüüstamis-RPG. See fail ainult registreerib mängu ja laeb ülejäänu alles siis, kui mäng käivitatakse.
    Mäng ise on kaustas demo/rpg/, lepingud ja lugu kaustas rpg/. */
 {
-const FAILID = ['alus', 'asjad', 'reeglid', 'oskused', 'koletised', 'koletised-bossid', 'sim-ruum', 'sim-lahing', 'sim-meel', 'sim', 'loot-andmed', 'loot-nimega', 'loot', 'loot-eri', 'loot-sepp', 'valimus', 'kunst/valimus',
+const FAILID = ['alus', 'versioon', 'asjad', 'reeglid', 'oskused', 'koletised', 'koletised-bossid', 'sim-ruum', 'sim-lahing', 'sim-meel', 'sim', 'loot-andmed', 'loot-nimega', 'loot', 'loot-eri', 'loot-sepp', 'valimus', 'kunst/valimus',
   'lugu', 'lugu-dialoogid', 'lugu-koodeks', 'lugu-esemed', 'maailm', 'maailm-ehitaja', 'maailm-asustus', 'maailm-seaded', 'maailm-valjas', 'maailm-sees', 'maailm-kyla', 'yl', 'kaev', 'koju', 'konto',
   'mootor-sheiderid', 'mootor-tekstuurid', 'mootor-fx', 'mootor', 'heli', 'liides.css', 'liides-pildid', 'liides-ikoonid', 'liides', 'liides-hud', 'liides-sildid', 'liides-sisend', 'liides-ese', 'liides-kott', 'liides-kangelane', 'liides-saar', 'liides-kaart', 'liides-raamat', 'liides-kyla', 'liides-sepp', 'liides-konto', 'liides-ekraanid', 'mang'];
 
