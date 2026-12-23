@@ -7,12 +7,12 @@ const num = v => (typeof v === 'number' && isFinite(v) ? v : 0), kaks = n => Str
 /* aeg eesti kombel: „täna kell 14.20", „eile kell 9.05", „21.12 kell 9.05" */
 U.kunas = t => { if (!(t > 0)) return ''; const d = new Date(t), n = new Date(), p = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), v = Math.round((p(n) - p(d)) / 864e5); return (v === 0 ? 'täna' : v === 1 ? 'eile' : d.getDate() + '.' + (d.getMonth() + 1) + (d.getFullYear() !== n.getFullYear() ? '.' + d.getFullYear() : '')) + ' kell ' + d.getHours() + '.' + kaks(d.getMinutes()); };
 const LAUSE = {
-  otsin: 'Vaatan, kas sinu kontol on salvestus…', tyhi: 'Sinu kontol kangelasi veel ei ole.', korras: 'Salvestub sinu Claude’i kontole.', seade: 'Salvestub ainult sellesse seadmesse.',
+  otsin: 'Vaatan, kas sinu kontol on salvestus…', tyhi: 'Sinu kontol kangelasi veel ei ole.', korras: 'Salvestub sinu kontole.', seade: 'Salvestub ainult sellesse seadmesse.',
   viga: 'Kontoga ei saa ühendust. Seis on selles seadmes alles.', tais: 'Kontole enam ei mahu. Seis on selles seadmes alles.', uuem: 'Kontol on uuema mängu seis. Lae leht uuesti.', lahku: 'Kontol on teine seis. Vali, kumba jätkad.'
 };
 const SELGITUS = {
-  korras: 'Sama kangelase leiad igast seadmest, kus oled Claude’i sisse logitud. Seda näed ainult sina.', tyhi: 'Kui teed kangelase, salvestub ta sellesse seadmesse ja sinu kontole.',
-  seade: 'Kontole salvestamiseks pead olema Claude’i sisse logitud ja lehe omanik peab andma sulle kaasalööja õiguse (Contributor).'
+  korras: 'Sama kangelase leiad igast seadmest, kus oled sisse logitud. Seda näed ainult sina.', tyhi: 'Kui teed kangelase, salvestub ta sellesse seadmesse ja sinu kontole.',
+  seade: 'Kui logid sisse, leiad sama kangelase igast seadmest.'
 };
 U.osad.konto = L => {
   const h = U.h, m = L.m, olek = () => (m.konto ? m.konto.olek : 'seade'), kuhu = K => (((R.maailm || {}).alad || {})[(K.edu || {}).ala] || {}).nimi || '';

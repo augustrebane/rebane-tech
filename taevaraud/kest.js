@@ -12,12 +12,12 @@ const Arcade = (() => {
   } catch (e) { /* vigane või puuduv salvestus: alustame puhtalt */ }
   const salvesta = () => { try { localStorage.setItem(VOTI, JSON.stringify(seis)); } catch (e) { /* salvestus võib olla keelatud */ } };
 
-  let def = null, inst = null, viimane = 0;
+  let def = null, inst = null, viimane = 0, kaib = false;
   const env = { W: 0, H: 0, mem: {}, sfx: { get: () => seis.sound, set(v) { seis.sound = !!v; salvesta(); }, tap() {} }, disk: null };
   const lahkumas = () => { try { if (inst && inst.bye) inst.bye(); } catch (e) { /* ei sega */ } };
 
   function kaader(t) {
-    if (!inst) return;
+    if (!inst) { kaib = false; return; }
     const dt = viimane ? Math.min(0.034, Math.max(0, (t - viimane) / 1000)) : 0.016;
     viimane = t;
     inst.update(dt);
@@ -28,13 +28,18 @@ const Arcade = (() => {
     const id = s => (s ? def.id + '@' + s : def.id);
     env.W = innerWidth; env.H = innerHeight;
     env.disk = { load: s => seis.idle[id(s)] || null, save(v, s) { seis.idle[id(s)] = v; salvesta(); } };
-    inst = def.make(env, null); viimane = 0; requestAnimationFrame(kaader);
+    inst = def.make(env, null); viimane = 0; if (!kaib) { kaib = true; requestAnimationFrame(kaader); }
   }
+  /* Mäng algab avalehelt uuesti (sisse- ja väljalogimine). vahel(disk) saab seadmes olevat seisu muuta siis, kui vana mäng on oma töö lõpetanud. */
+  function uuesti(vahel) { if (inst) { lahkumas(); inst.havita(); inst = null; } if (vahel) vahel(env.disk); alusta(); }
 
   addEventListener('keydown', e => { if (e.key === 'Escape' && inst && inst.onEsc && inst.onEsc()) e.preventDefault(); });
   addEventListener('pagehide', lahkumas);
   document.addEventListener('visibilitychange', () => { if (document.hidden) lahkumas(); });
   addEventListener('pageshow', e => { if (e.persisted && !inst) location.reload(); });      // brauseri „Tagasi" pärast lahkumist
 
-  return { add(d) { def = d; }, alusta, _dbg: () => ({ state: 'play', inst, def, env }) };
+  return {
+    add(d) { def = d; if (window.Konto && Konto.sees) d.failid.splice(d.failid.indexOf('liides-konto') + 1, 0, '../konto/liides'); },      // kontode kaardid mängu liidesesse
+    alusta, uuesti, _dbg: () => ({ state: 'play', inst, def, env })
+  };
 })();

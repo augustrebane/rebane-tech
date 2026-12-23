@@ -19,12 +19,14 @@
   * { box-sizing:border-box; }
   #stage { position:fixed; inset:0; overflow:hidden; }
   noscript { position:absolute; inset:0; display:grid; place-items:center; padding:24px; color:#d9cdb4; font:500 17px/1.5 Georgia, serif; text-align:center; }
-  /* Kontole salvestamine töötab ainult Claude'i lehel; siin jääb alles lause „Salvestub ainult sellesse seadmesse." */
-  .tr-konto[data-olek=seade] small { display:none; }
+  .kontota .tr-konto small { display:none; }      /* kontod on väljas (konto/seaded.js): sisselogimisest juttu ei tee */
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Taevaraud"><div id="ov" hidden></div><noscript>Taevaraua mängimiseks lülita brauseris JavaScript sisse.</noscript></main>
+<script src="konto/seaded.js"></script>
+<script src="konto/konto.js"></script>
+<script>document.documentElement.classList.toggle('kontota', !Konto.sees);</script>
 <script src="kest.js"></script>
 <script src="js/f6-taevaraud.js"></script>
 <script>Arcade.alusta();</script>

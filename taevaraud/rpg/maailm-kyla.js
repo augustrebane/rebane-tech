@@ -50,6 +50,7 @@ X.kyla = (rnd0, o) => {
   // punane õhtu: kogu küla seisab rannas näoga mere poole, Miina kõige ees, jalad vees
   else { E.npcKindel = 1; npc('ell', 25.5, 27.6, 6); npc('miina', 27.5, c(27.5) + .9, 6); npc('laas', 30.5, 29.4, 6); npc('rein', 34.5, 27.4, 6); npc('holst', 21.6, 28.8, 6); npc('viiu', 23.4, 25.4, 6); npc('tonis', 32.6, 25.6, 6); npc('jupp', 36.6, 30.2, 6); npc('kylamees', 19.6, 26.4, 6); npc('kylanaine', 28.6, 24.4, 6); npc('kylamees2', 38.4, 28.4, 6); }
   { const T0 = (R.lugu && R.lugu.tegelased) || {}; for (const z of E.npc) { const kui = !hommik && T0[z.id] && T0[z.id].kui; if (kui) { z.kui = kui; if (!M.kehtib(kui, o.K)) z.peidus = 1; } } }
+  E.kohad.koju = { x: 39.6, y: 38.6, r: 2 };      // siia jõuab see, keda koju hüütakse: teeristile, kust on kõigi juurde ühtviisi lühike maa
   E.algus = { x: 37, y: 35 }; if (!E.kohad.algus) E.kohad.algus = { x: 37, y: 35, r: 3 }; E.kohad.lopp = { x: 43, y: 34, r: 3 }; E.kohad.saladus = { x: 56, y: 57, r: 3 };
   for (const z of E.npc) E.kohad['npc_' + z.id] = { x: z.x, y: z.y, r: 2 };
   const vee = (x, y) => y < c(x) + 7; E.aar({ vaba: vee, korge: [[3, 'kask', .85, 1.15], [3, 'kuusk', .8, 1.15]], kesk: [[2, 'kadakas', .8, 1.1], [2, 'poosas', 1.1, 1.4], [1, 'ounapuu', .8, 1]], madal: [[5, 'poosas', .8, 1.25], [1.2, 'kivi', .8, 1.3], [1, 'kadakas', .5, .8]], alus: [[5, 'rohi', .9, 1.3]], pind: 'kulu' });

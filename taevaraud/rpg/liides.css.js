@@ -133,6 +133,15 @@ U.CSS = `
 .tr .tr-mini{border-radius:50%}
 .tr-mini::after{content:'';position:absolute;inset:0;background:var(--p-kaardirong) center/100% 100%;pointer-events:none}
 .tr-kiir{display:flex;gap:8px;right:8px}
+.tr .tr-koju.tuhm{opacity:.62}
+.tr .tr-koju.ootab{box-shadow:0 0 0 2px rgba(255,170,80,.75),0 0 14px 2px rgba(255,140,50,.5)}
+.tr .tr-koju.kaib{box-shadow:0 0 0 2px #ffcf7a,0 0 18px 4px rgba(255,190,90,.65)}
+.tr.tr .tr-nupp.tr-koju>.tr-klahv{position:absolute;right:-9px;bottom:-9px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;font:700 14px/1 var(--f-sans);background:#17120e;border:1px solid #6b5b44;color:var(--linane2);pointer-events:none}
+.tr-kojuriba{left:50%;top:59%;transform:translateX(-50%);width:min(78vw,330px);text-align:center;pointer-events:none}
+.tr-kojuriba p{margin:0 0 7px;font:600 19px/1.2 var(--f-tekst);color:#ffe6b8;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 14px #000}
+.tr-kojuriba>div{height:9px;border:1px solid #6b5432;background:rgba(10,7,5,.82);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.tr-kojuriba i{display:block;height:100%;transition:transform .08s linear;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#8a4a16,#ffb84f 70%,#fff0c4)}
+.tr-kojuriba.tagasi i{background:linear-gradient(90deg,#5a1e10,#ff7a3c 70%,#ffd9b0)}
 .tr-staat{display:flex;gap:4px;flex-wrap:wrap}
 .tr-staat i{position:relative;isolation:isolate;width:28px;height:28px;display:grid;place-items:center;border:1.5px solid #6b5b44;background:var(--c,#2a2018);color:#fff}
 .tr-staat i::after{content:'';position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.62) calc((1 - var(--k,1))*1turn),transparent 0)}

@@ -7,22 +7,31 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 - Repo loodi 23.12 (avalik). Harus `main` on ajutine avaleht, `CNAME` (rebane.tech) ja `.nojekyll`; töö käib harul `arendus`.
 - Domeen on registreeritud Zone.ee-s. Omanik muudab DNS-i: neli A-kirjet (185.199.108.153, .109.153, .110.153, .111.153) ja CNAME `www` → `augustrebane.github.io`. NS-kirjeid ei muudeta.
+- 23.12: rebane.tech ja HTTPS töötavad.
 - GitHub Pages: allikas `main` / juurkaust. Kui kohandatud domeen ja HTTPS pole veel sees, peab omanik need repo seadetes (Settings → Pages) sisse lülitama.
+
+## Avaleht (23.12.2026)
+
+- Omaniku soov: rebaseteemaline avaleht, millel praegu mänge ega muud ei mainita (see kaalub üles CLAUDE.md lause lingi kohta avalehel, kuni omanik ütleb teisiti). Mõte: soome keeles on virmalised „rebasetuled"; virmalised algavad rebase saba otsast.
+- Kõik on failis `index.html` (WebGL-taevas, SVG-rebane, sädemed), kirjatüüp `font/bricolage.woff2` (OFL). Vaadatud neljas mõõdus Chromiumis.
 
 ## Taevaraud (23.12.2026)
 
-- Omaniku soov: mäng aadressil `rebane.tech/taevaraud`, faviconid avalehele ja mängule, mängule kontode loomine.
-- Harul `arendus` on valmis kaust `taevaraud/`, avalehe kaart ja ikoonid. **Avaldamata**, kuni omanik kirjutab „Kinnitan".
-- `taevaraud/js/` ja `taevaraud/rpg/` on muutmata koopia repost `Gaming` (commit `e5e467d`, kaust `demo/`, ilma failita `rpg/liides-naidis.js`). Mängu muudetakse seal ja kopeeritakse siia. Selle lehe oma on ainult `index.html`, `kest.js` (demo mootori asendus), `kaas.jpg` ja ikoonid.
-- Seis salvestub seadmesse (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased siia üle ei tule.
-- Kontrollitud Chromiumis telefoni ja arvuti laiusel: mängu testid `f6.js` osad `seis`, `kaev` ja `alad` (rand, kyla, mets), nupp „Lahku" ja brauseri „Tagasi". Testi `seis` viimane kontroll ootab demolehe hindamiskaarti, mida siin ei ole. Kontrollimata: päris telefon, iPhone, heli.
-- Ikoonid: `favicon.svg`, `favicon.ico` (16, 32, 48) ja `apple-touch-icon.png` juurkaustas (rebane) ja kaustas `taevaraud/` (mõõk).
+- **Avaldatud** 23.12 omaniku kinnitusel (commit `00102c4`): `rebane.tech/taevaraud` ja faviconid. Mängu seis siis: Gaming `e5e467d`.
+- Mäng siin on koopia, ise ei uuene. Uus versioon: `tooriistad/too-taevaraud.sh /tee/Gaming`, testid, commit, omaniku „Kinnitan". Harul `arendus` on Gaming `49e18c2` („koju Koidu külla").
+- Selle lehe oma failid: `taevaraud/index.html`, `kest.js` (demo mootori asendus), `konto/`, `privaatsus/`, `kaas.jpg`, ikoonid. Kausta `rpg/` ja `js/` ei muudeta siin; skript vahetab ainult kolm konto lauset.
+- Seis on seadmes (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased siia üle ei tule.
+- Mängu testid (Gaming, `demo/test/suur/`) käivad siin, kui testi koopias vahetada lehe aadress ja võti ning jätta ära klõps `#bGo`. Testi `f6.js seis` viimane kontroll ootab demolehe hindamiskaarti, mida siin ei ole.
+
+## Kontod (Firebase; valmis, välja lülitatud)
+
+- Omaniku otsus 23.12: Firebase, Google'i või e-posti ja parooliga. Kood on harul `arendus`; nuppu ei näidata, kuni `taevaraud/konto/seaded.js` on `null`.
+- `konto/konto.js`: sisselogimine ja Firestore'i ühendus, mille mäng saab liidesest `window.claude`. `konto/liides.js`: kaardid mängu sees. Reeglid: `firebase/firestore.rules`; seis on dokumendis `kasutajad/<uid>/mangud/taevaraud`, kustutatud kontost jääb märge `kasutajad/<uid>`.
+- Test `firebase/konto-test.js` (emulaator, käivitamine faili alguses): kõik neli osa 0 veaga. Päris projektiga, päris Google'i aknaga, päris kirjadega ja päris telefonis on proovimata.
+- **Avamiseks on vaja omanikult:** Firebase'i projekt (Spark ehk tasuta pakett), sisselogimisviisid Google ja Email/Password, lubatud domeen `rebane.tech`, Firestore Euroopas (`eur3` või `europe-north1`) meie reeglitega, veebirakenduse seaded (`firebaseConfig`) ja privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`).
 
 ## Ootab omaniku otsust
 
-- „Kinnitan": kas viia `arendus` harule `main`.
-- Kontod: milline sisselogimine ja teenus. GitHub Pages ise kontosid hoida ei saa. Mängu `rpg/konto.js` oskab juba seadet ja kontot kooskõlastada; ta ootab objekti `window.claude` moodi liidest (`use('db')`, `use('user')`), mille kuju sarnaneb Firestore'iga.
-
-## Järgmine samm
-
-Pärast otsust: avaldamine ja siis kontod. Uue lehe või mängu juures küsi: eesmärk, kes kasutab, mis on valmis tulemus.
+- „Kinnitan": uus avaleht ja mängu uus versioon harule `main`.
+- Firebase'i andmed ja kontaktaadress (eelmine jaotis).
+- Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.

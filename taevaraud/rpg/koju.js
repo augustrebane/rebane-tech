@@ -1,0 +1,41 @@
+'use strict';
+/* Taevaraud: koju ja tagasi.
+   Lugu: kangelane lööb raudnaela maasse ja kuulab. Mäletaja Ell hüüab teda külast nimepidi, ja keda nimepidi koju hüütakse, see jõuab koju. Raud mäletab kohta, kuhu ta löödi:
+   külast viib sama nupp naela juurde tagasi. Sellele, kes oma nime ära andis, lüüakse külas kolm korda vastu rauda.
+
+   R.koju.KESTUS                  mitu sekundit tuleb paigal seista { koju, tagasi }
+   R.koju.seis(mang)              → { suund: 'koju' | 'tagasi' | null, ok, miks, kuhu, kodus, kysi }; suund null = nuppu ei ole (külas ei ole veel käidud)
+   R.koju.nael(ala, S)            → { ala, x, y, seeme, boss } või null, kui nael seal ei pea (Põhjatu kaev); boss: 1, kui ala boss oli juba võidetud
+   R.koju.puhasta(S, nael)        ala tehti uuesti (leht oli vahepeal kinni): naela kõrvale ei jää kedagi ootama ja võidetud boss jääb võidetuks
+   R.koju.katkes({ x, y, elu }, S) → '' | 'haav' | 'samm' | 'tegu': kas kuulamine katkes
+   R.koju.tekst(K, suund, kuhu) · R.koju.MIKS[suund][põhjus] · R.koju.paranda(E) kontrollib salvestust
+   Seis on K.edu.nael. Ala ise, koos maha jäänud leidude ja lahtiste kirstudega, jääb mällu (mang.js); pärast lehe sulgemist tehakse see samast seemnest uuesti.
+   Miks nii: bossi eest ei pääse, löök katkestab ja naelu on korraga üks. Muidu oleks see põgenemisnupp. */
+(function (G) {
+const R = G.RPG = G.RPG || {}, Z = R.koju = R.koju || {}, KODU = 'kyla'; const num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
+Z.KESTUS = { koju: 3, tagasi: 1.6 };
+Z.MIKS = {
+  koju: { haav: 'Löök katkestas. Proovi vaiksemas kohas.', samm: 'Seisa paigal, kuni Ell sind hüüab.', tegu: 'Seisa paigal, kuni Ell sind hüüab.', boss: 'Siin läks valjuks. Küla hüüd enam ei kosta.' },
+  tagasi: { haav: 'Löök katkestas.', samm: 'Seisa hetk paigal, siis viib nael su tagasi.', tegu: 'Seisa hetk paigal, siis viib nael su tagasi.' }
+};
+const ala = id => (R.maailm && R.maailm.alad && R.maailm.alad[id]) || null, nimi = id => (ala(id) || {}).nimi || '';
+Z.seis = m => {
+  const K = m && m.K, S = m && m.S, a = m && m.ala, E = K && K.edu; if (!K || !S || !S.me || !a || !E) return { suund: null };
+  if (a.id === KODU) { const n = E.nael; return n && ala(n.ala) ? { suund: 'tagasi', ok: 1, kuhu: nimi(n.ala) } : { suund: 'koju', ok: 0, kodus: 1, miks: 'Oled juba kodus.' }; }
+  if (!(E.kaidud && E.kaidud[KODU])) return { suund: null };
+  if (S.boss && !S.boss.surnud) return { suund: 'koju', ok: 0, miks: 'Võitlus on liiga vali. Küla hüüd siia ei kosta.' };
+  const v = { suund: 'koju', ok: 1, kuhu: nimi(KODU) }; if (a.id === 'kaev') v.kysi = { nimi: 'Lähed kaevust koju?', tekst: 'Nael siin ei pea: ei ole põhja, kuhu seda lüüa. Järgmine kord algab laskumine ' + (1 + 5 * Math.floor(Math.max(0, num(E.kaev && E.kaev.parim) - 1) / 5)) + '. korruselt.' }; return v;
+};
+Z.nael = (a, S) => (!a || !S || !S.me || a.id === KODU || a.id === 'kaev' ? null : { ala: a.id, x: Math.round(S.me.x * 100) / 100, y: Math.round(S.me.y * 100) / 100, seeme: num(a.seeme) >>> 0, boss: (a.olendid || []).some(o => o.boss) && !(S.olendid || []).some(o => o.boss && !o.surnud) ? 1 : 0 });
+Z.puhasta = (S, n) => { for (const o of S.olendid.slice()) if (o.kes === 'kuri' && !o.annab && (o.boss ? n.boss : Math.hypot(o.x - n.x, o.y - n.y) < 9)) S.kaob(o); S.synd.length = 0; };
+Z.katkes = (k, S) => {
+  const me = S.me, s = S.sisend || {}; if (me.surnud || me.elu < k.elu - .01) return 'haav'; if (s.vx || s.vy || me.tee || Math.hypot(me.x - k.x, me.y - k.y) > .25) return 'samm';
+  return me.tegu || me.syst || me.poikeT > 0 || s.lyo || s.osk >= 0 || s.poige ? 'tegu' : '';
+};
+Z.tekst = (K, suund, kuhu) => (suund === 'tagasi' ? 'Raud mäletab. Tagasi: ' + (kuhu || '') : K && K.nimi ? 'Ell hüüab: „' + K.nimi + '! Koju!“' : 'Külas lüüakse kolm korda vastu rauda.');
+Z.paranda = E => {
+  const n = E && E.nael; if (n === undefined) return E; const a = n && typeof n === 'object' && !Array.isArray(n) && typeof n.ala === 'string' && ala(n.ala);
+  if (!a || n.ala === KODU || n.ala === 'kaev' || !(num(n.x) > 0) || !(num(n.y) > 0)) delete E.nael; else E.nael = { ala: n.ala, x: num(n.x), y: num(n.y), seeme: num(n.seeme) >>> 0, boss: n.boss ? 1 : 0 }; return E;
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = R;
+})(typeof window !== 'undefined' ? window : globalThis);

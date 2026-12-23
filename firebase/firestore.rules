@@ -1,0 +1,27 @@
+rules_version = '2';
+/* Taevaraua kontod. Iga mängija näeb ja muudab ainult oma seisu; kõik muu on kinni. */
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function mina(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    /* Märge „konto on kustutatud": teine sisse logitud seade ei saa pärast seda enam midagi kirjutada. */
+    match /kasutajad/{uid} {
+      allow create, update: if mina(uid) && request.resource.data == { 'kustutatud': true };
+      allow read, delete: if false;
+    }
+    match /kasutajad/{uid}/mangud/{dok} {
+      function lubatud() { return dok in ['taevaraud', 'taevaraud-katki']; }
+      function elus() { return !exists(/databases/$(db)/documents/kasutajad/$(uid)); }
+      function seis() {
+        let d = request.resource.data;
+        return dok == 'taevaraud'
+          ? d.keys().hasOnly(['v', 'm', 'n', 'seade', 'aeg', 'j', 'z']) && d.keys().hasAll(['v', 'm', 'n', 'seade', 'aeg'])
+            && d.v is int && d.m is string && d.m.size() <= 20 && d.n is int && d.seade is string && d.seade.size() <= 20 && d.aeg is number
+            && (('j' in d) != ('z' in d)) && d.get('j', d.get('z', '')) is string && d.get('j', d.get('z', '')).size() <= 240000
+          : d.keys().hasOnly(['aeg', 'dok']) && d.aeg is number && d.dok is string && d.dok.size() <= 210000;
+      }
+      allow get, delete: if mina(uid) && lubatud();
+      allow create, update: if mina(uid) && lubatud() && elus() && seis();
+    }
+  }
+}

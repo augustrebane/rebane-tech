@@ -1,0 +1,67 @@
+'use strict';
+/* Taevaraua kontod mängu sees: nupp avalehel ja seadetes, sisselogimise kaart ja konto kaart. Kasutab mängu liidese nuppe ja kaarte (rpg/liides.js).
+   Kest laeb selle faili kohe pärast rpg/liides-konto.js. */
+(() => {
+const K = window.Konto, U = RPG.liides, h = U.h; if (!K || !K.sees) return;
+const G = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const CSS = `
+.tr-kontonupp{align-self:center;min-height:44px;padding:4px 14px;font:600 16px/1.2 var(--f-sans)!important;color:#ffe3b0;text-align:center!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(226,180,76,.6);text-shadow:0 1px 3px #000,0 0 10px #000}
+.tr-kontokoht{display:flex;flex-direction:column;align-items:stretch}.tr-kontokoht.pikk{margin-bottom:12px}.tr-kontokoht.pikk .tr-konto{margin-bottom:0}.tr-kontokoht.pikk .tr-kontonupp{align-self:flex-start;padding-left:18px}
+.tr-kaardikiht:has(.tr-kontovorm){align-items:center!important}
+.tr .tr-kontovorm form,.tr .tr-kontovorm .osa{display:flex;flex-direction:column;gap:10px;margin:0}
+.tr-kontovorm .tr-tekst{font-size:17px}
+.tr .tr-kontovorm label{display:flex;flex-direction:column;gap:4px;font:600 15px/1.2 var(--f-sans);color:var(--linane2)}
+.tr .tr-kontovorm input{min-height:46px;padding:8px 12px;font:500 18px/1.2 var(--f-sans);color:#fff6e4;background:rgba(0,0,0,.5);border:1px solid #6b5b44;-webkit-user-select:text;user-select:text;touch-action:auto;caret-color:var(--huum)}
+.tr .tr-kontovorm input:focus{outline:2px solid var(--kask);outline-offset:0}
+.tr .tr-kontovorm .google{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;background:#fff;color:#1f1f1f;font:600 17px/1 var(--f-sans);border-radius:4px}
+.tr .tr-kontovorm .voi{display:flex;align-items:center;gap:10px;font:500 15px/1 var(--f-sans);color:var(--linane3)}.tr-kontovorm .voi::before,.tr-kontovorm .voi::after{content:'';flex:1;height:1px;background:#4d4030}
+.tr .tr-kontovorm .lingid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px}
+.tr .tr-kontovorm .link,.tr .tr-kontovorm a{min-height:40px;display:inline-flex;align-items:center;font:600 16px/1.2 var(--f-sans);color:#ffd487;text-decoration:underline;text-underline-offset:3px}
+.tr .tr-kontovorm .vaike{font:500 15px/1.35 var(--f-sans);color:var(--linane2)}.tr .tr-kontovorm .vaike a{display:inline;min-height:0;font-size:15px}
+.tr .tr-kontovorm .teade{font:600 16px/1.3 var(--f-sans);color:#ffb09c}.tr .tr-kontovorm .teade.hea{color:var(--roh)}.tr .tr-kontovorm .teade:empty{display:none}
+.tr .tr-kontovorm .epost{overflow-wrap:anywhere;color:#fff}
+.tr .tr-kontovorm [aria-busy=true]{opacity:.55;pointer-events:none}
+`;
+{ const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
+
+const vana = U.osad.konto;
+U.osad.konto = L => {
+  vana(L); const m = L.m, rida = L.kontorida; let kinni = null, nupud = [];
+  const silt = b => { b.textContent = K.kasutaja ? 'Minu konto' : 'Logi sisse või tee konto'; b.hidden = !K.valmis && !K.viga; };
+  L.kontorida = pikk => {
+    const r = rida(pikk); if (m.K) return r; K.varskenda && K.varskenda();                       // mängu ajal ei logita sisse ega välja
+    const b = h('button.tr-kontonupp', { onclick: L.klops(() => { L.heli('klops'); K.kasutaja ? konto() : sisse('sisse'); }, { kindel: 1 }) }); silt(b); nupud = nupud.filter(q => q.isConnected).concat(b); return h('div.tr-kontokoht', { klass: pikk ? 'pikk' : '' }, r, b);
+  };
+  const lahti = K.kuula(() => { nupud.forEach(silt); if (K.muutus && !m.K && m.olek === 'avaleht') K.varskenda(); }); L.lahti.push(() => { lahti(); nupud = []; });
+
+  const kaart = (pealk, ...sisu) => { if (kinni) kinni(); const el = h('div.tr-leht2.tr-kontovorm', { role: 'dialog', 'aria-label': pealk }, h('div.tr-kaart', { style: '--c:#e2b44c' }, h('div.tr-kaardisisu', h('h3.tr-pealk', pealk), sisu))), k = L.kaardile(el, { kindel: 1, sulgus: () => { if (kinni === kk) kinni = null; } }), kk = () => k(); kinni = kk; return el; };
+  const teade = () => h('p.teade', { role: 'status' }), utle = (t, s, hea) => { t.textContent = s; t.classList.toggle('hea', !!hea); };
+  /* Toimingu ajal on kaart lukus; õnnestumise järel hävib vana liides koos kaardiga, sest mäng algab avalehelt uuesti */
+  const tee = async (el, t, f, hea) => { utle(t, ''); el.setAttribute('aria-busy', 'true'); try { const r = await f(); if (hea) utle(t, typeof hea === 'function' ? hea(r) : hea, 1); } catch (e) { utle(t, K.lause(e)); } finally { el.removeAttribute('aria-busy'); } };
+  const link = (t, f) => h('button.link', { onclick: L.klops(() => { L.heli('klops'); f(); }) }, t), sulge = () => L.nupp('Sulge', () => kinni && kinni(), {});
+
+  function sisse(viis, meil) {
+    const t = teade(), sis = (silt, o) => { const i = h('input', o); return [h('label', silt, i), i]; }, uus = viis === 'uus', [le, ie] = sis('E-post', { type: 'email', name: 'email', autocomplete: 'email', autocapitalize: 'none', spellcheck: 'false', inputmode: 'email', required: true, value: meil || null });
+    if (viis === 'parool') {
+      const osa = h('form', { novalidate: true, onsubmit: e => { e.preventDefault(); tee(osa, t, () => K.unustas(ie.value.trim()), 'Kui selle e-postiga konto on olemas, saatsime sinna kirja. Vaata ka rämpsposti.'); } }, h('p.tr-tekst', 'Saadame sulle lingi, millega saad uue parooli panna.'), le, t, L.nupp('Saada link', () => osa.requestSubmit(), { pea: 1 }), h('div.lingid', link('Tagasi', () => sisse('sisse', ie.value.trim())))); kaart('Uus parool', osa); return;
+    }
+    const [lp, ip] = sis('Parool' + (uus ? ' (vähemalt 8 tähemärki)' : ''), { type: 'password', name: 'password', autocomplete: uus ? 'new-password' : 'current-password', required: true });
+    const saada = e => { e.preventDefault(); const a = ie.value.trim(), p = ip.value; if (!a) return utle(t, 'Kirjuta oma e-post.'); if (!p) return utle(t, 'Kirjuta parool.'); if (uus && p.length < 8) return utle(t, 'Parool peab olema vähemalt 8 tähemärki pikk.'); tee(osa, t, () => (uus ? K.uus(a, p) : K.sisse(a, p))); };
+    const vorm = h('form', { novalidate: true, onsubmit: saada }, le, lp, t, L.nupp(uus ? 'Tee konto' : 'Logi sisse', () => vorm.requestSubmit(), { pea: 1 }), h('button', { type: 'submit', hidden: true, tabindex: '-1' }));      // peidetud nupp: Enter saadab vormi
+    const osa = h('div.osa', h('p.tr-tekst', 'Kontoga leiad sama kangelase nii telefonist kui ka arvutist.'), h('button.google', { onclick: () => tee(osa, t, () => K.google()) }, h('span', { html: G, style: 'display:flex' }), 'Jätka Google’iga'), h('div.voi', 'või'), vorm,
+      h('div.lingid', uus ? link('Mul on konto olemas', () => sisse('sisse', ie.value.trim())) : link('Tee uus konto', () => sisse('uus', ie.value.trim())), uus ? null : link('Unustasin parooli', () => sisse('parool', ie.value.trim()))),
+      h('p.vaike', uus ? 'Konto võid teha, kui oled vähemalt 13-aastane; noorema eest teeb selle vanem. ' : '', 'Mida me salvestame: ', h('a', { href: 'privaatsus/', target: '_blank', rel: 'noopener' }, 'privaatsusteade'), '.'), sulge());
+    kaart(uus ? 'Uus konto' : 'Logi sisse', osa);
+  }
+
+  function konto() {
+    const u = K.kasutaja, t = teade(); if (!u) return; const osa = h('div.osa', h('p.tr-tekst', 'Oled sisse logitud: ', h('b.epost', u.epost || 'Google’i konto')),
+      u.kinnitatud ? null : h('p.vaike', 'E-post on kinnitamata. Mängida saad ka nii, aga unustatud parooli saad taastada ainult õige aadressiga. ', link('Saada kinnituskiri uuesti', () => tee(osa, t, () => K.kinnita(), on => (on ? 'E-post on kinnitatud.' : 'Kiri on saadetud. Vaata ka rämpsposti.')))), t,
+      L.nupp('Logi välja', () => tee(osa, t, () => K.valja()), {}), h('p.vaike', 'Pärast väljalogimist jäävad kangelased ka sellesse seadmesse alles.'), h('div.lingid', link('Kustuta konto', kustuta), h('a', { href: 'privaatsus/', target: '_blank', rel: 'noopener' }, 'Privaatsusteade')), sulge()); kaart('Minu konto', osa);
+  }
+  function kustuta() {
+    const u = K.kasutaja, t = teade(); if (!u) return; const ip = u.parooliga ? h('input', { type: 'password', autocomplete: 'current-password', name: 'password' }) : null, teeb = () => { if (ip && !ip.value) return utle(t, 'Kirjuta parool.'); tee(osa, t, () => K.kustuta(ip ? ip.value : '')); };
+    const osa = h('form', { novalidate: true, onsubmit: e => { e.preventDefault(); teeb(); } }, h('p.tr-tekst', 'Konto ja sellel olevad kangelased kustutatakse jäädavalt. Selles seadmes jäävad kangelased alles.'), ip ? h('label', 'Kinnita oma parooliga', ip) : h('p.vaike', 'Kinnituseks küsime sinult uuesti Google’i sisselogimist.'), t, h('div.tr-nupud', L.nupp('Tagasi', konto, {}), L.nupp('Kustuta jäädavalt', teeb, { oht: 1, kindel: 1 }))); kaart('Kustuta konto?', osa);
+  }
+};
+})();

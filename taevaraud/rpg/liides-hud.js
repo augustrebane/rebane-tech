@@ -56,6 +56,13 @@ U.osad.hud = L => {
   const N = L.nupud = { osk: [0, 1, 2, 3, 4, 5].map(i => osknupp('.o' + i, 'Oskus ' + (i + 1))), rynne: osknupp('.rynne', 'Löö'), poige: osknupp('.poige', 'Põige'), elu: osknupp('.jook.je', 'Elujook'), vagi: osknupp('.jook.jv', 'Väejook') };
   const poiked = h('div.tr-poiked'); N.poige.el.append(poiked); const osksilt = h('span.tr-osksilt'); N.rynne.el.append(osksilt);
   const kottN = L.nupp('', () => L.ava('kott'), { ikoon: 'kott', ruut: 1, silt: 'Kott', heli: null }), menN = L.nupp('', () => L.ava(menyyVaade()), { ikoon: 'menyy', ruut: 1, silt: 'Menüü', heli: null }), kiir = h('div.tr-kiir', kottN, menN), menyyd = h('div.tr-menyyd'); kottN.style.touchAction = menN.style.touchAction = 'none';
+  /* Koju ja tagasi: nupp kaardi all (telefonis koti ja menüü reas), kuulamise riba kangelase all. Reeglid: koju.js */
+  const kojuN = L.kojuNupp = L.nupp('', () => { if (m.koju) m.koju(); }, { ikoon: 'koju', ruut: 1, silt: 'Koju', heli: null }), kojuK = h('span.tr-klahv', 'T'), kojuRiba = h('div.tr-kojuriba', { hidden: true, role: 'status' }, h('p'), h('div', h('i'))); kojuN.classList.add('tr-koju'); kojuN.hidden = true; kojuN.style.touchAction = 'none'; kiir.append(kojuN); let kojuS = '', kojuT = '';
+  const koduteed = () => {
+    const q = R.koju && m.koju ? R.koju.seis(m) : { suund: null }, k = m.kojuSeis && m.olek === 'mang' ? m.kojuSeis() : null, s = q.suund + (q.ok ? 1 : 0) + (q.kuhu || '') + (k ? 'k' : '') + (L.puude ? 'p' : 'h');
+    if (s !== kojuS) { kojuS = s; const tagasi = q.suund === 'tagasi', silt = tagasi ? 'Tagasi naela juurde: ' + q.kuhu : q.kodus ? 'Koju (oled juba kodus)' : 'Koju, Koidu külla'; kojuN.hidden = !q.suund; kojuN.replaceChildren(U.ik(tagasi ? 'nael' : 'koju')); if (!L.puude) kojuN.append(kojuK); kojuN.title = silt + (L.puude ? '' : ' (T)'); kojuN.setAttribute('aria-label', silt); kojuN.classList.toggle('tuhm', !q.ok); kojuN.classList.toggle('kaib', !!k); kojuN.classList.toggle('ootab', tagasi && !k); }
+    const t = k ? k.suund + k.kuhu : ''; if (t !== kojuT) { kojuT = t; kojuRiba.hidden = !k; if (k) { kojuRiba.className = 'tr-kojuriba ' + k.suund; kojuRiba.firstChild.textContent = R.koju.tekst(m.K, k.suund, k.kuhu); } } if (k) kojuRiba.lastChild.firstChild.style.transform = 'scaleX(' + piira(k.t / k.kestus, 0, 1).toFixed(3) + ')';
+  };
   const menyyVaade = () => { const T = L.tapid(); return T.leht ? 'leht' : T.oskused ? 'oskused' : T.raamat ? 'raamat' : L.viimane && L.viimane !== 'kott' && L.VAHED.includes(L.viimane) ? L.viimane : 'leht'; };
   const alus = h('div.tr-alus'), plaat = h('div.tr-plaat');
 
@@ -72,8 +79,8 @@ U.osad.hud = L => {
     const W = L.W, H = L.H, p = L.puude, vas = !!L.seade('vasakukaeline'), uus = p ? 'puude' : 'hiir';
     if (uus !== laad) {
       laad = uus; for (const e of [...hud.children]) e.remove(); for (const q of [tase, staat, jalgija, siht, kiir, mini, xp]) puhas(q);
-      if (p) { kerad.append(elu.el, vagi.el, tase); hud.append(kerad, staat, jalgija, siht, mini, kiir, xp); for (const n of N.osk) hud.append(n.el); hud.append(N.poige.el, N.elu.el, N.vagi.el, N.rynne.el); }
-      else { U.tyhjenda(alus); U.tyhjenda(plaat); for (const n of [N.elu, N.vagi, ...N.osk, N.poige]) puhas(n.el); const vahe = () => h('div.tr-vahe'); plaat.append(xp, N.elu.el, N.vagi.el, vahe(), ...N.osk.map(n => n.el), vahe(), N.poige.el, vahe(), menyyd); elu.el.append(tase); alus.append(elu.el, plaat, vagi.el); hud.append(alus, staat, jalgija, siht, mini); }
+      if (p) { kerad.append(elu.el, vagi.el, tase); hud.append(kerad, staat, jalgija, siht, mini, kiir, xp, kojuRiba); for (const n of N.osk) hud.append(n.el); hud.append(N.poige.el, N.elu.el, N.vagi.el, N.rynne.el); }
+      else { U.tyhjenda(alus); U.tyhjenda(plaat); for (const n of [N.elu, N.vagi, ...N.osk, N.poige]) puhas(n.el); const vahe = () => h('div.tr-vahe'); plaat.append(xp, N.elu.el, N.vagi.el, vahe(), ...N.osk.map(n => n.el), vahe(), N.poige.el, vahe(), menyyd); elu.el.append(tase); alus.append(elu.el, plaat, vagi.el); hud.append(alus, staat, jalgija, siht, mini, kiir, kojuRiba); } kottN.hidden = menN.hidden = !p;
       N.osk.forEach((n, i) => n.klahv(p ? '' : String(i + 1))); N.elu.klahv(p ? '' : 'Q'); N.vagi.klahv(p ? '' : 'E'); N.poige.klahv(p ? '' : '␣'); for (const q of [N.elu, N.vagi]) q.arv(p ? '' : null);
     }
     if (p) {
@@ -85,10 +92,10 @@ U.osad.hud = L => {
       const jy = cy + (on.length > 5 ? R2 + B + 12 : on.length > 1 ? R2 + B * .55 + 6 : R1 + B + 12), jx = B / 2 + 8; if (L.madal) { const r = R2 + (on.length > 2 ? B + 10 : 6); paiguta(N.elu.el, X(cx + r - 4), Y(cy), 48); paiguta(N.vagi.el, X(cx + r + 50), Y(cy), 48); } else { paiguta(N.elu.el, X(jx), Y(jy), 48); paiguta(N.vagi.el, X(jx + 54), Y(jy), 48); }
       const kd = L.madal ? 56 : vaike ? 54 : 64; elu.suurus(kd); vagi.suurus(Math.round(kd * .82)); tase.style.left = (kd - 15) + 'px'; tase.style.top = (kd - 22) + 'px'; const kw = Math.round(kd * 1.82) - 7 + 8, md = L.madal ? 74 : vaike ? 72 : 86; mini.style.setProperty('--md', md + 'px');
       staat.style.left = (kw + 6) + 'px'; staat.style.top = '8px'; staat.style.maxWidth = Math.max(66, W - kw - md - (L.madal ? 380 : 22)) + 'px'; kiir.style.flexDirection = L.madal ? 'row' : 'column'; kiir.style.top = L.madal ? '8px' : md + 12 + 'px'; kiir.style.right = L.madal ? md + 14 + 'px' : '8px';
-      if (L.madal) { jalgija.style.left = '10px'; jalgija.style.top = kd + 12 + 'px'; jalgija.style.maxWidth = '230px'; siht.style.left = kw + 74 + 'px'; siht.style.right = md + 122 + 'px'; siht.style.top = '6px'; } else { jalgija.style.left = '10px'; jalgija.style.top = kd + 14 + 'px'; jalgija.style.maxWidth = Math.min(250, W - 76) + 'px'; siht.style.left = '10px'; siht.style.right = '64px'; siht.style.top = kd + 14 + 'px'; }
+      if (L.madal) { jalgija.style.left = '10px'; jalgija.style.top = kd + 12 + 'px'; jalgija.style.maxWidth = '230px'; siht.style.left = kw + 74 + 'px'; siht.style.right = md + 176 + 'px'; siht.style.top = '6px'; } else { jalgija.style.left = '10px'; jalgija.style.top = kd + 14 + 'px'; jalgija.style.maxWidth = Math.min(250, W - 76) + 'px'; siht.style.left = '10px'; siht.style.right = '64px'; siht.style.top = kd + 14 + 'px'; }
       L.kangiKoht = { x: vas ? W - 82 : 82, y: H - (L.madal ? 88 : 104) };
     } else {
-      const k = W < 940 ? 96 : H > 900 ? 140 : 124; elu.suurus(k); vagi.suurus(k); tase.style.left = (k - 25) + 'px'; tase.style.top = '2px'; const md = H > 900 ? 190 : 150; mini.style.setProperty('--md', md + 'px'); staat.style.left = '12px'; staat.style.top = '12px'; staat.style.maxWidth = '300px'; jalgija.style.right = '14px'; jalgija.style.top = md + 18 + 'px'; jalgija.style.maxWidth = '250px'; siht.style.left = '50%'; siht.style.top = '12px'; siht.style.width = Math.min(520, W - 2 * md - 60) + 'px'; siht.style.transform = 'translateX(-50%)';
+      const k = W < 940 ? 96 : H > 900 ? 140 : 124; elu.suurus(k); vagi.suurus(k); tase.style.left = (k - 25) + 'px'; tase.style.top = '2px'; const md = H > 900 ? 190 : 150; mini.style.setProperty('--md', md + 'px'); kiir.style.top = md - 19 + 'px'; kiir.style.right = md - 13 + 'px'; staat.style.left = '12px'; staat.style.top = '12px'; staat.style.maxWidth = '300px'; jalgija.style.right = '14px'; jalgija.style.top = md + 38 + 'px'; jalgija.style.maxWidth = '250px'; siht.style.left = '50%'; siht.style.top = '12px'; siht.style.width = Math.min(520, W - 2 * md - 60) + 'px'; siht.style.transform = 'translateX(-50%)';
       for (const n of N.osk) n.el.hidden = false; plaat.style.gap = W < 940 ? '4px' : '';
       if (!menyyd.firstChild) for (const n of L.VAHED) { const q = L.paneelid[n]; if (q) menyyd.append(h('button', { title: q.nimi + ' (' + q.klahv + ')', 'aria-label': q.nimi, 'data-n': n, onclick: L.klops(() => L.ava(n)) }, U.ik(q.ikoon), h('small', q.klahv))); } menyyd.classList.toggle('lai', W >= 1180);
     }
@@ -158,7 +165,7 @@ U.osad.hud = L => {
   const teatekoht = () => { const p = L.puude; Object.assign(rida.style, p ? { left: '0', top: (L.madal ? 118 : 150) + 'px', bottom: '', right: '' } : { left: '0', top: '', bottom: '150px', right: '' }); Object.assign(leiud.style, L.puude ? { left: L.seade('vasakukaeline') ? '' : '8px', right: L.seade('vasakukaeline') ? '8px' : '', bottom: (L.madal ? 176 : 236) + 'px' } : { left: '', right: '16px', bottom: '110px' }); }; L.mootjad.push(teatekoht);
   /* püstises telefonis on vasakul ülal järjest: jälgija või sihtmärk, õpetuse vihje ja siis teated; miski ei kattu */
   const alla = e => (e && !e.hidden && e.offsetHeight ? e.offsetTop + e.offsetHeight : 0); L.vasakY = () => Math.max(alla(jalgija), alla(siht), alla(kerad)) + 8;
-  let ritt = -1; const rivi = () => { if (!L.puude || L.madal) { ritt = -1; return; } const t = Math.round(Math.max(L.vasakY(), alla(L.vihjeEl) + 8)); if (t !== ritt) { ritt = t; rida.style.top = t + 'px'; } }; L.mootjad.push(() => { ritt = -1; });
+  let ritt = -1; const rivi = () => { if (!L.puude) { ritt = -1; return; } const t = Math.round(L.madal ? Math.max(118, alla(jalgija) + 6) : Math.max(L.vasakY(), alla(L.vihjeEl) + 8)); if (t !== ritt) { ritt = t; rida.style.top = t + 'px'; } }; L.mootjad.push(() => { ritt = -1; });
   L.teade = (tekst, o) => {
     o = o || {}; const e = h('div.tr-teade', { klass: o.klass || '', role: 'status', style: { '--c': o.varv || (o.liik === 'ei' ? '#e0593f' : '#c9a55a') } }, o.pilt || (o.ikoon ? U.ik(o.ikoon) : null), o.sisu || (o.html ? h('span', { html: U.jutumargid(o.html) }) : h('span', tekst))), voti = tekst || o.html || (o.sisu && o.sisu.textContent) || '', sama = [...rida.children].find(q => q._v === voti); if (sama) sama.remove(); e._v = voti; rida.append(e); while (rida.childElementCount > (L.madal ? 3 : 5)) rida.firstChild.remove();
     setTimeout(() => { e.classList.add('lahkub'); setTimeout(() => e.remove(), 320); }, o.kestus || 2600); if (L.avatud && L.kiht.paneelid) { teated.style.zIndex = 46; } return e;
@@ -180,7 +187,7 @@ U.osad.hud = L => {
     if (e.mark) { const q = R.loot && R.loot.margid && R.loot.margid[e.mark]; L.teade('', { html: 'Peremärk: <b>' + U.esc(q ? q.n : e.mark) + '</b>', varv: '#c29a63', pilt: h('span', { html: U.pildid.mark(e.mark) }) }); return; }
     if (e.tooraine) { L.teade((U.TOORAINE[e.tooraine] || e.tooraine) + (e.n > 1 ? ' × ' + e.n : ''), { ikoon: { raud: 'raud', kiri: 'long', hing: 'hing', taevas: 'kild' }[e.tooraine], kestus: 1700 }); return; }
     if (e.ese) { const q = e.ese; L.uued.add(q.id); L.tapiAeg = 0; const v = q.h >= 1 && L.vordlus ? L.vordlus(q) : null; if (q.h >= 3 || (v && v.parem) || (q.h >= 2 && !q.tundmatu)) L.leiuKaart(q); else L.teade('', { html: '<b>' + U.esc(U.esenimi ? U.esenimi(q) : q.nimi) + '</b>', varv: U.varv(q), pilt: U.eseEl(q), kestus: 2100 }); } });
-  L.on('kottTais', () => { L.teade('Kott on täis.', { liik: 'ei' }); kottN.animate && kottN.animate([{ transform: 'none' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(8deg)' }, { transform: 'none' }], { duration: 300 }); });
+  L.on('kottTais', () => { const q = R.koju && m.koju ? R.koju.seis(m) : {}; L.teade('Kott on täis.' + (q.suund === 'koju' && q.ok ? L.puude ? ' Koju saad nupust kaardi all.' : ' Koju viib T.' : ''), { liik: 'ei' }); kottN.animate && kottN.animate([{ transform: 'none' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(8deg)' }, { transform: 'none' }], { duration: 300 }); });
   L.on('teade', e => L.teade(e.tekst)); L.on('vagiOtsas', () => { L.teade('Väge ei ole.', { varv: '#5f96e0', kestus: 1100 }); });
   L.on('tase', e => { L.loosung('Tase ' + e.tase, m.K && m.K.omPunkte ? U.mitu(m.K.omPunkte, 'omaduspunkt', 'omaduspunkti') + (m.K.oskPunkte ? ' ja ' + U.mitu(m.K.oskPunkte, 'oskuspunkt', 'oskuspunkti') : '') : '', { lyhike: 1 }); L.tapiAeg = 0; });
   L.on('hyyti', e => { if (e.ok) L.loosung(e.nimi + '!', 'Ta kuulis.', { huum: 1, lyhike: 1 }); else L.loosung((e.nimi || '…') + '!', '', { lyhike: 1 }); });                       // miks nimi ei mõjunud, ütleb simulatsioon ise
@@ -188,6 +195,7 @@ U.osad.hud = L => {
   L.on('boss', e => { if (e.lopp) { sihtS = ''; } });
   /* piirkonda jõudmine: nimi üle ekraani; uus peatükk saab oma tiitli (liides-ekraanid.js) */
   L.on('saabus', e => { const q = R.maailm && R.maailm.alad && R.maailm.alad[e.ala]; setTimeout(() => { if (L.elus && !L.ekraaniNimi && m.K) L.loosung(e.nimi || (q && q.nimi) || '', q && q.lyhi); }, 450); });
+  L.on('koju', e => { if (e.olek === 'saabus' && e.suund === 'koju' && e.kuhu) setTimeout(() => { if (L.elus && m.K && !L.ekraaniNimi) L.teade('Nael ootab: ' + e.kuhu + '. Sama nupp viib tagasi.', { ikoon: 'nael', kestus: 5200 }); }, 900); });      // pärast laadimisekraani
   L.on('teekivi', e => { L.loosung('Teekivi', 'See kivi mäletab sind nüüd.', { huum: 1, lyhike: 1 }); L.heli('leid3'); });
   L.on('yl', e => { jal = '-'; mt = 0; if (L.ylesandeTeade) L.ylesandeTeade(e); });
   U.TOORAINE = U.TOORAINE || { raud: 'Vanaraud', kiri: 'Lõng', hing: 'Hingetolm', taevas: 'Taevaraua kild' };
@@ -202,7 +210,7 @@ U.osad.hud = L => {
       const hada = k < .3 && !me.surnud && !L.avatud; if (hada !== aar.classList.contains('on')) aar.classList.toggle('on', hada); N.elu.el.classList.toggle('vajalik', hada && K.joogid.elu > 0);
       sihtmark(dt);
     }
-    kell -= dt; if (kell <= 0) { kell = L.avatud ? .3 : .06; nupud(); staatused(); rivi(); }
+    kell -= dt; if (kell <= 0) { kell = L.avatud ? .3 : .06; nupud(); staatused(); rivi(); koduteed(); }
     mt -= dt; if (mt <= 0) { mt = .4; jalgi(); const T = L.tapid(); tapp(kottN, T.kott); tapp(menN, T.leht || T.oskused || T.raamat); for (const b of menyyd.children) tapp(b, T[b.dataset.n]); const p = R.reeglid && R.reeglid.xpPiir ? R.reeglid.xpPiir(K.tase) : 100, s = K.tase + '|' + Math.floor(K.xp / p * 400); if (s !== xpS) { xpS = s; xp.firstChild.style.width = (isFinite(p) ? piira(K.xp / p, 0, 1) * 100 : 100).toFixed(2) + '%'; xp.title = isFinite(p) ? 'Kogemus ' + U.arv(K.xp) + '\u00a0/\u00a0' + U.arv(p) : 'Kõrgeim tase'; tase.textContent = K.tase; } if (!L.avatud) { teated.style.zIndex = ''; naitaLeidu(); } }
     if (taalerT > 0) { taalerT -= dt; if (taalerT <= 0) { L.teade('+' + U.taalrit(taalreid), { ikoon: 'taaler', kestus: 1500, varv: '#e2b44c' }); taalreid = 0; } }
   });

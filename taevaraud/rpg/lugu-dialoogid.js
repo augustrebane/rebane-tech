@@ -27,6 +27,12 @@ d('ell_asjad', 'ell', { kui: { on: ['ell_tuttav'] }, tahtsus: 32, yks: 1, tegu: 
   ['ell', 'Kui asi on neetud, võtan needuse maha. Siis läheb ka osa väest. Needus ja vägi on kedratud ühest villast.'],
   ['mina', 'Mis see maksab?'],
   ['ell', 'Lõng maksab. Mina mitte.'] ]);
+d('ell_koju', 'ell', { kui: { on: ['ell_tuttav'], ei: ['lopp_anna'] }, tahtsus: 31, yks: 1 }, [
+  ['ell', 'Võta see nael. Kui koju tahad, löö ta maasse ja ole tasa.'],
+  ['ell', 'Mina hüüan sind õhtul niikuinii. Keda nimepidi koju hüütakse, see jõuab koju.'],
+  ['mina', 'Ja tagasi?'],
+  ['ell', 'Raud mäletab, kuhu ta löödi. Naelast naelani on lühike maa.'],
+  ['ell', 'Kui sind lüüakse, siis sa mind ei kuule. Mine enne kõrvale.'] ]);
 d('holst_tere', 'holst', { kui: { yl: 'nimeta', etapp: 'holst' }, tahtsus: 100 }, [
   ['holst', 'Ah. Uus nägu. See on hea. Nägu on hea asi.'],
   ['mina', 'Kus on kirikuraamat?'],
