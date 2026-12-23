@@ -15,6 +15,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 - Omaniku soov: rebaseteemaline avaleht, millel praegu mänge ega muud ei mainita (see kaalub üles CLAUDE.md lause lingi kohta avalehel, kuni omanik ütleb teisiti). Mõte: soome keeles on virmalised „rebasetuled"; virmalised algavad rebase saba otsast.
 - 23.12 lisas omanik soovi: paremal üleval menüü (kolm kriipsu), seal link Taevarauale. Uus leht lisandub menüüsse ühe `<li>` reana (`#lingid`). Mujal avalehel mänge endiselt ei mainita.
 - Menüü link on kast mängu märgi ja nimega. Taevaraua märk (`taevaraud/favicon.svg`, `.ico`, `apple-touch-icon.png`): goti T mängu pealkirjast (Grenze Gotisch, OFL), tahutud raud, hõõguv pragu; nimi eraldi `taevaraud/nimi.svg`. Pealkiri mängu sees tuleb mängu repost ja jäi samaks.
+- Alla tõmmates värskendamine (ainult puuteekraan, `#varske`): 120 px tõmmet täidab ringi, lahti lastes kontrollitakse võrku ja siis `location.reload()`; virmaliste aeg läheb `sessionStorage` kaudu uude laadimisse kaasa. Saba tõstab ümbris `.tous` (`transform`, mitte `rotate`, sest `getScreenCTM` seda ei arvesta).
 - Kõik on failis `index.html` (WebGL-taevas, SVG-rebane, sädemed), kirjatüüp `font/bricolage.woff2` (OFL). Vaadatud neljas mõõdus Chromiumis.
 
 ## Taevaraud (23.12.2026)
@@ -43,6 +44,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
+- „Kinnitan": avalehe alla tõmmates värskendamine harule `main`. Päris iPhone'is proovimata.
 - Mängijate kirjad aadressilt `noreply@rebane.tech` (omanik palus 23.12 ära teha; Firebase'i konsooli ja Zone'i kontole Claude'il ligipääsu ei ole): omanik lisab Firebase'i mallides „customize domain" `rebane.tech`, saadab DNS-kirjete tabeli pildi, Claude annab Zone'i väärtused ja kontrollib DNS-i, omanik vajutab „Apply Custom Domain". „Customize action URL" jääb muutmata. Pärast proovikiri: saatja, link avaneb (lingi aadress ei tohi olla `rebane.tech/__/auth/action`, GitHub Pagesis seda lehte ei ole), ei lähe rämpsposti. 23.12 ei olnud domeenil ühtegi TXT-, MX- ega DMARC-kirjet.
 - Omaniku postkast: iCloud+ (soovitatud) või Zone, valimata. SPF-kirje tohib olla üks: postkasti oma liidetakse Firebase'i omaga. A-kirjeid ei muudeta.
 - Privaatsusteate kontaktaadress.

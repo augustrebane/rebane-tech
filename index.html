@@ -15,7 +15,7 @@
   @font-face { font-family:"Bricolage"; src:url(font/bricolage.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
   :root { color-scheme:dark; --oo:#0b1230; --lumi:#dfe6f5; --tint:#1a2148; --rebane:#e0621c; --serv:max(24px, 6vw); }
   * { box-sizing:border-box; }
-  html, body { margin:0; height:100%; background:var(--oo); }
+  html, body { margin:0; height:100%; background:var(--oo); overscroll-behavior:none; }
   body { overflow:hidden; font-family:"Bricolage", system-ui, sans-serif; }
   .pilt { position:relative; height:100vh; height:100svh; min-height:300px; overflow:hidden;
           background:linear-gradient(#080d26 0%, #141c48 46%, #3a3a72 68%, #6d5a86 80%); }
@@ -34,6 +34,7 @@
   @media (max-height:480px) and (min-aspect-ratio:1/1) { .rebane { bottom:27%; right:9vw; height:52%; } .tekst { bottom:4vh; } .tekst p { font-size:.86rem; line-height:1.3; max-width:44ch; } h1 { font-size:min(9vw, 21vh); } }
 
   .saba { transform-box:view-box; transform-origin:300px 385px; animation:saba 5.5s ease-in-out infinite alternate; }
+  .tous { transform-box:view-box; transform-origin:300px 385px; transform:rotate(calc(var(--tomme, 0) * -13deg)); }
   .korv { transform-box:view-box; transform-origin:196px 84px; animation:korv 7s 2s infinite; }
   .laug { transform-box:view-box; transform-origin:134px 92px; transform:scaleY(0); animation:laug 6.3s infinite; }
   .keha { transform-box:view-box; transform-origin:240px 398px; animation:hing 4.2s ease-in-out infinite alternate; }
@@ -62,6 +63,22 @@
   .menyy :focus-visible { outline:2px solid #7df0c3; outline-offset:4px; }
   @media (hover:hover) { .menyy button:hover { color:#ff9a5c; } .menyy a:hover { background:rgba(30,36,84,.92); border-color:#ff7a2e; } }
   @media (prefers-reduced-motion:reduce) { .vari, .menyy path, .menyy ul, .menyy a { transition:none; } }
+  /* Alla tõmmates värskendamine: keerdus rebasesaba laskub taevast, virmaliste ring selle ümber täitub; rebane tõstab saba ja lahti lastes süttivad virmalised */
+  .varske { position:absolute; left:50%; top:env(safe-area-inset-top); width:60px; height:60px; margin-left:-30px; border-radius:50%; background:rgba(16,22,58,.88); box-shadow:0 8px 26px rgba(3,6,22,.5); pointer-events:none; visibility:hidden; transform:translateY(calc(-76px + var(--alla, 0) * 1px)); }
+  .varske svg { display:block; width:100%; height:100%; }
+  .varske .ring { fill:none; stroke-width:2; stroke-linecap:round; stroke-dasharray:1 1; stroke-dashoffset:calc(1 - var(--tomme, 0)); transform:rotate(-90deg); transform-origin:24px 24px; }
+  .varske .kera { transform:rotate(calc(var(--tomme, 0) * 250deg - 200deg)); transform-origin:24px 24px; }
+  .pilt.tombab .varske, .pilt.lahkub .varske, .pilt.toob .varske { visibility:visible; }
+  .pilt.lahkub .varske { transition:transform .32s cubic-bezier(.4,0,.7,.4), visibility 0s .32s; visibility:hidden; }
+  .pilt.lahkub .tous { transition:transform .5s cubic-bezier(.3,1.6,.5,1); }
+  .varske.valmis { box-shadow:0 8px 26px rgba(3,6,22,.5), 0 0 26px rgba(53,230,160,.45); }
+  .pilt.toob .varske { transition:transform .3s cubic-bezier(.3,1.4,.5,1); }
+  .pilt.toob .kera { animation:kera .8s linear infinite; }
+  .pilt.toob .saba { animation:viibe .62s ease-in-out infinite alternate; }
+  .pilt.toob .tous { transform:none; }
+  @keyframes kera { from { transform:rotate(50deg); } to { transform:rotate(410deg); } }
+  @keyframes viibe { from { transform:rotate(-15deg); } to { transform:rotate(6deg); } }
+  @media (prefers-reduced-motion:reduce) { .tous { transform:none; } .pilt.toob .kera, .pilt.toob .saba { animation:none; } .varske, .pilt.lahkub .varske, .pilt.lahkub .tous, .pilt.toob .varske { transition:none; } }
 </style>
 </head>
 <body>
@@ -76,12 +93,12 @@
   </svg>
   <svg class="rebane" viewBox="0 0 460 420" role="img" aria-label="Rebane istub lumel ja vaatab virmalisi, mis algavad tema saba otsast">
     <ellipse cx="238" cy="400" rx="150" ry="11" fill="#5a62a0" opacity=".45"/>
-    <g class="saba">
+    <g class="tous"><g class="saba">
       <path fill="#c94f12" d="M286 392C352 408 420 372 424 300C427 246 398 214 420 150C424 136 432 124 442 112C392 122 350 160 344 216C340 262 352 296 326 328C310 346 290 352 276 356z"/>
       <path fill="#e8732a" d="M344 216C340 262 352 296 326 328C310 346 290 352 276 356L282 376C330 372 372 344 376 292C379 246 368 206 442 112C392 122 350 160 344 216z"/>
       <path fill="#fff3e2" d="M442 112C392 122 356 152 347 196L366 186L370 204L390 184L399 206L411 183C412 172 415 162 420 150C424 136 432 124 442 112z"/>
       <circle id="ots" cx="442" cy="112" r="1" fill="none"/>
-    </g>
+    </g></g>
     <g class="keha">
       <path fill="#b94610" d="M214 150C280 178 338 252 334 340C333 370 326 390 316 398H236L214 300z"/>
       <path fill="#e0621c" d="M150 170L214 140C262 176 300 236 298 306C296 352 276 384 252 398H176C172 340 150 250 150 170z"/>
@@ -110,6 +127,11 @@
     <button type="button" aria-label="Menüü" aria-expanded="false" aria-controls="lingid"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 7.4C7 6.2 11 6.4 15 7S23 7.8 28 6.6"/><path d="M2 15.4C7 14.2 11 14.4 15 15S23 15.8 28 14.6"/><path d="M2 23.4C7 22.2 11 22.4 15 23S23 23.8 28 22.6"/></svg></button>
     <ul id="lingid"><li><a href="taevaraud/"><img class="mark" src="taevaraud/favicon.svg" width="60" height="60" alt=""><img class="nimi" src="taevaraud/nimi.svg" width="151" height="27" alt="Taevaraud"></a></li></ul>
   </nav>
+  <div class="varske" id="varske" aria-hidden="true"><svg viewBox="0 0 48 48">
+    <defs><linearGradient id="tuled" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e"/><stop offset=".4" stop-color="#7df0c3"/><stop offset="1" stop-color="#35e6a0"/></linearGradient></defs>
+    <circle class="ring" cx="24" cy="24" r="22" pathLength="1" stroke="url(#tuled)"/>
+    <g class="kera"><path fill="#c94f12" d="M27.2 11.9L29.3 12.6L31.4 13.5L33.3 14.7L35.1 16.2L36.8 18.1L38.1 20.2L39.0 22.7L39.5 25.4L39.5 28.1L38.9 30.9L37.7 33.6L36.0 36.0L33.9 38.1L31.3 39.7L28.5 40.7L25.5 41.0L22.5 40.7L19.7 40.0L17.1 38.8L14.8 37.1L12.9 35.1L11.4 32.8L10.4 30.3L9.9 27.8L9.9 27.8L12.2 29.5L14.6 30.6L16.8 31.2L18.9 31.3L20.7 31.2L22.2 30.8L23.5 30.3L24.5 29.8L25.4 29.4L26.3 29.0L27.2 28.6L28.1 28.1L28.9 27.5L29.8 26.7L30.6 25.8L31.2 24.6L31.7 23.3L32.0 21.9L31.9 20.3L31.5 18.7L30.8 17.2L29.7 15.9L28.3 14.8L26.7 14.1z"/><path fill="#e8732a" d="M27.2 11.9L29.3 12.6L31.4 13.5L33.3 14.7L35.1 16.2L36.8 18.1L38.1 20.2L39.0 22.7L39.5 25.4L39.5 28.1L38.9 30.9L37.7 33.6L36.0 36.0L33.9 38.1L31.3 39.7L28.5 40.7L25.5 41.0L22.5 40.7L19.7 40.0L17.1 38.8L14.8 37.1L12.9 35.1L11.4 32.8L10.4 30.3L9.9 27.8L9.9 27.8L11.3 29.9L13.0 31.7L14.9 33.1L16.8 34.2L18.9 35.0L21.0 35.4L23.0 35.5L25.0 35.4L27.0 35.0L28.8 34.3L30.5 33.3L32.1 32.1L33.3 30.5L34.3 28.8L35.0 27.0L35.4 25.0L35.4 23.0L35.0 21.0L34.3 19.2L33.3 17.5L32.1 15.9L30.5 14.7L28.8 13.7L27.0 13.0z"/><path fill="#fff3e2" d="M26.0 41.0L23.5 40.9L21.2 40.5L18.9 39.7L16.9 38.6L15.0 37.3L13.4 35.7L12.0 33.9L11.0 31.9L10.3 29.9L9.9 27.8L9.9 27.8L11.8 29.2L13.7 30.3L15.6 30.9L17.4 31.3L19.0 31.3L20.5 31.2L21.8 30.9L22.9 30.5L23.8 30.1L24.7 29.7L21.3 32.6L26.0 33.8L19.8 35.6L26.8 37.7L20.0 38.8z"/></g>
+  </svg></div>
 </main>
 <script>
 (() => {
@@ -132,7 +154,7 @@
     $('mets').innerHTML = `<path fill="#252b5e" d="${d}"/>`; }
 
   /* Virmalised: varjutaja. Kardin algab saba otsast, tõuseb ja läheb üle taeva vasakule; saba juures on see oranž nagu säde. */
-  const FS = `precision highp float; uniform vec2 R, S, K; uniform float t;
+  const FS = `precision highp float; uniform vec2 R, S, K; uniform float t, V;
     float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
     float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
     float f1(float x){ return n1(x)*.55+n1(x*2.3+7.)*.3+n1(x*5.1+3.)*.15; }
@@ -143,7 +165,7 @@
       float y0=s.y+tous+(.055*sin(a*6.5-t*.23+nihe*20.)+.035*sin(a*14.+t*.17))*smoothstep(.02,.35,a)+(K.y-.5)*.05*smoothstep(.1,.8,a);
       float x=p.x+.05*sin(p.y*5.+t*.12)*smoothstep(.0,.4,a);
       float kiir=.35+.65*pow(f1(x*17.+t*.10+nihe*9.),1.6)*1.7, voog=.35+.9*f1(x*2.2-t*.07+nihe*30.);
-      float H=korgus*(.06+.94*smoothstep(0.,.42,a))*(.65+.6*f1(x*6.-t*.09));
+      float H=korgus*(1.+.45*V)*(.06+.94*smoothstep(0.,.42,a))*(.65+.6*f1(x*6.-t*.09));
       float u=(p.y-y0)/H, I=smoothstep(-.06,.05,u)*exp(-max(u,0.)*2.7)*kiir*voog;
       I*=smoothstep(-.012,.012,d)*tugevus*(1.+1.4*exp(-a*9.))*(1.+.7*exp(-pow((p.x-K.x*R.x/R.y)*3.,2.)));
       vec3 v=mix(vec3(.16,.95,.62),vec3(.20,.55,.95),smoothstep(.15,.8,u)); v=mix(v,vec3(.72,.28,.80),smoothstep(.6,1.5,u));
@@ -156,12 +178,12 @@
       c+=step(.90,r)*smoothstep(sz,0.,length(fract(q)-o))*(.45+.55*sin(t*(.6+r)+r*90.))*smoothstep(.34,.7,y)*vec3(.9,.93,1.);
       vec3 a=kardin(p,s,.0,1.05,.42)+kardin(p,s,.13,.55,.34);
       a+=vec3(1.,.42,.10)*.012/(dot(p-s,p-s)*22.+.018);
-      c+=a*(1.-c*.5); c+=(h2(gl_FragCoord.xy+fract(t))-.5)/200.;
+      a*=1.+.5*V; c+=a*(1.-c*.5); c+=(h2(gl_FragCoord.xy+fract(t))-.5)/200.;
       gl_FragColor=vec4(c,1.); }`;
   const gl = taevas.getContext('webgl', { antialias:false, alpha:false }); let U = null;
   if (gl) { const s = (t, q) => { const o = gl.createShader(t); gl.shaderSource(o, q); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
     gl.attachShader(p, s(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }')); gl.attachShader(p, s(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
-    if (gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); U = {}; for (const n of ['R','S','K','t']) U[n] = gl.getUniformLocation(p, n); } }
+    if (gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); U = {}; for (const n of ['R','S','K','t', 'V']) U[n] = gl.getUniformLocation(p, n); } }
   if (!U) taevas.style.display = 'none';
 
   /* Sädemed saba otsast ja lumehelbed */
@@ -171,10 +193,11 @@
   const SK = .6;      // virmalised on pehmed: poolikust teravusest piisab ja telefon jääb jahedaks
   function suurus() { W = pilt.clientWidth; H = pilt.clientHeight; D = Math.min(devicePixelRatio || 1, 2); ees.width = W * D; ees.height = H * D; taevas.width = Math.round(W * D * SK); taevas.height = Math.round(H * D * SK); if (U) gl.viewport(0, 0, taevas.width, taevas.height); }
   const saba = () => { const m = ots.getScreenCTM(), b = pilt.getBoundingClientRect(); return m ? { x: 442 * m.a + 112 * m.c + m.e - b.left, y: 442 * m.b + 112 * m.d + m.f - b.top } : { x: W * .8, y: H * .4 }; };
-  let eel = 0, aeg = 20, jooks = 0;
+  let eel = 0, aeg = 20, jooks = 0, tuli = 0, tuleSiht = 0;      // tuli: kui heledalt virmalised põlevad (0 tavaline, 1 süttinud)
   function joonista(dt) {
     const s = saba(); k.x += (siht.x - k.x) * Math.min(1, dt * 1.6); k.y += (siht.y - k.y) * Math.min(1, dt * 1.6);
-    if (U) { const f = taevas.height / H; gl.uniform2f(U.R, taevas.width, taevas.height); gl.uniform2f(U.S, s.x * f, (H - s.y) * f); gl.uniform2f(U.K, k.x, 1 - k.y); gl.uniform1f(U.t, aeg); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    tuli += (tuleSiht - tuli) * Math.min(1, dt * (tuleSiht > tuli ? 9 : 1.3));
+    if (U) { const f = taevas.height / H; gl.uniform2f(U.R, taevas.width, taevas.height); gl.uniform2f(U.S, s.x * f, (H - s.y) * f); gl.uniform2f(U.K, k.x, 1 - k.y); gl.uniform1f(U.t, aeg); gl.uniform1f(U.V, tuli); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
     c.fillStyle = 'rgba(238,243,255,.75)'; for (const q of lumi) { q.y += q.v * dt; if (q.y > 1) { q.y = -.02; q.x = Math.random(); } c.beginPath(); c.arc((q.x + Math.sin(aeg * .4 + q.f) * .012) * W, q.y * H, q.r, 0, 7); c.fill(); }
     if (dt && Math.random() < dt * 9) sade(s.x, s.y, 1);
@@ -182,10 +205,36 @@
   }
   function kaader(t) { jooks = requestAnimationFrame(kaader); const dt = eel ? Math.min(.05, (t - eel) / 1000) : 0; eel = t; aeg += dt; joonista(dt); }
   function kaivita() { cancelAnimationFrame(jooks); eel = 0; if (rahulik.matches || document.hidden) joonista(0); else jooks = requestAnimationFrame(kaader); }
+  const loe = () => { try { const v = sessionStorage.getItem('tuled'); sessionStorage.removeItem('tuled'); return +v || 0; } catch { return 0; } }, vana = rahulik.matches ? 0 : loe();
+  if (vana) { aeg = vana; tuli = 1; }      // värskendatud leht jätkab samade virmalistega, mis siis vaibuvad
   suurus(); kaivita();
   addEventListener('resize', () => { suurus(); if (rahulik.matches) joonista(0); }); document.addEventListener('visibilitychange', kaivita); rahulik.addEventListener('change', kaivita);
   addEventListener('pointermove', e => { siht.x = e.clientX / W; siht.y = e.clientY / H; });
   addEventListener('pointerdown', e => { siht.x = e.clientX / W; siht.y = e.clientY / H; if (rahulik.matches) return; const s = saba(); for (let i = 0; i < 46; i++) sade(s.x, s.y, 2.2); });
+
+  /* Alla tõmmates värskendamine (puuteekraan). Leht ei keri, seega võib tõmme alata kõikjalt peale menüü. */
+  const V = $('varske'), LAVI = 120; let algus = null, tomme = 0, toob = false;
+  const sea = (p, alla) => { pilt.style.setProperty('--tomme', p); pilt.style.setProperty('--alla', alla); if (!rahulik.matches) tuleSiht = p * .6; };
+  const lase = () => { pilt.classList.remove('tombab', 'toob'); V.classList.remove('valmis'); pilt.classList.add('lahkub'); sea(0, 0); tomme = 0; toob = false; };
+  addEventListener('touchstart', e => { algus = !toob && e.touches.length === 1 && !e.target.closest('.menyy button, .menyy a') && !(window.visualViewport && visualViewport.scale > 1.01) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null; if (!algus && tomme && !toob) lase(); }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (toob) { if (e.cancelable) e.preventDefault(); return; } if (!algus) return;
+    const dx = e.touches[0].clientX - algus.x, dy = e.touches[0].clientY - algus.y;
+    if (!algus.on) { if (Math.hypot(dx, dy) < 7) { if (dy > 0 && e.cancelable) e.preventDefault(); return; } if (dy < Math.abs(dx)) { algus = null; return; } algus.on = true; pilt.classList.remove('lahkub'); pilt.classList.add('tombab'); }
+    if (e.cancelable) e.preventDefault();
+    const d = Math.max(0, dy); tomme = Math.min(1, d / LAVI); sea(tomme, 175 * (1 - Math.exp(-d / 150))); V.classList.toggle('valmis', tomme === 1);
+  }, { passive: false });
+  addEventListener('touchcancel', () => { if (algus && algus.on) lase(); algus = null; });
+  addEventListener('touchend', async () => {
+    if (!algus || !algus.on || toob) return; algus = null; if (tomme < 1) return lase();
+    toob = true; pilt.classList.replace('tombab', 'toob'); sea(1, 100); if (!rahulik.matches) { tuleSiht = 1; const s = saba(); for (let i = 0; i < 90; i++) sade(s.x, s.y, 2.8); }
+    const oota = ms => new Promise(r => setTimeout(r, ms));
+    // Enne laadimist kontrollime, et võrk on olemas: muidu jääks avalehe asemele brauseri vealeht
+    const [ok] = await Promise.all([Promise.race([fetch(location.href, { cache: 'reload' }).then(r => r.ok, () => false), oota(9000).then(() => false)]), oota(rahulik.matches ? 0 : 900)]);
+    if (!ok) return lase();
+    try { sessionStorage.setItem('tuled', aeg); } catch {} location.reload();
+  });
+  addEventListener('pageshow', e => { if (e.persisted) lase(); });
 })();
 </script>
 </body>
