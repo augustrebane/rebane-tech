@@ -43,6 +43,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
-- Meil: postkasti teenus (iCloud+ või Zone); mängijate kirjad Firebase'i oma domeeniga. Domeen on Zone'is, MX- ja SPF-kirjeid 23.12 ei olnud; SPF-e tohib olla üks, A-kirjeid ei muudeta.
+- Mängijate kirjad aadressilt `noreply@rebane.tech` (omanik palus 23.12 ära teha; Firebase'i konsooli ja Zone'i kontole Claude'il ligipääsu ei ole): omanik lisab Firebase'i mallides „customize domain" `rebane.tech`, saadab DNS-kirjete tabeli pildi, Claude annab Zone'i väärtused ja kontrollib DNS-i, omanik vajutab „Apply Custom Domain". „Customize action URL" jääb muutmata. Pärast proovikiri: saatja, link avaneb (lingi aadress ei tohi olla `rebane.tech/__/auth/action`, GitHub Pagesis seda lehte ei ole), ei lähe rämpsposti. 23.12 ei olnud domeenil ühtegi TXT-, MX- ega DMARC-kirjet.
+- Omaniku postkast: iCloud+ (soovitatud) või Zone, valimata. SPF-kirje tohib olla üks: postkasti oma liidetakse Firebase'i omaga. A-kirjeid ei muudeta.
 - Privaatsusteate kontaktaadress.
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
