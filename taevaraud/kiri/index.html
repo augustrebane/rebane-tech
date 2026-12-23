@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taevaraud: konto</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">      <!-- aadressis on ühekordne kood: teistele lehtedele see kaasa ei lähe -->
+<meta name="theme-color" content="#0f1430">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@500;700&display=swap">
+<style>
+  /* Siia viivad Firebase'i kirjade lingid (Action URL). Taust on sama mis mängu märgil: öötaevas, mille all hõõgub raud. */
+  * { box-sizing:border-box; }
+  html { min-height:100%; background:#0f1430; color-scheme:dark; }
+  body { margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; padding:max(28px, env(safe-area-inset-top)) 20px max(36px, env(safe-area-inset-bottom)); color:#ece3d2; font:500 1.125rem/1.45 'Alegreya Sans', Optima, Candara, system-ui, sans-serif;
+         background:radial-gradient(90% 42% at 50% 104%, rgba(255,122,46,.62), rgba(255,122,46,0)), linear-gradient(#0f1430 0%, #33204b 62%, #6e2a2a 100%) fixed; }
+  header { display:flex; align-items:center; gap:14px; text-decoration:none; }
+  header img { display:block; } header .nimi { height:32px; width:auto; }
+  main { width:min(100%, 420px); padding:26px 24px 28px; background:rgba(13,12,24,.82); border:1px solid rgba(232,183,101,.3); border-radius:14px; box-shadow:0 18px 50px rgba(4,4,14,.5); }
+  h1 { margin:0 0 .35em; font:600 2rem/1.05 'Grenze Gotisch', Georgia, serif; color:#fff2da; text-wrap:balance; }
+  p { margin:0 0 1em; text-wrap:pretty; } p:last-child { margin-bottom:0; } b { color:#fff; overflow-wrap:anywhere; }
+  label { display:block; margin-bottom:6px; font-weight:700; color:#d9c9a8; font-size:1rem; }
+  .valjak { position:relative; }
+  input { width:100%; min-height:52px; padding:8px 84px 8px 14px; font-family:inherit; font-weight:500; font-size:1.2rem; line-height:1.2; color:#fff6e4; background:#0b0a14; border:1px solid #7a6a52; border-radius:8px; }
+  .naita { position:absolute; right:2px; top:4px; height:44px; padding:0 14px; border:0; background:none; color:#ffd487; font-family:inherit; font-weight:700; font-size:1rem; line-height:1; cursor:pointer; }
+  .nupp { display:flex; width:100%; min-height:54px; margin-top:18px; align-items:center; justify-content:center; border:0; border-radius:8px; background:#a5281b; color:#fff6ea; font-family:inherit; font-weight:700; font-size:1.2rem; line-height:1.1; text-decoration:none; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,190,150,.35), 0 6px 18px rgba(0,0,0,.4); }
+  .nupp:hover { background:#b93122; } .nupp:active { background:#7f1c12; } .nupp[aria-busy=true] { opacity:.6; pointer-events:none; }
+  .teade { margin:12px 0 0; color:#ffb09c; font-weight:700; } .teade:empty { display:none; }
+  :focus-visible { outline:2px solid #ffd487; outline-offset:2px; }
+</style>
+</head>
+<body>
+<header><img src="../favicon.svg" width="58" height="58" alt=""><img class="nimi" src="../nimi.svg" width="179" height="32" alt="Taevaraud"></header>
+<main id="sisu" aria-live="polite"><p>Üks hetk…</p><noscript><p>Selle lehe jaoks lülita brauseris JavaScript sisse.</p></noscript></main>
+<script src="../konto/seaded.js"></script>
+<script>
+(() => {
+  const S = window.KONTO_SEADED, q = new URLSearchParams(location.search), viis = q.get('mode'), kood = q.get('oobCode'), sisu = document.getElementById('sisu');
+  const el = (t, o, ...l) => { const e = document.createElement(t); for (const k in o || {}) k.startsWith('on') ? e.addEventListener(k.slice(2), o[k]) : e.setAttribute(k, o[k]); e.append(...l); return e; };
+  const naita = (...l) => { sisu.replaceChildren(...l); }, mangu = t => el('a', { class:'nupp', href:'../' }, t || 'Ava Taevaraud');
+  const API = (S && S.emulaator ? 'http://localhost:' + S.emulaator.auth + '/' : 'https://') + 'identitytoolkit.googleapis.com/v1/accounts:';
+  const kysi = async (mis, keha) => {
+    let r, v; try { r = await fetch(API + mis + '?key=' + encodeURIComponent(S.apiKey), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(keha) }); v = await r.json(); } catch (e) { throw 'VORK'; }
+    if (!r.ok) throw String((v.error && v.error.message) || 'VIGA').split(' ')[0]; return v;
+  };
+  const LINK = { INVALID_OOB_CODE:1, EXPIRED_OOB_CODE:1, MISSING_OOB_CODE:1 };
+  const LAUSED = { VORK:'Internetiga ei saa ühendust. Proovi uuesti.', WEAK_PASSWORD:'Parool on liiga lihtne. Vali vähemalt 8 tähemärki.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Parool on liiga lihtne. Vali pikem ja lisa numbreid.', TOO_MANY_ATTEMPTS_TRY_LATER:'Liiga palju katseid. Oota mõni minut ja proovi uuesti.', USER_DISABLED:'See konto on suletud.', USER_NOT_FOUND:'Seda kontot enam ei ole.', EMAIL_NOT_FOUND:'Seda kontot enam ei ole.' };
+  const lause = k => LAUSED[k] || 'Midagi läks valesti. Proovi uuesti. (' + k + ')';
+  const aegunud = () => naita(el('h1', {}, 'See link enam ei kehti'), el('p', {}, viis === 'resetPassword' ? 'Link kehtib lühikest aega ja ainult üks kord. Uue kirja saad mängust: vali „Logi sisse või tee konto“ ja siis „Unustasin parooli“.' : 'Link kehtib ainult üks kord. Kui sa juba vajutasid seda, on kõik korras. Uue kirja saad mängust: ava „Minu konto“.'), mangu());
+  const viga = (k, uuesti) => (LINK[k] ? aegunud() : naita(el('h1', {}, 'Ei õnnestunud'), el('p', {}, lause(k)), el('button', { class:'nupp', type:'button', onclick:uuesti }, 'Proovi uuesti')));
+
+  async function parool() {
+    let v; try { v = await kysi('resetPassword', { oobCode:kood }); } catch (k) { return viga(k, parool); }
+    const i = el('input', { id:'parool', type:'password', name:'password', autocomplete:'new-password', minlength:8, required:'', 'aria-describedby':'teade' }), t = el('p', { class:'teade', id:'teade', role:'alert' }), n = el('button', { class:'nupp' }, 'Salvesta parool');
+    const s = el('button', { class:'naita', type:'button', 'aria-controls':'parool', onclick() { const on = i.type === 'password'; i.type = on ? 'text' : 'password'; s.textContent = on ? 'Peida' : 'Näita'; } }, 'Näita');
+    const saada = async e => {
+      e.preventDefault(); if (i.value.length < 8) { t.textContent = 'Parool peab olema vähemalt 8 tähemärki pikk.'; i.focus(); return; } t.textContent = ''; n.setAttribute('aria-busy', 'true');
+      try { await kysi('resetPassword', { oobCode:kood, newPassword:i.value }); naita(el('h1', {}, 'Parool on vahetatud'), el('p', {}, 'Logi mängus sisse uue parooliga. Kangelased on alles.'), mangu()); }
+      catch (k) { if (LINK[k]) aegunud(); else { t.textContent = lause(k); n.removeAttribute('aria-busy'); } }
+    };
+    naita(el('h1', {}, 'Vali uus parool'), el('p', {}, 'Konto: ', el('b', {}, v.email)), el('form', { novalidate:'', onsubmit:saada }, el('input', { type:'email', name:'email', autocomplete:'username', value:v.email, hidden:'' }), el('label', { for:'parool' }, 'Uus parool (vähemalt 8 tähemärki)'), el('div', { class:'valjak' }, i, s), t, n)); i.focus();
+  }
+  async function rakenda(pealk, tekst) {
+    try { const v = await kysi('update', { oobCode:kood }); naita(el('h1', {}, pealk), el('p', {}, ...tekst(v.email || '')), mangu()); } catch (k) { viga(k, () => rakenda(pealk, tekst)); }
+  }
+  if (!S || !kood) return naita(el('h1', {}, 'Siin ei ole midagi avada'), el('p', {}, 'See leht avaneb kirjas oleva lingiga.'), mangu());
+  if (viis === 'resetPassword') parool();
+  else if (viis === 'verifyEmail') rakenda('E-post on kinnitatud', m => ['Aitäh! Kui unustad parooli, saad selle nüüd taastada aadressiga ', el('b', {}, m), '.']);
+  else if (viis === 'verifyAndChangeEmail') rakenda('E-post on vahetatud', m => ['Sinu konto uus aadress on ', el('b', {}, m), '. Logi mängus sellega sisse.']);
+  else if (viis === 'recoverEmail') rakenda('Vana aadress on tagasi', m => ['Konto aadress on jälle ', el('b', {}, m), '. Kui sina seda ei vahetanud, vaheta ka parool: vali mängus „Unustasin parooli“.']);
+  else naita(el('h1', {}, 'Seda linki ma ei tunne'), el('p', {}, 'Küsi mängust uus kiri.'), mangu());
+})();
+</script>
+</body>
+</html>
