@@ -13,6 +13,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 ## Avaleht (23.12.2026)
 
 - Omaniku soov: rebaseteemaline avaleht, millel praegu mänge ega muud ei mainita (see kaalub üles CLAUDE.md lause lingi kohta avalehel, kuni omanik ütleb teisiti). Mõte: soome keeles on virmalised „rebasetuled"; virmalised algavad rebase saba otsast.
+- 23.12 lisas omanik soovi: paremal üleval menüü (kolm kriipsu), seal link Taevarauale. Uus leht lisandub menüüsse ühe `<li>` reana (`#lingid`). Mujal avalehel mänge endiselt ei mainita.
 - Kõik on failis `index.html` (WebGL-taevas, SVG-rebane, sädemed), kirjatüüp `font/bricolage.woff2` (OFL). Vaadatud neljas mõõdus Chromiumis.
 
 ## Taevaraud (23.12.2026)
@@ -41,5 +42,6 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
+- „Kinnitan": avalehe menüü harule `main`.
 - Privaatsusteate kontaktaadress.
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.

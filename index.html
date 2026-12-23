@@ -42,11 +42,32 @@
   @keyframes laug { 0%, 95.500%, 100% { transform:scaleY(0); } 97.500% { transform:scaleY(1); } }
   @keyframes hing { from { transform:none; } to { transform:scaleY(1.012); } }
   @media (prefers-reduced-motion:reduce) { .saba, .korv, .laug, .keha { animation:none; } }
+  /* Menüü: kolm kriipsu nagu õhukesed virmalised; avaneb kirjana otse taevasse */
+  .menyy { position:absolute; inset:0; pointer-events:none; }
+  .vari { position:absolute; top:0; right:0; width:min(110%, 680px); height:min(56%, 440px); background:radial-gradient(farthest-side at 100% 0, rgba(6,10,32,.92) 0%, rgba(6,10,32,.74) 40%, rgba(6,10,32,.28) 72%, rgba(6,10,32,0) 100%); opacity:0; transition:opacity .3s; }      /* taeva ees, aga rebase taga */
+  .pilt:has(.menyy.lahti) .vari { opacity:1; }
+  .menyy button, .menyy ul { position:absolute; right:max(var(--serv), env(safe-area-inset-right)); }
+  .menyy button { top:max(14px, env(safe-area-inset-top)); width:48px; height:48px; margin-right:-9px; padding:0; border:0; border-radius:12px; background:none; color:var(--lumi); cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+  .menyy svg { display:block; width:30px; height:30px; margin:auto; overflow:visible; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+  .menyy path { transform-box:view-box; transform-origin:15px 15px; transition:transform .3s cubic-bezier(.3,.8,.3,1), opacity .15s, stroke .2s; }
+  .menyy ul { top:calc(max(14px, env(safe-area-inset-top)) + 58px); margin:0; padding:0; list-style:none; text-align:right; visibility:hidden; opacity:0; transform:translateY(-8px); transition:opacity .2s, transform .3s cubic-bezier(.3,.8,.3,1), visibility 0s .3s; }
+  .menyy a { position:relative; display:inline-block; padding:6px 0 10px; color:var(--lumi); font-size:clamp(1.9rem, 3.2vw, 2.6rem); font-weight:800; line-height:1.1; letter-spacing:-.04em; text-decoration:none; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+  .menyy a::after { content:""; position:absolute; left:0; right:0; bottom:4px; height:3px; border-radius:3px; background:linear-gradient(90deg, #35e6a0, #ff7a2e); transform:scaleX(0); transform-origin:100% 50%; transition:transform .45s .08s cubic-bezier(.3,.8,.3,1); }
+  .menyy.lahti ul { visibility:visible; opacity:1; transform:none; transition-delay:0s; }
+  .menyy.lahti a::after { transform:none; }
+  .menyy.lahti path:nth-child(1) { transform:rotate(45deg) translateY(8px); }
+  .menyy.lahti path:nth-child(2) { opacity:0; }
+  .menyy.lahti path:nth-child(3) { transform:rotate(-45deg) translateY(-8px); }
+  @media (max-height:480px) and (min-aspect-ratio:1/1) { .menyy ul { top:max(14px, env(safe-area-inset-top)); margin-right:58px; } .menyy a { padding-top:4px; } }      /* külili telefonis nupu kõrval, muidu jääks rebase ette */
+  .menyy :focus-visible { outline:2px solid #7df0c3; outline-offset:4px; border-radius:8px; }
+  @media (hover:hover) { .menyy button:hover, .menyy a:hover { color:#ff9a5c; } }
+  @media (prefers-reduced-motion:reduce) { .vari, .menyy path, .menyy ul, .menyy a::after { transition:none; } }
 </style>
 </head>
 <body>
 <main class="pilt" id="pilt">
   <canvas id="taevas" aria-hidden="true"></canvas>
+  <div class="vari"></div>
   <svg class="maa" id="maa" preserveAspectRatio="none" viewBox="0 0 1600 500" aria-hidden="true">
     <defs><linearGradient id="lumi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aeb6de"/><stop offset=".45" stop-color="#d5dcf0"/><stop offset="1" stop-color="#eef2fb"/></linearGradient></defs>
     <g id="mets"></g>
@@ -85,7 +106,20 @@
     <p>Soome keeles on virmalised rebasetuled. Vana jutu järgi süttivad need siis, kui rebane sabaga üle lume tõmbab.</p>
     <h1>rebane<span>.tech</span></h1>
   </div>
+  <nav class="menyy" id="menyy" aria-label="Menüü">
+    <button type="button" aria-label="Menüü" aria-expanded="false" aria-controls="lingid"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 7.4C7 6.2 11 6.4 15 7S23 7.8 28 6.6"/><path d="M2 15.4C7 14.2 11 14.4 15 15S23 15.8 28 14.6"/><path d="M2 23.4C7 22.2 11 22.4 15 23S23 23.8 28 22.6"/></svg></button>
+    <ul id="lingid"><li><a href="taevaraud/">Taevaraud</a></li></ul>
+  </nav>
 </main>
+<script>
+(() => {
+  const m = document.getElementById('menyy'), b = m.querySelector('button'), sea = on => { m.classList.toggle('lahti', on); b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Sulge menüü' : 'Menüü'); };
+  b.addEventListener('click', () => sea(!m.classList.contains('lahti')));
+  addEventListener('pointerdown', e => { if (!e.target.closest('.menyy button, .menyy a')) sea(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('lahti')) { sea(false); b.focus(); } });
+  addEventListener('pageshow', e => { if (e.persisted) sea(false); });      // mängust tagasi tulles on menüü kinni
+})();
+</script>
 <script>
 (() => {
   const $ = id => document.getElementById(id), pilt = $('pilt'), taevas = $('taevas'), ees = $('sademed'), ots = $('ots');
