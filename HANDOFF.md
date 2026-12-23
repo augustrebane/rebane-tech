@@ -22,6 +22,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 - **Avaldatud** 23.12 omaniku kinnitusel: `00102c4` (mäng ja faviconid), siis `5be834b` (uus avaleht, mängu uus versioon, kangelase toomine; kontode kood on kaasas, tollal välja lülitatud).
 - Mäng siin on koopia, ise ei uuene. Uus versioon: `tooriistad/too-taevaraud.sh /tee/Gaming`, testid, commit, omaniku „Kinnitan". Lehel on versioon 1.4 (Gaming `3aaa95c`), avaldatud 23.12.
+- Avaekraani kujundus: `taevaraud/avaleht.css` (kangelane peamine nupp, muud nupud vaikne rida, sisselogimata mängijal kuldne konto nupp). Ainult CSS mängu klasside `.tr-kangelased`, `.tr-reake`, `.tr-nupp`, `.tr-kontonupp`, `.tr-konto`, `.tr-versioon` peal; pärast mängu uut versiooni vaata avaekraan üle (telefon, külili, arvuti; sees ja väljas). `localStorage` `taevaraud-sees` hoiab nupu koha laadimise ajal paigal.
 - Selle lehe oma failid: `taevaraud/index.html`, `kest.js` (demo mootori asendus), `konto/`, `privaatsus/`, `kaas.jpg`, ikoonid. Kausta `rpg/` ja `js/` ei muudeta siin; skript vahetab ainult kolm konto lauset.
 - Seis on seadmes (`localStorage`, võti `taevaraud-v1`). Demolehe kangelased ise siia üle ei tule; omaniku kangelane toodi 23.12 ajutise lingiga tema kontole ja toomise kood eemaldati (vajadusel commitis `bfa6578`). Salvestusfaili reposse ei panda.
 - Brauser võib lehte 10 minutit meeles hoida (GitHub Pages, `max-age=600`): kui omanik uut asja ei näe, anna link lisaga `?u=<number>`.
@@ -44,6 +45,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
+- „Kinnitan": Taevaraua avaekraani uus kujundus harule `main`.
 - Avalehe alla tõmmates värskendamine on avaldatud; päris iPhone'is proovimata (kas brauseri enda värskendusmärk tuleb kaasa?).
 - Mängijate kirjad aadressilt `noreply@rebane.tech` (omanik palus 23.12 ära teha; Firebase'i konsooli ja Zone'i kontole Claude'il ligipääsu ei ole): omanik lisab Firebase'i mallides „customize domain" `rebane.tech`, saadab DNS-kirjete tabeli pildi, Claude annab Zone'i väärtused ja kontrollib DNS-i, omanik vajutab „Apply Custom Domain". „Customize action URL" jääb muutmata. Pärast proovikiri: saatja, link avaneb (lingi aadress ei tohi olla `rebane.tech/__/auth/action`, GitHub Pagesis seda lehte ei ole), ei lähe rämpsposti. 23.12 ei olnud domeenil ühtegi TXT-, MX- ega DMARC-kirjet.
 - Omaniku postkast: iCloud+ (soovitatud) või Zone, valimata. SPF-kirje tohib olla üks: postkasti oma liidetakse Firebase'i omaga. A-kirjeid ei muudeta.

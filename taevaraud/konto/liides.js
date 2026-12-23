@@ -31,7 +31,9 @@ const CSS = `
 const vana = U.osad.konto;
 U.osad.konto = L => {
   vana(L); const m = L.m, rida = L.kontorida; let kinni = null, nupud = [];
-  const silt = b => { b.lastChild.textContent = K.kasutaja ? 'Minu konto' : 'Logi sisse või tee konto'; b.classList.toggle('sisse', !K.kasutaja); b.classList.toggle('oota', !K.valmis && !K.viga); };      // koht on kohe olemas, et avaleht laadimise ajal ei hüppaks
+  /* Kuni konto alles laeb, on nupu koht selline nagu eelmisel korral: nii avaleht ei hüppa */
+  const oliSees = () => { try { return localStorage.getItem('taevaraud-sees') === '1'; } catch (e) { return false; } }, jata = () => { try { localStorage.setItem('taevaraud-sees', K.kasutaja ? '1' : '0'); } catch (e) { /* salvestus võib olla keelatud */ } };
+  const silt = b => { if (K.valmis) jata(); const sees = K.valmis || K.viga ? !!K.kasutaja : oliSees(); b.lastChild.textContent = sees ? 'Minu konto' : 'Logi sisse või tee konto'; b.classList.toggle('sisse', !sees); b.classList.toggle('oota', !K.valmis && !K.viga); };      // koht on kohe olemas, et avaleht laadimise ajal ei hüppaks
   L.kontorida = pikk => {
     const r = rida(pikk); if (m.K) return r; K.varskenda && K.varskenda();                       // mängu ajal ei logita sisse ega välja
     const b = h('button.tr-nupp.tr-kontonupp', { onclick: L.klops(() => { L.heli('klops'); K.kasutaja ? konto() : sisse('sisse'); }, { kindel: 1 }) }, h('span', { html: INIMENE, style: 'display:flex' }), h('span')); silt(b); nupud = nupud.filter(q => q.isConnected).concat(b); return h('div.tr-kontokoht', { klass: pikk ? 'pikk' : '' }, b, r);
