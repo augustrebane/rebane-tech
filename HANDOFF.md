@@ -28,6 +28,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 - Omaniku otsus 23.12: Firebase, Google'i või e-posti ja parooliga. Kood on ka lehel; nuppu ei näidata, kuni `taevaraud/konto/seaded.js` on `null`.
 - `konto/konto.js`: sisselogimine ja Firestore'i ühendus, mille mäng saab liidesest `window.claude`. `konto/liides.js`: kaardid mängu sees. Reeglid: `firebase/firestore.rules`; seis on dokumendis `kasutajad/<uid>/mangud/taevaraud`, kustutatud kontost jääb märge `kasutajad/<uid>`.
 - Test `firebase/konto-test.js` (emulaator, käivitamine faili alguses): kõik neli osa 0 veaga. Päris projektiga, päris Google'i aknaga, päris kirjadega ja päris telefonis on proovimata.
+- Sammud ja see, mis tohib avalik olla: `firebase/JUHEND.md`.
 - **Avamiseks on vaja omanikult:** Firebase'i projekt (Spark ehk tasuta pakett), sisselogimisviisid Google ja Email/Password, lubatud domeen `rebane.tech`, Firestore Euroopas (`eur3` või `europe-north1`) meie reeglitega, veebirakenduse seaded (`firebaseConfig`) ja privaatsusteate kontaktaadress (`privaatsus/index.html`, `#kontakt`).
 
 ## Ootab omaniku otsust
