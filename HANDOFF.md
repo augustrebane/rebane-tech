@@ -40,5 +40,6 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
+- „Kinnitan": ajutine ühe lingiga toomine (`konto/too.js` + krüptitud `konto/pakk.bin`; võti on ainult omaniku lingis, mitte repos). Kui omanik ütleb, et kangelane on kontol, eemalda mõlemad failid ja rida `taevaraud/index.html`-ist.
 - Privaatsusteate kontaktaadress.
 - Kas mängu uued versioonid tulevad siia ainult omaniku palvel või automaatselt.
