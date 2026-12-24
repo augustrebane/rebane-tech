@@ -84,25 +84,25 @@ yl.nimeta = { nimi: 'Nameless Graves', peatykk: 1, pea: 1, alguses: 1, etapid: [
   { id: 'magi', tekst: 'Go through the Empty Farms to Plague Hill.', siht: { k: 'joua', ala: 'katkumagi' } },
   { id: 'haud', tekst: 'Find a small grave on Plague Hill with a doll on it.', siht: { k: 'loe', kiri: 'nukk' } },
   { id: 'raamat', tekst: 'Find the church book in St Martin’s Church and read it.', siht: { k: 'loe', kiri: 'kirikuraamat' } },
-  { id: 'labidamees', tekst: 'Defeat the Spademan in the crypt under the church. He is looking for his daughter’s name. If you know it, call it out during the fight.', siht: { k: 'tapa', t: 'labidamees', n: 1 } },
+  { id: 'labidamees', tekst: 'Defeat the Spademan in the crypt under the church. He is looking for his daughter’s name. If you know it, call it out during the fight.', lyhi: 'Defeat the Spademan in the crypt under the church.', siht: { k: 'tapa', t: 'labidamees', n: 1 } },
   { id: 'tagasi', tekst: 'Take the church book to Pastor Holst.', siht: { k: 'raagi', npc: 'holst' } } ],
   tasu: { xp: PEA[1], taaler: 120, ese: 'u:meelitu_solg' } };
 yl.kroon = { nimi: 'The Stolen Crown', peatykk: 2, pea: 1, etapid: [
   { id: 'viiu', tekst: 'Talk to Viiu the healer. There are snakes in the village well.', siht: { k: 'raagi', npc: 'viiu' } },
   { id: 'tonis', tekst: 'Talk to Tõnis, who is ill. He is lying by the sauna.', siht: { k: 'raagi', npc: 'tonis' } },
   { id: 'kyla', tekst: 'Go through Misty Bog to the Drowned Village.', siht: { k: 'joua', ala: 'uppunud' } },
-  { id: 'torn', tekst: 'By the bell tower of the Drowned Village, find the chest where Tõnis hid the crown.', siht: { k: 'loe', kiri: 'krooni_varrukas' } },
+  { id: 'torn', tekst: 'By the bell tower of the Drowned Village, find the chest where Tõnis hid the crown.', lyhi: 'By the bell tower of the Drowned Village, find the chest with the crown.', siht: { k: 'loe', kiri: 'krooni_varrukas' } },
   { id: 'pesa', tekst: 'Take the crown to the Serpent King’s den.', siht: { k: 'joua', ala: 'ussipesa' } },
-  { id: 'ussikuningas', tekst: 'Defeat the Serpent King. A child once gave him a name. Look for it in a lullaby and in an old milk bowl.', siht: { k: 'tapa', t: 'ussikuningas', n: 1 } },
+  { id: 'ussikuningas', tekst: 'Defeat the Serpent King. A child once gave him a name. Look for it in a lullaby and in an old milk bowl.', lyhi: 'Defeat the Serpent King.', siht: { k: 'tapa', t: 'ussikuningas', n: 1 } },
   { id: 'tagasi', tekst: 'Go to Pastor Holst with the crown and read the scraped page.', siht: { k: 'raagi', npc: 'holst' } } ],
   tasu: { xp: PEA[2], taaler: 300, ese: 'u:ussikroon' } };
 yl.hiis = { nimi: 'The Silent Grove', peatykk: 3, pea: 1, etapid: [
   { id: 'laas', tekst: 'Talk to Laas the smith. He knows how to get into the grove.', siht: { k: 'raagi', npc: 'laas' } },
   { id: 'mets', tekst: 'Go through Crow Wood to the Silent Grove.', siht: { k: 'joua', ala: 'hiis' } },
   { id: 'kohus', tekst: 'Read the court paper by the old pyre.', siht: { k: 'loe', kiri: 'kohtuprotokoll' } },
-  { id: 'kivi', tekst: 'Read the seventh stone. The Serpent King’s crown helps you read the old writing.', siht: { k: 'loe', kiri: 'kivi_7' } },
+  { id: 'kivi', tekst: 'Read the seventh stone. The Serpent King’s crown helps you read the old writing.', lyhi: 'Read the seventh stone.', siht: { k: 'loe', kiri: 'kivi_7' } },
   { id: 'juured', tekst: 'Go down under the roots of the Great Oak.', siht: { k: 'joua', ala: 'juured' } },
-  { id: 'suurtamm', tekst: 'Defeat the Great Oak. Beneath it lie the ashes of the keeper of the grove. Her name has stayed on a ribbon and in the song of a stump.', siht: { k: 'tapa', t: 'suurtamm', n: 1 } },
+  { id: 'suurtamm', tekst: 'Defeat the Great Oak. Beneath it lie the ashes of the keeper of the grove. Her name has stayed on a ribbon and in the song of a stump.', lyhi: 'Defeat the Great Oak.', siht: { k: 'tapa', t: 'suurtamm', n: 1 } },
   { id: 'tagasi', tekst: 'Talk to Ell.', siht: { k: 'raagi', npc: 'ell' } } ],
   tasu: { xp: PEA[3], taaler: 700, ese: 'u:himot_myts' } };
 yl.parun = { nimi: 'The Man Who Wanted to Be Remembered', peatykk: 4, pea: 1, etapid: [
@@ -110,61 +110,61 @@ yl.parun = { nimi: 'The Man Who Wanted to Be Remembered', peatykk: 4, pea: 1, et
   { id: 'mois', tekst: 'Go through the Manor Park to Ash Manor.', siht: { k: 'joua', ala: 'mois' } },
   { id: 'markmik', tekst: 'Find the baron’s notebook in the manor library and read it.', siht: { k: 'loe', kiri: 'paruni_markmik' } },
   { id: 'rauakoda', tekst: 'Go to the Ironworks.', siht: { k: 'joua', ala: 'rauakoda' } },
-  { id: 'tuhaparun', tekst: 'Defeat the Ash Baron. Do not call his name, it makes him stronger. Break the three name plates.', siht: { k: 'tapa', t: 'tuhaparun', n: 1 } },
+  { id: 'tuhaparun', tekst: 'Defeat the Ash Baron. Do not call his name, it makes him stronger. Break the three name plates.', lyhi: 'Defeat the Ash Baron. Break the three name plates, do not call his name.', siht: { k: 'tapa', t: 'tuhaparun', n: 1 } },
   { id: 'raamat', tekst: 'In the Hall of Names, read the baron’s book of names.', siht: { k: 'loe', kiri: 'nimede_raamat' } },
   { id: 'tagasi', tekst: 'Take the book of names to Pastor Holst.', siht: { k: 'raagi', npc: 'holst' } } ],
   tasu: { xp: PEA[4], taaler: 1500, ese: 'u:ihalemb_kindad' } };
 yl.paike = { nimi: 'The Sun’s Grave', peatykk: 5, pea: 1, etapid: [
-  { id: 'jaen', tekst: 'Talk to Jaen the boatman at the village jetty. Ask who the seventh was.', siht: { k: 'raagi', npc: 'jaen' } },
+  { id: 'jaen', tekst: 'Talk to Jaen the boatman at the village jetty. Ask who the seventh was.', lyhi: 'Ask Jaen the boatman who the seventh was.', siht: { k: 'raagi', npc: 'jaen' } },
   { id: 'sulg', tekst: 'Go through the Ironworks and the Mine to the Seal of the Seven.', siht: { k: 'joua', ala: 'sulg' } },
   { id: 'kivid', tekst: 'Read what is written by the six name stones.', siht: { k: 'loe', kiri: 'sule_kiri' } },
   { id: 'tyhi', tekst: 'Look at the empty place where the seventh should have stood.', siht: { k: 'loe', kiri: 'tyhi_koht' } },
   { id: 'haud', tekst: 'Go to the Sun’s Grave.', siht: { k: 'joua', ala: 'haud' } },
-  { id: 'vanapaike', tekst: 'Hold out until the Old Sun falls silent. If you know the names of the Seven, call them: each name quiets it for a moment.', siht: { k: 'tapa', t: 'vanapaike', n: 1 } },
+  { id: 'vanapaike', tekst: 'Hold out until the Old Sun falls silent. If you know the names of the Seven, call them: each name quiets it for a moment.', lyhi: 'Hold out until the Old Sun falls silent.', siht: { k: 'tapa', t: 'vanapaike', n: 1 } },
   { id: 'otsus', tekst: 'Talk to the Old Sun and decide.', siht: { k: 'lipp', lipp: 'lopp' } } ],
   tasu: { xp: PEA[5], taaler: 3000 } };
 
 /* Kõrvalülesanded. andja: kellelt algab */
 yl.volg = { nimi: 'The Boatman’s Debt', peatykk: 1, andja: 'jaen', alguses: 1, etapid: [
-  { id: 'alla', tekst: 'Jaen gave you a girl’s coin. The girl stands deep underground in a row of stone figures, the smallest of them. It is a long way there.', siht: { k: 'kasuta', obj: 'unne_kuju' } },
+  { id: 'alla', tekst: 'Jaen gave you a girl’s coin. The girl stands deep underground in a row of stone figures, the smallest of them. It is a long way there.', lyhi: 'Take the coin to the stone girl deep underground.', siht: { k: 'kasuta', obj: 'unne_kuju' } },
   { id: 'tagasi', tekst: 'Tell Jaen what the small statue already had in its palm.', siht: { k: 'raagi', npc: 'jaen' } } ],
   tasu: { xp: KORV[5], ese: 'u:paadimeheraha' } };
 yl.sona = { nimi: 'The Missing Word', peatykk: 1, andja: 'miina', etapid: [
   { id: 'j1', tekst: 'Miina left a charcoal drawing by the well. Look at it.', siht: { k: 'loe', kiri: 'joonis_1' } },
-  { id: 'j2', tekst: 'Jupp took the second picture to the Empty Farms and nailed it to a kennel.', siht: { k: 'loe', kiri: 'joonis_2' } },
-  { id: 'j3', tekst: 'The third picture is in the Drowned Village, where the roofs rise out of the water.', siht: { k: 'loe', kiri: 'joonis_3' } },
+  { id: 'j2', tekst: 'Jupp took the second picture to the Empty Farms and nailed it to a kennel.', lyhi: 'The second picture is on a kennel in the Empty Farms.', siht: { k: 'loe', kiri: 'joonis_2' } },
+  { id: 'j3', tekst: 'The third picture is in the Drowned Village, where the roofs rise out of the water.', lyhi: 'The third picture is in the Drowned Village, by the roofs.', siht: { k: 'loe', kiri: 'joonis_3' } },
   { id: 'j4', tekst: 'The fourth picture is in the Silent Grove, by the quiet tree.', siht: { k: 'loe', kiri: 'joonis_4' } },
   { id: 'j5', tekst: 'The fifth picture is in the music room of Ash Manor.', siht: { k: 'loe', kiri: 'joonis_5' } },
   { id: 'miina', tekst: 'Take the five pictures to Miina and lay them out in a row in front of her.', siht: { k: 'raagi', npc: 'miina' } } ],
   tasu: { xp: KORV[4], ese: 'u:unne_sormus' } };
 yl.koputaja = { nimi: 'Who Is Knocking', peatykk: 1, andja: 'viiu', etapid: [
-  { id: 'haud', tekst: 'Find Andres’s grave on Plague Hill. It is the only fresh grave with a name on its cross.', siht: { k: 'loe', kiri: 'andrese_haud' } },
+  { id: 'haud', tekst: 'Find Andres’s grave on Plague Hill. It is the only fresh grave with a name on its cross.', lyhi: 'Find Andres’s fresh grave on Plague Hill.', siht: { k: 'loe', kiri: 'andrese_haud' } },
   { id: 'viiu', tekst: 'Tell Viiu what you saw at the grave.', siht: { k: 'raagi', npc: 'viiu' } },
   { id: 'kindad', tekst: 'Take Andres’s gloves to his cross.', siht: { k: 'kasuta', obj: 'andrese_rist' } },
   { id: 'ohtu', tekst: 'Ask Viiu whether anyone has knocked again.', siht: { k: 'raagi', npc: 'viiu' } } ],
   tasu: { xp: KORV[1], ese: 'u:koidusolg' } };
 yl.nali = { nimi: 'A Hiiumaa Man Goes to Heaven', peatykk: 1, andja: 'rein', etapid: [
-  { id: 'tynn', tekst: 'By the shipwreck on Seal Shore, look for what is left of Priit, Rein’s friend.', siht: { k: 'loe', kiri: 'priidu_tynn' } },
+  { id: 'tynn', tekst: 'By the shipwreck on Seal Shore, look for what is left of Priit, Rein’s friend.', lyhi: 'By the wreck on Seal Shore, look for what is left of Priit.', siht: { k: 'loe', kiri: 'priidu_tynn' } },
   { id: 'rein', tekst: 'Tell Rein the end of the joke.', siht: { k: 'raagi', npc: 'rein' } } ],
   tasu: { xp: KORV[1], ese: 'u:verevend' } };
 yl.mesi = { nimi: 'Telling the Bees', peatykk: 1, andja: 'viiu', etapid: [
-  { id: 'taru', tekst: 'In the Empty Farms, find the beehive of Kaarel of Männi and tell the bees that their master is dead.', siht: { k: 'kasuta', obj: 'manni_taru' } },
-  { id: 'haud', tekst: 'The bees flew to Plague Hill. See which grave they settled on.', siht: { k: 'loe', kiri: 'kaarli_haud' } },
+  { id: 'taru', tekst: 'In the Empty Farms, find the beehive of Kaarel of Männi and tell the bees that their master is dead.', lyhi: 'In the Empty Farms, find the beehive of Kaarel of Männi.', siht: { k: 'kasuta', obj: 'manni_taru' } },
+  { id: 'haud', tekst: 'The bees flew to Plague Hill. See which grave they settled on.', lyhi: 'On Plague Hill, see which grave the bees settled on.', siht: { k: 'loe', kiri: 'kaarli_haud' } },
   { id: 'viiu', tekst: 'Tell Viiu what the bees did.', siht: { k: 'raagi', npc: 'viiu' } } ],
   tasu: { xp: KORV[1], taaler: 60, mark: 'manni' } };
 yl.leib = { nimi: 'The Bread Starter', peatykk: 1, andja: 'rein', etapid: [
-  { id: 'astja', tekst: 'In the Empty Farms, look for the dough tub of Allika farm. There may still be living starter in it.', siht: { k: 'kasuta', obj: 'leivaastja' } },
+  { id: 'astja', tekst: 'In the Empty Farms, look for the dough tub of Allika farm. There may still be living starter in it.', lyhi: 'In the Empty Farms, look for the dough tub of Allika farm.', siht: { k: 'kasuta', obj: 'leivaastja' } },
   { id: 'rein', tekst: 'Take the starter to Rein.', siht: { k: 'raagi', npc: 'rein' } } ],
   tasu: { xp: KORV[1], taaler: 40, mark: 'allika' } };
 yl.vaen = { nimi: 'Over One Cow', peatykk: 1, andja: 'laas', etapid: [
-  { id: 'piirikivi', tekst: 'In the Empty Farms, find the boundary well. The masters of Karja and Hundi are arguing beside it.', siht: { k: 'loe', kiri: 'piirikivi' } },
+  { id: 'piirikivi', tekst: 'In the Empty Farms, find the boundary well. The masters of Karja and Hundi are arguing beside it.', lyhi: 'In the Empty Farms, find the boundary well.', siht: { k: 'loe', kiri: 'piirikivi' } },
   { id: 'laut', tekst: 'In the cowshed of Karja farm, find out where the milk went.', siht: { k: 'loe', kiri: 'karja_laut' } },
-  { id: 'kauss', tekst: 'From the cowshed a child’s tracks led into the bog. In the Serpent King’s den, find the bowl the milk was poured into.', siht: { k: 'loe', kiri: 'piimakauss' } },
-  { id: 'lepitus', tekst: 'Go to the boundary well with the bowl and tell both men who drank the milk.', siht: { k: 'kasuta', obj: 'piirikivi_kauss' } },
+  { id: 'kauss', tekst: 'From the cowshed a child’s tracks led into the bog. In the Serpent King’s den, find the bowl the milk was poured into.', lyhi: 'Find the milk bowl in the Serpent King’s den.', siht: { k: 'loe', kiri: 'piimakauss' } },
+  { id: 'lepitus', tekst: 'Go to the boundary well with the bowl and tell both men who drank the milk.', lyhi: 'Take the bowl to the boundary well and tell them who drank the milk.', siht: { k: 'kasuta', obj: 'piirikivi_kauss' } },
   { id: 'laas', tekst: 'Talk to Laas.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[2], taaler: 120, mark: 'karja' } };
 yl.mardid = { nimi: 'Mummers at the Gate', peatykk: 2, andja: 'ell', etapid: [
-  { id: 'mask', tekst: 'In the Empty Farms, look for the mummer’s mask of Märt of Nurme. The first line of the song is inside it.', siht: { k: 'loe', kiri: 'mardilaul' } },
+  { id: 'mask', tekst: 'In the Empty Farms, look for the mummer’s mask of Märt of Nurme. The first line of the song is inside it.', lyhi: 'In the Empty Farms, look for the mummer’s mask of Märt of Nurme.', siht: { k: 'loe', kiri: 'mardilaul' } },
   { id: 'varav', tekst: 'Go to the gate of Koidu village and sing the mummers in.', siht: { k: 'kasuta', obj: 'mardivarav' } },
   { id: 'ell', tekst: 'Talk to Ell.', siht: { k: 'raagi', npc: 'ell' } } ],
   tasu: { xp: KORV[2], ese: 'u:mardimask' } };
@@ -174,19 +174,19 @@ yl.pruut = { nimi: 'The Third Time of Asking', peatykk: 2, andja: 'holst', etapi
   { id: 'holst', tekst: 'Talk to Pastor Holst.', siht: { k: 'raagi', npc: 'holst' } } ],
   tasu: { xp: KORV[2], ese: 'u:pruudikroon' } };
 yl.kaksikud = { nimi: 'Two Gloves, One Pattern', peatykk: 2, andja: 'ell', etapid: [
-  { id: 'kiri', tekst: 'In the Empty Farms, look for the chest of Saare farm and read the twins’ letter.', siht: { k: 'loe', kiri: 'saare_kiri' } },
+  { id: 'kiri', tekst: 'In the Empty Farms, look for the chest of Saare farm and read the twins’ letter.', lyhi: 'Find the chest of Saare farm and read the twins’ letter.', siht: { k: 'loe', kiri: 'saare_kiri' } },
   { id: 'haud', tekst: 'Go to Plague Hill and say the right name at the grave of the Saare twin.', siht: { k: 'kasuta', obj: 'saare_haud' } },
   { id: 'ell', tekst: 'Talk to Ell.', siht: { k: 'raagi', npc: 'ell' } } ],
   tasu: { xp: KORV[2], taaler: 100, mark: 'saare' } };
 yl.syda = { nimi: 'A Heart for the Kratt', peatykk: 2, andja: 'jupp', etapid: [
   { id: 'oun', tekst: 'Jupp says an apple has a heart. Take an apple from the village orchard.', siht: { k: 'kasuta', obj: 'oun' } },
-  { id: 'kyynal', tekst: 'Jupp says a candle has a heart. Take a candle from the altar of St Martin’s Church.', siht: { k: 'kasuta', obj: 'kyynal' } },
-  { id: 'tamm', tekst: 'Jupp says a tree has a heart. Among the roots of the Oak, by the wall of axes, take a piece of heartwood.', siht: { k: 'kasuta', obj: 'tammesyda' } },
-  { id: 'villem', tekst: 'Jupp is still waiting for his master, Villem of Nurme. Find out in the Empty Farms what became of him.', siht: { k: 'loe', kiri: 'nurme_villem' } },
+  { id: 'kyynal', tekst: 'Jupp says a candle has a heart. Take a candle from the altar of St Martin’s Church.', lyhi: 'Take a candle from the altar of St Martin’s Church.', siht: { k: 'kasuta', obj: 'kyynal' } },
+  { id: 'tamm', tekst: 'Jupp says a tree has a heart. Among the roots of the Oak, by the wall of axes, take a piece of heartwood.', lyhi: 'Take a piece of heartwood from the roots of the Oak.', siht: { k: 'kasuta', obj: 'tammesyda' } },
+  { id: 'villem', tekst: 'Jupp is still waiting for his master, Villem of Nurme. Find out in the Empty Farms what became of him.', lyhi: 'Find out in the Empty Farms what became of Villem of Nurme.', siht: { k: 'loe', kiri: 'nurme_villem' } },
   { id: 'jupp', tekst: 'Take Jupp a bucket.', siht: { k: 'raagi', npc: 'jupp' } } ],
   tasu: { xp: KORV[3], ese: 'u:hobunael' } };
 yl.solg = { nimi: 'The Nameless Brooch', peatykk: 2, andja: 'laas', etapid: [
-  { id: 'nutt', tekst: 'Take the brooch with you and quiet ten mourners. They are on Plague Hill and in the church.', siht: { k: 'tapa', t: 'leinaja', n: 10 } },
+  { id: 'nutt', tekst: 'Take the brooch with you and quiet ten mourners. They are on Plague Hill and in the church.', lyhi: 'Quiet ten mourners on Plague Hill or in the church.', siht: { k: 'tapa', t: 'leinaja', n: 10 } },
   { id: 'laas', tekst: 'Let Laas listen to the brooch again.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[2], taaler: 80, mark: 'luige' } };
 yl.kell = { nimi: 'The Bog Bell', peatykk: 2, andja: 'holst', etapid: [
@@ -198,12 +198,12 @@ yl.kell = { nimi: 'The Bog Bell', peatykk: 2, andja: 'holst', etapid: [
 yl.arst = { nimi: 'The Plague Doctor’s Prescription', peatykk: 2, andja: 'viiu', etapid: [
   { id: 'leht1', tekst: 'Find the doctor’s first page by the lime pit on Plague Hill.', siht: { k: 'loe', kiri: 'arst_1' } },
   { id: 'leht2', tekst: 'Find the doctor’s second page by the bog-keeper’s hut in Misty Bog.', siht: { k: 'loe', kiri: 'arst_2' } },
-  { id: 'leht3', tekst: 'In the end the doctor was called to the manor. Find his third page in the kitchen of Ash Manor.', siht: { k: 'loe', kiri: 'arst_3' } },
+  { id: 'leht3', tekst: 'In the end the doctor was called to the manor. Find his third page in the kitchen of Ash Manor.', lyhi: 'Find the doctor’s third page in the kitchen of Ash Manor.', siht: { k: 'loe', kiri: 'arst_3' } },
   { id: 'viiu', tekst: 'Take the prescription to Viiu.', siht: { k: 'raagi', npc: 'viiu' } } ],
   tasu: { xp: KORV[4], ese: 'u:katkunokk' } };
 yl.karjus = { nimi: 'Eleven Lambs', peatykk: 3, andja: 'laas', etapid: [
-  { id: 'pulk', tekst: 'In Crow Wood, look for the old shepherd’s tally stick. The lambs’ names are cut into it.', siht: { k: 'loe', kiri: 'karjuse_pulk' } },
-  { id: 'hyya', tekst: 'Go to the shepherd’s stone in Crow Wood and call the lambs home by name.', siht: { k: 'kasuta', obj: 'karjakivi' } },
+  { id: 'pulk', tekst: 'In Crow Wood, look for the old shepherd’s tally stick. The lambs’ names are cut into it.', lyhi: 'In Crow Wood, look for the old shepherd’s tally stick.', siht: { k: 'loe', kiri: 'karjuse_pulk' } },
+  { id: 'hyya', tekst: 'Go to the shepherd’s stone in Crow Wood and call the lambs home by name.', lyhi: 'At the shepherd’s stone, call the lambs home by name.', siht: { k: 'kasuta', obj: 'karjakivi' } },
   { id: 'laas', tekst: 'Talk to Laas.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[3], ese: 'u:toivelemb_voo' } };
 yl.kivid = { nimi: 'The Stones of the Seven', peatykk: 3, andja: 'laas', etapid: [
@@ -212,24 +212,24 @@ yl.kivid = { nimi: 'The Stones of the Seven', peatykk: 3, andja: 'laas', etapid:
   { id: 'ell', tekst: 'Ask Ell how a long story used to be knitted short.', siht: { k: 'raagi', npc: 'ell' } } ],
   tasu: { xp: KORV[3], ese: 'u:silmakivi' } };
 yl.myts = { nimi: 'The Nameless Cap', peatykk: 4, andja: 'laas', etapid: [
-  { id: 'hundid', tekst: 'Follow the wolf trail with the cap: defeat fifteen werewolves. They are in Crow Wood.', siht: { k: 'tapa', t: 'libahunt', n: 15 } },
-  { id: 'pilt', tekst: 'In Crow Wood, by the mouth of the wolf cave, find the boulder with an old picture on it.', siht: { k: 'loe', kiri: 'kaljupilt' } },
+  { id: 'hundid', tekst: 'Follow the wolf trail with the cap: defeat fifteen werewolves. They are in Crow Wood.', lyhi: 'Defeat fifteen werewolves in Crow Wood.', siht: { k: 'tapa', t: 'libahunt', n: 15 } },
+  { id: 'pilt', tekst: 'In Crow Wood, by the mouth of the wolf cave, find the boulder with an old picture on it.', lyhi: 'In Crow Wood, find the boulder with a picture by the wolf cave.', siht: { k: 'loe', kiri: 'kaljupilt' } },
   { id: 'laas', tekst: 'Tell Laas what was in the picture.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[3], taaler: 300, mark: 'kivi' } };
 yl.vend = { nimi: 'Tõnis’s Brother', peatykk: 4, andja: 'tonis', etapid: [
   { id: 'nimekiri', tekst: 'Find the casting list in the Ironworks and see what became of Juhan.', siht: { k: 'loe', kiri: 'valunimekiri' } },
-  { id: 'juhan', tekst: 'Find number 31, Iron Juhan, in the Ironworks and put an end to his work.', siht: { k: 'tapa', t: 'raudjuhan', n: 1 } },
+  { id: 'juhan', tekst: 'Find number 31, Iron Juhan, in the Ironworks and put an end to his work.', lyhi: 'Find Iron Juhan in the Ironworks and put an end to his work.', siht: { k: 'tapa', t: 'raudjuhan', n: 1 } },
   { id: 'katel', tekst: 'Look at the boiler lid that was left by the great furnaces.', siht: { k: 'loe', kiri: 'juhani_kaas' } },
   { id: 'tonis', tekst: 'Take Juhan’s words to Tõnis.', siht: { k: 'raagi', npc: 'tonis' } } ],
   tasu: { xp: KORV[4], ese: 'u:vargakapp' } };
 yl.vaht = { nimi: 'The Last Watchman', peatykk: 4, andja: 'rein', etapid: [
   { id: 'kask', tekst: 'Read the watch order on the iron gate of the Manor Park.', siht: { k: 'loe', kiri: 'vahi_kask' } },
-  { id: 'kell', tekst: 'The watchman is waiting for the morning bell. Ring the fallen bell in St Martin’s Church.', siht: { k: 'kasuta', obj: 'koidukella_loo' } },
+  { id: 'kell', tekst: 'The watchman is waiting for the morning bell. Ring the fallen bell in St Martin’s Church.', lyhi: 'Ring the fallen bell in St Martin’s Church.', siht: { k: 'kasuta', obj: 'koidukella_loo' } },
   { id: 'ryy', tekst: 'Go back to the iron gate of the Manor Park.', siht: { k: 'kasuta', obj: 'vahi_ryy' } },
   { id: 'rein', tekst: 'Take Rein three thalers.', siht: { k: 'raagi', npc: 'rein' } } ],
   tasu: { xp: KORV[4], taaler: 1, ese: 'u:manivald_ryy' } };
 yl.alasi = { nimi: 'The Nameless Gloves', peatykk: 5, andja: 'laas', etapid: [
-  { id: 'raud', tekst: 'Go to the great furnaces in the Ironworks and put your gloved hand into the white iron.', siht: { k: 'kasuta', obj: 'valge_raud' } },
+  { id: 'raud', tekst: 'Go to the great furnaces in the Ironworks and put your gloved hand into the white iron.', lyhi: 'Put your gloved hand into the white iron in the Ironworks.', siht: { k: 'kasuta', obj: 'valge_raud' } },
   { id: 'laas', tekst: 'Tell Laas what the iron said.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[4], tooraine: { taevas: 2 } } };
 
@@ -452,7 +452,7 @@ L.nimegaKoletised = {
   sadanahka: { nimi: 'Hundred Skins', t: 'rastik', ala: 'ussipesa', koht: 'nahk', lause: 'It has shed its skin a hundred times, and all those skins are still here, in a row.', tekst: 'The Serpent King’s oldest relative. It remembers the child who came with a bowl, and never bit anyone who was small.' },
   turbaisa: { nimi: 'Father Peat', t: 'mudakoll', ala: 'raba', koht: 'turbaaugud', lause: 'For twenty years fuel was cut from him. He has come to ask for the pieces back.', tekst: 'The peat pits are as long as a man. People thought they had been dug. They are footprints.' },
   halltobi: { nimi: 'The Ague', t: 'luupainaja', ala: 'uppunud', koht: 'katused', lause: 'It was sitting on someone’s chest when the water came. Now it is looking for a new place.', tekst: 'The man on the roof dreamed that he could not breathe. When he woke up, it was true.' },
-  jahune: { nimi: 'Tooma of Veski', t: 'mudakoll', ala: 'veski', koht: 'luus', lause: '“Put your hand on the scales,” says the miller. “Don’t look at the reading. I’ll tell you the reading.”', tekst: 'Tooma closed the sluice and went to bed. He had been promised a new mill. He did not tell the village, because he did not want a quarrel.' },
+  jahune: { nimi: 'Madis of Veski', t: 'mudakoll', ala: 'veski', koht: 'luus', lause: '“Put your hand on the scales,” says the miller. “Don’t look at the reading. I’ll tell you the reading.”', tekst: 'Madis closed the sluice and went to bed. He had been promised a new mill. He did not tell the village, because he did not want a quarrel.' },
   vosavillem: { nimi: 'Thicket Villem', t: 'libahunt', ala: 'hundikoobas', koht: 'sygavik', lause: 'He has seven nicknames. People made them up so as not to say the real one.', tekst: 'Grey-coat, forest uncle, Thicket Villem. He had a real name too, a human one. The last to say it was his wife.' },
   kolmsadaringi: { nimi: 'Three Hundred Rings', t: 'kannukoll', ala: 'hiis', koht: 'raiesmik', lause: 'Count the rings if you have time. At one ring there is the mark of an axe, and from there on it is angry.', tekst: 'The tree died of a single blow, but the stump never understood.' },
   pulmatuul: { nimi: 'The Wedding Wind', t: 'tuulispask', ala: 'mets', koht: 'tormimurd', lause: 'A bridal ribbon is dancing inside the whirl. The one who wore the ribbon is no more.', tekst: 'The wedding party drove straight through the whirlwind so as not to be late for church. Out on the other side came the horses, the fiddler and the groom.' },

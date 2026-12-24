@@ -633,7 +633,7 @@ o('nimetu', 'Nimetu', T,
   'Nimetute kohta vanu jutte ei ole. See on uus asi. Keegi ei ole neist veel laulu teinud.',
   'Ta ei ole surnud. Tema nime prooviti, see ei sobinud ja keegi ei pannud seda tagasi. Ta tuleb sulle ligi, sest sul on see, mis temal oli.',
   'Puudutus võtab su ajutise jõu või väe. Ära lase end ümber piirata ja löö nad maha, enne kui oma parima jõu käiku lased.');
-o('sulevaht', 'Suluvaht', T2,
+o('sulevaht', 'Pitserivaht', T2,
   'Seitsme valvurid olid kivist, et nad ei väsiks. Nägu neile ei raiutud, et nad kellegi pärast kahtlema ei hakkaks.',
   'Neile öeldi: ärge laske kedagi sisse. Ei öeldud, millal lõpetada.',
   'Kilp peab eest kõik kinni, aga ta pöörab aeglaselt. Mine selja taha või uimasta ta.');
@@ -682,7 +682,7 @@ const paigad = {
   mois: { nimi: 'Tuhamõis', tekst: 'Kakskümmend kaks tuba ja igaühes sama nimi. Teenijad läksid ära üksteise järel. Viimane neist ei teadnud minnes, kelle nime peale ta kuulama peab.' },
   rauakoda: { nimi: 'Rauakoda', tekst: 'Siin valati taevarauda sõja jaoks. Kui sõda läks mujale, valati edasi, sest ahjud olid juba kuumad.' },
   kaevandus: { nimi: 'Kaevandus', tekst: 'Kaevurid rääkisid, et all hüütakse neid ilusamini kui kodus. Kes nii rääkis, see läks järgmisel päeval uuesti alla.' },
-  sulg: { nimi: 'Seitsme sulg', tekst: 'Kuus inimest läks siia sisse ja pani ukse seestpoolt kinni. Seitsmes pidi kohe järele tulema.' },
+  sulg: { nimi: 'Seitsme pitser', tekst: 'Kuus inimest läks siia sisse ja pani ukse seestpoolt kinni. Seitsmes pidi kohe järele tulema.' },
   haud: { nimi: 'Päikesehaud', tekst: 'Kõik siin on temast. Põrand on tema külg, postid on ribid ja tuul on hingamine. Räägi vaikselt.' },
   kaev: { nimi: 'Põhjatu kaev', tekst: 'Koidu kaev, altpoolt vaadates. Siia vajub kõik, mille inimesed unustavad: teed, laulud, näod ja iga jutluse teine pool.' },
   laev: { nimi: 'Hukkunud laev', tekst: 'Lootus viis kuuskümmend inimest katku eest minema ja tuli kolme nädala pärast ise tagasi. Köied olid terved ja laud kaetud.' },

@@ -230,7 +230,7 @@ K('kollidevastu', { j: 'kollide vastu', m: [['vsOlend', 1]], l: RELV + ' raamat 
 K('krattidevastu', { j: 'krattide vastu', m: [['vsRaud', 1]], l: RELV + ' kindad ' + EHE, w: 4, al: 16, r: 'vs' });
 K('nimetutevastu', { j: 'nimetute vastu', m: [['vsNimetu', 1]], l: RELV + ' latern ' + EHE, w: 4, al: 16, r: 'vs' });
 K('isandatevastu', { j: 'isandate vastu', m: [['vsBoss', 1]], l: RELV + ' pea ' + EHE, w: 5, al: 5, r: 'vsb' });
-K('parimatevastu', { j: 'parimate vastu', m: [['vsEliit', 1]], l: RELV + ' kindad ' + EHE, w: 5, al: 5, r: 'vsb' });
+K('parimatevastu', { j: 'pealike vastu', m: [['vsEliit', 1]], l: RELV + ' kindad ' + EHE, w: 5, al: 5, r: 'vsb' });
 // halvad mõjud vastasele
 K('kumisev', { o: ['Kumisev', 'Kumisevad'], m: [['uim', 1]], e: .6, l: 'koot kirves pyss sau kilp kindad', w: 6, r: 'st1' });
 K('kammitsev', { o: ['Kammitsev', 'Kammitsevad'], m: [['aegl', 1]], e: .6, l: RELV + ' kindad latern', w: 6, r: 'st2' });
@@ -260,7 +260,7 @@ L.OSKUSED = {
   },
   noid: {
     tulepikne: { g: 'Tulehoidja', o: { tulekera: ['Tulekera', 'kahju ala lask'], piksenool: ['Piksenoole', 'kahju lask hind'], tulering: ['Tuleringi', 'kahju ala kestus'], kouehaal: ['Kõuehääle', 'kahju ala kestus'], hooguvsyda: ['Hõõguva südame'], pinge: ['Pinge'] } },
-    vesiudu: { g: 'Vihmakutsuja', o: { jaanool: ['Jäänoole', 'kahju lask hind'], halla: ['Halla', 'kahju ala taast'], udukate: ['Udukatte', 'ala kestus taast'], veepeegel: ['Veepeegli', 'kahju kestus taast'], kylmveri: ['Külma vere'], allikas: ['Allika'] } },
+    vesiudu: { g: 'Vihmakutsuja', o: { jaanool: ['Jäänoole', 'kahju lask hind'], halla: ['Hallahoo', 'kahju ala taast'], udukate: ['Udukatte', 'ala kestus taast'], veepeegel: ['Veepeegli', 'kahju kestus taast'], kylmveri: ['Külma vere'], allikas: ['Allika'] } },
     hinged: { g: 'Hingedekutsuja', o: { hingekutse: ['Hingekutse', 'kahju lask kestus'], eluimu: ['Eluimu', 'kahju lask hind'], needmine: ['Needmise', 'kahju ala kestus'], esivanemad: ['Esivanemate ringi', 'kahju lask kestus'], surnutetark: ['Surnute targa'], hingehind: ['Hinge hinna'] } }
   }
 };

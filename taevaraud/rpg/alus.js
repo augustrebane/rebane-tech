@@ -86,7 +86,7 @@ R.MOD = {
   okas: 'lööja saab # raudkahju', vahem: 'saad #% vähem kahju',
   leid: '+#% võimalust leida haruldasi esemeid', raha: '+#% taalreid', xp: '+#% kogemust', valgus: '+# m valgust', korje: '+# m korjeulatust', jook: 'joogid mõjuvad #% tugevamini',
   ala: '+#% mõjuala', lask: '+# {lisalask|lisalasku}', labi: 'lask läbistab veel # vastast', kestus: 'mõjud kestavad #% kauem', kaaslK: 'kaaslased teevad #% rohkem kahju', kaaslE: 'kaaslastel on #% rohkem elu',
-  vsKoolnu: '+#% kahju koolnute vastu', vsLoom: '+#% kahju loomade vastu', vsOlend: '+#% kahju olendite vastu', vsRaud: '+#% kahju raudsete vastu', vsNimetu: '+#% kahju nimetute vastu', vsBoss: '+#% kahju bosside vastu', vsEliit: '+#% kahju eliitide vastu',
+  vsKoolnu: '+#% kahju koolnute vastu', vsLoom: '+#% kahju loomade vastu', vsOlend: '+#% kahju olendite vastu', vsRaud: '+#% kahju raudsete vastu', vsNimetu: '+#% kahju nimetute vastu', vsBoss: '+#% kahju bosside vastu', vsEliit: '+#% kahju pealike vastu',
   uim: '#% võimalus uimastada', aegl: '#% võimalus aeglustada', jaat: '#% võimalus jäätada', polet: '#% võimalus süüdata', veri: '#% võimalus panna veritsema', myrgi: '#% võimalus mürgitada',
   osk: '+# oskusele „@“', haru: '+# haru „@“ oskustele', oskK: '+# kõigile oskustele',
   vesi: 'käid üle vee',

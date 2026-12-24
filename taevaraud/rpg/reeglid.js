@@ -257,7 +257,7 @@ Q.leht = (K, A) => {
   const pohi = o => (C.pohi === o ? 'Iga punkt annab ' + C.kelle + ' 1% kahju juurde. ' : '');
   const kah = Object.keys(A.kahju).map(l => vahe(A.kahju[l][0], A.kahju[l][1]) + ' ' + R.KAHJU[l].om).join(', ');
   const V = { tuli: 'Kaitse tule eest', kylm: 'Kaitse külma eest', pikne: 'Kaitse pikse eest', myrk: 'Kaitse mürgi eest', hing: 'Kaitse hingekahju eest' };
-  const vs = [['vsKoolnu', 'koolnute'], ['vsLoom', 'loomade'], ['vsOlend', 'olendite'], ['vsRaud', 'raudsete'], ['vsNimetu', 'nimetute'], ['vsEliit', 'eliitide'], ['vsBoss', 'bosside']].filter(q => m[q[0]]);
+  const vs = [['vsKoolnu', 'koolnute'], ['vsLoom', 'loomade'], ['vsOlend', 'olendite'], ['vsRaud', 'raudsete'], ['vsNimetu', 'nimetute'], ['vsEliit', 'pealike'], ['vsBoss', 'bosside']].filter(q => m[q[0]]);
   const muu = [['eluL', 'Elu iga tabamusega', 0], ['eluI', 'Elu tehtud kahjust', 1], ['eluTap', 'Elu iga tapetu eest', 0], ['vagiL', 'Vägi iga tabamusega', 0], ['vagiTap', 'Vägi iga tapetu eest', 0], ['ala', 'Mõjuala', 1], ['kestus', 'Mõjude kestus', 1], ['lask', 'Lisalasud', 0], ['labi', 'Lask läbistab', 0], ['kaaslK', 'Kaaslaste kahju', 1], ['kaaslE', 'Kaaslaste elu', 1]].filter(q => m[q[0]]);
   return [
     { ryhm: 'Põhiomadused', read: [

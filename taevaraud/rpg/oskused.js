@@ -74,7 +74,7 @@ osk('raskekasi', { n: 'Raske käsi', haru: 'rehepeks', rida: 2, tase: 6, eeldus:
   arvud: a => ({ k: 5 + 2.5 * a, u: 2 + .5 * a, v: 14 + 1.6 * a }), modid: (a, A) => (A.kasi === 2 ? [['kahjup', 5 + 2.5 * a], ['uim', 2 + .5 * a]] : []),
   kirjeldus: a => 'Kahe käe relvaga (koot, vikat) on kahju ' + F(5 + 2.5 * a, 1) + '% suurem ja iga tabamus uimastab ' + F(2 + .5 * a, 1) + '% tõenäosusega. Löögi ajal kaitseb pikk vars ka sind: saad ' + F(14 + 1.6 * a) + '% vähem kahju.' });
 osk('kuhilas', { n: 'Kuhilas', haru: 'rehepeks', rida: 4, tase: 14, eeldus: 'raskekasi', passiivne: 1, tuum: 'Iga tapetu on vihk; kümnes vihk teeb järgmise oskuse plahvatuseks.',
-  arvud: a => ({ k: 170 + 20 * a, h: .9 + .15 * a }), kirjeldus: (a, A) => 'Iga tapetu annab vihu; ka iga kümnendik eliidi või bossi elust on üks vihk. Iga vihk taastab ' + F(A.elu * (.9 + .15 * a) / 100) + ' elu. Kümne vihuga teeb järgmine oskus plahvatuse: ' + Q.oskKahjuTekst(A, 170 + 20 * a, 'raud') + ' ümberringi.' });
+  arvud: a => ({ k: 170 + 20 * a, h: .9 + .15 * a }), kirjeldus: (a, A) => 'Iga tapetu annab vihu; ka iga kümnendik pealiku või bossi elust on üks vihk. Iga vihk taastab ' + F(A.elu * (.9 + .15 * a) / 100) + ' elu. Kümne vihuga teeb järgmine oskus plahvatuse: ' + Q.oskKahjuTekst(A, 170 + 20 * a, 'raud') + ' ümberringi.' });
 /* ---------- Kivimüür ---------- */
 osk('kilbilook', { n: 'Kilbilöök', haru: 'kivimyyr', rida: 1, tase: 1, vagi: 9, taast: 2.6, lasunimi: '{löök|lööki}', eel: .16, kestus: .45, anim: 'lyo', liigub: .3, ulatus: 3,
   arvud: (a, A) => ({ k: (165 + 18 * a + (A ? A.vastu.raud * 1.8 : 0)) * (A && A.vasak === 'kilp' ? 1.35 : .8), r: 2.2, nurk: 100, u: 1 + .05 * a }), tuum: 'Uimastab ja lükkab.',
@@ -110,7 +110,7 @@ osk('karjatus', { n: 'Karjatus', haru: 'kivimyyr', rida: 5, tase: 18, eeldus: 'k
 osk('vanaraud', { n: 'Vana raud', haru: 'kivimyyr', rida: 2, tase: 6, eeldus: 'kilbilook', passiivne: 1, tuum: 'Rohkem kaitset ja tõrjet.', modid: (a, A) => [['kaitsep', 6 + 2.6 * a], ['blokk', A.vasak === 'kilp' ? 3 + a : 0]],
   kirjeldus: a => 'Kaitse on ' + F(6 + 2.6 * a) + '% suurem. Kilbiga on tõrje võimalus ' + F(3 + a) + '% suurem.' });
 osk('kitsasvarav', { n: 'Kitsas värav', haru: 'kivimyyr', rida: 4, tase: 14, eeldus: 'vanaraud', passiivne: 1, tuum: 'Mida rohkem vastaseid ümber, seda vähem kahju saad ja seda kõvemini lööd.', arvud: a => ({ k: 1.6 + .3 * a, l: 1.4 + .25 * a }),
-  kirjeldus: a => 'Iga lähedal seisva vastase eest saad ' + F(1.6 + .3 * a, 1) + '% vähem kahju ja teed ' + F(1.4 + .25 * a, 1) + '% rohkem, kuni kuue eest. Eliit loeb kahe ja boss kolme eest.' });
+  kirjeldus: a => 'Iga lähedal seisva vastase eest saad ' + F(1.6 + .3 * a, 1) + '% vähem kahju ja teed ' + F(1.4 + .25 * a, 1) + '% rohkem, kuni kuue eest. Pealik loeb kahe ja boss kolme eest.' });
 /* ---------- Raev ---------- */
 osk('soost', { n: 'Sööst', haru: 'raev', rida: 1, tase: 1, vagi: 10, taast: 3, lasunimi: '{löök|lööki}', eel: .08, kestus: .3, anim: 'jooks', liigub: 0, ulatus: 7.5,
   arvud: a => ({ k: 158 + 13 * a, l: 7 }), tuum: 'Jooksed joonena läbi vastaste.',
@@ -221,8 +221,8 @@ osk('varjumine', { n: 'Varjumine', haru: 'jalitus', rida: 5, tase: 18, eeldus: '
   tee(S, q) { const me = S.me; me.varjus = q.aeg * q.kest; me.varjuLask = q.k * q.kk; me.poiked = Math.min(S.A.poikeid, me.poiked + q.lask); S.puhver('varjumine', q.aeg * q.kest, [['liik', q.u]], { lopp: () => { me.varjuLask = 0; } }); S.fx({ k: 'suits', x: me.x, y: me.y, z: .8, r: 1.1 }); for (const o of S.kurjad) if (o.siht === me) { o.sihtT = 0; if (o.tegu && !o.tegu.kindel && !o.boss) S._katkesta(o); o.ai.nx = me.x; o.ai.ny = me.y; } } });
 osk('karjavaist', { n: 'Karjavaist', haru: 'jalitus', rida: 2, tase: 6, eeldus: 'jaljemark', passiivne: 1, tuum: 'Kaaslased on tugevamad.', modid: a => [['kaaslK', 14 + 5 * a], ['kaaslE', 14 + 5 * a]],
   kirjeldus: a => 'Kõik sinu kaaslased teevad ' + F(14 + 5 * a) + '% rohkem kahju ja neil on ' + F(14 + 5 * a) + '% rohkem elu.' });
-osk('jaljekytt', { n: 'Jäljekütt', haru: 'jalitus', rida: 4, tase: 14, eeldus: 'karjavaist', passiivne: 1, tuum: 'Rohkem kahju bossidele ja eliitidele, nad on kaardil näha.', arvud: a => ({ k: 8 + 2.2 * a }),
-  kirjeldus: a => 'Bossidele ja eliitidele teed ' + F(8 + 2.2 * a, 1) + '% rohkem kahju. Näed neid kaardil juba kaugelt.' });
+osk('jaljekytt', { n: 'Jäljekütt', haru: 'jalitus', rida: 4, tase: 14, eeldus: 'karjavaist', passiivne: 1, tuum: 'Rohkem kahju bossidele ja pealikele, nad on kaardil näha.', arvud: a => ({ k: 8 + 2.2 * a }),
+  kirjeldus: a => 'Bossidele ja pealikele teed ' + F(8 + 2.2 * a, 1) + '% rohkem kahju. Näed neid kaardil juba kaugelt.' });
 
 /* ==================== NÕID ==================== */
 /* ---------- Tuli ja pikne ---------- */
@@ -250,9 +250,9 @@ osk('pinge', { n: 'Pinge', haru: 'tulepikne', rida: 4, tase: 14, eeldus: 'hooguv
 osk('jaanool', { n: 'Jäänool', haru: 'vesiudu', rida: 1, tase: 1, vagi: 10, las: 1, liik: 'kylm', lasunimi: '{nool|noolt}', eel: .2, kestus: .47, anim: 'loits', liigub: .4, ulatus: 13, lk: 17,
   arvud: a => ({ k: 126 + 7 * a, l: 2 + Math.floor(a / 4), v: 32 + a }), tuum: 'Läbistab ja aeglustab.',
   kirjeldus: (a, A) => { const q = P(A, 'jaanool', a); return 'Teeb ' + K(A, q, q.k) + ', läbistab ' + (q.l + A.m.labi) + ' vastast ja aeglustab 2,5 sekundiks ' + q.v + '%.' + (q.lask ? ' Nooli: ' + (1 + q.lask) + '.' : ''); },
-  koos: 'Külm veri annab aeglasele vastasele lisakahju; Halla hoiab aeglast kauem jääs.',
+  koos: 'Külm veri annab aeglasele vastasele lisakahju; Hallahoog hoiab aeglast kauem jääs.',
   tee(S, q, c) { const me = S.me, n = 1 + q.lask; for (let i = 0; i < n; i++) { const nihe = i ? ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) * .17 : 0; S.lase({ k: q.liik === 'kylm' ? 'jaanool' : q.liik === 'tuli' ? 'tulekera' : q.liik === 'pikne' ? 'pikne' : q.liik === 'myrk' ? 'myrk' : 'hing', x: me.x + Math.cos(c.suund) * .5, y: me.y + Math.sin(c.suund) * .5, suund: c.suund + nihe, kiirus: 17, ulatus: 14, r: .22 * q.ala, labi: q.l + S.A.m.labi, osk: q.id, jalg: VARV(q.liik), tabas: (S2, o, l) => { S2.kahjusta(me, o, S2.oskKahju(q, q.k), inf(q, { kaugus: l.lend, lask: l.id, kaugelt: 1, vap: 1 })); if (o.elu > 0) { S2.staatus(o, 'aegl', 2.5 * q.kestO, q.v / 100, me); if (q.muudetud) moju(S2, o, q, 30); } }, lopp: (S2, l) => S2.fx({ k: 'jaa', x: l.x, y: l.y, r: .4, n: 5 }) }); } } });
-osk('halla', { n: 'Halla', haru: 'vesiudu', rida: 2, tase: 4, eeldus: 'jaanool', vagi: 22, taast: 5.5, liik: 'kylm', lasunimi: '{hoog|hoogu}', eel: .24, kestus: .55, anim: 'loits', liigub: .25, ulatus: 5.4,
+osk('halla', { n: 'Hallahoog', haru: 'vesiudu', rida: 2, tase: 4, eeldus: 'jaanool', vagi: 22, taast: 5.5, liik: 'kylm', lasunimi: '{hoog|hoogu}', eel: .24, kestus: .55, anim: 'loits', liigub: .25, ulatus: 5.4,
   arvud: a => ({ k: 165 + 13 * a, r: 5.4, nurk: 80, aeg: 1.5 + .08 * a }), tuum: 'Jäätab kõik enda ees.',
   kirjeldus: (a, A) => { const q = P(A, 'halla', a); return 'Koonus ' + F(q.r * q.ala, 1) + ' m ette: ' + K(A, q, q.k) + ' ja kõik jäätuvad ' + F(q.aeg * q.kest, 1) + ' sekundiks. Juba aeglane vastane jäätub 50% kauemaks. Jäätunu saab 20% rohkem kahju.'; },
   tee(S, q, c) { const me = S.me; for (let i = 0; i <= q.lask; i++) S.hiljem(i * .3, () => { const h = { kuju: 'koonus', x: me.x, y: me.y, suund: c.suund, r: q.r * q.ala, nurk: q.nurk * KRAAD }; for (let j = 1; j < 5; j++) for (let v = -1; v < 2; v++) S.fx({ k: 'jaa', x: me.x + Math.cos(c.suund + v * .4) * j * h.r / 4.6, y: me.y + Math.sin(c.suund + v * .4) * j * h.r / 4.6, r: .3 + j * .12, n: 3 }); S.fx({ k: 'kaar', x: me.x, y: me.y, suund: c.suund, r: h.r, nurk: h.nurk, varv: '#bfe6ff' }); const aegl = {}; for (const o of S.sihidKujus(me, h)) aegl[o.id] = o.st.aegl > 0; for (const o of kuju(S, q, h, q.k * (i ? .5 : 1), { vap: 2, kaugelt: 1 })) if (o.elu > 0 && o.def) { S.staatus(o, 'jaat', q.aeg * q.kestO * (aegl[o.id] ? 1.5 : 1), 1, me); S.staatus(o, 'aegl', 4, .35, me); if (q.muudetud) moju(S, o, q, 30); } }); } });

@@ -83,25 +83,25 @@ yl.nimeta = { nimi: 'Nimeta hauad', peatykk: 1, pea: 1, alguses: 1, etapid: [
   { id: 'magi', tekst: 'Mine läbi Tühjade talude Katkumäele.', siht: { k: 'joua', ala: 'katkumagi' } },
   { id: 'haud', tekst: 'Leia Katkumäelt väike haud, mille peal on nukk.', siht: { k: 'loe', kiri: 'nukk' } },
   { id: 'raamat', tekst: 'Leia Püha Mardi kirikust kirikuraamat ja loe seda.', siht: { k: 'loe', kiri: 'kirikuraamat' } },
-  { id: 'labidamees', tekst: 'Võida Labidamees kiriku all krüptis. Ta otsib oma tütre nime. Kui sa seda tead, hüüa see võitluse ajal välja.', siht: { k: 'tapa', t: 'labidamees', n: 1 } },
+  { id: 'labidamees', tekst: 'Võida Labidamees kiriku all krüptis. Ta otsib oma tütre nime. Kui sa seda tead, hüüa see võitluse ajal välja.', lyhi: 'Võida Labidamees kiriku all krüptis.', siht: { k: 'tapa', t: 'labidamees', n: 1 } },
   { id: 'tagasi', tekst: 'Vii kirikuraamat õpetaja Holstile.', siht: { k: 'raagi', npc: 'holst' } } ],
   tasu: { xp: PEA[1], taaler: 120, ese: 'u:meelitu_solg' } };
 yl.kroon = { nimi: 'Varastatud kroon', peatykk: 2, pea: 1, etapid: [
   { id: 'viiu', tekst: 'Räägi ravitseja Viiuga. Külakaevus on ussid.', siht: { k: 'raagi', npc: 'viiu' } },
   { id: 'tonis', tekst: 'Räägi haige Tõnisega. Ta lamab sauna juures.', siht: { k: 'raagi', npc: 'tonis' } },
   { id: 'kyla', tekst: 'Mine läbi Udusoo Uppunud külla.', siht: { k: 'joua', ala: 'uppunud' } },
-  { id: 'torn', tekst: 'Leia Uppunud küla kellatorni juurest kirst, kuhu Tõnis krooni peitis.', siht: { k: 'loe', kiri: 'krooni_varrukas' } },
+  { id: 'torn', tekst: 'Leia Uppunud küla kellatorni juurest kirst, kuhu Tõnis krooni peitis.', lyhi: 'Leia Uppunud küla kellatorni juurest kirst krooniga.', siht: { k: 'loe', kiri: 'krooni_varrukas' } },
   { id: 'pesa', tekst: 'Vii kroon Ussikuninga pessa.', siht: { k: 'joua', ala: 'ussipesa' } },
-  { id: 'ussikuningas', tekst: 'Võida Ussikuningas. Kunagi andis üks laps talle nime. Otsi seda hällilaulust ja vanast piimakausist.', siht: { k: 'tapa', t: 'ussikuningas', n: 1 } },
+  { id: 'ussikuningas', tekst: 'Võida Ussikuningas. Kunagi andis üks laps talle nime. Otsi seda hällilaulust ja vanast piimakausist.', lyhi: 'Võida Ussikuningas.', siht: { k: 'tapa', t: 'ussikuningas', n: 1 } },
   { id: 'tagasi', tekst: 'Mine krooniga õpetaja Holsti juurde ja loe kraabitud lehte.', siht: { k: 'raagi', npc: 'holst' } } ],
   tasu: { xp: PEA[2], taaler: 300, ese: 'u:ussikroon' } };
 yl.hiis = { nimi: 'Vaikne hiis', peatykk: 3, pea: 1, etapid: [
   { id: 'laas', tekst: 'Räägi sepp Laasiga. Ta teab, kuidas hiide saab.', siht: { k: 'raagi', npc: 'laas' } },
   { id: 'mets', tekst: 'Mine läbi Varesemetsa Vaiksesse hiide.', siht: { k: 'joua', ala: 'hiis' } },
   { id: 'kohus', tekst: 'Loe kohtupaberit tuleriida aseme juures.', siht: { k: 'loe', kiri: 'kohtuprotokoll' } },
-  { id: 'kivi', tekst: 'Loe seitsmendat kivi. Ussikuninga kroon aitab vana kirja lugeda.', siht: { k: 'loe', kiri: 'kivi_7' } },
+  { id: 'kivi', tekst: 'Loe seitsmendat kivi. Ussikuninga kroon aitab vana kirja lugeda.', lyhi: 'Loe seitsmendat kivi.', siht: { k: 'loe', kiri: 'kivi_7' } },
   { id: 'juured', tekst: 'Mine Suure Tamme juurte alla.', siht: { k: 'joua', ala: 'juured' } },
-  { id: 'suurtamm', tekst: 'Võida Suur Tamm. Tema all on hiiehoidja tuhk. Naise nimi on jäänud lindile ja kännu laulusse.', siht: { k: 'tapa', t: 'suurtamm', n: 1 } },
+  { id: 'suurtamm', tekst: 'Võida Suur Tamm. Tema all on hiiehoidja tuhk. Naise nimi on jäänud lindile ja kännu laulusse.', lyhi: 'Võida Suur Tamm.', siht: { k: 'tapa', t: 'suurtamm', n: 1 } },
   { id: 'tagasi', tekst: 'Räägi Elliga.', siht: { k: 'raagi', npc: 'ell' } } ],
   tasu: { xp: PEA[3], taaler: 700, ese: 'u:himot_myts' } };
 yl.parun = { nimi: 'Mees, kes tahtis meelde jääda', peatykk: 4, pea: 1, etapid: [
@@ -109,61 +109,61 @@ yl.parun = { nimi: 'Mees, kes tahtis meelde jääda', peatykk: 4, pea: 1, etapid
   { id: 'mois', tekst: 'Mine läbi Mõisapargi Tuhamõisa.', siht: { k: 'joua', ala: 'mois' } },
   { id: 'markmik', tekst: 'Leia mõisa raamatukogust paruni märkmik ja loe seda.', siht: { k: 'loe', kiri: 'paruni_markmik' } },
   { id: 'rauakoda', tekst: 'Mine Rauakotta.', siht: { k: 'joua', ala: 'rauakoda' } },
-  { id: 'tuhaparun', tekst: 'Võida Tuhaparun. Ära hüüa tema nime, see teeb ta tugevamaks. Purusta kolm nimetahvlit.', siht: { k: 'tapa', t: 'tuhaparun', n: 1 } },
+  { id: 'tuhaparun', tekst: 'Võida Tuhaparun. Ära hüüa tema nime, see teeb ta tugevamaks. Purusta kolm nimetahvlit.', lyhi: 'Võida Tuhaparun. Purusta kolm nimetahvlit, ära hüüa tema nime.', siht: { k: 'tapa', t: 'tuhaparun', n: 1 } },
   { id: 'raamat', tekst: 'Loe nimesaalis paruni nimede raamatut.', siht: { k: 'loe', kiri: 'nimede_raamat' } },
   { id: 'tagasi', tekst: 'Vii nimede raamat õpetaja Holstile.', siht: { k: 'raagi', npc: 'holst' } } ],
   tasu: { xp: PEA[4], taaler: 1500, ese: 'u:ihalemb_kindad' } };
 yl.paike = { nimi: 'Päikesehaud', peatykk: 5, pea: 1, etapid: [
-  { id: 'jaen', tekst: 'Räägi paadimees Jaeniga küla paadisillal. Küsi, kes oli seitsmes.', siht: { k: 'raagi', npc: 'jaen' } },
-  { id: 'sulg', tekst: 'Mine läbi Rauakoja ja Kaevanduse Seitsme sulgu.', siht: { k: 'joua', ala: 'sulg' } },
+  { id: 'jaen', tekst: 'Räägi paadimees Jaeniga küla paadisillal. Küsi, kes oli seitsmes.', lyhi: 'Küsi paadimees Jaenilt, kes oli seitsmes.', siht: { k: 'raagi', npc: 'jaen' } },
+  { id: 'sulg', tekst: 'Mine läbi Rauakoja ja Kaevanduse Seitsme pitseri juurde.', siht: { k: 'joua', ala: 'sulg' } },
   { id: 'kivid', tekst: 'Loe, mis on kirjas kuue nimekivi juures.', siht: { k: 'loe', kiri: 'sule_kiri' } },
   { id: 'tyhi', tekst: 'Vaata tühja kohta, kus pidi seisma seitsmes.', siht: { k: 'loe', kiri: 'tyhi_koht' } },
   { id: 'haud', tekst: 'Mine Päikesehauda.', siht: { k: 'joua', ala: 'haud' } },
-  { id: 'vanapaike', tekst: 'Pea vastu, kuni Vana Päike jääb vait. Kui tead Seitsme nimesid, hüüa neid: iga nimi vaigistab teda korraks.', siht: { k: 'tapa', t: 'vanapaike', n: 1 } },
+  { id: 'vanapaike', tekst: 'Pea vastu, kuni Vana Päike jääb vait. Kui tead Seitsme nimesid, hüüa neid: iga nimi vaigistab teda korraks.', lyhi: 'Pea vastu, kuni Vana Päike jääb vait.', siht: { k: 'tapa', t: 'vanapaike', n: 1 } },
   { id: 'otsus', tekst: 'Räägi Vana Päikesega ja otsusta.', siht: { k: 'lipp', lipp: 'lopp' } } ],
   tasu: { xp: PEA[5], taaler: 3000 } };
 
 /* Kõrvalülesanded. andja: kellelt algab */
 yl.volg = { nimi: 'Paadimehe võlg', peatykk: 1, andja: 'jaen', alguses: 1, etapid: [
-  { id: 'alla', tekst: 'Jaen andis sulle ühe tüdruku mündi. Tüdruk seisab sügaval maa all, kivist kujude reas, ja on neist kõige väiksem. Tee sinna on pikk.', siht: { k: 'kasuta', obj: 'unne_kuju' } },
+  { id: 'alla', tekst: 'Jaen andis sulle ühe tüdruku mündi. Tüdruk seisab sügaval maa all, kivist kujude reas, ja on neist kõige väiksem. Tee sinna on pikk.', lyhi: 'Vii münt sügavale maa alla kivist tüdrukule.', siht: { k: 'kasuta', obj: 'unne_kuju' } },
   { id: 'tagasi', tekst: 'Räägi Jaenile, mis väikese kuju pihus juba oli.', siht: { k: 'raagi', npc: 'jaen' } } ],
   tasu: { xp: KORV[5], ese: 'u:paadimeheraha' } };
 yl.sona = { nimi: 'Kadunud sõna', peatykk: 1, andja: 'miina', etapid: [
   { id: 'j1', tekst: 'Miina jättis kaevu äärde söejoonistuse. Vaata seda.', siht: { k: 'loe', kiri: 'joonis_1' } },
-  { id: 'j2', tekst: 'Teise pildi viis Jupp Tühjadesse taludesse ja naelutas koerakuudi külge.', siht: { k: 'loe', kiri: 'joonis_2' } },
-  { id: 'j3', tekst: 'Kolmas pilt on Uppunud külas, seal, kus katused veest välja ulatuvad.', siht: { k: 'loe', kiri: 'joonis_3' } },
+  { id: 'j2', tekst: 'Teise pildi viis Jupp Tühjadesse taludesse ja naelutas koerakuudi külge.', lyhi: 'Teine pilt on Tühjades taludes koerakuudi küljes.', siht: { k: 'loe', kiri: 'joonis_2' } },
+  { id: 'j3', tekst: 'Kolmas pilt on Uppunud külas, seal, kus katused veest välja ulatuvad.', lyhi: 'Kolmas pilt on Uppunud külas katuste juures.', siht: { k: 'loe', kiri: 'joonis_3' } },
   { id: 'j4', tekst: 'Neljas pilt on Vaikses hiies, vaikse puu juures.', siht: { k: 'loe', kiri: 'joonis_4' } },
   { id: 'j5', tekst: 'Viies pilt on Tuhamõisa muusikatoas.', siht: { k: 'loe', kiri: 'joonis_5' } },
   { id: 'miina', tekst: 'Vii viis pilti Miinale ja lao need tema ette ritta.', siht: { k: 'raagi', npc: 'miina' } } ],
   tasu: { xp: KORV[4], ese: 'u:unne_sormus' } };
 yl.koputaja = { nimi: 'Kes koputab', peatykk: 1, andja: 'viiu', etapid: [
-  { id: 'haud', tekst: 'Leia Katkumäelt Andrese haud. See on ainus värske haud, mille ristil on nimi.', siht: { k: 'loe', kiri: 'andrese_haud' } },
+  { id: 'haud', tekst: 'Leia Katkumäelt Andrese haud. See on ainus värske haud, mille ristil on nimi.', lyhi: 'Leia Katkumäelt Andrese värske haud.', siht: { k: 'loe', kiri: 'andrese_haud' } },
   { id: 'viiu', tekst: 'Räägi Viiule, mida sa haua juures nägid.', siht: { k: 'raagi', npc: 'viiu' } },
   { id: 'kindad', tekst: 'Vii Andrese kindad tema ristile.', siht: { k: 'kasuta', obj: 'andrese_rist' } },
   { id: 'ohtu', tekst: 'Küsi Viiult, kas keegi veel koputas.', siht: { k: 'raagi', npc: 'viiu' } } ],
   tasu: { xp: KORV[1], ese: 'u:koidusolg' } };
 yl.nali = { nimi: 'Hiidlane läheb taevasse', peatykk: 1, andja: 'rein', etapid: [
-  { id: 'tynn', tekst: 'Otsi Hülgeranna laevavraki juurest, mis jäi järele Priidust, Reinu sõbrast.', siht: { k: 'loe', kiri: 'priidu_tynn' } },
+  { id: 'tynn', tekst: 'Otsi Hülgeranna laevavraki juurest, mis jäi järele Priidust, Reinu sõbrast.', lyhi: 'Otsi Hülgeranna vraki juurest, mis Priidust järele jäi.', siht: { k: 'loe', kiri: 'priidu_tynn' } },
   { id: 'rein', tekst: 'Räägi Reinule nalja lõpp ära.', siht: { k: 'raagi', npc: 'rein' } } ],
   tasu: { xp: KORV[1], ese: 'u:verevend' } };
 yl.mesi = { nimi: 'Mesilastele öeldakse', peatykk: 1, andja: 'viiu', etapid: [
-  { id: 'taru', tekst: 'Leia Tühjadest taludest Männi Kaarli taru ja ütle mesilastele, et nende peremees on surnud.', siht: { k: 'kasuta', obj: 'manni_taru' } },
-  { id: 'haud', tekst: 'Mesilased lendasid Katkumäele. Vaata, millisele hauale nad laskusid.', siht: { k: 'loe', kiri: 'kaarli_haud' } },
+  { id: 'taru', tekst: 'Leia Tühjadest taludest Männi Kaarli taru ja ütle mesilastele, et nende peremees on surnud.', lyhi: 'Leia Tühjadest taludest Männi Kaarli taru.', siht: { k: 'kasuta', obj: 'manni_taru' } },
+  { id: 'haud', tekst: 'Mesilased lendasid Katkumäele. Vaata, millisele hauale nad laskusid.', lyhi: 'Vaata, millisele hauale mesilased Katkumäel laskusid.', siht: { k: 'loe', kiri: 'kaarli_haud' } },
   { id: 'viiu', tekst: 'Räägi Viiule, mida mesilased tegid.', siht: { k: 'raagi', npc: 'viiu' } } ],
   tasu: { xp: KORV[1], taaler: 60, mark: 'manni' } };
 yl.leib = { nimi: 'Leivajuur', peatykk: 1, andja: 'rein', etapid: [
-  { id: 'astja', tekst: 'Otsi Tühjadest taludest Allika talu leivaastja. Selles võib veel olla elus juuretist.', siht: { k: 'kasuta', obj: 'leivaastja' } },
+  { id: 'astja', tekst: 'Otsi Tühjadest taludest Allika talu leivaastja. Selles võib veel olla elus juuretist.', lyhi: 'Otsi Tühjadest taludest Allika talu leivaastja.', siht: { k: 'kasuta', obj: 'leivaastja' } },
   { id: 'rein', tekst: 'Vii juuretis Reinule.', siht: { k: 'raagi', npc: 'rein' } } ],
   tasu: { xp: KORV[1], taaler: 40, mark: 'allika' } };
 yl.vaen = { nimi: 'Ühe lehma pärast', peatykk: 1, andja: 'laas', etapid: [
-  { id: 'piirikivi', tekst: 'Leia Tühjadest taludest piirikaev. Selle juures vaidlevad Karja ja Hundi peremees.', siht: { k: 'loe', kiri: 'piirikivi' } },
+  { id: 'piirikivi', tekst: 'Leia Tühjadest taludest piirikaev. Selle juures vaidlevad Karja ja Hundi peremees.', lyhi: 'Leia Tühjadest taludest piirikaev.', siht: { k: 'loe', kiri: 'piirikivi' } },
   { id: 'laut', tekst: 'Otsi Karja talu laudast, kuhu piim kadus.', siht: { k: 'loe', kiri: 'karja_laut' } },
-  { id: 'kauss', tekst: 'Laudast viis lapse rada rappa. Leia Ussikuninga pesast kauss, millesse piim kallati.', siht: { k: 'loe', kiri: 'piimakauss' } },
-  { id: 'lepitus', tekst: 'Mine kausiga piirikaevu juurde ja ütle mõlemale mehele, kes piima jõi.', siht: { k: 'kasuta', obj: 'piirikivi_kauss' } },
+  { id: 'kauss', tekst: 'Laudast viis lapse rada rappa. Leia Ussikuninga pesast kauss, millesse piim kallati.', lyhi: 'Leia Ussikuninga pesast piimakauss.', siht: { k: 'loe', kiri: 'piimakauss' } },
+  { id: 'lepitus', tekst: 'Mine kausiga piirikaevu juurde ja ütle mõlemale mehele, kes piima jõi.', lyhi: 'Mine kausiga piirikaevu juurde ja ütle, kes piima jõi.', siht: { k: 'kasuta', obj: 'piirikivi_kauss' } },
   { id: 'laas', tekst: 'Räägi Laasiga.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[2], taaler: 120, mark: 'karja' } };
 yl.mardid = { nimi: 'Mardid värava taga', peatykk: 2, andja: 'ell', etapid: [
-  { id: 'mask', tekst: 'Otsi Tühjadest taludest Nurme Märdi mardimask. Selle sees on laulu esimene rida.', siht: { k: 'loe', kiri: 'mardilaul' } },
+  { id: 'mask', tekst: 'Otsi Tühjadest taludest Nurme Märdi mardimask. Selle sees on laulu esimene rida.', lyhi: 'Otsi Tühjadest taludest Nurme Märdi mardimask.', siht: { k: 'loe', kiri: 'mardilaul' } },
   { id: 'varav', tekst: 'Mine Koidu küla värava juurde ja laula mardid sisse.', siht: { k: 'kasuta', obj: 'mardivarav' } },
   { id: 'ell', tekst: 'Räägi Elliga.', siht: { k: 'raagi', npc: 'ell' } } ],
   tasu: { xp: KORV[2], ese: 'u:mardimask' } };
@@ -173,19 +173,19 @@ yl.pruut = { nimi: 'Kolmas hõikamine', peatykk: 2, andja: 'holst', etapid: [
   { id: 'holst', tekst: 'Räägi õpetaja Holstiga.', siht: { k: 'raagi', npc: 'holst' } } ],
   tasu: { xp: KORV[2], ese: 'u:pruudikroon' } };
 yl.kaksikud = { nimi: 'Kaks kinnast, üks kiri', peatykk: 2, andja: 'ell', etapid: [
-  { id: 'kiri', tekst: 'Otsi Tühjadest taludest Saare talu kirst ja loe kaksikute kirja.', siht: { k: 'loe', kiri: 'saare_kiri' } },
+  { id: 'kiri', tekst: 'Otsi Tühjadest taludest Saare talu kirst ja loe kaksikute kirja.', lyhi: 'Leia Saare talu kirst ja loe kaksikute kirja.', siht: { k: 'loe', kiri: 'saare_kiri' } },
   { id: 'haud', tekst: 'Mine Katkumäele ja ütle Saare kaksiku haual tema õige nimi.', siht: { k: 'kasuta', obj: 'saare_haud' } },
   { id: 'ell', tekst: 'Räägi Elliga.', siht: { k: 'raagi', npc: 'ell' } } ],
   tasu: { xp: KORV[2], taaler: 100, mark: 'saare' } };
 yl.syda = { nimi: 'Kratile süda', peatykk: 2, andja: 'jupp', etapid: [
   { id: 'oun', tekst: 'Jupp ütleb, et õunal on süda. Võta küla õunaaiast õun.', siht: { k: 'kasuta', obj: 'oun' } },
-  { id: 'kyynal', tekst: 'Jupp ütleb, et küünlal on süda. Võta Püha Mardi kiriku altarilt küünal.', siht: { k: 'kasuta', obj: 'kyynal' } },
-  { id: 'tamm', tekst: 'Jupp ütleb, et puul on süda. Võta Tamme juurtest, kirveste seina juurest, tükk südamepuitu.', siht: { k: 'kasuta', obj: 'tammesyda' } },
-  { id: 'villem', tekst: 'Jupp ootab ikka veel oma peremeest Nurme Villemit. Otsi Tühjadest taludest, kuhu ta jäi.', siht: { k: 'loe', kiri: 'nurme_villem' } },
+  { id: 'kyynal', tekst: 'Jupp ütleb, et küünlal on süda. Võta Püha Mardi kiriku altarilt küünal.', lyhi: 'Võta Püha Mardi kiriku altarilt küünal.', siht: { k: 'kasuta', obj: 'kyynal' } },
+  { id: 'tamm', tekst: 'Jupp ütleb, et puul on süda. Võta Tamme juurtest, kirveste seina juurest, tükk südamepuitu.', lyhi: 'Võta Tamme juurtest tükk südamepuitu.', siht: { k: 'kasuta', obj: 'tammesyda' } },
+  { id: 'villem', tekst: 'Jupp ootab ikka veel oma peremeest Nurme Villemit. Otsi Tühjadest taludest, kuhu ta jäi.', lyhi: 'Otsi Tühjadest taludest, kuhu Nurme Villem jäi.', siht: { k: 'loe', kiri: 'nurme_villem' } },
   { id: 'jupp', tekst: 'Vii Jupile ämber.', siht: { k: 'raagi', npc: 'jupp' } } ],
   tasu: { xp: KORV[3], ese: 'u:hobunael' } };
 yl.solg = { nimi: 'Nimetu sõlg', peatykk: 2, andja: 'laas', etapid: [
-  { id: 'nutt', tekst: 'Võta sõlg kaasa ja vaigista kümme leinajat. Neid on Katkumäel ja kirikus.', siht: { k: 'tapa', t: 'leinaja', n: 10 } },
+  { id: 'nutt', tekst: 'Võta sõlg kaasa ja vaigista kümme leinajat. Neid on Katkumäel ja kirikus.', lyhi: 'Vaigista kümme leinajat Katkumäel või kirikus.', siht: { k: 'tapa', t: 'leinaja', n: 10 } },
   { id: 'laas', tekst: 'Lase Laasil sõlge uuesti kuulata.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[2], taaler: 80, mark: 'luige' } };
 yl.kell = { nimi: 'Raba kell', peatykk: 2, andja: 'holst', etapid: [
@@ -197,12 +197,12 @@ yl.kell = { nimi: 'Raba kell', peatykk: 2, andja: 'holst', etapid: [
 yl.arst = { nimi: 'Katkuarsti retsept', peatykk: 2, andja: 'viiu', etapid: [
   { id: 'leht1', tekst: 'Leia Katkumäe lubjaplatsilt arsti märkmete esimene leht.', siht: { k: 'loe', kiri: 'arst_1' } },
   { id: 'leht2', tekst: 'Leia Udusoost rabavahi onni juurest arsti teine leht.', siht: { k: 'loe', kiri: 'arst_2' } },
-  { id: 'leht3', tekst: 'Viimaks kutsuti arst mõisa. Leia Tuhamõisa köögist tema kolmas leht.', siht: { k: 'loe', kiri: 'arst_3' } },
+  { id: 'leht3', tekst: 'Viimaks kutsuti arst mõisa. Leia Tuhamõisa köögist tema kolmas leht.', lyhi: 'Leia Tuhamõisa köögist arsti kolmas leht.', siht: { k: 'loe', kiri: 'arst_3' } },
   { id: 'viiu', tekst: 'Vii retsept Viiule.', siht: { k: 'raagi', npc: 'viiu' } } ],
   tasu: { xp: KORV[4], ese: 'u:katkunokk' } };
 yl.karjus = { nimi: 'Üksteist talle', peatykk: 3, andja: 'laas', etapid: [
-  { id: 'pulk', tekst: 'Otsi Varesemetsast vana karjuse sälgupulk. Sinna on lõigatud tallede nimed.', siht: { k: 'loe', kiri: 'karjuse_pulk' } },
-  { id: 'hyya', tekst: 'Mine Varesemetsas karjuse kivi juurde ja hüüa talled nimepidi koju.', siht: { k: 'kasuta', obj: 'karjakivi' } },
+  { id: 'pulk', tekst: 'Otsi Varesemetsast vana karjuse sälgupulk. Sinna on lõigatud tallede nimed.', lyhi: 'Otsi Varesemetsast vana karjuse sälgupulk.', siht: { k: 'loe', kiri: 'karjuse_pulk' } },
+  { id: 'hyya', tekst: 'Mine Varesemetsas karjuse kivi juurde ja hüüa talled nimepidi koju.', lyhi: 'Hüüa karjuse kivi juures talled nimepidi koju.', siht: { k: 'kasuta', obj: 'karjakivi' } },
   { id: 'laas', tekst: 'Räägi Laasiga.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[3], ese: 'u:toivelemb_voo' } };
 yl.kivid = { nimi: 'Seitsme kivid', peatykk: 3, andja: 'laas', etapid: [
@@ -211,24 +211,24 @@ yl.kivid = { nimi: 'Seitsme kivid', peatykk: 3, andja: 'laas', etapid: [
   { id: 'ell', tekst: 'Küsi Ellilt, kuidas vanasti pikk lugu lühikeseks kooti.', siht: { k: 'raagi', npc: 'ell' } } ],
   tasu: { xp: KORV[3], ese: 'u:silmakivi' } };
 yl.myts = { nimi: 'Nimetu müts', peatykk: 4, andja: 'laas', etapid: [
-  { id: 'hundid', tekst: 'Aja mütsiga hundi jälge: võida viisteist libahunti. Neid on Varesemetsas.', siht: { k: 'tapa', t: 'libahunt', n: 15 } },
-  { id: 'pilt', tekst: 'Leia Varesemetsast hundikoopa suu juurest rahn, millel on vana pilt.', siht: { k: 'loe', kiri: 'kaljupilt' } },
+  { id: 'hundid', tekst: 'Aja mütsiga hundi jälge: võida viisteist libahunti. Neid on Varesemetsas.', lyhi: 'Võida Varesemetsas viisteist libahunti.', siht: { k: 'tapa', t: 'libahunt', n: 15 } },
+  { id: 'pilt', tekst: 'Leia Varesemetsast hundikoopa suu juurest rahn, millel on vana pilt.', lyhi: 'Leia Varesemetsast hundikoopa juurest pildiga rahn.', siht: { k: 'loe', kiri: 'kaljupilt' } },
   { id: 'laas', tekst: 'Räägi Laasile, mis pildil oli.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[3], taaler: 300, mark: 'kivi' } };
 yl.vend = { nimi: 'Tõnise vend', peatykk: 4, andja: 'tonis', etapid: [
   { id: 'nimekiri', tekst: 'Leia Rauakojast valunimekiri ja vaata, mis Juhanist sai.', siht: { k: 'loe', kiri: 'valunimekiri' } },
-  { id: 'juhan', tekst: 'Leia Rauakojast number 31, Raudne Juhan, ja lõpeta tema töö.', siht: { k: 'tapa', t: 'raudjuhan', n: 1 } },
+  { id: 'juhan', tekst: 'Leia Rauakojast number 31, Raudne Juhan, ja lõpeta tema töö.', lyhi: 'Leia Rauakojast Raudne Juhan ja lõpeta tema töö.', siht: { k: 'tapa', t: 'raudjuhan', n: 1 } },
   { id: 'katel', tekst: 'Vaata katlakaant, mis jäi suurte ahjude juurde.', siht: { k: 'loe', kiri: 'juhani_kaas' } },
   { id: 'tonis', tekst: 'Vii Juhani sõnad Tõnisele.', siht: { k: 'raagi', npc: 'tonis' } } ],
   tasu: { xp: KORV[4], ese: 'u:vargakapp' } };
 yl.vaht = { nimi: 'Viimane vahtmees', peatykk: 4, andja: 'rein', etapid: [
   { id: 'kask', tekst: 'Loe Mõisapargi raudväraval vahi käsku.', siht: { k: 'loe', kiri: 'vahi_kask' } },
-  { id: 'kell', tekst: 'Vahtmees ootab hommikukella. Löö Püha Mardi kirikus maha kukkunud kella.', siht: { k: 'kasuta', obj: 'koidukella_loo' } },
+  { id: 'kell', tekst: 'Vahtmees ootab hommikukella. Löö Püha Mardi kirikus maha kukkunud kella.', lyhi: 'Löö Püha Mardi kirikus maha kukkunud kella.', siht: { k: 'kasuta', obj: 'koidukella_loo' } },
   { id: 'ryy', tekst: 'Mine tagasi Mõisapargi raudvärava juurde.', siht: { k: 'kasuta', obj: 'vahi_ryy' } },
   { id: 'rein', tekst: 'Vii Reinule kolm taalrit.', siht: { k: 'raagi', npc: 'rein' } } ],
   tasu: { xp: KORV[4], taaler: 1, ese: 'u:manivald_ryy' } };
 yl.alasi = { nimi: 'Nimetud kindad', peatykk: 5, andja: 'laas', etapid: [
-  { id: 'raud', tekst: 'Mine Rauakotta suurte ahjude juurde, tõmba kindad kätte ja pane käsi valgesse rauda.', siht: { k: 'kasuta', obj: 'valge_raud' } },
+  { id: 'raud', tekst: 'Mine Rauakotta suurte ahjude juurde, tõmba kindad kätte ja pane käsi valgesse rauda.', lyhi: 'Pane kindas käsi Rauakojas valgesse rauda.', siht: { k: 'kasuta', obj: 'valge_raud' } },
   { id: 'laas', tekst: 'Räägi Laasile, mida raud ütles.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[4], tooraine: { taevas: 2 } } };
 
@@ -451,7 +451,7 @@ L.nimegaKoletised = {
   sadanahka: { nimi: 'Sada Nahka', t: 'rastik', ala: 'ussipesa', koht: 'nahk', lause: 'Ta on ajanud nahka sada korda ja kõik need nahad on alles, reas.', tekst: 'Ussikuninga vanim sugulane. Ta mäletab last, kes tuli kausiga, ega hammustanud kunagi kedagi, kes oli väike.' },
   turbaisa: { nimi: 'Turbaisa', t: 'mudakoll', ala: 'raba', koht: 'turbaaugud', lause: 'Temast lõigati kakskümmend aastat kütet. Ta tuli tükke tagasi küsima.', tekst: 'Turbaaugud on mehepikkused. Rahvas arvas, et need kaevati. Need on jäljed.' },
   halltobi: { nimi: 'Halltõbi', t: 'luupainaja', ala: 'uppunud', koht: 'katused', lause: 'Ta istus kellegi rinnal, kui vesi tuli. Nüüd otsib ta uut kohta.', tekst: 'Mees katusel nägi unes, et ei saa õhku. Kui ta ärkas, oli see tõsi.' },
-  jahune: { nimi: 'Veski Tooma', t: 'mudakoll', ala: 'veski', koht: 'luus', lause: '„Pane käsi kaalule,“ ütleb mölder. „Ära vaata näitu. Mina ütlen sulle näidu.“', tekst: 'Tooma pani lüüsi kinni ja läks magama. Talle oli lubatud uus veski. Külale ta ei öelnud, sest ei tahtnud riielda.' },
+  jahune: { nimi: 'Veski Madis', t: 'mudakoll', ala: 'veski', koht: 'luus', lause: '„Pane käsi kaalule,“ ütleb mölder. „Ära vaata näitu. Mina ütlen sulle näidu.“', tekst: 'Madis pani lüüsi kinni ja läks magama. Talle oli lubatud uus veski. Külale ta ei öelnud, sest ei tahtnud riielda.' },
   vosavillem: { nimi: 'Võsavillem', t: 'libahunt', ala: 'hundikoobas', koht: 'sygavik', lause: 'Tal on seitse hüüdnime. Inimesed mõtlesid need välja, et mitte öelda õiget.', tekst: 'Hallivatimees, metsaonu, võsavillem. Õige nimi oli tal ka, inimese oma. Selle ütles viimati tema naine.' },
   kolmsadaringi: { nimi: 'Kolmsada Ringi', t: 'kannukoll', ala: 'hiis', koht: 'raiesmik', lause: 'Loe ringe, kui jõuad. Ühe ringi kohal on kirvejälg ja sealt peale on ta kuri.', tekst: 'Puu suri ühe löögi läbi, aga känd ei saanud sellest aru.' },
   pulmatuul: { nimi: 'Pulmatuul', t: 'tuulispask', ala: 'mets', koht: 'tormimurd', lause: 'Keerise sees tantsib pruudilint. Seda, kes linti kandis, enam ei ole.', tekst: 'Pulmarong sõitis otse keerisest läbi, et kirikusse mitte hilineda. Teiselt poolt tulid välja hobused, pillimees ja peigmees.' },
@@ -486,7 +486,7 @@ L.surmaread = [
 L.laadimisvihjed = [
   'Leinaja ulg tõstab koolnud uuesti üles. Vaigista leinaja kõige enne.',
   'Virvatuli plahvatab, kui ta kustub. Ära jää tema kõrvale.',
-  'Suluvahi kilp on ees. Selg on tal paljas.',
+  'Pitserivahi kilp on ees. Selg on tal paljas.',
   'Koolnud musketär laeb kaua. See on sinu aeg.',
   'Nimetu võtab ära su ajutise jõu. Löö ta maha enne, kui kasutad oma parimaid võtteid.',
   'Peegelneid saadab laske tagasi. Mine lähedale või oota, kuni ta selja pöörab.',

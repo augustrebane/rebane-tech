@@ -53,7 +53,7 @@ U.loo = (konteiner, mang) => {
   L.igal = f => { L.sammud.push(f); };
 
   /* seaded: profiil.seaded, vaikeväärtused siin */
-  const VAIKE = L.VAIKE = { heli: true, muusika: true, kvaliteet: 'auto', veri: true, varin: true, suurTekst: false, vasakukaeline: false, voitlus: 'tava', arvud: true, harilikud: true, kahjuarvud: true, teejuht: true, vihjed: true };
+  const VAIKE = L.VAIKE = { heli: true, muusika: true, kvaliteet: 'auto', veri: true, varin: true, suurTekst: false, vasakukaeline: false, voitlus: 'tava', arvud: true, harilikud: true, kahjuarvud: true, teejuht: true, jalgijaTekst: true, vihjed: true };
   const s0 = () => { const p = mang.profiil || (L._p || (L._p = {})); if (!p.seaded || typeof p.seaded !== 'object') p.seaded = {}; return p.seaded; };
   L.seade = n => { const v = s0()[n]; return v === undefined || v === null || (typeof v !== typeof VAIKE[n] && VAIKE[n] !== undefined) ? VAIKE[n] : v; };
   L.pane = (n, v) => { s0()[n] = v; L.rakenda(); try { if (mang.seade) mang.seade(n, v); if ((n === 'heli' || n === 'muusika') && mang.H && mang.H.sees && !mang.seade) mang.H.sees(L.seade('heli')); } catch (e) { U.viga(e); } L.salvesta(); };

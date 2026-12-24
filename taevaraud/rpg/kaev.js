@@ -24,7 +24,7 @@ Z.needused = {
   kevad:   { nimi: 'Üks kevad', lause: 'See, kui jää läks ja sa ei läinud magama.', halb: 'Vastased on 14% kiiremad.', kiirus: 1.14, leid: 55 },
   isakasi: { nimi: 'Isa käsi', lause: 'Raske ja soe, sinu õla peal. Rohkem ei tule meelde.', halb: 'Vastased löövad 22% tugevamini.', kahju: 1.22, leid: 60 },
   uni:     { nimi: 'Hea uni', lause: 'Kõik olid kodus ja uks oli kinni.', halb: 'Vastastel on 35% rohkem elu.', elu: 1.35, leid: 45, xp: 20 },
-  naaber:  { nimi: 'Naabri nimi', lause: 'Ta tervitas sind igal hommikul ja sina teda.', halb: 'Igal korrusel on kaks eliiti rohkem.', eliite: 2, leid: 30, raha: 30 }
+  naaber:  { nimi: 'Naabri nimi', lause: 'Ta tervitas sind igal hommikul ja sina teda.', halb: 'Igal korrusel on kaks pealikku rohkem.', eliite: 2, leid: 30, raha: 30 }
 };
 const seis = K => { const E = K && K.edu; if (!E) return null; const k = E.kaev && typeof E.kaev === 'object' && !Array.isArray(E.kaev) ? E.kaev : (E.kaev = {}); k.needused = Array.isArray(k.needused) ? k.needused.filter((q, i, L) => Z.needused[q] && L.indexOf(q) === i) : []; k.jarjest = Math.max(0, Math.floor(num(k.jarjest))); k.kysitud = Math.max(0, Math.floor(num(k.kysitud))); return k; };
 Z.enne = (K, ala, kust) => { const k = seis(K); if (!k) return; if (ala !== 'kaev') { k.needused = []; k.jarjest = k.kysitud = 0; } else if (kust === 'kaev') k.jarjest++; else { k.needused = []; k.jarjest = k.kysitud = 0; } };

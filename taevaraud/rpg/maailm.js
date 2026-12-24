@@ -28,7 +28,7 @@ M.alad = {
   mois:      { nimi: 'Tuhamõis', lyhi: 'Igas aknas on tuli. Ükski vari ei liigu.', peatykk: 4, tase: [25, 27], sees: 1, teekivi: 1, naabrid: ['park', 'rauakoda'], kaart: [79, 49] },
   rauakoda:  { nimi: 'Rauakoda', lyhi: 'Ahjud ei ole kolm aastat kustunud.', peatykk: 4, tase: [27, 30], sees: 1, teekivi: 1, naabrid: ['park', 'mois', 'kaevandus'], kaart: [84, 60], boss: 'tuhaparun' },
   kaevandus: { nimi: 'Kaevandus', lyhi: 'Alla läks sada meest. Üles tulid lambid.', peatykk: 5, tase: [30, 33], sees: 1, teekivi: 1, naabrid: ['rauakoda', 'sulg', 'saht'], kaart: [80, 71] },
-  sulg:      { nimi: 'Seitsme sulg', lyhi: 'Uks suleti seestpoolt.', peatykk: 5, tase: [33, 36], sees: 1, teekivi: 1, naabrid: ['kaevandus', 'haud'], kaart: [73, 76] },
+  sulg:      { nimi: 'Seitsme pitser', lyhi: 'Uks suleti seestpoolt.', peatykk: 5, tase: [33, 36], sees: 1, teekivi: 1, naabrid: ['kaevandus', 'haud'], kaart: [73, 76] },
   haud:      { nimi: 'Päikesehaud', lyhi: 'Siin on keegi, kes ei tea, kes ta on.', peatykk: 5, tase: [36, 38], sees: 1, teekivi: 1, naabrid: ['sulg'], kaart: [67, 68], boss: 'vanapaike' },
   kaev:      { nimi: 'Põhjatu kaev', lyhi: 'Iga korrus mäletab mõnda teist kohta.', peatykk: 6, tase: [38, 60], sees: 1, teekivi: 0, naabrid: ['kyla'], kaart: [27, 46] },
   // väikesed lisakohad, igaühes nimega koletis

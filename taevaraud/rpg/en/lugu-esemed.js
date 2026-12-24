@@ -360,7 +360,7 @@ L.talud = {
     vihje: 'Mari knitted wedding gloves for Toomas of Mere. The eldest sister went to Männi and took her gloves along. Leenu of Rebase learned to knit here. Three Kadaka marks together are sisters around one table.' },
   mere: { lugu: 'The father, Toomas and Ado put out ahead of the storm in the third boat. The anchor had been taken from Sepa on credit. The anchor came back.',
     vihje: 'The Kadaka wedding gloves stayed on the oar, fingers around the wood. Mere owes Sepa for an anchor. Luige sang for them on the shore. Three Mere marks together are three men in one boat.' },
-  veski: { lugu: 'Tooma the miller got the weight wrong for thirty years, and always in the same direction. He closed the river by order of the manor and then went to bed.',
+  veski: { lugu: 'Madis the miller got the weight wrong for thirty years, and always in the same direction. He closed the river by order of the manor and then went to bed.',
     vihje: 'The master of Nurme counted the sacks and does not forgive. The names of the Tammiku brothers are still in the book of debts.' },
   kivi: { lugu: 'The old man built walls for fifty years: for the cattle, for the twins across their yard, and in the end around himself. He did not make a gate.',
     vihje: 'Kivi built a wall for Karja’s animals as a friend. The Saare twins are cross with him about the wall they asked for themselves. The Toome boy took Kivi’s travel money with him.' },

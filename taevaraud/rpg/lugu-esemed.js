@@ -359,7 +359,7 @@ L.talud = {
     vihje: 'Mere Toomasele kudus Mari pulmakindad. Männile läks vanim õde ja võttis kindad kaasa. Rebase Leenu õppis siin kuduma. Kolm Kadaka märki koos on õed ühe laua ümber.' },
   mere: { lugu: 'Isa, Toomas ja Ado läksid tormi eel välja kolmanda paadiga. Ankur oli Sepalt võlgu võetud. Ankur tuli tagasi.',
     vihje: 'Kadaka pulmakindad jäid aeru külge, sõrmed ümber puu. Sepale on Mere ankru võlgu. Luige laulis neile kaldal. Kolm Mere märki koos on kolm meest ühes paadis.' },
-  veski: { lugu: 'Mölder Tooma eksis kaaluga kolmkümmend aastat ja alati ühele poole. Jõe pani ta kinni mõisa käsul ja läks siis magama.',
+  veski: { lugu: 'Mölder Madis eksis kaaluga kolmkümmend aastat ja alati ühele poole. Jõe pani ta kinni mõisa käsul ja läks siis magama.',
     vihje: 'Nurme peremees luges kotid üle ega andesta. Tammiku vendade nimed on siiani võlaraamatus.' },
   kivi: { lugu: 'Vanamees ladus aeda viiskümmend aastat: karjale, kaksikutele läbi õue ja viimaks ümber iseenda. Väravat ei teinud.',
     vihje: 'Karja loomadele ladus Kivi aia sõbra poolest. Saare kaksikud on ta peale pahased aia pärast, mida nad ise palusid. Toome poiss viis kaasa Kivi reisiraha.' },
