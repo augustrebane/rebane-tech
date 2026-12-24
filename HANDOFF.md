@@ -47,6 +47,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 - Avalehe alla tõmmates värskendamine on avaldatud; päris iPhone'is proovimata (kas brauseri enda värskendusmärk tuleb kaasa?).
 - Kirjade linkide leht `taevaraud/kiri/` (uus parool, e-posti kinnitamine, aadressi vahetus) on avaldatud 24.12. Omanik paneb Firebase'i kirjamallides „Customize action URL" väärtuseks `https://rebane.tech/taevaraud/kiri/` ja parooli kirja sisuks `firebase/kirjad/parool.html` (teema „Taevaraud: vali uus parool"); siis proovikiri. Teiste kirjade sisu Firebase muuta ei luba. Kui eesti keel kaob, vaata malli keelt.
+- 24.12: Firebase ei luba selle projekti kirjamalle muuta („Email template updates are currently unavailable for this project", teistel sama viga `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`). Lahendus ainult Firebase'i toe kaudu; seni saadetakse tavaline eestikeelne kiri ja link avab Firebase'i lehe. Kontod töötavad.
 - Mängijate kirjad tulevad aadressilt `noreply@rebane.tech` ja jõudsid 24.12 Gmailis postkasti (SPF, DKIM, DMARC on Zone'i DNS-is).
 - Omaniku postkast: iCloud+ (soovitatud) või Zone, valimata. SPF-kirje tohib olla üks: postkasti oma liidetakse Firebase'i omaga. A-kirjeid ei muudeta.
 - Privaatsusteate kontaktaadress.
