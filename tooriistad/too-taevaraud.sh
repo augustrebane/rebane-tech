@@ -20,10 +20,7 @@ EN = [
     ('To save to your account you must be signed in to Claude and the page owner must give you Contributor access.', 'Sign in to find the same hero on every device.'),
     ('Sign in to Claude or reload the page and keep playing in the same browser,', 'Sign in and keep playing in the same browser,'),
 ]
-# Koos mängimine: siin on vaja kontot, omaniku luba ei ole
-KOOS = [("'Logi sisse. Kui oled juba sees, küsi lehe omanikult õigust kaasa teha.'", "'Selleks on vaja kontot. Logi avalehel sisse või tee konto ja proovi uuesti.'")]
-KOOS_EN = [("'Sign in. If you already are, ask the page owner for permission to take part.'", "'You need an account for this. Sign in or create one on the home screen, then try again.'")]
-for p, paarid in [('/liides-konto.js', ET), ('/en/liides-konto.js', EN), ('/liides-koos.js', KOOS), ('/en/liides-koos.js', KOOS_EN)]:
+for p, paarid in [('/liides-konto.js', ET), ('/en/liides-konto.js', EN)]:
     s = open(sys.argv[1] + p, encoding='utf-8').read()
     for a, b in paarid:
         if s.count(a) != 1: sys.exit(p + ': lauset ei ole või on mitu: ' + a)

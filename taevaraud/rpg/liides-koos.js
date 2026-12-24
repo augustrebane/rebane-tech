@@ -6,7 +6,7 @@ const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad ||
 const num = v => (typeof v === 'number' && isFinite(v) ? v : 0), piira = (v, a, b) => (v < a ? a : v > b ? b : v);
 /* Miks koos mängimine ei alanud või lõppes */
 const MIKS = {
-  pole: ['Koos mängimiseks ei saanud ühendust.', 'Selleks on vaja kontot. Logi avalehel sisse või tee konto ja proovi uuesti.'],
+  pole: ['Koos mängimiseks ei saanud ühendust.', 'Logi sisse. Kui oled juba sees, küsi lehe omanikult õigust kaasa teha.'],
   karm: ['Ühe eluga kangelane koos mängida ei saa.', 'Võrk võib hetkeks hakkida ja see ei tohi talle elu maksta. Vali teine kangelane.'],
   eiLeia: ['Selle koodiga mängu ei leidnud.', 'Kontrolli koodi ja vaata, et mäng oleks sõbral ekraanil lahti.'],
   tais: ['Selles mängus on juba kaks mängijat.', ''],
@@ -16,30 +16,35 @@ const MIKS = {
   luba: ['Sa näed seda lehte, aga kaasa mängida ei saa.', 'Lehe omanik peab andma sulle õiguse kaasa teha.'],
   viga: ['Ühendus katkes.', 'Proovi uuesti.'], kadus: ['Ühendus sõbraga katkes.', 'Kõik, mis kangelane leidis, on alles.'], lahkus: ['Koos mängimine lõppes.', 'Kõik, mis kangelane leidis, on alles.']
 };
+/* Leht, millel on oma kontod (window.Konto): seal ei ole Claude'i jagamisõigusi ja koos mängida saab igaüks, kes on sisse logitud */
+const MIKS_OMA = { pole: ['Koos mängimiseks ei saanud ühendust.', 'Kontrolli internetiühendust ja proovi uuesti.'], luba: ['Koos mängimise ühendus suleti.', 'Logi uuesti sisse ja proovi siis.'] };
+const kontota = () => { const q = G.Konto; return !!(q && q.sees && q.valmis && !q.kasutaja); }, miksi = m => (G.Konto && MIKS_OMA[m]) || MIKS[m];
 U.osad.koos = L => {
   const h = U.h, m = L.m, K0 = () => m.koos || null, nimi = s => (s && s.nimi) || 'Sõber', klass = s => (s ? (R.KLASSID[s.klass] || '') + ', tase ' + s.tase : '');
 
   /* ---------- Aken ---------- */
   let valitud = 0, sisestus = '';
   const kopeeri = (tekst, nupp) => { const ok = t => { nupp.querySelector('span').textContent = t; L.heli('klops'); }; try { navigator.clipboard.writeText(tekst).then(() => ok('Kopeeritud'), () => ok('Kopeeri käsitsi')); } catch (e) { ok('Kopeeri käsitsi'); } };
+  const jagab = () => { try { return !!navigator.share && G.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };      // telefonis avaneb telefoni enda jagamise aken
   const koodirida = kood => h('p.tr-kood', { 'aria-label': 'Kutse kood' }, [...R.koos.koodina(kood)].map(c => (c === '-' ? h('i', '·') : h('b', c))));
-  const teatekast = k => { const q = MIKS[k.miks]; return q ? h('div.tr-koosteade', { role: 'status' }, h('b', q[0]), q[1] ? h('span', q[1]) : null) : null; };
+  const teatekast = k => { const q = miksi(k.miks); return q ? h('div.tr-koosteade', { role: 'status' }, h('b', q[0]), q[1] ? h('span', q[1]) : null) : null; };
   const oota = (tekst, all) => h('div.tr-koosootab', h('i', { 'aria-hidden': 'true' }), h('div', h('b', tekst), all ? h('span', all) : null));
   L.paneelid.koos = { nimi: 'Mängi koos', ikoon: 'koos', ekraanil: 1, tee(O) {
     const F = L.raam(O, { style: '--pw:620px;--ph:540px' }), k = K0(); F.sisu.classList.add('tr-koossisu');
     const liituma = sis => { const kood = R.koos.koodiks(sis.value); if (!kood) { L.heli('ei'); L.teade('Koodis on 8 tähte ja numbrit.', { liik: 'ei' }); sis.focus(); return; } sisestus = ''; k.liitu(kood, valitud); };
     const uuenda = () => {
       const s = U.tyhjenda(F.sisu), o = k ? k.olek : 'ei', mangus = !!m.K && !L.ekraaniNimi, lopeta = t => h('div.tr-nupud', L.nupp(t, () => k.lopeta(), { kindel: 1 }));
-      if (!k) { s.append(h('p.tr-tekst', MIKS.pole[0])); return; }
+      if (!k) { s.append(h('p.tr-tekst', miksi('pole')[0])); return; }
       if (o === 'avab') s.append(oota('Loon ühendust', 'See võib võtta mõne sekundi.'), lopeta('Katkesta'));
       else if (o === 'ootab') {
-        const link = R.koos.link(k.kood); if (k.miks === 'kadus') s.append(h('div.tr-koosteade', { role: 'status' }, h('b', MIKS.kadus[0]), h('span', 'Kutse on lahti ja sama koodiga saab ta tagasi tulla.'))); s.append(h('p.tr-tekst', 'Saada see kood sõbrale. Tema avab Taevaraua, valib „Mängi koos” ja kirjutab koodi.'), koodirida(k.kood), h('div.tr-nupud', L.nupp('Kopeeri kood', e => kopeeri(R.koos.koodina(k.kood), e.currentTarget), { pea: !link }), link ? L.nupp('Kopeeri link', e => kopeeri(link, e.currentTarget), { pea: 1 }) : null), oota('Ootan sõpra', 'Võid seni edasi mängida, aga hoia mäng ekraanil lahti. Ta ilmub sinu kõrvale.'), lopeta('Lõpeta kutse'));
+        const link = R.koos.link(k.kood); if (k.miks === 'kadus') s.append(h('div.tr-koosteade', { role: 'status' }, h('b', MIKS.kadus[0]), h('span', 'Kutse on lahti ja sama koodiga saab ta tagasi tulla.'))); s.append(h('p.tr-tekst', link ? 'Saada link sõbrale. Ta logib sisse, valib kangelase ja vajutab „Liitu”. Koodi saab ka ise kirjutada.' : 'Saada see kood sõbrale. Tema avab Taevaraua, valib „Mängi koos” ja kirjutab koodi.'), koodirida(k.kood), h('div.tr-nupud', L.nupp('Kopeeri kood', e => kopeeri(R.koos.koodina(k.kood), e.currentTarget), { pea: !link }), !link ? null : jagab() ? L.nupp('Jaga linki', () => { navigator.share({ title: 'Taevaraud', url: link }).catch(() => {}); }, { pea: 1 }) : L.nupp('Kopeeri link', e => kopeeri(link, e.currentTarget), { pea: 1 })), oota('Ootan sõpra', 'Võid seni edasi mängida, aga hoia mäng ekraanil lahti. Ta ilmub sinu kõrvale.'), lopeta('Lõpeta kutse'));
       } else if (o === 'otsib') s.append(oota('Otsin mängu ' + R.koos.koodina(k.kood), 'Sõbral peab kutse lahti olema.'), lopeta('Katkesta'));
       else if (o !== 'ei') {
         const q = k.sober; s.append(h('div.tr-koossober', h('div.tr-kirik', U.pildid.nimePilt(q ? q.nimi : '', 4)), h('div', h('h3', nimi(q)), h('p', klass(q)), h('p', o === 'katkes' ? 'Ühendust ei ole. Ootan teda tagasi.' : k.roll === 'v' ? 'On külas sinu maailmas.' : 'Oled külas tema maailmas.'))));
         s.append(h('p.tr-tekst', k.roll === 'v' ? 'Teed juhid sina: kui lähed teise paika, tuleb sõber kaasa. Ülesanded lähevad edasi sinu loos.' : 'Teed juhib võõrustaja. Kogemus, esemed ja raha jäävad sulle. Sinu enda lugu ootab kodus täpselt seal, kus see pooleli jäi.'), h('p.tr-tekst', 'Kumbki saab oma saagi. Kui üks langeb, tõuseb ta teise kõrval.'), lopeta('Lõpeta koos mängimine'));
       } else {
         const t = teatekast(k); if (t) s.append(t); s.append(h('p.tr-tekst', 'Kaks mängijat, üks maailm. Kumbki mängib oma seadmes ja oma kangelasega, vastased on ühised ja saak on kummalgi oma.'));
+        if (kontota()) { s.append(h('div.tr-koosteade.palve', { role: 'status' }, h('b', 'Koos mängimiseks logi enne sisse.'), h('span', mangus ? 'Seda saab teha avalehel. Kangelased lähevad kontole kaasa.' : sisestus ? 'Kangelased lähevad kontole kaasa ja sõbra kood jääb meelde.' : 'Kangelased lähevad kontole kaasa.')), mangus || !L.kontorida ? '' : L.kontorida()); return; }
         if (mangus) s.append(h('div.tr-nupud', L.nupp('Kutsu sõber', () => k.kutsu(), { pea: 1, kindel: 1, ikoon: 'koos' })), h('div.tr-koosvoi', h('span', 'või')));
         const P = m.profiil, list = P.kangelased.filter(q => !q.karm); if (!mangus) { if (!list.length) { s.append(h('p.tr-tekst', 'Tee enne kangelane, siis saad koos mängida.')); return; } if (!P.kangelased[valitud] || P.kangelased[valitud].karm) valitud = P.kangelased.indexOf(list[0]); s.append(h('h4.tr-pealk', 'Vali kangelane'), h('div.tr-koosvalik', { role: 'radiogroup' }, list.map(q => { const i = P.kangelased.indexOf(q); return h('button', { role: 'radio', 'aria-checked': String(i === valitud), onclick: L.klops(() => { valitud = i; L.heli('klops'); uuenda(); }) }, h('b', q.nimi || '———'), h('span', (R.KLASSID[q.klass] || '') + ', tase ' + q.tase)); }))); }
         const sis = h('input.tr-sisend', { id: 'tr-kood', maxlength: 12, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Sõbra kood', placeholder: 'Sõbra kood' }); sis.value = sisestus; sis.addEventListener('input', () => { sisestus = sis.value; }); sis.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); liituma(sis); } if (e.key === 'Escape') L.sulge(); });
@@ -60,7 +65,7 @@ U.osad.koos = L => {
   /* ---------- Teated ---------- */
   L.koosMuutus = (olek, vana) => { const P = L.paneel(); if (P && P.nimi === 'koos') L.uuenda(); ribaS = ''; if (olek === 'koos' && vana !== 'koos') { L.heli('leid2'); if (P && P.nimi === 'koos') L.sulge(); } };
   L.koosTeade = (mis, q) => {
-    const k = K0(), s = (q && (q.nimi !== undefined ? q : q.sober)) || (k && k.sober), n = nimi(s), hele = '#8fdcff'; if (mis === 'lopp') { const t = MIKS[q.miks]; if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (L.paneel() && L.paneel().nimi === 'koos') L.uuenda(); }      // sama kood on tagasi tulles juba ees
+    const k = K0(), s = (q && (q.nimi !== undefined ? q : q.sober)) || (k && k.sober), n = nimi(s), hele = '#8fdcff'; if (mis === 'lopp') { const t = miksi(q.miks); if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (L.paneel() && L.paneel().nimi === 'koos') L.uuenda(); }      // sama kood on tagasi tulles juba ees
       if (q.ootab) { if (!(L.paneel() && L.paneel().nimi === 'koos')) L.teade('Ühendus sõbraga katkes. Sama koodiga saab ta tagasi tulla.', { liik: 'ei', kestus: 5000 }); return; }
       if (q.miks === 'ise') { if (q.kylas) L.teade('Oled tagasi oma maailmas.', { ikoon: 'koos', varv: hele, kestus: 3200 }); } else if (t && m.K && !(L.paneel() && L.paneel().nimi === 'koos')) L.teade((q.miks === 'lahkus' ? n + ' lõpetas koos mängimise.' : t[0]), { liik: q.miks === 'lahkus' ? '' : 'ei', kestus: 4200 }); return; }
     if (mis === 'saabus') setTimeout(() => { if (L.elus && m.K && !L.ekraaniNimi) L.loosung(n, 'Tuli sinu maailma. ' + klass(s) + '.', { lyhike: 1 }); }, 200);

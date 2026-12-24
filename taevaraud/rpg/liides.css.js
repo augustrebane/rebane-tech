@@ -1159,6 +1159,7 @@ U.CSS = `
 .tr-koosteade{padding:10px 14px;background:rgba(70,20,12,.5);border-left:3px solid #e0593f}
 .tr-koosteade b{display:block;font:700 17px/1.3 var(--f-sans);color:#ffd9cc}
 .tr-koosteade span{display:block;margin-top:2px;font:500 16px/1.35 var(--f-sans);color:var(--linane2)}
+.tr-koosteade.palve{background:rgba(90,58,12,.5);border-left-color:#e2b44c}.tr-koosteade.palve b{color:#ffe7b5}
 .tr-koosvoi{display:flex;align-items:center;gap:12px;color:var(--linane3);font:500 16px/1 var(--f-sans)}
 .tr-koosvoi::before,.tr-koosvoi::after{content:'';flex:1;height:1px;background:#54462f}
 .tr-kooskood{display:flex;gap:8px;align-items:stretch}

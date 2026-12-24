@@ -5,13 +5,26 @@
     "toad": {
       "$kood": {
         ".read": "auth != null && $kood.matches(/^tr-[a-z0-9]{8}$/)",
-        "$peer": {
-          ".write": "auth != null && $kood.matches(/^tr-[a-z0-9]{8}$/) && $peer.matches(/^p[a-z0-9]{8,20}$/) && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
-          ".validate": "newData.hasChildren(['u', 'p'])",
-          "u": { ".validate": "newData.val() === auth.uid" },
-          "p": { ".validate": "newData.isString() && newData.val().length <= 600" },
-          "m": { ".validate": "newData.isString() && newData.val().length <= 4200" },
-          "$muu": { ".validate": false }
+        "osa": {
+          "$peer": {
+            ".write": "auth != null && $kood.matches(/^tr-[a-z0-9]{8}$/) && $peer.matches(/^p[a-z0-9]{8,20}$/) && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['u', 'p'])",
+            "u": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "p": {
+              ".validate": "newData.isString() && newData.val().length <= 600"
+            },
+            "$muu": {
+              ".validate": false
+            }
+          }
+        },
+        "pakk": {
+          "$peer": {
+            ".write": "auth != null && (!newData.exists() || root.child('toad').child($kood).child('osa').child($peer).child('u').val() === auth.uid)",
+            ".validate": "newData.isString() && newData.val().length <= 4200"
+          }
         }
       }
     }

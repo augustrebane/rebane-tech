@@ -7,7 +7,7 @@ const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad ||
 const num = v => (typeof v === 'number' && isFinite(v) ? v : 0), piira = (v, a, b) => (v < a ? a : v > b ? b : v);
 /* Miks koos mängimine ei alanud või lõppes */
 const MIKS = {
-  pole: ['Could not connect to play together.', 'You need an account for this. Sign in or create one on the home screen, then try again.'],
+  pole: ['Could not connect to play together.', 'Sign in. If you already are, ask the page owner for permission to take part.'],
   karm: ['A one-life hero cannot play together.', 'The connection can stutter, and that must not cost them their life. Choose another hero.'],
   eiLeia: ['No game was found with this code.', 'Check the code and make sure your friend has the game open on screen.'],
   tais: ['This game already has two players.', ''],
@@ -17,30 +17,35 @@ const MIKS = {
   luba: ['You can see this page, but you cannot join in.', 'The owner of the page has to give you permission to take part.'],
   viga: ['The connection was lost.', 'Try again.'], kadus: ['The connection to your friend was lost.', 'Everything your hero found is still there.'], lahkus: ['Playing together has ended.', 'Everything your hero found is still there.']
 };
+/* Leht, millel on oma kontod (window.Konto): seal ei ole Claude'i jagamisõigusi ja koos mängida saab igaüks, kes on sisse logitud */
+const MIKS_OMA = { pole: ['Could not connect to play together.', 'Check your internet connection and try again.'], luba: ['The connection for playing together was closed.', 'Sign in again and then retry.'] };
+const kontota = () => { const q = G.Konto; return !!(q && q.sees && q.valmis && !q.kasutaja); }, miksi = m => (G.Konto && MIKS_OMA[m]) || MIKS[m];
 U.osad.koos = L => {
   const h = U.h, m = L.m, K0 = () => m.koos || null, nimi = s => (s && s.nimi) || 'Friend', klass = s => (s ? '' + (R.KLASSID[s.klass] || '') + ', level ' + s.tase : '');
 
   /* ---------- Aken ---------- */
   let valitud = 0, sisestus = '';
   const kopeeri = (tekst, nupp) => { const ok = t => { nupp.querySelector('span').textContent = t; L.heli('klops'); }; try { navigator.clipboard.writeText(tekst).then(() => ok('Copied'), () => ok('Copy it by hand')); } catch (e) { ok('Copy it by hand'); } };
+  const jagab = () => { try { return !!navigator.share && G.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };      // telefonis avaneb telefoni enda jagamise aken
   const koodirida = kood => h('p.tr-kood', { 'aria-label': 'Invite code' }, [...R.koos.koodina(kood)].map(c => (c === '-' ? h('i', '·') : h('b', c))));
-  const teatekast = k => { const q = MIKS[k.miks]; return q ? h('div.tr-koosteade', { role: 'status' }, h('b', q[0]), q[1] ? h('span', q[1]) : null) : null; };
+  const teatekast = k => { const q = miksi(k.miks); return q ? h('div.tr-koosteade', { role: 'status' }, h('b', q[0]), q[1] ? h('span', q[1]) : null) : null; };
   const oota = (tekst, all) => h('div.tr-koosootab', h('i', { 'aria-hidden': 'true' }), h('div', h('b', tekst), all ? h('span', all) : null));
   L.paneelid.koos = { nimi: 'Play together', ikoon: 'koos', ekraanil: 1, tee(O) {
     const F = L.raam(O, { style: '--pw:620px;--ph:540px' }), k = K0(); F.sisu.classList.add('tr-koossisu');
     const liituma = sis => { const kood = R.koos.koodiks(sis.value); if (!kood) { L.heli('ei'); L.teade('The code has 8 letters and digits.', { liik: 'ei' }); sis.focus(); return; } sisestus = ''; k.liitu(kood, valitud); };
     const uuenda = () => {
       const s = U.tyhjenda(F.sisu), o = k ? k.olek : 'ei', mangus = !!m.K && !L.ekraaniNimi, lopeta = t => h('div.tr-nupud', L.nupp(t, () => k.lopeta(), { kindel: 1 }));
-      if (!k) { s.append(h('p.tr-tekst', MIKS.pole[0])); return; }
+      if (!k) { s.append(h('p.tr-tekst', miksi('pole')[0])); return; }
       if (o === 'avab') s.append(oota('Connecting', 'This can take a few seconds.'), lopeta('Cancel'));
       else if (o === 'ootab') {
-        const link = R.koos.link(k.kood); if (k.miks === 'kadus') s.append(h('div.tr-koosteade', { role: 'status' }, h('b', MIKS.kadus[0]), h('span', 'The invite is still open, and the same code brings them back.'))); s.append(h('p.tr-tekst', 'Send this code to your friend. They open Taevaraud, choose “Play together” and enter the code.'), koodirida(k.kood), h('div.tr-nupud', L.nupp('Copy code', e => kopeeri(R.koos.koodina(k.kood), e.currentTarget), { pea: !link }), link ? L.nupp('Copy link', e => kopeeri(link, e.currentTarget), { pea: 1 }) : null), oota('Waiting for your friend', 'You can keep playing meanwhile, but keep the game open on screen. They will appear beside you.'), lopeta('Cancel invite'));
+        const link = R.koos.link(k.kood); if (k.miks === 'kadus') s.append(h('div.tr-koosteade', { role: 'status' }, h('b', MIKS.kadus[0]), h('span', 'The invite is still open, and the same code brings them back.'))); s.append(h('p.tr-tekst', link ? 'Send the link to your friend. They sign in, choose a hero and press “Join”. The code can also be typed in.' : 'Send this code to your friend. They open Taevaraud, choose “Play together” and enter the code.'), koodirida(k.kood), h('div.tr-nupud', L.nupp('Copy code', e => kopeeri(R.koos.koodina(k.kood), e.currentTarget), { pea: !link }), !link ? null : jagab() ? L.nupp('Share link', () => { navigator.share({ title: 'Taevaraud', url: link }).catch(() => {}); }, { pea: 1 }) : L.nupp('Copy link', e => kopeeri(link, e.currentTarget), { pea: 1 })), oota('Waiting for your friend', 'You can keep playing meanwhile, but keep the game open on screen. They will appear beside you.'), lopeta('Cancel invite'));
       } else if (o === 'otsib') s.append(oota('Looking for game ' + R.koos.koodina(k.kood), 'Your friend\'s invite has to be open.'), lopeta('Cancel'));
       else if (o !== 'ei') {
         const q = k.sober; s.append(h('div.tr-koossober', h('div.tr-kirik', U.pildid.nimePilt(q ? q.nimi : '', 4)), h('div', h('h3', nimi(q)), h('p', klass(q)), h('p', o === 'katkes' ? 'No connection. Waiting for them to come back.' : k.roll === 'v' ? 'Visiting your world.' : 'You are visiting their world.'))));
         s.append(h('p.tr-tekst', k.roll === 'v' ? 'You lead the way: when you go to another place, your friend comes along. Quests move forward in your story.' : 'The host leads the way. Experience, items and money are yours to keep. Your own story waits at home exactly where you left it.'), h('p.tr-tekst', 'Each of you gets your own loot. If one falls, they rise again beside the other.'), lopeta('Stop playing together'));
       } else {
         const t = teatekast(k); if (t) s.append(t); s.append(h('p.tr-tekst', 'Two players, one world. Each plays on their own device with their own hero. You share the enemies, and each gets their own loot.'));
+        if (kontota()) { s.append(h('div.tr-koosteade.palve', { role: 'status' }, h('b', 'Sign in first to play together.'), h('span', mangus ? 'You can do that on the title screen. Your heroes come along to the account.' : sisestus ? 'Your heroes come along to the account, and your friend\'s code is remembered.' : 'Your heroes come along to the account.')), mangus || !L.kontorida ? '' : L.kontorida()); return; }
         if (mangus) s.append(h('div.tr-nupud', L.nupp('Invite a friend', () => k.kutsu(), { pea: 1, kindel: 1, ikoon: 'koos' })), h('div.tr-koosvoi', h('span', 'or')));
         const P = m.profiil, list = P.kangelased.filter(q => !q.karm); if (!mangus) { if (!list.length) { s.append(h('p.tr-tekst', 'Create a hero first, then you can play together.')); return; } if (!P.kangelased[valitud] || P.kangelased[valitud].karm) valitud = P.kangelased.indexOf(list[0]); s.append(h('h4.tr-pealk', 'Choose a hero'), h('div.tr-koosvalik', { role: 'radiogroup' }, list.map(q => { const i = P.kangelased.indexOf(q); return h('button', { role: 'radio', 'aria-checked': String(i === valitud), onclick: L.klops(() => { valitud = i; L.heli('klops'); uuenda(); }) }, h('b', q.nimi || '———'), h('span', '' + (R.KLASSID[q.klass] || '') + ', level ' + q.tase)); }))); }
         const sis = h('input.tr-sisend', { id: 'tr-kood', maxlength: 12, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Friend\'s code', placeholder: 'Friend\'s code' }); sis.value = sisestus; sis.addEventListener('input', () => { sisestus = sis.value; }); sis.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); liituma(sis); } if (e.key === 'Escape') L.sulge(); });
@@ -61,7 +66,7 @@ U.osad.koos = L => {
   /* ---------- Teated ---------- */
   L.koosMuutus = (olek, vana) => { const P = L.paneel(); if (P && P.nimi === 'koos') L.uuenda(); ribaS = ''; if (olek === 'koos' && vana !== 'koos') { L.heli('leid2'); if (P && P.nimi === 'koos') L.sulge(); } };
   L.koosTeade = (mis, q) => {
-    const k = K0(), s = (q && (q.nimi !== undefined ? q : q.sober)) || (k && k.sober), n = nimi(s), hele = '#8fdcff'; if (mis === 'lopp') { const t = MIKS[q.miks]; if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (L.paneel() && L.paneel().nimi === 'koos') L.uuenda(); }      // sama kood on tagasi tulles juba ees
+    const k = K0(), s = (q && (q.nimi !== undefined ? q : q.sober)) || (k && k.sober), n = nimi(s), hele = '#8fdcff'; if (mis === 'lopp') { const t = miksi(q.miks); if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (L.paneel() && L.paneel().nimi === 'koos') L.uuenda(); }      // sama kood on tagasi tulles juba ees
       if (q.ootab) { if (!(L.paneel() && L.paneel().nimi === 'koos')) L.teade('The connection to your friend was lost. The same code brings them back.', { liik: 'ei', kestus: 5000 }); return; }
       if (q.miks === 'ise') { if (q.kylas) L.teade('You are back in your own world.', { ikoon: 'koos', varv: hele, kestus: 3200 }); } else if (t && m.K && !(L.paneel() && L.paneel().nimi === 'koos')) L.teade((q.miks === 'lahkus' ? '' + n + ' stopped playing together.' : t[0]), { liik: q.miks === 'lahkus' ? '' : 'ei', kestus: 4200 }); return; }
     if (mis === 'saabus') setTimeout(() => { if (L.elus && m.K && !L.ekraaniNimi) L.loosung(n, 'Came to your world. ' + klass(s) + '.', { lyhike: 1 }); }, 200);

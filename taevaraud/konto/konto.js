@@ -41,22 +41,12 @@ window.Konto = (() => {
   };
 
   /* ---------- Koos mängimise tuba ----------
-     Ühendus on lahti ainult siis, kui keegi on toas. Selle sulgemisel kustutab server mängija rea ise, aga kontrollib enne uuesti õigust:
-     sellepärast peab ühendus kinni olema enne väljalogimist, ka teistel kaartidel. */
-  const LIITUB = 15000; let toadP = null;
+     Ühenduse avab ja sulgeb tuba.js: see on lahti ainult siis, kui keegi on toas. Kui ühendus sulgub, kustutab server mängija read ise, aga kontrollib enne uuesti õigust.
+     Sellepärast peab ühendus kinni olema enne väljalogimist, ka teistel kaartidel. */
+  let toadP = null;
   const avaToad = () => toadP || (toadP = (async () => {
-    const [D] = await Promise.all([import(SDK + 'database.js'), import('./tuba.js')]), dbR = D.getDatabase(rakendus, S.databaseURL), sees = new Set(); if (S.emulaator) D.connectDatabaseEmulator(dbR, '127.0.0.1', S.emulaator.andmebaas); D.goOffline(dbR);
-    const lahti = m => { sees.delete(m); if (!sees.size) D.goOffline(dbR); };
-    toad = {
-      kinni() { sees.clear(); D.goOffline(dbR); },
-      async astu(oma, nimi) {
-        const m = {}; let hilja = false; if (/^#koos-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);      // kutse on kasutatud
-        sees.add(m); D.goOnline(dbR);
-        const tulek = KoosTuba.loo({ D, db: dbR, uid: oma.id, kehtib: () => seanss === oma }).join(nimi).then(t => { const lahku = t.leave; t.leave = async () => { try { await Promise.race([lahku(), oota(3000)]); } finally { lahti(m); } }; if (hilja) t.leave(); return t; });
-        try { return await Promise.race([tulek, oota(LIITUB).then(() => { hilja = true; throw { code: 'upstream_error', message: 'andmebaas ei vasta' }; })]); } catch (e) { tulek.catch(() => {}); lahti(m); throw e; }
-      }
-    };
-    return toad;
+    const [D] = await Promise.all([import(SDK + 'database.js'), import('./tuba.js')]), r = D.getDatabase(rakendus, S.databaseURL); if (S.emulaator) D.connectDatabaseEmulator(r, '127.0.0.1', S.emulaator.database);
+    return toad = { kinni: () => D.goOffline(r), astu: (oma, nimi) => { D.goOnline(r); return KoosTuba.loo({ D, db: r, uid: oma.id, kehtib: () => seanss === oma }).join(nimi); } };
   })().catch(e => { toadP = null; console.warn('Konto: koos mängimine ei avanenud', e); return null; }));
   const kaardid = K.tuba && typeof BroadcastChannel === 'function' ? new BroadcastChannel('taevaraud-konto') : null; if (kaardid) kaardid.onmessage = () => { if (toad) toad.kinni(); };
   const toastValja = async () => { if (!K.tuba) return; if (toad) toad.kinni(); if (kaardid) kaardid.postMessage('valja'); await oota(400); };

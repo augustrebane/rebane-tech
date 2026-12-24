@@ -23,8 +23,8 @@ const TAHED = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 Z.uusKood = () => { const c = G.crypto, v = new Uint32Array(8); if (c && c.getRandomValues) c.getRandomValues(v); else for (let i = 0; i < 8; i++) v[i] = Math.random() * 4294967296; let s = ''; for (const q of v) s += TAHED[q % TAHED.length]; return s; };
 Z.koodiks = s => { const q = String(s || '').toUpperCase().replace(/[\s-]/g, ''); return q.length === 8 && [...q].every(c => TAHED.includes(c)) ? q : ''; };
 Z.koodina = s => s.slice(0, 4) + '-' + s.slice(4);
-/* Lingi lõpus olev kood (#koos-ABCDEFGH): { kood } või null */
-Z.lingist = () => { try { const m = /koos-([a-z0-9-]{8,9})$/i.exec(G.location.hash || ''), kood = m && Z.koodiks(m[1]); return kood ? { kood } : null; } catch (e) { return null; } };
+/* Lingi lõpus olev kood (#koos-ABCDEFGH): { kood } või null. Koodi jätab meelde demo/js/f6-taevaraud.js (RPG_KUTSE). */
+Z.lingist = () => { const kood = Z.koodiks(G.RPG_KUTSE || ''); return kood ? { kood } : null; };
 Z.link = kood => { try { return G.top === G.self && /^https?:$/.test(G.location.protocol) ? G.location.href.split('#')[0] + '#koos-' + kood : ''; } catch (e) { return ''; } };      // raamis olev leht oma avalikku aadressi ei tea
 
 /* ---------- Tuba ----------
@@ -114,7 +114,7 @@ Z.loo = (mang, o) => {
     if (liik === 'lopp') { if (q === 'kadus' && k.roll === 'v') ootele(); else lopeta(['versioon', 'sama', 'aken', 'tais', 'kadus'].includes(q) ? q : 'lahkus'); return; } if (!k.sober) return;
     if (liik === 'maailm' && k.roll === 'k') { const W = maailmaks(q); if (W) laeMaailm(W).catch(e => { vigane('maailm', e); lopeta('viga'); }); else lopeta('viga'); return; }
     if (liik === 'valmis' && k.roll === 'v') { if (q !== nr || !mang.S || mang.olek === 'laeb') return; k.sober.valimus = Z.valimuseks(a[1]); seosLahti(); seos = new Z.Seos(mang.S, side, true, andmed(num(a[2], mang.S.me.x), num(a[3], mang.S.me.y))); side.suur('algseis', seos.algseis()); luguS = ''; sea('koos', ''); liides('koosTeade', 'saabus', k.sober); return; }
-    if (liik === 'algseis' && k.roll === 'k') { if (seos && onObj(q) && q.nr === nr) { seos.votaAlgseis(q); sea('koos'); } return; }
+    if (liik === 'algseis' && k.roll === 'k') { if (seos && onObj(q) && q.nr === nr) { seos.votaAlgseis(q); G.RPG_KUTSE = ''; sea('koos'); } return; }
     if (liik === 'lugu' && k.roll === 'k') { if (lugu && onObj(q)) { lugu.uuenda(q); try { if (R.yl && R.yl.uuenda) R.yl.uuenda(mang.K, mang); } catch (e) { vigane('lugu', e); } liides('uuenda'); } return; }
     if (liik === 'lahkun') { if (k.roll === 'k') { seosLahti(); sea('laeb'); liides('koosTeade', 'vahetub', k.sober); } return; }
     

@@ -9,10 +9,11 @@
    1.10 arvuti alumine riba on jälle terve (1.6–1.9 oli joon üle riba ning põike laengud ja uue asja märgid katki)
    1.11 ülesannete jälgimine (valitav ülesanne, nool ja tulukesed maas, kaugus ekraanil, tee kaartidel, klahv N), Mäletusraamat uue kujundusega: loend ja ülesande leht, sulejoonistused
    1.12 raamat ja kaart ütlevad õigesti ka siis, kui otsitavad vastased on siinsamas; jälgija tekst vahetub uude paika jõudes kohe
-   1.13 kahekesi koos mängimine (proov): kutse kood, ühine maailm ja vastased, kummalgi oma saak; kes ühenduse kaotab, saab sama koodiga tagasi */
+   1.13 kahekesi koos mängimine (proov): kutse kood, ühine maailm ja vastased, kummalgi oma saak; kes ühenduse kaotab, saab sama koodiga tagasi
+   1.14 koos mängimine sobib ka oma kontodega lehele: kutse link, sisselogimine kutse aknast, telefonis linki jagada */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.13', aeg: '24.12.2026' };
+R.versioon = { nr: '1.14', aeg: '24.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

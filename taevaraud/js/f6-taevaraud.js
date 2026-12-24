@@ -11,6 +11,9 @@ const EN = new Set(['alus', 'versioon', 'reeglid', 'oskused', 'koletised', 'kole
   'lugu', 'lugu-dialoogid', 'lugu-koodeks', 'lugu-esemed', 'maailm', 'maailm-ehitaja', 'maailm-asustus', 'maailm-seaded', 'maailm-valjas', 'maailm-sees', 'maailm-kyla', 'yl', 'kaev', 'koju', 'konto',
   'liides', 'liides-hud', 'liides-ylesanded', 'liides-sildid', 'liides-sisend', 'liides-ese', 'liides-lava', 'liides-kott', 'liides-kangelane', 'liides-saar', 'liides-kaart', 'liides-raamat', 'liides-kyla', 'liides-sepp', 'liides-konto', 'liides-koos', 'liides-ekraanid', 'mang']);
 
+/* Kutse link (#koos-KOOD). Lehe kest võib aadressi lõpu enne mängu laadimist ära võtta, sellepärast jääb kood kohe meelde; kustub siis, kui sellega on kokku saadud. */
+try { const m = /^#koos-([a-z0-9-]{8,9})$/i.exec(location.hash); if (m) window.RPG_KUTSE = m[1]; } catch (e) { /* aadressi ei saa lugeda */ }
+
 let laadija = {}, laetud = null, jarg = Promise.resolve();
 const lae = f => laadija[f] || (laadija[f] = new Promise((ok, ei) => { const L = laadija, s = document.createElement('script'); s.src = 'rpg/' + (laetud === 'en' && EN.has(f) ? 'en/' : '') + f + '.js'; s.async = false; s.onload = ok; s.onerror = () => { delete L[f]; ei(new Error((laetud === 'en' ? 'a file did not load: ' : 'fail jäi laadimata: ') + f)); }; document.head.appendChild(s); }));
 /* Kõik moodulid ühes keeles. Enne uue keele laadimist oodatakse poolelioleva laadimise lõppu, muidu läheksid keeled segi. */
