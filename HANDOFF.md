@@ -16,6 +16,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 - 23.12 lisas omanik soovi: paremal üleval menüü (kolm kriipsu), seal link Taevarauale. Uus leht lisandub menüüsse ühe `<li>` reana (`#lingid`). Mujal avalehel mänge endiselt ei mainita.
 - Menüü link on kast mängu märgi ja nimega. Taevaraua märk (`taevaraud/favicon.svg`, `.ico`, `apple-touch-icon.png`): goti T mängu pealkirjast (Grenze Gotisch, OFL), tahutud raud, hõõguv pragu; nimi eraldi `taevaraud/nimi.svg`. Pealkiri mängu sees tuleb mängu repost ja jäi samaks.
 - Alla tõmmates värskendamine (ainult puuteekraan, `#varske`): 120 px tõmmet täidab ringi, lahti lastes kontrollitakse võrku ja siis `location.reload()`; virmaliste aeg läheb `sessionStorage` kaudu uude laadimisse kaasa. Saba tõstab ümbris `.tous` (`transform`, mitte `rotate`, sest `getScreenCTM` seda ei arvesta).
+- Rebase ikoonid: `favicon.svg`, `.ico` ja `ikoon-192.png` on läbipaistvad (brauser), `apple-touch-icon.png` on öötaevaga (iPhone'i avakuva; läbipaistev läheks seal mustaks). Avalehel ei ole `apple-touch-icon` linki meelega: Chrome iPhone'is võttis selle aadressiribale.
 - Kõik on failis `index.html` (WebGL-taevas, SVG-rebane, sädemed), kirjatüüp `font/bricolage.woff2` (OFL). Vaadatud neljas mõõdus Chromiumis.
 
 ## Taevaraud (23.12.2026)
@@ -45,6 +46,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
+- „Kinnitan": läbipaistev rebase ikoon harule `main`.
 - Avalehe alla tõmmates värskendamine on avaldatud; päris iPhone'is proovimata (kas brauseri enda värskendusmärk tuleb kaasa?).
 - Kirjade linkide leht `taevaraud/kiri/` (uus parool, e-posti kinnitamine, aadressi vahetus) on avaldatud 24.12. Omanik paneb Firebase'i kirjamallides „Customize action URL" väärtuseks `https://rebane.tech/taevaraud/kiri/` ja parooli kirja sisuks `firebase/kirjad/parool.html` (teema „Taevaraud: vali uus parool"); siis proovikiri. Teiste kirjade sisu Firebase muuta ei luba. Kui eesti keel kaob, vaata malli keelt.
 - 24.12: Firebase ei luba selle projekti kirjamalle muuta („Email template updates are currently unavailable for this project", teistel sama viga `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`). Lahendus ainult Firebase'i toe kaudu; seni saadetakse tavaline eestikeelne kiri ja link avab Firebase'i lehe. Kontod töötavad.
