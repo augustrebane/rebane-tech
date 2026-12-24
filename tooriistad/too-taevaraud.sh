@@ -26,5 +26,13 @@ for p, paarid in [('/liides-konto.js', ET), ('/en/liides-konto.js', EN)]:
         s = s.replace(a, b)
     if 'Claude' in s: sys.exit('Failis ' + p + ' on uus lause Claude’i kohta')
     open(sys.argv[1] + p, 'w', encoding='utf-8').write(s)
+# Mängu versioonides 1.6-1.9 on kotis pööratava kangelase alus sama nimega (.tr-alus) mis arvuti alumine riba ja rikub selle: joon üle riba, põike laengud ja uue asja märk ümmargused.
+# Kui viga on mängus parandatud, ei leia see midagi ja ei muuda midagi.
+import re
+p = sys.argv[1] + '/liides.css.js'; s = open(p, encoding='utf-8').read(); alus = s.find('\n.tr-alus{position:absolute;')
+if alus >= 0:
+    s, n = re.subn(r'(?m)^\.tr-alus(?=(::after| i|( i::before))?\{(content:|position:absolute))', '.tr-lava .tr-alus', s)
+    if n != 4: sys.exit('liides.css.js: aluse reegleid leiti %d, mitte 4' % n)
+    open(p, 'w', encoding='utf-8').write(s)
 P
 echo "Toodud: $(git -C "$1" log -1 --format='%h %s')"

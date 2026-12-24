@@ -726,10 +726,10 @@ U.CSS = `
 .tr-lava[data-kuju=vaike] canvas{opacity:.55;filter:blur(1.2px) brightness(.8)}
 .tr-lava[hidden]{display:none}
 /* pööratav alus: sepistatud ketas, mis pöörleb koos kangelasega */
-.tr-alus{position:absolute;left:50%;top:93.5%;width:calc(var(--lk)*.60);height:calc(var(--lk)*.60);transform:translate(-50%,-50%);pointer-events:none}
-.tr-alus::after{content:'';position:absolute;left:13%;right:13%;top:43.5%;height:13%;background:radial-gradient(closest-side,rgba(0,0,0,.88),rgba(0,0,0,.55) 50%,transparent)}
-.tr-alus i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#241b15 0 30%,#33271d 52%,#1a1411 58%,#0c0a08 60%,#4a4038 61.5% 63%,#2b2622 66% 76%,#574b40 79% 80.5%,#231e1a 84% 93%,#6b5c49 96% 97.5%,#0a0807 99%)}
-.tr-alus i::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,206,130,.85) 0 1.6deg,transparent 1.6deg 15deg);-webkit-mask:radial-gradient(circle closest-side,transparent 66%,#000 67% 76%,transparent 77%);mask:radial-gradient(circle closest-side,transparent 66%,#000 67% 76%,transparent 77%)}
+.tr-lava .tr-alus{position:absolute;left:50%;top:93.5%;width:calc(var(--lk)*.60);height:calc(var(--lk)*.60);transform:translate(-50%,-50%);pointer-events:none}
+.tr-lava .tr-alus::after{content:'';position:absolute;left:13%;right:13%;top:43.5%;height:13%;background:radial-gradient(closest-side,rgba(0,0,0,.88),rgba(0,0,0,.55) 50%,transparent)}
+.tr-lava .tr-alus i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#241b15 0 30%,#33271d 52%,#1a1411 58%,#0c0a08 60%,#4a4038 61.5% 63%,#2b2622 66% 76%,#574b40 79% 80.5%,#231e1a 84% 93%,#6b5c49 96% 97.5%,#0a0807 99%)}
+.tr-lava .tr-alus i::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,206,130,.85) 0 1.6deg,transparent 1.6deg 15deg);-webkit-mask:radial-gradient(circle closest-side,transparent 66%,#000 67% 76%,transparent 77%);mask:radial-gradient(circle closest-side,transparent 66%,#000 67% 76%,transparent 77%)}
 .tr-lavavihje{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:3px 11px 4px;border-radius:3px;font:500 14.5px/1.2 var(--f-sans);color:#e9d9b6;background:rgba(10,7,5,.72);box-shadow:0 0 0 1px rgba(200,170,110,.25);white-space:nowrap;pointer-events:none;transition:opacity .5s}
 .tr-lavavihje .tr-i{width:18px;height:18px;color:var(--kask)}
 .tr-lavavihje.kaob{opacity:0}
