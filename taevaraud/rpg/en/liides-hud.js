@@ -44,7 +44,7 @@ U.Kera = function (L, liik) {
 /* ---------- Mänguvaade ---------- */
 U.osad.hud = L => {
   const h = U.h, m = L.m, hud = L.hud = h('div.tr-kiht.tr-hud'), aar = h('div.tr-aar'), teated = L.kihtTeated = h('div.tr-kiht.tr-teated'); L.juur.append(aar, hud, teated);
-  const elu = new U.Kera(L, 'elu'), vagi = new U.Kera(L, 'vagi'), tase = h('div.tr-tase.tr-num'), xp = h('div.tr-xp', h('i')), kerad = h('div.tr-kerad'), staat = h('div.tr-staat'), jalgija = h('div.tr-jalgija'), siht = h('div.tr-siht'), mini = L.miniEl = h('button.tr-mini', { 'aria-label': 'Map', title: 'Map' }, L.miniCv = h('canvas'), h('i.tr-nr', { 'aria-hidden': 'true' }, R.versioon ? R.versioon.nr : ''));
+  const elu = new U.Kera(L, 'elu'), vagi = new U.Kera(L, 'vagi'), tase = h('div.tr-tase.tr-num'), xp = h('div.tr-xp', h('i')), kerad = h('div.tr-kerad'), staat = h('div.tr-staat'), jalgija = L.jalgija.el, siht = h('div.tr-siht'), mini = L.miniEl = h('button.tr-mini', { 'aria-label': 'Map', title: 'Map' }, L.miniCv = h('canvas'), h('i.tr-nr', { 'aria-hidden': 'true' }, R.versioon ? R.versioon.nr : ''));
   mini.addEventListener('click', L.klops(() => L.ava('kaart')));
 
   /* oskusnupp: { el, sea(id), seis(…) } */
@@ -96,7 +96,7 @@ U.osad.hud = L => {
       if (L.madal) { jalgija.style.left = '10px'; jalgija.style.top = kd + 12 + 'px'; jalgija.style.maxWidth = '230px'; siht.style.left = kw + 74 + 'px'; siht.style.right = md + 176 + 'px'; siht.style.top = '6px'; } else { jalgija.style.left = '10px'; jalgija.style.top = kd + 14 + 'px'; jalgija.style.maxWidth = Math.min(250, W - 76) + 'px'; siht.style.left = '10px'; siht.style.right = '64px'; siht.style.top = kd + 14 + 'px'; }
       L.kangiKoht = { x: vas ? W - 82 : 82, y: H - (L.madal ? 88 : 104) };
     } else {
-      const k = W < 940 ? 96 : H > 900 ? 140 : 124; elu.suurus(k); vagi.suurus(k); tase.style.left = (k - 25) + 'px'; tase.style.top = '2px'; const md = H > 900 ? 190 : 150; mini.style.setProperty('--md', md + 'px'); kiir.style.top = md - 19 + 'px'; kiir.style.right = md - 13 + 'px'; staat.style.left = '12px'; staat.style.top = '12px'; staat.style.maxWidth = '300px'; jalgija.style.right = '14px'; jalgija.style.top = md + 38 + 'px'; jalgija.style.maxWidth = '250px'; siht.style.left = '50%'; siht.style.top = '12px'; siht.style.width = Math.min(520, W - 2 * md - 60) + 'px'; siht.style.transform = 'translateX(-50%)';
+      const k = W < 940 ? 96 : H > 900 ? 140 : 124; elu.suurus(k); vagi.suurus(k); tase.style.left = (k - 25) + 'px'; tase.style.top = '2px'; const md = H > 900 ? 190 : 150; mini.style.setProperty('--md', md + 'px'); kiir.style.top = md - 19 + 'px'; kiir.style.right = md - 13 + 'px'; staat.style.left = '12px'; staat.style.top = '12px'; staat.style.maxWidth = '300px'; jalgija.style.right = '14px'; jalgija.style.top = md + 38 + 'px'; jalgija.style.maxWidth = '262px'; siht.style.left = '50%'; siht.style.top = '12px'; siht.style.width = Math.min(520, W - 2 * md - 60) + 'px'; siht.style.transform = 'translateX(-50%)';
       for (const n of N.osk) n.el.hidden = false; plaat.style.gap = W < 940 ? '4px' : '';
       if (!menyyd.firstChild) for (const n of L.VAHED) { const q = L.paneelid[n]; if (q) menyyd.append(h('button', { title: q.nimi + ' (' + q.klahv + ')', 'aria-label': q.nimi, 'data-n': n, onclick: L.klops(() => L.ava(n)) }, U.ik(q.ikoon), h('small', q.klahv))); } menyyd.classList.toggle('lai', W >= 1180);
     }
@@ -129,15 +129,8 @@ U.osad.hud = L => {
     [...staat.children].forEach((e, i) => { const q = L1[i]; if (q) e.style.setProperty('--k', q.k.toFixed(2)); });
   };
 
-  /* ---------- Ülesande jälgija ---------- */
-  let jal = '';
-  L.ylesanded = () => { const K = m.K; if (!K || !R.yl || !R.yl.aktiivsed) return []; try { return (R.yl.aktiivsed(K) || []).filter(Boolean).map(q => { const y = (R.lugu && R.lugu.ylesanded && R.lugu.ylesanded[q.id]) || q, e = q.etapp && typeof q.etapp === 'object' ? q.etapp : (y.etapid || []).find(z => z.id === (q.etapp || (K.edu.yl[q.id] || {}).etapp)) || {}, s = q.siht || e.siht || {}; return { id: q.id, nimi: q.nimi || y.nimi, pea: q.pea != null ? q.pea : y.pea, peatykk: y.peatykk, tekst: q.tekst || e.tekst || '', n: q.n != null ? q.n : (K.edu.yl[q.id] || {}).n || 0, vaja: q.vaja || s.n || 0, siht: s }; }); } catch (e) { U.viga(e); return []; } };
-  const jalgi = () => {
-    // põhilugu alati, kõrvalülesanne ainult siis, kui selle sihtkoht on siinsamas (kõik on raamatus alles)
-    const siin = q => { const a = q.siht && (q.siht.ala || (L.leiaAla && L.leiaAla(q.siht))); return !!m.ala && a === m.ala.id; };
-    const y = L.ylesanded().filter(q => q.pea || siin(q)).sort((a, b) => (b.pea ? 1 : 0) - (a.pea ? 1 : 0)).slice(0, L.puude ? 1 : 3), v = L.puude && !L.madal && (!!siht.firstChild || siht.classList.contains('tr-boss')); jalgija.hidden = v || !y.length; L.jalgKast = jalgija.hidden ? null : { x: jalgija.offsetLeft, y: jalgija.offsetTop, w: jalgija.offsetWidth, h: jalgija.offsetHeight }; const s = y.map(q => q.id + q.tekst + q.n).join('|') + L.puude; if (s === jal) return; jal = s; U.tyhjenda(jalgija);
-    for (const q of y) jalgija.append(h('button', { 'aria-label': 'Quest: ' + q.nimi, onclick: L.klops(() => L.ava('raamat', { ptk: 'yl', id: q.id })) }, h('h4', q.nimi), h('p', q.tekst, q.vaja > 1 ? [' ', h('b.tr-num', Math.min(q.n, q.vaja) + '/' + q.vaja)] : null)));
-  };
+  /* ---------- Ülesande jälgija (liides-ylesanded.js) ---------- */
+  const jalgi = () => L.jalgija.uuenda(L.puude && !L.madal && (!!siht.firstChild || siht.classList.contains('tr-boss')));
 
   /* ---------- Sihtmärk ja boss ---------- */
   let sihtId = null, sihtT = 0, sihtS = '', eluR = null, jarelR = null;
@@ -200,12 +193,12 @@ U.osad.hud = L => {
   L.on('saabus', e => { const q = R.maailm && R.maailm.alad && R.maailm.alad[e.ala]; setTimeout(() => { if (L.elus && !L.ekraaniNimi && m.K) L.loosung(e.nimi || (q && q.nimi) || '', q && q.lyhi); }, 450); });
   L.on('koju', e => { if (e.olek === 'saabus' && e.suund === 'koju' && e.kuhu) setTimeout(() => { if (L.elus && m.K && !L.ekraaniNimi) L.teade('The nail waits: ' + e.kuhu + '. The same button takes you back.', { ikoon: 'nael', kestus: 5200 }); }, 900); });      // pärast laadimisekraani
   L.on('teekivi', e => { L.loosung('Waystone', 'This stone remembers you now.', { huum: 1, lyhike: 1 }); L.heli('leid3'); });
-  L.on('yl', e => { jal = '-'; mt = 0; if (L.ylesandeTeade) L.ylesandeTeade(e); });
+  L.on('yl', e => { mt = 0; if (L.ylesandeTeade) L.ylesandeTeade(e); });
   U.TOORAINE = U.TOORAINE || { raud: 'Scrap iron', kiri: 'Yarn', hing: 'Soul dust', taevas: 'Sky-iron shard' };
 
   /* ---------- Kaader ---------- */
   L.tapiAeg = 0;
-  L.hudUuenda = () => { for (const n of [...N.osk, N.elu, N.vagi, N.rynne]) n.uuesti(); jal = puhvrid = sihtS = '-'; elu.uuesti(); vagi.uuesti(); korralda(); };
+  L.hudUuenda = () => { for (const n of [...N.osk, N.elu, N.vagi, N.rynne]) n.uuesti(); puhvrid = sihtS = '-'; L.jalgijaUus(); elu.uuesti(); vagi.uuesti(); korralda(); };
   L.igal(dt => {
     kihid(); const K = m.K, S = m.S; if (!K || L.ekraaniNimi) { aar.classList.remove('on'); return; }
     if (S && S.me) {

@@ -6,10 +6,13 @@
    1.6 saare kaart kogu aknas ja uue pildiga, kangelane kotis terav ja lohistades pööratav, loomulikum vihm
    1.7 päris salvestustest pillid, löögid ja taustahelid (rpg/heli/), muusika uues seades
    1.8 paiga nimel klõpsates läheb kangelane ise teise paika ja maailm vahetub kogu tee laiuses, vestluse aken uus, vihmas on lombid ja peegeldused
-   1.9 keele valik keset avalehte ja menüüs mängu kaardi all, versiooni number ka menüüs, hoiatus, kui kontole enam ei salvestu */
+   1.9 keele valik keset avalehte ja menüüs mängu kaardi all, versiooni number ka menüüs, hoiatus, kui kontole enam ei salvestu
+   1.10 arvuti alumine riba on jälle terve (1.6–1.9 oli joon üle riba ning põike laengud ja uue asja märgid katki)
+   1.11 ülesannete jälgimine (valitav ülesanne, nool ja tulukesed maas, kaugus ekraanil, tee kaartidel, klahv N), Mäletusraamat uue kujundusega: loend ja ülesande leht, sulejoonistused
+   1.12 raamat ja kaart ütlevad õigesti ka siis, kui otsitavad vastased on siinsamas; jälgija tekst vahetub uude paika jõudes kohe */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.9', aeg: '24.12.2026' };
+R.versioon = { nr: '1.12', aeg: '24.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

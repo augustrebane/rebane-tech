@@ -64,7 +64,7 @@ const SUMBOL = {
 };
 
 /* Medaljon: rõngas on raud (käidud), messing (teekivi põleb) või katkendlik (käimata) */
-const YHIS = '<svg class="tr-kmdefs" width="0" height="0" aria-hidden="true"><defs>' +
+const YHIS = '<svg class="tr-kmdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
   '<linearGradient id="kmRaud" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#b9b6ae"/><stop offset=".35" stop-color="#6d6b67"/><stop offset=".7" stop-color="#34322f"/><stop offset="1" stop-color="#585550"/></linearGradient>' +
   '<linearGradient id="kmMessing" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffe9ae"/><stop offset=".32" stop-color="#d79f45"/><stop offset=".7" stop-color="#7a4a18"/><stop offset="1" stop-color="#b9813a"/></linearGradient>' +
   '<radialGradient id="kmPohi" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#3b352e"/><stop offset=".6" stop-color="#1d1916"/><stop offset="1" stop-color="#0d0b0a"/></radialGradient>' +
@@ -79,7 +79,8 @@ const medaljon = (id, o) => {
     (o.kaidud ? '<circle r="18.300" fill="url(#' + ring + ')"/><circle r="18.300" class="kant"/><circle r="15.200" class="kant"/>' + (o.polev ? [45, 135, 225, 315].map(a => '<path transform="rotate(' + a + ')" d="M0-21.500l2.400 3.200L0-15.100l-2.400-3.200z" class="neet"/>').join('') : [0, 90, 180, 270].map(a => '<circle r="1.200" cy="-16.750" transform="rotate(' + a + ')" class="neet"/>').join('')) : '<circle r="17" class="katkend"/>') +
     '<circle r="14.900" fill="url(#' + pohi + ')"/><g class="sumbol" transform="scale(' + (o.kaidud ? .92 : .88) + ')">' + g + '</g></svg>';
 };
-const LEEK = v => '<svg class="tr-leek ' + v + '" viewBox="-10 -14 20 26" aria-hidden="true"><path d="M0 11C-5 11-8 7.800-7.600 3.600-7.200 0-4.200-2-3.600-6.800-3.500-8-3.700-9.300-4-10.500-.8-9 1.800-6 1.900-2.400 3.100-3.200 3.700-4.500 3.600-6 6.500-3.600 8-.6 7.700 3.400 7.300 7.800 4.500 11 0 11z" fill="url(#' + (v === 'pea' ? 'kmLeek' : 'kmSinileek') + ')" class="v"/><path d="M0 9.500C-2.500 9.500-3.900 7.800-3.700 5.600-3.500 3.700-1.800 2.500-1.500-.2.3.8 1.700 2.200 1.800 4 2.400 3.600 2.700 3 2.700 2.200 3.900 3.300 4.100 4.700 3.900 6.100 3.500 8.300 2.100 9.500 0 9.500z" fill="#fffbe6" opacity=".85"/></svg>';
+const LEEGIKUJU = ['M0 11C-5 11-8 7.800-7.600 3.600-7.200 0-4.200-2-3.600-6.800-3.500-8-3.700-9.300-4-10.500-.8-9 1.800-6 1.900-2.400 3.100-3.200 3.700-4.500 3.600-6 6.500-3.600 8-.6 7.700 3.400 7.300 7.800 4.500 11 0 11z', 'M0 9.500C-2.500 9.500-3.900 7.800-3.700 5.600-3.500 3.700-1.800 2.500-1.500-.2.3.8 1.700 2.200 1.800 4 2.400 3.600 2.700 3 2.700 2.200 3.900 3.300 4.100 4.700 3.900 6.100 3.500 8.300 2.100 9.500 0 9.500z'];
+const LEEK = v => '<svg class="tr-leek ' + v + '" viewBox="-10 -14 20 26" aria-hidden="true"><path d="' + LEEGIKUJU[0] + '" fill="url(#' + (v === 'pea' ? 'kmLeek' : 'kmSinileek') + ')" class="v"/><path d="' + LEEGIKUJU[1] + '" fill="#fffbe6" opacity=".85"/></svg>';
 /* Kangelase asukoht: vapikilp teravikuga alla */
 const KILP = '<svg class="tr-kilp" viewBox="-15 -34 30 36" aria-hidden="true"><path d="M0 1L-6.500-7.500C-11-10-13-14.500-13-19.500V-31L0-33 13-31V-19.500C13-14.500 11-10 6.500-7.500z" class="v"/><path d="M0-2L-5.200-9C-8.800-11.200-10.400-15-10.400-19.300V-28.800L0-30.400 10.400-28.800V-19.300C10.400-15 8.800-11.200 5.200-9z" class="s"/>%</svg>';
 const RELV = {
@@ -89,6 +90,6 @@ const RELV = {
 };
 /* Vägev vastane ootab: kolju */
 const KOLJU = '<svg class="tr-koljuke" viewBox="-11 -11 22 23" aria-hidden="true"><path d="M0-10C5.800-10 9.500-6.200 9.500-1.500 9.500 1.500 8 3.500 6 4.600V8.500C6 9.600 5.200 10.200 4.200 10.200H-4.200C-5.200 10.200-6 9.600-6 8.500V4.600C-8 3.500-9.500 1.500-9.500-1.500-9.500-6.200-5.800-10 0-10z" class="v"/><path d="M-6.400-1.200C-6.400-3.200-5-4.200-3.600-4.200S-1.200-3.200-1.200-1.400-2.300 1.400-3.900 1.400-6.400.6-6.400-1.200zM6.400-1.200C6.400-3.200 5-4.200 3.600-4.200S1.200-3.200 1.200-1.400 2.300 1.400 3.900 1.400 6.400.6 6.400-1.200zM0 2.200L1.700 5.200H-1.700zM-3.100 7h1.200v3h-1.200zM-.6 7H.6v3H-.6zM1.900 7h1.200v3H1.900z" class="s"/></svg>';
-U.kohamargid = { YHIS, SUMBOL, medaljon, kolju: KOLJU, leek: LEEK, kilp: k => KILP.replace('%', RELV[k] || RELV.sulane) };
+U.kohamargid = { YHIS, SUMBOL, medaljon, kolju: KOLJU, leek: LEEK, leegiKuju: LEEGIKUJU, kilp: k => KILP.replace('%', RELV[k] || RELV.sulane) };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

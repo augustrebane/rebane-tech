@@ -5,7 +5,11 @@
    R.yl.algus(K)               uus kangelane: algavad ülesanded, millel on alguses: 1
    R.yl.syndmus(K, e, mang)    iga sündmuse järel; tagastab muutuste loendi
    R.yl.aktiivsed(K)           käsil ülesanded, põhilugu ees: [{ id, nimi, pea, peatykk, etapp: { id, tekst, siht }, tekst, n, vaja, siht }];
-                               kui eesmärk on mõnes teises alas, siis siht = { k: 'joua', ala, algne: päris eesmärk }
+                               kui eesmärk on mõnes teises alas, siis siht = { k: 'joua', ala, algne: päris eesmärk };
+                               siinsamas on siht eesmärk ise koos väljaga ala (puudub ainult siis, kui keegi ei tea, kus see on)
+   R.yl.jalgitav(K) · R.yl.jalgi(K, id)   ülesanne, mis juhib teed: mängija valitud (K.edu.jalgi), muidu põhilugu
+   R.yl.sihikoht(K, S, ala, q) kus on ülesande q siht siin alal: { x, y, o } (o = olend või asi) või väljapääs järgmisse paika { x, y, valju, teel: [alad sihini] };
+                               null, kui kohta siin ei ole · R.yl.teekond(a, b) alad teel a → b, mõlemad otsad kaasa arvatud
    R.yl.dialoog(K, npc)        mida tegelane praegu räägib (dialoog koos väljaga id) või null; pooleli jäänud jutt jätkub samast kohast
    R.yl.naidatud(K, id, mang)  dialoog räägiti lõpuni: märgib nähtuks ja täidab eesmärgi „räägi"
    R.yl.tee(K, tegu, mang)     täidab teo { lipp, alusta, lopeta, anna, nimi }; tagastab muutused (ava ja lopp jäävad liidesele)
@@ -225,12 +229,29 @@ const suuna = (K, s) => {
   const E = edu(K), A = ALAD(); let ala = null, t = s; if (!s) return null; if (s.k === 'lipp' && s.lipp === 'lopp') t = LOPP; if (t.k === 'leia') { const q = PA().find(z => z.asi === t.asi && !(z.kiri ? E.loetud.includes(z.kiri) : E.kasutatud[z.id])); if (q) t = q.kiri ? { k: 'loe', kiri: q.kiri } : { k: 'kasuta', obj: q.id }; }
   if (t.k === 'joua') ala = t.ala; else if (t.k === 'raagi') ala = npcAla(K, t.npc); else if (t.k === 'loe') ala = asjaAla(K, z => z.kiri === t.kiri); else if (t.k === 'kasuta') ala = asjaAla(K, z => z.id === t.obj);
   else if (t.k === 'tapa') { const N = LG().nimegaKoletised || {}; ala = Object.keys(A).find(a => A[a].boss === t.t) || (N[t.t] && N[t.t].ala) || null; if (!ala) { const L = (R.maailm && R.maailm.LIIGID) || {}; if (L[E.ala] && L[E.ala].some(q => q[1] === t.t)) ala = E.ala; else { let b = 0; for (const a in L) for (const q of L[a]) if (q[1] === t.t && A[a] && !A[a].lisa && q[0] > b) { b = q[0]; ala = a; } } } }
-  return ala && ala !== E.ala ? { k: 'joua', ala, algne: s } : t === s ? s : Object.assign({ algne: s }, t);
+  return ala && ala !== E.ala ? { k: 'joua', ala, algne: s } : Object.assign(t === s ? {} : { algne: s }, t, ala ? { ala } : null);      // siinsamas olev siht ütleb samuti, mis alal ta on
 };
 Y.aktiivsed = K => {
   if (!K) return []; const E = edu(K), V = []; for (const id of kasil(K)) { const y = YL()[id], e = etapp(K, id), q = E.yl[id], s = e.siht || {}; V.push({ id, nimi: y.nimi, pea: y.pea ? 1 : 0, peatykk: y.peatykk, etapp: { id: e.id, tekst: tekst(K, e.tekst), siht: s }, tekst: tekst(K, e.tekst), n: s.k === 'leia' ? leitud(K, s.asi) : q.n, vaja: s.n > 1 ? s.n : 0, siht: suuna(K, s) }); }
-  if (E.lipud.lopp && !E.kaev.parim && ALAD().kaev) V.push({ id: 'kaev', nimi: ALAD().kaev.nimi, pea: 0, peatykk: 6, etapp: { id: 'alla', tekst: 'Küla kaevul ei ole põhja. Mine kaevu juurde ja lase end alla.', siht: { k: 'joua', ala: 'kaev' } }, tekst: 'Küla kaevul ei ole põhja. Mine kaevu juurde ja lase end alla.', n: 0, vaja: 0, siht: E.ala === 'kyla' ? { k: 'kasuta', obj: 'kaev' } : { k: 'joua', ala: 'kyla' } });
+  if (E.lipud.lopp && !E.kaev.parim && ALAD().kaev) V.push({ id: 'kaev', nimi: ALAD().kaev.nimi, pea: 0, peatykk: 6, etapp: { id: 'alla', tekst: 'Küla kaevul ei ole põhja. Mine kaevu juurde ja lase end alla.', siht: { k: 'joua', ala: 'kaev' } }, tekst: 'Küla kaevul ei ole põhja. Mine kaevu juurde ja lase end alla.', n: 0, vaja: 0, siht: E.ala === 'kyla' ? { k: 'kasuta', obj: 'kaev', ala: 'kyla' } : { k: 'joua', ala: 'kyla' } });
   return V.sort((a, b) => b.pea - a.pea);
+};
+
+/* ---------- Teejuht: milline ülesanne juhib ja kus on tema siht ---------- */
+Y.jalgitav = (K, V) => { if (!K) return null; V = V || Y.aktiivsed(K); return V.find(q => q.id === edu(K).jalgi) || V[0] || null; };
+Y.jalgi = (K, id) => { const E = edu(K), V = Y.aktiivsed(K); if (V.some(q => q.id === id)) E.jalgi = id; else delete E.jalgi; return Y.jalgitav(K, V); };
+Y.teekond = (a, b) => {
+  const A = ALAD(), eel = { [a]: null }, jrk = [a]; if (!A[a] || !A[b]) return [];
+  while (jrk.length) { const x = jrk.shift(); if (x === b) { const o = [b]; while (eel[o[0]] != null) o.unshift(eel[o[0]]); return o; } for (const n of A[x].naabrid || []) if (!(n in eel) && A[n]) { eel[n] = x; jrk.push(n); } } return [];
+};
+Y.sihikoht = (K, S, ala, q) => {
+  const s = q && q.siht, O = (S && S.olendid) || [], v = (S && S.valjad) || (ala && ala.valjad) || []; if (!s || !ala) return null; let p = null;
+  if (s.k === 'joua' && s.ala !== ala.id) { const T = Y.teekond(ala.id, s.ala).slice(1), e = T.length ? v.find(z => z.ala === T[0]) : null; return e ? { x: e.x, y: e.y, valju: e.id, teel: T } : null; }
+  if (s.k === 'joua') p = s.koht && ala.kohad ? ala.kohad[s.koht] : null;
+  else if (s.k === 'raagi') p = O.find(o => o.kes === 'npc' && !o.peidus && (o.npc || o.t) === s.npc);
+  else if (s.k === 'loe' || s.k === 'kasuta') p = ((S && S.obj) || []).find(z => !z.peidus && ((s.kiri && z.kiri === s.kiri) || (s.obj && (z.id === s.obj || (z.andmed && z.andmed.obj === s.obj)))));
+  else if (s.k === 'tapa') { const me = S && S.me; let b = 1e9; for (const o of O) { if (o.kes !== 'kuri' || o.surnud || (o.t !== s.t && o.nid !== s.t)) continue; const d = me ? Math.hypot(o.x - me.x, o.y - me.y) + (o.peidus ? 500 : 0) : 0; if (d < b) { b = d; p = o; } } }
+  return p && isFinite(p.x) && isFinite(p.y) ? { x: p.x, y: p.y, o: p } : null;
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;

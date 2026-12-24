@@ -15,7 +15,7 @@ U.osad.lava = L => {
 
   /* mote(laius, kõrgus) CSS-pikslites; joonistab ise, kuni paneel on lahti */
   L.kujulava = O => {
-    const c = document.createElement('canvas'), ketas = h('i'), vihje = h('span.tr-lavavihje', U.ik ? U.ik('poora') : null, 'Lohista, et pöörata'), el = h('div.tr-lava', { tabindex: '0', role: 'slider', 'aria-label': 'Sinu kangelane selles varustuses. Pööra lohistades või nooleklahvidega.', 'aria-valuemin': '0', 'aria-valuemax': '359', 'aria-valuenow': '0' }, h('div.tr-alus', ketas), c, vihje);
+    const c = document.createElement('canvas'), ketas = h('i'), vihje = h('span.tr-lavavihje', U.ik ? U.ik('poora') : null, 'Lohista, et pöörata'), el = h('div.tr-lava', { tabindex: '0', role: 'slider', 'aria-label': 'Sinu kangelane selles varustuses. Pööra lohistades või nooleklahvidega.', 'aria-valuemin': '0', 'aria-valuemax': '359', 'aria-valuenow': '0' }, h('div.tr-lavaketas', ketas), c, vihje);
     let w = 0, hh = 0, kw = 0, t = 0, viga = 0, id = null, x0 = 0, tm = 0, kiirus = 0, siht = null, raf = 0, eel = 0, tunnus = '', nahtud = '';
     vihje.hidden = pooratud;
     const pane = () => {
