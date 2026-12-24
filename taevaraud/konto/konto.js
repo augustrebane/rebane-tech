@@ -1,23 +1,25 @@
 'use strict';
 /* Taevaraua kontod: Firebase Authentication (Google või e-post ja parool) ja Firestore.
    Mäng (rpg/konto.js) küsib kontot liidesest window.claude: use('db') ja use('user'). Siin annab selle Firestore; mängu enda koodi ei muudeta.
-   Kui seadeid ei ole (seaded.js) või Firebase ei lae, töötab mäng edasi ja salvestab ainult seadmesse. */
+   Kui seadeid ei ole (seaded.js) või Firebase ei lae, töötab mäng edasi ja salvestab ainult seadmesse.
+   Koos mängimine: use('room') annab toa Firebase Realtime Database'i peal (tuba.js, koopia mängu repost). Nupp on näha ainult siis, kui seadetes on databaseURL. */
 window.Konto = (() => {
-  const S = window.KONTO_SEADED, SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', K = { sees: !!S, kasutaja: null, valmis: false, viga: null, muutus: false };
+  const S = window.KONTO_SEADED, SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', K = { sees: !!S, tuba: !!(S && S.databaseURL), kasutaja: null, valmis: false, viga: null, muutus: false };
   if (!S) return K;
   let keel = 'et';                                            // keel, milles mängitakse: veateated, Firebase'i kirjad ja Google'i aken
-  let A = null, F = null, auth = null, db = null, toimub = 0;
+  let A = null, F = null, rakendus = null, auth = null, db = null, toimub = 0;
+  let toad = null;                                            // koos mängimise ühendus, laeb alles esimesel kasutusel
   let seanss = null;                                          // praegune kontoühendus; vana ühendus enam ei loe ega kirjuta
   const pooleli = new Set(), kuulajad = new Set(), oota = ms => new Promise(f => setTimeout(f, ms));
   const teata = () => { for (const f of kuulajad) try { f(); } catch (e) { console.warn('Konto', e); } };
   K.keel = k => { keel = k; if (auth) auth.languageCode = k; };
   K.kuula = f => { kuulajad.add(f); return () => kuulajad.delete(f); };
   const mina = u => (u ? { id: u.uid, epost: u.email || '', kinnitatud: !!u.emailVerified, parooliga: u.providerData.some(p => p.providerId === 'password') } : null);
-  const vota = u => { K.kasutaja = mina(u); seanss = u ? { id: u.uid } : null; };
+  const vota = u => { K.kasutaja = mina(u); if (toad && (u ? u.uid : null) !== (seanss ? seanss.id : null)) toad.kinni(); seanss = u ? { id: u.uid } : null; };
 
   const algus = (async () => {
     const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(SDK + n + '.js'))); A = a; F = f;
-    const { emulaator, ...s } = S, rakendus = app.initializeApp(s); auth = A.getAuth(rakendus); db = F.getFirestore(rakendus); auth.languageCode = keel;
+    const { emulaator, ...s } = S; rakendus = app.initializeApp(s); auth = A.getAuth(rakendus); db = F.getFirestore(rakendus); auth.languageCode = keel;
     if (emulaator) { A.connectAuthEmulator(auth, 'http://localhost:' + emulaator.auth, { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', emulaator.firestore); }
     await auth.authStateReady(); vota(auth.currentUser); K.valmis = true; teata();
     A.onAuthStateChanged(auth, u => { if (toimub || (u ? u.uid : null) === (K.kasutaja ? K.kasutaja.id : null)) return; vota(u); K.muutus = true; teata(); });      // teisel kaardil logiti sisse või välja
@@ -37,7 +39,29 @@ window.Konto = (() => {
       onSnapshot(f, ei) { kehtib(); return F.onSnapshot(r, { includeMetadataChanges: true }, s => { if (seanss === oma) f(pilt(s)); }, e => ei(viga(e))); }
     };
   };
-  window.claude = { async use(n) { await algus; const oma = seanss; return !oma ? null : n === 'db' ? { doc: dok(oma) } : n === 'user' ? { id: () => oma.id } : null; } };
+
+  /* ---------- Koos mängimise tuba ----------
+     Ühendus on lahti ainult siis, kui keegi on toas. Selle sulgemisel kustutab server mängija rea ise, aga kontrollib enne uuesti õigust:
+     sellepärast peab ühendus kinni olema enne väljalogimist, ka teistel kaartidel. */
+  const LIITUB = 15000; let toadP = null;
+  const avaToad = () => toadP || (toadP = (async () => {
+    const [D] = await Promise.all([import(SDK + 'database.js'), import('./tuba.js')]), dbR = D.getDatabase(rakendus, S.databaseURL), sees = new Set(); if (S.emulaator) D.connectDatabaseEmulator(dbR, '127.0.0.1', S.emulaator.andmebaas); D.goOffline(dbR);
+    const lahti = m => { sees.delete(m); if (!sees.size) D.goOffline(dbR); };
+    toad = {
+      kinni() { sees.clear(); D.goOffline(dbR); },
+      async astu(oma, nimi) {
+        const m = {}; let hilja = false; if (/^#koos-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);      // kutse on kasutatud
+        sees.add(m); D.goOnline(dbR);
+        const tulek = KoosTuba.loo({ D, db: dbR, uid: oma.id, kehtib: () => seanss === oma }).join(nimi).then(t => { const lahku = t.leave; t.leave = async () => { try { await Promise.race([lahku(), oota(3000)]); } finally { lahti(m); } }; if (hilja) t.leave(); return t; });
+        try { return await Promise.race([tulek, oota(LIITUB).then(() => { hilja = true; throw { code: 'upstream_error', message: 'andmebaas ei vasta' }; })]); } catch (e) { tulek.catch(() => {}); lahti(m); throw e; }
+      }
+    };
+    return toad;
+  })().catch(e => { toadP = null; console.warn('Konto: koos mängimine ei avanenud', e); return null; }));
+  const kaardid = K.tuba && typeof BroadcastChannel === 'function' ? new BroadcastChannel('taevaraud-konto') : null; if (kaardid) kaardid.onmessage = () => { if (toad) toad.kinni(); };
+  const toastValja = async () => { if (!K.tuba) return; if (toad) toad.kinni(); if (kaardid) kaardid.postMessage('valja'); await oota(400); };
+  const ruum = async oma => { const t = K.tuba ? await avaToad() : null; return t && seanss === oma ? { join: nimi => t.astu(oma, nimi) } : null; };
+  window.claude = { async use(n) { await algus; const oma = seanss; return !oma ? null : n === 'db' ? { doc: dok(oma) } : n === 'user' ? { id: () => oma.id } : n === 'room' ? ruum(oma) : null; } };
 
   /* ---------- Toimingud. Õnnestumise järel algab mäng avalehelt uuesti, et võtta konto seis. ---------- */
   const toiming = async f => { if (K.viga) throw { code: 'ei-lae' }; await algus; if (K.viga) throw { code: 'ei-lae' }; toimub++; try { return await f(); } finally { toimub--; } };
@@ -51,11 +75,11 @@ window.Konto = (() => {
   const mang = () => { const g = Arcade._dbg().inst; return g ? g.peek().mang : null; };
   K.valja = () => toiming(async () => {
     const m = mang(); if (m) { m.lahkumas(); await oota(300); await Promise.race([Promise.allSettled([...pooleli]), oota(4000)]); }      // viimane seis kontole; seadmes on see niikuinii
-    await A.signOut(auth); vota(null); K.muutus = false; Arcade.uuesti();
+    await toastValja(); await A.signOut(auth); vota(null); K.muutus = false; Arcade.uuesti();
   });
   K.kustuta = parool => toiming(async () => {
     const u = auth.currentUser; if (K.kasutaja.parooliga) await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, parool)); else await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider());
-    const id = u.uid; seanss = null; await Promise.race([Promise.allSettled([...pooleli]), oota(8000)]);
+    const id = u.uid; seanss = null; await toastValja(); await Promise.race([Promise.allSettled([...pooleli]), oota(8000)]);
     try {
       await F.setDoc(F.doc(db, 'kasutajad', id), { kustutatud: true }); await F.deleteDoc(viide(id, 'taevaraud')); await F.deleteDoc(viide(id, 'taevaraud-katki')); await A.deleteUser(u);
     } catch (e) { vota(auth.currentUser); Arcade.uuesti(); throw e; }

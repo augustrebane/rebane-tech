@@ -1,7 +1,7 @@
 'use strict';
 /* Taevaraud: liidese tuum. L = R.liides.loo(konteiner, mang). Leping: rpg/LEPING.md, jaotis 12.
    Failid (järjekord ei loe, aga kõik peavad olema laaditud enne loo()): liides.css.js, liides-pildid.js, liides-ikoonid.js, liides.js,
-   liides-hud.js, liides-sildid.js, liides-sisend.js, liides-ese.js, liides-kott.js, liides-kangelane.js, liides-saar.js, liides-kaart.js, liides-raamat.js, liides-kyla.js, liides-sepp.js, liides-konto.js, liides-ekraanid.js.
+   liides-hud.js, liides-sildid.js, liides-sisend.js, liides-ese.js, liides-kott.js, liides-kangelane.js, liides-saar.js, liides-kaart.js, liides-raamat.js, liides-kyla.js, liides-sepp.js, liides-konto.js, liides-koos.js, liides-ekraanid.js.
 
    L.samm(dt)         iga kaader, ka siis, kui mäng on pausil (dt sekundites)
    L.syndmus(e)       iga simulatsiooni sündmus (LEPING, jaotis 7)
@@ -18,7 +18,7 @@
    Lisaks simulatsiooni sündmustele kuulab liides: saabus, teekivi, malestus { ese, osa }, yl { liik, … }, utlus { oid, nimi, tekst, laad } (boss räägib), korjas { mark | tooraine | ese | taaler }. */
 (function (G) {
 const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
-U.JRK = ['sildid', 'ylesanded', 'hud', 'sisend', 'ese', 'lava', 'kott', 'kangelane', 'saar', 'kaart', 'raamat', 'kyla', 'sepp', 'konto', 'ekraanid'];
+U.JRK = ['sildid', 'ylesanded', 'hud', 'sisend', 'ese', 'lava', 'kott', 'kangelane', 'saar', 'kaart', 'raamat', 'kyla', 'sepp', 'konto', 'koos', 'ekraanid'];
 U.viga = e => { U.viimaneViga = e; if (typeof console !== 'undefined') console.error('liides:', e && e.stack || e); };
 
 /* ---------- DOM ---------- */

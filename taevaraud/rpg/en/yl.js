@@ -114,7 +114,8 @@ const valikud = (K, d) => (d.valikud || []).filter(v => Y.kehtib(K, v.kui));
 /* Kas valiku taga on midagi, mis lugu muudab (tegu mõnes harus) */
 const annab = (id, nahtud) => { const d = DL()[id]; if (!d || (nahtud = nahtud || new Set()).has(id)) return false; nahtud.add(id); return !!d.tegu || (d.valikud || []).some(v => v.tegu || (v.viib && annab(v.viib, nahtud))); };
 const hargneb = (K, d) => { const v = valikud(K, d); return v.length > 0 && v.every(q => q.viib || q.tegu) && v.some(q => q.tegu || annab(q.viib)); };
-Y.dialoog = (K, npc) => {
+Y.kylas = false;                         // koos mängides teise maailmas: lugu läheb edasi ainult võõrustaja seadmes (koos-mang.js)
+Y.dialoog = (K, npc) => { if (Y.kylas) return null;
   if (!K || !npc) return null; const E = edu(K), D = DL(), p = E.pooleli[npc];
   if (p && D[p.id]) { const d = D[p.id], v = valikud(K, d); if (v.length === 1 && v[0].viib && D[v[0].viib] && !v[0].tegu) return Object.assign({ id: v[0].viib }, D[v[0].viib]); if (v.length) return { id: p.id, npc, tahtsus: d.tahtsus || 100, read: (d.read || []).slice(-1), valikud: d.valikud, jatk: 1 }; delete E.pooleli[npc]; }
   let b = null; for (const id in D) { const d = D[id]; if (d.npc !== npc || d.alam || (d.yks && E.naidatud[id]) || (b && num(d.tahtsus) <= num(b.tahtsus)) || !Y.kehtib(K, d.kui)) continue; b = Object.assign({ id }, d); } return b;
@@ -205,7 +206,7 @@ const valja = (K, mang, V) => {
   return [];
 };
 const votaJarel = (K, mang) => { const V = mang._ylJarel ? mang._ylJarel.splice(0) : []; valvur(K, mang, V); if (V.length || mang._ylUuenda) Y.uuenda(K, mang); return V; };
-Y.syndmus = (K, e, mang) => {
+Y.syndmus = (K, e, mang) => { if (Y.kylas) return [];
   if (!K || !e) return []; let V = mang && ((mang._ylJarel && mang._ylJarel.length) || mang._ylUuenda) && !lahti(mang) ? votaJarel(K, mang) : null; if (mang && mang.S && mang.S.me) kone(K, e, mang, V = V || []); const f = Object.prototype.hasOwnProperty.call(KUULAB, e.k) ? KUULAB[e.k] : null; if (!f) return V || [];
   V = V || []; f(K, edu(K), e, mang, V); kontrolli(K, mang, V); if (!lahti(mang)) valvur(K, mang, V); if (mang && !lahti(mang) && (V.length || mang._ylUuenda)) Y.uuenda(K, mang); return valja(K, mang, V);
 };

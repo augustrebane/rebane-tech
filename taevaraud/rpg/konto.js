@@ -34,7 +34,7 @@ const rasi = T.rasi = s => {
 };
 const eRasi = e => R.rasi(kindel(e)).toString(36);
 /* Mänguaeg ja viimase mängukorra aeg ei ole sisu: paigal seismine ei tee uut versiooni */
-T.kRasi = K => { const q = Object.assign({}, K); delete q.aeg; delete q.viimati; return rasi(kindel(q)); };
+T.kRasi = K => { const q = Object.assign({}, K.toJSON ? K.toJSON() : K); delete q.aeg; delete q.viimati; return rasi(kindel(q)); };
 T.yhis = P => ({ aidakast: P.aidakast || [], ootel: P.ootel || [], marked: P.marked || {}, tooraine: P.tooraine || {}, koodeks: P.koodeks || {}, malestussein: P.malestussein || [], voitlus: VOITLUS.includes(obj(P.seaded).voitlus) ? P.seaded.voitlus : 'tava' });
 T.yRasi = P => rasi(kindel(T.yhis(P)));
 

@@ -21,7 +21,7 @@ Z.MIKS = {
 };
 const ala = id => (R.maailm && R.maailm.alad && R.maailm.alad[id]) || null, nimi = id => (ala(id) || {}).nimi || '';
 Z.seis = m => {
-  const K = m && m.K, S = m && m.S, a = m && m.ala, E = K && K.edu; if (!K || !S || !S.me || !a || !E) return { suund: null };
+  const K = m && m.K, S = m && m.S, a = m && m.ala, E = K && K.edu; if (!K || !S || !S.me || !a || !E || (m.koos && m.koos.kylas)) return { suund: null };      // külas viib teed võõrustaja
   if (a.id === KODU) { const n = E.nael; return n && ala(n.ala) ? { suund: 'tagasi', ok: 1, kuhu: nimi(n.ala) } : { suund: 'koju', ok: 0, kodus: 1, miks: 'You are already home.' }; }
   if (!(E.kaidud && E.kaidud[KODU])) return { suund: null };
   if (S.boss && !S.boss.surnud) return { suund: 'koju', ok: 0, miks: 'The fight is too loud. The call from the village does not reach here.' };

@@ -10,6 +10,7 @@ OSAD.meel = {
   _olendSamm(o, dt) {
     if (o.surnud) { o.surnud += dt; o.anim.t += dt; if (o.vx || o.vy) this._hoogu(o, dt); return; }
     if (o.kes === 'npc') { o.anim.t += dt; return; }
+    if (o.nukk) { if (this.koos) this.koos.nukusamm(o, dt); return; }      // selle liikumise ja löögid arvutab teine seade (koos.js)
     if (o.kestab > 0 && (o.kestab -= dt) <= 0) { this.kaob(o); return; }
     if (o.kes === 'kuri' && !o.arkvel) { this._uni(o, dt); return; }
     this._dt = dt; for (const id in o.cd) if ((o.cd[id] -= dt) <= 0) delete o.cd[id];
@@ -31,30 +32,32 @@ OSAD.meel = {
   },
   kinniTokk(o) { return !o.syst && this.ruum.kinni(Math.floor(o.x), Math.floor(o.y), o.mask); },
   /* Kaob ära ilma saagita (kutsutud olendi aeg sai täis) */
-  kaob(o) { if (o.surnud) return; this.fx({ k: o.kes === 'kaaslane' ? 'hing' : 'tolm', x: o.x, y: o.y, z: .5, r: .7 }); o.elu = 0; o.surnud = 40; o.kaob = 1; o.tegu = null; this._korista(); },
+  kaob(o) { if (o.surnud) return; if (this.koos) this.koos.kadus(o); this.fx({ k: o.kes === 'kaaslane' ? 'hing' : 'tolm', x: o.x, y: o.y, z: .5, r: .7 }); o.elu = 0; o.surnud = 40; o.kaob = 1; o.tegu = null; this._korista(); },
   /* Magab või valvab: märkab kangelast nägemise ja kauguse järgi */
   _uni(o, dt) {
     const me = this.me, d = this.d(o, me); o.kaug = d; if (o.st.polet || o.st.veri || o.st.myrk) this._staatused(o, dt); if (o.surnud || o.arkvel) return; if (o.vx || o.vy) this._hoogu(o, dt);
     if (o.rada && d < 34 && !me.surnud) { const p = o.rada[o.ai.r || 0], x = Array.isArray(p) ? p[0] : p.x, y = Array.isArray(p) ? p[1] : p.y, dd = H(x - o.x, y - o.y); if (dd < .6 || (o.ai.rt = (o.ai.rt || 0) + dt) > 14) { o.ai.r = ((o.ai.r || 0) + 1) % o.rada.length; o.ai.rt = 0; } else { this._dt = dt; const k = Math.min(1.5, o.kiirus * .5) * dt, x0 = o.x, y0 = o.y; this.ruum.liiguta(o, (x - o.x) / dd * k, (y - o.y) / dd * k); this.vaata(o, x, y, 4); o.kx = (o.x - x0) / dt; o.ky = (o.y - y0) / dt; this._anim(o, 'liigu'); o.anim.t += dt * .6; } }
     else { o.anim.t += dt; o.kx = o.ky = 0; if (o.anim.n !== 'seis') this._anim(o, 'seis'); if (d < 22 && !o.meel && this.rnd() < dt * .12) o.suund += (this.rnd() - .5) * 1.6; }
-    if ((o.id + this.samme) & 7 || me.surnud) return; let v = o.def.vaade || 10; if (o.meel === 'magab') v *= .5; else if (o.meel === 'sööb') v *= .65; else if (o.meel === 'varitseb' || o.def.varitseb) v = Math.min(v, 5.5); if (me.varjus > 0) v = 1.6; if (me.eiMarka && me.eiMarka[o.liik]) v = 0;
-    if (d < v && this.naeb(o, me)) this.arata(o); else if (this.sobrad.length > 1) for (const s of this.sobrad) if (s !== me && !s.eiTaba && this.d(o, s) < v * .6 && this.naeb(o, s)) { this.arata(o); break; }
+    if ((o.id + this.samme) & 7 || (me.surnud && !this.teine())) return; let v = o.def.vaade || 10; if (o.meel === 'magab') v *= .5; else if (o.meel === 'sööb') v *= .65; else if (o.meel === 'varitseb' || o.def.varitseb) v = Math.min(v, 5.5); if (me.varjus > 0) v = 1.6; if (me.eiMarka && me.eiMarka[o.liik]) v = 0;
+    const q = this.teine(); if (d < v && !me.surnud && this.naeb(o, me)) this.arata(o); else if (q && !(q.varjus > 0) && this.d(o, q) < v && this.naeb(o, q)) this.arata(o, q); else if (this.sobrad.length > 1) for (const s of this.sobrad) if (s !== me && !s.eiTaba && this.d(o, s) < v * .6 && this.naeb(o, s)) { this.arata(o); break; }
   },
   /* Äratab olendi ja tema kamba */
   arata(o, kes) {
-    if (o.arkvel || o.surnud || o.kes !== 'kuri') return; const kamp = o.grupp !== null && o.grupp !== undefined; for (const k of this.kurjad) { if (k.arkvel || k.surnud || (k !== o && !(kamp ? k.grupp === o.grupp : this.d(k, o) < 5 && this.naeb(k, o)))) continue; k.arkvel = 1; k.siht = kes && kes.kes === 'kaaslane' ? kes : this.me; k.sihtT = 1; k.ootab = k === o ? .1 : .12 + this.rnd() * .5; if (k.def.arkas) k.def.arkas(this, k); if (k.boss && this.boss !== k) { this.boss = k; k.jark = 1; this.teata({ k: 'boss', id: k.t, jark: 1, x: k.x, y: k.y }); } }
+    if (o.arkvel || o.surnud || o.kes !== 'kuri') return; if (o.nukk) { if (this.koos) this.koos.arata(o); return; } const kamp = o.grupp !== null && o.grupp !== undefined; for (const k of this.kurjad) { if (k.arkvel || k.surnud || k.nukk || (k !== o && !(kamp ? k.grupp === o.grupp : this.d(k, o) < 5 && this.naeb(k, o)))) continue; k.arkvel = 1; k.siht = kes && (kes.kes === 'kaaslane' || kes === this.sober) ? kes : this.me; k.sihtT = 1; k.ootab = k === o ? .1 : .12 + this.rnd() * .5; if (k.def.arkas) k.def.arkas(this, k); if (k.boss && this.boss !== k) { this.boss = k; k.jark = 1; this.teata({ k: 'boss', id: k.t, jark: 1, x: k.x, y: k.y }); } }
     this._voogUus = 1;
   },
   /* Lärm äratab ka seina taga */
   lara(x, y, r) { for (const o of this.kurjad) if (!o.arkvel && !o.boss && H(o.x - x, o.y - y) < r) this.arata(o); },
   /* Kui kangelane on kaugel, läheb koju tagasi */
   _kett(o, dt) {
-    const me = this.me; if (o.kutsutud || o.kes !== 'kuri') return; const kaugel = me.surnud || o.kaug > (o.boss ? 34 : 30); if (!kaugel) { o.ai.kaugel = 0; return; } o.ai.kaugel = (o.ai.kaugel || 0) + dt; if (o.ai.kaugel > (me.surnud ? 6 : 4) && this.aeg - o.saiT > 4) { if (o.boss) this._bossTagasi(o); else if (!me.surnud || o.kaug > 14) this._koju(o); }
+    const me = this.me; if (o.kutsutud || o.kes !== 'kuri') return; const q = this.teine(), kaugel = (me.surnud || o.kaug > (o.boss ? 34 : 30)) && !(q && this.d(o, q) < 30); if (!kaugel) { o.ai.kaugel = 0; return; } o.ai.kaugel = (o.ai.kaugel || 0) + dt; if (o.ai.kaugel > (me.surnud ? 6 : 4) && this.aeg - o.saiT > 4) { if (o.boss) this._bossTagasi(o); else if (!me.surnud || o.kaug > 14) this._koju(o); }
   },
   /* Kelle kallale minna. Varjus kangelast ei nähta. */
-  _sihtV(o) {
+  _sihtV(o) { const s = this._sihtE(o); return s && s === this.sober && this.koos.anna(o) ? (o.siht = null) : s; },      // ründab sõpra: edasi arvutab teda sõbra seade
+  _sihtE(o) {
     const me = this.me; if (o.tonn && o.tonn.t > this.aeg && !me.surnud) return (o.siht = me); if (o.siht && o.sihtT > 0 && !o.siht.surnud && !(o.siht === me && me.varjus > 0)) return o.siht; o.sihtT = .5 + this.rnd() * .3; let b = null, bd = 1e9;
     for (const s of this.sobrad) { if (s.surnud || s.eiTaba) continue; const d = this.d(o, s); if (s === me && me.varjus > 0 && !(d < 1 || (o.def.haistab && d < o.def.haistab))) continue; if (s !== me && d > 12) continue; let q = s === me ? d : o.boss ? d * 1.2 + 7 : d * 1.3 + 2; if (s.peibutab) q -= 4; if (s === o.siht) q -= 1; if (q < bd) { bd = q; b = s; } }
+    { const s = this.teine(); if (s && !(s.varjus > 0)) { const d = this.d(o, s), q = o.boss ? d * 1.2 + 4 : d * 1.25 + 1.5; if (d < 32 && q < bd) b = s; } }
     if (b === me && me.varjus > 0) this._ilmub(); if (b) { o.ai.nx = b.x; o.ai.ny = b.y; } return (o.siht = b);
   },
   _ilmub() { this.me.varjus = 0; this.puhver('varjumine', 0); this.me.varjuLask = 0; },
@@ -107,8 +110,8 @@ OSAD.meel = {
     const me = this.me, P = this._pea, J = this._jarg, N = this._gn, w = this._gw, h = this._gh, labi = me.surnud || (me.syst && me.syst.labi) || me.muutlik;
     for (const o of this.kurjad) {
       if (!o.arkvel || o.surnud || o.peidus || o.syst) continue; const cx = o.x >> 1, cy = o.y >> 1; let lykatud = false;
-      for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) { if (i < 0 || j < 0 || i >= w || j >= h) continue; for (let k = P[j * w + i]; k >= 0; k = J[k]) { const b = N[k]; if (b.id <= o.id || b.surnud || b.peidus || b.syst) continue; const lend = (o.mask === LENDAB) !== (b.mask === LENDAB); if (lend) continue; let dx = b.x - o.x, dy = b.y - o.y; const m = (o.r + b.r) * .95, q = dx * dx + dy * dy; if (q >= m * m) continue; let d = Math.sqrt(q); if (d < 1e-3) { dx = Math.cos(o.id); dy = Math.sin(o.id); d = 1; } const ko = (o.def.paigal || o.boss ? 50 : o.kaal) * (o.tegu ? 2.5 : 1), kb = (b.def.paigal || b.boss ? 50 : b.kaal) * (b.tegu ? 2.5 : 1), p = (m - Math.sqrt(q)) * .5, so = kb / (ko + kb); o.x -= dx / d * p * so; o.y -= dy / d * p * so; b.x += dx / d * p * (1 - so); b.y += dy / d * p * (1 - so); this.ruum.vabasta(b); lykatud = true; } }
-      if (!labi) { const dx = me.x - o.x, dy = me.y - o.y, m = me.r + o.r * .85, q = dx * dx + dy * dy; if (q < m * m && q > 1e-6 && !(o.mask === LENDAB && !o.boss)) { const d = Math.sqrt(q), ko = o.def.paigal || o.boss ? 60 : o.kaal * (o.tegu ? 2 : 1), so = me.kaal / (ko + me.kaal), p = (m - d) * .6; o.x -= dx / d * p * so; o.y -= dy / d * p * so; me.x += dx / d * p * (1 - so); me.y += dy / d * p * (1 - so); this.ruum.vabasta(me); lykatud = true; } }
+      for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) { if (i < 0 || j < 0 || i >= w || j >= h) continue; for (let k = P[j * w + i]; k >= 0; k = J[k]) { const b = N[k]; if (b.id <= o.id || b.surnud || b.peidus || b.syst) continue; const lend = (o.mask === LENDAB) !== (b.mask === LENDAB); if (lend) continue; let dx = b.x - o.x, dy = b.y - o.y; const m = (o.r + b.r) * .95, q = dx * dx + dy * dy; if (q >= m * m) continue; let d = Math.sqrt(q); if (d < 1e-3) { dx = Math.cos(o.id); dy = Math.sin(o.id); d = 1; } const ko = (o.nukk ? 1e6 : o.def.paigal || o.boss ? 50 : o.kaal) * (o.tegu ? 2.5 : 1), kb = (b.nukk ? 1e6 : b.def.paigal || b.boss ? 50 : b.kaal) * (b.tegu ? 2.5 : 1), p = o.nukk && b.nukk ? 0 : (m - Math.sqrt(q)) * .5, so = kb / (ko + kb); o.x -= dx / d * p * so; o.y -= dy / d * p * so; b.x += dx / d * p * (1 - so); b.y += dy / d * p * (1 - so); this.ruum.vabasta(b); lykatud = true; } }
+      if (!labi) { const dx = me.x - o.x, dy = me.y - o.y, m = me.r + o.r * .85, q = dx * dx + dy * dy; if (q < m * m && q > 1e-6 && !(o.mask === LENDAB && !o.boss)) { const d = Math.sqrt(q), ko = o.nukk ? 1e6 : o.def.paigal || o.boss ? 60 : o.kaal * (o.tegu ? 2 : 1), so = me.kaal / (ko + me.kaal), p = (m - d) * .6; o.x -= dx / d * p * so; o.y -= dy / d * p * so; me.x += dx / d * p * (1 - so); me.y += dy / d * p * (1 - so); this.ruum.vabasta(me); lykatud = true; } }
       if (lykatud) this.ruum.vabasta(o);
     }
     if (!labi) for (const n of this.olendid) if (n.kes === 'npc' && !n.peidus) { const dx = me.x - n.x, dy = me.y - n.y, d = H(dx, dy), m = me.r + n.r; if (d < m && d > 1e-4) { me.x += dx / d * (m - d); me.y += dy / d * (m - d); this.ruum.vabasta(me); } }

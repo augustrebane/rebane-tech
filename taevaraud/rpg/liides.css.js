@@ -1130,6 +1130,52 @@ U.CSS = `
 .tr-ilmub{animation:tr-ilmub 1.4s both}
 @keyframes tr-ilmub{from{opacity:0;filter:blur(6px)}}
 
+/* ---------- Kahekesi koos (liides-koos.js) ---------- */
+.tr .tr-sober{display:block;width:176px;padding:5px 9px 8px;text-align:left;background:linear-gradient(90deg,rgba(8,20,30,.86),rgba(8,20,30,.52));border-left:3px solid #6fc4ea;color:#e9f6ff;text-shadow:0 1px 2px #000;pointer-events:auto}
+.tr .tr-sober[hidden]{display:none}
+.tr-sober>div:first-child{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}
+.tr-sober b{min-width:0;font:600 19px/1.05 var(--f-pealk);overflow:hidden;text-overflow:ellipsis}
+.tr-sober small{flex:none;margin-left:auto;font:600 14px/1 var(--f-sans);color:#a9d3e6}
+.tr-sober em{flex:none;width:0;height:0;border:5px solid transparent;border-left:9px solid #8fdcff;border-right:0}
+.tr-soberelu{height:7px;margin-top:6px;background:rgba(0,0,0,.7);box-shadow:0 0 0 1px #000}
+.tr-soberelu i{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;transition:transform .15s linear;background:linear-gradient(#8fdcff,#3f93bd)}
+.tr-sober.vait{opacity:.78}
+.tr-sober.vait .tr-soberelu i{filter:saturate(.15)}
+.tr-sober.langes{border-left-color:#e0593f}
+.tr-sober.langes small{color:#ff9c86}
+.tr.avatud .tr-sober{visibility:hidden}
+.tr-koossisu{display:flex;flex-direction:column;gap:14px}
+.tr-koossisu>*{flex:none}
+.tr-koossisu .tr-pealk{margin-bottom:-6px}
+.tr-koossisu .tr-vaike{line-height:1.45}
+.tr-kood{display:flex;justify-content:center;align-items:center;gap:5px;padding:4px 0;flex-wrap:nowrap}
+.tr-kood b{width:clamp(28px,9vmin,44px);padding:9px 0 7px;text-align:center;font:700 clamp(26px,8.4vmin,40px)/1 var(--f-sans);color:#fff1d8;background:rgba(0,0,0,.52);border-bottom:2px solid var(--kask);box-shadow:inset 0 2px 9px #000;user-select:text;-webkit-user-select:text}
+.tr-kood i{font:700 26px/1 var(--f-sans);color:var(--kask)}
+.tr-koosootab{display:flex;align-items:center;gap:14px;padding:12px 14px;background:rgba(8,20,30,.5);border-left:3px solid #6fc4ea}
+.tr-koosootab>i{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid rgba(143,220,255,.25);border-top-color:#8fdcff;animation:tr-koosring 1s linear infinite}
+.tr-koosootab b{display:block;font:600 21px/1.1 var(--f-pealk);color:#e9f6ff}
+.tr-koosootab span{display:block;margin-top:3px;font:500 16px/1.35 var(--f-sans);color:var(--linane2)}
+@keyframes tr-koosring{to{transform:rotate(1turn)}}
+.tr-koosteade{padding:10px 14px;background:rgba(70,20,12,.5);border-left:3px solid #e0593f}
+.tr-koosteade b{display:block;font:700 17px/1.3 var(--f-sans);color:#ffd9cc}
+.tr-koosteade span{display:block;margin-top:2px;font:500 16px/1.35 var(--f-sans);color:var(--linane2)}
+.tr-koosvoi{display:flex;align-items:center;gap:12px;color:var(--linane3);font:500 16px/1 var(--f-sans)}
+.tr-koosvoi::before,.tr-koosvoi::after{content:'';flex:1;height:1px;background:#54462f}
+.tr-kooskood{display:flex;gap:8px;align-items:stretch}
+.tr-kooskood .tr-sisend{flex:1 1 auto;min-width:0;letter-spacing:.06em;text-transform:uppercase;font-size:24px}
+.tr-kooskood .tr-sisend::placeholder{text-transform:none;letter-spacing:0}
+.tr-koosvalik{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
+.tr-koosvalik button{min-height:54px;padding:7px 12px;text-align:left;background:rgba(0,0,0,.36);box-shadow:inset 0 0 0 1px rgba(200,170,110,.26)}
+.tr-koosvalik button[aria-checked=true]{background:rgba(120,80,24,.42);box-shadow:inset 0 0 0 2px #e2b44c}
+.tr-koosvalik b{display:block;font:600 21px/1.05 var(--f-pealk);color:#fbeed6;overflow-wrap:anywhere}
+.tr-koosvalik span{display:block;margin-top:3px;font:500 15px/1.2 var(--f-sans);color:var(--linane2)}
+.tr-koossober{display:flex;align-items:center;gap:14px;padding:10px 12px;background:rgba(8,20,30,.5);border-left:3px solid #6fc4ea}
+.tr-koossober .tr-kirik,.tr-koossober .tr-kirik canvas{flex:none;width:58px;height:58px}
+.tr-koossober h3{font:600 26px/1 var(--f-pealk);color:#fbeed6;overflow-wrap:anywhere}
+.tr-koossober p{margin-top:4px;font:500 16px/1.25 var(--f-sans);color:var(--linane2)}
+.tr-surmkoos{font:500 17px/1.35 var(--f-sans);color:#cfe9f6;text-shadow:0 1px 3px #000;text-align:center}
+.tr .tr-nupp.lukus{opacity:.6}
+
 @media (prefers-reduced-motion:reduce){.tr *,.tr *::before,.tr *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 `;
 U.stiil = () => {                                                        // paneb stiili ja fondid lehele ühe korra

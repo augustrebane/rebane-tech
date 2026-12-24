@@ -29,7 +29,8 @@ R.sim = R.sim || {};
 class Sim {
   constructor(v) {
     const K = this.K = v.K, ala = v.ala || {}; this.kaart = ala; this.raskus = R.piira(Math.round(num(v.raskus === undefined ? K.raskus : v.raskus)), 0, 2); this.RA = Q.RASKUSED[this.raskus]; if (v.needus) this.RA = Object.assign({}, this.RA, { elu: this.RA.elu * (v.needus.elu || 1), kahju: this.RA.kahju * (v.needus.kahju || 1), kiirus: this.RA.kiirus * (v.needus.kiirus || 1) });      // Põhjatu kaevu needused (R.kaev)
-    this.rnd = R.juhus('sim' + (v.seeme === undefined ? ala.seeme : v.seeme)); this.aeg = 0; this.samme = 0; this._id = 1; this.tase = Math.max(1, Math.round(num(Array.isArray(ala.tase) ? ala.tase[0] : ala.tase) || K.tase || 1));
+    this.seeme = v.seeme === undefined ? ala.seeme : v.seeme; this.rnd = R.juhus('sim' + this.seeme); this.koos = this.sober = null;      // koos mängimine (koos.js): side teise seadmega ja sõbra kangelane
+    this.aeg = 0; this.samme = 0; this._id = 1; this.tase = Math.max(1, Math.round(num(Array.isArray(ala.tase) ? ala.tase[0] : ala.tase) || K.tase || 1));
     this.sisend = { vx: 0, vy: 0, siht: null, lyo: false, osk: -1, poige: false, jook: null };
     this.olendid = []; this.kurjad = []; this.sobrad = []; this.lasud = []; this.alad = []; this.maas = []; this.obj = []; this._purus = []; this.synd = []; this.ohud = []; this.puhvrid = []; this.hilised = []; this.P = {}; this._eri = []; this._vaja = 0; this.boss = null; this.tapetud = 0; this.saadud = 0; this.ravitud = 0; this.vihud = 0;
     this.ruum = R.ruum.loo({ w: ala.w || 40, h: ala.h || 40, tokk: ala.tokk }); this._gw = Math.ceil(this.ruum.w / 2) + 1; this._gh = Math.ceil(this.ruum.h / 2) + 1; this._pea = new Int32Array(this._gw * this._gh).fill(-1); this._jarg = new Int32Array(1024); this._gn = []; this._kasutatud = []; this._voogT = 0; this._suurR = .5;
@@ -38,7 +39,7 @@ class Sim {
     this.uuenda(); me.elu = me.eluMax; me.vagi = Math.min(me.vagiMax, me.vagiMax * (K.klass === 'sulane' ? .5 : 1));
     for (const o of ala.obj || []) this.lisaObj(this._asi(o));
     for (const n of ala.npc || []) { const o = this._olend({ kes: 'npc', t: n.id, kunst: 'n_' + n.id, x: n.x, y: n.y, r: .35, nimi: n.nimi || (R.lugu && R.lugu.tegelased && R.lugu.tegelased[n.id] || {}).nimi || n.id, suund: num(n.suund) * PI / 4 }); o.npc = n.id; o.peidus = n.peidus ? 1 : 0; }
-    for (const m of ala.olendid || []) if (R.koletised && R.koletised[m.t]) this.loo(m.t, m.x, m.y, m);
+    (ala.olendid || []).forEach((m, i) => { const o = R.koletised && R.koletised[m.t] ? this.loo(m.t, m.x, m.y, m) : null; if (o) o.vid = i; });      // vid: sama koletis on mõlemas seadmes sama numbriga
     this.valjad = (ala.valjad || []).map((q, i) => { const dx = q.sx === undefined ? 0 : q.x - q.sx, dy = q.sx === undefined ? 0 : q.y - q.sy, l = H(dx, dy) || 1; return Object.assign({ alg: q, nr: i + 1, t: 0, a: dx / l, b: dy / l, sees: H(q.x - me.x, q.y - me.y) < (q.r || 1) + .3 }, q); }); this.paastikud = (ala.paastikud || []).map(q => Object.assign({ tehtud: 0 }, q));
     this._nimekirjad(); this.ruum.voog(me.x, me.y);
   }
@@ -47,7 +48,7 @@ class Sim {
     if (PURUNEB[p] && b.tegu === 'ava' && !(b.elu > 0) && b.olek !== 'katki') { b.elu = .5; b.katki = 'katki'; b.r = b.r || .4; b.purunes = (S, q) => S._saakKastist(q, 'asi'); } return b;
   }
   /* ---------- Sündmused ---------- */
-  teata(e) { if (this.synd.length > 3000) this.synd.splice(0, 1000); this.synd.push(e); }
+  teata(e) { if (this.koos) this.koos.syndmus(e); if (this.synd.length > 3000) this.synd.splice(0, 1000); this.synd.push(e); }
   fx(f) { this.teata({ k: 'fx', fx: f }); }
   /* Hiljem tehtav: kui kes sureb või katkestatakse (silt), jääb ära */
   hiljem(t, f, kes, silt) { const h = { t, f, kes: kes || null, silt: silt || null }; this.hilised.push(h); return h; }
@@ -82,7 +83,7 @@ class Sim {
     if (v.varv || d.varv) o.varv = v.varv || d.varv; if (d.kuma) o.kuma = d.kuma; if (d.valgus) o.valgus = Object.assign({}, d.valgus); if (d.labip !== undefined) o.labip = d.labip;
     if (eliit) { const mitu = Math.min((eliit === 1 ? 1 : eliit) + RA.lisa, 1 + Math.floor(o.tase / 4) + RA.lisa), anna = [];      // esimestel tasemetel on lisajõude vähem
       for (const id of Array.isArray(v.lisa) ? v.lisa : []) if (R.eliidid && R.eliidid[id] && !anna.includes(id)) anna.push(id); const valik = Object.keys(R.eliidid || {}).filter(id => !(R.eliidid[id].ei || []).includes(t) && !anna.includes(id)); while (anna.length < mitu && valik.length) anna.push(valik.splice(Math.floor(this.rnd() * valik.length), 1)[0]); for (const id of anna) this.lisaJoud(o, id); if (!o.nimi && eliit > 1 && o.lisa.length) o.nimi = o.lisa[0].ees + ' ' + d.n.toLowerCase(); }
-    o.alg = { kiirus: o.kiirus, kahju: o.kahju, kaitse: o.kaitse, tempo: o.tempo, kuma: o.kuma, valgus: o.valgus, vapMax: o.vapMax, labip: o.labip }; if (d.loo) d.loo(this, o); if (d.boss) o.eliit = 3; if (v.arkvel) { o.arkvel = 1; o.ootab = .2 + this.rnd() * .3; } if (this._valmis) this._nimekirjad(); return o;
+    o.alg = { kiirus: o.kiirus, kahju: o.kahju, kaitse: o.kaitse, tempo: o.tempo, kuma: o.kuma, valgus: o.valgus, vapMax: o.vapMax, labip: o.labip }; if (d.loo) d.loo(this, o); if (d.boss) o.eliit = 3; if (v.arkvel) { o.arkvel = 1; o.ootab = .2 + this.rnd() * .3; } if (this._valmis) this._nimekirjad(); if (this.koos) this.koos.uus(o); return o;
   }
   lisaJoud(o, id) { const l = R.eliidid && R.eliidid[id]; if (!l || o.lisa.includes(l)) return; o.lisa.push(l); if (l.varv && !o.varv) o.varv = l.varv; if (l.kuma) o.kuma = l.kuma; if (l.loo) l.loo(this, o); }
   /* Kaaslane või koletis juurde. v: { kestus, kes: 'kaaslane'|'kuri', korda, eliit, nimi } */
@@ -107,6 +108,10 @@ class Sim {
     if (kes === 'kuri' || !kes) { const R2 = r + this._suurR, w = this._gw, h = this._gh, x0 = Math.max(0, (x - R2) >> 1), x1 = Math.min(w - 1, (x + R2) >> 1), y0 = Math.max(0, (y - R2) >> 1), y1 = Math.min(h - 1, (y + R2) >> 1); for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) for (let k = this._pea[j * w + i]; k >= 0; k = this._jarg[k]) { const o = this._gn[k]; if (o.surnud || o.kes !== 'kuri') continue; const dx = o.x - x, dy = o.y - y, q = r + o.r; if (dx * dx + dy * dy <= q * q) v.push(o); } if (kes) return v; }
     for (const o of this.sobrad) { if (o.surnud || (kes && o.kes !== kes)) continue; if (H(o.x - x, o.y - y) <= r + o.r) v.push(o); } return v;
   }
+  /* Keda koletis saab lüüa: kangelane, tema kaaslased ja koos mängides sõber */
+  sihid() { const s = this.teine(); return s ? this.sobrad.concat(s) : this.sobrad; }
+  /* Sõbra kangelane, kui ta on elus ja kohal (leht ei ole peidus), muidu null */
+  teine() { const s = this.sober; return s && !s.surnud && !s.eemal ? s : null; }
   lahim(x, y, r, kes, valja) { let b = null, bd = 1e9; for (const o of this.lahedal(x, y, r, kes || 'kuri')) { if (o.peidus || (valja && valja.includes(o.id))) continue; const d = H(o.x - x, o.y - y) - o.r; if (d < bd) { bd = d; b = o; } } return b; }
   naeb(a, b) { return this.ruum.naeb(a.x, a.y, b.x, b.y); }
   d(a, b) { return H(a.x - b.x, a.y - b.y); }
@@ -138,12 +143,12 @@ class Sim {
     this._zet = 0; this._zetK = 0; for (const o of this.kurjad) if (o.tegu && o.tegu.zet) { if (o.tegu.zet > 0) this._zet += o.tegu.zet; else this._zetK++; }
     for (let i = 0; i < this.olendid.length; i++) { const o = this.olendid[i]; if (o !== me) this._olendSamm(o, dt); }
     this._lahuta(dt); this._ohud(dt); this._lasud(dt); this._alad(dt); this._puhvrid(dt); this._hilised(dt); this._maas(dt); this._kohad(dt); if (this.samme % 30 === 0) this._korista();
-    for (const e of this._eri) if (e.x.samm) e.x.samm(this, dt, e.p);
+    for (const e of this._eri) if (e.x.samm) e.x.samm(this, dt, e.p); if (this.koos) this.koos.samm(dt);
     if (me.muundus) { me.muundus.t -= dt; if (me.muundus.t <= 0) { me.muundus = null; me.kunst = this._kunst; this._vaja = 1; } else if (me.kunst !== me.muundus.kunst) { me.kunst = me.muundus.kunst; this._vaja = 1; } }
   }
   _hilised(dt) { const L = this.hilised; let n = 0; const kohe = []; for (let i = 0; i < L.length; i++) { const h = L[i]; h.t -= dt; if (h.kes && h.kes.surnud && h.silt !== 'jaab') continue; if (h.t <= 0) kohe.push(h); else L[n++] = h; } L.length = n; for (const h of kohe) h.f(this); }
   _ohud(dt) { const L = this.ohud; let n = 0; for (const h of L) { h.t -= dt; if (h.t > -.05) L[n++] = h; } L.length = n; }
-  _korista() { const L = this.olendid; let surnuid = 0, n = 0; for (const o of L) if (o.surnud && o !== this.me) surnuid++; for (const o of L) { if (o.surnud && o !== this.me && (o.surnud > 30 || (surnuid > 45 && o.surnud > 3) || o.kes === 'kaaslane' && o.surnud > 2 || o.kaob)) { surnuid--; continue; } L[n++] = o; } L.length = n; }
+  _korista() { const L = this.olendid; let surnuid = 0, n = 0; for (const o of L) if (o.surnud && o !== this.me) surnuid++; for (const o of L) { if (o.surnud && o !== this.me && o !== this.sober && (o.surnud > 30 || (surnuid > 45 && o.surnud > 3) || o.kes === 'kaaslane' && o.surnud > 2 || o.kaob)) { surnuid--; continue; } L[n++] = o; } L.length = n; }
 
   /* ---------- Kangelane ---------- */
   _mina(dt) {
@@ -314,16 +319,16 @@ class Sim {
   /* ---------- Surm, kogemus, saak ---------- */
   _sure(o, kes, inf) {
     o.elu = 0; o.surnud = 1e-4; o.syst = null; this._katkesta(o, 1); o.vx *= .5; o.vy *= .5; const kuri = o.kes === 'kuri', me = this.me; let xp = 0;
-    if (o.def && o.def.enneSurma && o.def.enneSurma(this, o, kes, inf) === false) { o.surnud = 0; if (!(o.elu > 0)) o.elu = 1; return; }
+    const nukk = o.nukk, sober = !!kes && kes === this.sober; if (!nukk && o.def && o.def.enneSurma && o.def.enneSurma(this, o, kes, inf) === false) { o.surnud = 0; if (!(o.elu > 0)) o.elu = 1; return; } if (this.koos) this.koos.surm(o, kes, inf);
     if (kuri) {
       this.tapetud++; if (!o.kutsutud) { const E = ELIIT[o.eliit], v = Math.max(.05, 1 - Math.max(0, this.K.tase - o.tase - 4) * .12); xp = Q.koletiseXp(o.tase) * (o.def.xp || 1) * (o.boss ? 45 : E.xp) * this.RA.xp * v * (1 + this.A.xp / 100); }
-      if (!me.surnud) { const m = this.A.m; this.vagi(this.A.tappVagi + m.vagiTap); if (m.eluTap) this.ravi(m.eluTap, 1); if (this.P.kuhilas) this.vihk(1); if (me.viha) for (const p of this.puhvrid) if (p.id === 'viha') p.t = Math.min(p.kestus, p.t + .5); if (o.mark) { this._markSurm(o); } this.konks('tappis', o, inf || {}); }
+      if (!me.surnud && !sober) { const m = this.A.m; this.vagi(this.A.tappVagi + m.vagiTap); if (m.eluTap) this.ravi(m.eluTap, 1); if (this.P.kuhilas) this.vihk(1); if (me.viha) for (const p of this.puhvrid) if (p.id === 'viha') p.t = Math.min(p.kestus, p.t + .5); if (o.mark) { this._markSurm(o); } this.konks('tappis', o, inf || {}); }
       if (o.needus && o.needus.t > this.aeg) { const f = o.needus.f; o.needus = null; f(this, o); }
     }
     this.teata({ k: 'surm', x: o.x, y: o.y, t: o.t, liik: o.liik, eliit: o.eliit, nimi: o.nimi, id: o.id, kes: o.kes, nid: o.nid || null, boss: o.boss, xp, krit: inf ? inf.krit : 0 }); this.fx({ k: o.liik === 'raud' ? 'sade' : o.liik === 'nimetu' || o.def && o.def.hingeline ? 'hing' : 'veri', x: o.x, y: o.y, z: .8, suund: kes ? Math.atan2(o.y - kes.y, o.x - kes.x) : 0, n: 12, r: .8 });
     this._anim(o, 'surm', 0, .9); o.st = {}; o.stt = {}; o.peidus = 0; if (o.valgus && !o.boss) o.valgus = null;
-    if (o.def && o.def.surm) o.def.surm(this, o, kes); for (const l of o.lisa) if (l.surm) l.surm(this, o, kes);
-    if (kuri) { if (o.annab) this._annab(o.annab, o); if (!o.kutsutud) { this.lisaXp(xp); this._saak(o); } if (o.boss) { this.boss = this.boss === o ? null : this.boss; for (const k of this.kurjad) if (k.kutsutud && !k.surnud) this.hiljem(.2 + this.rnd() * .6, () => { if (!k.surnud) { k.elu = 0; this._sure(k, null, null); } }); for (const a of this.alad) if (a.kuri) a.otsas = 1; this.teata({ k: 'boss', id: o.t, jark: -1, lopp: 1, x: o.x, y: o.y }); } if ((o.eliit > 1 || o.boss)) this.teata({ k: 'peatus', t: o.boss ? .35 : .12 }); }
+    if (!nukk) { if (o.def && o.def.surm) o.def.surm(this, o, kes); for (const l of o.lisa) if (l.surm) l.surm(this, o, kes); }
+    if (kuri) { if (o.annab) this._annab(o.annab, o); if (!o.kutsutud) { this.lisaXp(xp); this._saak(o); } if (o.boss) { this.boss = this.boss === o ? null : this.boss; for (const k of this.kurjad) if (k.kutsutud && !k.surnud && !k.nukk) this.hiljem(.2 + this.rnd() * .6, () => { if (!k.surnud) { k.elu = 0; this._sure(k, null, null); } }); for (const a of this.alad) if (a.kuri) a.otsas = 1; this.teata({ k: 'boss', id: o.t, jark: -1, lopp: 1, x: o.x, y: o.y }); } if ((o.eliit > 1 || o.boss)) this.teata({ k: 'peatus', t: o.boss ? .35 : .12 }); }
   }
   lisaXp(n) { const t = Q.lisaXp(this.K, n); if (t > 0) { this._arvuta(); this.me.elu = this.me.eluMax; this.me.vagi = this.me.vagiMax; this.teata({ k: 'tase', tase: this.K.tase }); this.fx({ k: 'sammas', x: this.me.x, y: this.me.y, h: 5, t: 1.4, varv: '#ffd27a' }); this.fx({ k: 'laine', x: this.me.x, y: this.me.y, r: 4, varv: '#ffd27a', t: .7 }); } return t; }
   _saak(o) { if (!R.loot || !R.loot.langetus) return; let s = null; try { s = R.loot.langetus({ t: o.t, liik: o.liik, tase: o.tase, eliit: o.eliit, boss: o.boss, nid: o.nid || null, K: this.K, raskus: this.raskus, rnd: this.rnd, leid: this.A.leid }); } catch (e) { Q.viga = e; } if (Array.isArray(s)) this._puista(s, o.x, o.y); }
@@ -334,7 +339,7 @@ class Sim {
     const me = this.me, a = koht || this.kaart.algus || me, p = this.ruum.lahivaba(a.x, a.y, KAIB, 30) || me; me.x = p.x; me.y = p.y; me.surnud = 0; me.elu = me.eluMax; me.vagi = me.vagiMax; me.st = {}; me.stt = {}; me.taast = {}; me.poiked = this.A.poikeid; me.puutumatu = 2; me.vx = me.vy = 0; this._anim(me, 'seis'); this.lasud.length = 0; this.ohud.length = 0; for (const q of this.alad) q.otsas = 1; this.hilised = this.hilised.filter(h => !h.kes || h.kes === me);
     for (const o of this.kurjad) { if (o.kutsutud) { o.surnud = 31; o.kaob = 1; continue; } if (o.boss) this._bossTagasi(o); else if (o.arkvel) this._koju(o); } this._vaja = 1; this._voogUus = 1;
   }
-  _koju(o) { this._katkesta(o, 1); o.arkvel = 0; o.siht = null; o.elu = o.eluMax; o.st = {}; o.stt = {}; o.peidus = 0; o.mark = null; o.lahti = null; o.vap = 0; o.murtud = 0; o.puutumatu = 0; Object.assign(o, o.alg); o.hoog = o.lyokHoog = 1; const p = this.ruum.lahivaba(o.kodu.x, o.kodu.y, o.mask, 8); if (p) { o.x = p.x; o.y = p.y; } o.ai = {}; o.cd = {}; if (o.def.loo) o.def.loo(this, o); }
+  _koju(o) { if (this.koos) this.koos.koju(o); this._katkesta(o, 1); o.arkvel = 0; o.siht = null; o.elu = o.eluMax; o.st = {}; o.stt = {}; o.peidus = 0; o.mark = null; o.lahti = null; o.vap = 0; o.murtud = 0; o.puutumatu = 0; Object.assign(o, o.alg); o.hoog = o.lyokHoog = 1; const p = this.ruum.lahivaba(o.kodu.x, o.kodu.y, o.mask, 8); if (p) { o.x = p.x; o.y = p.y; } o.ai = {}; o.cd = {}; if (o.def.loo) o.def.loo(this, o); }
   _bossTagasi(o) { if (this.boss === o) this.boss = null; o.jark = 0; this._koju(o); }
   /* Kangelane tõsteti mujale (juhtkood valis alguskoha): kaaslased tulevad kaasa, sihid ja teekond ununevad */
   kohal(x, y) {
@@ -345,7 +350,7 @@ class Sim {
   /* Bossi tõeline nimi. Vale nimi teeb ta korraks vihaseks. */
   hyya(nimi) {
     const b = this.boss, me = this.me, n = String(nimi === undefined || nimi === null ? '' : nimi).trim().toLowerCase(); if (!n || me.surnud) return { ok: false, miks: 'tühi' }; if (me.cd.hyya > 0) return { ok: false, miks: 'oota' }; me.cd.hyya = 4; let ok = false;
-    this.fx({ k: 'laine', x: me.x, y: me.y, r: 7, varv: '#ffe9c8', t: .6 }); if (b && !b.surnud && b.arkvel && b.def.hyya) ok = !!b.def.hyya(this, b, n); this.teata({ k: 'hyyti', nimi: String(nimi).trim(), ok }); return { ok };
+    this.fx({ k: 'laine', x: me.x, y: me.y, r: 7, varv: '#ffe9c8', t: .6 }); if (b && b.nukk) { this.koos.hyya(String(nimi).trim()); return { ok: true }; } if (b && !b.surnud && b.arkvel && b.def.hyya) ok = !!b.def.hyya(this, b, n); this.teata({ k: 'hyyti', nimi: String(nimi).trim(), ok }); return { ok };
   }
 }
 /* Mida saab lõhkuda (tegu 'ava', väike saak) */

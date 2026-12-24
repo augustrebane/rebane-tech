@@ -18,7 +18,7 @@ const lyo = (S, o, k, x) => S.kahjusta(S.me, o, k, Object.assign({ osk: 'eri', p
 const boom = (S, x, y, r, p, liik, o) => S.plahvatus(x, y, r, () => rk(S, p, liik), Object.assign({ k: liik === 'kylm' ? 'jaa' : liik || 'raud', osk: 'eri', touge: 3, varv: liik ? (R.KAHJU[liik] || {}).varv : undefined }, o, { info: Object.assign({ pk: .25 }, o && o.info) }));
 /* Lisakahju, mis on juba kaitsest läbi: nii palju, kui öeldud */
 const otse = (S, o, n, liik) => {
-  if (!o || o.surnud || !(o.elu > 0) || !(n > 0)) return; if (n >= o.elu - .01 && !o.surematu) { o.elu = Math.min(o.elu, .05); S.kahjusta(S.me, o, { hing: 6 }, { osk: 'eri', krit: false, pk: 0, vap: 0 }); return; }
+  if (!o || o.surnud || !(o.elu > 0) || !(n > 0)) return; if (o.nukk) { S.koos.loin(o, n, liik || 'raud', false, { osk: 'eri', pk: 0, vap: 0 }); o.elu = Math.max(.5, o.elu - n); S.teata({ k: 'tabas', x: o.x, y: o.y, z: 1.6 * (o.m || 1), n, krit: false, liik: liik || 'raud', kes: S.me.id, siht: o.id, minule: false, dot: 0, osk: 'eri' }); return; } if (n >= o.elu - .01 && !o.surematu) { o.elu = Math.min(o.elu, .05); S.kahjusta(S.me, o, { hing: 6 }, { osk: 'eri', krit: false, pk: 0, vap: 0 }); return; }
   n = Math.min(n, Math.max(0, o.elu - 1)); if (!(n > 0)) return; o.elu -= n; S.teata({ k: 'tabas', x: o.x, y: o.y, z: 1.6 * (o.m || 1), n, krit: false, liik: liik || 'raud', kes: S.me.id, siht: o.id, minule: false, dot: 0, osk: 'eri' });
 };
 const vagi = (S, id) => S.teata({ k: 'erivagi', id });                                                    // loeb mälestuse tegu „kasuta väge"

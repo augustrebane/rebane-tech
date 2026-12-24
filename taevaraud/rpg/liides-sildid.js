@@ -120,6 +120,8 @@ U.osad.sildid = L => {
     for (const o of S.olendid) {
       if (o === me || o.surnud || o.peidus) continue; const p = E(o.x, o.y, (o.korgus || 1.75) * (o.m || 1) + .18 + (o.z || 0)); if (p[0] < -60 || p[0] > W + 60 || p[1] < -30 || p[1] > H + 40) continue;
       if (o.kes === 'npc') { const s = silt(o.nimi || o.t, '#ffe2a8', 0, 'npc'), d = R.kaugus(o.x, o.y, me.x, me.y), x = p[0] > -14 && p[0] < W + 14 ? piira(p[0], s.w / 2 + 4, W - s.w / 2 - 4) : p[0], hv = huvi(o); if (d < 11) { if (!teksti(s, x, p[1] - 12)) pane(s, x, p[1] - 12, piira((11 - d) / 2, 0, 1)); alad.push({ x: x - s.w / 2, y: p[1] - 12 - s.h / 2, w: s.w, h: s.h + 70 * su, t: 'olend', id: o.id, npc: o.npc || o.t }); } if (hv && o !== juhtO) c.drawImage(tahtP(hv), Math.round(x - 12), Math.round(p[1] - (d < 11 ? 51 : 32) + Math.sin(L.t * 2.6 + o.x) * 2.5), 24, 24); continue; }
+      if (o.kes === 'sober') { const s = silt(o.nimi || '', '#a8e4ff', 0, 'sober'); pane(s, p[0], p[1] - 10, o.eemal ? .5 : 1); riba(p[0] - 21, p[1], 42, 4, piira(o.elu / o.eluMax, 0, 1), '#5fb4e0', 0); continue; }
+      if (o.kes === 'sobrake') continue;
       if (o.kes === 'kaaslane') { if (o.elu < o.eluMax) riba(p[0] - 15, p[1], 30, 3, piira(o.elu / o.eluMax, 0, 1), '#7fbf5a', 0); continue; }
       if (o.boss || (!o.eliit && o.elu >= o.eluMax)) continue; const k = piira(o.elu / (o.eluMax || 1), 0, 1), w = o.eliit ? 54 : 34; let j = jarelk.get(o.id); j = j == null || j < k ? k : Math.max(k, j - dt * .8); jarelk.set(o.id, j); riba(p[0] - w / 2, p[1], w, o.eliit ? 5 : 4, k, '#c8382a', j);
       if (o.eliit && o.arkvel) { const s = silt(o.nimi || '', o.eliit > 1 ? '#ffdc6b' : '#9cc6ff', 0, 'e'); if (o.nimi) pane(s, p[0], p[1] - 15); }

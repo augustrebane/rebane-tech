@@ -505,12 +505,12 @@ function loo(konteiner, opt) {
   }
   const INIM = { inimene: 1, h: 1.75 };
   function lisaOlend(q) {
-    q.nahtav = false; const pk = pakid.get(q.kunst), al = piira(q.alfa, 0, 1) * q.labip; if (al < .01 || q.peidus) return; const X = (q.x + q.y) * PX, Y0 = (q.x - q.y) * PY, Y = Y0 - q.z * PZ, D = q.x - q.y, mina = q.kes === 'mina', hele = mina ? 1.12 : 1; if (X < ix0 - 260 || X > ix1 + 260 || Y0 < iy0 - 60 || Y0 > iy1 + 420) return; q.nahtav = true; seisundivarv(q);
+    q.nahtav = false; const pk = pakid.get(q.kunst), al = piira(q.alfa, 0, 1) * q.labip; if (al < .01 || q.peidus) return; const X = (q.x + q.y) * PX, Y0 = (q.x - q.y) * PY, Y = Y0 - q.z * PZ, D = q.x - q.y, mina = q.kes === 'mina', hele = mina || q.kes === 'sober' ? 1.12 : 1; if (X < ix0 - 260 || X > ix1 + 260 || Y0 < iy0 - 60 || Y0 > iy1 + 420) return; q.nahtav = true; seisundivarv(q);
     const laip = q.anim === 'surm' && (q.surnud > .5 || q.haju > 0), key = parandaJrk(q.x, q.y, D, X - 34, X + 34) - (laip ? .35 : 0), kihte = 1 + (q.kihid ? Math.min(3, q.kihid.length) : 0), sh = esil, esile = sh && sh.t === 'olend' && sh.id === q.id && !laip;
     // suur koletis kangelase ees: tema kohal on aken, muidu kaoks kangelane bossi taha
     if (!mina && q.r * q.m >= .7) { const v = naha, t = v.me && !laip && D > v.d + .05 && Math.abs(v.x - X) < q.r * q.m * 52 + 12 && v.y > Y0 - ((pk && pk.korgus) || 1.75) * q.m * PZ && v.y < Y0 + 4 ? .85 : 0; q.labS += (t - q.labS) * v.k; if (q.labS < .01) q.labS = 0; }
     const KI = q.kihid, np = KI && KI.length && KI[0][0] === 'p' ? 1 : 0;      // peakate (p_…) käib kohe keha peale, enne relvi
-    if (ln + 5 > LAO || !alusta(key, (q.labS > .02 ? 1 : 0) | (pk && pk.p.pesad ? 2 : 0))) return;
+    if (ln + 5 > LAO || !alusta(key, (q.labS > .02 ? 1 : 0) | (pk && pk.p.pesad ? (q.kes === 'sober' ? 6 : 2) : 0))) return;
     // kaugemas käes olev ese joonistub enne: suundades 0–3 vasak ese all ja relv peal, muidu vastupidi
     const s8 = ((Math.round(q.suund / (Math.PI / 4)) % 8) + 8) % 8, tagurpidi = kihte > 2 + np && s8 <= 3;
     for (let j = 0; j < kihte; j++) {
@@ -583,7 +583,7 @@ function loo(konteiner, opt) {
   const txA = new Float32Array(8);
   function seoLehed(b, normaal) { let l0 = null; for (let j = 0; j < 4; j++) { const l = (j < b.k && lehed[b.l[j]]) || l0; if (!l) continue; if (!l0) l0 = l; txA[j * 2] = 1 / l.w; txA[j * 2 + 1] = 1 / l.h; seo(j, l.V); if (normaal) seo(4 + j, l.N); } return l0; }
   /* Kangelase riided: osade värvid (R.valimus) ja pakkide keskmised toonid šeideri massiivideks */
-  const riided = () => ({ v: '', A: new Float32Array(64), B: new Float32Array(64), C: new Float32Array(64), M: new Float32Array(64) }), minuRiided = riided();
+  const riided = () => ({ v: '', A: new Float32Array(64), B: new Float32Array(64), C: new Float32Array(64), M: new Float32Array(64) }), minuRiided = riided(), sobraRiided = riided();      // sõber: teine mängija samas maailmas (koos.js)
   function arvutaRiided(q, ryy, ids) {
     let v = ryy ? ryy.v : '-'; for (const id of ids) v += '|' + id + (pakid.has(id) ? 1 : 0); if (v === q.v) return q; q.v = v; q.A.fill(0); q.C.fill(0); for (let i = 0; i < 16; i++) { q.B[i * 4] = 2; q.B[i * 4 + 1] = q.B[i * 4 + 2] = q.B[i * 4 + 3] = 0; q.M[i * 4] = q.M[i * 4 + 1] = q.M[i * 4 + 2] = 1; }
     for (const id of ids) { const p = pakid.get(id), k = p && p.p.pesad; if (k) for (const n in k) { const m = k[n], i = n * 4, l = Math.max(.004, m[0] * .2126 + m[1] * .7152 + m[2] * .0722); q.B[i] = 1 / l; q.M[i] = m[0] / l; q.M[i + 1] = m[1] / l; q.M[i + 2] = m[2] / l; } }
@@ -591,9 +591,9 @@ function loo(konteiner, opt) {
   }
   const saadaRiided = (u, q) => { gl.uniform4fv(u.uRa, q.A); gl.uniform4fv(u.uRb, q.B); gl.uniform4fv(u.uRc, q.C); gl.uniform4fv(u.uRm, q.M); };
   function joonistaSpr(peegelda) {
-    let p = null; gl.bindVertexArray(vo.spr.v); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); const mip = !dprSuur();
+    let p = null, r0 = null; gl.bindVertexArray(vo.spr.v); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); const mip = !dprSuur();
     for (let i = 0; i < pn; i++) {
-      const b = partiid[i], l0 = seoLehed(b, true), pp = b.lipp & 2 ? P.sprK : P.spr; if (!l0) continue; if (pp !== p) { p = pp; gl.useProgram(p.p); gl.uniform1f(p.u.uPeegelda, peegelda ? 1 : 0); if (b.lipp & 2) saadaRiided(p.u, minuRiided); }
+      const b = partiid[i], l0 = seoLehed(b, true), pp = b.lipp & 2 ? P.sprK : P.spr; if (!l0) continue; if (pp !== p) { p = pp; gl.useProgram(p.p); gl.uniform1f(p.u.uPeegelda, peegelda ? 1 : 0); r0 = null; } if (b.lipp & 2) { const r = b.lipp & 4 ? sobraRiided : minuRiided; if (r !== r0) saadaRiided(p.u, r0 = r); }
       gl.depthMask(!(b.lipp & 1)); gl.uniform1f(p.u.uLod, mip ? Math.max(0, Math.log2(2 * l0.V.w / l0.w / (pxs * (peegelda ? .5 : 1))) - .35) : 0); gl.uniform2fv(p.u.uTx, txA); nihe(vo.spr, b.i); kopeeri(b.n);
     } gl.depthMask(true);
   }
@@ -604,7 +604,7 @@ function loo(konteiner, opt) {
     vaade(dt); if (!A || !A.valmis || laeb) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     if (!maailmAlates) maailmAlates = performance.now();
     if (A.uuenda || !A.tPind) { A.esimene = true; ehitaAla(); } pime = Math.max(0, pime - dt * 2.2); if (kaadreid % 20 === 0) { const k = muutused(); if (k) ehitaAla(k); }      // uks läks lahti või sein kadus
-    const me = (S && S.me) || null; if (!me) S = null; vaatle(me, dt); seinakorgused(me, dt); olendid(S, dt); if (me && me.kunst) arvutaRiided(minuRiided, me.ryy, [me.kunst].concat(me.kihid || [])); kogu(S, dt); const sn = jarjesta(); if (fx) fx.samm(dt, S); const vn = valgused(S, dt), maaN = kontrolliTykke(); yldised(S); moot();
+    const me = (S && S.me) || null; if (!me) S = null; vaatle(me, dt); seinakorgused(me, dt); olendid(S, dt); if (me && me.kunst) arvutaRiided(minuRiided, me.ryy, [me.kunst].concat(me.kihid || [])); const sb = S && S.sober; if (sb && sb.kunst) arvutaRiided(sobraRiided, sb.ryy, [sb.kunst].concat(sb.kihid || [])); kogu(S, dt); const sn = jarjesta(); if (fx) fx.samm(dt, S); const vn = valgused(S, dt), maaN = kontrolliTykke(); yldised(S); moot();
     // 1. valguskaart
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.L); gl.viewport(0, 0, lk.W, lk.H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (vn) { seo(0, tx.ringid); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 16, vn, gl.RGBA, gl.FLOAT, rgL); seo(14, A.tSdf); gl.useProgram(P.valgus.p); gl.bindVertexArray(vo.valgus.v); laadi(vo.valgus, vaL, vn); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); kopeeri(vn); gl.disable(gl.BLEND); } moot('valgus');
@@ -660,7 +660,7 @@ function loo(konteiner, opt) {
   M.maailma = (px, py) => { const k = M.kaamera, s = k.suum || 1, X = (px - W / 2) / s + (k.x + k.y) * PX, Y = (py - H / 2) / s + (k.x - k.y) * PY; return [X / 64 + Y / 32, X / 64 - Y / 32]; };
   M.vali = (px, py, S) => {
     if (!A || !S) return null; const k = M.kaamera, s = k.suum || 1, X = (px - W / 2) / s + (k.x + k.y) * PX, Y = (py - H / 2) / s + (k.x - k.y) * PY; let par = null, pd = 1e9; const vaata = (t, id, x, y, w, h, z, kaal) => { const dx = Math.max(0, Math.abs(X - (x + y) * PX) - w), yy = (x - y) * PY - (z || 0) * PZ, dy = Y > yy + 8 ? Y - yy - 8 : Y < yy - h ? yy - h - Y : 0, d = Math.hypot(dx, dy) * kaal + (kaal - 1) * 3; if (d < 20 && d < pd) { pd = d; par = { t, id }; } };
-    if (S.olendid) for (const o of S.olendid) { if (o === S.me || o.kes === 'mina' || o.kes === 'kaaslane' || o.surnud || o.peidus) continue; const q = vis.get(o.id); if (q && q.alfa < .3) continue; vaata('olend', o.id, o.x, o.y, 15 * (o.m || 1), 66 * (o.m || 1), o.z, 1); }
+    if (S.olendid) for (const o of S.olendid) { if (o === S.me || o.kes === 'mina' || o.kes === 'kaaslane' || o.kes === 'sober' || o.kes === 'sobrake' || o.surnud || o.peidus) continue; const q = vis.get(o.id); if (q && q.alfa < .3) continue; vaata('olend', o.id, o.x, o.y, 15 * (o.m || 1), 66 * (o.m || 1), o.z, 1); }
     if (S.maas) for (const o of S.maas) vaata('maas', o.id, o.x, o.y, 14, 20, 0, 1.05); if (S.obj) for (const o of S.obj) { if ((!o.tegu && !o.silt && !(o.elu > 0)) || o.peidus || o.olek === 'katki') continue; const d = asjaDef(o.p || '')[0]; vaata('obj', o.id, o.x, o.y, Math.max(14, d.a ? (d.a[0] + d.a[1]) * 14 : (d.r || .3) * 45), Math.max(18, (d.h || .5) * 36), 0, 1.1); } if (par) { valik.t = par.t; valik.id = par.id; valik.aeg = aeg; } return par;
   };
   /* Tegelase pilt liidesele: keha ja kihid eest, soe valgus vasakult. (ax, ay) = jalgade koht lõuendil, s = piksleid ühe spraidi CSS-piksli kohta. Peakate joonistub enne relvi, nagu maailmas. */
