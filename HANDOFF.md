@@ -49,6 +49,7 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
+- „Kinnitan": ilmapäringu ajapiir (5 s) ja korduskatse harule `main`.
 - Avalehe alla tõmmates värskendamine on avaldatud; päris iPhone'is proovimata (kas brauseri enda värskendusmärk tuleb kaasa?).
 - Kirjade linkide leht `taevaraud/kiri/` (uus parool, e-posti kinnitamine, aadressi vahetus) on avaldatud 24.12. Omanik paneb Firebase'i kirjamallides „Customize action URL" väärtuseks `https://rebane.tech/taevaraud/kiri/` ja parooli kirja sisuks `firebase/kirjad/parool.html` (teema „Taevaraud: vali uus parool"); siis proovikiri. Teiste kirjade sisu Firebase muuta ei luba. Kui eesti keel kaob, vaata malli keelt.
 - 24.12: Firebase ei luba selle projekti kirjamalle muuta („Email template updates are currently unavailable for this project", teistel sama viga `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`). Firebase'i abileht ütleb otse „Email templates cannot be changed. Google Cloud Support may be able to help in some cases" (support/troubleshooter/auth/templates), seega toe abi on ebakindel; omanik saatis päringu toele 24.12, vastust oodatakse tema e-postile. Varuvariant, omanikuga otsustamata: saata kirjad ise (väike server, mis teeb Firebase'i lingi ja saadab kirja oma teenusega), leht `taevaraud/kiri/` sobib selleks; seni saadetakse tavaline eestikeelne kiri ja link avab Firebase'i lehe. Kontod töötavad.

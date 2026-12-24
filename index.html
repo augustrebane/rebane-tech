@@ -233,10 +233,11 @@
   function rida(t) { const e = $('ilm'), s = SONAD[ilm.kood]; if (!s) return; e.textContent = proov ? 'Proovivaade: ' + s : `Tallinnas praegu ${Math.round(t) || 0} °C, ${s}. Ilmaandmed: `.replace('-', '−'); if (!proov) { const a = document.createElement('a'); a.href = 'https://open-meteo.com/'; a.textContent = 'Open-Meteo'; a.rel = 'noopener'; e.append(a); } e.hidden = false; }
   const vota = j => { const o = j && j.current; if (!o || !Number.isFinite(o.weather_code) || !Number.isFinite(o.temperature_2m)) return false; ilm = { kood: o.weather_code, pilv: o.cloud_cover ?? 50, tuul: o.wind_speed_10m ?? 10, lumi: o.snow_depth ?? 0 }; rida(o.temperature_2m); return true; };
   const hoid = { loe() { try { return JSON.parse(localStorage.getItem('ilm')); } catch { return null; } }, pane(v) { try { localStorage.setItem('ilm', JSON.stringify(v)); } catch {} } }; let kysitud = 0;
-  async function kysi() {
-    if (proov || document.hidden || Date.now() - kysitud < 15 * 6e4) return; const enne = kysitud; kysitud = Date.now();
-    try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAI}&longitude=${PIK}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,snow_depth`, { credentials: 'omit', referrerPolicy: 'no-referrer' }), j = await r.json(); if (!r.ok || !vota(j)) throw 0; hoid.pane({ aeg: Date.now(), j }); uuenda(rahulik.matches); if (rahulik.matches) joonista(0); }
-    catch { kysitud = enne; }      // ilma vastuseta jääb viimane teadaolev ilm; järgmine katse minuti pärast
+  async function kysi(kordus) {
+    if (proov || document.hidden || Date.now() - kysitud < 15 * 6e4) return; const enne = kysitud, stopp = new AbortController(), piir = setTimeout(() => stopp.abort(), 5000); kysitud = Date.now();
+    try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAI}&longitude=${PIK}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,snow_depth`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: stopp.signal }), j = await r.json(); if (!r.ok || !vota(j)) throw 0; hoid.pane({ aeg: Date.now(), j }); uuenda(rahulik.matches); if (rahulik.matches) joonista(0); }
+    catch { kysitud = enne; if (!kordus) setTimeout(() => kysi(true), 1500); }      // vastuseta jääb viimane teadaolev ilm; üks kiire korduskatse, siis kord minutis
+    finally { clearTimeout(piir); }
   }
   if (proov) { const n = par.get('ilm'), w = NIMED[n] ?? 1; ilm = { kood: w, pilv: PILV[w] ?? 100, tuul: w > 60 ? 24 : 10, lumi: 0 }; rida(0); } else { const h = hoid.loe(); if (h && Date.now() - h.aeg < 3 * 36e5 && h.aeg <= Date.now() && vota(h.j)) kysitud = h.aeg; }
 
