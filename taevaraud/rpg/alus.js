@@ -52,7 +52,7 @@ R.geo = {
 /* ---------- Ühised loendid ---------- */
 R.KAHJU = {
   raud:  { n: 'Raud',  om: 'raudkahju',  varv: '#d9dde6' },
-  tuli:  { n: 'Tuli',  om: 'tulekahju',  varv: '#ff8b3d' },
+  tuli:  { n: 'Tuli',  om: 'leegikahju',  varv: '#ff8b3d' },
   kylm:  { n: 'Külm',  om: 'külmakahju', varv: '#8fd2ff' },
   pikne: { n: 'Pikne', om: 'piksekahju', varv: '#ffe66e' },
   myrk:  { n: 'Mürk',  om: 'mürgikahju', varv: '#a5d95c' },
@@ -76,19 +76,19 @@ R.STAATUSED = { uim: 'uimane', aegl: 'aeglane', jaat: 'jäätunud', polet: 'põl
 R.MOD = {
   joud: '+# jõudu', osav: '+# osavust', tark: '+# tarkust', visa: '+# visadust', omad: '+# kõigile põhiomadustele',
   elu: '+# elu', elup: '+#% elu', vagi: '+# väge', vagip: '+#% väge', eluT: 'taastab # elu sekundis', vagiT: 'taastab # väge sekundis',
-  raudK: 'lisab #–$ raudkahju', tuliK: 'lisab #–$ tulekahju', kylmK: 'lisab #–$ külmakahju', pikneK: 'lisab #–$ piksekahju', myrkK: 'lisab #–$ mürgikahju', hingK: 'lisab #–$ hingekahju',
-  kahjup: '+#% kahju', raudp: '+#% raudkahju', tulip: '+#% tulekahju', kylmp: '+#% külmakahju', piknep: '+#% piksekahju', myrkp: '+#% mürgikahju', hingp: '+#% hingekahju',
+  raudK: 'lisab #–$ raudkahju', tuliK: 'lisab #–$ leegikahju', kylmK: 'lisab #–$ külmakahju', pikneK: 'lisab #–$ piksekahju', myrkK: 'lisab #–$ mürgikahju', hingK: 'lisab #–$ hingekahju',
+  kahjup: '+#% kahju', raudp: '+#% raudkahju', tulip: '+#% leegikahju', kylmp: '+#% külmakahju', piknep: '+#% piksekahju', myrkp: '+#% mürgikahju', hingp: '+#% hingekahju',
   kiirus: '+#% löögikiirust', loitsuk: '+#% loitsimiskiirust', liik: '+#% liikumiskiirust', taast: 'oskused taastuvad #% kiiremini',
   krit: '+#% täppislöögi võimalust', kritk: '+#% täppislöögi kahju',
   kaitse: '+# kaitset', kaitsep: '+#% kaitset', blokk: '+#% tõrje võimalust', vaist: '+#% põiklemise võimalust',
   vtuli: '+#% kaitset tule eest', vkylm: '+#% kaitset külma eest', vpikne: '+#% kaitset pikse eest', vmyrk: '+#% kaitset mürgi eest', vhing: '+#% kaitset hingekahju eest', vkoik: '+#% kaitset kõige eest peale raua',
   eluL: '+# elu iga tabamusega', eluI: '#% kahjust tuleb eluna tagasi', eluTap: '+# elu iga tapetu eest', vagiL: '+# väge iga tabamusega', vagiTap: '+# väge iga tapetu eest',
   okas: 'lööja saab # raudkahju', vahem: 'saad #% vähem kahju',
-  leid: '+#% võimalus leida haruldasi esemeid', raha: '+#% taalreid', xp: '+#% kogemust', valgus: '+# m valgust', korje: '+# m korjeulatust', jook: 'joogid mõjuvad #% tugevamini',
-  ala: '+#% mõjuala', lask: '+# lisalasku', labi: 'lask läbistab veel # vastast', kestus: 'mõjud kestavad #% kauem', kaaslK: 'kaaslased teevad #% rohkem kahju', kaaslE: 'kaaslastel on #% rohkem elu',
+  leid: '+#% võimalust leida haruldasi esemeid', raha: '+#% taalreid', xp: '+#% kogemust', valgus: '+# m valgust', korje: '+# m korjeulatust', jook: 'joogid mõjuvad #% tugevamini',
+  ala: '+#% mõjuala', lask: '+# {lisalask|lisalasku}', labi: 'lask läbistab veel # vastast', kestus: 'mõjud kestavad #% kauem', kaaslK: 'kaaslased teevad #% rohkem kahju', kaaslE: 'kaaslastel on #% rohkem elu',
   vsKoolnu: '+#% kahju koolnute vastu', vsLoom: '+#% kahju loomade vastu', vsOlend: '+#% kahju olendite vastu', vsRaud: '+#% kahju raudsete vastu', vsNimetu: '+#% kahju nimetute vastu', vsBoss: '+#% kahju bosside vastu', vsEliit: '+#% kahju eliitide vastu',
   uim: '#% võimalus uimastada', aegl: '#% võimalus aeglustada', jaat: '#% võimalus jäätada', polet: '#% võimalus süüdata', veri: '#% võimalus panna veritsema', myrgi: '#% võimalus mürgitada',
-  osk: '+# oskusele „@"', haru: '+# haru „@" oskustele', oskK: '+# kõigile oskustele',
+  osk: '+# oskusele „@“', haru: '+# haru „@“ oskustele', oskK: '+# kõigile oskustele',
   vesi: 'käid üle vee',
   oskm: '@',                                                           // ['oskm', oskus, 'kahju'|'ala'|'lask'|'korda'|'hind'|'taast'|'kestus'|'liik', väärtus]: muudab üht oskust
   eri: '@'                                                             // eriväe kirjelduse annab R.eri[id].kirjeldus(p)
@@ -97,8 +97,8 @@ R.modTekst = m => {
   const [id, a, b] = m, t = R.MOD[id]; if (!t) return id + ' ' + a;
   if (id === 'eri') { const e = R.eri && R.eri[a]; return e ? e.kirjeldus(m.slice(2)) : 'erivägi ' + a; }
   if (id === 'oskm') {
-    const q = R.oskused && R.oskused[a], n = '„' + (q ? q.n : a) + '"', v = m[3], p = (v < 0 ? '−' : '+') + Math.abs(v);
-    return n + ': ' + ({ kahju: p + '% kahju', ala: p + '% mõjuala', lask: R.palju(p + ' ' + ((q && q.lasunimi) || 'lasku'), v), korda: 'kordub veel ' + v + (v === 1 ? ' korra' : ' korda'), hind: p + '% väe hind', taast: 'taastub ' + v + '% kiiremini', kestus: p + '% kestus', liik: 'kahju on ' + ((R.KAHJU[v] || {}).om || v) }[b] || b + ' ' + v);
+    const q = R.oskused && R.oskused[a], n = '„' + (q ? q.n : a) + '“', v = m[3], p = (v < 0 ? '−' : '+') + Math.abs(v);
+    return n + ': ' + ({ kahju: p + '% kahju', ala: p + '% mõjuala', lask: R.palju(p + ' ' + ((q && q.lasunimi) || '{lask|lasku}'), v), korda: 'kordub veel ' + v + (v === 1 ? ' korra' : ' korda'), hind: p + '% väekulu', taast: 'taastub ' + v + '% kiiremini', kestus: p + '% kestust', liik: 'kahju on ' + ((R.KAHJU[v] || {}).om || v) }[b] || b + ' ' + v);
   }
   const arv = v => String(Math.round(v * 10) / 10).replace('.', ',').replace('-', '−');
   let s = t; if (typeof a === 'number' && a < 0) s = s.replace('+#', '#');

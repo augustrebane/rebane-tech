@@ -12,10 +12,11 @@
    1.12 raamat ja kaart ütlevad õigesti ka siis, kui otsitavad vastased on siinsamas; jälgija tekst vahetub uude paika jõudes kohe
    1.13 kahekesi koos mängimine (proov): kutse kood, ühine maailm ja vastased, kummalgi oma saak; kes ühenduse kaotab, saab sama koodiga tagasi
    1.14 koos mängimine sobib ka oma kontodega lehele: kutse link, sisselogimine kutse aknast, telefonis linki jagada
-   1.15 eseme vaatel on alati sulgemise rist ja kaardi kohal vaba riba (pikk ese täitis telefonis terve ekraani ja sealt ei pääsenud välja) */
+   1.15 eseme vaatel on alati sulgemise rist ja kaardi kohal vaba riba (pikk ese täitis telefonis terve ekraani ja sealt ei pääsenud välja)
+   1.16 eesti keele toimetus: üle 800 parandatud lause (vestlused, raamat, esemed, oskused, liides); arvu 1 järel on õige sõnavorm (+1 löök) */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.15', aeg: '24.12.2026' };
+R.versioon = { nr: '1.16', aeg: '24.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

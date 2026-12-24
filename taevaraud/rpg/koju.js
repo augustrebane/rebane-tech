@@ -15,8 +15,8 @@
 const R = G.RPG = G.RPG || {}, Z = R.koju = R.koju || {}, KODU = 'kyla'; const num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
 Z.KESTUS = { koju: 3, tagasi: 1.6 };
 Z.MIKS = {
-  koju: { haav: 'Löök katkestas. Proovi vaiksemas kohas.', samm: 'Seisa paigal, kuni Ell sind hüüab.', tegu: 'Seisa paigal, kuni Ell sind hüüab.', boss: 'Siin läks valjuks. Küla hüüd enam ei kosta.' },
-  tagasi: { haav: 'Löök katkestas.', samm: 'Seisa hetk paigal, siis viib nael su tagasi.', tegu: 'Seisa hetk paigal, siis viib nael su tagasi.' }
+  koju: { haav: 'Löök segas vahele. Proovi vaiksemas kohas.', samm: 'Seisa paigal, kuni Ell sind hüüab.', tegu: 'Seisa paigal, kuni Ell sind hüüab.', boss: 'Siin läks valjuks. Küla hüüd enam ei kosta.' },
+  tagasi: { haav: 'Löök segas vahele.', samm: 'Seisa hetk paigal, siis viib nael su tagasi.', tegu: 'Seisa hetk paigal, siis viib nael su tagasi.' }
 };
 const ala = id => (R.maailm && R.maailm.alad && R.maailm.alad[id]) || null, nimi = id => (ala(id) || {}).nimi || '';
 Z.seis = m => {

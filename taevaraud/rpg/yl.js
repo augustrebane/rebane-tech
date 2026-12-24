@@ -98,7 +98,7 @@ const hoiult = (K, V) => { const E = edu(K); for (const e of E.hoiul.slice()) if
 const bossiNimi = (K, boss, V) => { const s = LG().nimeSeis ? LG().nimeSeis(K, boss) : null, E = edu(K); if (!s || !s.valmis || E.nimed.includes(s.nimi)) return; E.nimed.push(s.nimi); V.push({ liik: 'nimi', boss, nimi: s.nimi }); };
 const saiNime = (K, n, V) => {
   const E = edu(K); if (E.nimed.includes(n)) return; E.nimed.push(n); const B = LG().bossid || {}, b = Object.keys(B).find(k => B[k].toeline === n), T = LG().seitse || {}, s = Object.keys(T).find(k => T[k].nimi === n);
-  if (b && !E.bossid[b]) V.push({ liik: 'nimi', boss: b, nimi: n }); else V.push({ liik: 'koht', nimi: n, tekst: s ? 'Üks seitsmest: ' + T[s].amet + '. Nüüd on tal jälle nimi.' : 'Nüüd sa tead, kes ta oli.' });
+  if (b && !E.bossid[b]) V.push({ liik: 'nimi', boss: b, nimi: n }); else V.push({ liik: 'koht', nimi: n, tekst: s ? 'Üks Seitsmest: ' + T[s].amet + '. Nüüd on tal jälle nimi.' : 'Nüüd sa tead, kes ta oli.' });
 };
 
 /* ---------- Teod ---------- */
@@ -234,7 +234,7 @@ const suuna = (K, s) => {
 };
 Y.aktiivsed = K => {
   if (!K) return []; const E = edu(K), V = []; for (const id of kasil(K)) { const y = YL()[id], e = etapp(K, id), q = E.yl[id], s = e.siht || {}; V.push({ id, nimi: y.nimi, pea: y.pea ? 1 : 0, peatykk: y.peatykk, etapp: { id: e.id, tekst: tekst(K, e.tekst), siht: s }, tekst: tekst(K, e.tekst), n: s.k === 'leia' ? leitud(K, s.asi) : q.n, vaja: s.n > 1 ? s.n : 0, siht: suuna(K, s) }); }
-  if (E.lipud.lopp && !E.kaev.parim && ALAD().kaev) V.push({ id: 'kaev', nimi: ALAD().kaev.nimi, pea: 0, peatykk: 6, etapp: { id: 'alla', tekst: 'Küla kaevul ei ole põhja. Mine kaevu juurde ja lase end alla.', siht: { k: 'joua', ala: 'kaev' } }, tekst: 'Küla kaevul ei ole põhja. Mine kaevu juurde ja lase end alla.', n: 0, vaja: 0, siht: E.ala === 'kyla' ? { k: 'kasuta', obj: 'kaev', ala: 'kyla' } : { k: 'joua', ala: 'kyla' } });
+  if (E.lipud.lopp && !E.kaev.parim && ALAD().kaev) V.push({ id: 'kaev', nimi: ALAD().kaev.nimi, pea: 0, peatykk: 6, etapp: { id: 'alla', tekst: 'Külakaevul ei ole põhja. Mine kaevu juurde ja lase end alla.', siht: { k: 'joua', ala: 'kaev' } }, tekst: 'Külakaevul ei ole põhja. Mine kaevu juurde ja lase end alla.', n: 0, vaja: 0, siht: E.ala === 'kyla' ? { k: 'kasuta', obj: 'kaev', ala: 'kyla' } : { k: 'joua', ala: 'kyla' } });
   return V.sort((a, b) => b.pea - a.pea);
 };
 

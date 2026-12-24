@@ -68,7 +68,7 @@ L.baasid = {
   koot1: { n: 'Rehekoot', liik: 'koot', al: 1, x: 1, imp: [['uim', .8]], lause: 'Kolm põlve on sellega vilja peksnud. Varb on kulunud, vili läinud.', pilt: 'lihtne viljakoot: pikk kasepuust vars ja lühem jäme varb, mida hoiab koos nahkrihm; puit kulunud heledaks' },
   koot2: { n: 'Tammekoot', liik: 'koot', al: 10, x: 1.02, imp: [['uim', 1]], lause: 'Raske pool on tammest. Kerget poolt sellel ei ole.', pilt: 'raske viljakoot tumedast tammest, varb kuuetahuline ja jäme, rihm topelt' },
   koot3: { n: 'Rautatud koot', liik: 'koot', al: 20, x: 1.04, imp: [['uim', 1.15]], lause: 'Naelad löödi sisse siis, kui vilja enam ei olnud.', pilt: 'viljakoot, mille varb on rautatud vitstega ja täis löödud sepanaelu, roostes' },
-  koot4: { n: 'Kettkoot', liik: 'koot', al: 30, x: 1.06, imp: [['uim', 1.3]], lause: 'Kett kõlab enne, kui hoop tuleb. Vahel piisab sellest.', pilt: 'sõjakoot: pikk vars, kolm lüli raudketti ja raudvitstega nuiapea' },
+  koot4: { n: 'Kettkoot', liik: 'koot', al: 30, x: 1.06, imp: [['uim', 1.3]], lause: 'Kett kõliseb enne, kui hoop tuleb. Vahel piisab sellest.', pilt: 'sõjakoot: pikk vars, kolm lüli raudketti ja raudvitstega nuiapea' },
   vikat1: { n: 'Heinavikat', liik: 'vikat', al: 1, x: 1, imp: [['veri', .9]], lause: 'Käepide on kulunud kahe käe järgi. Need käed ei olnud sinu.', pilt: 'tavaline heinavikat: pikk kõver löe, kaks käepidet, kitsas kaarjas tera' },
   vikat2: { n: 'Rukkivikat', liik: 'vikat', al: 10, x: 1.02, imp: [['veri', 1]], lause: 'Rukis jäi sel suvel lõikamata.', pilt: 'rukkivikat vitstest rehaga löe küljes, tera laiem' },
   vikat3: { n: 'Sõjavikat', liik: 'vikat', al: 20, x: 1.04, imp: [['veri', 1.1], ['ala', .4]], lause: 'Tera on pööratud püsti. Heina sellega enam ei tehta.', pilt: 'sõjavikat: tera on needitud varre otsa püsti nagu odal, hambuline selg' },
@@ -77,13 +77,13 @@ L.baasid = {
   kirves2: { n: 'Tahukirves', liik: 'kirves', al: 10, x: 1.02, imp: [['kritk', .9]], lause: 'Sellega tahuti palke majale, mis jäi katuseta.', pilt: 'laia teraga tahukirves, vars kõver, teral sepamärk' },
   kirves3: { n: 'Sõjakirves', liik: 'kirves', al: 20, x: 1.04, imp: [['kritk', 1.05]], lause: 'Vanaisa ütles, et see on puude jaoks. Puud teadsid paremini.', pilt: 'habemega sõjakirves, pikk vars rautatud, teral hõbedane lookjoon' },
   kirves4: { n: 'Timukakirves', liik: 'kirves', al: 30, x: 1.06, imp: [['kritk', 1.25]], lause: 'Timukas jättis selle paku külge. Talle oli palk maksmata.', pilt: 'väga lai poolkuukujuline timukakirves, must raud, nahaga mähitud vars' },
-  mook1: { n: 'Lühimõõk', liik: 'mook', al: 1, x: 1, imp: [['krit', .7]], lause: 'Kroonu märk on viilitud maha. Kiiruga.', pilt: 'lühike sirge mõõk, lihtne ristkaitse, nahkne käepide, tera roostetäpiline' },
+  mook1: { n: 'Lühimõõk', liik: 'mook', al: 1, x: 1, imp: [['krit', .7]], lause: 'Kroonu märk on maha viilitud. Kiiruga.', pilt: 'lühike sirge mõõk, lihtne ristkaitse, nahkne käepide, tera roostetäpiline' },
   mook2: { n: 'Kroonumõõk', liik: 'mook', al: 10, x: 1.02, imp: [['krit', .9]], lause: 'Igal sõduril oli selline. Igal haual ei ole.', pilt: 'Rootsi sõduri sirge mõõk vasest korvkaitsega' },
   mook3: { n: 'Ratsamõõk', liik: 'mook', al: 20, x: 1.04, imp: [['krit', 1], ['kiirus', .3]], lause: 'Hobust enam ei ole. Kõrgust mäletab mõõk ise.', pilt: 'pikk kergelt kaardus ratsamõõk, messingist kaitse, punane tutt' },
   mook4: { n: 'Rüütlimõõk', liik: 'mook', al: 30, x: 1.06, imp: [['krit', 1.25]], lause: 'Vanem kui mõis. Keegi on seda kogu aeg teritanud.', pilt: 'keskaegne lai rüütlimõõk, sirge ristkaitse, ümar nupp, verevagu teral' },
   kilp1: { n: 'Laudkilp', liik: 'kilp', al: 1, x: .95, blokk: 14, imp: [], lause: 'Pool aidaust. Teine pool jäi ukse ette.', pilt: 'laudadest naelutatud kilp, üks uksehing on küljes' },
   kilp2: { n: 'Nahkkilp', liik: 'kilp', al: 10, x: 1, blokk: 16, imp: [], lause: 'Härg, kelle nahk see on, elas kauem kui peremees.', pilt: 'ümar puukilp härjanahaga kaetud, naastud äärel' },
-  kilp3: { n: 'Rautatud kilp', liik: 'kilp', al: 20, x: 1.05, blokk: 18, imp: [], lause: 'Mõlkides on näha, kust poolt tuldi.', pilt: 'raudvitstega puukilp, keskel raudkumerus, mõlgid' },
+  kilp3: { n: 'Rautatud kilp', liik: 'kilp', al: 20, x: 1.05, blokk: 18, imp: [], lause: 'Mõlkidest on näha, kust poolt tuldi.', pilt: 'raudvitstega puukilp, keskel raudkumerus, mõlgid' },
   kilp4: { n: 'Väravakilp', liik: 'kilp', al: 30, x: 1.25, blokk: 21, imp: [['liik', -.3]], lause: 'Seda ei kanta. Sellega seistakse.', pilt: 'kõrge kandiline raudplaatidest kilp nagu väravapool, needid ja lukuauk' },
   vibu1: { n: 'Kadakavibu', liik: 'vibu', al: 1, x: 1, imp: [['kiirus', .5]], lause: 'Kadakas ei murdu. Ta jätab meelde.', pilt: 'lihtne kadakapuust vibu, koor on veel küljes, linane nöör' },
   vibu2: { n: 'Jahivibu', liik: 'vibu', al: 10, x: 1.02, imp: [['kiirus', .6]], lause: 'Nöör on uus, vibu vana ja kütt kadunud.', pilt: 'siledaks kulunud jahivibu, käepide mähitud põdranahaga' },
@@ -99,7 +99,7 @@ L.baasid = {
   nuga2: { n: 'Vöönuga', liik: 'nuga', al: 10, x: 1.02, imp: [['krit', .85]], lause: 'Igal mehel oli selline. Naistel oli teravam.', pilt: 'vöönuga vasest otsikuga nahktupes' },
   nuga3: { n: 'Jahinuga', liik: 'nuga', al: 20, x: 1.04, imp: [['krit', 1]], lause: 'Tupp on vanem kui tera ja tera vanem kui sina.', pilt: 'lai jahinuga sarvest käepidemega, tera seljal hambad' },
   nuga4: { n: 'Nülginuga', liik: 'nuga', al: 30, x: 1.06, imp: [['krit', 1.1], ['veri', .8]], lause: 'Nahk tuleb ära ühe tõmbega. Küsimus on, kelle.', pilt: 'kõver nülginuga musta luust käepidemega, teral konks' },
-  sau1: { n: 'Kasekepp', liik: 'sau', al: 1, x: 1, imp: [['loitsuk', .5]], lause: 'Kooris on tähed. Need ei ole tähestikust.', pilt: 'kõver kasest kepp, valgesse koorde on lõigatud märgid' },
+  sau1: { n: 'Kasekepp', liik: 'sau', al: 1, x: 1, imp: [['loitsuk', .5]], lause: 'Koores on tähed. Need ei ole tähestikust.', pilt: 'kõver kasest kepp, valgesse koorde on lõigatud märgid' },
   sau2: { n: 'Pihlakasau', liik: 'sau', al: 10, x: 1.02, imp: [['loitsuk', .6], ['vhing', .5]], lause: 'Pihlakas peab kurja eemal. Oleneb, kumb pool on kuri.', pilt: 'pihlakane sau, otsas kuivanud marjakobar ja punane lõng' },
   sau3: { n: 'Juursau', liik: 'sau', al: 20, x: 1.04, imp: [['loitsuk', .7], ['kestus', .5]], lause: 'See kasvas allapoole.', pilt: 'keerdunud juurest sau, otsas haarab juur kivi' },
   sau4: { n: 'Tammesau', liik: 'sau', al: 30, x: 1.06, imp: [['loitsuk', .9], ['vagi', .5]], lause: 'Tamm andis oksa ise. Nii vähemalt räägitakse.', pilt: 'jäme tume tammesau, ülemine ots nagu hargnev sarv, raudvits all' },
@@ -109,13 +109,13 @@ L.baasid = {
   raamat1: { n: 'Aabits', liik: 'raamat', al: 1, x: 1, imp: [['vagi', .8]], lause: 'Esimesel lehel on kukk. Keegi on tal silmad välja torganud.', pilt: 'õhuke kulunud aabits, kaanel kukk' },
   raamat2: { n: 'Lauluraamat', liik: 'raamat', al: 13, x: 1, imp: [['vagi', .9], ['loitsuk', .4]], lause: 'Viisid on alles. Ühest laulust on üks sõna välja lõigatud.', pilt: 'paks nahkköites lauluraamat, vasest klambrid, üks leht lõigatud' },
   raamat3: { n: 'Nõiaraamat', liik: 'raamat', al: 26, x: 1, imp: [['vagi', 1.1], ['loitsuk', .6]], lause: 'Viimane lehekülg on tühi ja alati soe.', pilt: 'tume käsitsi õmmeldud raamat, kaanel joonitud silmad ja sõlmed' },
-  latern1: { n: 'Tallilatern', liik: 'latern', al: 1, x: 1, imp: [['valgus', 1]], lause: 'Rippus tallis seitse talve ja ei süüdanud kordagi põhku.', pilt: 'plekist tallilatern sarvplaatidega, tuhm küünal sees' },
+  latern1: { n: 'Tallilatern', liik: 'latern', al: 1, x: 1, imp: [['valgus', 1]], lause: 'Rippus tallis seitse talve ega süüdanud kordagi põhku.', pilt: 'plekist tallilatern sarvplaatidega, tuhm küünal sees' },
   latern2: { n: 'Vahilatern', liik: 'latern', al: 13, x: 1, imp: [['valgus', 1], ['vhing', .6]], lause: 'Vahimees jäi magama. Latern ei jäänud.', pilt: 'kandiline raudlatern klaasidega, rõngas peal, ere leek' },
   latern3: { n: 'Hingelatern', liik: 'latern', al: 26, x: 1, imp: [['valgus', 1.2], ['kaaslK', .6]], lause: 'Põleb ainult siis, kui keegi seda vaatab.', pilt: 'mustaks tõmbunud vasklatern, sees sinakas leek näoga' },
   pea1: { n: 'Villamüts', liik: 'pea', al: 1, x: .8, raskus: 1, imp: [['vkylm', .5]], lause: 'Kootud kiiruga. Kõrvad jäid välja.', pilt: 'hall kootud villamüts punase äärega' },
   pea2: { n: 'Läkiläki', liik: 'pea', al: 7, x: .9, raskus: 1, imp: [['vkylm', .7]], lause: 'Rebane, jänes ja üks, keda müüja ei nimetanud.', pilt: 'karvamüts kõrvaklappidega, mitut värvi karusnahk' },
   pea3: { n: 'Viltkaabu', liik: 'pea', al: 15, x: .9, raskus: 1, imp: [['leid', .4], ['vagi', .4]], lause: 'Äär on allapoole painutatud, et nägu ei oleks näha.', pilt: 'must laia äärega viltkaabu, ühel küljel kuivanud oks' },
-  pea4: { n: 'Raudkübar', liik: 'pea', al: 21, x: 1.1, raskus: 2, imp: [['elu', .4]], lause: 'Mõlk on tagant. Omanik jooksis.', pilt: 'lihtne raudne äärega kiiver, mõlk taga, nahkrihm' },
+  pea4: { n: 'Raudkübar', liik: 'pea', al: 21, x: 1.1, raskus: 2, imp: [['elu', .4]], lause: 'Mõlk on taga. Omanik jooksis.', pilt: 'lihtne raudne äärega kiiver, mõlk taga, nahkrihm' },
   pea5: { n: 'Visiirkiiver', liik: 'pea', al: 31, x: 1.3, raskus: 3, imp: [['vahem', .5]], lause: 'Seestpoolt on silmade kõrgusele kriibitud kaks risti.', pilt: 'vana rüütlikiiver liikuva visiiriga, roostejooned' },
   ryy1: { n: 'Takusärk', liik: 'ryy', al: 1, kuni: 12, x: .75, raskus: 1, imp: [['vaist', .6]], lause: 'Kare nagu sõna, mida ei oleks pidanud ütlema.', pilt: 'kare takune särk nööriga kaelas, õmblused jämedad' },
   ryy2: { n: 'Vammus', liik: 'ryy', al: 5, kuni: 22, x: .85, raskus: 1, imp: [['elu', .4]], lause: 'Hõlma all on tasku. Taskus on kuivanud leib.', pilt: 'hall villane vammus, punased paelad, kõrge krae' },
@@ -126,7 +126,7 @@ L.baasid = {
   ryy7: { n: 'Kirikukuub', liik: 'ryy', al: 24, x: .85, raskus: 1, imp: [['vagi', .9], ['loitsuk', .5]], lause: 'Must, puhas ja liiga suur. Kuulus kellelegi, keda usuti.', pilt: 'pikk must kirikukuub, valge krae, rida väikesi nööpe' },
   kindad1: { n: 'Villakindad', liik: 'kindad', al: 1, x: .8, imp: [['vkylm', .3]], lause: 'Kiri lõpeb pöidla juures. Kudujal sai aeg otsa.', pilt: 'kootud kirikindad, tähemuster, pöial poolik' },
   kindad2: { n: 'Nahkkindad', liik: 'kindad', al: 10, x: .95, imp: [['krit', .35]], lause: 'Parem kinnas on rohkem kulunud. Vasakul ei olnud midagi hoida.', pilt: 'pruunid nahkkindad, parem kulunud läikima' },
-  kindad3: { n: 'Rautatud kindad', liik: 'kindad', al: 20, x: 1.15, imp: [['raudK', .35]], lause: 'Rusikas läheb ise kokku.', pilt: 'nahkkindad raudliistudega sõrmenukkidel' },
+  kindad3: { n: 'Rautatud kindad', liik: 'kindad', al: 20, x: 1.15, imp: [['raudK', .35]], lause: 'Käsi tõmbub ise rusikasse.', pilt: 'nahkkindad raudliistudega sõrmenukkidel' },
   kindad4: { n: 'Soomuskindad', liik: 'kindad', al: 30, x: 1.35, imp: [['kritk', .4]], lause: 'Loe sõrmed üle. Enne ja pärast.', pilt: 'raudsed soomuskindad, liigendatud sõrmed' },
   saapad1: { n: 'Pastlad', liik: 'saapad', al: 1, x: .75, imp: [['liik', .5]], lause: 'Üks nahk, üks pael ja kogu ilm ees.', pilt: 'pehmest nahast pastlad pika paelaga' },
   saapad2: { n: 'Säärikud', liik: 'saapad', al: 10, x: .95, imp: [['liik', .6]], lause: 'Tallas on augud, aga need on ausalt käidud.', pilt: 'kõrged määritud säärikud, tald paigatud' },
@@ -261,7 +261,7 @@ L.OSKUSED = {
   noid: {
     tulepikne: { g: 'Tulehoidja', o: { tulekera: ['Tulekera', 'kahju ala lask'], piksenool: ['Piksenoole', 'kahju lask hind'], tulering: ['Tuleringi', 'kahju ala kestus'], kouehaal: ['Kõuehääle', 'kahju ala kestus'], hooguvsyda: ['Hõõguva südame'], pinge: ['Pinge'] } },
     vesiudu: { g: 'Vihmakutsuja', o: { jaanool: ['Jäänoole', 'kahju lask hind'], halla: ['Halla', 'kahju ala taast'], udukate: ['Udukatte', 'ala kestus taast'], veepeegel: ['Veepeegli', 'kahju kestus taast'], kylmveri: ['Külma vere'], allikas: ['Allika'] } },
-    hinged: { g: 'Hingedekutsuja', o: { hingekutse: ['Hingekutse', 'kahju lask kestus'], eluimu: ['Eluimu', 'kahju lask hind'], needmine: ['Needmise', 'kahju ala kestus'], esivanemad: ['Esivanemate ringi', 'kahju lask kestus'], surnutetark: ['Surnute tarkuse'], hingehind: ['Hinge hinna'] } }
+    hinged: { g: 'Hingedekutsuja', o: { hingekutse: ['Hingekutse', 'kahju lask kestus'], eluimu: ['Eluimu', 'kahju lask hind'], needmine: ['Needmise', 'kahju ala kestus'], esivanemad: ['Esivanemate ringi', 'kahju lask kestus'], surnutetark: ['Surnute targa'], hingehind: ['Hinge hinna'] } }
   }
 };
 const MUUTJA = { kahju: 'jõuga', ala: 'laiusega', lask: 'lisaga', hind: 'kergusega', taast: 'kärsitusega', kestus: 'kestusega' };
@@ -332,7 +332,7 @@ for (const id in L.margid) { const m = L.margid[id]; m.id = id; m.talu = m.n + '
    talud: millised märgid peavad ühes esemes olema (kordused loevad); m kordajad (negatiivne = hind); eri erivägi; miks: talude lugu, millest side selgub */
 L.SIDELIIGID = { abielu: 'Abielu', vaen: 'Vaen', volg: 'Võlg', soprus: 'Sõprus', sugulus: 'Sugulus' };
 L.sidemed = {
-  kolmpaeva:    { n: 'Kolm päeva abielu', liik: 'abielu', talud: ['tammiku', 'rebase'], m: [['kahjup', .5], ['krit', .6], ['elup', .6]], miks: 'Rebase Leenu läks Tammikule mehele, noorema venna Hansu juurde. Kolmandal päeval tuli nekrutivanker.' },
+  kolmpaeva:    { n: 'Kolm päeva abielu', liik: 'abielu', talud: ['tammiku', 'rebase'], m: [['kahjup', .5], ['krit', .6], ['elup', .6]], miks: 'Rebase Leenu läks Tammikule mehele, noorimale vennale Hansule. Kolmandal päeval tuli nekrutivanker.' },
   pulmakindad:  { n: 'Pulmakindad', liik: 'abielu', talud: ['kadaka', 'mere'], m: [['vkylm', 1.2], ['elu', .8], ['kiirus', .6]], miks: 'Kadaka Mari kudus Mere Toomasele pulmakindad. Pärast tormi leiti need aeru küljest, sõrmed ümber puu.' },
   kaasavara:    { n: 'Ämber kaasavaraks', liik: 'abielu', talud: ['koidu', 'allika'], m: [['eluT', .9], ['vagiT', .8], ['jook', .8]], miks: 'Koidu peremees tõi naise Allikalt. Kaasavaraks anti ämber vett kaevust, mis ei kuivanud ka näljaajal.' },
   seppjanoid:   { n: 'Sepp ei karda tuld', liik: 'abielu', talud: ['sepa', 'pihlaka'], m: [['tulip', 1], ['vtuli', 1], ['kahjup', .4]], miks: 'Sepa noorem poeg võttis naise Pihlakalt, kui teised juba nõidadest rääkisid. Sepp ei karda tuld.' },
@@ -341,25 +341,25 @@ L.sidemed = {
   yhelehmaparast:{ n: 'Ühe lehma pärast', liik: 'vaen', talud: ['karja', 'hundi'], m: [['kahjup', 1.1], ['eluI', .9], ['elup', -1.6]], miks: 'Karja talu lehm kadus ja Hundi trepil oli verd. Rohkem tõendeid ei küsitud. Lehm tuli kahe päeva pärast ise koju.' },
   valekaal:     { n: 'Vale kaal', liik: 'vaen', talud: ['veski', 'nurme'], m: [['kritk', 1.6], ['raha', 1.4], ['kaitsep', -1.8]], miks: 'Mölder kaalus Nurme vilja kolm aastat enda kasuks. Nurme peremees oskas arvutada ja ootas kolm aastat, enne kui seda ütles.' },
   kolmristi:    { n: 'Kolm risti kaebekirjal', liik: 'vaen', talud: ['nurme', 'pihlaka'], m: [['tuliK', 1.7], ['tulip', 1], ['vtuli', -1.6]], miks: 'Kaebekirjal Pihlaka pere peale oli kolm risti. Kõik kolm tõmbas Nurme peremees, sest Pihlaka põld oli tema põllu kõrval.' },
-  aedvahel:     { n: 'Aed läbi õue', liik: 'vaen', talud: ['kivi', 'saare'], m: [['kaitsep', 2], ['vahem', 1.1], ['liik', -.7]], miks: 'Saare kaksikud läksid tülli ja lasid Kivi vanamehel aia läbi õue laduda. Süüa käisid mõlemad ikka ühes köögis.' },
+  aedvahel:     { n: 'Aed läbi õue', liik: 'vaen', talud: ['kivi', 'saare'], m: [['kaitsep', 2], ['vahem', 1.1], ['liik', -.7]], miks: 'Saare kaksikud läksid tülli ja lasid Kivi vanamehel aia läbi õue laduda. Söömas käisid mõlemad ikka ühes köögis.' },
   hundijaht:    { n: 'Rebasel olid koerad', liik: 'vaen', talud: ['hundi', 'rebase'], m: [['liik', .8], ['vaist', 1.3], ['kiirus', .8], ['kaitsep', -1.5]], miks: 'Kui Hundi peremeest metsa aeti, olid koerad ees ja koerad olid Rebase omad.' },
   veevolg:      { n: 'Veevõlg', liik: 'volg', talud: ['nurme', 'allika'], m: [['vagi', .9]], eri: ['side_vesi', 100, 50], miks: 'Näljaajal viis Nurme talu Allika kaevust vett voorimehega. Maksmine jäi sügiseks ja sügist Nurmel enam ei olnud.' },
   jahuvolg:     { n: 'Jahuvõlg', liik: 'volg', talud: ['veski', 'tammiku'], m: [['joud', .7]], eri: ['side_jahu', 45, 15], miks: 'Tammiku vennad läksid nekrutiks ja jahu jäi maksmata. Mölder kirjutas võla nende nimede alla, sest nimed olid alles.' },
   ankruvolg:    { n: 'Võlgu võetud ankur', liik: 'volg', talud: ['sepa', 'mere'], m: [['kaitse', .8]], eri: ['side_ankur', 35, 5], miks: 'Mere mehed võtsid Sepalt ankru võlgu. Ankur tuli randa tagasi, mehed mitte, ja sepp ei võtnud seda vastu.' },
-  reisiraha:    { n: 'Reisiraha', liik: 'volg', talud: ['kivi', 'toome'], m: [['liik', .7], ['taast', .8]], eri: ['side_reis', 2], miks: 'Kivi vanamees andis Toome poisile reisiraha. „Tagasi tood siis, kui tuled," ütles ta ja ladus edasi.' },
+  reisiraha:    { n: 'Reisiraha', liik: 'volg', talud: ['kivi', 'toome'], m: [['liik', .7], ['taast', .8]], eri: ['side_reis', 2], miks: 'Kivi vanamees andis Toome poisile reisiraha. „Tagasi tood siis, kui tuled,“ ütles ta ja ladus edasi.' },
   nimevolg:     { n: 'Nimevõlg', liik: 'volg', talud: ['koidu', 'tuhja'], m: [['vhing', 1]], eri: ['side_nimi', 180, 40], miks: 'Tühja talu rahvas maeti Koidu mulda. Kelle kõrvale, seda enam ei teata, ja vabandust ei ole keegi palunud.' },
   yhespingis:   { n: 'Kirikus ühes pingis', liik: 'soprus', talud: ['hundi', 'pihlaka'], m: [['kahjup', .4], ['kaaslK', 1.4], ['hingp', .6]], miks: 'Üht peeti libahundiks, teist nõiaks. Kirikus istusid nad ühes pingis, sest teistesse pinkidesse neid ei lastud.' },
   laulkaldal:   { n: 'Laul kaldal', liik: 'soprus', talud: ['luige', 'mere'], m: [['eluT', 1.2], ['kaaslE', 1.4], ['vkylm', .6]], miks: 'Luige laulja laulis kaldal, kuni paadid koju tulid. Tormiööl laulis ta hommikuni.' },
   mesivesi:     { n: 'Mesi vee vastu', liik: 'soprus', talud: ['manni', 'allika'], m: [['jook', 1.4], ['eluTap', 1], ['kaaslE', .9]], miks: 'Männi viis Allikale mett ja sai vastu vett. Kumbki pool arvet ei pidanud.' },
   aedkarjale:   { n: 'Aed karjale', liik: 'soprus', talud: ['kivi', 'karja'], m: [['kaitse', 1.2], ['kaaslE', 1.5], ['elu', .6]], miks: 'Kivi ladus Karja loomadele aia. Kivid andis Karja põld, neid jagus.' },
-  poidlakiri:   { n: 'Pöidla kiri', liik: 'soprus', talud: ['kadaka', 'rebase'], m: [['krit', .8], ['kiirus', .7], ['kaaslK', .8]], miks: 'Kadaka tütred õpetasid Rebase Leenut kudumist. Pöidla juures läks tal kiri alati sassi ja nii jäigi.' },
+  poidlakiri:   { n: 'Pöidla kiri', liik: 'soprus', talud: ['kadaka', 'rebase'], m: [['krit', .8], ['kiirus', .7], ['kaaslK', .8]], miks: 'Kadaka tütred õpetasid Rebase Leenut kuduma. Pöidla juures läks tal kiri alati sassi ja nii jäigi.' },
   kaksikud:     { n: 'Kaksikud', liik: 'sugulus', talud: ['saare', 'saare'], m: [['pikneK', .5]], eri: ['side_kaksik', 12], miks: 'Saare kaksikud olid nii ühte nägu, et ema tegi ühele söega täpi ninale. Pärast unustas ta, kummale.' },
   kolmvenda:    { n: 'Kolm venda', liik: 'sugulus', talud: ['tammiku', 'tammiku', 'tammiku'], m: [['joud', 1.4], ['kahjup', .8], ['visa', 1]], miks: 'Tammiku kolm venda võeti nekrutiks ühel hommikul: Mart, Jaak ja Hans. Ema pani kõigile ühesuguse leiva kaasa.' },
   kolmpaadis:   { n: 'Kolm meest ühes paadis', liik: 'sugulus', talud: ['mere', 'mere', 'mere'], m: [['kylmp', 1.4], ['vkylm', 1.4], ['jaat', 1]], miks: 'Mere isa ja kaks poega läksid ühe paadiga, sest kolmest paadist oli terve ainult üks.' },
   seitseode:    { n: 'Seitse õde', liik: 'sugulus', talud: ['kadaka', 'kadaka', 'kadaka'], m: [['vkoik', 1.6], ['omad', 1], ['kiirus', .8]], miks: 'Kadaka peres oli seitse tütart ja neliteist kinnast. Üle ei jäänud kunagi ühtegi.' },
   vanaisavasar: { n: 'Vanaisa vasar', liik: 'sugulus', talud: ['sepa', 'koidu'], m: [['raudp', 1], ['kaitse', 1], ['vahem', .6]], miks: 'Sepp Laasi vanaisa oli Sepa talust. Laas elab Koidus, aga vasar tuli kaasa ja kõlab siiani teisiti kui teised.' },
   kumbneist:    { n: 'Kumb neist', liik: 'abielu', talud: ['tammiku', 'rebase', 'toome'], m: [['kahjup', .8], ['krit', 1], ['taast', 1], ['elup', .8]], miks: 'Toome poeg ja Tammiku Hans läksid ühe vankriga. Kirjas seisis, et üks neist on surnud. Kumb, seda Rebase Leenu ei saanud teada: tint oli laiali.' },
-  kolmruutu:    { n: '———', liik: 'sugulus', talud: ['tuhja', 'tuhja', 'tuhja'], m: [['oskK', 1], ['vsNimetu', 1.5], ['omad', 1.4]], miks: 'Kolm tühja ruutu kõrvuti. Keegi lõikas need aidaukse sisse ja ei öelnud, miks. Tühja talu lugu ongi see, et lugu ei ole.' }
+  kolmruutu:    { n: '———', liik: 'sugulus', talud: ['tuhja', 'tuhja', 'tuhja'], m: [['oskK', 1], ['vsNimetu', 1.5], ['omad', 1.4]], miks: 'Kolm tühja ruutu kõrvuti. Keegi lõikas need aidaukse sisse ega öelnud, miks. Tühja talu lugu ongi see, et lugu ei ole.' }
 };
 for (const id in L.sidemed) L.sidemed[id].id = id;
 
@@ -372,7 +372,7 @@ L.needused = {
   raskus:   { n: 'Koorma needus', o: 'raske', hea: [['kaitsep', 2.4], ['elup', 1.2]], hind: [['liik', -.9]], tekst: 'Kannad kedagi, keda sa ei näe.' },
   kiire:    { n: 'Kiirustaja needus', o: 'kiire', hea: [['kiirus', 1.7], ['liik', .5]], hind: [['vahem', -2.2]], tekst: 'Kes kiirustab, see ei kata ennast.' },
   janu:     { n: 'Janu needus', o: 'janune', hea: [['eluI', 1.9], ['kahjup', .5]], hind: [['eluT', -.9]], tekst: 'Kui sina ei löö, joob ta sinust.' },
-  vaikus:   { n: 'Vaikuse needus', o: 'vaikne', hea: [['taast', 1.8], ['kahjup', .7]], hind: [['vagiT', -.9]], tekst: 'Vägi läheb välja ja ei tule tagasi.' },
+  vaikus:   { n: 'Vaikuse needus', o: 'vaikne', hea: [['taast', 1.8], ['kahjup', .7]], hind: [['vagiT', -.9]], tekst: 'Vägi läheb välja ega tule tagasi.' },
   ahnus:    { n: 'Ahnuse needus', o: 'ahne', hea: [['leid', 2.2], ['raha', 2]], hind: [['kahjup', -.35], ['vahem', -1]], tekst: 'Käed on kogu aeg täis. Löömiseks jääb vähe.' },
   uni:      { n: 'Une needus', o: 'unine', hea: [['elup', 2], ['vahem', 1.4]], hind: [['kiirus', -.9], ['loitsuk', -.9]], tekst: 'Ta on väsinud. Nüüd oled sina ka.' },
   kadedus:  { n: 'Kadeduse needus', o: 'kade', hea: [['kahjup', 1.2], ['krit', .8]], hind: [['kaaslK', -1.6], ['kaaslE', -1.4]], tekst: 'Ta ei salli kedagi sinu kõrval.' },
@@ -380,7 +380,7 @@ L.needused = {
   hall:     { n: 'Halla needus', o: 'külmunud', hea: [['kylmK', 1.8], ['kylmp', 1]], hind: [['vkylm', -1.6]], tekst: 'Sõrmed jäävad kinni. Lahti võttes jääb midagi alles.' },
   ussipiim: { n: 'Ussipiima needus', o: 'mürgitatud', hea: [['myrkK', 1.8], ['myrkp', 1]], hind: [['vmyrk', -1.6]], tekst: 'Magus lõhn ei kao pestes.' },
   kaibja:   { n: 'Nõudja needus', o: 'nõudev', hea: [['oskK', 1], ['vagi', 1]], hind: [], eri: ['needus_kaibaja', 45], tekst: 'Keegi käib su järel ja küsib oma asja tagasi.' },
-  yksiopetus: { n: 'Ühe õpetuse needus', o: 'kangekaelne', hea: [['osk', 1.6, '?']], hind: [['kahjup', -.3]], tekst: 'Üht asja oskab ta väga hästi. Muud ei taha kuulda.' },
+  yksiopetus: { n: 'Ühe õpetuse needus', o: 'kangekaelne', hea: [['osk', 1.6, '?']], hind: [['kahjup', -.3]], tekst: 'Üht asja oskab ta väga hästi. Muust ei taha kuuldagi.' },
   isandaviha: { n: 'Isandaviha needus', o: 'vihkav', hea: [['vsBoss', 2.6], ['vsEliit', 1.8]], hind: [['kahjup', -.4]], tekst: 'Väikestega ta ei tegele.' },
   tyhikaivus: { n: 'Kaotaja needus', o: 'kaotav', hea: [['omad', 2.6]], hind: [['xp', -3], ['raha', -1.4]], tekst: 'Mis sa saad, seda sa kaotad. Mitte kõike.' }
 };
@@ -388,7 +388,7 @@ for (const id in L.needused) L.needused[id].id = id;
 
 /* ---------- Tooraine ja muud asjad, mis võivad maha kukkuda ---------- */
 L.tooraine = {
-  raud:   { n: 'Raud', os: 'rauda', kirjeldus: 'Sulatatud harilikest ja kirjatud esemetest. Laas saab sellega kõike, mis ei pea midagi mäletama.', pilt: 'väike must rauakang, sepahaamri jäljed' },
+  raud:   { n: 'Raud', os: 'rauda', kirjeldus: 'Sulatatud harilikest ja kirjatud esemetest. Laas saab sellest teha kõike, mis ei pea midagi mäletama.', pilt: 'väike must rauakang, sepahaamri jäljed' },
   kiri:   { n: 'Kirilõng', os: 'kirilõnga', kirjeldus: 'Kirjatud ja vägevatest esemetest lahti harutatud muster.', pilt: 'punasest ja sinisest lõngast viht' },
   hing:   { n: 'Hingeraud', os: 'hingerauda', kirjeldus: 'Jääb järele, kui sulatada ese, millel oli nimi. Soe ka talvel.', pilt: 'kahvatult helendav metallitilk peopesasuurusel kivil' },
   taevas: { n: 'Taevaraud', os: 'taevarauda', kirjeldus: 'Külm must kild, mille praod hõõguvad. Mäletab kõike, mis talle öeldakse.', pilt: 'must sakiline metallikild hõõguvpunaste pragudega' }

@@ -5,7 +5,7 @@ const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad ||
 const TAU = Math.PI * 2, piira = (v, a, b) => (v < a ? a : v > b ? b : v), num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
 
 U.esenimi = e => (e && R.loot && R.loot.nimi ? R.loot.nimi(e) : (e && e.nimi) || '');
-const PESANIMI = { sorm1: 'vasak sõrmus', sorm2: 'parem sõrmus' };
+const PESANIMI = { sorm1: 'vasak sõrm', sorm2: 'parem sõrm' };
 
 U.osad.ese = L => {
   const h = U.h, m = L.m;
@@ -48,7 +48,7 @@ U.osad.ese = L => {
   };
   L.vordlusEl = (e, pesa) => {
     const v = L.vordlus(e, pesa); if (!v || v.seljas) return null; if (!v.read.length) return v.vastu ? h('div.tr-vordlus', h('h4', 'Sama tugev kui ' + U.esenimi(v.vastu))) : null;
-    return h('div.tr-vordlus', h('h4', v.vastu ? 'Võrreldes: ' + U.esenimi(v.vastu) + (PESANIMI[v.pesa] ? ' (' + PESANIMI[v.pesa] + ')' : '') : 'See koht on tühi'), v.read.filter(q => q.v).map(q => h('div', h('span', q.n), h('b', { klass: q.hea ? 'tr-hea' : 'tr-halb' }, q.arv))), v.read.filter(q => !q.v && q.tekst).map(q => h('h4', q.tekst)));
+    return h('div.tr-vordlus', h('h4', v.vastu ? 'Võrdlus: ' + U.esenimi(v.vastu) + (PESANIMI[v.pesa] ? ' (' + PESANIMI[v.pesa] + ')' : '') : 'See koht on tühi'), v.read.filter(q => q.v).map(q => h('div', h('span', q.n), h('b', { klass: q.hea ? 'tr-hea' : 'tr-halb' }, q.arv))), v.read.filter(q => !q.v && q.tekst).map(q => h('h4', q.tekst)));
   };
   /* kaart üle ekraani koos nuppudega (telefon ja klõps arvutis). nupud: [element]; seljas: võrdle seljas olevaga */
   L.naitaEset = (e, nupud, o) => {

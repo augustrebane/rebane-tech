@@ -25,18 +25,18 @@ N('kuuniitja', { n: 'Kuu niitja', b: 'vikat1', al: 6, m: [['kahjup', .9], ['kiir
   omanik: 'Niitis öösiti, sest päevad kuulusid mõisale.', pilt: 'vikat, mille tera on õhuke kahvatult helendav kuusirp, vars kuuvalgusest hall' });
 N('naabrivikat', { n: 'Naabri vikat', b: 'vikat2', al: 9, m: [['kahjup', 1.2], ['kaaslK', 1], ['joud', .8]], p: [[25, 10, 3], [33, 11, 4], [42, 12, 5]],
   teod: [{ k: 'kulu', n: 800 }, { k: 'tapa', eliit: 1, n: 12 }], osad: [[['eluTap', 1]], [['kaaslE', 1]]], kust: ['veski', 'labidamees', 'kodukaija'],
-  omanik: 'Laenatud heinaajaks. Heinaaeg on ammu läbi.', pilt: 'kulunud vikat, varrele on lõigatud kaks erinevat peremärki, üks teise peale' });
+  omanik: 'Laenatud üheks päevaks. Heinaaeg on ammu läbi.', pilt: 'kulunud vikat, varrele on lõigatud kaks erinevat peremärki, üks teise peale' });
 /* ================= Kirved ================= */
 N('esimenekirves', { n: 'Esimene kirves', b: 'kirves2', al: 16, m: [['kahjup', 1.2], ['krit', 1], ['vsOlend', 1]], p: [[2, 90, 2], [2.5, 130, 2.3], [3, 180, 2.6]],
   teod: [{ k: 'krit', n: 150 }, { k: 'boss', id: 'suurtamm', n: 1 }], osad: [[['joud', 1]], [['kritk', 1]]], kust: ['suurtamm', 'kannukoll'],
-  omanik: 'Esimene löök pühasse tamme tehti sellega. Teist ei tahtnud keegi teha.', pilt: 'vana kirves, mille varrest ajab välja rohelist võsu ja teral on tardunud vaik' });
+  omanik: 'Esimene löök pühasse tamme löödi sellega. Teist ei tahtnud keegi lüüa.', pilt: 'vana kirves, mille varrest ajab välja rohelist võsu ja teral on tardunud vaik' });
 N('joululihunik', { n: 'Jõululihunik', b: 'kirves1', al: 4, m: [['kahjup', 1], ['vsLoom', 1], ['eluTap', 1]], p: [[160, 0], [210, 3], [270, 5]],
   teod: [{ k: 'tapa', liik: 'loom', n: 80 }, { k: 'tapa', t: ['mesikapp'], n: 8 }], osad: [[['visa', 1]], [['kritk', 1]]], kust: ['kelder', 'viinakook', 'mesikapp'],
   omanik: 'Küla lihunik, kellel jäid jõulud vahele. Siga elas temast kauem.', pilt: 'lai lihunikukirves, käepide seotud punase jõulupaelaga, teral kuivanud rasv' });
 /* ================= Mõõgad ================= */
 N('nekrutimook', { n: 'Nekruti mõõk', b: 'mook2', al: 10, m: [['kahjup', .8], ['visa', 1], ['eluL', .8]], p: [[7, 5], [9, 6], [11, 7]], pesi: 1,
   teod: [{ k: 'tapa', t: ['laskur'], n: 25 }, { k: 'mark', id: 'rebase', n: 1 }], osad: [[['kiirus', .7]], [['vahem', .9]]], kust: ['tuhaparun', 'labidamees', 'laskur'],
-  omanik: 'Tammiku vanem vend tuli koju ilma nimeta. Mõõk oli kaasas.', pilt: 'sirge sõdurimõõk, käepidemel tühi nimesilt, teral kolm sälku' });
+  omanik: 'Tammiku vanim vend tuli koju ilma nimeta. Mõõk oli kaasas.', pilt: 'sirge sõdurimõõk, käepidemel tühi nimesilt, teral kolm sälku' });
 N('auvolg', { n: 'Aschenfeldti auvõlg', b: 'mook3', al: 24, m: [['kahjup', 1], ['vaist', 1], ['blokk', .8]], p: [[80], [120], [175]],
   teod: [{ k: 'poige', n: 100 }, { k: 'boss', id: 'tuhaparun', n: 1 }], osad: [[['kritk', 1]], [['pikneK', 1]]], kust: ['tuhaparun', 'peegelneid'],
   omanik: 'Paruni duellimõõk. Kõik võidud on ostetud, üks on maksmata.', pilt: 'peenike kuldkaitsega duellimõõk, vapil tuhkpuu, teral jookseb õhuke välk' });
@@ -69,7 +69,7 @@ N('kolmemehe', { n: 'Kolme mehe amb', b: 'amb3', al: 22, m: [['kahjup', 2.6], ['
   omanik: 'Vinnastamiseks oli vaja kolme meest. Kaks surid ja kolmas õppis.', pilt: 'hiiglaslik kindluseamb kolme paari käepidemetega, neist kaks räbalaga kinni mähitud' });
 N('viimanerootslane', { n: 'Viimane rootslane', b: 'pyss1', al: 8, m: [['kahjup', 1], ['vaist', .8], ['kritk', 1]], p: [[60], [95], [140]],
   teod: [{ k: 'poige', n: 120 }, { k: 'loe', n: 20 }], osad: [[['osav', 1]], [['liik', .4]]], kust: ['viinakook', 'laev', 'laskur', 'koerakoon'],
-  omanik: 'Sõdur jäi maha ja õppis keele ära. Esimene sõna oli „leib".', pilt: 'kulunud sõdurimusket sinikollase räbala ja puust ristiga päral' });
+  omanik: 'Sõdur jäi maha ja õppis keele ära. Esimene sõna oli „leib“.', pilt: 'kulunud sõdurimusket sinikollase räbala ja puust ristiga päral' });
 N('hobenoobi', { n: 'Hõbenööbi püss', b: 'pyss2', al: 23, m: [['kahjup', .9], ['raha', 1], ['vsEliit', 1]], p: [[50, 1], [65, 1], [85, 1]],
   teod: [{ k: 'raha', n: 1500 }, { k: 'tapa', t: ['peegelneid'], n: 15 }], osad: [[['vsLoom', 1]], [['krit', 1]]], kust: ['tuhaparun', 'laev', 'laskur'],
   omanik: 'Kui kuulid said otsa, lasti kuuenööpe. Kuub on siiani lahti.', pilt: 'püss, mille pära on ääristatud hõbenööpidega, kaks nööpi puudu' });
@@ -173,11 +173,11 @@ N('kolmood', { n: 'Kolm ööd tantsitud kingad', b: 'saapad2', al: 16, m: [['lii
   omanik: 'Kiigeplatsi viimane tantsija. Esimesel ööl oli pillimees, teisel ööl kuulajaid, kolmandal ainult kingad.', pilt: 'punased tantsukingad hõbedaste pannaldega, tallad täiesti läbi' });
 N('raudkannad', { n: 'Raudkannad', b: 'saapad3', al: 7, m: [['kaitse', 1.2], ['elu', .8], ['liik', .6]], p: [[4, 65, 2.4], [4, 90, 2.6], [3.5, 120, 2.8]],
   teod: [{ k: 'samm', n: 4000 }, { k: 'sulata', n: 15 }], osad: [[['vahem', .8]], [['aegl', 1]]], kust: ['saht', 'veski', 'raudkratt'],
-  omanik: 'Sepa esimene töö. Liiga rasked, et kanda, ja liiga head, et ära visata.', pilt: 'kohmakad raudtaldadega saapad, needid viltu, all pragunenud maa' });
+  omanik: 'Sepa esimene töö. Kandmiseks liiga rasked, äraviskamiseks liiga head.', pilt: 'kohmakad raudtaldadega saapad, needid viltu, all pragunenud maa' });
 /* ================= Vööd ================= */
 N('naljavoo', { n: 'Näljavöö', b: 'voo1', al: 4, m: [['eluTap', .9], ['joud', .5], ['osav', .5], ['tark', .5]], p: [[2], [2.6], [3.4]],
   teod: [{ k: 'joogita', n: 99 }, { k: 'bossjoogita', n: 1 }], osad: [[['elu', 1]], [['eluT', 1]]], kust: ['kelder', 'labidamees', 'kondine'],
-  omanik: 'Vöösse on tehtud üheksa lisaauku. Viimane on naelaga.', pilt: 'kitsas nahkvöö, mille otsas on üheksa ebaühtlast lisaauku, pannal lõtv' });
+  omanik: 'Vöösse on tehtud üheksa lisaauku, viimane naelaga.', pilt: 'kitsas nahkvöö, mille otsas on üheksa ebaühtlast lisaauku, pannal lõtv' });
 N('poolikvoo', { n: 'Pooleli jäänud kirivöö', b: 'voo2', al: 10, m: [['omad', .8], ['elu', .8]], p: [[1], [1.4], [2]],
   teod: [{ k: 'alad', n: 7 }, { k: 'koo', n: 3 }], osad: [[['vkoik', .8]], [['vagi', .8]]], kust: ['veski', 'suurtamm', 'leinaja'],
   omanik: 'Kuduja läks vaatama, kes koputab. Lõng jookseb ikka veel.', pilt: 'pooleldi kootud kirivöö, lahtine ots lõngadega, muster muutub otsa poole' });
@@ -190,7 +190,7 @@ N('ussinahkne', { n: 'Ussinahkne vöö', b: 'voo3', al: 12, m: [['vmyrk', 1], ['
 /* ================= Sõled ================= */
 N('koidusolg', { n: 'Koidu kuhiksõlg', b: 'solg3', al: 3, m: [['vagi', 1], ['eluT', .7], ['vkoik', .5]], p: [[16, 7, 8], [22, 6, 12], [28, 5, 18]], pesi: 1,
   teod: [{ k: 'loits', n: 300 }, { k: 'mark', id: 'koidu', n: 1 }], osad: [[['vagiT', 1]], [['elu', 1]]], kust: ['veski', 'labidamees', 'leinaja'],
-  omanik: 'Küla viimane pulm peeti selle sõle all. Pruut andis selle hoiule, kuni tuleb järgmine.', pilt: 'suur hõbedane kuhiksõlg päikesekiirte ja lehtedega, keskel soe kuma' });
+  omanik: 'Küla viimane pulm peeti selle sõlega. Pruut andis selle hoiule, kuni tuleb järgmine.', pilt: 'suur hõbedane kuhiksõlg päikesekiirte ja lehtedega, keskel soe kuma' });
 N('pisarasolg', { n: 'Pisarasõlg', b: 'solg1', al: 6, m: [['eluT', 1], ['jook', 1], ['elu', .6]], p: [[120, 250], [170, 350], [240, 500]],
   teod: [{ k: 'ravi', n: 3000 }, { k: 'tapa', t: ['leinaja'], n: 30 }], osad: [[['eluTap', 1]], [['kritk', .9]]], kust: ['labidamees', 'leinaja'],
   omanik: 'Sulatatud leinahõbedast. Igaüks andis, mis tal oli: sõrmuse, lusika, nööbi.', pilt: 'pisarakujuline hõbesõlg, pind ebaühtlane, sees paistab sulamata nööbi serv' });
@@ -228,19 +228,19 @@ L.seitse = {
     omanik: 'Keegi Seitsmest kandis seda metsas. Müts teab jälge, aga ei ütle, kelle jälg see on.', pilt: 'väga vana ilvesenahkne kütimüts, ääres luust nööbid, üks nöör tähtede jaoks tühi' },
   manivald_ryy: { n: 'Manivaldi rüü', nimetu: 'Nimetu rüü', b: 'ryy5', raskus: 3, kelle: 'Manivald, võitleja', m: [['elu', .9], ['kaitsep', .8], ['visa', .7]], p: [[0, 0], [90, 3], [60, 4]],
     teod: [{ k: 'pihta', n: 400 }, { k: 'bossmadal', n: 1 }], osad: [[['vahem', .7]], [['joud', .7], ['osav', .7], ['tark', .7]]],
-    omanik: 'Keegi Seitsmest seisis selles ees ja ei astunud sammugi tagasi.', pilt: 'muinasaegne rõngassärk pronksist õlakettidega, rinnal seitsmest kohast üks tühi' },
+    omanik: 'Keegi Seitsmest seisis selles kõige ees ega astunud sammugi tagasi.', pilt: 'muinasaegne rõngassärk pronksist õlakettidega, rinnal seitsmest kohast üks tühi' },
   ihalemb_kindad: { n: 'Ihalembi kindad', nimetu: 'Nimetud kindad', b: 'kindad3', kelle: 'Ihalemb, sepp', m: [['raudp', .8], ['kaitse', .7], ['elu', .6]], p: [[0], [8], [15]],
     teod: [{ k: 'sulata', n: 30 }, { k: 'karasta', n: 1 }], osad: [[['kiirus', .6]], [['kahjup', .3]]],
     omanik: 'Keegi Seitsmest tagus neis seitse eset. Kaheksandat ei tahtnud ta teha.', pilt: 'paksud põlenud nahast sepakindad, peopesas hõõguvpunase raua jälg' },
   kaukomeel_saapad: { n: 'Kaukomeele saapad', nimetu: 'Nimetud saapad', b: 'saapad2', kelle: 'Kaukomeel, paadimees', m: [['liik', 1], ['vkylm', .8], ['vaist', .6]], p: [[0, 0], [15, 4], [30, 3]],
     teod: [{ k: 'alad', n: 12 }, { k: 'samm', n: 8000 }], osad: [[{ f: ['vesi', 1] }], [['taast', .9]]],
-    omanik: 'Keegi Seitsmest käis nendega kaugel. Üks kord oleks pidanud ta alla minema.', pilt: 'pehmed hülgenahast meresaapad, tald kulumata, sääres soolaviirud' },
-  toivelemb_voo: { n: 'Toivelembi vöö', nimetu: 'Nimetu vöö', b: 'voo2', kelle: 'Toivelemb, lambur', m: [['elu', .8], ['kaaslE', .9], ['kaaslK', .6]], p: [[0, 0], [15, 0], [25, 1]],
+    omanik: 'Keegi Seitsmest käis nendega kaugel. Üks kord oleks ta pidanud alla minema.', pilt: 'pehmed hülgenahast meresaapad, tald kulumata, sääres soolaviirud' },
+  toivelemb_voo: { n: 'Toivelembi vöö', nimetu: 'Nimetu vöö', b: 'voo2', kelle: 'Toivelemb, karjus', m: [['elu', .8], ['kaaslE', .9], ['kaaslK', .6]], p: [[0, 0], [15, 0], [25, 1]],
     teod: [{ k: 'tase', n: 3 }, { k: 'tapa', liik: 'nimetu', n: 80 }], osad: [[['eluT', .9]], [['vkoik', .8]]],
     omanik: 'Keegi Seitsmest luges selle vöö sõlmede järgi oma karja. Üks sõlm on üle.', pilt: 'hallist lambavillast punutud vöö, küljes seitse sõlme ja väike luust vile' },
   meelitu_solg: { n: 'Meelitu sõlg', nimetu: 'Nimetu sõlg', b: 'solg1', kelle: 'Meelitu, leinaja', m: [['vagi', .8], ['eluTap', .8], ['vhing', .8]], p: [[0, 0], [6, 5], [8, 7]],
     teod: [{ k: 'tapa', t: ['leinaja'], n: 40 }, { k: 'mark', n: 10 }], osad: [[['taast', .7]], [['elu', .8]]],
-    omanik: 'Keegi Seitsmest leinas kõiki enne, kui nad läksid. Pärast poleks olnud kedagi, kes seda teeb.', pilt: 'väike muinasaegne hoburaudsõlg, otstes küünlaleegi kujud, must patina' },
+    omanik: 'Keegi Seitsmest leinas kõiki enne, kui nad läksid. Pärast ei oleks olnud kedagi, kes seda teeks.', pilt: 'väike muinasaegne hoburaudsõlg, otstes küünlaleegi kujud, must patina' },
   unne_sormus: { n: 'Unne sõrmus', nimetu: 'Nimetu sõrmus', b: 'sormus2', kelle: 'Unne, tüdruk', m: [['vkoik', .8], ['leid', .7], ['omad', .9]], p: [[0, 0, 0], [35, 3, 24], [45, 4, 16]],
     teod: [{ k: 'tapa', t: ['luupainaja'], n: 40 }, { k: 'hyya', n: 2 }], osad: [[['eluT', .8]], [['vaist', .8]]],
     omanik: 'Keegi Seitsmest oli nii väike, et sõrmus käis talle pöidla otsa.', pilt: 'väga väike spiraalne pronkssõrmus, sees kuivanud õis' }
@@ -258,16 +258,16 @@ L.eriesemed = {
 /* ================= Pärandid =================
    osad: mitu tükki → [[mod, kordaja]…], eri: täiskomplekti vägi. tykid: id → { n, b, m, lause, pilt } */
 L.komplektid = {
-  seitse: { n: 'Seitse', klass: null, lugu: 'Seitse saarlast andsid oma nimed seitsmesse esemesse.', osad: { 2: [['elup', .8]], 3: [['omad', .8]], 5: [['oskK', 1]] }, taisosa: 7, eri: ['par_seitsmesulg', 7], tykid: L.seitse },
+  seitse: { n: 'Seitse', klass: null, lugu: 'Seitse saarlast panid oma nimed seitsmesse esemesse.', osad: { 2: [['elup', .8]], 3: [['omad', .8]], 5: [['oskK', 1]] }, taisosa: 7, eri: ['par_seitsmesulg', 7], tykid: L.seitse },
   tammikuvennad: { n: 'Tammiku vennad', klass: 'sulane', al: 6, lugu: 'Kolm venda võeti nekrutiks ühel hommikul.', osad: { 2: [['kahjup', .5], ['elup', .8]] }, taisosa: 3, eri: ['par_vennad', 50, 12, 40, 110], tykid: {
     tammiku_kirves: { n: 'Mardi kirves', b: 'kirves2', m: [['kahjup', 1], ['joud', 1], ['kiirus', .6]], lause: 'Mart jättis kirve pakule. Tagasi tulles ei tundnud ta seda ära.', pilt: 'tubli raiekirves pakul, varrel kolmhargi kujuline peremärk' },
     tammiku_myts: { n: 'Jaagu müts', b: 'pea2', m: [['elu', 1], ['visa', .8], ['vkylm', .8]], lause: 'Jaak viskas mütsi vankrilt tagasi, et emal oleks, mida pesta.', pilt: 'sinine kootud talumehe müts tutiga, puhas ja tühi' },
-    tammiku_pastlad: { n: 'Hansu pastlad', b: 'saapad1', m: [['liik', 1], ['elu', .7], ['joud', .7]], lause: 'Hansul olid jalas pulmapastlad. Kulunud need ei jõudnud saada.', pilt: 'uued valged pulmapastlad punaste paeltega, serval tee muda' } } },
+    tammiku_pastlad: { n: 'Hansu pastlad', b: 'saapad1', m: [['liik', 1], ['elu', .7], ['joud', .7]], lause: 'Hansul olid jalas pulmapastlad. Kuluda need ei jõudnud.', pilt: 'uued valged pulmapastlad punaste paeltega, serval tee muda' } } },
   kadakatytred: { n: 'Kadaka tütred', klass: null, al: 9, lugu: 'Seitse õde ja mitte ühtegi kinnast üle.', osad: { 2: [['kiirus', .8], ['loitsuk', .8]], 3: [['krit', 1], ['vkoik', .8]] }, taisosa: 4, eri: ['par_seitse', 7, 7, 40], tykid: {
     kadaka_kindad: { n: 'Seitsme paari kindad', b: 'kindad1', m: [['kiirus', .8], ['krit', .8], ['vkylm', .8]], lause: 'Neliteist kinnast, seitse paari. Siin on üks.', pilt: 'paar kirikindaid reha-mustriga, eri värvi pöidlad' },
     kadaka_voo: { n: 'Õdede vöö', b: 'voo2', m: [['elu', 1], ['omad', .8]], lause: 'Igaüks kudus ühe rea ja andis edasi.', pilt: 'pikk kirivöö, mille iga lõik on eri käega kootud' },
-    kadaka_solg: { n: 'Vanema õe sõlg', b: 'solg2', m: [['elu', .7], ['vagi', .7], ['vkoik', .8]], lause: 'Vanem õde andis selle edasi, kui läks Männile. Sõlg tuli ringiga tagasi.', pilt: 'hõbesõlg seitsme väikese kiviga ringis' },
-    kadaka_saapad: { n: 'Noorema õe kingad', b: 'saapad2', m: [['liik', 1], ['vaist', .8]], lause: 'Kuue õe käidud. Tald on seitsmenda oma.', pilt: 'mitu korda paigatud nahkkingad, iga paik eri värvi' } } },
+    kadaka_solg: { n: 'Vanima õe sõlg', b: 'solg2', m: [['elu', .7], ['vagi', .7], ['vkoik', .8]], lause: 'Vanim õde andis selle edasi, kui läks Männile. Sõlg tuli ringiga tagasi.', pilt: 'hõbesõlg seitsme väikese kiviga ringis' },
+    kadaka_saapad: { n: 'Noorima õe kingad', b: 'saapad2', m: [['liik', 1], ['vaist', .8]], lause: 'Kuue õe kantud. Tald on seitsmenda oma.', pilt: 'mitu korda paigatud nahkkingad, iga paik eri värvi' } } },
   meremehed: { n: 'Mere mehed', klass: null, al: 8, lugu: 'Kolm meest jäi ühte tormi.', osad: { 2: [['vkylm', 1], ['kylmp', 1], ['elup', .5]] }, taisosa: 3, eri: ['par_torm', 12, 160, 5], tykid: {
     mere_kuub: { n: 'Tormikuub', b: 'ryy3', m: [['vkylm', 1.2], ['elu', 1], ['kaitse', .8]], lause: 'Tõrvatud, et vesi sisse ei tuleks. Välja ei tulnud see ka.', pilt: 'tõrvatud purjeriidest kuub kapuutsiga, nööpideks puupulgad' },
     mere_saapad: { n: 'Paadimehe säärikud', b: 'saapad2', m: [['liik', .9], ['vkylm', .8], ['eluT', .8]], lause: 'Leiti rannast kõrvuti, ninad mere poole.', pilt: 'kõrged vettinud kalamehesäärikud, sees liiv' },
@@ -333,7 +333,7 @@ L.nimegaSaak = {
 };
 for (const id in L.nimegaSaak) for (const u of L.nimegaSaak[id]) if (E[u] && !E[u].kust.includes(id)) E[u].kust.push(id);
 L.bossid = { labidamees: 'Labidamees', ussikuningas: 'Ussikuningas', suurtamm: 'Suur Tamm', tuhaparun: 'Tuhaparun', vanapaike: 'Vana Päike' };
-L.lisakohad = { laev: 'Hukkunud laev', kelder: 'Talukelder', roosaar: 'Pilliroosaar', veski: 'Vesiveski', hundikoobas: 'Hundikoobas', kabel: 'Kabel', viinakook: 'Viinaköök', saht: 'Murdunud šaht' };
+L.lisakohad = { laev: 'Hukkunud laev', kelder: 'Talukelder', roosaar: 'Pilliroosaar', veski: 'Vesiveski', hundikoobas: 'Hundikoobas', kabel: 'Kabel', viinakook: 'Viinaköök', saht: 'Varisenud šaht' };
 
 /* ---------- Ikoonide nimekiri kunstnikule ---------- */
 L.ikoonid = () => {

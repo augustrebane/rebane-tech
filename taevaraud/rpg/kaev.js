@@ -13,17 +13,17 @@ const R = G.RPG = G.RPG || {}, Z = R.kaev = R.kaev || {}; const num = v => (type
 Z.SAMM = 3;
 /* halb: mis läheb raskemaks; mod: kangelase omadused; elu, kahju, kiirus: vaenlaste kordajad; leid, raha, xp: mida kaev vastu annab (%) */
 Z.needused = {
-  supp:    { nimi: 'Ema supp', lause: 'Köögist tuli mingi lõhn. Sa ei tea enam, mis see oli.', halb: 'Joogid aitavad poole vähem.', mod: [['jook', -50]], leid: 40, raha: 30 },
+  supp:    { nimi: 'Ema supp', lause: 'Köögist tuli mingi lõhn. Sa ei tea enam, mis see oli.', halb: 'Joogid mõjuvad poole nõrgemini.', mod: [['jook', -50]], leid: 40, raha: 30 },
   kodutee: { nimi: 'Kodutee', lause: 'Jalad astuvad, aga ei tea enam, kuhu.', halb: 'Liigud 14% aeglasemalt.', mod: [['liik', -14]], leid: 50 },
   lubadus: { nimi: 'Lubadus', lause: 'Sa lubasid kellelegi midagi. Õhtul, ukse peal.', halb: 'Sul on 22% vähem elu.', mod: [['elup', -22]], leid: 60 },
   leib:    { nimi: 'Leiva lõhn', lause: 'Ahi on veel soe. Miks sa selle ees seisad?', halb: 'Sul on 30% vähem väge.', mod: [['vagip', -30]], leid: 40, xp: 10 },
   lumi:    { nimi: 'Esimene lumi', lause: 'Midagi valget langes ja kõik jooksid õue.', halb: 'Tuli, külm, pikne, mürk ja hing teevad sulle rohkem kahju.', mod: [['vkoik', -25]], leid: 50 },
-  naer:    { nimi: 'Sinu naer', lause: 'Keegi ütles, et see tuleb vanaisast.', halb: 'Täppislöögid teevad palju vähem kahju.', mod: [['kritk', -45]], leid: 40, raha: 25 },
-  kyynal:  { nimi: 'Küünal aknal', lause: 'Keegi pani selle sinna sinu pärast.', halb: 'Näed pimedas 3 meetrit lühemalt.', mod: [['valgus', -3]], leid: 35, xp: 15 },
+  naer:    { nimi: 'Sinu naer', lause: 'Keegi ütles, et see tuleb vanaisalt.', halb: 'Täppislöögid teevad palju vähem kahju.', mod: [['kritk', -45]], leid: 40, raha: 25 },
+  kyynal:  { nimi: 'Küünal aknal', lause: 'Keegi pani selle sinna sinu pärast.', halb: 'Näed pimedas 3 meetrit vähem.', mod: [['valgus', -3]], leid: 35, xp: 15 },
   hallilaul: { nimi: 'Hällilaul', lause: 'Viis on alles. Sõnu enam ei ole.', halb: 'Oskused taastuvad 25% aeglasemalt.', mod: [['taast', -25]], leid: 45 },
-  kevad:   { nimi: 'Üks kevad', lause: 'See, kui jää läks ja sa ei läinud magama.', halb: 'Vaenlased on 14% kiiremad.', kiirus: 1.14, leid: 55 },
-  isakasi: { nimi: 'Isa käsi', lause: 'Raske ja soe, sinu õla peal. Rohkem ei tule meelde.', halb: 'Vaenlased löövad 22% tugevamini.', kahju: 1.22, leid: 60 },
-  uni:     { nimi: 'Hea uni', lause: 'Kõik olid kodus ja uks oli kinni.', halb: 'Vaenlastel on 35% rohkem elu.', elu: 1.35, leid: 45, xp: 20 },
+  kevad:   { nimi: 'Üks kevad', lause: 'See, kui jää läks ja sa ei läinud magama.', halb: 'Vastased on 14% kiiremad.', kiirus: 1.14, leid: 55 },
+  isakasi: { nimi: 'Isa käsi', lause: 'Raske ja soe, sinu õla peal. Rohkem ei tule meelde.', halb: 'Vastased löövad 22% tugevamini.', kahju: 1.22, leid: 60 },
+  uni:     { nimi: 'Hea uni', lause: 'Kõik olid kodus ja uks oli kinni.', halb: 'Vastastel on 35% rohkem elu.', elu: 1.35, leid: 45, xp: 20 },
   naaber:  { nimi: 'Naabri nimi', lause: 'Ta tervitas sind igal hommikul ja sina teda.', halb: 'Igal korrusel on kaks eliiti rohkem.', eliite: 2, leid: 30, raha: 30 }
 };
 const seis = K => { const E = K && K.edu; if (!E) return null; const k = E.kaev && typeof E.kaev === 'object' && !Array.isArray(E.kaev) ? E.kaev : (E.kaev = {}); k.needused = Array.isArray(k.needused) ? k.needused.filter((q, i, L) => Z.needused[q] && L.indexOf(q) === i) : []; k.jarjest = Math.max(0, Math.floor(num(k.jarjest))); k.kysitud = Math.max(0, Math.floor(num(k.kysitud))); return k; };
@@ -38,6 +38,6 @@ Z.vali = (K, id, S) => {
 };
 Z.eliite = K => { const k = seis(K); return k ? k.needused.reduce((n, id) => n + (Z.needused[id].eliite || 0), 0) : 0; };
 /* Mida kaev vastu annab, ühe reana */
-Z.vastu = id => { const n = Z.needused[id], v = []; if (n.leid) v.push('leiuõnn +' + n.leid + '%'); if (n.raha) v.push('taalreid +' + n.raha + '%'); if (n.xp) v.push('kogemust +' + n.xp + '%'); const t = v.join(', '); return t[0].toUpperCase() + t.slice(1); };
+Z.vastu = id => { const n = Z.needused[id], v = []; if (n.leid) v.push('leiuõnn +' + n.leid + '%'); if (n.raha) v.push('taalrid +' + n.raha + '%'); if (n.xp) v.push('kogemus +' + n.xp + '%'); const t = v.join(', '); return t[0].toUpperCase() + t.slice(1); };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

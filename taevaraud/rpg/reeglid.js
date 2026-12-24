@@ -40,15 +40,15 @@ Q.RASKUSED = [
    liigub = kui kiiresti saab löögi ajal liikuda, vap = kui hästi see vastase tasakaalust välja lööb, kasi = mitu kätt.
    Kui loot on olemas, tulevad kahju, kiirus ja ulatus temalt (R.loot.relv). ---------- */
 R.RELVAD = {
-  koot:   { n: 'Koot',   kasi: 2, kiirus: 1.0,  eel: .44, ulatus: 2.5, nurk: 115, liigub: .3,  vap: 1.5, touge: 2.2, anim: 'lyo2', omadus: 'Iga kolmas löök on hoop maha: tabab ümberringi ja võib uimastada.' },
+  koot:   { n: 'Koot',   kasi: 2, kiirus: 1.0,  eel: .44, ulatus: 2.5, nurk: 115, liigub: .3,  vap: 1.5, touge: 2.2, anim: 'lyo2', omadus: 'Iga kolmas löök käib vastu maad: tabab ümberringi ja võib uimastada.' },
   vikat:  { n: 'Vikat',  kasi: 2, kiirus: .9,   eel: .46, ulatus: 2.9, nurk: 175, liigub: .3,  vap: 1.2, touge: 1.2, anim: 'lyo2', omadus: 'Lai löök. Tera ots (kaugemal kui 1,7 m) teeb 35% rohkem kahju.' },
   kirves: { n: 'Kirves', kasi: 1, kiirus: 1.2,  eel: .42, ulatus: 2.0, nurk: 85,  liigub: .3,  vap: 1.3, touge: 1.5, anim: 'lyo',  omadus: 'Iga tabamus võtab vastaselt kaitset, kuni viis korda.' },
   mook:   { n: 'Mõõk',   kasi: 1, kiirus: 1.45, eel: .36, ulatus: 2.2, nurk: 100, liigub: .4,  vap: .9,  touge: .8,  anim: 'lyo',  omadus: 'Pärast põiget või tõrjet teeb järgmine löök 60% rohkem kahju.' },
   nuga:   { n: 'Nuga',   kasi: 1, kiirus: 2.0,  eel: .32, ulatus: 1.8, nurk: 75,  liigub: .55, vap: .5,  touge: .3,  anim: 'lyo',  omadus: 'Selja tagant 60% rohkem kahju.' },
   sirp:   { n: 'Sirp',   kasi: 1, kiirus: 1.6,  eel: .36, ulatus: 1.9, nurk: 95,  liigub: .45, vap: .6,  touge: .4,  anim: 'lyo',  omadus: 'Võib panna veritsema ja annab rohkem väge.' },
-  vibu:   { n: 'Vibu',   kasi: 1, kiirus: 1.3,  eel: .5,  ulatus: 14,  nurk: 0,   liigub: .65,  vap: .7,  touge: .6,  anim: 'lyo',  las: 'nool', lk: 19, omadus: 'Lastes liigud kiiremini kui teiste relvadega.' },
+  vibu:   { n: 'Vibu',   kasi: 1, kiirus: 1.3,  eel: .5,  ulatus: 14,  nurk: 0,   liigub: .65,  vap: .7,  touge: .6,  anim: 'lyo',  las: 'nool', lk: 19, omadus: 'Laskmise ajal liigud kiiremini kui teiste relvadega.' },
   amb:    { n: 'Amb',    kasi: 1, kiirus: .95,  eel: .3,  ulatus: 15,  nurk: 0,   liigub: .35, vap: 1.4, touge: 3,   anim: 'lyo2', las: 'polt', lk: 25, labi: 1, omadus: 'Läbistab ühe vastase ja lükkab tagasi.' },
-  pyss:   { n: 'Püss',   kasi: 1, kiirus: .5,   eel: .16, ulatus: 18,  nurk: 0,   liigub: .3,  vap: 3,   touge: 5,   anim: 'lyo2', las: 'kuul', lk: 38, labi: 2, omadus: 'Läbistab kaks vastast ja lööb tasakaalust välja. Laeb kaua, pauk äratab kõik lähedal.' },
+  pyss:   { n: 'Püss',   kasi: 1, kiirus: .5,   eel: .16, ulatus: 18,  nurk: 0,   liigub: .3,  vap: 3,   touge: 5,   anim: 'lyo2', las: 'kuul', lk: 38, labi: 2, omadus: 'Läbistab kaks vastast ja lööb tasakaalust välja. Laeb kaua, pauk äratab kõik ümberringi.' },
   sau:    { n: 'Sau',    kasi: 1, kiirus: 1.25, eel: .44, ulatus: 11,  nurk: 0,   liigub: .45, vap: .7,  touge: .5,  anim: 'lyo',  las: 'hing', lk: 14, liik: 'hing', omadus: 'Lendav hingelöök, mis pöörab ise vastase poole.' },
   kasi:   { n: 'Paljas käsi', kasi: 1, kiirus: 1.6, eel: .4, ulatus: 1.5, nurk: 80, liigub: .4, vap: .5, touge: .4, anim: 'lyo', omadus: '' }
 };
@@ -219,8 +219,8 @@ Q.oskTase = (id, aste) => R.oskused[id].tase + Math.max(0, aste - 1) * 2;
 Q.saabOppida = (K, id) => {
   const o = R.oskused && R.oskused[id]; if (!o) return { ok: false, miks: 'Sellist oskust ei ole.' }; const a = num(K.osk[id]);
   if (o.klass !== K.klass) return { ok: false, miks: 'Seda oskust õpib ainult ' + Q.KLASS[o.klass].n.toLowerCase() + '.' };
-  if (a >= o.max) return { ok: false, miks: 'Oskus on juba täisastmel.' };
-  if (o.eeldus && !(K.osk[o.eeldus] >= 1)) return { ok: false, miks: 'Enne õpi ära „' + R.oskused[o.eeldus].n + '".' };
+  if (a >= o.max) return { ok: false, miks: 'Oskus on juba kõrgeimal astmel.' };
+  if (o.eeldus && !(K.osk[o.eeldus] >= 1)) return { ok: false, miks: 'Enne õpi ära „' + R.oskused[o.eeldus].n + '“.' };
   const t = Q.oskTase(id, a + 1); if (K.tase < t) return { ok: false, miks: 'Vaja on taset ' + t + '.' };
   if (!(K.oskPunkte >= 1)) return { ok: false, miks: 'Oskuspunkte ei ole.', punkt: 1 };
   return { ok: true };
@@ -254,7 +254,7 @@ Q.oskuseTekst = (K, id, A) => {
 /* ---------- Näitajate leht ---------- */
 Q.leht = (K, A) => {
   A = A || Q.arvuta(K); const C = Q.KLASS[K.klass], W = R.RELVAD[A.relv], P = v => F(v, 1) + '%', m = A.m;
-  const pohi = o => (C.pohi === o ? 'Iga punkt annab ' + C.kelle + ' 1% kahju. ' : '');
+  const pohi = o => (C.pohi === o ? 'Iga punkt annab ' + C.kelle + ' 1% kahju juurde. ' : '');
   const kah = Object.keys(A.kahju).map(l => vahe(A.kahju[l][0], A.kahju[l][1]) + ' ' + R.KAHJU[l].om).join(', ');
   const V = { tuli: 'Kaitse tule eest', kylm: 'Kaitse külma eest', pikne: 'Kaitse pikse eest', myrk: 'Kaitse mürgi eest', hing: 'Kaitse hingekahju eest' };
   const vs = [['vsKoolnu', 'koolnute'], ['vsLoom', 'loomade'], ['vsOlend', 'olendite'], ['vsRaud', 'raudsete'], ['vsNimetu', 'nimetute'], ['vsEliit', 'eliitide'], ['vsBoss', 'bosside']].filter(q => m[q[0]]);
@@ -266,16 +266,16 @@ Q.leht = (K, A) => {
       { n: 'Tarkus', v: F(A.tark), om: 'tark', selgitus: pohi('tark') + 'Annab väge, kiirendab väe taastumist ja kaitseb natuke tule, külma, pikse, mürgi ja hingekahju eest.' },
       { n: 'Visadus', v: F(A.visa), om: 'visa', selgitus: 'Iga punkt annab ' + C.kelle + ' ' + F(C.eluV, 1) + ' elu ja kiirendab elu taastumist.' } ] },
     { ryhm: 'Rünnak', read: [
-      { n: 'Kahju sekundis', v: F(A.dps, A.dps < 100 ? 1 : 0), selgitus: 'Tavaliste löökide keskmine kahju koos täppislöökidega, enne vastase kaitset. Oskused arvestavad relva kahju sekundis, mitte ühe löögi oma.' },
+      { n: 'Kahju sekundis', v: F(A.dps, A.dps < 100 ? 1 : 0), selgitus: 'Tavaliste löökide keskmine kahju koos täppislöökidega, vastase kaitset maha arvamata. Oskused arvestavad relva kahju sekundis, mitte ühe löögi oma.' },
       { n: 'Löögi kahju', v: kah, selgitus: 'Ühe tavalise löögi kahju. Relv: ' + W.n.toLowerCase() + '. ' + (W.omadus || '') },
       { n: 'Löögikiirus', v: F(A.kiirus, 2), selgitus: 'Mitu tavalist lööki teed sekundis.' },
-      { n: 'Loitsimiskiirus', v: P(A.loits * 100), selgitus: 'Kui kiiresti oskused välja tulevad. Pool löögikiiruse lisast loeb ka siin.' },
+      { n: 'Loitsimiskiirus', v: P(A.loits * 100), selgitus: 'Kui kiiresti sa oskusi kasutad. Pool löögikiiruse lisast loeb ka siin.' },
       { n: 'Täppislöögi võimalus', v: P(A.krit), selgitus: 'Täppislöök teeb palju rohkem kahju.' },
       { n: 'Täppislöögi kahju', v: P(A.kritk), selgitus: 'Kui suur on täppislöök tavalise löögiga võrreldes.' },
-      { n: 'Oskuste taastumine', v: (A.taast >= 0 ? '+' : '') + P(A.taast), selgitus: 'Kui palju lüheneb oskuste ooteaeg.' } ].concat(vs.map(q => ({ n: 'Kahju ' + q[1] + ' vastu', v: '+' + P(m[q[0]]), selgitus: 'Lisakahju ainult nende vastaste pihta.' }))) },
+      { n: 'Oskuste taastumine', v: (A.taast >= 0 ? '+' : '') + P(A.taast), selgitus: 'Kui palju lüheneb oskuste ooteaeg.' } ].concat(vs.map(q => ({ n: 'Kahju ' + q[1] + ' vastu', v: '+' + P(m[q[0]]), selgitus: 'Lisakahju ainult neile vastastele.' }))) },
     { ryhm: 'Kaitse', read: [
       { n: 'Elu', v: F(A.elu), selgitus: 'Kui elu otsa saab, on kõik läbi.' },
-      { n: 'Kaitse', v: F(A.kaitse), selgitus: 'Vähendab omataseme vastase raudkahju ' + F(A.vastu.raud) + '% võrra.' },
+      { n: 'Kaitse', v: F(A.kaitse), selgitus: 'Vähendab sinu taseme vastase raudkahju ' + F(A.vastu.raud) + '% võrra.' },
       { n: 'Tõrje võimalus', v: P(A.blokk), selgitus: A.vasak === 'kilp' ? 'Tõrjutud löögist jõuab sinuni ainult neljandik.' : 'Ilma kilbita loeb tõrje poole võrra vähem.' },
       { n: 'Põiklemise võimalus', v: P(A.vaist), selgitus: 'Võimalus, et löök läheb ise mööda. Põikenupp on kindlam: hüppe ajal sind ei tabata.' } ].concat(Object.keys(V).map(l => ({ n: V[l], v: P(A.vastu[l]), selgitus: 'Vähendab seda kahju. Kõige rohkem 75%.' })), m.vahem ? [{ n: 'Saad vähem kahju', v: P(A.vahem), selgitus: 'Vähendab igasugust kahju.' }] : [], m.okas ? [{ n: 'Okkad', v: F(m.okas), selgitus: 'Nii palju raudkahju saab see, kes sind lähedalt lööb.' }] : []) },
     { ryhm: 'Vägi ja liikumine', read: [

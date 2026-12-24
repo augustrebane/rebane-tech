@@ -23,7 +23,7 @@ M.alad = {
   ussipesa:  { nimi: 'Ussikuninga pesa', lyhi: 'Raba kõht. Siin on soe.', peatykk: 2, tase: [13, 15], sees: 1, teekivi: 1, naabrid: ['uppunud'], kaart: [59, 88], boss: 'ussikuningas' },
   mets:      { nimi: 'Varesemets', lyhi: 'Hundirajad on siin laiemad kui inimeste omad.', peatykk: 3, tase: [15, 18], sees: 0, teekivi: 1, naabrid: ['talud', 'hiis', 'park', 'hundikoobas'], kaart: [57, 47] },
   hiis:      { nimi: 'Vaikne hiis', lyhi: 'Linnud istuvad okstel ega laula.', peatykk: 3, tase: [18, 20], sees: 0, teekivi: 1, naabrid: ['mets', 'juured', 'kabel'], kaart: [66, 34] },
-  juured:    { nimi: 'Tamme juured', lyhi: 'Puu all on rohkem puud kui peal.', peatykk: 3, tase: [20, 22], sees: 1, teekivi: 1, naabrid: ['hiis'], kaart: [71, 27], boss: 'suurtamm' },
+  juured:    { nimi: 'Tamme juured', lyhi: 'Maa all on rohkem puud kui maa peal.', peatykk: 3, tase: [20, 22], sees: 1, teekivi: 1, naabrid: ['hiis'], kaart: [71, 27], boss: 'suurtamm' },
   park:      { nimi: 'Mõisapark', lyhi: 'Hekid kasvavad ise. Keegi pügab neid öösiti.', peatykk: 4, tase: [22, 25], sees: 0, teekivi: 1, naabrid: ['mets', 'mois', 'rauakoda', 'viinakook'], kaart: [72, 55] },
   mois:      { nimi: 'Tuhamõis', lyhi: 'Igas aknas on tuli. Ükski vari ei liigu.', peatykk: 4, tase: [25, 27], sees: 1, teekivi: 1, naabrid: ['park', 'rauakoda'], kaart: [79, 49] },
   rauakoda:  { nimi: 'Rauakoda', lyhi: 'Ahjud ei ole kolm aastat kustunud.', peatykk: 4, tase: [27, 30], sees: 1, teekivi: 1, naabrid: ['park', 'mois', 'kaevandus'], kaart: [84, 60], boss: 'tuhaparun' },
@@ -39,7 +39,7 @@ M.alad = {
   hundikoobas: { nimi: 'Hundikoobas', lyhi: 'Luudel ei ole hambajälgi.', peatykk: 3, tase: [17, 18], sees: 1, teekivi: 0, lisa: 1, naabrid: ['mets'], kaart: [52, 57] },
   kabel:       { nimi: 'Kabel', lyhi: 'Ehitatud hiie kividest.', peatykk: 3, tase: [19, 20], sees: 1, teekivi: 0, lisa: 1, naabrid: ['hiis'], kaart: [61, 25] },
   viinakook:   { nimi: 'Viinaköök', lyhi: 'Siin aeti viina ka näljaajal.', peatykk: 4, tase: [24, 25], sees: 1, teekivi: 0, lisa: 1, naabrid: ['park'], kaart: [66, 60] },
-  saht:        { nimi: 'Murdunud šaht', lyhi: 'Siit kukkus läbi terve vahetus.', peatykk: 5, tase: [32, 33], sees: 1, teekivi: 0, lisa: 1, naabrid: ['kaevandus'], kaart: [88, 74] }
+  saht:        { nimi: 'Varisenud šaht', lyhi: 'Siit kukkus läbi terve vahetus.', peatykk: 5, tase: [32, 33], sees: 1, teekivi: 0, lisa: 1, naabrid: ['kaevandus'], kaart: [88, 74] }
 };
 
 /* ---------- Kohad ----------
@@ -51,7 +51,7 @@ M.kohad = {
     kiik: { n: 'Kiigeplats', t: 'Kiik on õlitatud, kuigi keegi ei kiigu.' },
     sein: { n: 'Mälestussein', t: 'Iga kinnas on üks nimi. Alumised read on veel tühjad.' },
     sepikoda: { n: 'Laasi sepikoda', t: 'Ääs ei ole katkust saadik kustunud. Laas ütleb, et muidu läheks liiga vaikseks.' },
-    saun: { n: 'Küla saun', t: 'Laupäeval köetakse. Esimesse leili ei lähe keegi: see on lahkunute oma.' },
+    saun: { n: 'Külasaun', t: 'Laupäeval köetakse. Esimesse leili ei lähe keegi: see on lahkunute oma.' },
     kaev: { n: 'Külakaev', t: 'Kaevul on kaks ämbrit. Teine on võõrale.' },
     pood: { n: 'Reinu varjualune', t: 'Tünnidel on kolme riigi templid. Rein ütleb, et õiged on kõik.' },
     sild: { n: 'Paadisild', t: 'Jaeni paat on alati märg ja alati tühi.' },
@@ -72,13 +72,13 @@ M.kohad = {
   talud: {
     teerist: { n: 'Teerist', t: 'Viidal on kolm talunime. Kaks on maha kraabitud, kolmandat ei loe enam välja.' },
     rehi: { n: 'Põlenud rehi', t: 'Rehi põles seestpoolt. Õunakorv ukse ees jäi terveks.' },
-    kaev: { n: 'Piirikaev', t: 'Kaks talu vaidlesid selle kaevu pärast kolmkümmend aastat. Nüüd on mõlemal pool aeda ühtemoodi vaikne.' },
+    kaev: { n: 'Piirikaev', t: 'Kaks talu vaidlesid selle kaevu pärast kuuskümmend viis aastat. Nüüd on mõlemal pool aeda ühtemoodi vaikne.' },
     korsten: { n: 'Korsten ilma majata', t: 'Maja veeti palkhaaval minema. Korstnat ei võetud, sest see oli veel soe.' },
     hirmutis: { n: 'Hernehirmutis', t: 'Hirmutisel on peremehe pühapäevakuub. Kaarnad teda ei karda. Nad ootavad.' },
     vagu: { n: 'Pooleli vagu', t: 'Vagu lõpeb keset põldu. Ader on püsti, nagu oleks kündja korraks kõrvale astunud.' },
     pulmalaud: { n: 'Pulmalaud', t: 'Laud kaeti kahekümnele. Kohale tuli viis ja needki istusid üksteisest kaugele.' },
-    koorem: { n: 'Murdunud koorem', t: 'Kogu majapidamine mahtus peale. Siis murdus ratas ja abi ei olnud kelleltki küsida.' },
-    kuut: { n: 'Koerakuut', t: 'Kett on käinud maa ringi paljaks. Koer ootas kolm kuud. Siis lõpetas ta ootamise.' },
+    koorem: { n: 'Teele jäänud koorem', t: 'Kogu majapidamine mahtus peale. Siis murdus ratas ja abi ei olnud kelleltki küsida.' },
+    kuut: { n: 'Koerakuut', t: 'Kett on maa kuudi ümber paljaks käinud. Koer ootas kolm kuud. Siis lõpetas ta ootamise.' },
     lagendik: { n: 'Peidetud lagendik', t: 'Sõja eest peideti siia vili ja hobune. Hobust ei ole, nöör on ikka sõlmes.', saladus: 1 }
   },
   katkumagi: {
@@ -95,9 +95,9 @@ M.kohad = {
     kongas: { n: 'Küngas metsa ääres', t: 'Siia mattis keegi oma varanduse ja pani risti peale, et keegi ei kaevaks.', saladus: 1 }
   },
   krypt: {
-    eeskoda: { n: 'Eeskoda', t: 'Uks pandi kinni väljastpoolt. Küünejäljed on seestpoolt.' },
+    eeskoda: { n: 'Eeskoda', t: 'Uks pandi kinni väljastpoolt. Küünejäljed on seespool.' },
     loov: { n: 'Pikihoone', t: 'Igal talul oli oma pink. Viimasel jumalateenistusel mahtusid kõik ühte.' },
-    kell: { n: 'Torni alune', t: 'Kell kukkus öösel. Nöör ei katkenud, see on läbi lõigatud.' },
+    kell: { n: 'Tornialune', t: 'Kell kukkus öösel. Nöör ei katkenud, see on läbi lõigatud.' },
     ristimine: { n: 'Ristimiskivi', t: 'Vee peal on õhuke jää. Jää sees on väikese käe jälg.' },
     kaarkamber: { n: 'Käärkamber', t: 'Kirikuraamatu viimane rida lõpeb poole nime pealt. Sulg on murdunud.' },
     kantsel: { n: 'Kantsel', t: 'Kantslis on viimase jutluse leht. Seal on üks sõna ja see on maha tõmmatud.' },
@@ -113,11 +113,11 @@ M.kohad = {
   raba: {
     laudtee: { n: 'Laudtee algus', t: 'Esimesse lauda on lõigatud kolme ehitaja nimed. Kolmas on pooleli.' },
     turbaaugud: { n: 'Turbaaugud', t: 'Augud on mehepikkused. Turvast nii ei lõigata.' },
-    kell: { n: 'Vajunud kell', t: 'Kell vajus rabasse koos saaniga, mis seda vedas. Tuulega see kumiseb ikka veel.' },
+    kell: { n: 'Vajunud kell', t: 'Kell vajus rappa koos reega, mis seda vedas. Tuulega see liigub, aga häält ei tee.' },
     vanker: { n: 'Vanker laukas', t: 'Kutsar sõitis tulede järgi. Tuled põlevad ikka veel.' },
     ussikivi: { n: 'Ussikivi', t: 'Kivil on puust kauss. Kivi ümber on maa siledaks lamatud, nagu oleks keegi kaua oodanud.' },
     kuivmets: { n: 'Surnud männid', t: 'Männid surid püsti ja kõik samal sügisel.' },
-    onn: { n: 'Rabavahi onn', t: 'Rabavaht teadis iga mätast nimepidi. Tema jäljed lähevad üle vee ja ei vaju.' },
+    onn: { n: 'Rabavahi onn', t: 'Rabavaht teadis iga mätast nimepidi. Tema jäljed lähevad üle vee ega vaju.' },
     otsas: { n: 'Laudtee lõpp', t: 'Siit edasi ei ole laudu kunagi olnud. Jäljed lähevad ikka edasi.' },
     saar: { n: 'Kuiv saar', t: 'Mänd, kivi ja kirst. Keegi oskas siia tulla ja tagasi ei läinud.', saladus: 1 }
   },
@@ -129,7 +129,7 @@ M.kohad = {
     hall: { n: 'Häll', t: 'Häll seisab kaldal puu all. See kiigub, kuigi tuult ei ole.' },
     ou: { n: 'Õu ilma majata', t: 'Maja on vee all, värav mitte. Värav on korralikult kinni pandud.' },
     tamm: { n: 'Paisutamm', t: 'Pais tehti mõisa rauakoja jaoks. Külale öeldi sellest järgmisel hommikul.' },
-    auk: { n: 'Ussiauk', t: 'Auk kaldas on sile nagu kurk. Siit on käidud tuhat aastat.' },
+    auk: { n: 'Ussiauk', t: 'Auk kaldas on sile nagu kõri. Siit on käidud tuhat aastat.' },
     katuseots: { n: 'Kõrge katus', t: 'Siia katusele tassiti kõik, mis oli kallis. Inimesi siin ei ole.', saladus: 1 }
   },
   ussipesa: {
@@ -140,7 +140,7 @@ M.kohad = {
     kroon: { n: 'Krooni koht', t: 'Kivis on rõngakujuline lohk. Kroon lamas siin nii kaua, et kivi andis järele.' }
   },
   mets: {
-    laager: { n: 'Küti laager', t: 'Tuli on veel soe. Kõik püünised on seatud laagri poole.' },
+    laager: { n: 'Küti laager', t: 'Lõkkease on veel soe. Kõik püünised on seatud laagri poole.' },
     manni: { n: 'Männi pere puud', t: 'Männi pere kolis katku eest puu otsa. Redel tõmmati üles ja sinna see jäi.' },
     varesed: { n: 'Vareste tamm', t: 'Linnud istuvad ringis ja vahivad keskele. Keskel ei ole midagi.' },
     roovlid: { n: 'Röövlilaager', t: 'Vankrid on neljast talust. Midagi ei ole puudu. Asju ei olnudki neile vaja.' },
@@ -158,11 +158,11 @@ M.kohad = {
     vaikus: { n: 'Vaikne puu', t: 'Oksad on linde täis. Nokad on lahti. Häält ei ole.' },
     raiesmik: { n: 'Raiesmik', t: 'Kolm kändu. Neljanda puuni jõuti, aga tagasi ei tuldud.' },
     tamm: { n: 'Suur Tamm', t: 'Tüves on sada kirvest. Puu on neist üle kasvanud.' },
-    allikas: { n: 'Silmaallikas', t: 'Vesi on nii selge, et põhjas on näha sinu nägu. Mitte peegeldus, vaid põhjas.', saladus: 1 }
+    allikas: { n: 'Silmaallikas', t: 'Vesi on nii selge, et põhjas on näha sinu nägu. See ei ole peegeldus, see on põhjas.', saladus: 1 }
   },
   juured: {
     vaik: { n: 'Vaigukamber', t: 'Vaigu sees on kärbes, leht ja sõrmus. Sõrmus on sõrmes.' },
-    kookonid: { n: 'Kookonid', t: 'Juured on nad hoolikalt kinni mähkinud. Mõni neist hingab.' },
+    kookonid: { n: 'Kookonid', t: 'Nad on hoolikalt juurtesse mähitud. Mõni neist hingab.' },
     kirved: { n: 'Kirveste sein', t: 'Kirved läksid tüvest läbi ja jõudsid siia. Varred on kasvama läinud.' },
     pesa: { n: 'Kuivanud pesa', t: 'Pesas on luud ja luude vahel hõbesõled. Kõik on ühe naise omad.', saladus: 1 },
     tuhk: { n: 'Tuhk juurte all', t: 'Juurte vahel on peotäis tuhka. Kõik juured kasvavad selle ümber, mitte läbi.' }
@@ -173,10 +173,10 @@ M.kohad = {
     kujud: { n: 'Esivanemate rida', t: 'Paruni esivanemad. Näod raiuti maha, et meelde jääks ainult üks.' },
     purskkaev: { n: 'Purskkaev', t: 'Vesi kadus samal päeval, kui mõisa all hakati kaevama.' },
     labyrint: { n: 'Hekilabürint', t: 'Aednik pügas teed iga nädal ümber. Teda ennast otsiti kaks päeva.' },
-    lehtla: { n: 'Lehtla', t: 'Siin mängiti tantsuks ka sel ööl, kui küla põles.' },
+    lehtla: { n: 'Lehtla', t: 'Siin mängiti tantsuks ka sel ööl, kui küla uppus.' },
     duell: { n: 'Duelliplats', t: 'Kakskümmend sammu. Üks jäljerida pöördub ümber kümnendal.' },
     roosid: { n: 'Roosiaed', t: 'Roosid mähiti talveks lina sisse. Samal talvel maeti külas ilma linata.' },
-    mois: { n: 'Mõisa esine', t: 'Igas aknas on tuli. Ükski vari ei liigu.' },
+    mois: { n: 'Mõisaesine', t: 'Igas aknas on tuli. Ükski vari ei liigu.' },
     salaaed: { n: 'Heki taga', t: 'Pink kahele. Ühele poole on lõigatud nimi, teiselt poolt on see välja lõigatud.', saladus: 1 }
   },
   mois: {
@@ -188,7 +188,7 @@ M.kohad = {
     magamistuba: { n: 'Paruni magamistuba', t: 'Voodis ei ole kolm aastat magatud. Tool peegli ees on läbi istutud.' },
     maalid: { n: 'Portreekoridor', t: 'Näod on portreedelt välja põletatud. Põletaja hoidis küünalt väga rahulikult.' },
     kook: { n: 'Köök', t: 'Kokk pani paja tulele ja läks vaatama, kes hüüab.' },
-    kabinet: { n: 'Lukus kabinet', t: 'Uks oli lukus. Võti oli teisel pool vaiba all, nagu oleks keegi oodatud.', saladus: 1 }
+    kabinet: { n: 'Lukus kabinet', t: 'Uks oli lukus. Võti oli teisel pool vaiba all, nagu oleks kedagi oodatud.', saladus: 1 }
   },
   rauakoda: {
     ahjud: { n: 'Suured ahjud', t: 'Ahje ei ole kolm aastat kustutatud. Kütjaid on vahetatud tihti.' },
@@ -196,7 +196,7 @@ M.kohad = {
     vasar: { n: 'Vesivasar', t: 'Vesi on kuivanud. Vasar lööb ikka.' },
     ladu: { n: 'Taevaraua ladu', t: 'Kui panna kõrv kangi vastu, on kuulda, kuidas keegi loeb nimesid.', saladus: 1 },
     toolised: { n: 'Tööliste nurk', t: 'Nimi tuli väravas ära anda. Vastu sai numbri.' },
-    nimesaal: { n: 'Nimesaal', t: 'Kolmel tahvlil on sama nimi. Ühest ei saanud ta rahu.' }
+    nimesaal: { n: 'Nimesaal', t: 'Kolmel tahvlil on sama nimi. Ühest talle ei piisanud.' }
   },
   kaevandus: {
     suu: { n: 'Kaevanduse suu', t: 'Postil on kirjas, mitu meest alla läks. Arvu on iga päev väiksemaks parandatud.' },
@@ -205,7 +205,7 @@ M.kohad = {
     kristallid: { n: 'Esimesed kristallid', t: 'Kristallid kasvavad sinnapoole, kus räägitakse.' },
     redelid: { n: 'Redelid', t: 'Redelid on läbi saetud. Ülaltpoolt.' },
     lambid: { n: 'Lambituba', t: 'Igal lambil on number. Numbri all on kriimustus, kus oli nimi.' },
-    tasku: { n: 'Kinni müüritud õõs', t: 'Sein laoti kinni kiirustades. Mört on seestpoolt.', saladus: 1 }
+    tasku: { n: 'Kinni müüritud õõs', t: 'Sein laoti üles kiirustades. Mört on pandud seestpoolt.', saladus: 1 }
   },
   sulg: {
     eesvolv: { n: 'Eesvõlv', t: 'Seintesse on raiutud inimesed ilma nägudeta. Raiuja ei eksinud.' },
@@ -227,11 +227,11 @@ M.kohad = {
   },
   laev: {
     lastiruum: { n: 'Lastiruum', t: 'Tünnid on kinni ja kuivad. Siin ei surnud keegi janusse.' },
-    kajutid: { n: 'Kajutid', t: 'Ustel on kriidiga rist. Viimane rist on tehtud seestpoolt.' },
+    kajutid: { n: 'Kajutid', t: 'Ustele on kriidiga rist tõmmatud. Viimane rist on tehtud seestpoolt.' },
     kapten: { n: 'Kapteni kajut', t: 'Logiraamatu järgi sõidab laev ikka veel.' }
   },
   kelder: {
-    varud: { n: 'Talvevarud', t: 'Toitu oleks jätkunud kevadeni. Neist ei jätkunud.' },
+    varud: { n: 'Talvevarud', t: 'Toitu oleks jätkunud kevadeni. Inimesi ei jätkunud.' },
     asemed: { n: 'Asemed', t: 'Viis aset. Kuuendat ei tehtudki.' },
     tagakelder: { n: 'Tagumine kelder', t: 'Vahesein on tehtud hiljem ja kiiresti.' }
   },
@@ -248,14 +248,14 @@ M.kohad = {
   hundikoobas: {
     luuaed: { n: 'Luuaed', t: 'Luud on laotud ritta, suuremad ees. Nii teeb inimene.' },
     asemed: { n: 'Hundiasemed', t: 'Asemetel on särgid. Kõik on terved ja kokku volditud.' },
-    sygavik: { n: 'Koopa põhi', t: 'Seinal on Hundi talu märk. Seda on tehtud küünega.' }
+    sygavik: { n: 'Koopa põhi', t: 'Seinal on Hundi talu märk. See on tehtud küünega.' }
   },
   kabel: {
     saal: { n: 'Kabelisaal', t: 'Kivid seinas on lohkudega. Need olid kunagi hiies.' },
     kong: { n: 'Kong', t: 'Siin hoiti hiiehoidjat kolm ööd. Seinal on kolm kriipsu ja üks lind.' }
   },
   viinakook: {
-    kelder: { n: 'Vaadikelder', t: 'Iga vaat on ühe küla vili. Külade nimed on vaadil, külasid enam ei ole.' },
+    kelder: { n: 'Vaadikelder', t: 'Iga vaat on ühe küla vili. Külade nimed on vaatidel, külasid enam ei ole.' },
     ahi: { n: 'Viinaahi', t: 'Ahi on kuum. Ajaja jäi sinnasamasse magama ja tööd tegi edasi keegi teine.' }
   },
   saht: {

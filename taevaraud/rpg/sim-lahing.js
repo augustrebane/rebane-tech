@@ -7,7 +7,7 @@ const VS = { koolnu: 'vsKoolnu', loom: 'vsLoom', olend: 'vsOlend', raud: 'vsRaud
 const vahe = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 /* Staatuste reeglid mängijale (liidese vihjetekstid) */
 Q.STAATUSED = {
-  uim: 'Ei saa liikuda ega lüüa. Bossi ei saa uimastada, aga ta kaotab tasakaalu.', aegl: 'Liigub ja lööb aeglasemalt.', jaat: 'Ei saa midagi teha ja saab 20% rohkem kahju.', polet: 'Saab tulekahju. Süütab tõrva.',
+  uim: 'Ei saa liikuda ega lüüa. Bossi ei saa uimastada, aga ta kaotab tasakaalu.', aegl: 'Liigub ja lööb aeglasemalt.', jaat: 'Ei saa midagi teha ja saab 20% rohkem kahju.', polet: 'Saab leegikahju. Süütab tõrva.',
   veri: 'Saab raudkahju, mida kaitse ei vähenda. Koguneb kuni viis korda.', myrk: 'Saab mürgikahju ja ravi mõjub 40% vähem. Koguneb kuni kaheksa korda.', hirm: 'Jookseb eemale ega löö.', nork: 'Teeb vähem kahju ja saab 10% rohkem.', kinni: 'Ei saa liikuda. Põige rebib su lahti.'
 };
 const DOT = { polet: 'tuli', veri: 'raud', myrk: 'myrk' }, KUHI = { polet: 1, veri: 5, myrk: 8 };

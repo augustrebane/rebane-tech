@@ -291,7 +291,7 @@ L.kirjeldus = (e, K) => {
   for (const q of O) if (q.s === 'ala') pane('In this place: ' + L.modTekst(q.m), 'erivagi', KULD);
   for (const q of O) if (q.s === 'taevas') pane(L.taevavaed[e.tv].n + ': ' + vaikeEsi(R.modTekst(q.m)), 'erivagi', TAEV);
   if (e.neetud && e.neetud.length) { const n = L.needused[e.nid]; if (n) pane(n.n + '. ' + n.tekst, 'needus', PUNA); for (const q of O) if (q.s === 'hea') q.m[0] === 'eri' ? pane(R.modTekst(q.m), 'needus', LILLA) : rida(q, 'needus', LILLA); for (const q of O) if (q.s === 'needus') q.m[0] === 'eri' ? pane(R.modTekst(q.m), 'needus', PUNA) : rida(q, 'needus', PUNA); }
-  if (e.pesad && e.pesad.length) { e.pesad.forEach((id, j) => { if (!id) { pane('Empty socket', 'mark', TUHM); return; } const m = O.filter(q => q.s === 'mark' && q.i === j).map(q => L.modTekst(q.m)); pane('' + L.margid[id].n + ' mark: ' + m.join(', ') + (e.kandja && e.kandja[1] === id ? ' (half as strong again at home)' : ''), 'mark', ROHE); });
+  if (e.pesad && e.pesad.length) { e.pesad.forEach((id, j) => { if (!id) { pane('Empty socket', 'mark', TUHM); return; } const m = O.filter(q => q.s === 'mark' && q.i === j).map(q => L.modTekst(q.m)); pane('' + L.margid[id].n + ' mark: ' + m.join(', ') + (e.kandja && e.kandja[1] === id ? ' (50% stronger at home)' : ''), 'mark', ROHE); });
     const s = O.filter(q => q.s === 'side'); if (s.length) { const x = L.sidemed[s[0].side]; pane((x.n === '———' ? '———' : x.n) + ' (' + L.SIDELIIGID[x.liik].toLowerCase() + ')', 'side', LILLA); for (const q of s) q.m[0] === 'eri' ? pane(R.modTekst(q.m), 'side', LILLA) : rida(q, 'side', num(q.m[1]) < 0 ? PUNA : LILLA); pane(x.miks, 'lugu', LUGU); } }
   if (tk || (u && u.seitse)) { const kp = L.komplektid[e.kp], on = L.komplektiArv(K, e.kp); pane(kp.n + ' ' + on.size + '/' + Object.keys(kp.tykid).length, 'komplekt', ROHE); for (const id in kp.tykid) { const x = kp.tykid[id]; if (x.seitse) { const oma = PESAD.map(p => K && K.varustus && K.varustus[p]).find(z => z && z.u === id); pane('· ' + (oma ? L.nimi(oma) : id === e.u ? L.nimi(e) : teabNime(K, id) ? x.n : x.nimetu), 'komplekt', on.has(id) ? ROHE : TUHM); } else pane('· ' + x.n, 'komplekt', on.has(id) ? ROHE : TUHM); } const tt = K ? num(K.tase) || 1 : t; for (const x in kp.osad) pane('' + x + ' pieces: ' + kp.osad[x].map(m => L.modTekst(teeMod(m, tt, 1))).join(', '), 'komplekt', on.size >= +x ? ROHE : TUHM); if (kp.eri) pane('' + kp.taisosa + ' pieces: ' + vaikeEsi(R.modTekst(['eri'].concat(kp.eri))), 'komplekt', on.size >= kp.taisosa ? KULD : TUHM); }
   if (u) {
@@ -305,7 +305,7 @@ L.kirjeldus = (e, K) => {
   pane('Sells for ' + L.taalrit(L.vaartus(e)), 'hind', HALL); return v;
 };
 const vaikeEsi = s => (/^[A-ZÕÄÖÜŠŽ][a-zõäöüšž]/.test(s) && !PARISNIMI.some(n => s.startsWith(n)) ? vaike(s) : s);
-const PARISNIMI = ['Threshing ring', 'Twin arrow', 'Lightning bolt', 'Fireball', 'Ice bolt', 'Hound'];
+const PARISNIMI = ['Threshing ring', 'Twin arrow', 'Lightning bolt', 'Fireball', 'Ice bolt', 'Hound', 'Call of souls', 'Cursing'];
 const TUNDMATU_N = 15, kannaTekst = e => 'it will speak for itself after ' + Math.max(1, TUNDMATU_N - Math.floor(num(e.tn))) + ' kills';
 
 /* ================= Võrdlus ================= */

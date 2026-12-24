@@ -114,7 +114,7 @@ M.kohad = {
   raba: {
     laudtee: { n: 'Start of the Boardwalk', t: 'The names of three builders are cut into the first board. The third is unfinished.' },
     turbaaugud: { n: 'Peat Pits', t: 'The pits are as long as a man. Peat is not cut like that.' },
-    kell: { n: 'Sunken Bell', t: 'The bell sank into the bog together with the sledge that carried it. In the wind it still hums.' },
+    kell: { n: 'Sunken Bell', t: 'The bell sank into the bog together with the sledge that carried it. It stirs in the wind but makes no sound.' },
     vanker: { n: 'Carriage in the Bog Pool', t: 'The coachman drove after the lights. The lights are still burning.' },
     ussikivi: { n: 'Snake Stone', t: 'There is a wooden bowl on the stone. The ground around the stone is pressed smooth, as if someone had waited there for a long time.' },
     kuivmets: { n: 'Dead Pines', t: 'The pines died standing, and all in the same autumn.' },

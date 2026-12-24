@@ -32,7 +32,7 @@ kiri('joonis_1', 'Söejoonistus: joon', { ala: 'kyla', koht: 'kaev', p: 'pink', 
 kiri('malestussein', 'Kindad Elli seinal', { ala: 'kyla', koht: 'sein', p: 'korv', silt: 'Elli kindad' }, [
   'Viis rida kindaid, igal oma kiri. Randme juures on iga tähe kohta üks silm: ANN on kolm silma, MIHKEL kuus. Osast kinnastest on järel ainult lõngahunnik ja nael.',
   'Servas ripub kinnas ilma sildita. Must põhi, hall laine, laine kohal punane triip. Randme juures on kolm silma.',
-  '„Selle kudusin ma ühel õhtul valmis," ütleb Ell. „Näpud teadsid. Suu ei tea."'], { puudub: 1 });
+  '„Selle kudusin ma ühel õhtul valmis,“ ütleb Ell. „Näpud teadsid. Suu ei tea.“'], { puudub: 1 });
 kiri('reinu_silt', 'Reinu hinnasilt', { ala: 'kyla', koht: 'pood', p: 'silt', silt: 'Hinnasilt' }, [
   'HIIU REIN. SOOL, RAUD, RIIE, SIIDI NATUKE.',
   'KÕIK KAUP ON AUS. KUI EI OLE AUS, ON ODAVAM.',
@@ -56,7 +56,7 @@ kiri('ilmatahvel', 'Kalurite ilmatahvel', { ala: 'rand', koht: 'onn', p: 'silt',
   'Teises reas on puu ühe sõna jagu läbi mädanenud. Ülejäänud laud on terve.'], { puudub: 1 });
 kiri('priidu_tynn', 'Tünnikaas', { ala: 'rand', koht: 'vrakk', p: 'tynn', silt: 'Priidu tünn' }, [
   'Kaane siseküljele on noaga kraabitud:',
-  'REIN. VESI TULEB VAIKSELT. MUL ON SIIN NATUKE ÕHKU JA TERVE TÜNN VIINA, SEEGA KURTA EI SAA.',
+  'REIN. VESI TULEB VAIKSELT. MUL ON SIIN NATUKE ÕHKU JA TERVE TÜNN VIINA, NII ET KURTA EI SAA.',
   'SINA UNUSTAD LÕPU NIIKUINII ÄRA. KIRJUTAN ÜLES.',
   'PEETRUS ÜTLEB: SINU AEG EI OLE VEEL KÄES. HIIDLANE ÜTLEB: MA TEAN. MA TULIN KOHTA KINNI PANEMA. REIN TULEB HILJEM.',
   'TULE HILJEM, REIN.',
@@ -67,7 +67,7 @@ kiri('kaubaarve', 'Kaubaarve', { ala: 'rand', koht: 'laid', p: 'kotid', silt: 'P
   'VÄRAVAVAHT SIIM SAI TUBAKA. 3 TAALRIT ON VÕLGU.',
   'ÕPETAJALE KÜÜNLAID. MAKSIS JUTLUSEGA. JUTLUS OLI PIKK, NÜÜD OLEME MEIE TALLE VÕLGU.']);
 kiri('mere_vaiad', 'Kolm paadivaia', { ala: 'rand', koht: 'paadid', p: 'puunott', silt: 'Paadivaiad' }, [
-  'Igal vaial on Mere talu ankur ja puust silt.',
+  'Igal vaial on Mere talu ankrumärk ja puust silt.',
   'ESIMENE PAAT: LAENATUD TAMMIKULE.',
   'TEINE PAAT: LEKIB. PARANDA PÜHAPÄEVAKS.',
   'KOLMAS PAAT:',
@@ -92,7 +92,7 @@ kiri('nurme_uks', 'Uksele kraabitud read', { ala: 'talud', koht: 'teerist', p: '
   'MIHKEL. KOLMAPÄEV.',
   'TRIIN. NELJAPÄEV.',
   'KUI SEDA LOED, HÜÜA MEID NIMEPIDI. MA EI JÕUA ENAM PÜSTI TÕUSTA.',
-  'Oma nime kirjutaja ei kirjutanud.']);
+  'Kirjutaja oma nime ei kirjutanud.']);
 kiri('piirikivi', 'Piirikivi', { ala: 'talud', koht: 'kaev', p: 'kivi' }, [
   'Karja poole peal: SIIT EDASI HUNTI EI LASTA.',
   'Hundi poole peal: LEHM TULI ISE KOJU.',
@@ -125,7 +125,7 @@ kiri('saare_kiri', 'Kaksikute kiri', { ala: 'talud', koht: 'tee', p: 'kirst', si
   'Üks asi vaevab. Kui mina siin suren, maetakse Jaan. Kui sina seal sured, maetakse Jüri. Siis ei leia meid pärast keegi üles.',
   'Aed õue peal jäta alles. Süüa tulime ikka ühte kööki.']);
 kiri('hirmutise_tasku', 'Paber hirmutise taskus', { ala: 'talud', koht: 'hirmutis', p: 'hernehirmutis', silt: 'Hirmutise tasku' }, [
-  'Vaata mu põldu. Ma lähen ainult tohtri järele.',
+  'Valva mu põldu. Ma lähen ainult tohtri järele.',
   'Kui keegi küsib, siis sina oled mina. Kuub on sul juba seljas.',
   'Vareseid ära usu.']);
 kiri('nalja_rehi', 'Numbrid reheseinal', { ala: 'talud', koht: 'rehi', p: 'kast', silt: 'Söega kirjutatud numbrid' }, [
@@ -143,7 +143,7 @@ kiri('mardilaul', 'Nurme Märdi mardimask', { ala: 'talud', koht: 'korsten', p: 
   'LASKE SISSE MARDISANDID,',
   'MARDI KÜÜNED KÜLMETAVAD.',
   'Rohkem tal vaja ei olnud. Edasi laulsid juba kõik.']);
-kiri('nurme_villem', 'Luud tee ääres', { ala: 'talud', koht: 'tee', p: 'luud' }, [
+kiri('nurme_villem', 'Luukere tee ääres', { ala: 'talud', koht: 'tee', p: 'luud' }, [
   'Mees on kukkunud näoga küla poole. Käes on ämber ja sangast ei ole ta lahti lasknud. Ämbri põhja on põletatud: NURME VILLEM.',
   'Ta ei läinud ära. Ta oli juba tagasiteel.']);
 kiri('keldri_sein', 'Kiri keldri seinal', { ala: 'kelder', koht: 'asemed', p: 'kast', silt: 'Söega kirjutatud read' }, [
@@ -188,7 +188,7 @@ kiri('arst_1', 'Arsti märkmed, esimene leht', { ala: 'katkumagi', koht: 'lubi',
 /* ================= Püha Mardi kirik ja krüpt ================= */
 kiri('kirikuraamat', 'Kirikuraamat', { ala: 'krypt', koht: 'kaarkamber', p: 'kirikupink' }, [
   'LOOJASAARE KIHELKOND. MAETUD 1710.',
-  'Reani 289 on igal real nimi. Real 207 on tint teistest tumedam: Dorothea Holst. Siis lähevad read lühemaks. Mees. Naine. Naine. Laps.',
+  'Real 207 on tint teistest tumedam: Dorothea Holst. Reani 289 on igal real nimi. Siis lähevad read lühemaks. Mees. Naine. Naine. Laps.',
   'Viimane rida: 312. HAUAKAEVAJA TÜTAR, 6 AASTAT. LII',
   'Nime järel on tindiplekk. Sulg on murdunud.',
   'Raamatu esimesel lehel on seitse rida, kõik noaga maha kraabitud.'], { nimeOsa: ['labidamees', 'Lii··'] });
@@ -211,8 +211,8 @@ kiri('knorri_plaat', 'Õpetaja Knorri hauaplaat', { ala: 'krypt', koht: 'loov', 
   'TA KIRJUTAS SEITSE NIME ÜLES, JA ALL LIIGUTATI.',
   'TA KRAAPIS SEITSE NIME MAHA, JA ALL JÄI VAIKSEKS.',
   'JUMAL ANDKU MÕLEMAD ANDEKS.']);
-kiri('holsti_kiri', 'Ära saatmata kiri', { ala: 'krypt', koht: 'altar', p: 'kast', silt: 'Laegas altari taga' }, [
-  'Kiriku valitsusele. Palun mind ametist vabastada. Ma ei ole haige.',
+kiri('holsti_kiri', 'Saatmata kiri', { ala: 'krypt', koht: 'altar', p: 'kast', silt: 'Laegas altari taga' }, [
+  'Kirikuvalitsusele. Palun mind ametist vabastada. Ma ei ole haige.',
   'Olen matnud kakssada kaheksakümmend üheksa inimest nimepidi ja kakskümmend kolm ilma. Oma naise kirjutasin reale 207 ja läksin edasi, sest rida 208 ootas ukse taga.',
   'Viimane oli laps, kelle ma ise ristisin. Ta karjus, ma ütlesin tema nime ja ta jäi vait.',
   'Ma ei mäleta, mida ma ütlesin.']);
@@ -242,7 +242,7 @@ kiri('turbaloikaja', 'Turbalõikaja märkmed', { ala: 'raba', koht: 'turbaaugud'
   'Ta naeratab. Käed on ees koos, nagu kannaks ta kaussi, aga kaussi ei ole.',
   'Matsime ta tagasi. Nii rahulikku inimest ei ole meil siin ammu olnud.']);
 kiri('raba_kell', 'Vajunud kell', { ala: 'raba', koht: 'kell', p: 'vaikell' }, [
-  'Kell lamab külili, pooleldi turbas. Saan, mis seda vedas, on kella all.',
+  'Kell lamab külili, pooleldi turbas. Regi, mis seda vedas, on kella all.',
   'Kiri serval on sulanud, nagu oleks keegi seda kaua näpuga silunud:',
   'MINU NIMI ON …HA. MA HÜÜAN ÕHTUL. HOMMIKUL HÜÜAB MINU ÕDE.'], { puudub: 1 });
 kiri('arst_2', 'Arsti märkmed, teine leht', { ala: 'raba', koht: 'onn', p: 'kast', silt: 'Kast onni nurgas' }, [
@@ -278,7 +278,7 @@ kiri('krooni_varrukas', 'Kroon särgivarrukas', { ala: 'uppunud', koht: 'torn', 
   'ANNA ANDEKS, …SUU. VANAEMA MAI ÜTLES, ET SINU JUURDE VÕIB ALATI TAGASI TULLA.'], { nimeOsa: ['ussikuningas', '·····suu'] });
 kiri('joonis_3', 'Söejoonistus: kaks päikest', { ala: 'uppunud', koht: 'katused', p: 'kast', silt: 'Söejoonistus' }, [
   'Kasetoht, niiskusest kõver. Ühes servas on kuldne päike. Sellel on silmad, aga suu asemel on kriips.',
-  'Teises servas, madalal vee kohal, on punane joon. Nende vahele on Miina tõmmanud paksu jutu, et keegi neid segi ei ajaks.',
+  'Teises servas, madalal vee kohal, on punane joon. Nende vahele on Miina tõmmanud paksu juti, et keegi neid segi ei ajaks.',
   'Joon ei ole kuldse päikese oma. See on jäänud kellestki teisest.']);
 kiri('moldri_arve', 'Möldri arveraamat', { ala: 'veski', koht: 'jahuruum', p: 'kotid', silt: 'Arveraamat' }, [
   'NURME: 10 KOTTI. KIRJUTASIN 9.',
@@ -315,7 +315,7 @@ kiri('karjuse_pulk', 'Karjuse sälgupulk', { ala: 'mets', koht: 'tee', p: 'tyvi'
   'Need ei ole lammaste nimed.',
   'Pulga teisel küljel on samad üksteist nime. Nende ees on rist ja aasta 1696.']);
 kiri('kaljupilt', 'Vana pilt rahnul', { ala: 'mets', koht: 'koobas', p: 'rahn', silt: 'Pildiga rahn' }, [
-  'Punase mullaga joonistatud mees ja hunt. Vanad inimesed räägivad, et see on kütt, kes ajab hundi jälge.',
+  'Punamullaga joonistatud mees ja hunt. Vanad inimesed räägivad, et see on kütt, kes ajab hundi jälge.',
   'Aga hunt ei põgene ja mees ei jookse. Nad lähevad kõrvuti. Mehe käsi on hundi seljal.']);
 kiri('kasuka_opetus', 'Kiri kasetohul', { ala: 'mets', koht: 'tormimurd', p: 'kand', silt: 'Kiri kännul' }, [
   'Kui eksid, pööra kasukas pahupidi. Siis ei tunne mets sind ära ja laseb minna.',
@@ -359,7 +359,7 @@ kiri('joonis_4', 'Söejoonistus: seitse', { ala: 'hiis', koht: 'vaikus', p: 'lin
   'Kõige väiksem on kolm korda üle joonistatud, et ta ära ei kaoks.',
   'Punane joon on nende kõigi kohal.']);
 kiri('kongi_sein', 'Kongi sein', { ala: 'kabel', koht: 'kong', p: 'kivi', silt: 'Kriimustused seinal' }, [
-  'Kolm kriipsu ja üks lind. Kriipsud on ööde jaoks.',
+  'Kolm kriipsu ja üks lind. Iga kriips on üks öö.',
   'Lind on tehtud ühe joonega. Kui pead viltu hoida, saab tiivast lugeda: MARET.',
   'Selle kõrval on teine lind, väike ja kohmakas. Keegi laps on siin hiljem käinud.'], { nimeOsa: ['suurtamm', 'Maret'] });
 kiri('kirve_vars', 'Esimese kirve vars', { ala: 'juured', koht: 'kirved', p: 'juurikas', silt: 'Kirjaga kirvevars' }, [
@@ -368,11 +368,11 @@ kiri('kirve_vars', 'Esimese kirve vars', { ala: 'juured', koht: 'kirved', p: 'ju
   'MA OLIN TEMA POOLT. TA OLI MU ÕDE.']);
 
 /* ================= Mõisapark, viinaköök, Tuhamõis ================= */
-kiri('vahi_kask', 'Vahi käsk', { ala: 'park', koht: 'varav', p: 'silt' }, [
+kiri('vahi_kask', 'Käsk vahile', { ala: 'park', koht: 'varav', p: 'silt' }, [
   'VÄRAVAVAHT: REBASE SIIM. RÜÜ ON HÄRRA KINGITUS. ÄRA VÕTA SELJAST.',
   'VAHETUS TULEB HOMMIKUL, KUI KIRIKUS LÜÜAKSE HOMMIKUKELLA.',
   'ENNE EI LAHKU KEEGI.',
-  'Sildi ees mullas on kaks saapajälge, kannani sisse vajunud.']);
+  'Sildi ees mullas on kaks saapajälge, pahkluuni sisse vajunud.']);
 kiri('purskkaev', 'Kiri purskkaevul', { ala: 'park', koht: 'purskkaev', p: 'kivi', silt: 'Mälestuskiri' }, [
   'REINHOLD VON ASCHENFELDT LASKIS SELLE EHITADA 1707.',
   'REINHOLD VON ASCHENFELDT LASKIS SELLE PARANDADA 1708.',
@@ -397,8 +397,8 @@ kiri('markmiku_leht', 'Märkmikust välja rebitud leht', { ala: 'mois', koht: 'k
   'Paberis on auk, kolme tähe laiune. Servad on pruunid.',
   'Imelik. Kirjutades ma teadsin seda sõna. Seda teab igaüks. Lapsed teavad.',
   'Hommikul küsisin köögist. Keegi ei saanud aru, mida ma küsin.'], { puudub: 1 });
-kiri('sulguse_nimekiri', 'Sulgusest võetud asjad', { ala: 'mois', koht: 'kabinet', p: 'kast', silt: 'Lahtine laegas' }, [
-  '1. Müts. Kinkisin jahimeistrile.',
+kiri('sulguse_nimekiri', 'Haualt võetud asjad', { ala: 'mois', koht: 'kabinet', p: 'kast', silt: 'Lahtine laegas' }, [
+  '1. Müts. Kinkisin jahimehele.',
   '2. Rüü. Väravavahile. Sobib igaühele, imelik.',
   '3. Vöö. Karjusele palga asemel.',
   '4. Kindad. Rauakotta. Kuuma ei karda.',
@@ -411,7 +411,7 @@ kiri('portree_arve', 'Maalija arve', { ala: 'mois', koht: 'maalid', p: 'tool', s
   'Nägu uuesti: 10. Härra ütles, et see on tema isa.',
   'Nägu uuesti, peegli kõrval: 10. Härra vaatas peeglisse ja ütles, et ka seal ei ole tema.',
   'Palun maksta enne, kui mina ka segadusse lähen.']);
-kiri('noodileht', 'Õhtune laul', { ala: 'mois', koht: 'muusika', p: 'tool', silt: 'Noodileht' }, [
+kiri('noodileht', 'Õhtulaul', { ala: 'mois', koht: 'muusika', p: 'tool', silt: 'Noodileht' }, [
   'Laul lastele õpetamiseks. Kolmandas reas on üks sõna välja põlenud. Selle koha peal on kaks nooti.',
   'Õpetaja on servale kirjutanud: siin vaadata aknast välja.'], { puudub: 1 });
 kiri('joonis_5', 'Söejoonistus: nägu', { ala: 'mois', koht: 'muusika', p: 'klavessiin', silt: 'Söejoonistus' }, [
@@ -421,7 +421,7 @@ kiri('joonis_5', 'Söejoonistus: nägu', { ala: 'mois', koht: 'muusika', p: 'kla
 kiri('arst_3', 'Arsti märkmed, kolmas leht', { ala: 'mois', koht: 'kook', p: 'pikklaud', silt: 'Köögilaud' }, [
   'Parun küsis, kas ma oskan surma ära hoida. Ütlesin, et oskan suppi keeta.',
   'Retsept. See, mis alles jäi:',
-  'Istu juurde. Võta käest kinni. Ütle nime.',
+  'Ütle nimi.',
   'Sellest ei saa keegi terveks. Aga ainult selle pärast on mind tagasi kutsutud.']);
 
 /* ================= Rauakoda ================= */
@@ -461,7 +461,7 @@ kiri('kaevuri_arve', 'Arve kaevanduse suu juures', { ala: 'kaevandus', koht: 'su
 kiri('kaevuri_kiri', 'Kiri vagonetis', { ala: 'kaevandus', koht: 'vagonetid', p: 'vagonett', silt: 'Vagonett' }, [
   'Naine. Siin all on soe, talvel ka.',
   'Ma ei tule sel pühapäeval üles. Siin hüütakse mind nimepidi. Mitte nii nagu kubjas. Nii nagu sina alguses.',
-  'Ainult ma ei ole enam kindel, kas see on minu nimi või ma lihtsalt tahan, et oleks.',
+  'Ainult et ma ei ole enam kindel, kas see on minu nimi või ma lihtsalt tahan, et oleks.',
   'Kirjuta mulle, kuidas mu nimi oli.']);
 kiri('lohkeplaan', 'Lõhkeplaan', { ala: 'kaevandus', koht: 'varing', p: 'lohkeaine', silt: 'Püssirohutünnid' }, [
   '1. TÜNNID POSTI ALLA. TEHTUD.',
@@ -530,7 +530,7 @@ const o = (id, nimi, tapmisi, a, b, c) => { O[id] = { nimi, tekst: [a, b, c], ta
 o('kodukaija', 'Kodukäija', T,
   'Kodukäija tuleb siis, kui surnule on midagi võlgu jäädud: lina, laud või hea sõna. Ta käib õhtuti ukse taga ega ütle, mida tahab.',
   'Siin on neid palju, sest keegi ei saatnud neid nimepidi ära. Enamik läheb ikka veel oma talu poole ja ehmub, kui sind seal näeb.',
-  'Aeglane, aga harva üksi. Tuli ja täppislöök hoiavad ära, et ta uuesti tõuseb. Külma ja mürki ta peaaegu ei märka.');
+  'Aeglane, aga harva üksi. Kui tapad ta tule või täppislöögiga, ei tõuse ta uuesti. Külma ja mürki ta peaaegu ei märka.');
 o('kondine', 'Kondine', T,
   'Luud ei puhka, kui töö on pooleli. Nii öeldi heinalistele, kes hangu püsti jätsid.',
   'Need on näljaaja surnud. Nad maeti madalale, sest kaevajatel ei olnud jõudu, ja nad tulid kergesti välja.',
@@ -538,7 +538,7 @@ o('kondine', 'Kondine', T,
 o('leinaja', 'Leinaja', T,
   'Itkunaine kutsuti majja enne kirstu. Kui ei itketud, ei saanud hing aru, et ta on surnud.',
   'Katku suvel kutsuti neid igasse tallu korraga. Itk jäi pooleli ja nad alustavad ikka jälle algusest.',
-  'Tema hääl tõstab koolnud üles. Vaigista ta esimesena või katkesta laul raske löögiga. Hingekahju mõjub talle vähe, tuli hästi.');
+  'Tema hääl tõstab koolnud üles. Tapa ta esimesena või katkesta laul raske löögiga. Hingekahju mõjub talle vähe, tuli hästi.');
 o('uppunu', 'Uppunu', T,
   'Uppunut otsiti leivaga: pandi päts vette, ja kus see seisma jäi, seal ta oli. Kui ei otsitud, tuli ta ise.',
   'Uppunud küla rahvas magas, kui vesi tuli. Mõni arvab siiani, et see on unenägu, ja püüab kellestki kinni võtta, et üles ärgata.',
@@ -546,15 +546,15 @@ o('uppunu', 'Uppunu', T,
 o('laskur', 'Koolnud musketär', T,
   'Sõduri kohta öeldi, et ta ei sure enne, kui käsk tuleb. Need siin ootavad käsku.',
   'Nad jäid maha, kui laevad ära läksid. Püssirohi on kuiv, sest nad on seda kümme aastat kuuehõlma all hoidnud.',
-  'Kui sihtimise joon paigale jääb, astu kõrvale. Laadimise ajal on ta abitu.');
+  'Kui sihtimisjoon paigale jääb, astu kõrvale. Laadimise ajal on ta abitu.');
 o('kubjas', 'Kubjas', T2,
   'Kupja piitsal oli nimi, sulasel ei olnud. Nii räägiti ja keegi ei naernud.',
   'Tuhk näos on Rauakojast. Ta ei saanud aru, et on surnud, sest töö läks edasi.',
-  'Ta ajab teisi takka: nad löövad ja liiguvad kiiremini. Ise hoiab ta teiste taha. Mine läbi või lase üle.');
+  'Ta ajab teisi takka: nad löövad ja liiguvad kiiremini. Ise hoiab ta teiste taha. Murra neist läbi või lase neist üle.');
 
 /* ================= Loomad ================= */
 o('rott', 'Katkurott', T,
-  'Kui rotid majast lahkusid, mindi neile kähku järele. Kui nad tagasi tulid, siis enam ei jõutud.',
+  'Kui rotid majast lahkusid, mindi kähku nende järel. Kui nad tagasi tulid, siis enam ei jõutud.',
   'Nad on ära söönud kõik, mis katkust laudadele jäi. Nüüd on nad suured nagu koerad ja söövad ikka laualt.',
   'Üks hammustus ei ole midagi, kümme on katk. Ära lase end ümber piirata. Tuli ajab parve laiali.');
 o('kaaren', 'Raisakaaren', T,
@@ -564,23 +564,23 @@ o('kaaren', 'Raisakaaren', T,
 o('marukoer', 'Marukoer', T,
   'Koerale öeldi ukse pealt: oota. See on koera jaoks kõige pikem sõna.',
   'Nad ootasid nii kaua, kuni ootamine läks vahule. Mõnel on kaelas kett ja keti otsas tükk seina.',
-  'Kari piirab sisse ja ründab selja tagant. Võta selg vastu seina ja löö esimest.');
+  'Kari piirab sisse ja ründab selja tagant. Hoia selg vastu seina ja löö esimest.');
 o('rastik', 'Rästik', T,
   'Kui nägid kevadel esimest rästikut enne, kui tema sind, tuli hea aasta. Kui tema nägi enne, siis tuli ka aasta.',
   'Nad ei ole kurjad, nad on ärevil. Kui kuningal ei ole krooni, ei tea uss, keda kuulata.',
-  'Varjub rohus ja sülitab. Astu lombist välja. Kõige rohkem kardab ta külma, mürk ei tee talle midagi.');
+  'Varjub rohus ja sülitab mürki. Astu lombist välja. Kõige rohkem kardab ta külma, mürk ei tee talle midagi.');
 o('libahunt', 'Libahunt', T,
-  'Libahundiks sai see, kes puges kolm korda kase kaares ladva alt läbi. Või see, kellest nii räägiti.',
+  'Libahundiks sai see, kes puges kolm korda kaardus kase ladva alt läbi. Või see, kellest nii räägiti.',
   'Särgiräbalad ta seljas on päris. Keegi õmbles need ja pesi puhtaks.',
   'Ta hüppab sinna, kuhu sa lähed, mitte sinna, kus sa oled. Kui ta ulub, löö kohe: muidu ravib ta end iga hammustusega.');
 o('mesikapp', 'Mesikäpp', T2,
   'Metsas ei öelda karule karu. Öeldakse ott või mesikäpp ja võetakse müts maha.',
-  'Sügis kestab liiga kaua. Ta sõi end täis, ootas lund ja ootab siiani. Magamata karu ei tunne nalja.',
-  'Sööst ja püstilöök on maas näha. Põikle ja löö külje pealt. Külm teeb talle vähe.');
+  'Sügis kestab liiga kaua. Ta sõi end täis, ootas lund ja ootab siiani. Magamata karu ei mõista nalja.',
+  'Kuhu sööst või püstilöök tuleb, on maas näha. Põikle ja löö külje pealt. Külm mõjub talle vähe.');
 
 /* ================= Olendid ================= */
 o('nakk', 'Näkk', T2,
-  'Näkk vahetab laulu nime vastu. Seepärast ei öelda vee ääres kunagi, kuidas sind hüütakse.',
+  'Näkk vahetab laulu nime vastu. Seepärast ei öelda vee ääres kunagi oma nime.',
   'Nende laulud lühenevad, sest sõnu on vähemaks jäänud. Üht õhtulaulu alustavad nad iga päev ja ükski ei jõua teise reani.',
   'Kannel tõmbab sind ligi. Mine millegi taha või jookse ise vastu ja löö. Pikne teeb talle kõige rohkem viga.');
 o('virvatuli', 'Virvatuli', T,
@@ -588,12 +588,12 @@ o('virvatuli', 'Virvatuli', T,
   'Ta ei taha sind eksitada. Ta tahab, et keegi temaga kaasa tuleks.',
   'Kustudes ta plahvatab. Lase kaugelt või astu kohe eemale. Tuli talle ei mõju, külm mõjub hästi.');
 o('mudakoll', 'Mudakoll', T2,
-  'Lastele öeldi, et rabas elab koll, et nad laudteelt maha ei läheks. Siis jäid ka suured laudteele.',
+  'Lastele räägiti rabakollist, et nad laudteelt maha ei läheks. Siis jäid ka suured laudteele.',
   'Raba andis vanasti kõik tagasi. Nüüd tuleb ta ise järele: turvas, juured ja kõik, mis sinna jäi.',
   'Kui maas on ring, mine tema selja taha. Külm teeb ta rabedaks. Mürki ja tuld ta eriti ei karda.');
 o('luupainaja', 'Luupainaja', T,
   'Luupainaja tuleb lukuaugust ja istub magaja rinnale. Uksele tõmmati viisnurk ühe joonega, kätt tõstmata.',
-  'Nüüd ei maga saarel keegi sügavalt ja tal on külm.',
+  'Nüüd ei maga saarel keegi sügavalt ja luupainajal on külm.',
   'Ta kaob ja ilmub selja taha. Kui ta kaob, põikle ja pööra ringi. Tuli hoiab ta eemal.');
 o('kannukoll', 'Kännukoll', T,
   'Enne raiumist koputati puule kolm korda, et see, kes seal elab, jõuaks välja kolida.',
@@ -610,17 +610,17 @@ o('koerakoon', 'Koerakoonlane', T,
 o('peegelneid', 'Peegelneid', T2,
   'Kui majas suri inimene, kaeti peeglid kinni. Muidu jäi hing sinna sisse vaatama.',
   'Mõisas peegleid ei kaetud. Parun tahtis, et teda oleks rohkem.',
-  'Päris neiul on vari sees, koopia puruneb ühest löögist. Kui ta seisab liikumatult, põrkavad lasud tagasi. Raud teeb talle viga.');
+  'Päris neiul on vari sees, koopia puruneb ühest löögist. Kui neiu seisab liikumatult, põrkavad lasud tagasi. Raud teeb talle viga.');
 
 /* ================= Raudsed ja nimetud ================= */
 o('raudkratt', 'Raudkratt', T2,
   'Kratt tehti vanast kraamist neljapäeva öösel ristteel ja talle anti kolm tilka verd. Siis tegi ta tööd, kuni tööd jätkus.',
   'Rauakojas jäeti kolm tilka vahele. Võeti terve mees.',
-  'Kaitse on tugev. Pärast auru jahtub ta kaks sekundit ja on siis pehme. Pikne läheb rauast läbi.');
+  'Kaitse on tugev. Pärast aurupahvakut jahtub ta kaks sekundit: siis on ta pehme. Pikne läheb rauast läbi.');
 o('soekoll', 'Söekoll', T,
   'Tulele ei öeldud halba sõna ja sütele ei sülitatud. Muidu ronis tuli öösel ise koldest välja vaatama.',
   'Rauakoja ahjudele öeldi kolm aastat ainult ühte sõna: rohkem.',
-  'Ta jätab enda järel tule. Külm teeb ta hapraks ja kustutab jälje.');
+  'Ta jätab enda järele tule. Külm teeb ta hapraks ja kustutab jälje.');
 o('rauauss', 'Rauauss', T2,
   'Vanad ütlesid, et maa sees käib uss ja tema käikudest tulevad allikad.',
   'Kaevurid kuulsid teda ja parun laskis ta rauast järele teha. Nüüd on neid maa sees mitu ja keegi ei tea, milline on esimene.',
@@ -632,16 +632,16 @@ o('kild', 'Päikesekild', T,
 o('nimetu', 'Nimetu', T,
   'Nimetute kohta vanu jutte ei ole. See on uus asi. Keegi ei ole neist veel laulu teinud.',
   'Ta ei ole surnud. Tema nime prooviti, see ei sobinud ja keegi ei pannud seda tagasi. Ta tuleb sulle ligi, sest sul on see, mis temal oli.',
-  'Puudutus võtab su ajutise jõu või väe. Ära lase end ümber piirata ja löö enne, kui kasutad oma parimat.');
-o('sulevaht', 'Sulevaht', T2,
-  'Seitsmel olid kivist valvurid, et nad ei väsiks. Nägu neile ei raiutud, et nad kellegi pärast kahtlema ei hakkaks.',
-  'Neile öeldi: ära lase kedagi sisse. Ei öeldud, millal lõpetada.',
+  'Puudutus võtab su ajutise jõu või väe. Ära lase end ümber piirata ja löö nad maha, enne kui oma parima jõu käiku lased.');
+o('sulevaht', 'Suluvaht', T2,
+  'Seitsme valvurid olid kivist, et nad ei väsiks. Nägu neile ei raiutud, et nad kellegi pärast kahtlema ei hakkaks.',
+  'Neile öeldi: ärge laske kedagi sisse. Ei öeldud, millal lõpetada.',
   'Kilp peab eest kõik kinni, aga ta pöörab aeglaselt. Mine selja taha või uimasta ta.');
 
 /* ================= Bossid ================= */
 o('labidamees', 'Labidamees', B,
-  'Mäel kaevatakse öösiti. Inimesed räägivad, et hauakaevaja ei ole surnud, ta ei ole lihtsalt veel valmis saanud.',
-  'Peeter mattis ühe suvega kolmsada kaksteist inimest. Viimane oli tema kuueaastane tütar. Ta ütles õpetajale lapse nime ja sellega see kadus, mõlemal korraga.',
+  'Mäel kaevatakse öösiti. Inimesed räägivad, et hauakaevaja ei ole surnud, ta lihtsalt ei ole veel valmis saanud.',
+  'Peeter mattis ühe suvega kolmsada kaksteist inimest. Viimane oli tema kuueaastane tütar. Isa ütles õpetajale lapse nime ja sellega see kadus, mõlemal korraga.',
   'Lahtised hauad löö kinni, muidu tuleb neist ikka uusi kodukäijaid. Lubjaringi ajal on ohutu ainult tema kõrval. Õige nimi sulgeb kõik hauad korraga.');
 o('ussikuningas', 'Ussikuningas', B,
   'Ussikuningal on kuldne kroon ja piima juues paneb ta selle kausi kõrvale. Kes krooni saab, see saab targaks. Mis siis uss saab, seda ei räägita.',
@@ -650,7 +650,7 @@ o('ussikuningas', 'Ussikuningas', B,
 o('suurtamm', 'Suur Tamm', B,
   'Hiies ei murtud oksi ega räägitud valjusti. Kes tahtis midagi paluda, sidus lindi ja läks vaikselt koju.',
   'Hiiehoidja tuhk kaevati tema oma puu alla, sest kohus arvas, et see on karistus. Puu tegi sellest südame.',
-  'Vaigusüdamed ravivad ja kaitsevad teda, lõhu need enne. Leekide ajal käi koos ohutu sektoriga ringi. Õige nimi lõhub kõik vaigusüdamed korraga.');
+  'Vaigusüdamed ravivad ja kaitsevad teda: lõhu need kõigepealt. Leekide vahel on tühi koht, käi sellega koos ringi. Õige nimi lõhub kõik vaigusüdamed korraga.');
 o('tuhaparun', 'Tuhaparun', B,
   'Räägitakse, et parun suri jaanipäeval. Räägitakse ka, et sellest ajast on mõisa akendes rohkem tuld kui enne.',
   'Reinhold von Aschenfeldt avas haua, võttis sealt raua ja valas iseenda selle sisse. Raud mäletas kõike. Tema ise enam mitte.',
@@ -658,10 +658,10 @@ o('tuhaparun', 'Tuhaparun', B,
 o('vanapaike', 'Vana Päike', B,
   'Vanasti käis päike madalalt ja hüüdis kõike nimepidi. Siis ta väsis ja kukkus meie saarele. Uus päike on kullast ja vait.',
   'Ta ei surnud. Ta unustas oma nime ja otsib seda, proovides teiste omi nagu võtmeid lukus. Ta ei ole kuri. Ta on üksi.',
-  'Koorik on kõva: löö siis, kui praod on pärast suurt rünnakut lahti. Kutsutud nimetuid ära lase temani. Seitsme nimed vaigistavad teda, igaüks ühe korra.');
+  'Koorik on kõva: löö siis, kui praod on pärast suurt rünnakut lahti. Kui ta hüüab nimetuid, ära lase neid temani. Seitsme nimed vaigistavad teda, igaüks ühe korra.');
 o('vari', 'Sinu vari', B,
-  'Kaevu vaadates tuleb lugeda üle varjud vee peal. Kui neid on üks rohkem kui inimesi, siis minnakse koju ega räägita sellest.',
-  'See oled sina, kes tol ööl koju jäi. Ta kuulis samuti kolme hüüdmist ja keeras teise külje. Kõik, mis sina oled teinud, on tema jaoks uni.',
+  'Kaevu vaadates tuleb varjud vee peal üle lugeda. Kui neid on üks rohkem kui inimesi, siis minnakse koju ega räägita sellest.',
+  'See on see sina, kes tol ööl koju jäi. Ta kuulis samuti kolme hüüdmist ja keeras teise külje. Kõik, mis sina oled teinud, on tema jaoks uni.',
   'Ta põikleb, joob ja lööb nagu sina. Katkesta joomine raske löögiga. Hüüa teda nimega, mida tead kõige paremini.');
 
 /* ================= Paigad ================= */
@@ -691,8 +691,8 @@ const paigad = {
   veski: { nimi: 'Vesiveski', tekst: 'Veski seisis kõige kõrgemal ja jäi kuivaks. Mölder kuulis öösel vett, keeras teise külje ja mõtles, et küll ta hommikul räägib.' },
   hundikoobas: { nimi: 'Hundikoobas', tekst: 'Kivi peal on kakskümmend üks puhast särki. Naine tõi igal laupäeval uue. Kahekümne teist ei ole, sest siis oli külas juba katk.' },
   kabel: { nimi: 'Kabel', tekst: 'Ehitatud hiie kividest, et kabelit oleks rohkem ja hiit vähem. Kongis hoiti 1652. aastal kolm ööd ühte naist.' },
-  viinakook: { nimi: 'Viinaköök', tekst: 'Näljaaastal läks siia nelisada vakka vilja. Küla reheseinal on samast aastast number kaks.' },
-  saht: { nimi: 'Murdunud šaht', tekst: 'Siit tuli esimene taevaraud ja siit hüüti esimest korda. Redel saeti ülaltpoolt läbi, et keegi enam alla ei läheks. Mindi ikka.' }
+  viinakook: { nimi: 'Viinaköök', tekst: 'Nälja-aastal läks siia nelisada vakka vilja. Küla reheseinal on samast aastast number kaks.' },
+  saht: { nimi: 'Varisenud šaht', tekst: 'Siit tuli esimene taevaraud ja siit hüüti esimest korda. Redel saeti ülaltpoolt läbi, et keegi enam alla ei läheks. Mindi ikka.' }
 };
 
 /* ================= Sündmused, aja järgi ================= */
@@ -700,21 +700,21 @@ const sundmused = {
   kukkumine: { nimi: 'Päike kukub', aeg: 'Enne kõike muud', alates: 0, tekst: 'Vana Päike kõndis igal hommikul üle maa ja hüüdis kõike nimepidi: kivi kiviks, jõge jõeks, last lapseks. Keda hüüti, see elas. Siis ta väsis ja kukkus meie saarele. Sepad tagusid uue päikese kullast. See on ilus ja soe, aga tumm.' },
   seitse: { nimi: 'Seitse sulevad haua', aeg: 'Enne kirikut', alates: 3, tekst: 'Vana Päike ärkas ja hakkas nimesid enda juurde tõmbama. Seitse inimest tagusid oma nimed seitsmesse asja, et tal oleks, mida käes hoida, kuni ta magama jääb. Kuus läksid alla. Seitsmes ei tulnud.' },
   kirik: { nimi: 'Seitse tühja nišši', aeg: 'Kui kirikut ehitati', alates: 1, tekst: 'Meister küsis, kelle kujud niššidesse tulevad. Külavanem vastas, et seda ei tea keegi, aga neid olgu seitse.' },
-  lehm: { nimi: 'Lehm Punik on kaks päeva kadunud', aeg: '1646', alates: 0, kui: { on: ['vaen_labi'] }, tekst: 'Karja Mai, seitse aastat vana, viis ussile piima ja võttis kord lehma ka kaasa, et uss näeks, kust piim tuleb. Kriimustatud jalaga istus ta tagasiteel Hundi trepil puhkama. Sellest tuli kuuskümmend viis aastat vaidlust.' },
-  knorr: { nimi: 'Õpetaja Knorr kirjutab ja kraabib', aeg: '1640ndad', alates: 2, tekst: 'Üks sepp kuulis rauast seitse nime ja rääkis need õpetajale. Õpetaja kirjutas need kirikuraamatusse. Samal ööl liigutas keegi maa all. Hommikul kraapis ta kõik seitse maha.' },
+  lehm: { nimi: 'Lehm Punik on kaks päeva kadunud', aeg: '1646', alates: 0, kui: { on: ['vaen_labi'] }, tekst: 'Karja Mai, seitse aastat vana, viis ussile piima ja võttis kord lehma ka kaasa, et uss näeks, kust piim tuleb. Kriimustatud jalaga istus ta tagasiteel Hundi trepile puhkama. Sellest tuli kuuskümmend viis aastat vaidlust.' },
+  knorr: { nimi: 'Õpetaja Knorr kirjutab ja kraabib', aeg: '1640ndad', alates: 2, tekst: 'Üks sepp kuulis rauast seitse nime ja ütles need õpetajale. Õpetaja kirjutas need kirikuraamatusse. Samal ööl liigutas keegi maa all. Hommikul kraapis õpetaja kõik seitse maha.' },
   kohus: { nimi: 'Hiiehoidja kohus', aeg: 'August 1652', alates: 3, tekst: 'Kaebekirjal oli kolm risti, ühe käega tõmmatud. Tunnistaja oli kaksteist aastat vana ja rääkis õigust. Otsust see ei muutnud.' },
   torm: { nimi: 'Mere talu torm', aeg: '1689', alates: 0, tekst: 'Isa ja kaks poega läksid ühe paadiga. Luige laulja laulis kaldal, et nad häält mööda koju leiaksid. Hommikuks oli tal hääl ära ja meri vait.' },
   nalg: { nimi: 'Suur nälg', aeg: '1695–1697', alates: 0, tekst: 'Vihm tuli jaanipäeval ja läks ära mihklipäeval. Teisel aastal peksti õlgi. Kolmandal aastal ei kirjutatud reheseinale enam numbreid, ainult: elame.' },
   nekrutid: { nimi: 'Nekrutivanker', aeg: 'Sügis 1700', alates: 0, tekst: 'Igast talust võeti üks mees, Tammikult kolm. Loosi tõmmati kübarast. Räägiti, et viimane lipik on tühi. Viimasele mehele lipikut ei jätkunud ja ta võeti ka.' },
-  haud_lahti: { nimi: 'Parun avab haua', aeg: 'Kevad 1708', alates: 4, tekst: 'Parun teadis kohta vanast kroonikast. Ta võttis sulguselt kuus asja ja jagas need laiali: mütsi jahimehele, rüü väravavahile, sõrmuse viskas ta aknast välja. Raud hakkas ise ülespoole tulema.' },
+  haud_lahti: { nimi: 'Parun avab haua', aeg: 'Kevad 1708', alates: 4, tekst: 'Parun teadis kohta vanast kroonikast. Ta võttis haualt kuus asja ja jagas need laiali: mütsi jahimehele, rüü väravavahile, sõrmuse viskas ta aknast välja. Raud hakkas ise ülespoole tulema.' },
   sona: { nimi: 'Üks sõna kaob', aeg: 'Kevad 1708', alates: 2, tekst: 'Samal kevadel hakkasid inimesed õhtuti ukse ees vait jääma. Nad olid harjunud midagi ütlema, kui päike läinud oli. Nüüd seisid nad natuke aega, suu lahti, ja läksid siis tuppa.' },
-  pais: { nimi: 'Jõgi suletakse', aeg: '14. oktoober 1708', alates: 2, tekst: 'Mölder pani lüüsi kinni ja läks koju. Kellamees tõmbas nööri, kuni vesi ulatus rinnani. Kell liikus, aga häält ei teinud. Üheksateist maja läks vee alla enne kesköö möödumist.' },
+  pais: { nimi: 'Jõgi suletakse', aeg: '14. oktoober 1708', alates: 2, tekst: 'Mölder pani lüüsi kinni ja läks koju. Kellamees tõmbas nööri, kuni vesi ulatus rinnani. Kell liikus, aga häält ei teinud. Üheksateist maja läks vee alla enne keskööd.' },
   mardipaev: { nimi: 'Viimased mardid', aeg: 'November 1709', alates: 1, tekst: 'Üksteist marti käis läbi kõik kaheksateist talu. Nurme Märt unustas laulusõnad ja luges need maski seest. Ell ütleb, et nii ei ole pärast seda enam naerdud.' },
   laev: { nimi: 'Laev Lootus', aeg: 'Suvi 1710', alates: 0, tekst: 'Laev tuli jaanipäeval, kuus haiget tekil. Nädala pärast läks see minema, kuuskümmend põgenikku peal. Juuli lõpus oli see jälle rannas. Tekil seisti, aga keegi ei viibanud.' },
-  katk: { nimi: 'Katk', aeg: 'Suvi ja sügis 1710', alates: 0, tekst: 'See oli päris haigus, mitte nõidus. Ühe suvega maeti kolmsada kaksteist inimest. Neist kahekümne kolme juures ei teadnud enam keegi, kes nad on.' },
+  katk: { nimi: 'Katk', aeg: 'Suvi ja sügis 1710', alates: 0, tekst: 'See oli päris haigus, mitte nõidus. Ühe suvega maeti kolmsada kaksteist inimest. Neist kahekümne kolme kohta ei teadnud enam keegi, kes nad on.' },
   uks: { nimi: 'Kirikuuks', aeg: 'Juuli 1710', alates: 1, tekst: 'Haiged pandi kirikusse ja uks väljastpoolt kinni. Kangi hoidis Koidu vanaperemees. Kolm ööd ei lasknud ta end välja vahetada. Neljandal hommikul läks ta koju ega rääkinud enam kellegagi.' },
   andres: { nimi: 'Viimane matus', aeg: '3. märts 1711', alates: 1, tekst: 'Viiu kaevas haua ise ja ütles mehe nime valjusti välja. Lund sadas. See oli viimane kord, kui saarel kedagi nimepidi maeti.' },
-  kroon: { nimi: 'Kroon varastatakse', aeg: 'Jaanipäev 1711', alates: 2, tekst: 'Tõnis viis rappa vanaema kausi. Uss pani krooni kõrvale, nagu vanaema oli rääkinud. Lugu oli täpne. Sellepärast oligi teda kerge petta.' },
+  kroon: { nimi: 'Kroon varastatakse', aeg: 'Jaanipäev 1711', alates: 2, tekst: 'Tõnis viis rappa vanaema kausi. Uss pani krooni kõrvale, nagu vanaema oli rääkinud. Lugu oli täpne. Sellepärast oligi ussi kerge petta.' },
   valu: { nimi: 'Parun valab end rauda', aeg: 'Sügis 1711', alates: 4, tekst: 'Vormi number oli kolmkümmend kaks. Parun seisis selles ise ja käskis valada. Viimaseks sõnaks jättis ta oma nime, aga raud jõudis enne.' },
   hingedeaeg: { nimi: 'Hingedeaeg jääb seisma', aeg: 'November 1711', alates: 0, tekst: 'Surnud tulid koju nagu igal sügisel. Neid ei hüütud lauda ega saadetud tagasi, sest keegi ei teadnud nende nimesid. Kuldne päike ei ole sellest ajast üle mere tõusnud.' }
 };
@@ -725,13 +725,13 @@ const inimesed = {
     { alates: 0, tekst: 'Seitsekümmend üks aastat vana. Koob iga surnu nime kindakirjaks. Ütleb, et kivi ei saa taskusse panna.' },
     { alates: 3, tekst: 'Kaheteistkümneaastaselt tunnistas ta kohtus hiiehoidja vastu. Ta rääkis õigust. Lint hiiepuul on tema seotud, lipsuga, sest sõlme ta siis veel ei osanud.' }] },
   laas: { nimi: 'Pime sepp Laas', lood: [
-    { alates: 0, tekst: 'Vaatas kord valgesse taevarauda. Sellest ajast kuuleb ta rauast, kelle käes see on olnud. Oma viimasest nähtud asjast ta ei räägi.' },
-    { alates: 4, tekst: 'Ta tegi parunile esimesed vormid. Raud ütles tema surnud naise häälega: „Laas, söök jahtub." Ta vaatas, kust see tuleb.' }] },
+    { alates: 0, tekst: 'Vaatas kord valgesse taevarauda. Sellest ajast kuuleb ta rauast, kelle käes see on olnud. Viimasest asjast, mida ta nägi, ta ei räägi.' },
+    { alates: 4, tekst: 'Ta tegi parunile esimesed vormid. Raud ütles tema surnud naise häälega: „Laas, söök jahtub.“ Ta vaatas, kust see tuleb.' }] },
   rein: { nimi: 'Hiiu Rein', lood: [
     { alates: 0, tekst: 'Salakaubitseja, kes jäi saarele lõksu. Teeb nalja iseäranis siis, kui on vaikne.' },
     { alates: 0, kui: { on: ['nali_labi'] }, tekst: 'Priit läks vraki trümmi ja Rein rääkis tekilt nalja. Priit hüüdis lõppu vastu, laev nihkus, ja lõpp jäi kuulmata. Aasta aega teadis Rein ainult poolt nalja.' }] },
   holst: { nimi: 'Õpetaja Holst', lood: [
-    { alates: 0, tekst: 'Kirikuõpetaja, kes ei lähe kirikusse. Kui küsida, miks, siis on tal valida palju põhjusi.' },
+    { alates: 0, tekst: 'Kirikuõpetaja, kes ei lähe kirikusse. Kui küsida, miks, siis on tal valida paljude põhjuste vahel.' },
     { alates: 1, tekst: 'Ta mattis nimepidi kakssada kaheksakümmend üheksa inimest, nende hulgas oma naise. Kolmesaja kaheteistkümnenda juures kadus nimi sule alt ära. Rohkem ta ei kirjutanud.' },
     { alates: 4, tekst: 'Parunile andis ta vana kroonika, kus oli kirjas haua koht. Vastu sai kirik uue katuse. See peab vett väga hästi.' }] },
   viiu: { nimi: 'Ravitseja Viiu', lood: [
@@ -739,22 +739,22 @@ const inimesed = {
     { alates: 0, kui: { on: ['koputaja_labi'] }, tekst: 'Kaheksa kuud ütles ta mehele igal õhtul head ööd ja mees tuli iga õhtu ukse taha. Ta lõpetas. Ta ei ole kellelegi öelnud, et see oli raskem kui matus.' }] },
   tonis: { nimi: 'Tõnis', lood: [
     { alates: 1, tekst: 'Mõisast põgenenud sulane. Rästik hammustas teda kätte, millega ta krooni võttis.' },
-    { alates: 4, kui: { on: ['vend_labi'] }, tekst: 'Leiva, mille eest vend Rauakotta pandi, võttis tema. Kroon pidi venna tagasi ostma. Nüüd sööb ta iga suutäie lõpuni.' }] },
+    { alates: 4, kui: { on: ['vend_labi'] }, tekst: 'Leiva, mille eest vend Rauakotta pandi, võttis tema. Krooniga tahtis ta venna tagasi osta. Nüüd sööb ta iga suutäie lõpuni.' }] },
   miina: { nimi: 'Miina', lood: [
-    { alates: 0, tekst: 'Kaheksane. Ei räägi pärast katku. Joonistab söega punast joont mere kohale ja ootab, et keegi midagi ütleks.' },
+    { alates: 0, tekst: 'Kaheksane. Katkust saadik ei räägi. Joonistab söe ja pihlakamarjaga mere kohale punast joont ja ootab, et keegi midagi ütleks.' },
     { alates: 0, kui: { on: ['sona_labi'] }, tekst: 'Sõrmuse leidis ta mõisa akna alt rohust, kui emaga marju viis. Ema käskis alles hoida. Keegi otsib seda ükskord, ütles ema.' },
     { alates: 3, tekst: 'Viiu ja Andres leidsid ta talust, mille nime keegi ei teadnud. Ta istus ema kõrval kolmandat päeva ja oli hüüdmisest kähe.' }] },
   jupp: { nimi: 'Jupp', lood: [
     { alates: 0, tekst: 'Vana kratt: luud, pada, vankriratas. Peremees Nurme Villem käskis tal kaevu juures oodata ja läks ämbrit tooma.' },
-    { alates: 0, kui: { on: ['syda_labi'] }, tekst: 'Villem leiti tee äärest, ämber käes, näoga küla poole. Ämber on nüüd Jupi paja sees ja kolksub käies.' }] },
+    { alates: 0, kui: { on: ['syda_labi'] }, tekst: 'Villem leiti tee äärest, ämber käes, näoga küla poole. Ämber on nüüd Jupi paja sees ja kolksub, kui Jupp käib.' }] },
   jaen: { nimi: 'Paadimees Jaen', lood: [
-    { alates: 0, tekst: 'Toob inimesi saarele ega lähe kunagi kaldast kaugemale. Vana Siimu isa tundis teda poisikesena ja Jaen oli siis samasugune.' },
+    { alates: 0, tekst: 'Toob inimesi saarele ega lähe kunagi kaldast kaugemale. Kui vana Siimu isa oli poisike, oli Jaen juba samasugune.' },
     { alates: 4, kui: { on: ['jaen_laks'] }, tekst: 'Tema on seitsmes. Ta andis nime, aga ei läinud alla. Hiljem raius ta hiide seitse kivi ja peitis nendesse selle, millest ta liiga hilja aru sai.' }] },
-  labidamees: { nimi: 'Hauakaevaja Peeter', lood: [{ alates: 1, tekst: 'Küsis iga surnu juures, kui pikk, ja tegi haua natuke pikema, et oleks mugavam. Tema enda nime peale ta ei kuula. Tema küsib tütre oma.' }] },
+  labidamees: { nimi: 'Hauakaevaja Peeter', lood: [{ alates: 1, tekst: 'Küsis iga surnu juures, kui pikk, ja tegi haua natuke pikema, et oleks mugavam. Omaenda nime peale ta ei kuula. Ta küsib tütre oma.' }] },
   liisu: { nimi: 'Liisu', lood: [{ alates: 1, kui: { nimi: 'Liisu' }, tekst: 'Kuueaastane. Kellamehe jutu järgi oli ta nii kerge, et kellanöör tõstis ta põrandalt üles. Oma nime kraapis ta kella serva, sest see oli esimene sõna, mida ta kirjutada oskas.' }] },
   mai: { nimi: 'Karja Mai', lood: [{ alates: 2, tekst: 'Viis lapsena ussile piima ja rääkis sellest vanaemana. Ta suri enne katku. Tõnis ütleb, et see on ainus asi, mille pärast tal kergem on.' }] },
-  maret: { nimi: 'Pihlaka Maret', lood: [{ alates: 3, kui: { nimi: 'Maret' }, tekst: 'Hiiehoidja. Istutas puid ja kastis neid, ja vahel rääkis nendega, sest nad ei seganud vahele. Kohtupaberis on temast üks täht, seegi maha tõmmatud.' }] },
-  reinhold: { nimi: 'Reinhold von Aschenfeldt', lood: [{ alates: 4, tekst: 'Kartis unustamist rohkem kui surma. Laskis oma nime kirjutada igale poole ja unustas ise ära kõik teised: isa, naise, koera. Viimaks ka enda.' }] },
+  maret: { nimi: 'Pihlaka Maret', lood: [{ alates: 3, kui: { nimi: 'Maret' }, tekst: 'Hiiehoidja. Istutas puid, kastis neid ja vahel rääkis nendega, sest nad ei seganud vahele. Kohtupaberis on temast üks täht, seegi maha tõmmatud.' }] },
+  reinhold: { nimi: 'Reinhold von Aschenfeldt', lood: [{ alates: 4, tekst: 'Kartis unustust rohkem kui surma. Laskis oma nime kirjutada igale poole ja unustas ise ära kõik teised: isa, naise, koera. Viimaks ka enda.' }] },
   charlotte: { nimi: 'Proua Charlotte', lood: [{ alates: 4, tekst: 'Sõitis mõisast ära 1709. aasta sügisel, kuni ta oma nime veel mäletas. Tõld läks pargis ümber. Edasi läks ta jala ja jälgi on näha kuni metsani.' }] },
   klaus: { nimi: 'Laevakokk Klaus', lood: [{ alates: 0, kui: { on: ['arst_labi'] }, tekst: 'Pani surnud doktori maski ette, sest keegi pidi. Ravida ta ei osanud. Haiged küsisid teda ikka tagasi.' }] },
   priit: { nimi: 'Priit', lood: [{ alates: 0, kui: { on: ['nali_labi'] }, tekst: 'Reinu sõber ja poole äri omanik. Istus uppuva laeva trümmis, viinatünn kõrval, ja kirjutas kaanele nalja lõpu üles, et sõber seda ära ei unustaks.' }] },

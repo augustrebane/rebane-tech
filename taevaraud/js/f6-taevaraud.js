@@ -27,7 +27,7 @@ const INGLISE = {
 
 Arcade.add({
   id: 'taevaraud', no: 'VI', versioon: ((window.RPG || {}).versioon || {}).nr, big: true, lai: true, name: 'Taevaraud', group: 'Täismängud', failid: FAILID, esile: 1, kaas: window.RPG_KAAS,
-  idea: 'Vanakooli 2,5D RPG: rüüsta, kuula esemete lugusid ja leia üles nimed, mille keegi ära viis.',
+  idea: 'Vanakooli RPG 2,5D-vaates: rüüsta, kuula esemete lugusid ja leia üles nimed, mille keegi ära viis.',
   how: 'rüüstamis-RPG',
   intro: 'Sügis 1711, aasta pärast katku. Loojasaarel ei tõuse enam päike ja surnud ei leia koju, sest keegi ei mäleta nende nimesid. Vali kangelane, võitle, kogu esemeid ja loe nende lugusid: raud mäletab, mille inimene unustab. Mängitav nii telefonis kui ka arvutis.',
   unit: v => 'Tase ' + v,
@@ -41,7 +41,7 @@ Arcade.add({
     function kaivita() {
       kast = document.createElement('div'); kast.id = 'rpg'; kast.style.cssText = 'position:absolute;inset:0;overflow:hidden;background:#07090a;touch-action:none;-webkit-user-select:none;user-select:none';
       document.getElementById('stage').insertBefore(kast, document.getElementById('ov')); naita('Taevaraud');
-      const eiAvane = e => { viga = e; naita(T('Mängu ei saanud avada.\n', 'The game could not be opened.\n') + e.message + T('\n\nLae leht uuesti.', '\n\nReload the page.')); if (window.console) console.error(e); };
+      const eiAvane = e => { viga = e; naita(T('Mängu ei saanud avada.\n', 'The game could not be opened.\n') + e.message + T('\n\nLaadi leht uuesti.', '\n\nReload the page.')); if (window.console) console.error(e); };
       const kinni = () => { const m = mang; mang = null; if (m) m.havita(); };
       const alusta = () => { if (!elus) return; kast.textContent = ''; try { mang = RPG.mang.loo(kast, env, { lahku: () => g.leave(), uuesti: () => { kinni(); alusta(); }, keelde: k => { kinni(); env.keelde(k); g.again = T('Jätka mängu', 'Continue playing'); naita('Taevaraud'); ava(); } }); } catch (e) { eiAvane(e); } };      // uuesti: nupp abiekraanil, kui graafika kadus
       const ava = () => laeKeel(env.keel).then(alusta, eiAvane);
