@@ -49,9 +49,10 @@ Järgmine vestlus: REBANE.TECH OPT 2
 
 ## Ootab omaniku otsust
 
-- „Kinnitan": avalehe uus liikumine ja ilmapäringu ajapiir (5 s, üks korduskatse) harule `main`.
-  - `index.html`, plokk „Füüsika": saba on 7 lüliga kett (`lulid`, `painuta`), pea, silm, keha ja kihid liiguvad vedrudega (`vedru`), taeva lohistamisel on hoog (`keriV`). Saba saab haarata (`sabaJuures`).
-  - Plokk „Hiirehüpe" (eeskuju: omaniku saadetud Discovery video rebasest): maa puudutus → `alusta` → `sukeldu` (kuula, kyyk, lend, kinni, tagasi), lumehunnik/lehed/rohi ja hiir (`hunnikud`); omapead umbes 11 s vaikuse järel (`omapead`). Vähendatud liikumise korral ei sukeldu.
+- „Kinnitan": rebase luustik ja sujuv horisont harule `main`. (Eelmine liikumine ja ilmapäringu ajapiir on avaldatud, 1732c1f.)
+  - `index.html`, skript `REBANE`: rebase asendid (`A`: istub, seisab, luurab, kykk, touge, tous, tipp, alla, nool, lumes, tirib, kummar, maha, kera), `kover` (sujuv kõver läbi asendite), `samm` (sörk), `joonista` (kere ja neli liigendjalga). Istudes on ekraanil algne joonistus (`#istuv`), liikudes `#luu`; pea ja saba on ühised.
+  - Plokk „Tegevused": `alusta` (hiirehüpe: kuulatab, hiilib, tõukab, sukeldub, sipleb, raputab, sörgib tagasi), `hyppa` (hüpe paigal, viies on salto), `kummarda` (ringutus), `omapead` (umbes 11 s vaikuse järel). Vähendatud liikumise korral rebane istub.
+  - Horisont: `udusta` annab taeva alaäärele, künkale ja puude jalgadele sama värvi; `taevasus(y)` ütleb, kui palju on punkt taevas. Sõrme jälg on maas vagu ja taevas virmalisekardin (lõuend `#jalg` rebase taga).
   - `moota`: aeglases seadmes joonistatakse taevas väiksema teravusega.
 - Avalehe alla tõmmates värskendamine on avaldatud; päris iPhone'is proovimata (kas brauseri enda värskendusmärk tuleb kaasa?).
 - Kirjade linkide leht `taevaraud/kiri/` (uus parool, e-posti kinnitamine, aadressi vahetus) on avaldatud 24.12. Omanik paneb Firebase'i kirjamallides „Customize action URL" väärtuseks `https://rebane.tech/taevaraud/kiri/` ja parooli kirja sisuks `firebase/kirjad/parool.html` (teema „Taevaraud: vali uus parool"); siis proovikiri. Teiste kirjade sisu Firebase muuta ei luba. Kui eesti keel kaob, vaata malli keelt.
