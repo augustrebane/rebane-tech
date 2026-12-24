@@ -5,6 +5,7 @@ window.KONTO_SEADED = {
   apiKey: 'AIzaSyBycgQy_XDouQ6jUSHevr9zWPgTxZPBbYc',
   authDomain: 'taevaraud.firebaseapp.com',
   projectId: 'taevaraud',
+  databaseURL: 'https://taevaraud-default-rtdb.europe-west1.firebasedatabase.app',
   storageBucket: 'taevaraud.firebasestorage.app',
   messagingSenderId: '732110793023',
   appId: '1:732110793023:web:5883454d991e6e9bafcb8a'
