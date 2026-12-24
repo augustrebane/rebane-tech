@@ -11,9 +11,9 @@
 <link rel="icon" href="ikoon-192.png" type="image/png" sizes="192x192">      <!-- apple-touch-icon.png leiab iPhone juurkaustast ise; lingiga võtaks Chrome selle ka aadressiribale -->
 <link rel="preload" href="font/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Kõik on üks öine pilt: taevas ja virmalised (lõuend), metsaviir ja lumi (SVG), rebane ees. Virmaliste algus on saba otsas. */
+  /* Kõik on üks pilt: taevas (lõuend), metsaviir ja maa (SVG), rebane ees. Virmaliste algus on saba otsas. Valgus, ilm ja aastaaeg on Tallinna omad; algväärtused siin on talveöö. */
   @font-face { font-family:"Bricolage"; src:url(font/bricolage.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
-  :root { color-scheme:dark; --oo:#0b1230; --lumi:#dfe6f5; --tint:#1a2148; --rebane:#e0621c; --serv:max(24px, 6vw); }
+  :root { color-scheme:dark; --oo:#0b1230; --lumi:#dfe6f5; --tint:#1a2148; --rebane:#e0621c; --tech:#c44a10; --serv:max(24px, 6vw); }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; background:var(--oo); overscroll-behavior:none; }
   body { overflow:hidden; font-family:"Bricolage", system-ui, sans-serif; }
@@ -26,12 +26,16 @@
   .rebane { position:absolute; right:clamp(6px, 13vw, 260px); bottom:23%; height:min(47%, 86vw); aspect-ratio:460/420; overflow:visible; }
   .tekst { position:absolute; left:var(--serv); right:var(--serv); bottom:max(5.5vh, env(safe-area-inset-bottom)); color:var(--tint); }
   h1 { margin:0; font-weight:800; font-size:min(10.4vw, 21vh, 10.5rem); line-height:.86; letter-spacing:-.055em; }
-  h1 span { color:#c44a10; }
+  h1 span { color:var(--tech); }
+  .tekst .ilm { margin:-.500rem 0 1.1rem; font-size:.875rem; } .ilm a { color:inherit; text-underline-offset:.18em; }
+  .maa path, .maa ellipse, .maa stop, .rebane .maavari { transition:fill 1.6s, stop-color 1.6s, opacity 1.6s; }
   .tekst p { margin:0 0 1.1rem; max-width:31ch; font-size:clamp(1rem, 1.35vw, 1.25rem); line-height:1.42; font-weight:450; text-wrap:pretty; }
-  @media (min-aspect-ratio:1/1) { .tekst { display:flex; align-items:flex-end; justify-content:space-between; gap:4vw; flex-direction:row-reverse; } .tekst p { margin:0 0 .600em; } }
+  @media (min-aspect-ratio:1/1) { .tekst { display:flex; align-items:flex-end; justify-content:space-between; gap:4vw; flex-direction:row-reverse; } .tekst p { margin:0 0 .600em; } .tekst .ilm { margin:-.200em 0 .700em; } }
   @media (max-aspect-ratio:1/1) { .rebane { bottom:32%; right:5vw; height:min(40%, 78vw); } .maa { height:56%; } h1 { font-size:min(15.6vw, 9rem); } }
 
   @media (max-height:480px) and (min-aspect-ratio:1/1) { .rebane { bottom:27%; right:9vw; height:52%; } .tekst { bottom:4vh; } .tekst p { font-size:.86rem; line-height:1.3; max-width:44ch; } h1 { font-size:min(9vw, 21vh); } }
+
+  @media (max-height:640px) and (max-aspect-ratio:1/1) { .rebane { bottom:41%; height:min(37%, 78vw); } .maa { height:66%; } .tekst p { font-size:.9375rem; line-height:1.36; margin-bottom:.700rem; } .tekst .ilm { margin:-.300rem 0 .800rem; font-size:.8125rem; } }
 
   .saba { transform-box:view-box; transform-origin:300px 385px; animation:saba 5.5s ease-in-out infinite alternate; }
   .tous { transform-box:view-box; transform-origin:300px 385px; transform:rotate(calc(var(--tomme, 0) * -13deg)); }
@@ -45,23 +49,25 @@
   @media (prefers-reduced-motion:reduce) { .saba, .korv, .laug, .keha { animation:none; } }
   /* Menüü: kolm kriipsu nagu õhukesed virmalised; avaneb kirjana otse taevasse */
   .menyy { position:absolute; inset:0; pointer-events:none; }
-  .vari { position:absolute; top:0; right:0; width:min(110%, 680px); height:min(56%, 440px); background:radial-gradient(farthest-side at 100% 0, rgba(6,10,32,.92) 0%, rgba(6,10,32,.74) 40%, rgba(6,10,32,.28) 72%, rgba(6,10,32,0) 100%); opacity:0; transition:opacity .3s; }      /* taeva ees, aga rebase taga */
+  .vari { position:absolute; top:0; right:0; width:min(110%, 680px); height:min(72%, 560px); background:radial-gradient(farthest-side at 100% 0, rgba(6,10,32,.92) 0%, rgba(6,10,32,.74) 40%, rgba(6,10,32,.28) 72%, rgba(6,10,32,0) 100%); opacity:0; transition:opacity .3s; }      /* taeva ees, aga rebase taga */
   .pilt:has(.menyy.lahti) .vari { opacity:1; }
   .menyy button, .menyy ul { position:absolute; right:max(var(--serv), env(safe-area-inset-right)); }
   .menyy button { top:max(14px, env(safe-area-inset-top)); width:48px; height:48px; margin-right:-9px; padding:0; border:0; border-radius:12px; background:none; color:var(--lumi); cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
-  .menyy svg { display:block; width:30px; height:30px; margin:auto; overflow:visible; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+  .menyy svg { display:block; width:30px; height:30px; margin:auto; overflow:visible; fill:none; stroke:currentColor; filter:drop-shadow(0 0 4px rgba(8,12,40,.5)); stroke-width:2.4; stroke-linecap:round; }
+  .pilt.hele .menyy:not(.lahti) button { color:#141b40; } .pilt.hele .menyy:not(.lahti) svg { filter:drop-shadow(0 0 4px rgba(255,255,255,.55)); }
   .menyy path { transform-box:view-box; transform-origin:15px 15px; transition:transform .3s cubic-bezier(.3,.8,.3,1), opacity .15s, stroke .2s; }
   .menyy ul { top:calc(max(14px, env(safe-area-inset-top)) + 58px); margin:0; padding:0; list-style:none; text-align:right; visibility:hidden; opacity:0; transform:translateY(-8px); transition:opacity .2s, transform .3s cubic-bezier(.3,.8,.3,1), visibility 0s .3s; }
   .menyy a { display:flex; align-items:center; gap:14px; padding:10px 20px 10px 10px; border:1px solid rgba(223,230,245,.16); border-radius:22px; background:rgba(16,22,58,.86); box-shadow:0 10px 30px rgba(3,6,22,.45); pointer-events:auto; -webkit-tap-highlight-color:transparent; transition:border-color .2s, background .2s; }
   .menyy a img { display:block; } .menyy .mark { width:60px; height:60px; } .menyy .nimi { width:auto; height:27px; margin-top:-2px; }
+  .menyy li + li { margin-top:10px; } .menyy a { text-decoration:none; color:#f3f6ff; } .menyy a span { font-size:1.5rem; font-weight:700; letter-spacing:-.02em; line-height:1; } .menyy li + li .mark { padding:5px; }
   .menyy a:active { background:rgba(30,36,84,.92); border-color:#ff7a2e; }
   .menyy.lahti ul { visibility:visible; opacity:1; transform:none; transition-delay:0s; }
   .menyy.lahti path:nth-child(1) { transform:rotate(45deg) translateY(8px); }
   .menyy.lahti path:nth-child(2) { opacity:0; }
   .menyy.lahti path:nth-child(3) { transform:rotate(-45deg) translateY(-8px); }
-  @media (max-height:480px) and (min-aspect-ratio:1/1) { .menyy ul { top:max(14px, env(safe-area-inset-top)); margin-right:58px; } .menyy .mark { width:44px; height:44px; } .menyy .nimi { height:22px; } .menyy a { padding:7px 16px 7px 7px; border-radius:18px; } }      /* külili telefonis nupu kõrval, muidu jääks rebase ette */
+  @media (max-height:480px) and (min-aspect-ratio:1/1) { .menyy ul { top:max(14px, env(safe-area-inset-top)); margin-right:58px; } .menyy .mark { width:44px; height:44px; } .menyy .nimi { height:22px; } .menyy a { padding:7px 16px 7px 7px; border-radius:18px; } .menyy a span { font-size:1.2rem; } .menyy li + li { margin-top:7px; } }      /* külili telefonis nupu kõrval, muidu jääks rebase ette */
   .menyy :focus-visible { outline:2px solid #7df0c3; outline-offset:4px; }
-  @media (hover:hover) { .menyy button:hover { color:#ff9a5c; } .menyy a:hover { background:rgba(30,36,84,.92); border-color:#ff7a2e; } }
+  @media (hover:hover) { .menyy button:hover { color:#ff9a5c; } .pilt.hele .menyy:not(.lahti) button:hover { color:#8a300a; } .menyy a:hover { background:rgba(30,36,84,.92); border-color:#ff7a2e; } }
   @media (prefers-reduced-motion:reduce) { .vari, .menyy path, .menyy ul, .menyy a { transition:none; } }
   /* Alla tõmmates värskendamine: keerdus rebasesaba laskub taevast, virmaliste ring selle ümber täitub; rebane tõstab saba ja lahti lastes süttivad virmalised */
   .varske { position:absolute; left:50%; top:env(safe-area-inset-top); width:60px; height:60px; margin-left:-30px; border-radius:50%; background:rgba(16,22,58,.88); box-shadow:0 8px 26px rgba(3,6,22,.5); pointer-events:none; visibility:hidden; transform:translateY(calc(-76px + var(--alla, 0) * 1px)); }
@@ -86,13 +92,14 @@
   <canvas id="taevas" aria-hidden="true"></canvas>
   <div class="vari"></div>
   <svg class="maa" id="maa" preserveAspectRatio="none" viewBox="0 0 1600 500" aria-hidden="true">
-    <defs><linearGradient id="lumi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aeb6de"/><stop offset=".45" stop-color="#d5dcf0"/><stop offset="1" stop-color="#eef2fb"/></linearGradient></defs>
+    <defs><linearGradient id="lumi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#aeb6de"/><stop offset=".45" style="stop-color:#d5dcf0"/><stop offset="1" style="stop-color:#eef2fb"/></linearGradient></defs>
     <g id="mets"></g>
-    <path fill="#7f86ba" d="M0 196C200 150 420 214 690 186S1180 120 1600 172V500H0z"/>
-    <path fill="url(#lumi)" d="M0 282C260 214 520 296 820 262S1290 178 1600 232V500H0z"/>
+    <path id="taga" fill="#878ec2" d="M0 196C200 150 420 214 690 186S1180 120 1600 172V500H0z"/>
+    <path id="ees" fill="url(#lumi)" d="M0 282C260 214 520 296 820 262S1290 178 1600 232V500H0z"/>
+    <g id="lilled"></g>
   </svg>
-  <svg class="rebane" viewBox="0 0 460 420" role="img" aria-label="Rebane istub lumel ja vaatab virmalisi, mis algavad tema saba otsast">
-    <ellipse cx="238" cy="400" rx="150" ry="11" fill="#5a62a0" opacity=".45"/>
+  <svg class="rebane" viewBox="0 0 460 420" role="img" aria-label="Rebane istub künkal ja vaatab taevasse; virmalised algavad tema saba otsast">
+    <ellipse class="maavari" id="maavari" cx="238" cy="400" rx="150" ry="11" fill="#5a62a0" opacity=".45"/>
     <g class="tous"><g class="saba">
       <path fill="#c94f12" d="M286 392C352 408 420 372 424 300C427 246 398 214 420 150C424 136 432 124 442 112C392 122 350 160 344 216C340 262 352 296 326 328C310 346 290 352 276 356z"/>
       <path fill="#e8732a" d="M344 216C340 262 352 296 326 328C310 346 290 352 276 356L282 376C330 372 372 344 376 292C379 246 368 206 442 112C392 122 350 160 344 216z"/>
@@ -120,12 +127,15 @@
   </svg>
   <canvas id="sademed" aria-hidden="true"></canvas>
   <div class="tekst">
-    <p>Soome keeles on virmalised rebasetuled. Vana jutu järgi süttivad need siis, kui rebane sabaga üle lume tõmbab.</p>
+    <div><p>Soome keeles on virmalised rebasetuled. Vana jutu järgi süttivad need siis, kui rebane sabaga üle lume tõmbab.</p>
+    <p class="ilm" id="ilm" hidden></p></div>
     <h1>rebane<span>.tech</span></h1>
   </div>
   <nav class="menyy" id="menyy" aria-label="Menüü">
     <button type="button" aria-label="Menüü" aria-expanded="false" aria-controls="lingid"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 7.4C7 6.2 11 6.4 15 7S23 7.8 28 6.6"/><path d="M2 15.4C7 14.2 11 14.4 15 15S23 15.8 28 14.6"/><path d="M2 23.4C7 22.2 11 22.4 15 23S23 23.8 28 22.6"/></svg></button>
-    <ul id="lingid"><li><a href="taevaraud/"><img class="mark" src="taevaraud/favicon.svg" width="60" height="60" alt=""><img class="nimi" src="taevaraud/nimi.svg" width="151" height="27" alt="Taevaraud"></a></li></ul>
+    <ul id="lingid"><li><a href="taevaraud/"><img class="mark" src="taevaraud/favicon.svg" width="60" height="60" alt=""><img class="nimi" src="taevaraud/nimi.svg" width="151" height="27" alt="Taevaraud"></a></li>
+      <li><a href="https://dogdates.app/"><img class="mark" src="logod/kapakohting.svg" width="60" height="60" alt=""><span>KäpaKohting</span></a></li>
+      <li><a href="https://bestway.web.app/"><img class="mark" src="logod/bestway.svg" width="60" height="60" alt=""><span>bESTway</span></a></li></ul>
   </nav>
   <div class="varske" id="varske" aria-hidden="true"><svg viewBox="0 0 48 48">
     <defs><linearGradient id="tuled" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e"/><stop offset=".4" stop-color="#7df0c3"/><stop offset="1" stop-color="#35e6a0"/></linearGradient></defs>
@@ -151,10 +161,67 @@
   /* Metsaviir: kuused, iga kord samad */
   { let s = 7, d = ''; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
     for (let x = -10; x < 1620; x += 9 + r() * 17) { const h = 50 + r() * 74 * (.55 + .45 * Math.sin(x / 210)), b = 206, w = 7 + h * .085; d += `M${x | 0} ${b - h | 0}l${w * .5 | 0} ${h * .36 | 0}h-${w * .18 | 0}l${w * .5 | 0} ${h * .34 | 0}h-${w * .2 | 0}l${w * .5 | 0} ${h * .4 | 0}h-${w * 2.2 | 0}l${w * .5 | 0} -${h * .4 | 0}h-${w * .2 | 0}l${w * .5 | 0} -${h * .34 | 0}h-${w * .18 | 0}z`; }
-    $('mets').innerHTML = `<path fill="#252b5e" d="${d}"/>`; }
+    $('mets').innerHTML = `<g id="lehtpuud"></g><path id="kuused" fill="#252b5e" d="${d}"/>`; }
+
+  /* Tallinna taevas: päikese ja kuu asend arvutatakse kellaajast, ilm tuleb Open-Meteost. Külastaja asukohta ei küsita.
+     Proovimiseks: ?aeg=2026-07-10T12:00&ilm=vihm (selge, vahelduv, pilves, udu, vihm, hoovihm, lumi, aike) */
+  const LAI = 59.437, PIK = 24.754, RAD = Math.PI / 180, sin = x => Math.sin(x * RAD), cos = x => Math.cos(x * RAD);
+  const kinni = x => Math.max(0, Math.min(1, x)), sujuv = (a, b, x) => { x = kinni((x - a) / (b - a)); return x * x * (3 - 2 * x); }, sega = (a, b, q) => a.map((v, i) => v + (b[i] - v) * q);
+  function asend(l, b, d) {      // ekliptika koordinaadid -> kõrgus ja asimuut (0 = lõuna, + = lääs)
+    const e = 23.439, y = sin(l) * cos(e) - Math.tan(b * RAD) * sin(e), ra = Math.atan2(y, cos(l)) / RAD, de = Math.asin(sin(b) * cos(e) + cos(b) * sin(e) * sin(l)) / RAD, h = 280.46061837 + 360.98564736629 * d + PIK - ra;
+    return { k: Math.asin(sin(LAI) * sin(de) + cos(LAI) * cos(de) * cos(h)) / RAD, a: Math.atan2(sin(h), cos(h) * sin(LAI) - Math.tan(de * RAD) * cos(LAI)) / RAD };
+  }
+  function taevakehad(ms) {
+    const d = (ms - 946728000000) / 864e5, g = 357.529 + .98560028 * d, l = 280.459 + .98564736 * d + 1.915 * sin(g) + .02 * sin(2 * g);
+    const kl = 218.316 + 13.176396 * d + 6.289 * sin(134.963 + 13.064993 * d), kb = 5.128 * sin(93.272 + 13.22935 * d);
+    return { paike: asend(l, 0, d), kuu: asend(kl, kb, d), faas: ((kl - l) % 360 + 360) % 360 };
+  }
+  /* Taeva värvid päikese kõrguse järgi: silmapiir, madal, keskmine, lagi */
+  const TAEVAS = [[-12, [.43,.35,.53], [.23,.23,.45], [.075,.11,.28], [.028,.047,.145]], [-6, [.90,.52,.43], [.50,.36,.56], [.17,.21,.45], [.055,.09,.25]], [-1, [1,.66,.42], [.92,.60,.56], [.44,.45,.68], [.16,.26,.51]], [5, [1,.87,.68], [.86,.83,.82], [.50,.67,.87], [.26,.48,.76]], [18, [.87,.94,.97], [.67,.84,.95], [.41,.67,.91], [.21,.48,.80]], [50, [.83,.94,.98], [.59,.82,.95], [.32,.63,.91], [.14,.44,.78]]];
+  const taevavarv = k => { let i = 0; while (i < TAEVAS.length - 2 && k > TAEVAS[i + 1][0]) i++; const a = TAEVAS[i], b = TAEVAS[i + 1], q = kinni((k - a[0]) / (b[0] - a[0])); return [1, 2, 3, 4].map(n => sega(a[n], b[n], q)); };
+  /* Lumeta maa päevavalguses, aasta päeva järgi: tagumine küngas, esimese künka hari, keskosa, jalam, lehtpuud, nende tihedus. Keskosa ja jalam on tumedad, et hele tekst oleks loetav. */
+  const x6 = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255), css = v => `rgb(${v.map(x => Math.round(kinni(x) * 255)).join()})`;
+  const MAA = [[60, '#8f8c66', '#66693f', '#4f5636', '#2b3524', '#8d7f62', .45], [100, '#93a864', '#5c7a3d', '#456534', '#233f28', '#a9bf6c', .7], [130, '#8cc069', '#55903f', '#3a7336', '#1d4a2d', '#9ed36a', 1], [190, '#74b05f', '#478a42', '#2f6b38', '#17422b', '#579f4c', 1], [245, '#8fae58', '#5b8340', '#44682f', '#243f25', '#7fa648', 1], [278, '#b9a455', '#86702f', '#6b5527', '#3b2c1a', '#eba42e', 1], [305, '#a08d5c', '#756140', '#5d4b30', '#33271a', '#c9803a', .7], [328, '#8a7f68', '#665a46', '#4f4536', '#2c251d', '#80674c', .3], [366, '#8a7f68', '#665a46', '#4f4536', '#2c251d', '#80674c', .3]].map(r => r.map(v => typeof v === 'string' ? x6(v) : v));
+  const maavarv = p => { p = Math.max(MAA[0][0], p); let i = 0; while (i < MAA.length - 2 && p > MAA[i + 1][0]) i++; const a = MAA[i], b = MAA[i + 1], q = kinni((p - a[0]) / (b[0] - a[0])); return [1, 2, 3, 4, 5].map(n => sega(a[n], b[n], q)).concat(a[6] + (b[6] - a[6]) * q); };
+
+  const par = new URLSearchParams(location.search), proov = par.has('ilm') || par.has('aeg'), nihe = par.has('aeg') ? (Date.parse(par.get('aeg')) || Date.now()) - Date.now() : 0;
+  const NIMED = { selge: 0, vahelduv: 2, pilves: 3, udu: 45, vihm: 63, hoovihm: 80, lumi: 73, aike: 95 }, PILV = { 0: 0, 1: 20, 2: 50, 80: 60, 81: 70, 85: 75 };
+  const SONAD = { 0: 'selge', 1: 'peamiselt selge', 2: 'vahelduv pilvisus', 3: 'pilves', 45: 'udu', 48: 'härmatav udu', 51: 'nõrk uduvihm', 53: 'uduvihm', 55: 'tihe uduvihm', 56: 'jäätuv uduvihm', 57: 'jäätuv uduvihm', 61: 'nõrk vihm', 63: 'vihm', 65: 'tugev vihm', 66: 'jäävihm', 67: 'jäävihm', 71: 'nõrk lumesadu', 73: 'lumesadu', 75: 'tihe lumesadu', 77: 'teralumi', 80: 'hoovihm', 81: 'hoovihm', 82: 'tugev hoovihm', 85: 'hooglumi', 86: 'tugev hooglumi', 95: 'äike', 96: 'äike ja rahe', 99: 'äike ja rahe' };
+  /* ilm: viimane teadaolev (siht), olek: see, mis parajasti ekraanil on; olek liigub sihi poole */
+  let ilm = { kood: 1, pilv: 25, tuul: 10, lumi: 0 }, olek = null, siis = null, kuup = 0, valge = 0;
+  function sihtolek() {
+    const ms = Date.now() + nihe, t = taevakehad(ms), k = t.paike.k, w = ilm.kood, P = kinni(ilm.pilv / 100), o = new Date(ms + 2 * 36e5), kuu = o.getUTCMonth(); kuup = (Date.UTC(2001, kuu, o.getUTCDate()) - Date.UTC(2001, 0, 0)) / 864e5;
+    const on = (...a) => a.includes(w), vihm = on(51, 56) ? .2 : on(53, 57, 61, 66) ? .35 : on(55, 80) ? .5 : on(63, 81) ? .65 : on(65, 67, 82, 95, 96, 99) ? 1 : 0, sadu = on(71, 77) ? .35 : on(73, 85) ? .65 : on(75, 86) ? 1 : 0;
+    valge = sujuv(-9, 5, k); siis = { ...t, talv: kuu === 11 || kuu < 2, aeg: kuu === 11 || kuu < 2 ? 'talv' : kuu < 5 ? 'kevad' : kuu < 8 ? 'suvi' : 'sugis', aike: w >= 95 }; siis.lumine = siis.talv || ilm.lumi >= .02;
+    const hall = Math.pow(P, 1.6) * .8, toon = sega([.80, .93, 1.32], [.90, .97, 1.10], valge), vv = taevavarv(k).map(v => { const h = v[0] * .3 + v[1] * .5 + v[2] * .2, g = toon.map(x => x * h).map(x => x * (1 - .10 * valge - .16 * vihm)); return sega(v, g, hall); });
+    const koht = q => [.5 + Math.max(-125, Math.min(125, q.a)) / 270, .33 + (q.k > 0 ? .56 * (1 - Math.exp(-q.k / 26)) : q.k * .012)];
+    return { v: vv.flat(), pilv: P, tume: Math.max(vihm, sadu * .4), oo: sujuv(-4, -11, k), taht: sujuv(-5, -12, k), udu: on(45, 48) ? 1 : 0, vihm, sadu, tuul: ilm.tuul, kaar: vihm && k > 0 && k < 42 && P < .9 ? 1 : 0, valge, paike: koht(t.paike), pk: k, kuu: koht(t.kuu), kk: t.kuu.k, faas: t.faas };
+  }
+  function varvi() {      // maa, tekst ja menüü; taevas läheb varjutajasse
+    const q = $('lumi').children, V = valge, oo = v => sega([v[0] * .20 + .035, v[1] * .22 + .05, v[2] * .30 + .13], v, V); let m;
+    if (siis.lumine) m = [sega(x6('#878ec2'), x6('#b3c3e2'), V), sega(x6('#aeb6de'), x6('#d3deF1'), V), sega(x6('#d5dcf0'), x6('#e9f0fa'), V), sega(x6('#eef2fb'), x6('#fbfdff'), V), [.5, .5, .6], siis.talv ? 0 : .3]; else { m = maavarv(kuup); for (let i = 0; i < 5; i++) m[i] = oo(m[i]); }
+    $('taga').style.fill = css(m[0]); if (!siis.lumine && pilt.clientHeight <= 480) m[1] = sega(m[1], m[2], .85);
+    [m[1], m[2], m[3]].forEach((v, i) => q[i].style.stopColor = css(v)); q[1].setAttribute('offset', siis.lumine ? .45 : pilt.clientHeight <= 480 ? .01 : .14);
+    $('kuused').style.fill = css(sega(x6('#252b5e'), siis.lumine ? x6('#5d7596') : x6('#3d6a55'), V)); $('maavari').style.fill = css(siis.lumine ? sega(x6('#5a62a0'), x6('#7f93bd'), V) : m[0].map(x => x * .45));
+    $('lehtpuud').style.cssText = `fill:${css(m[4])};opacity:${m[5]}`; $('lilled').style.opacity = siis.lumine || kuup < 105 || kuup > 250 ? 0 : .25 + .75 * V;
+    const lagi = siis.v4 || [0, 0, 0], r = document.documentElement.style; r.setProperty('--tint', siis.lumine ? '#1a2148' : '#fff6ea'); r.setProperty('--tech', siis.lumine ? '#c44a10' : '#ffa468');
+    pilt.classList.toggle('hele', lagi[0] * .21 + lagi[1] * .72 + lagi[2] * .07 > .34); r.setProperty('--oo', css(lagi)); document.querySelector('meta[name=theme-color]').content = css(lagi);
+  }
+  let sihis = null;
+  function uuenda(kohe) { const enne = siis && siis.lumine; sihis = sihtolek(); if (olek && enne !== siis.lumine) taimed(); siis.v4 = sihis.v.slice(9); if (kohe || !olek) olek = { ...sihis, v: [...sihis.v], paike: [...sihis.paike], kuu: [...sihis.kuu] }; varvi(); for (const e of document.querySelectorAll('.saba')) for (const a of e.getAnimations()) a.updatePlaybackRate(.8 + Math.min(1.6, ilm.tuul / 28)); }
+  function liigu(dt) { const q = Math.min(1, dt * 1.1); for (const n in sihis) { const a = olek[n], b = sihis[n]; if (Array.isArray(b)) for (let i = 0; i < b.length; i++) a[i] += (b[i] - a[i]) * q; else olek[n] = n === 'faas' ? b : a + (b - a) * q; } }
+  function rida(t) { const e = $('ilm'), s = SONAD[ilm.kood]; if (!s) return; e.textContent = proov ? 'Proovivaade: ' + s : `Tallinnas praegu ${Math.round(t) || 0} °C, ${s} `.replace('-', '−'); if (!proov) { const a = document.createElement('a'); a.href = 'https://open-meteo.com/'; a.textContent = 'Open-Meteo'; a.rel = 'noopener'; e.append('(', a, ')'); } e.hidden = false; }
+  const vota = j => { const o = j && j.current; if (!o || !Number.isFinite(o.weather_code) || !Number.isFinite(o.temperature_2m)) return false; ilm = { kood: o.weather_code, pilv: o.cloud_cover ?? 50, tuul: o.wind_speed_10m ?? 10, lumi: o.snow_depth ?? 0 }; rida(o.temperature_2m); return true; };
+  const hoid = { loe() { try { return JSON.parse(localStorage.getItem('ilm')); } catch { return null; } }, pane(v) { try { localStorage.setItem('ilm', JSON.stringify(v)); } catch {} } }; let kysitud = 0;
+  async function kysi() {
+    if (proov || document.hidden || Date.now() - kysitud < 15 * 6e4) return; const enne = kysitud; kysitud = Date.now();
+    try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAI}&longitude=${PIK}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,snow_depth`, { credentials: 'omit', referrerPolicy: 'no-referrer' }), j = await r.json(); if (!r.ok || !vota(j)) throw 0; hoid.pane({ aeg: Date.now(), j }); uuenda(rahulik.matches); if (rahulik.matches) joonista(0); }
+    catch { kysitud = enne; }      // ilma vastuseta jääb viimane teadaolev ilm; järgmine katse minuti pärast
+  }
+  if (proov) { const n = par.get('ilm'), w = NIMED[n] ?? 1; ilm = { kood: w, pilv: PILV[w] ?? 100, tuul: w > 60 ? 24 : 10, lumi: 0 }; rida(0); } else { const h = hoid.loe(); if (h && Date.now() - h.aeg < 3 * 36e5 && h.aeg <= Date.now() && vota(h.j)) kysitud = h.aeg; }
 
   /* Virmalised: varjutaja. Kardin algab saba otsast, tõuseb ja läheb üle taeva vasakule; saba juures on see oranž nagu säde. */
-  const FS = `precision highp float; uniform vec2 R, S, K; uniform float t, V;
+  const FS = `precision highp float; uniform vec2 R, S, K, Pa, Ku; uniform float t, V, O, T, P, D, L, B, F, Pk, Kk, Fa, Tu; uniform vec3 C[4];
     float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
     float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
     float f1(float x){ return n1(x)*.55+n1(x*2.3+7.)*.3+n1(x*5.1+3.)*.15; }
@@ -171,35 +238,81 @@
       vec3 v=mix(vec3(.16,.95,.62),vec3(.20,.55,.95),smoothstep(.15,.8,u)); v=mix(v,vec3(.72,.28,.80),smoothstep(.6,1.5,u));
       return mix(v,vec3(1.,.42,.10),exp(-a*6.5))*I;
     }
+    float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y); }
+    float pilved(vec2 q){ mat2 m=mat2(.8,.6,-.6,.8); float a=n2(q)*.5; q=m*q*2.03+7.3; a+=n2(q)*.26; q=m*q*2.1+3.1; a+=n2(q)*.15; q=m*q*2.2+1.7; return a+n2(q)*.09; }
     void main(){
       vec2 p=gl_FragCoord.xy/R.y, s=S/R.y; float y=p.y;
-      vec3 c=mix(vec3(.43,.35,.53),vec3(.23,.23,.45),smoothstep(.22,.36,y)); c=mix(c,vec3(.075,.11,.28),smoothstep(.34,.60,y)); c=mix(c,vec3(.028,.047,.145),smoothstep(.55,1.,y));
+      vec3 c=mix(C[0],C[1],smoothstep(.22,.36,y)); c=mix(c,C[2],smoothstep(.34,.60,y)); c=mix(c,C[3],smoothstep(.55,1.,y));
       vec2 q=p*62., g=floor(q); float r=h2(g); vec2 o=vec2(h2(g+3.1),h2(g+8.7))*.8+.1; float sz=.035+.06*h2(g+5.5);
-      c+=step(.90,r)*smoothstep(sz,0.,length(fract(q)-o))*(.45+.55*sin(t*(.6+r)+r*90.))*smoothstep(.34,.7,y)*vec3(.9,.93,1.);
+      c+=step(.90,r)*smoothstep(sz,0.,length(fract(q)-o))*(.45+.55*sin(t*(.6+r)+r*90.))*smoothstep(.34,.7,y)*vec3(.9,.93,1.)*T;
+      float W=R.x/R.y; vec2 dp=p-vec2(Pa.x*W,Pa.y), dk=p-vec2(Ku.x*W,Ku.y); float lp=length(dp), lk=length(dk), px=1.5/R.y;
+      float kettad=1.-smoothstep(.72,.95,P);      // paksu pilve taga ketast ei näe
+      vec3 pv=mix(vec3(1.,.50,.20),vec3(1.,.93,.72),smoothstep(-1.,14.,Pk));      // päike: loojudes punakas
+      float paistab=smoothstep(-7.,1.,Pk)*(1.-.6*P); c+=pv*(.26*exp(-lp*lp*9.)+.35*exp(-lp*16.))*paistab*(1.-c*.55); c=mix(c,min(pv*1.08,1.),smoothstep(.036+px,.036-px,lp)*step(-2.5,Pk)*kettad);
+      vec2 kd=dk/.027; float kz=sqrt(max(0.,1.-dot(kd,kd))), valgus=smoothstep(-.05,.12,kd.x*sin(Fa)-kz*cos(Fa)), ketas=smoothstep(.027+px,.027-px,lk)*step(-1.,Kk);
+      float kuul=(.5-.5*cos(Fa))*(1.-L)*step(-1.,Kk); c+=vec3(.55,.62,.85)*(.20*exp(-lk*13.)+.05*exp(-lk*3.))*kuul; c=mix(c,vec3(.95,.93,.86)*(.88+.12*n2(kd*2.4+4.)),ketas*valgus*mix(1.,.5,L)*kettad*mix(1.,smoothstep(6.,20.,Kk),min(1.,L*4.)));      // kuu õige faasiga
+      float serv=smoothstep(.27,.46,y), f=0., tihe=0.; vec2 pq=vec2(p.x*1.25+t*Tu,y*3.1+p.x*.15);
+      if(P>.02){ f=pilved(pq); tihe=smoothstep(.0,.24,f-mix(.74,mix(.17,-.10,L),P))*serv; }
+      float ulal=P>.02?pilved(pq+vec2(.10,.34)):0.; vec3 pvv=mix(C[1]*.80+C[3]*.12,mix(C[1],vec3(1.),.78*L),clamp((f-ulal)*2.4+.62-.30*P-.22*D,0.,1.)); pvv=mix(pvv,pvv*vec3(.70,.74,.82),D*.75);
+      pvv+=pv*.28*exp(-lp*3.2)*paistab*L*(1.-.8*P)+vec3(.35,.40,.58)*.35*exp(-lk*5.)*kuul+vec3(.55,.60,.85)*F*(.35+f);
+      float katab=tihe*mix(.80,.94,L); c=mix(c,pvv,katab);
+      if(B>.01){ float r0=min(.66,s.x*.62), dx=p.x-s.x+r0, dy=max(p.y-s.y,0.), lai=.004+.05*smoothstep(0.,.34,length(p-s)), kr=length(vec2(dx,dy))-r0+lai*.5, u=kr/lai; vec3 v=clamp(vec3(1.5-abs(u-.95)*2.6,1.5-abs(u-.5)*3.2,1.5-abs(u-.12)*3.4),0.,1.); v.r+=.5*smoothstep(.22,.0,u);
+        c=mix(c,c*.55+v*.62,B*.62*smoothstep(-.12,.06,u)*smoothstep(1.16,.94,u)*(dx>0.?step(s.y,y):smoothstep(.26,.36,y))); }      // vikerkaar algab samuti saba otsast
       vec3 a=kardin(p,s,.0,1.05,.42)+kardin(p,s,.13,.55,.34);
-      a+=vec3(1.,.42,.10)*.012/(dot(p-s,p-s)*22.+.018);
+      float ligi=exp(-dot(p-s,p-s)*22.); a*=max(O,V*.8)*mix(1.-katab*.86,1.,max(ligi,V*.6)); c+=vec3(.10,.42,.30)*katab*O*.16*smoothstep(.9,.4,y);
+      a+=vec3(1.,.42,.10)*.012/(dot(p-s,p-s)*22.+.018)*mix(.45,1.,O);
       a*=1.+.5*V; c+=a*(1.-c*.5); c+=(h2(gl_FragCoord.xy+fract(t))-.5)/200.;
       gl_FragColor=vec4(c,1.); }`;
   const gl = taevas.getContext('webgl', { antialias:false, alpha:false }); let U = null;
   if (gl) { const s = (t, q) => { const o = gl.createShader(t); gl.shaderSource(o, q); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
     gl.attachShader(p, s(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }')); gl.attachShader(p, s(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
-    if (gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); U = {}; for (const n of ['R','S','K','t', 'V']) U[n] = gl.getUniformLocation(p, n); } }
+    if (gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); U = {}; for (const n of ['R', 'S', 'K', 't', 'V', 'Pa', 'Ku', 'O', 'T', 'P', 'D', 'L', 'B', 'F', 'Pk', 'Kk', 'Fa', 'Tu', 'C']) U[n] = gl.getUniformLocation(p, n); } }
   if (!U) taevas.style.display = 'none';
 
   /* Sädemed saba otsast ja lumehelbed */
-  const c = ees.getContext('2d'), sademed = [], lumi = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.5, v: .012 + Math.random() * .022, f: Math.random() * 6 }));
+  const c = ees.getContext('2d'), sademed = [], j = Math.random, lumi = Array.from({ length: 170 }, () => ({ x: j(), y: j(), r: .6 + j() * 1.5, v: .012 + j() * .022, f: j() * 6 })), vihm = Array.from({ length: 170 }, () => ({ x: j(), y: j(), v: .8 + j() * .5 })), udu = Array.from({ length: 7 }, (_, i) => ({ x: j(), y: .50 + i * .035, r: .35 + j() * .3, v: .004 + j() * .006 }));
+  /* Lendlejad: päeval viib tuul saba otsast teele õielehti (kevad), võililleseemneid (suvi) või lehti (sügis); suveöös helendavad jaaniussid */
+  const lend = [], VARV = { kevad: ['#fff4f6', '#ffd9e2', '#ffeef2'], suvi: ['#ffffff'], sugis: ['#e8a02c', '#d9702a', '#b8431f', '#f0c04a'] }; let valk = 0, jargmine = 6, ussid = Array.from({ length: 16 }, () => ({ x: j(), y: .60 + j() * .13, f: j() * 60 }));
+  const lenda = (s, x) => lend.push({ x: x ?? s.x, y: x === undefined ? s.y : s.y + (j() - .75) * H * .3, a: 0, f: j() * 6, n: (j() - .5) * 5, p: j() * 6, r: 3.2 + j() * 2.6, v: 26 + j() * 34, t: .5 + j(), c: VARV[siis.aeg][j() * VARV[siis.aeg].length | 0] });
+  function lendlejad(s, dt) {
+    if (VARV[siis.aeg] && !siis.lumine && olek.vihm < .3 && valge > .3) { if (dt && lend.length < 26 && j() < dt * 1.5) lenda(s); if (!dt && !lend.length) for (let i = 0; i < 12; i++) lenda(s, j() * s.x); }
+    for (let i = lend.length - 1; i >= 0; i--) { const q = lend[i], to = .7 + olek.tuul / 22; q.a += dt; q.x -= q.v * to * dt; q.y += (Math.sin(q.a * q.t + q.f) * 16 - 26 * Math.exp(-q.a * .6) + (siis.aeg === 'suvi' ? 1 : 7)) * dt; q.p += q.n * dt * .5; if (q.x < -20 || q.y > H * .8) { lend.splice(i, 1); continue; }
+      c.save(); c.translate(q.x, q.y); c.rotate(q.p); c.globalAlpha = Math.min(1, dt ? q.a * 2 : 1) * (.35 + .65 * valge); c.fillStyle = c.strokeStyle = q.c;
+      if (siis.aeg === 'suvi') { c.lineWidth = .8; c.beginPath(); for (let n = -3; n <= 3; n++) { c.moveTo(0, 0); c.lineTo(Math.sin(n * .42) * q.r * 1.5, -Math.cos(n * .42) * q.r * 1.5); } c.moveTo(0, 0); c.lineTo(0, q.r * 1.3); c.stroke(); }
+      else { c.scale(1, .35 + .65 * Math.abs(Math.cos(q.a * 1.7 + q.f))); c.beginPath(); c.moveTo(-q.r * 1.3, 0); c.quadraticCurveTo(0, -q.r * 1.15, q.r * 1.3, 0); c.quadraticCurveTo(0, q.r * 1.15, -q.r * 1.3, 0); c.fill(); }
+      c.restore(); }
+    if (siis.aeg === 'suvi' && valge < .75 && olek.vihm < .2) for (const q of ussid) { const v = Math.pow(Math.max(0, Math.sin(aeg * .7 + q.f)), 2) * (1 - valge), x = (q.x + Math.sin(aeg * .17 + q.f) * .03) * W, y = (q.y + Math.sin(aeg * .29 + q.f * 2) * .012) * H, g = c.createRadialGradient(x, y, 0, x, y, 9); g.addColorStop(0, `rgba(225,255,140,${v})`); g.addColorStop(.25, `rgba(190,240,90,${v * .5})`); g.addColorStop(1, 'rgba(170,230,80,0)'); c.fillStyle = g; c.fillRect(x - 9, y - 9, 18, 18); }
+  }
+  function ilmastik(dt) {
+    const tu = olek.tuul / 100;
+    const n = Math.round(Math.max(siis.lumine && olek.vihm < .1 ? 16 : 0, olek.sadu * (90 + 80 * Math.min(1, W / 1200)))), kiir = 1 + olek.sadu * 2.4; c.fillStyle = `rgba(${valge > .5 ? '255,255,255' : '238,243,255'},${.75 + .2 * olek.sadu})`;
+    for (let i = 0; i < n; i++) { const q = lumi[i]; q.y += q.v * kiir * dt; q.x -= tu * .12 * dt * (.6 + q.r * .4); if (q.y > 1) { q.y = -.02; q.x = j() * 1.1; } if (q.x < -.03) q.x += 1.06; c.beginPath(); c.arc((q.x + Math.sin(aeg * .4 + q.f) * .012) * W, q.y * H, q.r * (1 + olek.sadu * .5), 0, 7); c.fill(); }
+    const m = Math.round(olek.vihm * (80 + 90 * Math.min(1, W / 1200))); if (m) { const px = -(.05 + tu * .45); c.strokeStyle = valge > .5 ? 'rgba(236,243,252,.55)' : 'rgba(190,206,240,.42)'; c.lineWidth = 1.1; c.beginPath(); for (let i = 0; i < m; i++) { const q = vihm[i], l = (12 + 10 * olek.vihm) * q.v; q.y += q.v * 1.15 * dt; q.x += px * q.v * 1.15 * dt * H / W; if (q.y > 1.02) { q.y = -.04; q.x = j() * 1.3; } if (q.x < -.05) q.x += 1.2; const x = q.x * W, y = q.y * H; c.moveTo(x, y); c.lineTo(x + px * l, y + l); } c.stroke(); }
+    if (olek.udu > .02) for (const q of udu) { q.x += q.v * dt; if (q.x > 1.5) q.x = -.5; const x = q.x * W, y = q.y * H, r = q.r * Math.max(W, H), v = sega([.36, .38, .55], [.90, .93, .96], valge).map(z => z * 255 | 0).join(); c.save(); c.translate(x, y); c.scale(1, .16); const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${v},${.42 * olek.udu})`); g.addColorStop(1, `rgba(${v},0)`); c.fillStyle = g; c.fillRect(-r, -r, 2 * r, 2 * r); c.restore(); }
+    // Välk: üks pehme sähvatus korraga, harva
+    valk *= Math.exp(-dt * 3.2); if (siis.aike && dt && (jargmine -= dt) < 0) { valk = .8; jargmine = 9 + j() * 14; }
+  }
   const sade = (x, y, hoog) => { const a = -Math.PI / 2 + (Math.random() - .6) * 2, v = (14 + Math.random() * 44) * hoog; sademed.push({ x, y, vx: Math.cos(a) * v - 8, vy: Math.sin(a) * v, e: 1, k: .35 + Math.random() * .5, r: .8 + Math.random() * 1.7 }); if (sademed.length > 260) sademed.shift(); };
 
   const SK = .6;      // virmalised on pehmed: poolikust teravusest piisab ja telefon jääb jahedaks
-  function suurus() { W = pilt.clientWidth; H = pilt.clientHeight; D = Math.min(devicePixelRatio || 1, 2); ees.width = W * D; ees.height = H * D; taevas.width = Math.round(W * D * SK); taevas.height = Math.round(H * D * SK); if (U) gl.viewport(0, 0, taevas.width, taevas.height); }
+  function suurus() { W = pilt.clientWidth; H = pilt.clientHeight; D = Math.min(devicePixelRatio || 1, 2); ees.width = W * D; ees.height = H * D; taevas.width = Math.round(W * D * SK); taevas.height = Math.round(H * D * SK); if (U) gl.viewport(0, 0, taevas.width, taevas.height); taimed(); }
+  function taimed() {      // lehtpuud ja lilled; maa SVG venib ekraani järgi, seepärast laius parandatakse
+    let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647, m = $('maa'), z = 1600 / m.clientWidth * m.clientHeight / 500; let a = '', b = '';
+    for (let x = 20; x < 1600; x += (46 + r() * 120) * Math.max(1, z * .6)) { const h = 26 + r() * 22; a += `<ellipse cx="${x | 0}" cy="${204 - h | 0}" rx="${h * .62 * z | 0}" ry="${h | 0}"/>`; }
+    const v = ['#fff', '#ffe27a', '#fff', '#8fa8ff']; for (let i = 0; i < 46; i++) { const x = r() * 1600, y = 212 + r() * (z > 1.6 ? 26 : 48), q = 1.3 + r() * 1.3; b += `<ellipse cx="${x | 0}" cy="${y | 0}" rx="${(q * z).toFixed(1)}" ry="${q.toFixed(1)}" fill="${v[i % 4]}"/>`; }
+    $('ees').setAttribute('d', pilt.clientHeight <= 480 && z < 1 ? 'M0 246C260 192 520 238 820 212S1290 194 1600 202V500H0z' : !siis.lumine && z > 1.6 ? 'M0 252C260 208 520 254 820 242S1290 206 1600 226V500H0z' : 'M0 282C260 214 520 296 820 262S1290 178 1600 232V500H0z');
+    $('lehtpuud').innerHTML = a; $('lilled').innerHTML = b;
+  }
   const saba = () => { const m = ots.getScreenCTM(), b = pilt.getBoundingClientRect(); return m ? { x: 442 * m.a + 112 * m.c + m.e - b.left, y: 442 * m.b + 112 * m.d + m.f - b.top } : { x: W * .8, y: H * .4 }; };
   let eel = 0, aeg = 20, jooks = 0, tuli = 0, tuleSiht = 0;      // tuli: kui heledalt virmalised põlevad (0 tavaline, 1 süttinud)
   function joonista(dt) {
+    if (dt) liigu(dt);
     const s = saba(); k.x += (siht.x - k.x) * Math.min(1, dt * 1.6); k.y += (siht.y - k.y) * Math.min(1, dt * 1.6);
     tuli += (tuleSiht - tuli) * Math.min(1, dt * (tuleSiht > tuli ? 9 : 1.3));
-    if (U) { const f = taevas.height / H; gl.uniform2f(U.R, taevas.width, taevas.height); gl.uniform2f(U.S, s.x * f, (H - s.y) * f); gl.uniform2f(U.K, k.x, 1 - k.y); gl.uniform1f(U.t, aeg); gl.uniform1f(U.V, tuli); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (U) { const f = taevas.height / H; gl.uniform2f(U.R, taevas.width, taevas.height); gl.uniform2f(U.S, s.x * f, (H - s.y) * f); gl.uniform2f(U.K, k.x, 1 - k.y); gl.uniform1f(U.t, aeg); gl.uniform1f(U.V, tuli); const o = olek; gl.uniform3fv(U.C, o.v); gl.uniform2fv(U.Pa, o.paike); gl.uniform2fv(U.Ku, o.kuu);
+      for (const [n, v] of [['O', o.oo], ['T', o.taht], ['P', o.pilv], ['D', o.tume], ['L', o.valge], ['B', o.kaar], ['F', valk], ['Pk', o.pk], ['Kk', o.kk], ['Fa', o.faas * RAD], ['Tu', .012]]) gl.uniform1f(U[n], v); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
-    c.fillStyle = 'rgba(238,243,255,.75)'; for (const q of lumi) { q.y += q.v * dt; if (q.y > 1) { q.y = -.02; q.x = Math.random(); } c.beginPath(); c.arc((q.x + Math.sin(aeg * .4 + q.f) * .012) * W, q.y * H, q.r, 0, 7); c.fill(); }
+    lendlejad(s, dt); ilmastik(dt);
     if (dt && Math.random() < dt * 9) sade(s.x, s.y, 1);
     c.globalCompositeOperation = 'lighter'; for (let i = sademed.length - 1; i >= 0; i--) { const q = sademed[i]; q.e -= dt * q.k; if (q.e <= 0) { sademed.splice(i, 1); continue; } q.x += q.vx * dt; q.y += q.vy * dt; q.vy -= 5 * dt; q.vx += Math.sin(aeg * 3 + i) * 12 * dt; c.fillStyle = `rgba(255,${110 + 90 * q.e | 0},${50 * q.e | 0},${q.e})`; c.beginPath(); c.arc(q.x, q.y, q.r * (.4 + q.e * .6), 0, 7); c.fill(); } c.globalCompositeOperation = 'source-over';
   }
@@ -207,8 +320,8 @@
   function kaivita() { cancelAnimationFrame(jooks); eel = 0; if (rahulik.matches || document.hidden) joonista(0); else jooks = requestAnimationFrame(kaader); }
   const loe = () => { try { const v = sessionStorage.getItem('tuled'); sessionStorage.removeItem('tuled'); return +v || 0; } catch { return 0; } }, vana = rahulik.matches ? 0 : loe();
   if (vana) { aeg = vana; tuli = 1; }      // värskendatud leht jätkab samade virmalistega, mis siis vaibuvad
-  suurus(); kaivita();
-  addEventListener('resize', () => { suurus(); if (rahulik.matches) joonista(0); }); document.addEventListener('visibilitychange', kaivita); rahulik.addEventListener('change', kaivita);
+  uuenda(true); suurus(); kaivita(); kysi(); setInterval(() => { if (!document.hidden) { uuenda(rahulik.matches); if (rahulik.matches) joonista(0); kysi(); } }, 6e4);
+  addEventListener('resize', () => { suurus(); varvi(); if (rahulik.matches) joonista(0); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { uuenda(true); kysi(); } kaivita(); }); rahulik.addEventListener('change', kaivita);
   addEventListener('pointermove', e => { siht.x = e.clientX / W; siht.y = e.clientY / H; });
   addEventListener('pointerdown', e => { siht.x = e.clientX / W; siht.y = e.clientY / H; if (rahulik.matches) return; const s = saba(); for (let i = 0; i < 46; i++) sade(s.x, s.y, 2.2); });
 

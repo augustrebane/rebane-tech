@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- bESTway mark: the Estonian tricolour whose black stripe is a transit line with two stops.
+       Favicon version: rounded corners and a hairline so the white half holds on light tabs. -->
+  <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#FFFFFF"/>
+    <path d="M0 0H512V192H320L192 320H0Z" fill="#0072CE"/>
+    <path d="M0 270H171.3L299.3 142H512V242H340.7L212.7 370H0Z" fill="#000000"/>
+    <circle cx="118" cy="320" r="31" fill="#FFFFFF"/>
+    <circle cx="394" cy="192" r="31" fill="#FFFFFF"/>
+  </g>
+  <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="#13232B" stroke-opacity=".28" stroke-width="16"/>
+</svg>
