@@ -39,7 +39,7 @@
   @media (max-height:640px) and (max-aspect-ratio:1/1) { .rebane { bottom:41%; height:min(37%, 78vw); } .maa { height:66%; } .tekst p { font-size:.9375rem; line-height:1.36; margin-bottom:.700rem; } }
 
   /* Puudutamine: pea ja pilk järgnevad sõrmele, rebasele vajutades ta hüppab, kallutab pead või liputab saba */
-  .pilt { touch-action:pinch-zoom; } .pilt.suum { touch-action:auto; } .pilt.lohistab { user-select:none; -webkit-user-select:none; cursor:grabbing; }
+  .pilt { touch-action:pinch-zoom; user-select:none; -webkit-user-select:none; cursor:default; } .pilt.suum { touch-action:auto; } .pilt.lohistab { cursor:grabbing; }
   .saba { cursor:grab; } .rebane { cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .kallutus { transform-box:view-box; transform-origin:188px 146px; }
   .r1 .kallutus { animation:kallutus 1.25s ease-in-out; } .r1 .korv { animation:korvad 1.25s; }
