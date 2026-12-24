@@ -257,7 +257,12 @@ const REBANE = (() => {
     }
     for (const [a, b] of [['t2', 't1'], ['e2', 'e1']]) parandus[a] = alus[a].slice(0, 2).map((p, i) => p.map((q, j) => { const t = alus[b][i][j], r = parandus[b][i][j]; return [t[0] + r[0] - q[0], t[1] + r[1] - q[1]]; }));      // tagumised jalad on istudes esimeste taga peidus
   }
-  const kujund = (n, osad, ist) => {
+  /* Kere (selg, külg, rinnaesine) paraneb täpselt samas tempos, kui see istumiseks jämeneb, ja pöördub koos selgrooga; muidu läheks rind tõustes ja istudes punni */
+  const KULG = { selg: [0, 18], kere: [0, 18], rind: [7, 18] };
+  const kereIst = (s, ist) => { const nurk = (q, a, b) => Math.atan2(q[b][1] - q[a][1], q[b][0] - q[a][0]), vahe = (a, b) => { const v = nurk(s, a, b) - nurk(A.istub, a, b); return Math.atan2(Math.sin(v), Math.cos(v)); }, k = Math.max(ist, Math.min(1, Math.max(0, (s.rm - 48) / (A.istub.rm - 48)))); if (!k) return null;
+    const a = vahe('h', 'r'), b = vahe('r', 'k'), v = []; for (let i = 0; i <= 18; i++) { const u = Math.max(0, Math.min(1, (i - 8) / 8)), t = a + (b - a) * u * u * (3 - 2 * u); v.push([k * Math.cos(t), k * Math.sin(t)]); } return v; };
+  const kujund = (n, osad, ist, kere) => {
+    if (KULG[n]) { const [i0, i1] = KULG[n], m = i1 - i0 + 1; return osad.map((p, i) => { const q = kere && parandus[n][i], k = q ? p.map((v, j) => { const [c, d] = kere[j < m ? i0 + j : Math.max(i0, i1 - (j - m))]; return [v[0] + q[j][0] * c - q[j][1] * d, v[1] + q[j][0] * d + q[j][1] * c]; }) : p; return sile(osad.length > 1 ? poorle(k) : k); }).join(''); }
     if (ist > 0 && n[1] === 's') { const { T, q } = kapad[n[0]], suurus = (p, k) => p.map(v => [q[0] + (v[0] - q[0]) * k, q[1] + (v[1] - q[1]) * k]), a = Math.min(1, ist * 1.7), b = Math.min(1, (1 - ist) * 2.2); return 'M' + suurus(T, a).map(v => F(v[0]) + ' ' + F(v[1])).join('L') + 'z' + (b > 0 ? osad.map(p => sile(poorle(suurus(p, b)))).join('') : ''); }
     return osad.map((p, i) => { const r = ist > 0 && parandus[n] && parandus[n][i], k = r ? p.map((q, j) => [q[0] + r[j][0] * ist, q[1] + r[j][1] * ist]) : p; return sile(osad.length > 1 ? poorle(k) : k); }).join('');
   };
@@ -273,7 +278,7 @@ const REBANE = (() => {
     for (const [n, a, b, k] of PEA) { let d = ''; for (let i = 0; i < a.length; i += 2) { let x = a[i] * C + b[i] * S + 188 * (1 - C - S), q = a[i + 1] * (1 - S) + b[i + 1] * S; const nurk = (k === 'l' || (k === 'pea' && i === 8) ? lahem : k === 'k' ? kaugem : 0) * R; if (nurk) { const px = (k === 'k' ? 196 : 168) * C + (k === 'k' ? 150 : 226) * S + 188 * (1 - C - S), py = k === 'k' ? 84 : 66, c = Math.cos(nurk), s = Math.sin(nurk) * (k === 'k' && S > .7 ? -1 : 1), u = x - px, v = q - py; x = px + u * c - v * s; q = py + u * s + v * c; } d += (i ? 'L' : 'M') + F(x) + ' ' + F(q); } o[n] = d + 'z'; }
     o.pilk = [131 * C + 210 * S + 188 * (1 - C - S), 97]; return o;
   }
-  return { A, sega, kover, joonista, kujund, pea, X0, Y0 };
+  return { A, sega, kover, joonista, kujund, kereIst, pea, X0, Y0 };
 })();
 </script>
 <script>
@@ -604,7 +609,7 @@ const REBANE = (() => {
     const maapeal = !vaba && maas, w = f.nw || 17, e = Math.exp(-w * dt); for (let i = 0; i < n; i++) { const b = f.nv[i] + w * f.nx[i], x = (f.nx[i] + b * dt) * e; f.nv[i] = (f.nv[i] - b * w * dt) * e; f.nx[i] = x; const d = T[i] + (maapeal && (i === 1 || i === 3) && x > 0 ? x / (1 + x / 10) : x); f.Dv[i] = (d - f.D[i]) / dt; f.D[i] = d; }
     const D = kokku(siht, f.D); f.poos = D; const s = { ...D, ...astumine(D, dt, vaba) }; s.k1 += f.jalad[2].kand; s.k2 += f.jalad[3].kand; const w0 = 1 - f.ist;
     const o = REBANE.joonista(s, maas, f.poore, [f.jalad[0].murre * w0, f.jalad[1].murre * w0]), vahetus = { e: f.poore.r > Math.PI / 2, t: f.poore.p > Math.PI / 2 };
-    OSAD.forEach((n, i) => { const m = /^([et])(s?)([12])$/.exec(n); let k = n; if (m) { if (vahetus[m[1]]) k = m[1] + m[2] + (3 - m[3]); const c = Math.cos(m[1] === 'e' ? f.poore.r : f.poore.p), lahi = k.endsWith('1') ? (1 - c) / 2 : (1 + c) / 2, v = varvid(REBANE_VARV[m[1] + m[2]], lahi); if (paigal['v' + n] !== v) luu[i].setAttribute('fill', paigal['v' + n] = v); } luu[i].setAttribute('d', REBANE.kujund(k, o[k], f.ist)); });
+    const kere = REBANE.kereIst(s, f.ist); OSAD.forEach((n, i) => { const m = /^([et])(s?)([12])$/.exec(n); let k = n; if (m) { if (vahetus[m[1]]) k = m[1] + m[2] + (3 - m[3]); const c = Math.cos(m[1] === 'e' ? f.poore.r : f.poore.p), lahi = k.endsWith('1') ? (1 - c) / 2 : (1 + c) / 2, v = varvid(REBANE_VARV[m[1] + m[2]], lahi); if (paigal['v' + n] !== v) luu[i].setAttribute('fill', paigal['v' + n] = v); } luu[i].setAttribute('d', REBANE.kujund(k, o[k], f.ist, kere)); });
     f.peaKoht = [o.kael[0], o.kael[1], s.pea]; sabaAlus.x = o.saba[0] - 281; sabaAlus.y = o.saba[1] - 374; f.sa = s.saba; sabaAlus.s = s.sirge; sabaAlus.p = f.poore.p; if (f.ist > 0) { sabaAlus.x *= 1 - f.ist; sabaAlus.y *= 1 - f.ist; }
   }
   function tegevus(osad, nimi) {
