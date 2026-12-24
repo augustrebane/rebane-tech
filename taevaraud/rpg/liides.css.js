@@ -387,9 +387,15 @@ U.CSS = `
 .tr-kaardikiht .tr-kaart{min-height:0;flex:0 1 auto}
 .tr-kaardikiht .tr-kaardisisu{overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6b5b44 transparent}
 .tr-kaardikiht .tr-nupud{flex:none}
+.tr-kaardikiht .tr-nupud:empty{display:none}
+/* rist esemelehe kohal; telefonis külili on see nuppude tulba ülaosas */
+.tr-leherist{flex:none;display:flex;justify-content:flex-end;min-height:48px}
 @keyframes tr-tous{from{transform:translateY(40px);opacity:0}}
 .tr.madal .tr-kaardikiht .tr-leht2{flex-direction:row;width:min(100%,640px);align-items:stretch}
 .tr.madal .tr-kaardikiht .tr-nupud{flex:0 0 190px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-end}
+.tr.madal .tr-kaardikiht .tr-leht2:has(.tr-leherist){position:relative}
+.tr.madal .tr-kaardikiht .tr-leherist~.tr-nupud:empty{display:flex;flex-basis:56px}
+.tr.madal .tr-leherist{position:absolute;right:0;top:0;z-index:1;min-height:0}
 .tr.madal .tr-kaardikiht .tr-nupud .tr-nupp{flex:0 1 auto}
 /* telefoni klaviatuur katab alumise poole: kirjutamise ajaks läheb kaart üles */
 .tr.puude .tr-kaardikiht:has(input:focus){align-items:flex-start}

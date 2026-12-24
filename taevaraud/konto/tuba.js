@@ -3,7 +3,7 @@
    Annab mängule sama liidese nagu Claude'i leht: claude.use('room') → { join(nimi) } → { emit, on, presence, peers, onPeers, connected, onConnection, leave }.
    Mängu koodi (rpg/koos.js, koos-mang.js) ei ole vaja muuta.
 
-   KASUTUS (rebane.tech, konto/konto.js; valmis muudatus on failis rebane-tech.patch, juhend LOE.md):
+   KASUTUS (rebane.tech, konto/konto.js; mis kus on, ütleb LOE.md):
      const D = await import(SDK + 'database.js'), dbR = D.getDatabase(rakendus, S.databaseURL);
      window.claude.use:  n === 'room' ? KoosTuba.loo({ D, db: dbR, uid: oma.id, kehtib: () => seanss === oma }) : …
      Konto.tuba = true;                       // alles siis näitab mäng nuppu „Mängi koos" (R.koos.olemas)

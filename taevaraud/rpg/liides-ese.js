@@ -51,7 +51,11 @@ U.osad.ese = L => {
     return h('div.tr-vordlus', h('h4', v.vastu ? 'Võrreldes: ' + U.esenimi(v.vastu) + (PESANIMI[v.pesa] ? ' (' + PESANIMI[v.pesa] + ')' : '') : 'See koht on tühi'), v.read.filter(q => q.v).map(q => h('div', h('span', q.n), h('b', { klass: q.hea ? 'tr-hea' : 'tr-halb' }, q.arv))), v.read.filter(q => !q.v && q.tekst).map(q => h('h4', q.tekst)));
   };
   /* kaart üle ekraani koos nuppudega (telefon ja klõps arvutis). nupud: [element]; seljas: võrdle seljas olevaga */
-  L.naitaEset = (e, nupud, o) => { o = o || {}; const leht = h('div.tr-leht2', L.tykk(e, { vordlus: o.vordlus !== 0, pesa: o.pesa }), nupud && nupud.length ? h('div.tr-nupud', nupud) : null), kinni = L.kaardile(leht, { sulgus: o.sulgus }), si = leht.querySelector('.tr-kaardisisu'), pikk = () => si.classList.toggle('pikk', si.scrollHeight - si.scrollTop - si.clientHeight > 6); si.addEventListener('scroll', pikk, { passive: true }); pikk(); return { kinni, leht }; };
+  L.naitaEset = (e, nupud, o) => {
+    /* Pikk ese täidab telefonis terve ekraani ja kõrvale puudutada ei ole kuhugi: rist ja vaba riba kaardi kohal on sellepärast alati olemas */
+    o = o || {}; let kinni = null; const riba = h('div.tr-leherist', L.nupp('', () => kinni(), { ikoon: 'rist', ruut: 1, silt: 'Sulge' })), leht = h('div.tr-leht2', riba, L.tykk(e, { vordlus: o.vordlus !== 0, pesa: o.pesa }), h('div.tr-nupud', nupud || [])); riba.addEventListener('click', L.klops(q => { if (q.target === riba) kinni(); }));
+    kinni = L.kaardile(leht, { sulgus: o.sulgus }); const si = leht.querySelector('.tr-kaardisisu'), pikk = () => si.classList.toggle('pikk', si.scrollHeight - si.scrollTop - si.clientHeight > 6); si.addEventListener('scroll', pikk, { passive: true }); pikk(); return { kinni, leht };
+  };
 
   /* ---------- Vihik hiire juures (arvuti): ese ja selle kõrval seljas olev ---------- */
   let vihik = null, vihikE = null;

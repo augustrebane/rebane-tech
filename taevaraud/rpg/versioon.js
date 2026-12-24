@@ -10,10 +10,11 @@
    1.11 ülesannete jälgimine (valitav ülesanne, nool ja tulukesed maas, kaugus ekraanil, tee kaartidel, klahv N), Mäletusraamat uue kujundusega: loend ja ülesande leht, sulejoonistused
    1.12 raamat ja kaart ütlevad õigesti ka siis, kui otsitavad vastased on siinsamas; jälgija tekst vahetub uude paika jõudes kohe
    1.13 kahekesi koos mängimine (proov): kutse kood, ühine maailm ja vastased, kummalgi oma saak; kes ühenduse kaotab, saab sama koodiga tagasi
-   1.14 koos mängimine sobib ka oma kontodega lehele: kutse link, sisselogimine kutse aknast, telefonis linki jagada */
+   1.14 koos mängimine sobib ka oma kontodega lehele: kutse link, sisselogimine kutse aknast, telefonis linki jagada
+   1.15 eseme vaatel on alati sulgemise rist ja kaardi kohal vaba riba (pikk ese täitis telefonis terve ekraani ja sealt ei pääsenud välja) */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.14', aeg: '24.12.2026' };
+R.versioon = { nr: '1.15', aeg: '24.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);
