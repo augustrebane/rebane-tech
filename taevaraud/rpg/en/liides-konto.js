@@ -9,16 +9,20 @@ const num = v => (typeof v === 'number' && isFinite(v) ? v : 0), kaks = n => Str
 U.kunas = t => { if (!(t > 0)) return ''; const d = new Date(t), n = new Date(), p = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), v = Math.round((p(n) - p(d)) / 864e5); return (v === 0 ? 'today' : v === 1 ? 'yesterday' : d.getDate() + '/' + (d.getMonth() + 1) + (d.getFullYear() !== n.getFullYear() ? '/' + d.getFullYear() : '')) + ' at ' + d.getHours() + ':' + kaks(d.getMinutes()); };
 const LAUSE = {
   otsin: 'Checking whether your account has a save…', tyhi: 'There are no heroes on your account yet.', korras: 'Saving to your account.', seade: 'Saving only to this device.',
+  katkes: 'Not saving to your account right now, only to this device.',
   viga: 'Cannot reach the account. Your progress is safe on this device.', tais: 'The account is full. Your progress is safe on this device.', uuem: 'The account holds a save from a newer version. Reload the page.', lahku: 'The account has a different save. Choose which one to continue.'
 };
 const SELGITUS = {
   korras: 'You will find the same hero on every device where you are signed in. Only you can see it.', tyhi: 'When you create a hero, it is saved to this device and to your account.',
+  katkes: 'This device used to save to your account too. Sign in and keep playing in the same browser, and your progress will reach your account again.',
   seade: 'Sign in to find the same hero on every device.'
 };
 U.osad.konto = L => {
   const h = U.h, m = L.m, olek = () => (m.konto ? m.konto.olek : 'seade'), kuhu = K => (((R.maailm || {}).alad || {})[(K.edu || {}).ala] || {}).nimi || '';
+  /* katkes: selle seadme seis on varem kontole jõudnud (kinnitatud alus, s = 0), aga praegu ühendust ei ole: mängija on välja logitud või on lahti vana leht */
+  const nait = () => { const o = olek(), P = m.profiil; return o === 'seade' && P && P.kangelased.length && P.konto && (P.konto.alus || []).some(q => !q.s) ? 'katkes' : o; };
   /* read, mis on praegu ekraanil: uuendame kohapeal, et leht ei vilguks */
-  let read = [], uudis = 0; const taida = q => { const o = olek(), t = m.konto && m.konto.viimati; q.el.dataset.olek = o; q.t.textContent = !q.s && !m.K && performance.now() < uudis ? 'A newer save came from your account.' : LAUSE[o] || LAUSE.seade; if (q.s) q.s.textContent = (SELGITUS[o] || '') + (o === 'korras' && t ? ' Last sent ' + U.kunas(t) + '.' : ''); };
+  let read = [], uudis = 0; const taida = q => { const o = nait(), t = m.konto && m.konto.viimati; q.el.dataset.olek = o; q.t.textContent = !q.s && !m.K && performance.now() < uudis ? 'A newer save came from your account.' : LAUSE[o] || LAUSE.seade; if (q.s) q.s.textContent = (SELGITUS[o] || '') + (o === 'korras' && t ? ' Last sent ' + U.kunas(t) + '.' : ''); };
   L.kontol = () => ['korras', 'lahku', 'viga', 'tais'].includes(olek());
   L.kontorida = pikk => { const t = h('span'), s = pikk ? h('small') : null, q = { el: h('p.tr-konto', { role: 'status', klass: pikk ? 'pikk' : '' }, h('i', { 'aria-hidden': 'true' }), h('span', t, s)), t, s }; read = read.filter(z => z.el.isConnected).concat(q); taida(q); return q.el; };
   L.kontoUudis = () => { uudis = performance.now() + 5000; L.kontoMuutus(false); setTimeout(() => { if (L.elus) L.kontoMuutus(false); }, 5100); };

@@ -30,7 +30,8 @@
 /* Kõik muu */
 .tr-ekraan .tr-kangelased + div { flex-flow:row wrap !important; justify-content:center; align-items:stretch; gap:4px 0 !important; }
 .tr-ekraan .tr-kangelased + div > * { flex:1 0 100%; }
-.tr-ekraan .tr-kangelased + div > div { display:contents !important; }
+.tr-ekraan .tr-kangelased + div > div:not(.tr-keel) { display:contents !important; }
+.tr-ekraan .tr-kangelased + div > .tr-keel { order:1; flex:0 1 330px; box-sizing:border-box; margin:0 0 8px; }      /* keele valik omal real menüü all */
 .tr-ekraan .tr-kangelased + div .tr-nupp:not(.pea, .sisse) { width:auto; min-width:0; min-height:46px; border:0; background:none; color:#eadcc0; font:600 16.5px/1.1 var(--f-sans); text-shadow:0 1px 3px #000, 0 0 10px #000; box-shadow:none; }
 .tr.kunst .tr-ekraan .tr-kangelased + div .tr-nupp:not(.pea, .sisse)::before { display:none; }
 .tr-ekraan .tr-kangelased + div .tr-nupp:not(.pea, .sisse):is(:hover, :active) { color:#ffd792; filter:none; }

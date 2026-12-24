@@ -11,11 +11,13 @@ ET = [
     ('Salvestub sinu Claude’i kontole.', 'Salvestub sinu kontole.'),
     ('kus oled Claude’i sisse logitud', 'kus oled sisse logitud'),
     ('Kontole salvestamiseks pead olema Claude’i sisse logitud ja lehe omanik peab andma sulle kaasalööja õiguse (Contributor).', 'Kui logid sisse, leiad sama kangelase igast seadmest.'),
+    ('Logi Claude’i sisse või laadi leht uuesti ja mängi edasi samas brauseris, siis jõuab seis jälle kontole.', 'Logi sisse ja mängi edasi samas brauseris, siis jõuab seis jälle kontole.'),
 ]
 EN = [
     ('Saving to your Claude account.', 'Saving to your account.'),
     ('where you are signed in to Claude.', 'where you are signed in.'),
     ('To save to your account you must be signed in to Claude and the page owner must give you Contributor access.', 'Sign in to find the same hero on every device.'),
+    ('Sign in to Claude or reload the page and keep playing in the same browser,', 'Sign in and keep playing in the same browser,'),
 ]
 for p, paarid in [('/liides-konto.js', ET), ('/en/liides-konto.js', EN)]:
     s = open(sys.argv[1] + p, encoding='utf-8').read()

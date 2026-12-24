@@ -8,16 +8,20 @@ const num = v => (typeof v === 'number' && isFinite(v) ? v : 0), kaks = n => Str
 U.kunas = t => { if (!(t > 0)) return ''; const d = new Date(t), n = new Date(), p = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), v = Math.round((p(n) - p(d)) / 864e5); return (v === 0 ? 'täna' : v === 1 ? 'eile' : d.getDate() + '.' + (d.getMonth() + 1) + (d.getFullYear() !== n.getFullYear() ? '.' + d.getFullYear() : '')) + ' kell ' + d.getHours() + '.' + kaks(d.getMinutes()); };
 const LAUSE = {
   otsin: 'Vaatan, kas sinu kontol on salvestus…', tyhi: 'Sinu kontol kangelasi veel ei ole.', korras: 'Salvestub sinu kontole.', seade: 'Salvestub ainult sellesse seadmesse.',
+  katkes: 'Kontole praegu ei salvestu, ainult sellesse seadmesse.',
   viga: 'Kontoga ei saa ühendust. Seis on selles seadmes alles.', tais: 'Kontole enam ei mahu. Seis on selles seadmes alles.', uuem: 'Kontol on uuema mängu seis. Lae leht uuesti.', lahku: 'Kontol on teine seis. Vali, kumba jätkad.'
 };
 const SELGITUS = {
   korras: 'Sama kangelase leiad igast seadmest, kus oled sisse logitud. Seda näed ainult sina.', tyhi: 'Kui teed kangelase, salvestub ta sellesse seadmesse ja sinu kontole.',
+  katkes: 'Varem salvestus siit ka sinu kontole. Logi sisse ja mängi edasi samas brauseris, siis jõuab seis jälle kontole.',
   seade: 'Kui logid sisse, leiad sama kangelase igast seadmest.'
 };
 U.osad.konto = L => {
   const h = U.h, m = L.m, olek = () => (m.konto ? m.konto.olek : 'seade'), kuhu = K => (((R.maailm || {}).alad || {})[(K.edu || {}).ala] || {}).nimi || '';
+  /* katkes: selle seadme seis on varem kontole jõudnud (kinnitatud alus, s = 0), aga praegu ühendust ei ole: mängija on välja logitud või on lahti vana leht */
+  const nait = () => { const o = olek(), P = m.profiil; return o === 'seade' && P && P.kangelased.length && P.konto && (P.konto.alus || []).some(q => !q.s) ? 'katkes' : o; };
   /* read, mis on praegu ekraanil: uuendame kohapeal, et leht ei vilguks */
-  let read = [], uudis = 0; const taida = q => { const o = olek(), t = m.konto && m.konto.viimati; q.el.dataset.olek = o; q.t.textContent = !q.s && !m.K && performance.now() < uudis ? 'Uuem seis tuli sinu kontolt.' : LAUSE[o] || LAUSE.seade; if (q.s) q.s.textContent = (SELGITUS[o] || '') + (o === 'korras' && t ? ' Viimati saadetud ' + U.kunas(t) + '.' : ''); };
+  let read = [], uudis = 0; const taida = q => { const o = nait(), t = m.konto && m.konto.viimati; q.el.dataset.olek = o; q.t.textContent = !q.s && !m.K && performance.now() < uudis ? 'Uuem seis tuli sinu kontolt.' : LAUSE[o] || LAUSE.seade; if (q.s) q.s.textContent = (SELGITUS[o] || '') + (o === 'korras' && t ? ' Viimati saadetud ' + U.kunas(t) + '.' : ''); };
   L.kontol = () => ['korras', 'lahku', 'viga', 'tais'].includes(olek());
   L.kontorida = pikk => { const t = h('span'), s = pikk ? h('small') : null, q = { el: h('p.tr-konto', { role: 'status', klass: pikk ? 'pikk' : '' }, h('i', { 'aria-hidden': 'true' }), h('span', t, s)), t, s }; read = read.filter(z => z.el.isConnected).concat(q); taida(q); return q.el; };
   L.kontoUudis = () => { uudis = performance.now() + 5000; L.kontoMuutus(false); setTimeout(() => { if (L.elus) L.kontoMuutus(false); }, 5100); };

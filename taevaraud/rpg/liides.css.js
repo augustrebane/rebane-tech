@@ -893,13 +893,19 @@ U.CSS = `
 .tr-helita{min-height:44px;align-self:center;padding:4px 14px;background:none;border:0;cursor:pointer;font:500 15px/1.25 var(--f-sans);color:#e6d8ba;text-shadow:0 1px 3px #000,0 0 10px #000}
 .tr-versioon{margin:0;text-align:center;font:400 14px/1.3 var(--f-sans);color:#b8ab8e;text-shadow:0 1px 2px #000,0 0 8px #000}
 .tr-helita u{color:#ffd58a;text-underline-offset:3px}
-.tr-keel{min-height:44px;margin-top:10px;padding:6px 16px;background:rgba(12,9,8,.62);border:1px solid #6d5a3c;border-radius:3px;cursor:pointer;font:600 15px/1.2 var(--f-sans);color:#f0dfb8;text-shadow:0 1px 2px #000}
-.tr-keel.nurgas{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));margin:0}
-.tr-keel:hover{border-color:#c89b4a;color:#ffe9b8}
+.tr-keel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 5px 4px 14px;background:rgba(12,9,8,.78);box-shadow:inset 0 0 0 1px rgba(214,170,96,.42)}
+.tr-keel>span{font:600 17px/1.2 var(--f-sans);color:#f7e6c0;white-space:nowrap}
+.tr-keel .tr-lyli{flex:0 1 190px;min-width:0}
+.tr-keel .tr-lyli button{flex:1 1 0;min-width:0;color:#f0dfb8}
+.tr-keel .tr-lyli button[aria-pressed=true]{color:#fff}
+.tr.hiir .tr-keel .tr-lyli button[aria-pressed=false]:hover{background:rgba(190,74,48,.45);color:#fff}
+.tr.madal .tr-keel{margin-top:10px}
+.tr.madal .tr-keel .tr-lyli{flex:none}
+.tr.madal .tr-keel .tr-lyli button{flex:none;min-width:clamp(62px,10vw,84px)}
 .tr-konto i{flex:none;width:9px;height:9px;border-radius:50%;background:#8c7f68;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
 .tr-konto[data-olek=korras] i{background:var(--roh)}
 .tr-konto[data-olek=otsin] i{background:var(--kask);animation:tr-konto 1s ease-in-out infinite alternate}
-.tr-konto[data-olek=viga] i,.tr-konto[data-olek=tais] i,.tr-konto[data-olek=uuem] i,.tr-konto[data-olek=lahku] i{background:var(--madar2)}
+.tr-konto[data-olek=katkes] i,.tr-konto[data-olek=viga] i,.tr-konto[data-olek=tais] i,.tr-konto[data-olek=uuem] i,.tr-konto[data-olek=lahku] i{background:var(--madar2)}
 .tr-konto.pikk{justify-content:flex-start;align-items:flex-start;margin:0 0 12px;text-align:left}
 .tr-konto.pikk i{margin-top:5px}
 .tr-konto small{display:block;margin-top:2px;font:500 14px/1.35 var(--f-sans);color:var(--linane2)}

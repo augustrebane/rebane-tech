@@ -5,10 +5,11 @@
    1.4 heli kohe mängu avamisel, koju teleportimine, versiooninumber · 1.5 inglise keel: lüliti menüüs, avalehel ja seadetes (failid kaustas en/)
    1.6 saare kaart kogu aknas ja uue pildiga, kangelane kotis terav ja lohistades pööratav, loomulikum vihm
    1.7 päris salvestustest pillid, löögid ja taustahelid (rpg/heli/), muusika uues seades
-   1.8 paiga nimel klõpsates läheb kangelane ise teise paika ja maailm vahetub kogu tee laiuses, vestluse aken uus, vihmas on lombid ja peegeldused */
+   1.8 paiga nimel klõpsates läheb kangelane ise teise paika ja maailm vahetub kogu tee laiuses, vestluse aken uus, vihmas on lombid ja peegeldused
+   1.9 keele valik keset avalehte ja menüüs mängu kaardi all, versiooni number ka menüüs, hoiatus, kui kontole enam ei salvestu */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.8', aeg: '24.12.2026' };
+R.versioon = { nr: '1.9', aeg: '24.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

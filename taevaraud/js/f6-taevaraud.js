@@ -23,7 +23,7 @@ const INGLISE = {
 };
 
 Arcade.add({
-  id: 'taevaraud', no: 'VI', big: true, lai: true, name: 'Taevaraud', group: 'Täismängud', failid: FAILID, esile: 1, kaas: window.RPG_KAAS,
+  id: 'taevaraud', no: 'VI', versioon: ((window.RPG || {}).versioon || {}).nr, big: true, lai: true, name: 'Taevaraud', group: 'Täismängud', failid: FAILID, esile: 1, kaas: window.RPG_KAAS,
   idea: 'Vanakooli 2,5D RPG: rüüsta, kuula esemete lugusid ja leia üles nimed, mille keegi ära viis.',
   how: 'rüüstamis-RPG',
   intro: 'Sügis 1711, aasta pärast katku. Loojasaarel ei tõuse enam päike ja surnud ei leia koju, sest keegi ei mäleta nende nimesid. Vali kangelane, võitle, kogu esemeid ja loe nende lugusid: raud mäletab, mille inimene unustab. Mängitav nii telefonis kui ka arvutis.',
