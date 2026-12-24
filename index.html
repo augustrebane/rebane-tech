@@ -42,6 +42,7 @@
   .pilt { touch-action:pinch-zoom; user-select:none; -webkit-user-select:none; cursor:default; } .pilt.suum { touch-action:auto; } .pilt.lohistab { cursor:grabbing; }
   .saba { cursor:grab; } .rebane { cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .kallutus { transform-box:view-box; transform-origin:188px 146px; }
+  .valvas .korv { animation:none; transform:rotate(9deg); transition:transform .18s; }
   .r1 .kallutus { animation:kallutus 1.25s ease-in-out; } .r1 .korv { animation:korvad 1.25s; }
   @keyframes kallutus { 0%, 100% { transform:none; } 22%, 62% { transform:rotate(9deg); } 40% { transform:rotate(6deg); } 80% { transform:rotate(-3deg); } }
   @keyframes korvad { 0%, 30%, 60%, 100% { transform:none; } 15%, 45% { transform:rotate(13deg); } }
@@ -190,10 +191,13 @@ const REBANE = (() => {
     tirib:  { h: [54, -112], r: [-34, -62], k: [-78, -26], b: 18, pea: -52, e1: [-84, 0], e2: [-104, 0], t1: [74, 0], t2: [50, 0], kand: 60, rh: 47, rm: 44, rr: 46, rk: 36, saba: 8, sirge: .3 },
     kummar: { h: [56, -132], r: [-48, -62], k: [-104, -92], b: -16, pea: 6, e1: [-128, 0], e2: [-146, 0], t1: [70, 0], t2: [48, 0], kand: 80, rh: 45, rm: 40, rr: 45, rk: 35, saba: -6, sirge: .1 },
     maha:   { h: [50, -128], r: [-44, -92], k: [-92, -136], b: 10, pea: -12, e1: [-70, 0], e2: [-92, 0], t1: [74, -34], t2: [54, -26], kand: 100, rh: 46, rm: 42, rr: 47, rk: 36, saba: 16, sirge: .5 },
+    nuusib: { h: [58, -118], r: [-46, -86], k: [-100, -108], b: 12, pea: -30, e1: [-62, 0], e2: [-86, 0], t1: [74, 0], t2: [50, 0], kand: 66, rh: 46, rm: 43, rr: 47, rk: 36, saba: 30, sirge: .4 },
+    lendab: { h: [44, -152], r: [-42, -130], k: [-90, -152], b: 24, pea: -34, e1: [-98, -36], e2: [-114, -46], t1: [72, -62], t2: [50, -72], kand: 90, rh: 46, rm: 41, rr: 45, rk: 35, saba: 40, sirge: .6 },
+    kapib:  { h: [52, -130], r: [-46, -92], k: [-98, -112], b: 14, pea: -36, e1: [-100, 0], e2: [-114, 0], t1: [70, 0], t2: [48, 0], kand: 74, rh: 46, rm: 43, rr: 47, rk: 36, saba: 14, sirge: .3 },
     kera:   { h: [36, -112], r: [-26, -150], k: [-66, -160], b: 34, pea: -40, e1: [-62, -84], e2: [-78, -96], t1: [6, -62], t2: [-10, -70], kand: 30, rh: 50, rm: 48, rr: 48, rk: 38, saba: 60, sirge: 0 }
   };
   for (const n in A) {      // venitatud kere: istuv rebane on kohev, liikuv pikk ja sihvakas
-    const s = A[n] = { ...TYHI, ...A[n] }; if (n === 'istub') continue; const x = s.r[0] - s.h[0], y = s.r[1] - s.h[1], l = Math.hypot(x, y), q = n === 'kera' ? 4 : 13, u = [x / l * q, y / l * q], maas = /seisab|luurab|kykk|tirib|kummar/.test(n);
+    const s = A[n] = { ...TYHI, ...A[n] }; if (n === 'istub') continue; const x = s.r[0] - s.h[0], y = s.r[1] - s.h[1], l = Math.hypot(x, y), q = n === 'kera' ? 4 : 13, u = [x / l * q, y / l * q], maas = /seisab|luurab|kykk|tirib|kummar|nuusib|kapib/.test(n);
     for (const [m, k] of [['h', -1], ['r', 1], ['k', 1], ['e1', 1], ['e2', 1], ['t1', -1], ['t2', -1]]) s[m] = [s[m][0] + u[0] * k, s[m][1] + (maas && m.length > 1 ? 0 : u[1] * k)];
     if (n === 'seisab' || n === 'luurab') for (const m of 'hrk') s[m][1] -= n === 'seisab' ? 17 : 10;
   }
@@ -340,7 +344,10 @@ const REBANE = (() => {
       return mix(v,vec3(1.,.42,.10),exp(-a*6.5))*I;
     }
     float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y); }
-    float pilved(vec2 q){ mat2 m=mat2(.8,.6,-.6,.8); float a=n2(q)*.5; q=m*q*2.03+7.3; a+=n2(q)*.26; q=m*q*2.1+3.1; a+=n2(q)*.15; q=m*q*2.2+1.7; return a+n2(q)*.09; }
+    vec2 g2(vec2 i){ float a=h2(i)*6.2832; return vec2(cos(a),sin(a)); }
+    float gn(vec2 p){ vec2 i=floor(p), f=p-i, u=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(dot(g2(i),f),dot(g2(i+vec2(1.,0.)),f-vec2(1.,0.)),u.x),mix(dot(g2(i+vec2(0.,1.)),f-vec2(0.,1.)),dot(g2(i+1.),f-1.),u.x),u.y); }
+    float pilv3(vec2 q){ mat2 m=mat2(.8,.6,-.6,.8); float a=gn(q)*.62; q=m*q*2.03+7.3; a+=gn(q)*.27; q=m*q*2.07+3.1; return .5+(a+gn(q)*.12)*.95; }
+    float peen(vec2 q){ mat2 m=mat2(.8,.6,-.6,.8); q=m*q*8.6+1.7; float a=gn(q)*.055; q=m*q*2.1+5.3; return a+gn(q)*.026; }
     void main(){
       vec2 p=gl_FragCoord.xy/R.y, s=S/R.y; float y=p.y;
       vec3 c=mix(C[0],C[1],smoothstep(.22,.36,y)); c=mix(c,C[2],smoothstep(.34,.60,y)); c=mix(c,C[3],smoothstep(.55,1.,y));
@@ -353,11 +360,17 @@ const REBANE = (() => {
       float paistab=smoothstep(-7.,1.,Pk)*(1.-.6*P); c+=pv*(.26*exp(-lp*lp*9.)+.35*exp(-lp*16.))*paistab*(1.-c*.55); c=mix(c,min(pv*1.08,1.),smoothstep(.036+px,.036-px,lp)*step(-2.5,Pk)*kettad);
       vec2 kd=dk/.027; float kz=sqrt(max(0.,1.-dot(kd,kd))), valgus=smoothstep(-.05,.12,kd.x*sin(Fa)-kz*cos(Fa)), ketas=smoothstep(.027+px,.027-px,lk)*step(-1.,Kk);
       float kuul=(.5-.5*cos(Fa))*(1.-L)*step(-1.,Kk); c+=vec3(.55,.62,.85)*(.20*exp(-lk*13.)+.05*exp(-lk*3.))*kuul; c=mix(c,vec3(.95,.93,.86)*(.88+.12*n2(kd*2.4+4.)),ketas*valgus*mix(1.,.5,L)*kettad*mix(1.,smoothstep(6.,20.,Kk),min(1.,L*4.)));      // kuu õige faasiga
-      float serv=smoothstep(.27,.46,y), f=0., tihe=0.; vec2 pq=vec2(p.x*1.25+t*Tu+Kc*.30,y*3.1+p.x*.15+Kc*.05);
-      if(P>.02){ f=pilved(pq); tihe=smoothstep(.0,.24,f-mix(.74,mix(.17,-.10,L),P))*serv; }
-      float ulal=P>.02?pilved(pq+vec2(.10,.34)):0.; vec3 pvv=mix(C[1]*.80+C[3]*.12,mix(C[1],vec3(1.),.78*L),clamp((f-ulal)*2.4+.62-.30*P-.22*D,0.,1.)); pvv=mix(pvv,pvv*vec3(.70,.74,.82),D*.75);
-      pvv+=pv*.28*exp(-lp*3.2)*paistab*L*(1.-.8*P)+vec3(.35,.40,.58)*.35*exp(-lk*5.)*kuul+vec3(.55,.60,.85)*F*(.35+f);
-      float katab=tihe*mix(.80,.94,L); c=mix(c,pvv,katab);
+      // Pilved: kiht vaataja kohal, seega on need horisondi poole väiksemad ja lamedamad. Suur vorm on sujuv, peen kiht ainult hägustab serva.
+      float serv=smoothstep(.27,.48,y), tihe=0., paks=0., hele=.5;
+      if(P>.02){
+        float z=.95/(y+.22); vec2 pq=vec2((p.x-W*.5)*z*1.25+t*Tu*.9+Kc*.30,z*3.6-t*Tu*.12); pq+=vec2(gn(pq*.7+3.7),gn(pq*.7+11.3))*.45;
+        float f=pilv3(pq), lavi=mix(.70,.10,pow(P,.75)), lai=mix(.30,.62,P); f+=peen(pq)*(1.-.5*P); paks=smoothstep(lavi,lavi+lai,f); tihe=mix(paks,1.,.7*smoothstep(.7,1.,P))*serv;
+        vec2 val=L>.05?vec2(Pa.x*W-p.x,Pa.y-y):vec2(Ku.x*W-p.x,Ku.y-y); val/=length(val)+.35; hele=clamp(.62+(f-pilv3(pq+vec2(val.x*.30,-val.y*.42)))*1.25-paks*(.16+.10*P)-.20*D,0.,1.); hele=mix(.5,hele,mix(.62,1.,L));
+      }
+      vec3 ohk=mix(C[1],C[2],smoothstep(.35,.85,y)), vari=mix(ohk*.98+C[1]*.10+.012,mix(ohk,vec3(.70,.76,.85),.62),L), valgus2=mix(ohk*1.10+C[1]*.24,mix(vec3(1.,.995,.98),C[0],.22),L);
+      vec3 pvv=mix(vari,valgus2,smoothstep(.05,.95,hele)); pvv=mix(pvv,pvv*vec3(.72,.76,.83),D*.75);
+      pvv+=pv*.24*exp(-lp*2.6)*paistab*(1.-.75*P)*(.4+.6*hele)+vec3(.35,.40,.58)*.32*exp(-lk*4.)*kuul+vec3(.55,.60,.85)*F*(.25+.75*paks);
+      float katab=tihe*mix(.74,.92,L); c=mix(c,pvv,katab);
       if(B>.01){ float r0=min(.66,s.x*.62), dx=p.x-s.x+r0, dy=max(p.y-s.y,0.), lai=.004+.05*smoothstep(0.,.34,length(p-s)), kr=length(vec2(dx,dy))-r0+lai*.5, u=kr/lai; vec3 v=clamp(vec3(1.5-abs(u-.95)*2.6,1.5-abs(u-.5)*3.2,1.5-abs(u-.12)*3.4),0.,1.); v.r+=.5*smoothstep(.22,.0,u);
         c=mix(c,c*.55+v*.62,B*.62*smoothstep(-.12,.06,u)*smoothstep(1.16,.94,u)*(dx>0.?step(s.y,y):smoothstep(.26,.36,y))); }      // vikerkaar algab samuti saba otsast
       vec3 a=kardin(p,s,.0,1.05,.42)+kardin(p,s,.13,.55,.34);
@@ -507,7 +520,7 @@ const REBANE = (() => {
   const luu = [...$('luu').children], OSAD = ['t2', 'ts2', 'e2', 'es2', 'selg', 'kere', 'rind', 't1', 'ts1', 'e1', 'es1'], PEHME = u => u * u * (3 - 2 * u), KUND = (w, x, y) => [reb.x + w * reb.w / 460, y];
   const maaXY = (x, y = 0) => [reb.x + (232 + x) * reb.w / 460, reb.y + (398 + y) * reb.w / 460];
   function naitaLuud(s, maas) {
-    const o = REBANE.joonista(s, maas), f = keha; OSAD.forEach((n, i) => luu[i].setAttribute('d', o[n])); f.peaKoht = [o.kael[0] - 188, o.kael[1] - 146, s.pea]; sabaAlus.x = o.saba[0] - 281; sabaAlus.y = o.saba[1] - 374; f.sa = s.saba; sabaAlus.s = s.sirge;
+    const o = REBANE.joonista(s, maas), f = keha; f.poos = s; OSAD.forEach((n, i) => luu[i].setAttribute('d', o[n])); f.peaKoht = [o.kael[0] - 188, o.kael[1] - 146, s.pea]; sabaAlus.x = o.saba[0] - 281; sabaAlus.y = o.saba[1] - 374; f.sa = s.saba; sabaAlus.s = s.sirge;
   }
   function tegevus(osad, nimi) {
     const f = keha; f.teg = { osad, i: 0, t: 0, nimi, vana: A.istub }; f.valmis = 0; $('rebane').classList.remove('r1'); $('luu').setAttribute('visibility', 'visible'); pilt.dataset.teg = nimi;
@@ -516,13 +529,13 @@ const REBANE = (() => {
     const f = keha; f.teg = null; f.x = f.juurY = f.eelY = f.eelV = f.ohk = f.maaY = f.tiir = 0; f.pool = 1; f.peaKoht = [0, 0, 0]; f.sa = 0; sabaAlus.x = sabaAlus.y = sabaAlus.s = 0; $('luu').setAttribute('visibility', 'hidden'); $('istuv').style.opacity = ''; loika(null); f.lam.v = 1.1; vabaks = vabaks || 1; delete pilt.dataset.teg;
   }
   function tegutse(dt) {
-    const f = keha; if (ninaAeg > 0) nina(dt); if (!f.teg) { vaikus += dt; if (vaikus > 11) { vaikus = -3 - j() * 8; omapead(); } return; } vaikus = 0;
+    const f = keha; if (ninaAeg > 0) nina(dt); kuulata(dt); if (!f.teg) { if (huvi.v > .5) return markab(); if (huvi.v < .1) vaikus += dt; else vaikus = 0; if (vaikus > 11) { vaikus = -3 - j() * 8; omapead(); } return; } vaikus = 0;
     const q = f.teg; q.t += dt; let o = q.osad[q.i]; if (!o.alanud) { o.alanud = true; o.algus && o.algus(); }
     while (q.t >= o.T) { q.t -= o.T; o.samm && o.samm(1, 0); o.lopp && o.lopp(); if (f.teg !== q) return; if (++q.i >= q.osad.length) return lopetaTegevus(); o = q.osad[q.i]; o.alanud = true; o.algus && o.algus(); }
     if (q.ist) { o.samm(q.t / o.T, dt); if (q.t + dt >= o.T) tegevus(f.ootel.osad, 'jaht'); return; }
-    const u = q.t / o.T; f.ohk = 0; o.samm && o.samm(u, dt); f.juurY = f.maaY + f.ohk; naitaLuud(o.asend(u), o.maas !== false);
+    const u = q.t / o.T; f.ohk = 0; o.elav ? o.elav(dt) : o.samm && o.samm(u, dt); f.juurY = f.maaY + f.ohk; naitaLuud(o.asend(u), o.maas !== false);
     // istuv joonistus kaob alguses ja tuleb tagasi lõpus nii kiiresti, et vahetust ei märka
-    const algul = q.i === 0 && !q.jatk ? kinni(1 - q.t / .09) : 0, lopus = q.i === q.osad.length - 1 ? kinni((q.t - o.T + .11) / .10) : 0, v = Math.max(algul, lopus).toFixed(2); if (paigal.ist !== v) { paigal.ist = v; } $('istuv').style.opacity = v;
+    const algul = q.i === 0 && !q.jatk ? kinni(1 - q.t / .045) : 0, lopus = q.i === q.osad.length - 1 ? kinni((q.t - o.T + .05) / .045) : 0, v = Math.max(algul, lopus).toFixed(2); if (paigal.ist !== v) { paigal.ist = v; } $('istuv').style.opacity = v;
   }
   const voti = v => { const T = v[v.length - 1][0]; return u => REBANE.kover(v, u * T); }, jada = (T, v, muu) => ({ T, asend: voti(v.map(([t, a]) => [t, typeof a === 'string' ? A[a] : a])), ...muu }), ase = (n, m) => ({ ...A[n], ...m });
   function porra(suund) { const f = keha, a = f.pool; return { T: .22, asend: u => REBANE.sega(A.seisab, A.kykk, Math.sin(u * Math.PI) * .55), samm: u => { const c = a === suund ? 1 : -Math.cos(PEHME(u) * Math.PI); f.pool = suund * Math.sign(c || 1) * Math.max(.5, Math.abs(c)); f.ohk = -Math.sin(u * Math.PI) * 20; }, algus() { f.sabaP = 1; for (const l of lulid) l.v += 60; }, lopp() { f.pool = suund; } }; }
@@ -532,32 +545,81 @@ const REBANE = (() => {
   }
   function jaljend(x, y) { if (!siis.lumine) return; kapad.push({ x, y, e: 1 }); if (kapad.length > 90) kapad.shift(); }
 
-  /* Hiirehüpe: rebane kuulatab, hiilib ligi, võtab hoogu, hüppab kõrge kaarega ja sukeldub pea ees lumme (sügisel lehtedesse, suvel rohtu), sipleb,
-     tuleb välja, raputab end ja sörgib tagasi; hiir jõuab enne minema. */
-  function alusta(px, py) {
-    if (rahulik.matches || keha.teg || (zest && zest.liik === 'saba' && zest.on)) return false; const f = keha, k = reb.w / 460, serv = Math.min(W * .40, 165 * k), X = kinnita(px, serv, W - serv), Y = kinnita(py, maaY + reb.h * .015, maaY + reb.h * .11), dy = (Y - maaY) / k - 6; let x1 = (X - reb.x) / k - 232; const s = x1 > 30 ? -1 : 1, D = Math.abs(x1), x2 = s > 0 ? Math.max(x1, (10 - reb.x) / k - 232 + 205) : Math.min(x1, (W - 10 - reb.x) / k - 232 - 205);      // x2: lumest välja tulles taganeb nii palju, et pea jääb pildile
-   
-    const hyppe = kinnita(D, 60, 250), x0 = x1 + s * hyppe, hiilib = Math.abs(x0) > 34, h = Math.min(190 + hyppe * .28, reb.y / k + 150), T = .80 + h / 1500, kohal = { x: X, y: Y }; vaata(X, Y); vabaks = 1.2; let sahin = 0, plahv = false, hiir = false;
-    const kuula = { T: .75, asend: () => A.istub, samm(u, dt) { if ((sahin -= dt) < 0) { sahin = .12; puhu(X + (j() - .5) * 22, Y, 2, 0, .35); } } }, osad = [];
-    osad.push(jada(.30, [[0, 'istub'], [.12, REBANE.sega(A.istub, A.kykk, .55)], [.30, 'seisab']]));
-    if (s < 0) osad.push(porra(-1));
-    osad.push(jada(.22, [[0, 'seisab'], [.22, 'luurab']])); if (hiilib) { const kaugel = Math.abs(x0) > 260; osad.push(sork(0, x0, 0, dy * .4, kaugel ? kinnita(Math.abs(x0) * .8, 330, 640) : 230, kaugel ? 'seisab' : 'luurab', kaugel ? 104 : 62, kaugel ? 28 : 16)); }
-    const y0 = hiilib ? dy * .4 : 0;
-    osad.push({ T: .50, asend: u => { const a = REBANE.sega(A.luurab, A.kykk, PEHME(Math.min(1, u * 1.7))), w = Math.sin(u * Math.PI) * Math.sin(u * 34); return { ...a, h: [a.h[0] + w * 5, a.h[1] - Math.abs(w) * 3], b: a.b + w * 4 }; }, samm: () => { f.x = hiilib ? x0 : 0; f.maaY = y0; }, algus() { f.vehib = .45; } });
-    osad.push(jada(.13, [[0, 'kykk'], [.13, 'touge']], { lopp() { const [a, b] = maaXY(f.x + 60 * f.pool, f.maaY); puhu(a, b, 16, 160 * f.pool, .8); for (const d of [40, 66]) jaljend(a + (d - 60) * k, b); } }));
-    const xa = hiilib ? x0 : 0;
-    osad.push(jada(T, [[0, 'touge'], [T * .16, 'tous'], [T * .46, 'tipp'], [T * .74, 'alla'], [T, 'nool']], { maas: false, samm(u) { f.x = xa + (x1 - xa) * u; f.maaY = y0 + (dy - y0) * u; f.ohk = -4 * h * u * (1 - u); if (u > .62) loika(398 + dy); if (u > .93 && !plahv) { plahv = true; lumme(kohal); } } }));
-    osad.push(jada(.16, [[0, 'nool'], [.07, REBANE.sega(A.nool, A.lumes, .8)], [.16, 'lumes']], { maas: false, algus() { f.teg.lumes = true; } }));
-    osad.push({ T: 1.55, maas: false, asend: u => { const t = u * 1.55, w = Math.min(1, t * 5) * (1 - PEHME(kinni((t - 1.2) / .3))), a = A.lumes, K = (q, n) => [q[0] + w * 30 * Math.sin(t * 15 + n), q[1] + w * 26 * Math.cos(t * 15 + n)]; return { ...a, h: [a.h[0] + w * 5 * Math.sin(t * 13), a.h[1] + 7 * Math.sin(t * 6.5) * w], b: a.b + 9 * w * Math.sin(t * 13), t1: K(a.t1, 0), t2: K(a.t2, 3.1), k1: w * 26 * Math.sin(t * 15), k2: w * 26 * Math.sin(t * 15 + 3.1) }; },
-      algus() { f.vehib = 1.2; }, samm(u, dt) { if (u < .8 && j() < dt * 20) puhu(X + (j() - .5) * reb.w * .26, Y - 4, 3, 0, .6); if (!hiir && u > .55) { hiir = true; const d = X > W * .5 ? -1 : 1; hiired.push({ x: X + d * reb.w * .16, y: Y + 3, a: 0, d }); } } });
-    osad.push(jada(.46, [[0, 'lumes'], [.13, { ...REBANE.sega(A.lumes, A.tirib, .35), t1: [104, -112], t2: [76, -126], kand: 150 }], [.24, { ...REBANE.sega(A.lumes, A.tirib, .72), t1: [100, -40], t2: [74, -52], kand: 100 }], [.36, 'tirib'], [.46, 'tirib']], { maas: false, samm: u => { f.x = x1 + (x2 - x1) * PEHME(u); }, algus() { puhu(X, Y, 22, 60 * f.pool, .9); }, lopp() { loika(null); f.teg.lumes = false; puhu(X, Y, 26, 0, 1.05); if (siis.lumine) { ninaAeg = 9; $('ninalumi').setAttribute('opacity', 1); } } }));
-    const ules = ase('seisab', { pea: 10 }); osad.push(jada(.62, [[0, 'tirib'], [.22, ules], [.62, ules]]));
-    osad.push({ T: .62, asend: u => { const t = u * .62, w = Math.sin(Math.min(1, u * 1.15) * Math.PI), a = A.seisab, z = Math.sin(t * 56), y = Math.sin(t * 56 - 1.3); return { ...a, pea: a.pea + 10 * (1 - u) - 6 * w + z * 13 * w, k: [a.k[0] + z * 5 * w, a.k[1] + 10 * w], rr: a.rr * (1 + .10 * z * w), rm: a.rm * (1 + .12 * y * w), rh: a.rh * (1 + .10 * Math.sin(t * 56 - 2.4) * w), saba: a.saba + 12 * w * y }; }, algus() { f.vehib = .55; }, samm(u, dt) { if (u > .12 && u < .8 && j() < dt * 60) { const [a, b] = maaXY(f.x - f.pool * (40 + j() * 110) + 70 * f.pool * j(), f.maaY - 120 - j() * 90); puhu(a, b, 3, (j() - .5) * 420, .5); } if (u > .3 && ninaAeg > 0) { ninaAeg = 0; $('ninalumi').setAttribute('opacity', 0); const [a, b] = maaXY(f.x - f.pool * 190, f.maaY - 200); puhu(a, b, 16, -120 * f.pool, .6); } } });
-    if (Math.abs(x2) > 26) { const suund = x2 < 0 ? -1 : 1; osad.push({ T: .001, asend: () => A.seisab }); if (suund !== s) osad.push({ ...porra(suund), algus() { const m = porra(suund); this.samm = m.samm; this.lopp = m.lopp; } }); osad.push(sork(x2, 0, dy, 0, kinnita(Math.abs(x2) * .8, 380, 640), 'seisab', 98)); if (suund < 0) osad.push({ ...porra(1), algus() { const m = porra(1); this.samm = m.samm; this.lopp = m.lopp; } }); }
-    osad.push(jada(.42, [[0, 'seisab'], [.20, REBANE.sega(A.seisab, A.istub, .62)], [.42, 'istub']], { samm(u) { f.x *= 1 - u; f.maaY *= 1 - u; } }));
-    // kuulatamise ajal on ekraanil tavaline istuv rebane, kes kallutab pead
-    const e = $('rebane'); e.classList.remove('r1'); e.getBoundingClientRect(); e.classList.add('r1'); f.ootel = { t: .8, sahin: 0, X, Y, osad }; f.teg = { osad: [kuula], i: 0, t: 0, nimi: 'kuula', ist: true }; pilt.dataset.teg = 'kuula'; return true;
+  /* Jahiinstinkt. Müra lumes (sõrm, hiir, puudutus) kasvatab huvi. Vähese huvi korral rebane vaatab ja kikitab kõrvu; suurema korral tõuseb, tuleb ligi,
+     hoiab parajat vahet, nuusib ja hiilib müraga kaasa. Kui müra jääb vait, sukeldub ta sinna; kui see kestab kaua, ei pea ta vastu ja kargab käppadega peale.
+     Huvi raugeb vaikuses ise ja siis läheb ta koju istuma. */
+  const huvi = { v: 0, x: 0, y: 0, vx: 0, vait: 9, sahin: 0, kald: false };
+  function myra(x, y, palju, lagi = 1.6) {
+    if (rahulik.matches) return; if (huvi.vait > 1.2) huvi.vx = 0; huvi.vx += ((x - huvi.x) * 4 - huvi.vx) * .25; huvi.x = x; huvi.y = Math.max(y, maaY); huvi.vait = 0; if (huvi.v < lagi) huvi.v = Math.min(lagi, huvi.v + palju);
   }
+  function kuulata(dt) {
+    const h = huvi; h.vait += dt; h.vx *= Math.exp(-dt * 3); if (h.sahin > 0) { h.sahin -= dt; if (j() < dt * 9) { h.x += (j() - .5) * 16; puhu(h.x, h.y, 2, 0, .35); } h.vait = 0; }
+    if (h.vait > 1) h.v = Math.max(0, h.v - dt * .16); const e = $('rebane'); e.classList.toggle('valvas', h.v > .12 && !keha.teg);
+    if (!keha.teg && h.v > .12) { vaata(h.x, h.y); vabaks = .8; if (h.v > .28 && !h.kald) { h.kald = true; kalluta(); } } else if (h.v < .08) h.kald = false;
+  }
+  function kalluta() { const e = $('rebane'); e.classList.remove('r1'); e.getBoundingClientRect(); e.classList.add('r1'); clearTimeout(reageeri.r); reageeri.r = setTimeout(() => e.classList.remove('r1'), 1270); }
+  const kohalik = x => (x - reb.x) / (reb.w / 460) - 232;      // ekraani x → rebase x (0 on tema koht)
+  const piirid = suund => suund > 0 ? [kohalik(10) + 205, kohalik(W - 10) - 60] : [kohalik(10) + 60, kohalik(W - 10) - 205];      // pea jääb pildile
+  function markab() {      // istub, kallutab pead, tõuseb
+    const f = keha; kalluta(); f.ootel = { osad: [jada(.30, [[0, 'istub'], [.12, REBANE.sega(A.istub, A.kykk, .55)], [.30, 'seisab']]), jalitab()] }; f.teg = { osad: [{ T: .42 + j() * .25, asend: () => A.istub, samm() {} }], i: 0, t: 0, nimi: 'kuula', ist: true }; pilt.dataset.teg = 'kuula';
+  }
+  function jalitab() {
+    const f = keha; let aeg1 = 0, v = 0, tee = 0, alus = null, poore = 0, poorab = 0, tuju = 'luurab', tujuAeg = 0, kannatus = 1.5 + j() * 1.3, paus = .26 + j() * .34, eel = 0; const o = { T: Infinity, asend: () => o.p, p: A.seisab };
+    const valmis = osad => { o.T = f.teg.t; f.teg.osad.push(...osad); };
+    o.elav = dt => {
+      const k = reb.w / 460, tx = kohalik(huvi.x + kinnita(huvi.vx * .12, -60, 60)), d = (f.x - tx) * f.pool, [a, b] = piirid(Math.sign(f.pool)); aeg1 += dt; poore -= dt; alus = alus || f.poos;
+      // pööre: kui müra on selja taga
+      if (poorab > 0) { poorab -= dt; const u = 1 - Math.max(0, poorab) / .22, c = Math.cos(PEHME(u) * Math.PI); f.pool = o.s0 * Math.sign(c || -1) * Math.max(.5, Math.abs(c)); f.ohk = -Math.sin(u * Math.PI) * 18; if (poorab <= 0) f.pool = -o.s0; }
+      else if (d < -45 && poore <= 0) { poorab = .22; poore = .75; o.s0 = Math.sign(f.pool); v = 0; }
+      // vahe: kaugelt tuleb ligi, liiga lähedalt taganeb
+      const siht = poorab > 0 ? 0 : d > 235 ? Math.min(560, 150 + (d - 235) * 1.5) : d < 125 && d > -45 ? -120 : 0; v += (siht - v) * Math.min(1, dt * 7); let x = f.x - v * dt * Math.sign(f.pool); if (poorab <= 0) { const y = kinnita(x, Math.min(a, f.x), Math.max(b, f.x)); if (y !== x) v = 0; x = y; } tee += (f.x - x) * Math.sign(f.pool); f.x = x;
+      f.maaY += (kinnita((huvi.y - maaY) / k * .45, 0, 24) - f.maaY) * Math.min(1, dt * 2.5);
+      const n = Math.floor(tee / 66 + .5); if (n !== eel) { eel = n; for (const m of [-58, 62]) { const [X, Y] = maaXY(f.x + m * Math.sign(f.pool), f.maaY + (n % 2 ? -3 : 3)); jaljend(X, Y); } }
+      // meeleolu paigal olles: hiilib, nuusib või ajab pea püsti
+      if ((tujuAeg -= dt) < 0) { const q = j(); tuju = huvi.v > .95 ? (q < .7 ? 'luurab' : 'nuusib') : q < .4 ? 'nuusib' : q < .75 ? 'luurab' : 'seisab'; tujuAeg = .6 + j() * .9; }
+      const kiire = kinni((Math.abs(v) - 240) / 160), pinge = kinni((huvi.v - .75) / .5) * (1 - kiire) * (Math.abs(v) < 90 ? 1 : 0), poos = REBANE.sega(REBANE.sega(A[tuju], A.seisab, kiire), A.kykk, pinge * .75);
+      alus = REBANE.sega(alus, poos, Math.min(1, dt * 8));
+      const kael = [f.x + alus.k[0] * Math.sign(f.pool), 398 + alus.k[1] + f.maaY], alla = Math.atan2((huvi.y - reb.y) / k - kael[1], Math.max(30, (kael[0] - tx - 0) * Math.sign(f.pool) + 0)) / RAD, vaade = -kinnita(alla * .62 - 8, -10, 40), t = aeg1, nuusk = tuju === 'nuusib' ? Math.sin(t * 17) * 2.5 : 0;
+      const w = pinge * Math.sin(t * 31); let p = { ...alus, pea: alus.pea * .35 + vaade * .75 + nuusk, h: [alus.h[0] + w * 5, alus.h[1] - Math.abs(w) * 3], b: alus.b + w * 4, k: [alus.k[0], alus.k[1] + nuusk] };
+      if (Math.abs(v) > 6) p = REBANE.samm(p, tee, Math.min(1, Math.abs(v) / 90), 66 + 34 * kiire, 15 + 12 * kiire); o.p = p; if (pinge > .4) f.vehib = .1;
+      // otsus
+      if (poorab > 0 || aeg1 < .45) return; const kohal = Math.abs(v) < 60 || f.x <= a + 2 || f.x >= b - 2;
+      if (huvi.v < .22 || huvi.vait > 5) return valmis(koju());
+      if (huvi.vait > paus && huvi.v >= .4 && kohal && d > -45) return valmis(sukeldub());
+      if (huvi.vait < .3 && huvi.v > .9 && (kannatus -= dt) < 0 && kohal && d > -45) return valmis(kargab());
+    }; return o;
+  }
+  const poosist = (T, v, muu) => { let a; const o = { T, asend: u => REBANE.kover([[0, a || keha.poos], ...v.map(([t, b]) => [t, typeof b === 'string' ? A[b] : b])], u * T), ...muu }, algus = o.algus; o.algus = () => { a = keha.poos; algus && algus(); }; return o; };
+  /* Pärast hüpet: kui müra kestab, jälitab edasi, muidu läheb koju */
+  function edasi() { const f = keha; return { T: .001, asend: () => f.poos, lopp() { f.teg.osad.push(...(huvi.v > .4 && huvi.vait < 2.2 ? [jalitab()] : koju())); } }; }
+  function koju() {
+    const f = keha, x = f.x, y = f.maaY, osad = [poosist(.20, [[.20, 'seisab']])], suund = x < 0 ? -1 : 1; let s = Math.sign(f.pool); const keera = q => ({ ...porra(q), algus() { const m = porra(q); this.samm = m.samm; this.lopp = m.lopp; } });
+    if (Math.abs(x) > 26) { if (suund !== s) { osad.push(keera(suund)); s = suund; } osad.push(sork(x, 0, y, 0, kinnita(Math.abs(x) * .8, 300, 640), 'seisab', 98)); } if (s < 0) osad.push(keera(1));
+    osad.push(jada(.42, [[0, 'seisab'], [.20, REBANE.sega(A.seisab, A.istub, .62)], [.42, 'istub']], { samm(u) { f.x *= 1 - u; f.maaY *= 1 - u; } })); return osad;
+  }
+  /* Kargab esikäppadega peale: madal kiire hüpe, siis vaatab käppade alla */
+  function kargab() {
+    const f = keha, s = Math.sign(f.pool), [a, b] = piirid(s), x0 = f.x, y0 = f.maaY, k = reb.w / 460, X = huvi.x + kinnita(huvi.vx * .25, -90, 90), x1 = kinnita(kohalik(X) + s * 108, Math.max(a, x0 - 330), Math.min(b, x0 + 330)), y1 = kinnita((huvi.y - maaY) / k - 6, 0, reb.h * .10 / k), h = 62 + Math.min(60, Math.abs(x1 - x0) * .22), T = 2 * Math.sqrt(2 * h / 2100); huvi.v = Math.min(huvi.v, 1) * .72;
+    return [poosist(.14, [[.14, 'kykk']]), jada(.10, [[0, 'kykk'], [.10, REBANE.sega(A.touge, A.tous, .45)]], { lopp() { const [p, q] = maaXY(f.x + 60 * s, f.maaY); puhu(p, q, 8, 120 * s, .55); } }),
+      jada(T, [[0, REBANE.sega(A.touge, A.tous, .45)], [T * .5, 'lendab'], [T, 'kapib']], { maas: false, samm(u) { f.x = x0 + (x1 - x0) * u; f.maaY = y0 + (y1 - y0) * u; f.ohk = -4 * h * u * (1 - u); }, lopp() { const [p, q] = maaXY(f.x - 112 * s, f.maaY); puhu(p, q, 18, 0, .9); puhu(p, q, 8, 260, .6); puhu(p, q, 8, -260, .6); laine(.6); hoog = Math.max(hoog, .6); jaljend(p, q); jaljend(p + 12, q + 3); } }),
+      { T: .55 + j() * .4, asend: u => { const t = u * 14, a = A.kapib, w = Math.sin(u * Math.PI); return { ...a, pea: a.pea - 6 * w + 3 * Math.sin(t), k: [a.k[0] + 2 * Math.sin(t * .7), a.k[1] + 10 * w + 3 * Math.sin(t)], h: [a.h[0] + 4 * Math.sin(t * 1.4) * w, a.h[1]], b: a.b + 3 * w * Math.sin(t * 1.4) }; }, algus() { f.vehib = .7; } }, edasi()];
+  }
+  /* Hiirehüpe: hoovõtt, kõrge kaar ja pea ees lumme (sügisel lehtedesse, suvel rohtu); sipleb, tuleb välja, raputab end. Hiir jõuab vahel enne minema. */
+  function sukeldub() {
+    const f = keha, k = reb.w / 460, s = Math.sign(f.pool), serv = Math.min(W * .40, 165 * k), X = kinnita(huvi.x, serv, W - serv), Y = kinnita(huvi.y, maaY + reb.h * .015, maaY + reb.h * .11), dy = (Y - maaY) / k - 6, x1 = kohalik(X), xa = f.x, y0 = f.maaY, D = Math.abs(x1 - xa), h = Math.min(170 + Math.min(260, D) * .30, reb.y / k + 150) * (.92 + j() * .16), T = .80 + h / 1500, osad = [], [p0, p1] = piirid(s), x2 = kinnita(x1, p0, p1), hiirega = j() < .7, vehk = .34 + j() * .3, kaua = 1.1 + j() * .7; let plahv = false, hiir = false; huvi.v = Math.min(huvi.v, 1) * .45;
+    let a0 = A.luurab; osad.push({ T: vehk, asend: u => { const a = REBANE.sega(a0, A.kykk, PEHME(Math.min(1, u * 1.9))), w = Math.sin(u * Math.PI) * Math.sin(u * vehk * 68); return { ...a, h: [a.h[0] + w * 5, a.h[1] - Math.abs(w) * 3], b: a.b + w * 4 }; }, algus() { a0 = f.poos; f.vehib = vehk; } });
+    osad.push(jada(.13, [[0, 'kykk'], [.13, 'touge']], { lopp() { const [a, b] = maaXY(f.x + 60 * s, f.maaY); puhu(a, b, 16, 160 * s, .8); for (const d of [40, 66]) jaljend(a + (d - 60) * k, b); } }));
+    osad.push(jada(T, [[0, 'touge'], [T * .16, 'tous'], [T * .46, 'tipp'], [T * .74, 'alla'], [T, 'nool']], { maas: false, samm(u) { f.x = xa + (x1 - xa) * u; f.maaY = y0 + (dy - y0) * u; f.ohk = -4 * h * u * (1 - u); if (u > .62) loika(398 + dy); if (u > .93 && !plahv) { plahv = true; lumme({ x: X, y: Y }); } } }));
+    osad.push(jada(.16, [[0, 'nool'], [.07, REBANE.sega(A.nool, A.lumes, .8)], [.16, 'lumes']], { maas: false, algus() { f.teg.lumes = true; } }));
+    osad.push({ T: kaua, maas: false, asend: u => { const t = u * kaua, w = Math.min(1, t * 5) * (1 - PEHME(kinni((t - kaua + .35) / .3))), a = A.lumes, K = (q, n) => [q[0] + w * 30 * Math.sin(t * 15 + n), q[1] + w * 26 * Math.cos(t * 15 + n)]; return { ...a, h: [a.h[0] + w * 5 * Math.sin(t * 13), a.h[1] + 7 * Math.sin(t * 6.5) * w], b: a.b + 9 * w * Math.sin(t * 13), t1: K(a.t1, 0), t2: K(a.t2, 3.1), k1: w * 26 * Math.sin(t * 15), k2: w * 26 * Math.sin(t * 15 + 3.1) }; },
+      algus() { f.vehib = kaua * .75; }, samm(u, dt) { if (u < .8 && j() < dt * 20) puhu(X + (j() - .5) * reb.w * .26, Y - 4, 3, 0, .6); if (hiirega && !hiir && u > .55) { hiir = true; const d = X > W * .5 ? -1 : 1; hiired.push({ x: X + d * reb.w * .16, y: Y + 3, a: 0, d }); } } });
+    osad.push(jada(.46, [[0, 'lumes'], [.13, { ...REBANE.sega(A.lumes, A.tirib, .35), t1: [104, -112], t2: [76, -126], kand: 150 }], [.24, { ...REBANE.sega(A.lumes, A.tirib, .72), t1: [100, -40], t2: [74, -52], kand: 100 }], [.36, 'tirib'], [.46, 'tirib']], { maas: false, samm: u => { f.x = x1 + (x2 - x1) * PEHME(u); }, algus() { puhu(X, Y, 22, 60 * s, .9); }, lopp() { loika(null); f.teg.lumes = false; puhu(X, Y, 26, 0, 1.05); if (siis.lumine) { ninaAeg = 9; $('ninalumi').setAttribute('opacity', 1); } } }));
+    const ules = ase('seisab', { pea: 10 }), vaatab = .34 + j() * .3; osad.push(jada(.22 + vaatab, [[0, 'tirib'], [.22, ules], [.22 + vaatab, ules]]));
+    osad.push({ T: .62, asend: u => { const t = u * .62, w = Math.sin(Math.min(1, u * 1.15) * Math.PI), a = A.seisab, z = Math.sin(t * 56), y = Math.sin(t * 56 - 1.3); return { ...a, pea: a.pea + 10 * (1 - u) - 6 * w + z * 13 * w, k: [a.k[0] + z * 5 * w, a.k[1] + 10 * w], rr: a.rr * (1 + .10 * z * w), rm: a.rm * (1 + .12 * y * w), rh: a.rh * (1 + .10 * Math.sin(t * 56 - 2.4) * w), saba: a.saba + 12 * w * y }; }, algus() { f.vehib = .55; }, samm(u, dt) { if (u > .12 && u < .8 && j() < dt * 60) { const [a, b] = maaXY(f.x - s * (40 + j() * 110) + 70 * s * j(), f.maaY - 120 - j() * 90); puhu(a, b, 3, (j() - .5) * 420, .5); } if (u > .3 && ninaAeg > 0) { ninaAeg = 0; $('ninalumi').setAttribute('opacity', 0); const [a, b] = maaXY(f.x - s * 190, f.maaY - 200); puhu(a, b, 16, -120 * s, .6); } } });
+    osad.push(edasi()); return osad;
+  }
+  /* Üks puudutus: midagi sahiseb lume all; rebane kuuleb ja tuleb */
+  function alusta(x, y) { if (rahulik.matches || (keha.teg && keha.teg.lumes)) return false; huvi.sahin = .7 + j() * .5; myra(x, y, .85, 1.1); huvi.x = x; puhu(x, y, 10, 0, .7); return true; }
   function lumme(q) { plaks(-90); laine(1.3); hoog = Math.max(hoog, 1); puhu(q.x, q.y, 40, 0, 1.5); puhu(q.x - 18, q.y, 18, -280, 1.1); puhu(q.x + 18, q.y, 18, 280, 1.1); puhu(q.x, q.y, 16, 0, 1.2, 2.3); kuhjad.push({ x: q.x, y: q.y, r: reb.w * .25, g: 0, e: 1, s: 1 + j() * 90 | 0 }); if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(18); } catch {} }
   function loika(Ys) { const g = $('loik'); if (Ys === null) { if (g.hasAttribute('clip-path')) g.removeAttribute('clip-path'); return; } if (g.hasAttribute('clip-path')) return; $('piir').setAttribute('d', `M-3000-2000H3000V${Ys.toFixed(1)}H-3000z`); g.setAttribute('clip-path', 'url(#lumepiir)'); }
   function nina(dt) { if ((ninaAeg -= dt) <= 0) $('ninalumi').setAttribute('opacity', 0); }
@@ -599,20 +661,20 @@ const REBANE = (() => {
   });
   addEventListener('pointermove', e => {
     const o = pilt.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top; const nt = e.timeStamp, nd = Math.max(4, nt - (osuti.t || 0)) / 1000; if (nd < .12) { osuti.vx += (kinnita((x - osuti.x) / nd, -2400, 2400) - osuti.vx) * .4; osuti.vy += (kinnita((y - osuti.y) / nd, -2400, 2400) - osuti.vy) * .4; } osuti.x = x; osuti.y = y; osuti.t = nt;
-    if (e.pointerType === 'mouse' && !zest) { vaata(x, y); keha.kaameraSiht = (x / W - .5) * 1.6; vabaks = 6; } if (!zest || e.pointerId !== zest.id) return;
+    if (e.pointerType === 'mouse' && !zest) { if (!rahulik.matches && taevasus(y) < .3) { const v = Math.hypot(osuti.vx, osuti.vy); if (v > 160) { myra(x, y, v * Math.min(nd, .05) / 2200, v > 1100 ? 1 : .45); if (v > 700 && j() < .35) puhu(x, y, 1, osuti.vx * .1, .3); } } vaata(x, y); keha.kaameraSiht = (x / W - .5) * 1.6; vabaks = 6; } if (!zest || e.pointerId !== zest.id) return;
     if (pilt.classList.contains('tombab')) { zest = null; return; } const z = zest, dx = x - z.x, dy = y - z.y;
     if (!z.on) { if (Math.hypot(dx, dy) < 8) return; if (z.liik === 'rebane') z.liik = 'taevas'; if (z.liik === 'saba') { z.sx = (x - reb.x) / reb.w * 460; z.sy = (y - reb.y) / reb.w * 460; } if (z.liik === 'taevas' && e.pointerType !== 'mouse' && Math.abs(dy) >= Math.abs(dx)) { zest = null; vabaks = 1; return; } z.on = true; pilt.classList.add('lohistab'); getSelection().removeAllRanges(); opitud(); naita(''); if (z.liik !== 'saba') { z.kx = z.x; keriSiht = keri; keriV = 0; if (!rahulik.matches) rajad.push(z.rada = { p: [[z.x, z.y, taevasus(z.y)]], e: 1 }); } }
     vaata(x, y); keha.kaameraSiht = kinnita(-dx / W * 1.5, -1, 1);
     if (z.liik === 'saba') { const q = reb.w / 460; z.sx = (x - reb.x) / q; z.sy = (y - reb.y) / q; if (!rahulik.matches && j() < .5) { const s = saba(); sade(s.x, s.y, 1.8); } return; }
     /* Maa ja taevas on üks pind: mida kõrgemal sõrm on, seda rohkem liigub aeg ja seda vähem lendab lumi */
-    const w = taevasus(y); if (w > .01) { keriSiht = kinnita(keriSiht + (x - z.kx) / W * 18 * w, -24, 24); if (rahulik.matches) { keri = keriSiht; keriKohale(); joonista(0); } else pilt.classList.add('kerib'); } z.kx = x;
+    const w = taevasus(y), kw = z.liik === 'maa' ? kinni((w - .3) / .7) : w; if (kw > .01) { keriSiht = kinnita(keriSiht + (x - z.kx) / W * 18 * kw, -24, 24); if (rahulik.matches) { keri = keriSiht; keriKohale(); joonista(0); } else pilt.classList.add('kerib'); } z.kx = x;
     if (rahulik.matches) return; const sx = x - z.ex, sy = y - z.ey, d = Math.hypot(sx, sy); if (d < 5) return;
     const vahe = Math.min(12, Math.ceil(d / 22)); for (let n = 1; n <= vahe; n++) { const X = z.ex + sx * n / vahe, Y = z.ey + sy * n / vahe; z.rada.p.push([X, Y, taevasus(Y)]); } if (z.rada.p.length > 260) z.rada.p.splice(0, z.rada.p.length - 260); z.ex = x; z.ey = y;
-    viibeSiht = kinnita((x / W - .55) * 44 + osuti.vx * .012, -34, 26) * (1 - w * .6); hoog = Math.min(1.25, hoog + d / 420 * (1 - w * .55)); if (j() > w) puhu(x, y, Math.min(7, 1 + d / 7 | 0), sx * 9, 1); if (j() < .6) { const s = saba(); sade(s.x, s.y, 2); sade(s.x, s.y, 2); }
+    viibeSiht = kinnita((x / W - .55) * 44 + osuti.vx * .012, -34, 26) * (1 - w * .6); hoog = Math.min(1.25, hoog + d / 420 * (1 - w * .55)); if (w < .5) myra(x, y, d / kinnita(W * .9, 360, 900)); if (j() > w) puhu(x, y, Math.min(7, 1 + d / 7 | 0), sx * 9, 1); if (j() < .6) { const s = saba(); sade(s.x, s.y, 2); sade(s.x, s.y, 2); }
   });
   addEventListener('pointerup', lopeta); addEventListener('pointercancel', lopeta);
   addEventListener('keydown', e => { const n = { ArrowLeft: -.5, ArrowRight: .5 }[e.key]; if (!n || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.menyy.lahti')) return; opitud(); keriSiht = Math.max(-24, Math.min(24, keriSiht + n)); hoiab = 3.5; pilt.classList.add('kerib'); if (rahulik.matches) { keri = keriSiht; keriKohale(); joonista(0); clearTimeout(lopeta.t); lopeta.t = setTimeout(() => { keriLopp(); joonista(0); }, 3500); } });
-  { let vana = null; try { vana = localStorage.getItem('proovitud'); } catch {} if (!vana) setTimeout(() => { if (!zest && !pilt.classList.contains('kerib') && !kell.classList.contains('nahtav')) naita(`Lohista taevast ja aeg liigub.\nPuuduta ${siis.lumine ? 'lund' : 'maad'} ja rebane sukeldub.`, false); }, 1800); }
+  { let vana = null; try { vana = localStorage.getItem('proovitud'); } catch {} if (!vana) setTimeout(() => { if (!zest && !pilt.classList.contains('kerib') && !kell.classList.contains('nahtav')) naita(`Lohista taevast ja aeg liigub.\nMürgelda ${siis.lumine ? 'lumes' : 'rohus'} ja rebane tuleb jahile.`, false); }, 1800); }
 
   let SK = .6;      // virmalised on pehmed: poolikust teravusest piisab ja telefon jääb jahedaks
   function suurus() { W = pilt.clientWidth; H = pilt.clientHeight; D = Math.min(devicePixelRatio || 1, 2); for (const e of [ees, jalg]) { e.width = W * D; e.height = H * D; } const b = $('rebane'); reb = { x: W - b.clientWidth - parseFloat(getComputedStyle(b).right), y: H - b.clientHeight - parseFloat(getComputedStyle(b).bottom), w: b.clientWidth, h: b.clientHeight }; maaY = reb.y + reb.h * 389 / 420; maaK = $('maa2').clientHeight; silm = H - maaK * .64; taevaSuurus(); taimed(); }
