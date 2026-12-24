@@ -279,22 +279,26 @@ for (const kl in L.OSKUSED) for (const h in L.OSKUSED[kl]) {
 }
 
 /* ---------- Haruldaste („Vägev") nimed: esimene pool on omastav, teine sobib liigiga ---------- */
-L.NIMI1 = ['Näljatalve', 'Hallaöö', 'Kolmanda kuke', 'Vana võla', 'Viimase vihu', 'Musta vee', 'Tuhkapäeva', 'Hingedekuu', 'Soosilla', 'Tormikella', 'Kadunud karja', 'Varesepere', 'Pimeda toa', 'Külma ahju', 'Lese', 'Orvu', 'Võõra leiva', 'Põlenud rehe', 'Kõrtsi', 'Rändaja', 'Sandi', 'Kerjuse', 'Tühja kirstu', 'Vaikse laupäeva', 'Mardiöö', 'Kadripäeva', 'Jõuluöö', 'Küünlapäeva', 'Suure lume', 'Põuasuve', 'Risttee', 'Surnuaia', 'Kirikuvare', 'Paadisilla', 'Hülgekalda', 'Kivirahnu', 'Maaaluse', 'Kuivanud kaevu', 'Hundikuu', 'Murtud aeru', 'Viimase vankri', 'Lahtise ukse', 'Suletud luugi', 'Ringmängu', 'Lubatud pruudi', 'Vaikinud kella', 'Unustatud raja', 'Kolme venna', 'Halli hommiku', 'Kivise põllu', 'Pika tee', 'Võlgniku', 'Metskitse', 'Valge hobuse', 'Viinaköögi', 'Kohtupäeva', 'Mõisaaida', 'Rukkiahju', 'Leinakase', 'Sügistormi'];
-L.NIMI2 = {
-  loh: ['hammas', 'lõige', 'hoop', 'kohus', 'palk', 'vastus', 'vanne', 'viha', 'küüs', 'nuhtlus', 'võlg', 'tänu'],            // koot, vikat, kirves, mõõk, nuga, sirp
-  kaug: ['pilk', 'vile', 'nõel', 'sõnum', 'hüüd', 'nokk', 'tervitus', 'lend', 'vastus', 'okas'],
-  sau: ['sõrm', 'sõna', 'juur', 'haru', 'tugi', 'needus', 'hääl', 'vits', 'manitsus'],
-  kilp: ['uks', 'müür', 'luuk', 'värav', 'sein', 'laud', 'kants'],
-  raamat: ['kiri', 'salm', 'palve', 'lehekülg', 'pihtimus', 'nimekiri', 'saladus'],
-  latern: ['tuli', 'säde', 'silm', 'valgus', 'küünal', 'vaht'],
-  pea: ['vari', 'mõte', 'uni', 'mure', 'kroon', 'katus', 'tarkus'],
-  ryy: ['nahk', 'kest', 'koorem', 'soojus', 'loor', 'süli', 'kaitse', 'saatus'],
-  kindad: ['küüned', 'sõrmed', 'pihud', 'käed', 'haarded', 'silitused'],
-  saapad: ['sammud', 'jäljed', 'kannad', 'teed', 'tantsud', 'tallad'],
-  voo: ['side', 'köis', 'ring', 'sõlm', 'pael', 'lubadus', 'piir'],
-  solg: ['silm', 'täht', 'pisar', 'mälestus', 'süda', 'kilp', 'õnn'],
-  sormus: ['silm', 'lubadus', 'vanne', 'ring', 'säde', 'saladus', 'truudus', 'võlg']
+/* Paarid [eesti, inglise]: vägeva eseme nimi on salvestuses kirjas sõnadena, seega peab ta keelt vahetades ümber tulema (L.nimeKeel). Tõlketööriist neid tabeleid ei puutu. */
+const N1 = /* mõlemas keeles */ [['Näljatalve', 'Hunger-winter'], ['Hallaöö', 'Frost-night'], ['Kolmanda kuke', 'Third cock’s'], ['Vana võla', 'Old debt’s'], ['Viimase vihu', 'Last sheaf’s'], ['Musta vee', 'Black water’s'], ['Tuhkapäeva', 'Ash Wednesday'], ['Hingedekuu', 'Soul-month'], ['Soosilla', 'Marsh-bridge'], ['Tormikella', 'Storm bell’s'], ['Kadunud karja', 'Lost herd’s'], ['Varesepere', 'Crows’'], ['Pimeda toa', 'Dark room’s'], ['Külma ahju', 'Cold oven’s'], ['Lese', 'Widow’s'], ['Orvu', 'Orphan’s'], ['Võõra leiva', 'Strange bread’s'], ['Põlenud rehe', 'Burnt barn’s'], ['Kõrtsi', 'Tavern'], ['Rändaja', 'Wanderer’s'], ['Sandi', 'Vagrant’s'], ['Kerjuse', 'Beggar’s'], ['Tühja kirstu', 'Empty coffin’s'], ['Vaikse laupäeva', 'Holy Saturday'], ['Mardiöö', 'Martinmas'], ['Kadripäeva', 'St Catherine’s'], ['Jõuluöö', 'Christmas-night'], ['Küünlapäeva', 'Candlemas'], ['Suure lume', 'Great snow’s'], ['Põuasuve', 'Drought-summer'], ['Risttee', 'Crossroads'], ['Surnuaia', 'Graveyard'], ['Kirikuvare', 'Church-ruin'], ['Paadisilla', 'Jetty’s'], ['Hülgekalda', 'Seal-shore'], ['Kivirahnu', 'Boulder’s'], ['Maaaluse', 'Underearth'], ['Kuivanud kaevu', 'Dry well’s'], ['Hundikuu', 'Wolf-moon'], ['Murtud aeru', 'Broken oar’s'], ['Viimase vankri', 'Last cart’s'], ['Lahtise ukse', 'Open door’s'], ['Suletud luugi', 'Shut hatch’s'], ['Ringmängu', 'Ring-dance'], ['Lubatud pruudi', 'Promised bride’s'], ['Vaikinud kella', 'Silent bell’s'], ['Unustatud raja', 'Forgotten path’s'], ['Kolme venna', 'Three brothers’'], ['Halli hommiku', 'Grey morning’s'], ['Kivise põllu', 'Stony field’s'], ['Pika tee', 'Long road’s'], ['Võlgniku', 'Debtor’s'], ['Metskitse', 'Roe deer’s'], ['Valge hobuse', 'White horse’s'], ['Viinaköögi', 'Still-house'], ['Kohtupäeva', 'Judgement-day'], ['Mõisaaida', 'Manor-barn'], ['Rukkiahju', 'Rye-oven'], ['Leinakase', 'Weeping birch’s'], ['Sügistormi', 'Autumn storm’s']];
+const N2 = /* mõlemas keeles */ {
+  loh: [['hammas', 'tooth'], ['lõige', 'cut'], ['hoop', 'blow'], ['kohus', 'judgement'], ['palk', 'wage'], ['vastus', 'answer'], ['vanne', 'oath'], ['viha', 'wrath'], ['küüs', 'claw'], ['nuhtlus', 'scourge'], ['võlg', 'debt'], ['tänu', 'thanks']],            // koot, vikat, kirves, mõõk, nuga, sirp
+  kaug: [['pilk', 'glance'], ['vile', 'whistle'], ['nõel', 'needle'], ['sõnum', 'message'], ['hüüd', 'call'], ['nokk', 'beak'], ['tervitus', 'greeting'], ['lend', 'flight'], ['vastus', 'answer'], ['okas', 'thorn']],
+  sau: [['sõrm', 'finger'], ['sõna', 'word'], ['juur', 'root'], ['haru', 'branch'], ['tugi', 'prop'], ['needus', 'curse'], ['hääl', 'voice'], ['vits', 'rod'], ['manitsus', 'warning']],
+  kilp: [['uks', 'door'], ['müür', 'rampart'], ['luuk', 'hatch'], ['värav', 'gate'], ['sein', 'wall'], ['laud', 'board'], ['kants', 'stronghold']],
+  raamat: [['kiri', 'writing'], ['salm', 'verse'], ['palve', 'prayer'], ['lehekülg', 'page'], ['pihtimus', 'confession'], ['nimekiri', 'list'], ['saladus', 'secret']],
+  latern: [['tuli', 'fire'], ['säde', 'spark'], ['silm', 'eye'], ['valgus', 'light'], ['küünal', 'candle'], ['vaht', 'watchman']],
+  pea: [['vari', 'shadow'], ['mõte', 'thought'], ['uni', 'dream'], ['mure', 'worry'], ['kroon', 'crown'], ['katus', 'roof'], ['tarkus', 'wisdom']],
+  ryy: [['nahk', 'skin'], ['kest', 'shell'], ['koorem', 'burden'], ['soojus', 'warmth'], ['loor', 'veil'], ['süli', 'embrace'], ['kaitse', 'shelter'], ['saatus', 'fate']],
+  kindad: [['küüned', 'claws'], ['sõrmed', 'fingers'], ['pihud', 'palms'], ['käed', 'hands'], ['haarded', 'grips'], ['silitused', 'caresses']],
+  saapad: [['sammud', 'steps'], ['jäljed', 'footprints'], ['kannad', 'heels'], ['teed', 'roads'], ['tantsud', 'dances'], ['tallad', 'soles']],
+  voo: [['side', 'bond'], ['köis', 'rope'], ['ring', 'circle'], ['sõlm', 'knot'], ['pael', 'ribbon'], ['lubadus', 'promise'], ['piir', 'border']],
+  solg: [['silm', 'eye'], ['täht', 'star'], ['pisar', 'tear'], ['mälestus', 'memory'], ['süda', 'heart'], ['kilp', 'shield'], ['õnn', 'luck']],
+  sormus: [['silm', 'eye'], ['lubadus', 'promise'], ['vanne', 'oath'], ['ring', 'ring'], ['säde', 'spark'], ['saladus', 'secret'], ['truudus', 'loyalty'], ['võlg', 'debt']]
 };
+{ const k = R.keel === 'en' ? 1 : 0; L.NIMI1 = N1.map(q => q[k]); L.NIMI2 = {}; for (const r in N2) L.NIMI2[r] = N2[r].map(q => q[k]);
+  /* salvestatud nimi ükskõik kummas keeles → sama nimi selles keeles, mida praegu mängitakse; null, kui see ei ole niisugune nimi */
+  L.nimeKeel = (nimi, liik) => { if (typeof nimi !== 'string') return null; const V = N2[L.NIMERYHM[liik] || liik] || N2.loh; for (const p of N1) for (const s of p) if (nimi.startsWith(s + ' ')) { const o = nimi.slice(s.length + 1), q = V.find(z => z[0] === o || z[1] === o); if (q) return p[k] + ' ' + q[k]; } return null; }; }
 L.NIMERYHM = { koot: 'loh', vikat: 'loh', kirves: 'loh', mook: 'loh', nuga: 'loh', sirp: 'loh', vibu: 'kaug', amb: 'kaug', pyss: 'kaug' };
 /* Kes vägevat eset kandis. Peremärk oma talu esemel on tugevam. (Bosside tõelisi nimesid siin ei ole.) */
 L.KANDJAD = ['Mart', 'Jaak', 'Hans', 'Toomas', 'Mihkel', 'Jüri', 'Peet', 'Andres', 'Villem', 'Kustas', 'Siim', 'Ado', 'Juhan', 'Kaarel', 'Matis', 'Laur', 'Hindrek', 'Tõnu', 'Leenu', 'Mall', 'Kadri', 'Anu', 'Epp', 'Triinu', 'Mai', 'Kai', 'Madli', 'Eeva', 'Ann', 'Krõõt', 'Tiiu', 'Leelo', 'Hedvig', 'Kersti', 'Mari', 'Elts'];

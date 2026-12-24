@@ -1,6 +1,6 @@
 'use strict';
 /* Taevaraud, liides: juhtimine. Telefon: ujuv juhtkang, ründenupp, oskused, põige, joogid ja koputus maailmas, mitu sõrme korraga.
-   Arvuti: hiir (vasak kõnni/löö/korja, hoidmine, parem = 1. oskus, Shift paigal), WASD, 1–6, tühik, Q, E, F, I C K M J Esc, Alt.
+   Arvuti: hiir (vasak kõnni/löö/korja/mine viidale, hoidmine, parem = 1. oskus, Shift paigal), WASD, 1–6, tühik, Q, E, F, I C K M J Esc, Alt.
    Kõik läheb S.sisend välja ja S.mine / S.kasuta / S.korja kaudu. L.vabasta() laseb kõik nupud lahti. */
 (function (G) {
 const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
@@ -43,10 +43,10 @@ U.osad.sisend = L => {
   L.kuula(L.juur, 'gesturestart', e => e.preventDefault()); L.kuula(L.juur, 'dblclick', e => e.preventDefault());
 
   /* mis on selle punkti all */
-  const vali = (x, y, varu) => { const a = L.silt(x, y, varu); if (a) return a; const M = m.M, S = m.S; if (!M || !M.vali) return null; try { return M.vali(x * L.z, y * L.z, S) || null; } catch (e) { U.viga(e); return null; } };
+  const vali = (x, y, varu) => { const a = L.silt(x, y, varu); if (a && a.t !== 'valja') return a; const M = m.M, S = m.S; let b = null; if (M && M.vali) try { b = M.vali(x * L.z, y * L.z, S) || null; } catch (e) { U.viga(e); } return a && !(b && b.t === 'olend') ? a : b; };      // viida ees seisev vastane või inimene on viidast tähtsam
   const maailma = (x, y) => { const M = m.M; if (!M || !M.maailma) return null; const w = M.maailma(x * L.z, y * L.z); return { x: w[0], y: w[1] }; };
   const olend = id => { const S = m.S; return S && S.olendid.find(o => o.id === id); };
-  L.tegu = v => { const S = m.S; if (!v || !S) return false; L.heli('klops'); if (v.t === 'maas') return S.korja(v.id); return S.kasuta(v.id); };
+  L.tegu = v => { const S = m.S; if (!v || !S) return false; L.heli('klops'); if (v.t === 'maas') return S.korja(v.id); if (v.t === 'valja') return S.valju ? S.valju(v.id) : false; return S.kasuta(v.id); };
   const koputus = (x, y) => { const v = vali(x, y, 18); if (!v) return; if (v.t === 'olend') { const o = olend(v.id); if (!o) return; if (o.kes === 'npc') L.tegu(v); else if (o.kes === 'kuri') { s.lukk = { id: o.id, t: .9 }; L.vaata(o); } return; } L.tegu(v); };
 
   /* ---------- Nupud: igal nupul oma sõrm ---------- */

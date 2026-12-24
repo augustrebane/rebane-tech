@@ -18,7 +18,7 @@
    Lisaks simulatsiooni sündmustele kuulab liides: saabus, teekivi, malestus { ese, osa }, yl { liik, … }, utlus { oid, nimi, tekst, laad } (boss räägib), korjas { mark | tooraine | ese | taaler }. */
 (function (G) {
 const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
-U.JRK = ['sildid', 'hud', 'sisend', 'ese', 'kott', 'kangelane', 'saar', 'kaart', 'raamat', 'kyla', 'sepp', 'konto', 'ekraanid'];
+U.JRK = ['sildid', 'hud', 'sisend', 'ese', 'lava', 'kott', 'kangelane', 'saar', 'kaart', 'raamat', 'kyla', 'sepp', 'konto', 'ekraanid'];
 U.viga = e => { U.viimaneViga = e; if (typeof console !== 'undefined') console.error('liides:', e && e.stack || e); };
 
 /* ---------- DOM ---------- */
@@ -47,7 +47,7 @@ U.varv = e => (R.loot && R.loot.varv ? R.loot.varv(e) : (R.HARULDUS[e.h] || R.HA
 U.loo = (konteiner, mang) => {
   U.stiil(); const P = U.pildid, L = { m: mang, konteiner, U, W: 0, H: 0, puude: false, sammud: [], kuulajad: {}, paneelid: {}, kaardid: [], t: 0, elus: true };
   if (getComputedStyle(konteiner).position === 'static') konteiner.style.position = 'relative';
-  const j = L.juur = h('div.tr', { tabindex: '-1', role: 'application', 'aria-label': 'Taevaraud', style: 'visibility:hidden' }); konteiner.appendChild(j);
+  const j = L.juur = h('div.tr', { tabindex: '-1', role: 'application', 'aria-label': 'Taevaraud', lang: R.keel || 'et', style: 'visibility:hidden' }); konteiner.appendChild(j);
   L.heli = n => { try { if (mang.H && mang.H.ui && L.seade('heli') !== false) mang.H.ui(n); } catch (e) { U.viga(e); } };
   L.on = (k, f) => { (L.kuulajad[k] || (L.kuulajad[k] = [])).push(f); };
   L.igal = f => { L.sammud.push(f); };
@@ -118,9 +118,11 @@ U.loo = (konteiner, mang) => {
   L.sulge = () => { if (L.kaardidKinni()) return; if (!ava) return; const O = ava; sulge(); if (O.p.sulgus) O.p.sulgus(O); if (L.pime) L.pime(); };
   L.uuenda = () => { if (ava && ava.uuenda) try { ava.uuenda(); } catch (e) { U.viga(e); } if (L.hudUuenda) L.hudUuenda(); };
   /* tavaline raam: pealkiri, sulgemisnupp, vajadusel vahekaardid all. Tagastab { el, sisu, pais } */
+  /* Pealkiri, mis kitsal ekraanil ära ei mahu (inglise keeles on mõni pikem), läheb väiksemaks, kõige rohkem kolmandiku võrra */
+  L.mahuta = (...E) => requestAnimationFrame(() => { for (const e of E) { if (!e || !e.isConnected) continue; e.style.fontSize = ''; const s = getComputedStyle(e), w = e.clientWidth, r = document.createRange(); r.selectNodeContents(e); const v = r.getBoundingClientRect().width / (L.z || 1); if (w && v > w) e.style.fontSize = Math.floor(parseFloat(s.fontSize) * Math.max(.67, w / v) * 2) / 2 + 'px'; } });
   L.raam = (O, o) => {
     o = o || {}; const p = O.p, pais = h('div.tr-pais', h('h2', o.nimi || p.nimi)), sisu = h('div.tr-sisu', { klass: o.kinni ? 'kinni' : '' }), el = h('div.tr-paneel', { klass: (p.vaht ? 'vahtidega ' : '') + (o.klass || ''), style: o.style || null });
-    if (o.pais) pais.append(...[].concat(o.pais)); pais.append(L.nupp('', () => L.sulge(), { ikoon: 'rist', ruut: 1, silt: 'Sulge', heli: null })); el.append(pais, sisu); if (p.vaht) el.append(L.vahed(O.nimi)); return { el, sisu, pais, h2: pais.firstChild };
+    if (o.pais) pais.append(...[].concat(o.pais)); pais.append(L.nupp('', () => L.sulge(), { ikoon: 'rist', ruut: 1, silt: 'Sulge', heli: null })); el.append(pais, sisu); if (p.vaht) el.append(L.vahed(O.nimi)); L.mahuta(pais.firstChild); return { el, sisu, pais, h2: pais.firstChild };
   };
   L.vahed = nimi => { const T = L.tapid ? L.tapid() : {}; return h('div.tr-vahed', { role: 'tablist' }, L.VAHED.filter(n => L.paneelid[n]).map(n => { const p = L.paneelid[n]; return h('button', { role: 'tab', 'aria-selected': String(n === nimi), title: p.nimi, onclick: L.klops(() => { if (n !== nimi) L.ava(n); }) }, U.ik(p.ikoon), L.W >= 350 || L.lai ? h('span', p.lyhi || p.nimi) : null, L.lai && !L.puude ? h('kbd', p.klahv) : null, T[n] && n !== nimi ? h('i.tr-tapp') : null); })); };
 

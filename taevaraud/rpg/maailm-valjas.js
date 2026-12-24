@@ -13,7 +13,7 @@ const alusta = (id, w, h, rnd, o, pind, laigud) => {
   return E;
 };
 /* Väljapääs teel: ring tee otsas, saabumiskoht d meetrit seespool */
-const varav = (E, ala, P, algusest, d, o) => { const k = algusest ? P : P.slice().reverse(), kus = o && o.kus || 9; let a = k[Math.min(k.length - 1, Math.round(kus * 2))], b = k[Math.min(k.length - 1, Math.round((kus + (d || 5)) * 2))]; const v = E.valja(ala, a[0], a[1], Object.assign({ r: 2.2 }, o || {})); delete v.kus; v.tulek = { x: b[0], y: b[1] }; E.kohad[ala] = { x: b[0], y: b[1], r: 2 }; for (const q of k.slice(0, Math.round(kus * 2))) for (let u = -2; u <= 2; u++) for (let w = -2; w <= 2; w++) { const i = E.i(q[0] + u, q[1] + w); if (i >= 0) E.tee[i] = 1; } return v; };
+const varav = (E, ala, P, algusest, d, o) => { const k = algusest ? P : P.slice().reverse(), kus = o && o.kus || 9; let a = k[Math.min(k.length - 1, Math.round(kus * 2))], b = k[Math.min(k.length - 1, Math.round((kus + (d || 5)) * 2))]; const v = E.valja(ala, a[0], a[1], Object.assign({ r: 2.2, teel: 1 }, o || {})); delete v.kus; v.tulek = { x: b[0], y: b[1] }; E.kohad[ala] = { x: b[0], y: b[1], r: 2 }; for (const q of k.slice(0, Math.round(kus * 2))) for (let u = -2; u <= 2; u++) for (let w = -2; w <= 2; w++) { const i = E.i(q[0] + u, q[1] + w); if (i >= 0) E.tee[i] = 1; } return v; };
 /* Põld: ristkülik vagudega, ümber kiviaed. augud = [[x, y, r], …] */
 const pold = (E, x0, y0, x1, y1, o) => {
   o = Object.assign({ pind: 'pold', aed: 'kiviaed', lagu: .07, serv: 'kulu' }, o || {}); x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.floor(x1); y1 = Math.floor(y1);

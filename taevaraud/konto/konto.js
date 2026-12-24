@@ -5,17 +5,19 @@
 window.Konto = (() => {
   const S = window.KONTO_SEADED, SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', K = { sees: !!S, kasutaja: null, valmis: false, viga: null, muutus: false };
   if (!S) return K;
+  let keel = 'et';                                            // keel, milles mängitakse: veateated, Firebase'i kirjad ja Google'i aken
   let A = null, F = null, auth = null, db = null, toimub = 0;
   let seanss = null;                                          // praegune kontoühendus; vana ühendus enam ei loe ega kirjuta
   const pooleli = new Set(), kuulajad = new Set(), oota = ms => new Promise(f => setTimeout(f, ms));
   const teata = () => { for (const f of kuulajad) try { f(); } catch (e) { console.warn('Konto', e); } };
+  K.keel = k => { keel = k; if (auth) auth.languageCode = k; };
   K.kuula = f => { kuulajad.add(f); return () => kuulajad.delete(f); };
   const mina = u => (u ? { id: u.uid, epost: u.email || '', kinnitatud: !!u.emailVerified, parooliga: u.providerData.some(p => p.providerId === 'password') } : null);
   const vota = u => { K.kasutaja = mina(u); seanss = u ? { id: u.uid } : null; };
 
   const algus = (async () => {
     const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(SDK + n + '.js'))); A = a; F = f;
-    const { emulaator, ...s } = S, rakendus = app.initializeApp(s); auth = A.getAuth(rakendus); db = F.getFirestore(rakendus); auth.languageCode = 'et';
+    const { emulaator, ...s } = S, rakendus = app.initializeApp(s); auth = A.getAuth(rakendus); db = F.getFirestore(rakendus); auth.languageCode = keel;
     if (emulaator) { A.connectAuthEmulator(auth, 'http://localhost:' + emulaator.auth, { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', emulaator.firestore); }
     await auth.authStateReady(); vota(auth.currentUser); K.valmis = true; teata();
     A.onAuthStateChanged(auth, u => { if (toimub || (u ? u.uid : null) === (K.kasutaja ? K.kasutaja.id : null)) return; vota(u); K.muutus = true; teata(); });      // teisel kaardil logiti sisse või välja
@@ -71,6 +73,15 @@ window.Konto = (() => {
     'auth/operation-not-supported-in-this-environment': 'Selles brauseris Google’iga sisse logida ei saa. Ava leht Safaris või Chrome’is või kasuta e-posti.', 'auth/web-storage-unsupported': 'Brauser ei luba sisselogimist meeles pidada. Luba küpsised või kasuta teist brauserit.',
     'auth/user-disabled': 'See konto on suletud.', 'auth/user-mismatch': 'Valisid teise Google’i konto. Vali see, millega oled sisse logitud.', 'ei-lae': 'Sisselogimine ei avanenud. Kontrolli võrku ja lae leht uuesti.', oota: 'Üks hetk, sisselogimine alles laeb.'
   };
-  K.lause = e => { const k = (e && e.code) || ''; if (k === 'auth/popup-closed-by-user' || k === 'auth/cancelled-popup-request') return ''; if (!LAUSED[k]) console.warn('Konto', e); return LAUSED[k] || 'Midagi läks valesti. Proovi uuesti.' + (k ? ' (' + k + ')' : ''); };
+  const VALE_EN = 'The email or password is not correct. If you created your account with Google, sign in with Google.';
+  const LAUSED_EN = {
+    'auth/invalid-credential': VALE_EN, 'auth/wrong-password': VALE_EN, 'auth/user-not-found': VALE_EN,
+    'auth/invalid-email': 'That is not a valid email address.', 'auth/missing-email': 'Enter your email.', 'auth/missing-password': 'Enter your password.', 'auth/email-already-in-use': 'There is already an account with this email. Sign in.',
+    'auth/weak-password': 'The password is too simple. Choose at least 8 characters.', 'auth/password-does-not-meet-requirements': 'The password is too simple. Choose a longer one and add numbers.', 'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+    'auth/network-request-failed': 'No connection. Check your network and try again.', unavailable: 'No connection. Check your network and try again.', 'auth/popup-blocked': 'The browser blocked the Google window. Allow pop-ups or sign in with email.',
+    'auth/operation-not-supported-in-this-environment': 'You cannot sign in with Google in this browser. Open the page in Safari or Chrome, or use email.', 'auth/web-storage-unsupported': 'The browser does not allow the sign-in to be remembered. Allow cookies or use another browser.',
+    'auth/user-disabled': 'This account is closed.', 'auth/user-mismatch': 'You chose a different Google account. Choose the one you are signed in with.', 'ei-lae': 'Sign-in did not open. Check your network and reload the page.', oota: 'One moment, sign-in is still loading.'
+  };
+  K.lause = e => { const k = (e && e.code) || ''; if (k === 'auth/popup-closed-by-user' || k === 'auth/cancelled-popup-request') return ''; const en = keel === 'en', L = en ? LAUSED_EN : LAUSED; if (!L[k]) console.warn('Konto', e); return L[k] || (en ? 'Something went wrong. Try again.' : 'Midagi läks valesti. Proovi uuesti.') + (k ? ' (' + k + ')' : ''); };
   return K;
 })();

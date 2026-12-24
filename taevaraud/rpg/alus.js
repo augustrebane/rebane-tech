@@ -11,6 +11,16 @@ R.koopia = o => JSON.parse(JSON.stringify(o));
 /* arv vahemikus, muidu vaikeväärtus (salvestuse kontroll) */
 R.arv = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? R.piira(v, a, b) : (d === undefined ? a : d));
 
+/* ---------- Keel. Ingliskeelsed failid (demo/rpg/en/) teeb rpg/inglise/tolge.js; seal on siin 'en'. Abilised on kohtade jaoks, kus inglise keeles on teine sõnajärg. ---------- */
+R.keel = 'et';
+R.jrk = (nr, s) => (R.keel === 'en' ? s + ' ' + nr : nr + '. ' + s);                                       // 7. korrus · floor 7
+R.artikkel = s => (R.keel !== 'en' || !s ? s : (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s);                  // kodukäija · a revenant
+R.palju = (s, n) => s.replace(/\{([^|{}]*)\|([^{}]*)\}/g, (_, y, m) => (Math.abs(n) === 1 ? y : m));        // {enemy|enemies}; eesti tekstides selliseid ei ole
+
+/* „1 sekundiga" ja „5 sekundiga" on eesti keeles sama sõna, inglise keeles mitte: 1 seconds → 1 second. Kutsutakse valmis lausele. */
+const MITMUS = /(^|[^\d.,–−-])1 (seconds|enemies|thalers|times|arrows|items|bosses|traps|marks|metres|blows|kills|bolts|elites|hits|draughts|chests|steps|levels|places|pieces|balls|beams|hounds|souls|dodges|candles|dogs|skills|shots)\b/gi;
+R.yksus = s => (R.keel !== 'en' || typeof s !== 'string' ? s : s.replace(MITMUS, (_, a, n) => a + '1 ' + (/ies$/.test(n) ? n.slice(0, -3) + 'y' : /sses$/.test(n) ? n.slice(0, -2) : n.slice(0, -1))));
+
 /* ---------- Juhuslikkus: sama seeme annab sama tulemuse ---------- */
 R.rasi = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 R.juhus = seeme => {
@@ -88,12 +98,12 @@ R.modTekst = m => {
   if (id === 'eri') { const e = R.eri && R.eri[a]; return e ? e.kirjeldus(m.slice(2)) : 'erivägi ' + a; }
   if (id === 'oskm') {
     const q = R.oskused && R.oskused[a], n = '„' + (q ? q.n : a) + '"', v = m[3], p = (v < 0 ? '−' : '+') + Math.abs(v);
-    return n + ': ' + ({ kahju: p + '% kahju', ala: p + '% mõjuala', lask: p + ' ' + ((q && q.lasunimi) || 'lasku'), korda: 'kordub veel ' + v + (v === 1 ? ' korra' : ' korda'), hind: p + '% väe hind', taast: 'taastub ' + v + '% kiiremini', kestus: p + '% kestus', liik: 'kahju on ' + ((R.KAHJU[v] || {}).om || v) }[b] || b + ' ' + v);
+    return n + ': ' + ({ kahju: p + '% kahju', ala: p + '% mõjuala', lask: R.palju(p + ' ' + ((q && q.lasunimi) || 'lasku'), v), korda: 'kordub veel ' + v + (v === 1 ? ' korra' : ' korda'), hind: p + '% väe hind', taast: 'taastub ' + v + '% kiiremini', kestus: p + '% kestus', liik: 'kahju on ' + ((R.KAHJU[v] || {}).om || v) }[b] || b + ' ' + v);
   }
   const arv = v => String(Math.round(v * 10) / 10).replace('.', ',').replace('-', '−');
   let s = t; if (typeof a === 'number' && a < 0) s = s.replace('+#', '#');
   const nimi = id === 'osk' ? ((R.oskused && R.oskused[b] && R.oskused[b].n) || b) : id === 'haru' ? ((R.harud && R.harud[b] && R.harud[b].n) || b) : b;
-  return s.replace('#', arv(a)).replace('$', typeof b === 'number' ? arv(b) : '').replace('@', nimi == null ? '' : nimi);
+  return R.palju(s, typeof a === 'number' ? a : 2).replace('#', arv(a)).replace('$', typeof b === 'number' ? arv(b) : '').replace('@', nimi == null ? '' : nimi);
 };
 R.eri = R.eri || {};                                                   // eriväed: täidavad loot ja reeglid
 

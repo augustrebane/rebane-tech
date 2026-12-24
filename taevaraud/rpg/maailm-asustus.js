@@ -132,7 +132,7 @@ A.looAsjad = function (U) {
     const jaga = v => { const z = this.objekt({ id: q.id, p, x: v.x, y: v.y, olek: v.olek }); for (const m of ['v', 's', 'm', 'peegel', 'ruudud', 'pysiv']) if (v[m]) z[m] = v[m]; z.rym = v.rym = v.rym || v.id; return z; };
     for (const a of this.asjad) if (a._t === tunnus && a.p === p) { b = a; break; }
     if (!b && vana && vana.silt0 === q.silt) o = jaga(vana);
-    if (!b && !o && !teel) { let bd = (k.r || 4) + 3.2; for (const a of this.asjad) if (a.p === p && !a._t) { const e = H(a.x - k.x, a.y - k.y); if (e < bd) { bd = e; b = a; } } }
+    if (!b && !o && !teel) { let bd = (k.r || 4) + 3.2; for (const a of this.asjad) if (a.p === p && !a._t && !this.tagaLigi(a.x, a.y)) { const e = H(a.x - k.x, a.y - k.y); if (e < bd) { bd = e; b = a; } } }
     if (b) { this.asjad.splice(this.asjad.indexOf(b), 1); o = this.objekt({ id: q.id, p, x: b.x, y: b.y, olek: b.olek || '', pysiv: 1 }); for (const m of ['v', 's', 'm', 'peegel']) if (b[m]) o[m] = b[m]; if (b._r && b._k) o.ruudud = b._r.slice(); o._nr = b._nr; }
     if (!o && vana) o = jaga(vana);
     if (!o) {
@@ -164,6 +164,20 @@ A.teeAared = function (U) {
   const L = []; for (const t of this.teed) { if (!t.pea) continue; for (let k = 16; k < t.P.length - 14; k += 13) { const b = this.leia(t.P[k][0], t.P[k][1], 1.6, 5, U, { r: 2.4 }); if (b) L.push(b); } } if (L.length < 4) for (let k = 0; k < 400 && L.length < 8; k++) { const i = F(this.rnd() * this.n); if (U[i] && !this.tokk[i] && !this.omanik[i]) { const x = i % this.w + .5, y = F(i / this.w) + .5; if (L.every(q => H(q.x - x, q.y - y) > 8) && H(x - this.algus.x, y - this.algus.y) > 6) L.push({ x, y }); } } return L;
 };
 
+/* ---------- Maa väljapääsu taga ----------
+   taga[ruut] = väljapääsu järjekorranumber + 1: kõik, kuhu teed mööda saab ainult väljapääsust mööda minnes. Seal vahetub maailm kogu tee laiuses (sim.js, _kohad).
+   Kedagi ega midagi sinna ei panda: kangelane lahkuks enne, kui kohale jõuab. */
+A.valjaTaga = function () {
+  const w = this.w, T = new Uint8Array(this.n); this.valjad.forEach((v, nr) => {
+    if (!v.teel || !v.tulek) return; const l = H(v.x - v.tulek.x, v.y - v.tulek.y) || 1, a = (v.x - v.tulek.x) / l, b = (v.y - v.tulek.y) / l, s = this.i(v.x, v.y); if (s < 0) return;
+    const sobib = i => { const x = i % w + .5 - v.x, y = F(i / w) + .5 - v.y, e = x * a + y * b; return e > -.8 && e < 24 && Math.abs(y * a - x * b) < 9; }, Q = [s]; T[s] = nr + 1;
+    while (Q.length) { const i = Q.pop(), x = i % w; for (const j of [x < w - 1 ? i + 1 : -1, x ? i - 1 : -1, i + w, i - w]) if (j >= 0 && j < this.n && !T[j] && !this.tokk[j] && sobib(j)) { T[j] = nr + 1; Q.push(j); } }
+  }); return (this.taga = T);
+};
+
+/* Kas asi on väljapääsu taga või selle serval */
+A.tagaLigi = function (x, y) { const T = this.taga; if (T) for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const i = this.i(x + u, y + v); if (i >= 0 && T[i]) return true; } return false; };
+
 /* ---------- Viimistlus ---------- */
 /* Kontrollib, et kõikjale pääseb (vajadusel teeb tee lahti), paneb loo asjad ja koletised, annab ala andmed */
 A.lopeta = function (o) {
@@ -172,18 +186,19 @@ A.lopeta = function (o) {
   for (const v of this.valjad) if (this.kohad[v.ala] && !this.kohad['uks_' + v.ala]) this.kohad['uks_' + v.ala] = { x: this.kohad[v.ala].x, y: this.kohad[v.ala].y, r: 1.5 };
   const kindlasti = (x, y, vesi, d) => { if (vesi) return true; if (this.juures(U, x, y, d === undefined ? 1 : d)) return true; const ok = this.ava(U, x, y); U = this.ulatus(a.x, a.y); return ok; };
   this.vead = []; const kont = () => { for (const v of this.valjad) if (!kindlasti(v.x, v.y, v.vesi)) this.vead.push('väljapääs ' + v.id); for (const k in this.kohad) { const q = this.kohad[k]; if (!kindlasti(q.x, q.y, q.vesi, 2)) this.vead.push('koht ' + k); } for (const q of this.obj) if (!kindlasti(q.x, q.y, q.vesi, q.ruudud && q.ruudud.length > 2 ? 2 : 1)) this.vead.push('objekt ' + q.id); for (const q of this.npc) if (!kindlasti(q.x, q.y)) this.vead.push('tegelane ' + q.id); };
-  kont(); this.vead = []; this.U = U; if (o.enne) o.enne(U); { const r = this.rnd; this.rnd = R.juhus(R.rasi(this.id + '/' + this.o.seeme + '/lugu')); this.looAsjad(U); this.rnd = r; } U = this.ulatus(a.x, a.y); kont();
+  kont(); this.vead = []; this.U = U; if (o.enne) o.enne(U); const siin = U => { const T = this.valjaTaga(), V = U.slice(); for (let i = 0; i < this.n; i++) if (T[i]) V[i] = 0; return V; }; { const r = this.rnd; this.rnd = R.juhus(R.rasi(this.id + '/' + this.o.seeme + '/lugu')); this.looAsjad(siin(U)); this.rnd = r; } U = this.ulatus(a.x, a.y); kont();
   if (o.rahu) { const B = o.rahu; this.rahu = (x, y) => x > B.x0 - 2 && x < B.x1 + 2 && y > B.y0 - 2 && y < B.y1 + 2; }
-  if (!this.def.rahulik && o.kambad !== 0) { this.nimega(U); if (o.boss) o.boss(U); this.kambad(U, o.kambad); } if (o.parast) o.parast(this);
+  if (!this.def.rahulik && o.kambad !== 0) { const V = siin(U); this.nimega(V); if (o.boss) o.boss(V); this.kambad(V, o.kambad); } if (o.parast) o.parast(this);
   // tühjad taskud, kuhu ei pääse, on kinni (saared vee taga jäävad)
   const V = this.ulatus(a.x, a.y, [0, 3]); for (let i = 0; i < this.n; i++) if (!this.tokk[i] && !V[i]) this.tokk[i] = this.sees ? 1 : 2;
+  this.valjaTaga();
   // nimega kohad annavad märku, kui kangelane esimest korda kohale jõuab
   for (const k in this.kohad) { const q = this.kohad[k]; if (q.t) this.paastikud.push({ id: 'koht_' + k, x: q.x, y: q.y, r: Math.min(6, Math.max(3, q.r * .8)), lipp: 'koht_' + this.id + '_' + k }); }
   return this.andmed(o);
 };
 A.andmed = function (o) {
   const D = this.def, r = this.o.raskus || 0, puhas = q => { const v = {}; for (const k in q) if (k[0] !== '_' && q[k] !== undefined) v[k] = q[k]; return v; };
-  const ala = { id: this.id, nimi: D.nimi, seeme: this.o.seeme, w: this.w, h: this.h, tase: M.tase(this.id, r, this.o), sees: this.sees = D.sees ? 1 : 0, pinnad: this.pinnad, pind: this.pind, tokk: this.tokk, seinad: this.seinad, sein: this.sein, seinaH: (o && o.seinaH) || 2.6,
+  const ala = { id: this.id, nimi: D.nimi, seeme: this.o.seeme, w: this.w, h: this.h, tase: M.tase(this.id, r, this.o), sees: this.sees = D.sees ? 1 : 0, pinnad: this.pinnad, pind: this.pind, tokk: this.tokk, taga: this.taga, seinad: this.seinad, sein: this.sein, seinaH: (o && o.seinaH) || 2.6,
     asjad: this.asjad.map(puhas), obj: this.obj.map(puhas), olendid: this.olendid.map(puhas), npc: this.npc.map(puhas), valgused: this.valgused, algus: { x: this.algus.x, y: this.algus.y }, kohad: {}, valjad: this.valjad.map(puhas), paastikud: this.paastikud, ilm: M.ilm(this.id, this.o), muusika: (M.HELI[this.id] || {}).muusika || this.id, taustaheli: (M.HELI[this.id] || {}).taust || (D.sees ? 'koobas' : 'tuul'), teed: this.teed.map(t => ({ pea: t.pea, P: t.P.filter((q, k) => k % 4 === 0 || k === t.P.length - 1).map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]) })) };
   for (const k in this.kohad) ala.kohad[k] = puhas(this.kohad[k]); if (this.vead.length) ala.vead = this.vead; if (this.korrus) ala.korrus = this.korrus; if (o && o.uputus) ala.uputus = 1;
   const K = this.o.K, tk = K && K.edu && Array.isArray(K.edu.teekivid) && K.edu.teekivid.includes(this.id); if (tk) for (const b of ala.obj) if (b.p === 'teekivi') b.olek = 'sees';
@@ -193,7 +208,7 @@ A.andmed = function (o) {
 M.peegelda = ala => {
   const { w, h } = ala, X = (x, y) => [Math.round((h - y) * 100) / 100, Math.round((w - x) * 100) / 100], ri = i => { const x = i % w, y = (i - x) / w; return (w - 1 - x) * h + (h - 1 - y); }, arr = a => { const b = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) b[ri(i)] = a[i]; return b; }, sk = k => (k === undefined ? undefined : (14 - k) % 8);
   const P = q => { const [x, y] = X(q.x, q.y); q.x = x; q.y = y; return q; }, asi = q => { P(q); if (q.s) q.s = q.s === 'x' ? 'y' : 'x'; else { if (q.peegel) delete q.peegel; else q.peegel = 1; } if (q.ruudud) q.ruudud = q.ruudud.map(ri); return q; };
-  ala.pind = arr(ala.pind); ala.tokk = arr(ala.tokk); ala.sein = arr(ala.sein); ala.asjad.forEach(asi); ala.obj.forEach(asi); ala.olendid.forEach(q => { P(q); q.suund = sk(q.suund); }); const rajad = new Set(); ala.olendid.forEach(q => { if (q.rada && !rajad.has(q.rada)) { rajad.add(q.rada); q.rada.forEach(p => { const z = X(p[0], p[1]); p[0] = z[0]; p[1] = z[1]; }); } }); ala.npc.forEach(q => { P(q); q.suund = sk(q.suund); });
+  ala.pind = arr(ala.pind); ala.tokk = arr(ala.tokk); ala.sein = arr(ala.sein); if (ala.taga) ala.taga = arr(ala.taga); ala.asjad.forEach(asi); ala.obj.forEach(asi); ala.olendid.forEach(q => { P(q); q.suund = sk(q.suund); }); const rajad = new Set(); ala.olendid.forEach(q => { if (q.rada && !rajad.has(q.rada)) { rajad.add(q.rada); q.rada.forEach(p => { const z = X(p[0], p[1]); p[0] = z[0]; p[1] = z[1]; }); } }); ala.npc.forEach(q => { P(q); q.suund = sk(q.suund); });
   ala.valgused.forEach(P); P(ala.algus); for (const k in ala.kohad) P(ala.kohad[k]); ala.valjad.forEach(v => { P(v); if (v.tulek) P(v.tulek); }); ala.paastikud.forEach(P); ala.teed.forEach(t => { t.P = t.P.map(p => X(p[0], p[1])); }); ala.w = h; ala.h = w; ala.peegel = 1;
   if (ala.ilm && ala.ilm.suund) { const s = ala.ilm.suund; ala.ilm.suund = [-s[1], -s[0], s[2]]; }
   return ala;

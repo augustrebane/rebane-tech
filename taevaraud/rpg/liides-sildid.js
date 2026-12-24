@@ -1,6 +1,6 @@
 'use strict';
 /* Taevaraud, liides: kõik, mis ripub maailma küljes ühel lõuendil – leidude nimesildid, eluribad, nimed, kahjuarvud, servanooled.
-   L.silt(px, py, varu) → { t: 'maas'|'olend'|'obj', id } või null (mille silti puudutati). L.lahedal = lähim asi, mida saab kasutada. */
+   L.silt(px, py, varu) → { t: 'maas'|'olend'|'obj'|'valja', id } või null (mille silti puudutati). L.lahedal = lähim asi, mida saab kasutada. */
 (function (G) {
 const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
 const TAU = Math.PI * 2, piira = (v, a, b) => (v < a ? a : v > b ? b : v), PEALK = "'Grenze Gotisch','Palatino Linotype',Palatino,Georgia,serif", SANS = "'Alegreya Sans','Candara','Noto Sans','Segoe UI',system-ui,sans-serif";
@@ -21,6 +21,23 @@ U.osad.sildid = L => {
     x.font = f; x.textBaseline = 'middle'; x.fillStyle = 'rgba(0,0,0,.8)'; x.fillText(tekst, 8 + taht, hh / 2 + 2); x.fillStyle = varv; x.fillText(tekst, 8 + taht, hh / 2 + 1); return (puhver[k] = { q, w, h: hh, pad });
   };
   const pane = (s, x, y, a, k) => { if (a != null && a < 1) c.globalAlpha = a; const w = s.q.width / dpr * (k || 1), h = s.q.height / dpr * (k || 1); c.drawImage(s.q, Math.round((x - w / 2) * dpr) / dpr, Math.round((y - h / 2) * dpr) / dpr, w, h); if (a != null && a < 1) c.globalAlpha = 1; };
+
+  /* ---------- Väljapääsu teeviit: nool näitab, kuhu tee läheb. Viidal saab klõpsata (S.valju) ---------- */
+  const viit = (tekst, nurk, on) => {
+    const n = ((Math.round(nurk / TAU * 16) % 16) + 16) % 16, k = 'viit|' + tekst + '|' + n + (on ? '|on' : ''); if (puhver[k]) return puhver[k]; if (++puhvreid > 400) { for (const q in puhver) delete puhver[q]; puhvreid = 0; }
+    const ts = L.seade('suurTekst') ? 1.14 : 1, f = '700 ' + 16 * ts + 'px ' + SANS; c.font = f; const tw = Math.ceil(c.measureText(tekst).width), hh = Math.round((L.puude ? 32 : 28) * ts), w = tw + hh + 14, q = document.createElement('canvas'), pad = 8; q.width = Math.ceil((w + pad * 2) * dpr); q.height = Math.ceil((hh + pad * 2) * dpr);
+    const x = q.getContext('2d'), vas = Math.cos(n / 16 * TAU) < -.1, kuju = d => { x.beginPath(); x.roundRect ? x.roundRect(d, d, w - d * 2, hh - d * 2, 5) : x.rect(d, d, w - d * 2, hh - d * 2); }, g = x.createLinearGradient(0, 0, 0, hh); x.scale(dpr, dpr); x.translate(pad, pad); if (on) { g.addColorStop(0, '#5a4527'); g.addColorStop(1, '#33240f'); } else { g.addColorStop(0, 'rgba(40,31,23,.94)'); g.addColorStop(1, 'rgba(17,12,9,.94)'); }
+    x.shadowColor = on ? 'rgba(255,205,120,.75)' : 'rgba(0,0,0,.6)'; x.shadowBlur = (on ? 9 : 5) * dpr; kuju(0); x.fillStyle = g; x.fill(); x.shadowBlur = 0; x.shadowColor = 'transparent'; kuju(.75); x.strokeStyle = on ? '#ffe9b8' : 'rgba(216,178,104,.8)'; x.lineWidth = 1.5; x.stroke();
+    x.save(); x.translate(vas ? hh / 2 + 1 : w - hh / 2 - 1, hh / 2); x.rotate(n / 16 * TAU); x.fillStyle = on ? '#fff3cf' : '#e9c06a'; const a = hh * .29; x.beginPath(); x.moveTo(a, 0); x.lineTo(-a * .75, -a * .9); x.lineTo(-a * .28, 0); x.lineTo(-a * .75, a * .9); x.closePath(); x.fill(); x.restore();
+    x.font = f; x.textBaseline = 'middle'; const tx = vas ? hh + 3 : 11; x.fillStyle = 'rgba(0,0,0,.8)'; x.fillText(tekst, tx, hh / 2 + 2); x.fillStyle = on ? '#fffaf0' : '#f1e6cf'; x.fillText(tekst, tx, hh / 2 + 1); return (puhver[k] = { q, w, h: hh, pad });
+  };
+  /* Väljapääsu viida koht: väljapääsu kohal või ekraani serval selle suunas, aga mitte kaardi, ülesande ega nuppude peal */
+  const viidad = new Map(); let kastid = [], kastT = 0;
+  const viidaKoht = (x, y, s) => {      // lähim vaba koht: ring ringi järel väljapoole
+    const a = s.w / 2 + 6, b = s.h / 2 + 6, vaba = (x, y) => x >= a && x <= W - a && y >= b && y <= H - b && !kastid.some(k => x + a > k.x && x - a < k.x + k.w && y + b > k.y && y - b < k.y + k.h); if (vaba(x, y)) return [x, y];
+    if (x < a || x > W - a || y < b || y > H - b) { const dx = x - W / 2, dy = y - H / 2, k = Math.min(1, (W / 2 - a) / (Math.abs(dx) || 1e-3), (H / 2 - b) / (Math.abs(dy) || 1e-3)); x = W / 2 + dx * k; y = H / 2 + dy * k; if (vaba(x, y)) return [x, y]; }
+    for (let r = 12; r < 460; r += 12) for (let i = 0; i < 16; i++) { const u = x + Math.cos(i / 16 * TAU) * r, v = y + Math.sin(i / 16 * TAU) * r; if (vaba(u, v)) return [u, v]; } return [x, y];
+  };
 
   /* silt jääks ülesande teksti peale: siis seda ei joonistata (puudutada saab ikka) */
   const teksti = (s, x, y) => { const r = L.jalgKast; return !!r && x + s.w / 2 > r.x && x - s.w / 2 < r.x + r.w && y + s.h / 2 > r.y && y - s.h / 2 < r.y + r.h; };
@@ -63,13 +80,15 @@ U.osad.sildid = L => {
     for (const q of S.obj || []) { if (!q.tegu || q.peidus || q.olek === 'lahti' || q.olek === 'katki' || q.tyhi || (q.elu > 0 && !q.oluline && q.tegu !== 'ava')) continue; const d = S._kaugus ? S._kaugus(q) : Math.max(0, R.kaugus(q.x, q.y, me.x, me.y) - .5); if (d < 1.7 && d < bd) { bd = d; b = { t: 'obj', id: q.id, tegu: q.tegu, silt: q.silt, x: q.x, y: q.y }; } }
     for (const o of S.olendid) if (o.kes === 'npc' && !o.peidus) { const d = R.kaugus(o.x, o.y, me.x, me.y) - .4; if (d < 2 && d - .3 < bd) { bd = d - .3; b = { t: 'olend', id: o.id, npc: o.npc || o.t, tegu: 'raagi', silt: o.nimi, x: o.x, y: o.y }; } }
     if (!b) for (const q of S.maas) if (q.ese && maas.has(q.id) && q.t > .35) { const d = R.kaugus(q.x, q.y, me.x, me.y); if (d < 1.9 && d < bd) { bd = d; b = { t: 'maas', id: q.id, tegu: 'korja', x: q.x, y: q.y }; } }
+    if (!b && !L.puude) for (const v of S.valjad || []) if (v.silt) { const d = Math.max(0, R.kaugus(v.x, v.y, me.x, me.y) - (v.r || 1)); if (d < 3.5 && d < bd) { bd = d; b = { t: 'valja', id: v.id, tegu: 'mine', silt: v.silt, x: v.x, y: v.y }; } }
     L.lahedal = L.puude && L.ohtLahedal ? null : b;                          // võitluse ajal jääb ründenupp alati ründenupuks; leiu saab koputada nimest
   };
 
   L.sildikohad = () => [...maas.values()].filter(z => !z.peidus);         // testile: { x, y, w, h, n }
   /* mille silti (või asja) puudutati */
-  const alad = [];
-  L.silt = (px, py, varu_) => { let b = null, bd = varu_ == null ? 12 : varu_; for (const a of alad) { const dx = Math.max(0, a.x - px, px - a.x - a.w), dy = Math.max(0, a.y - py, py - a.y - a.h), d = Math.hypot(dx, dy) - (d0(a, px, py) ? .5 : 0); if (d < bd) { bd = d; b = a; } } return b; };
+  const alad = []; L.viidad = () => alad.filter(a => a.t === 'valja');        // testile: { id, x, y, w, h, nh = nähtav kõrgus }
+  L.silt = (px, py, varu_) => { let b = null, bd = varu_ == null ? 12 : varu_; for (const a of alad) { const dx = Math.max(0, a.x - px, px - a.x - a.w), dy = Math.max(0, a.y - py, py - a.y - a.h), d = Math.hypot(dx, dy) - (d0(a, px, py) ? .5 : 0) + (a.t === 'valja' ? 3 : 0);      // leid ja inimene on viidast ees
+    if (d < bd) { bd = d; b = a; } } return b; };
   const d0 = (a, px, py) => px >= a.x && px <= a.x + a.w && py >= a.y && py <= a.y + a.h;
 
   /* boss või nimega koletis räägib: rida hõljub tema kohal; kui teda näha ei ole, siis ekraani ülaosas */
@@ -107,7 +126,14 @@ U.osad.sildid = L => {
     // asjade sildid: lähim ja hiire all olev
     const nai = (q, sees) => { const A = R.ASJAD && R.ASJAD[String(q.p || '').replace(/\d+$/, '')], p = E(q.x, q.y, Math.min(2.6, (A && A.h) || 1) + .3), s = silt(q.silt || { ava: 'Ava', loe: 'Loe', kasuta: 'Kasuta', mine: 'Mine', raagi: 'Räägi' }[q.tegu] || '', '#ffe2a8', 0, 'obj'); if (q.silt || sees) { if (!teksti(s, p[0], p[1] - 10)) pane(s, p[0], p[1] - 10); alad.push({ x: p[0] - s.w / 2, y: p[1] - 10 - s.h / 2, w: s.w, h: s.h, t: 'obj', id: q.id }); } };
     const lah = L.lahedal, hov = L.hover; for (const q of S.obj || []) { if (!q.tegu || q.peidus || q.olek === 'lahti' || q.olek === 'katki') continue; const on = (lah && lah.t === 'obj' && lah.id === q.id) || (hov && hov.t === 'obj' && hov.id === q.id); if (on || (q.tegu === 'mine' && q.silt && R.kaugus(q.x, q.y, me.x, me.y) < 9)) nai(q, on); }
-    for (const v of S.valjad || []) if (v.silt && R.kaugus(v.x, v.y, me.x, me.y) < 8) { const p = E(v.x, v.y, 1.2), s = silt(v.silt, '#cfe0ff', 0, 'v'); if (!teksti(s, p[0], p[1])) pane(s, p[0], p[1]); }
+    // väljapääsud: viit on näha juba kaugelt; kui väljapääs ise ekraanile ei mahu, ootab viit serval
+    if (L.t > kastT) { kastT = L.t + .5; kastid = L.hudKastid ? L.hudKastid() : []; }
+    for (const v of S.valjad || []) {
+      if (!v.silt) continue; const d = R.kaugus(v.x, v.y, me.x, me.y), p = E(v.x, v.y, 1.2), vaja = p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H ? 24 : L.ohtLahedal ? 0 : 17; let z = viidad.get(v.id); if (d > vaja) { if (z) viidad.delete(v.id); continue; }
+      const laheb = me.teeSiht && me.teeSiht.k === 'valju' && me.teeSiht.q === v, on = laheb || (hov && hov.t === 'valja' && hov.id === v.id), uks = !v.teel, s0 = viit(v.silt, uks ? TAU / 4 : Math.atan2((v.a - v.b) * 16, (v.a + v.b) * 32), on), [x, y] = viidaKoht(p[0], p[1], s0), nihkes = Math.abs(x - p[0]) + Math.abs(y - p[1]) > 40, s = nihkes ? viit(v.silt, Math.atan2(p[1] - y, p[0] - x), on) : s0;
+      if (!z) viidad.set(v.id, (z = { dx: x - p[0], dy: y - p[1], a: 0 })); const kk = Math.min(1, dt * 10); z.dx += (x - p[0] - z.dx) * kk; z.dy += (y - p[1] - z.dy) * kk; z.a = Math.min(1, z.a + dt * 4, (vaja - d) / 2 + .15); const u = nihkes ? piira(p[0] + z.dx, s.w / 2 + 4, W - s.w / 2 - 4) : p[0] + z.dx, w = nihkes ? piira(p[1] + z.dy, s.h / 2 + 4, H - s.h / 2 - 4) : p[1] + z.dy; pane(s, u, w, z.a);
+      alad.push({ x: u - s.w / 2, y: w - s.h / 2, w: s.w, h: nihkes ? s.h : s.h + 44 * su, nh: s.h, t: 'valja', id: v.id });
+    }
     // leiud
     paiguta(S, su); const servad = [];
     for (const q of S.maas) { const z = maas.get(q.id); if (!z) continue; const x = z.x + nx + z.w / 2, y = z.y + ny + z.h / 2, ax = z.px + nx, ay = z.py + ny, sees = x > -20 && x < W + 20 && y > -10 && y < H + 10; if (z.hr >= 3 && !(ax > 0 && ax < W && ay > 0 && ay < H)) servad.push([ax, ay, z.v]); if (!sees || z.peidus) continue; const t = L.t - z.t0, s = silt(z.n, z.v, z.hr), hh = hov && hov.t === 'maas' && hov.id === q.id;

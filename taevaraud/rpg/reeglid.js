@@ -248,7 +248,7 @@ Q.oskuseTekst = (K, id, A) => {
   if (a && a < o.max) read.push('Järgmine aste: ' + o.kirjeldus(n + 1, A));
   if (o.koos) read.push(o.koos);
   const s = Q.saabOppida(K, id); if (!s.ok && a < o.max && !s.punkt) read.push(s.miks);
-  return read.filter(Boolean);
+  return read.filter(Boolean).map(R.yksus);
 };
 
 /* ---------- Näitajate leht ---------- */

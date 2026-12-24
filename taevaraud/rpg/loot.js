@@ -90,7 +90,7 @@ L.nimeta = (e, rnd) => {
     const teine = om && !g && !j ? ki.find(k => k.o && k !== om) : null; if (teine) ees = om.o[i] + ' ja ' + vaike(teine.o[i]);
     return (ees ? ees + ' ' + vaike(b.n) : b.n) + (j ? ' ' + j.j : '');
   }
-  if (e.nimi && !/^(Tundmatu|———)/.test(e.nimi) && L.NIMI1.some(n => e.nimi.startsWith(n + ' '))) return e.nimi;
+  const oma = L.nimeKeel(e.nimi, b.liik); if (oma) return oma;      // nimi jääb samaks ka siis, kui vahepeal vahetati keelt
   const r = rnd || R.juhus(e.id), v = L.NIMI2[L.NIMERYHM[b.liik] || b.liik] || L.NIMI2.loh; return L.NIMI1[Math.floor(r() * L.NIMI1.length)] + ' ' + v[Math.floor(r() * v.length)];
 };
 L.nimi = e => (!e ? '' : e.tundmatu ? (L.mitmus(e) ? 'Tundmatud ' : 'Tundmatu ') + L.liigiNimi(e) : e.nimi || L.nimeta(e));
@@ -274,7 +274,7 @@ L.margiTekst = (e, id) => { const q = on(L.margid, id) ? L.margid[id] : null, r 
 L.osaTekstid = (e, K, osa) => { const u = omaU(e); return ((u && u.osad && u.osad[osa - 2]) || []).map(m => L.modTekst(teeMod(m, tase(e, K), 1.1, null, null, baas(e).liik))); };
 /* Kirjeldus liidesele: read järjekorras */
 L.kirjeldus = (e, K) => {
-  const v = [], pane = (t, s, c) => { if (t) v.push(c ? { t, c, s } : { t, s }); }; if (!e) return v;
+  const v = [], pane = (t, s, c) => { t = R.yksus(t); if (t) v.push(c ? { t, c, s } : { t, s }); }; if (!e) return v;
   const HALL = '#a9a08c', VALGE = '#efe7d3', SININE = '#a9c6ff', KULD = '#ffcf7d', TAEV = '#ff9a7a', PUNA = '#ff7a66', ROHE = '#8fe0ae', LILLA = '#d8b4ff', TUHM = '#8d8574', LUGU = '#d9c08a';
   const b = baas(e), l = L.LIIGID[b.liik], u = omaU(e), tk = omaT(e), i = l.m ? 1 : 0, O = tukeldus(e, K), t = tase(e, K), rida = (q, s, c) => pane(suur(L.modTekst(q.m)), s, c);
   annaNimi(K, e); pane(L.nimi(e), 'nimi', L.varv(e));
@@ -505,7 +505,7 @@ L.kirst = o => {
 };
 
 /* ================= Salvestuse kontroll ================= */
-const puhasNimi = s => typeof s === 'string' && s.length <= 60 && /^[A-Za-zÕÄÖÜŠŽõäöüšž \-]+$/.test(s);
+const puhasNimi = s => typeof s === 'string' && s.length <= 60 && /^[A-Za-zÕÄÖÜŠŽõäöüšž’ \-]+$/.test(s);
 const modOk = (m, t) => {
   if (!Array.isArray(m) || !on(R.MOD, m[0])) return null; const id = m[0], a = v => typeof v === 'number' && isFinite(v);
   if (id === 'eri') { if (!on(R.eri, m[1])) return null; return ['eri', m[1]].concat(m.slice(2, 8).map(x => R.arv(x, -1000, 100000, 0))); }

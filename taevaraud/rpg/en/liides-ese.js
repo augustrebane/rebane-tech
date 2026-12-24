@@ -1,0 +1,112 @@
+/* Tehtud skriptiga rpg/inglise/tolge.js failist demo/rpg/liides-ese.js. Ära muuda käsitsi. */
+'use strict';
+/* Taevaraud, liides: ese. Esemekaart, võrdlus, tegevused, vihik hiire juures, äratundmise hetk ja mälestuse ärkamine. Eset tõlgendab ainult R.loot. */
+(function (G) {
+const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
+const TAU = Math.PI * 2, piira = (v, a, b) => (v < a ? a : v > b ? b : v), num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
+
+U.esenimi = e => (e && R.loot && R.loot.nimi ? R.loot.nimi(e) : (e && e.nimi) || '');
+const PESANIMI = { sorm1: 'left ring', sorm2: 'right ring' };
+
+U.osad.ese = L => {
+  const h = U.h, m = L.m;
+  L.liiginimi = e => { const q = R.loot && R.loot.kirjeldus ? R.loot.kirjeldus(e, m.K).find(z => z.s === 'liik') : null; return q ? q.t : (R.HARULDUS[e.h] || {}).n || ''; };
+  L.pesad = e => (R.loot && R.loot.pesad ? R.loot.pesad(e) : []);
+  L.saabSelga = e => { if (!R.loot || !R.loot.sobib || !L.pesad(e).length) return false; return !!R.loot.sobib(m.K, e, L.parimPesa(e)).ok; };
+  L.parimPesa = e => (R.loot && R.loot.parimPesa ? R.loot.parimPesa(m.K, e) : L.pesad(e).find(p => !m.K.varustus[p]) || L.pesad(e)[0]);
+  /* võrdlus seljas olevaga: { read: [{ n, tekst, hea }], pea, parem, vastu } */
+  L.vordlus = (e, pesa) => {
+    const K = m.K; if (!R.loot || !R.loot.vordle || !K || !L.pesad(e).length) return null; pesa = pesa || L.parimPesa(e); let v = []; try { v = R.loot.vordle(K, e, pesa) || []; } catch (er) { U.viga(er); }
+    const read = v.filter(q => q.protsent || q.tekst).map(q => ({ n: q.n, voti: q.voti, v: q.protsent, hea: q.protsent > 0, arv: q.protsent ? (q.protsent > 0 ? '+' : '−') + U.arv(Math.abs(q.protsent), Math.abs(q.protsent) < 10 ? 1 : 0) + '%' : '', tekst: q.tekst }));
+    const pea = read.filter(q => q.v).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]; if (pea) pea.tekst = pea.n + ' ' + pea.arv; let hin = pea ? pea.v : 0; if (R.loot.hinnang) try { hin = R.loot.hinnang(K, e, pesa); } catch (er) { /* jääb */ } return { read, pea: pea || null, parem: hin > .005 && L.saabSelga(e), vastu: K.varustus[pesa] || null, pesa, seljas: K.varustus[pesa] === e };
+  };
+  const heliks = e => { const l = U.liik(e); return ['sormus', 'solg'].includes(l) ? 'ehe' : ['ryy', 'pea', 'kindad', 'voo', 'saapad', 'raamat', 'long'].includes(l) && e.h !== 5 ? 'riie' : 'raud'; }; L.eseheli = e => L.heli(heliks(e));
+
+  /* ---------- Tegevused. Kõik kontrollivad, et ese on veel seal: topeltkoputus ei tee midagi teist korda. ---------- */
+  L.kotis = e => !!(m.K && m.K.kott.some(q => q.e === e));
+  L.selga = (e, pesa) => { const K = m.K; if (!L.kotis(e) && !Object.values(K.varustus).includes(e)) return false; const r = R.loot.varusta(K, e, pesa); if (!r || !r.ok) { L.heli('ei'); L.teade((r && r.miks) || 'You cannot wear this.', { liik: 'ei' }); return false; } L.uued.delete(e.id); L.eseheli(e); L.muutus(); L.uuendaKott && L.uuendaKott(); return true; };
+  L.maha = pesa => { const r = R.loot.votaMaha(m.K, pesa); if (!r || !r.ok) { L.heli('ei'); L.teade((r && r.miks) || 'Not possible.', { liik: 'ei' }); return false; } L.eseheli(r.ese); L.muutus(); L.uuendaKott && L.uuendaKott(); return true; };
+  L.viska = e => { const K = m.K; if (!L.kotis(e)) return false; if (e.lukus) { L.heli('ei'); L.teade('This item is locked.', { liik: 'ei' }); return false; } const q = R.loot.viska ? R.loot.viska(K, e) : (K.kott.splice(K.kott.findIndex(z => z.e === e), 1), e); if (!q) return false; L.uued.delete(e.id); const S = m.S; if (S && S.maha) { const a = Math.random() * TAU; S.maha(q, S.me.x + Math.cos(a) * 1.1, S.me.y + Math.sin(a) * 1.1); } L.heli('riie'); L.salvesta(); L.uuendaKott && L.uuendaKott(); return true; };
+
+  /* ---------- Kaart ---------- */
+  L.tykk = (e, o) => {                                                    // → element. o: { vordlus: 0|1, pesa, silt }
+    o = o || {}; const K = m.K, v = U.varv(e), read = R.loot && R.loot.kirjeldus ? R.loot.kirjeldus(e, K) : [{ t: e.nimi, s: 'nimi' }], sisu = h('div.tr-kaardisisu'), kaart = h('div.tr-kaart.h' + (e.h || 0), { style: '--c:' + v }, sisu); if (o.silt) kaart.append(h('div.tr-silt2', o.silt));
+    const nimi = read.find(q => q.s === 'nimi'), liik = read.find(q => q.s === 'liik'); sisu.append(h('div.tr-kaardipea', h('div.tr-nisk', U.eseEl(e)), h('div', h('h3', nimi ? nimi.t : U.esenimi(e)), liik ? h('p', liik.t) : null)));
+    const suur = h('div', { style: 'display:flex;flex-wrap:wrap;gap:2px 16px' }), muud = []; let onsuur = false; const lisa = (n, t, ees) => { suur.append(h('div.tr-suurarv', ees ? h('span', ees) : null, h('b', n), h('span', t))); onsuur = true; };
+    const unik = e.u && !e.tundmatu && R.loot ? (R.loot.nimega && R.loot.nimega[e.u]) || (R.loot.seitse && R.loot.seitse[e.u]) : null, lood = unik && R.lugu && R.lugu.esemed ? R.lugu.esemed[e.u] : null, maluL = [];
+    for (const q of read) {
+      if (q === nimi || q === liik) continue; if (unik && (q.s === 'malu' || (q.s === 'lugu' && (q.t === unik.omanik || (lood && lood.includes(q.t)))))) { if (q.s === 'malu') maluL.push(q.t); continue; }
+      let k; if (q.s === 'arv' && (k = /^Damage (.+?) · (.+)$/.exec(q.t))) { if (e.d) { const l = R.loot.LIIGID && R.loot.LIIGID[U.liik(e)], ki = (l && l.ki) || 1, d = R.loot.relv && K && K.varustus.relv === e ? (R.loot.relv(K) || e).d : e.d; lisa(U.arv((d[0] + d[1]) / 2 * ki, 1), 'damage per second'); } muud.push(['arv', q.t, null]); continue; }
+      if (q.s === 'arv' && (k = /^Armour (\d+)$/.exec(q.t))) { lisa(k[1], 'armour'); continue; } if (q.s === 'arv' && (k = /^Block (\d+)%$/.exec(q.t))) { lisa(k[1] + '%', 'block'); continue; } muud.push([q.s, q.t, q.c]);
+    }
+    if (onsuur) sisu.append(suur); if (o.vordlus) { const w = L.vordlusEl(e, o.pesa); if (w) sisu.append(w); }
+    let margid = null, eel = ''; for (const [s, t, c] of muud) {
+      if (s === 'mark') { if (!margid) { margid = h('div.tr-pesad'); (e.pesad || []).forEach(id => margid.append(h('span', { klass: id ? 'on' : '', html: id ? U.pildid.mark(id) : '' }))); const ty = (e.pesad || []).filter(z => !z).length; if (ty) margid.append(h('small', ty === 1 ? 'empty socket' : U.arv(ty) + ' empty sockets')); sisu.append(margid); } if (t !== 'Empty socket') sisu.append(h('div.r', { style: 'color:' + (c || '#8fe0ae') }, t)); eel = s; continue; }
+      if ((s === 'lugu' && eel !== 'lugu') || (s === 'komplekt' && eel !== 'komplekt')) sisu.append(h('div.tr-vooriba')); sisu.append(h('div.r.' + s, { style: c && s !== 'lugu' && s !== 'kiri' ? 'color:' + c : c && s === 'kiri' ? 'color:' + c : null }, s === 'hind' ? [h('span', { style: 'display:inline-flex;vertical-align:-3px;margin-right:5px;color:#e2b44c', html: U.svg('taaler') }), t] : t)); eel = s;
+    }
+    if (unik) { const kast = h('div.tr-malu'), o2 = piira(num(e.malu && e.malu.o) || 1, 1, 3); for (let i = 0; i < 3; i++) { if (i < o2) kast.append(h('div.osa.lahti', h('q', (lood && lood[i]) || (i === 0 ? unik.omanik : 'A memory has woken.')))); else if (i === o2) { const g = unik.teod && unik.teod[i - 1], n = g ? Math.min(g.n || 1, Math.floor(num(e.malu && e.malu.n))) : 0, N = g ? g.n || 1 : 1, siis = maluL.find(t => /^Then: /.test(t)); kast.append(h('div.osa.kinni', h('small', (g && R.loot.teguTekst ? R.loot.teguTekst(g) : 'This memory is still asleep') + (N > 1 ? ': ' + U.arv(n) + '\u00a0/\u00a0' + U.arv(N) : '') + '.'), N > 1 ? h('div.tr-kude', { style: 'margin:4px 0 3px' }, h('i', { style: 'width:' + (n / N * 100).toFixed(1) + '%' })) : null, siis ? h('small', { style: 'opacity:.85' }, siis) : null)); } else kast.append(h('div.osa.kinni', h('small', i === 2 ? 'The third memory comes after the second.' : 'Comes later.'))); } const hind = [...sisu.querySelectorAll('.r.hind')].pop(), p = h('div.tr-vooriba', { style: '--b:var(--p-voo-huum)' }); if (hind) { sisu.insertBefore(p, hind); sisu.insertBefore(kast, hind); } else sisu.append(p, kast); }
+    return kaart;
+  };
+  L.vordlusEl = (e, pesa) => {
+    const v = L.vordlus(e, pesa); if (!v || v.seljas) return null; if (!v.read.length) return v.vastu ? h('div.tr-vordlus', h('h4', 'As strong as ' + U.esenimi(v.vastu))) : null;
+    return h('div.tr-vordlus', h('h4', v.vastu ? 'Compared with: ' + U.esenimi(v.vastu) + (PESANIMI[v.pesa] ? ' (' + PESANIMI[v.pesa] + ')' : '') : 'This slot is empty'), v.read.filter(q => q.v).map(q => h('div', h('span', q.n), h('b', { klass: q.hea ? 'tr-hea' : 'tr-halb' }, q.arv))), v.read.filter(q => !q.v && q.tekst).map(q => h('h4', q.tekst)));
+  };
+  /* kaart üle ekraani koos nuppudega (telefon ja klõps arvutis). nupud: [element]; seljas: võrdle seljas olevaga */
+  L.naitaEset = (e, nupud, o) => { o = o || {}; const leht = h('div.tr-leht2', L.tykk(e, { vordlus: o.vordlus !== 0, pesa: o.pesa }), nupud && nupud.length ? h('div.tr-nupud', nupud) : null), kinni = L.kaardile(leht, { sulgus: o.sulgus }), si = leht.querySelector('.tr-kaardisisu'), pikk = () => si.classList.toggle('pikk', si.scrollHeight - si.scrollTop - si.clientHeight > 6); si.addEventListener('scroll', pikk, { passive: true }); pikk(); return { kinni, leht }; };
+
+  /* ---------- Vihik hiire juures (arvuti): ese ja selle kõrval seljas olev ---------- */
+  let vihik = null, vihikE = null;
+  L.vihikKinni = () => { if (vihik) vihik.remove(); vihik = null; vihikE = null; };
+  /* esemekaart hiire all: põhikaart on eseme kõrval vabal poolel; seljas oleva eseme kaart tuleb kõrvale ainult siis, kui see eset ega kotti ei kata */
+  L.vihik = (e, r, o) => {
+    if (L.puude || vihikE === e) return; L.vihikKinni(); vihikE = e; o = o || {}; const K = m.K, p = L.pesad(e), seljas = Object.values(K.varustus).includes(e), vs = !seljas && o.vordlus !== 0 ? K.varustus[L.parimPesa(e)] : null;
+    r = L.rk(r); const vasak = r.left - 16, parem = L.W - r.right - 16, lai = Math.max(vasak, parem), korge = L.H - 12, yks = L.tykk(e, { vordlus: p.length && !seljas }); vihik = h('div.tr-vihik', yks); L.kiht.kaardid.append(vihik); const laiemaks = q => { if (q.offsetHeight > korge && lai >= vihik.offsetWidth + 104) q.classList.add('lai'); }; laiemaks(yks);
+    if (vs && lai >= vihik.offsetWidth + 336) { const q = L.tykk(vs, { silt: 'Worn' }); vihik.append(q); laiemaks(q); }
+    const kk = piira(korge / vihik.offsetHeight, .7, 1), w = vihik.offsetWidth * kk, hh = vihik.offsetHeight * kk, vasakul = vasak >= w || vasak >= parem; if (vasakul) vihik.style.flexDirection = 'row-reverse'; if (kk < 1) { vihik.style.transformOrigin = '0 0'; vihik.style.transform = 'scale(' + kk + ')'; }
+    vihik.style.left = piira(vasakul ? r.left - w - 10 : r.right + 10, 6, Math.max(6, L.W - w - 6)) + 'px'; vihik.style.top = piira(r.top - 30, 6, Math.max(6, L.H - hh - 6)) + 'px';
+  };
+
+  /* ---------- Sädemed ---------- */
+  const sademed = (kiht, varv, n, x, y, o) => {
+    o = o || {}; const cv = h('canvas.sademed'), d = U.dpr(); cv.width = L.W * d; cv.height = L.H * d; kiht.insertBefore(cv, kiht.firstChild); const c = cv.getContext('2d'), P = [], V = U.rgb(varv); c.scale(d, d);
+    const lisa = k => { for (let i = 0; i < k; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 260; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, T: .7 + Math.random() * 1.2, r: .8 + Math.random() * 2.2 }); } }; lisa(n); let e0 = performance.now(), elus = true;
+    const samm = t => { if (!elus || !cv.isConnected) return; requestAnimationFrame(samm); const dt = Math.min(.05, (t - e0) / 1000); e0 = t; c.clearRect(0, 0, L.W, L.H); c.globalCompositeOperation = 'lighter'; if (o.sutt && P.length < 90 && Math.random() < dt * 26) P.push({ x: x + (Math.random() - .5) * 260, y: y + 130 + Math.random() * 60, vx: (Math.random() - .5) * 20, vy: -40 - Math.random() * 60, t: 0, T: 1.5 + Math.random() * 1.6, r: .8 + Math.random() * 1.6, sutt: 1 }); for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.t > p.T) { P.splice(i, 1); continue; } if (!p.sutt) { p.vx *= Math.exp(-dt * 2.2); p.vy = p.vy * Math.exp(-dt * 2.2) + 90 * dt; } p.x += p.vx * dt; p.y += p.vy * dt; const k = 1 - p.t / p.T; c.fillStyle = 'rgba(' + V.join() + ',' + k.toFixed(3) + ')'; c.beginPath(); c.arc(p.x, p.y, p.r * (.4 + .6 * k), 0, TAU); c.fill(); c.fillStyle = 'rgba(255,240,220,' + (k * .7).toFixed(3) + ')'; c.fillRect(p.x - .5, p.y - .5, 1, 1); } };
+    requestAnimationFrame(samm); return { lisa, stopp() { elus = false; cv.remove(); } };
+  };
+  /* kootav vöökiri: rida kasvab, kui kiri ilmub */
+  const VV = h0 => (h0 >= 5 ? 'huum' : h0 >= 4 ? 'kuld' : h0 === 3 ? 'tume' : h0 === 2 ? 'kuld' : h0 === 1 ? 'sinine' : 'must');
+  const kudum = (h0, w) => { const V = U.pildid.voo.taht, s = 3, cols = Math.ceil(w / s), cv = h('canvas', { width: cols * s, height: V.h * s, style: 'width:' + cols * s / 2 + 'px;height:' + V.h * s / 2 + 'px' }), c = cv.getContext('2d'), v = U.pildid.VARVID[VV(h0)], mm = (V.h - 1) / 2, el = h('div.tr-kudum', { style: 'height:' + V.h * s / 2 + 'px;width:' + cols * s / 2 + 'px' }, cv); let on = 0; return { el, sea(k) { const n = Math.floor(piira(k, 0, 1) * cols / 2 + .5), kk = Math.floor(cols / 2); for (; on < n; on++) for (const x of [kk + on, kk - 1 - on]) if (x >= 0 && x < cols) for (let y = 0; y < V.h; y++) U.pildid.silmus(c, x * s, y * s, s, v[V.f(x - kk, y - mm)]); } }; };
+
+  /* ---------- Äratundmise hetk: valgus libiseb üle eseme, kiri ilmub rida-realt. valmis(e) kutsutakse siis, kui mängija läheb edasi. ---------- */
+  L.aratund = (e, valmis, o) => {
+    o = o || {}; const K = m.K, h0 = e.h || 0, v = U.varv(e), vanaN = U.esenimi(e); if (e.tundmatu && R.loot.tunne) R.loot.tunne(e, K); L.salvesta(); L.hetk = 'aratund'; L.lukusta(260); L.vihikKinni(); if (!o.vaikne) L.heli('aratund');                      // vaikne: karastamisel kõlab juba tulemuse enda heli
+    const kuma = h('div.tr-kuma'), pilt = h('canvas'), nimi = h('h3', vanaN), read = h('div.tr-read'), nupud = h('div.tr-nupud', { style: 'visibility:hidden;width:min(100%,360px)' }), ko = kudum(h0, 280), laud = h('div.tr-laud', kuma, h('div.tr-suurpilt', pilt), nimi, ko.el, read), kiht = h('div.tr-kiht.tr-aratund', { style: '--c:' + v + ';pointer-events:auto' }, laud, nupud); nimi.style.cssText = 'color:#8d8574;text-shadow:none;position:relative'; L.kiht.kaardid.append(kiht);
+    const kirj = R.loot.kirjeldus(e, K).filter(q => !['nimi', 'hind', 'malu'].includes(q.s)), V = L.madal ? 5 : L.H < 560 ? 7 : 12, valik = []; for (const q of kirj) { if (q.s === 'liik' || q.s === 'kiri' || q.s === 'erivagi' || q.s === 'needus' || (q.s === 'arv' && valik.length < 3 && !/^Only|^Level/.test(q.t)) || (q.s === 'side')) valik.push(q); } const lugu = kirj.find(q => q.s === 'lugu'); if (lugu && (e.u || h0 >= 3)) valik.push(lugu); if (valik.length > V) valik.splice(V - 1, valik.length - V);
+    const ridu = valik.map(q => { const r = h('div.r.ootel.' + q.s, q.t); read.append(r); return r; }), A = U.eseAlus(e); let t0 = performance.now(), olek = 0, jr = 0, jt = 0, sad = null, elus = true, viim = t0;
+    if (L.madal) { laud.style.cssText = 'width:min(100%,620px);display:grid;grid-template-columns:150px 1fr;column-gap:16px;align-items:center;justify-items:center;text-align:center'; laud.children[1].style.gridRow = '1 / span 3'; kuma.style.cssText = 'left:75px'; }
+    const kesk = () => { const b = L.rk(pilt); return [b.left + b.width / 2, b.top + b.height / 2]; };
+    const avane = () => { olek = 1; jt = .35; nimi.textContent = ''; nimi.style.cssText = 'position:relative'; const n = U.esenimi(e); if (h0 >= 4) [...n].forEach((q, i) => nimi.append(h('span', { style: 'display:inline-block;white-space:pre;animation:tr-ilmub .5s both ' + i * 45 + 'ms' }, q))); else nimi.append(h('span.tr-ilmub', { style: 'animation-duration:.6s;display:inline-block' }, n)); const [x, y] = kesk(); sad = sademed(kiht, v, [8, 18, 34, 46, 80, 130][h0], x, y, { sutt: h0 >= 4 }); if (!o.vaikne) L.heli('leid' + Math.max(1, h0));
+      if (kuma.animate) { kuma.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.25)', offset: .3 }, { opacity: .3 + h0 * .11, transform: 'scale(1)' }], { duration: 1100, fill: 'forwards', easing: 'ease-out' }); if (h0 >= 4 && L.seade('varin')) laud.animate([{ transform: 'none' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(5px,-2px)' }, { transform: 'translate(-3px,-2px)' }, { transform: 'none' }], { duration: 260 }); } else kuma.style.opacity = .6; };
+    const lopeta = () => { if (olek === 2) return; if (olek === 0) avane(); olek = 2; ridu.forEach(r => r.classList.remove('ootel')); ko.sea(1); nupud.style.visibility = ''; if (nupud.animate) nupud.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 250 }); L.lukusta(200); };
+    const kinni = () => { elus = false; if (sad) sad.stopp(); kiht.remove(); L.hetk = L.hetkeKlahv = null; L.lukusta(200); if (valmis) valmis(e); L.uuenda(); }; L.hetkeKlahv = () => { if (L.lukus()) return; if (olek < 2) lopeta(); else kinni(); };      // Esc: kõigepealt kiri lõpuni, siis kinni
+    const saab = L.kotis(e) && L.saabSelga(e), vv = saab ? L.vordlus(e) : null; if (saab) nupud.append(L.nupp(L.paneSona(e), () => { kinni(); L.selga(e); }, { pea: vv && vv.parem ? 1 : 0, lisa: vv && vv.pea && vv.pea.v ? vv.pea.tekst : '', heli: null, kindel: 1 })); nupud.append(L.nupp(o.edasi || 'Continue', kinni, { pea: !(vv && vv.parem), kindel: 1 }));
+    kiht.addEventListener('click', ev => { if (ev.target.closest('.tr-nupp') || L.lukus()) return; lopeta(); });
+    const samm = t => { if (!elus) return; requestAnimationFrame(samm); const dt = Math.min(.05, (t - viim) / 1000); viim = t; const T = (t - t0) / 1000; let l, amb, dif, aar = .5; if (olek === 0) { const k = piira((T - .25) / 1.15, 0, 1); l = [-2.4 + 4.8 * k, .5, .55]; amb = .04 + .05 * k; dif = 1.15 * Math.sin(piira(k, .02, .98) * Math.PI); aar = .15; if (k >= 1) avane(); } else { const q = T * .9; l = [-.55 + Math.sin(q) * .45, .62 + Math.cos(q * .7) * .2, .62]; amb = .52; dif = 1.05; aar = .75; } U.valgustaEse(A, pilt, { l, amb, dif, aar, varv: v, kuma: h0 === 5 && olek ? .55 + .35 * Math.sin(T * 3) : 0, kumaPakist: olek ? 1 : 0 });
+      if (olek === 1) { jt -= dt; ko.sea((jr + piira(1 - jt / .4, 0, 1)) / (ridu.length || 1)); if (jt <= 0) { if (jr < ridu.length) { ridu[jr].classList.remove('ootel'); const s = valik[jr].s; jr++; jt = s === 'lugu' ? .9 : s === 'erivagi' ? .75 : s === 'liik' ? .3 : .34; L.heli('riie'); } else lopeta(); } } };
+    requestAnimationFrame(samm); return { lopeta, kinni };
+  };
+
+  /* ---------- Mälestus ärkab: raud mäletab ---------- */
+  L.malestus = (e, osa, valmis) => {
+    const K = m.K, v = U.varv(e), u = R.loot.nimega && R.loot.nimega[e.u] || R.loot.seitse && R.loot.seitse[e.u] || {}, lood = R.lugu && R.lugu.esemed && R.lugu.esemed[e.u], tekst = (lood && lood[osa - 1]) || u.omanik || ''; L.hetk = 'malestus'; L.lukusta(500);
+    const pilt = h('canvas'), sonad = tekst.split(/\s+/).filter(Boolean).map((q, i) => h('span', { style: 'display:inline-block;margin-right:.26em;animation:tr-ilmub .7s both ' + (500 + i * 85) + 'ms' }, q)), anded = osa > 1 && R.loot.osaTekstid ? R.loot.osaTekstid(e, K, osa) : [], ri = R.loot.erivagi ? R.loot.erivagi(e, K) : [];
+    const kiht = h('div.tr-kiht.tr-aratund', { style: '--c:' + v + ';pointer-events:auto' }, h('div.tr-laud', h('div.tr-kuma', { style: 'opacity:.7;transform:none' }), h('div.tr-suurpilt', pilt), h('h3.tr-ilmub', { style: 'position:relative' }, U.esenimi(e) + (R.loot.mitmus && R.loot.mitmus(e) ? ' remember' : ' remembers')), h('div.tr-kudum', { style: 'height:20px;width:150px;background:var(--p-voo-huum) 50% 50%/auto 9px repeat-x' }), h('div.tr-read', h('div.r.lugu', { style: 'font-size:20px;max-width:24em;margin:0 auto' }, sonad), anded.length ? h('div.r.kiri.tr-ilmub', { style: 'animation-delay:' + (900 + sonad.length * 85) + 'ms' }, 'New power: ' + anded.join('; ')) : null, ri.length ? h('div.r.erivagi.tr-ilmub', { style: 'animation-delay:' + (1200 + sonad.length * 85) + 'ms' }, ri[0]) : null)), h('div.tr-nupud', { style: 'width:min(100%,300px)' }, L.nupp('Continue', () => kinni(), { pea: 1, kindel: 1 }))); L.kiht.kaardid.append(kiht);
+    if (L.madal) { const q = kiht.firstChild; q.style.cssText = 'width:min(100%,680px);display:grid;grid-template-columns:150px 1fr;column-gap:16px;align-items:center;justify-items:center;text-align:center'; q.children[1].style.gridRow = '1 / span 3'; q.children[0].style.left = '75px'; }
+    let elus = true, sad = null; const A = U.eseAlus(e), kinni = () => { elus = false; if (sad) sad.stopp(); kiht.remove(); L.hetk = L.hetkeKlahv = null; L.lukusta(200); if (valmis) valmis(); L.uuenda(); }; L.hetkeKlahv = () => { if (!L.lukus()) kinni(); }; setTimeout(() => { if (!elus) return; const b = L.rk(pilt); sad = sademed(kiht, '#ff8a4a', 46, b.left + b.width / 2, b.top + b.height / 2, { sutt: 1 }); }, 60); L.heli('leid' + (osa >= 3 ? 5 : 4));
+    const samm = t => { if (!elus) return; requestAnimationFrame(samm); const T = t / 1000; U.valgustaEse(A, pilt, { l: [Math.sin(T * .8) * .7, .55, .6], amb: .4, dif: 1.1, aar: 1, varv: '#ff8a4a', kuma: .35 + .25 * Math.sin(T * 2.4) }); }; requestAnimationFrame(samm);
+  };
+  const ootel = []; L.on('malestus', e => { if (!e.ese) return; if (e.tuntud || !(e.osa > 1)) { L.leiuKaart(e.ese); L.loosung(U.esenimi(e.ese), 'Now you know what it is.', { lyhike: 1 }); return; } L.uued.add(e.ese.id); ootel.push(e); L.loosung(U.esenimi(e.ese), 'Iron remembers.', { huum: 1, lyhike: 1 }); L.heli('leid4'); });
+  let rahu = 0; L.igal(dt => { if (!ootel.length) return; rahu = L.ohtLahedal || L.avatud ? 0 : rahu + dt; if (rahu > 2.2 && m.S && m.S.me && !m.S.me.surnud) { rahu = 0; const e = ootel.shift(); L.vabasta(); L.malestus(e.ese, e.osa); } });
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = R;
+})(typeof window !== 'undefined' ? window : globalThis);

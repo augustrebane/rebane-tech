@@ -245,5 +245,6 @@ E.side_nimi = { kirjeldus: p => 'Võlg: üks surmahoop jääb tulemata, aga pär
 E.side_kaksik = { kirjeldus: p => p[0] + '% võimalus, et tabamus lööb kaks korda.', tabas(S, o, info, p) { if (oma(info) || S.rnd() * 100 >= p[0]) return; const n = info.n, l = info.liik; S.hiljem(.1, () => otse(S, o, n, l)); } };
 E.needus_kaibaja = { kirjeldus: p => 'Iga ' + p[0] + ' sekundi järel tuleb keegi su selja taha ja tahab oma asja tagasi.', samm(S, dt, p) { const q = m(S, 'needus_kaibaja'), me = S.me; if (S.kaart.rahulik || me.surnud || S.boss || !iga(S, q, dt, p[0])) return; const o = S.kutsu(R.koletised && R.koletised.nimetu ? 'nimetu' : 'kodukaija', me.x - Math.cos(me.suund) * 3, me.y - Math.sin(me.suund) * 3, { kes: 'kuri', kestus: 40 }); if (o) { o.kutsutud = 1; S.fx({ k: 'udu', x: o.x, y: o.y, r: 1, t: .8 }); S.teata({ k: 'teade', tekst: '„Anna tagasi."' }); } } };
 
+for (const id in E) { const f = E[id].kirjeldus; if (f) E[id].kirjeldus = p => R.yksus(f(p)); }
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

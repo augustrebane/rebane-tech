@@ -1,13 +1,26 @@
 'use strict';
 /* VI Taevaraud: 2,5D rüüstamis-RPG. See fail ainult registreerib mängu ja laeb ülejäänu alles siis, kui mäng käivitatakse.
-   Mäng ise on kaustas demo/rpg/, lepingud ja lugu kaustas rpg/. */
+   Mäng ise on kaustas demo/rpg/, lepingud ja lugu kaustas rpg/.
+   Keeled: eestikeelne kood on allikas; kaustas demo/rpg/en/ on samad failid inglise tekstidega (teeb rpg/inglise/tolge.js). Keelt vahetades laetakse moodulid uuesti ja mäng algab avalehelt. */
 {
 const FAILID = ['alus', 'versioon', 'asjad', 'reeglid', 'oskused', 'koletised', 'koletised-bossid', 'sim-ruum', 'sim-lahing', 'sim-meel', 'sim', 'loot-andmed', 'loot-nimega', 'loot', 'loot-eri', 'loot-sepp', 'valimus', 'kunst/valimus',
   'lugu', 'lugu-dialoogid', 'lugu-koodeks', 'lugu-esemed', 'maailm', 'maailm-ehitaja', 'maailm-asustus', 'maailm-seaded', 'maailm-valjas', 'maailm-sees', 'maailm-kyla', 'yl', 'kaev', 'koju', 'konto',
-  'mootor-sheiderid', 'mootor-tekstuurid', 'mootor-fx', 'mootor', 'heli', 'liides.css', 'liides-pildid', 'liides-ikoonid', 'liides', 'liides-hud', 'liides-sildid', 'liides-sisend', 'liides-ese', 'liides-kott', 'liides-kangelane', 'liides-saar', 'liides-kaart', 'liides-raamat', 'liides-kyla', 'liides-sepp', 'liides-konto', 'liides-ekraanid', 'mang'];
+  'mootor-sheiderid', 'mootor-tekstuurid', 'mootor-fx', 'mootor', 'heli', 'liides.css', 'liides-pildid', 'liides-ikoonid', 'liides', 'liides-hud', 'liides-sildid', 'liides-sisend', 'liides-ese', 'liides-lava', 'liides-kott', 'liides-kangelane', 'liides-kohamargid', 'liides-saar', 'liides-kaart', 'liides-raamat', 'liides-kyla', 'liides-sepp', 'liides-konto', 'liides-ekraanid', 'mang'];
+/* failid, millel on kaustas rpg/en/ ingliskeelne paar (test f6-inglise.js kontrollib, et nimekiri on täpne) */
+const EN = new Set(['alus', 'versioon', 'reeglid', 'oskused', 'koletised', 'koletised-bossid', 'sim-lahing', 'sim', 'loot-andmed', 'loot-nimega', 'loot', 'loot-eri', 'loot-sepp',
+  'lugu', 'lugu-dialoogid', 'lugu-koodeks', 'lugu-esemed', 'maailm', 'maailm-ehitaja', 'maailm-asustus', 'maailm-seaded', 'maailm-valjas', 'maailm-sees', 'maailm-kyla', 'yl', 'kaev', 'koju', 'konto',
+  'liides', 'liides-hud', 'liides-sildid', 'liides-sisend', 'liides-ese', 'liides-lava', 'liides-kott', 'liides-kangelane', 'liides-saar', 'liides-kaart', 'liides-raamat', 'liides-kyla', 'liides-sepp', 'liides-konto', 'liides-ekraanid', 'mang']);
 
-const laadija = {};
-const lae = f => laadija[f] || (laadija[f] = new Promise((ok, ei) => { const s = document.createElement('script'); s.src = 'rpg/' + f + '.js'; s.async = false; s.onload = ok; s.onerror = () => { delete laadija[f]; ei(new Error('fail jäi laadimata: ' + f)); }; document.head.appendChild(s); }));
+let laadija = {}, laetud = null, jarg = Promise.resolve();
+const lae = f => laadija[f] || (laadija[f] = new Promise((ok, ei) => { const L = laadija, s = document.createElement('script'); s.src = 'rpg/' + (laetud === 'en' && EN.has(f) ? 'en/' : '') + f + '.js'; s.async = false; s.onload = ok; s.onerror = () => { delete L[f]; ei(new Error((laetud === 'en' ? 'a file did not load: ' : 'fail jäi laadimata: ') + f)); }; document.head.appendChild(s); }));
+/* Kõik moodulid ühes keeles. Enne uue keele laadimist oodatakse poolelioleva laadimise lõppu, muidu läheksid keeled segi. */
+const laeKeel = keel => { const t = jarg.then(() => { if (laetud !== keel) { laetud = keel; laadija = {}; window.RPG = undefined; } return Promise.allSettled(FAILID.map(lae)); }); jarg = t; return t.then(v => { const m = v.find(q => q.status === 'rejected'); if (m) throw m.reason; }); };
+const INGLISE = {
+  idea: 'An old-school 2.5D RPG: loot, listen to the stories of things, and find the names that someone took away.',
+  how: 'action loot RPG',
+  intro: 'Autumn 1711, a year after the plague. On the island of Loojasaar the sun no longer rises and the dead cannot find their way home, because no one remembers their names. Choose a hero, fight, collect items and read their stories: iron remembers what people forget. Plays on phone and computer.',
+  unit: v => 'Level ' + v
+};
 
 Arcade.add({
   id: 'taevaraud', no: 'VI', big: true, lai: true, name: 'Taevaraud', group: 'Täismängud', failid: FAILID, esile: 1, kaas: window.RPG_KAAS,
@@ -15,17 +28,21 @@ Arcade.add({
   how: 'rüüstamis-RPG',
   intro: 'Sügis 1711, aasta pärast katku. Loojasaarel ei tõuse enam päike ja surnud ei leia koju, sest keegi ei mäleta nende nimesid. Vali kangelane, võitle, kogu esemeid ja loe nende lugusid: raud mäletab, mille inimene unustab. Mängitav nii telefonis kui ka arvutis.',
   unit: v => 'Tase ' + v,
+  en: INGLISE, keel: disk => { const s = disk.load(); return s && s.seaded && s.seaded.keel === 'en' ? 'en' : 'et'; },
   icon: '<path d="M24 3 l5 12 l-3 21 h-4 l-3 -21 z"/><path d="M14 36 h20 M24 36 v8 M20 45 h8"/><path d="M24 14 l-2 6 l4 4 l-3 7"/>',
   make(env) {
-    const g = { over: false, won: false, score: 0, hud: '', result: '', again: 'Jätka mängu', omaKlahvid: true };
+    const T = (et, en) => (env.keel === 'en' ? en : et);
+    const g = { over: false, won: false, score: 0, hud: '', result: '', again: T('Jätka mängu', 'Continue playing'), omaKlahvid: true };
     let kast = null, mang = null, viga = null, elus = true;
     const naita = t => { if (kast && !mang) kast.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#d9cdb4;font:500 17px/1.5 Georgia,serif;white-space:pre-line">' + t + '</div>'; };
     function kaivita() {
       kast = document.createElement('div'); kast.id = 'rpg'; kast.style.cssText = 'position:absolute;inset:0;overflow:hidden;background:#07090a;touch-action:none;-webkit-user-select:none;user-select:none';
       document.getElementById('stage').insertBefore(kast, document.getElementById('ov')); naita('Taevaraud');
-      const eiAvane = e => { viga = e; naita('Mängu ei saanud avada.\n' + e.message + '\n\nLae leht uuesti.'); if (window.console) console.error(e); };
-      const alusta = () => { if (!elus) return; kast.textContent = ''; try { mang = RPG.mang.loo(kast, env, { lahku: () => g.leave(), uuesti: () => { const m = mang; mang = null; if (m) m.havita(); alusta(); } }); } catch (e) { eiAvane(e); } };      // uuesti: nupp abiekraanil, kui graafika kadus
-      Promise.all(FAILID.map(lae)).then(alusta, eiAvane);
+      const eiAvane = e => { viga = e; naita(T('Mängu ei saanud avada.\n', 'The game could not be opened.\n') + e.message + T('\n\nLae leht uuesti.', '\n\nReload the page.')); if (window.console) console.error(e); };
+      const kinni = () => { const m = mang; mang = null; if (m) m.havita(); };
+      const alusta = () => { if (!elus) return; kast.textContent = ''; try { mang = RPG.mang.loo(kast, env, { lahku: () => g.leave(), uuesti: () => { kinni(); alusta(); }, keelde: k => { kinni(); env.keelde(k); g.again = T('Jätka mängu', 'Continue playing'); naita('Taevaraud'); ava(); } }); } catch (e) { eiAvane(e); } };      // uuesti: nupp abiekraanil, kui graafika kadus
+      const ava = () => laeKeel(env.keel).then(alusta, eiAvane);
+      ava();
     }
     g.update = dt => { if (!kast) kaivita(); if (mang) mang.samm(dt); };
     g.draw = c => { c.fillStyle = '#07090a'; c.fillRect(0, 0, env.W, env.H); };
@@ -34,7 +51,7 @@ Arcade.add({
     g.leave = () => {
       if (g.over) return; const p = mang && mang.profiil, k = p ? p.kangelased : []; if (mang) mang.lahkumas(); const kontole = mang && mang.konto && mang.konto.olek === 'korras';
       g.score = k.reduce((m, q) => Math.max(m, q.tase || 0), 0); g.won = k.some(q => q.edu && q.edu.lipud && q.edu.lipud.lopp);
-      g.result = k.length ? 'Kangelased ootavad: ' + k.slice(0, 3).map(q => (q.nimi || '———') + ' (tase ' + q.tase + ')').join(', ') + (kontole ? '. Kõik on salvestatud sellesse seadmesse ja läheb ka sinu Claude’i kontole.' : '. Kõik on salvestatud sellesse seadmesse.') : 'Kangelast sul veel ei ole.';
+      g.result = k.length ? T('Kangelased ootavad: ', 'Your heroes are waiting: ') + k.slice(0, 3).map(q => (q.nimi || '———') + T(' (tase ', ' (level ') + q.tase + ')').join(', ') + (kontole ? T('. Kõik on salvestatud sellesse seadmesse ja läheb ka sinu Claude’i kontole.', '. Everything is saved on this device and also goes to your Claude account.') : T('. Kõik on salvestatud sellesse seadmesse.', '. Everything is saved on this device.')) : T('Kangelast sul veel ei ole.', 'You do not have a hero yet.');
       g.over = true; g.havita();
     };
     g.havita = () => { elus = false; if (mang) { const m = mang; mang = null; m.havita(); } if (kast) { kast.remove(); kast = null; } g.update = () => {}; };

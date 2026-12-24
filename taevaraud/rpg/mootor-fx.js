@@ -147,15 +147,15 @@ void main() {
 F.osake = PEA + `in vec2 vUv; in vec4 vC; flat in vec4 vP; in vec2 vK; uniform sampler2D uAtlas; out vec4 o; void main() { vec4 m = textureLod(uAtlas, vUv, 0.); float a = m.r * vC.a; if (a < .004) discard; vec3 c = vC.rgb * mix(1., m.g, .85); if (vP.x > .5) c = mix(c, vec3(max(c.r, max(c.g, c.b)) * 1.15), m.b * .45) * (1. + m.b * 1.4); o = vec4(c * a, vP.x > .5 ? a * .06 : a); }`;
 
 /* ---------- Ilm: kõik arvutatakse eksemplari numbrist ja ajast ---------- */
-V.ilm = PEA + VS + `uniform vec4 uIlm; uniform vec4 uKoht; uniform sampler2D uL0, uL1, uL2, uNah, uMyra; out vec2 vUv; out vec4 vC; flat out vec4 vP;   // uIlm: liik, arv, tugevus, –; uKoht: kaamera x, y, ulatus s ja d ühikutes
-vec4 h4(float n) { vec4 p = fract(vec4(n) * vec4(.1031, .1030, .0973, .1099) + vec4(.11, .37, .61, .83)); p += dot(p, p.wzxy + 33.33); return fract((p.xxyz + p.yzzw) * p.zywx); }
+const H4 = `vec4 h4(float n) { vec4 p = fract(vec4(n) * vec4(.1031, .1030, .0973, .1099) + vec4(.11, .37, .61, .83)); p += dot(p, p.wzxy + 33.33); return fract((p.xxyz + p.yzzw) * p.zywx); }
+`;
+V.ilm = PEA + VS + H4 + `uniform vec4 uIlm; uniform vec4 uKoht; uniform sampler2D uL0, uL1, uL2, uNah, uMyra; out vec2 vUv; out vec4 vC; flat out vec4 vP;   // uIlm: liik, arv, tugevus, –; uKoht: kaamera x, y, ulatus s ja d ühikutes
 void main() {
-  int k = int(uIlm.x + .5); float n = float(gl_InstanceID), T = uSyg.z; vec4 h = h4(n + 1.), g = h4(n * 1.7 + 91.); vec2 q = nurk() * 2. - 1.; float L = k == 0 ? 8. : k == 1 ? 5.5 : 4.5, v = k == 0 ? 13. : k == 1 ? .85 + g.x * .5 : k == 2 ? .35 + g.x * .25 : k == 3 ? .8 + g.x * .4 : k == 4 ? -(.5 + g.x * .8) : .04 + g.x * .05;
-  float per = L / abs(v) * (k == 0 ? 1. : 1.25), f = fract(T / per + h.z), nr = floor(T / per + h.z); vec4 j = h4(n * 3.1 + nr * 17.3 + 7.); float z = v > 0. ? L - f * per * v : f * L * .8; if (k == 5) z = .15 + h.z * 2.6 + sin(T * .3 + h.x * 20.) * .2;
+  int k = int(uIlm.x + .5); float n = float(gl_InstanceID), T = uSyg.z; vec4 h = h4(n + 1.), g = h4(n * 1.7 + 91.); vec2 q = nurk() * 2. - 1.; float L = k == 1 ? 5.5 : 4.5, v = k == 1 ? .85 + g.x * .5 : k == 2 ? .35 + g.x * .25 : k == 3 ? .8 + g.x * .4 : k == 4 ? -(.5 + g.x * .8) : .04 + g.x * .05;
+  float per = L / abs(v) * 1.25, f = fract(T / per + h.z), nr = floor(T / per + h.z); vec4 j = h4(n * 3.1 + nr * 17.3 + 7.); float z = v > 0. ? L - f * per * v : f * L * .8; if (k == 5) z = .15 + h.z * 2.6 + sin(T * .3 + h.x * 20.) * .2;
   vec2 sd = vec2(j.x, j.y); if (k == 5) sd = h.xy; vec2 U = uKoht.zw, kk = vec2(uKoht.x + uKoht.y, uKoht.x - uKoht.y); vec2 tr = vec2(k == 5 ? T * .05 * (g.z - .3) : 0., k == 5 ? T * .03 * (g.w - .5) : 0.); sd = (fract(sd + (k == 5 ? tr : vec2(0.)) - kk / U + .5) - .5) * U + kk; vec3 p = vec3((sd.x + sd.y) * .5, (sd.x - sd.y) * .5, max(z, .02)); bool maas = z <= .02;
-  float tu = uMuu.y; if (!maas && k > 0) { float a = T * (.9 + g.y) + h.w * 20.; p.xy += vec2(sin(a), cos(a * .8 + 1.)) * (k == 1 ? .42 : k == 4 ? .30 : .22) + vec2(.35, .15) * tu * f * per * (k == 1 ? .5 : .25); }
+  float tu = uMuu.y; if (!maas) { float a = T * (.9 + g.y) + h.w * 20.; p.xy += vec2(sin(a), cos(a * .8 + 1.)) * (k == 1 ? .42 : k == 4 ? .30 : .22) + vec2(.35, .15) * tu * f * per * (k == 1 ? .5 : .25); }
   vec2 iso = isoks(p); float d = p.x - p.y; vec2 lu = vec2(p.x + p.y, d) * uLraam.xy + uLraam.zw; vec2 nh = textureLod(uNah, lu, 0.).rg; vec3 l0 = vec3(textureLod(uL0, lu, 0.).r, textureLod(uL1, lu, 0.).r, textureLod(uL2, lu, 0.).r), W = uTaust.rgb * 1.4 + uKuuV.rgb * .8 + l0 * .55; float al = 1., lis = 0.; int lh = 0; vec2 s = vec2(4.);
-  if (k == 0) { if (h.w < .30) { float e = fract(T * 2.2 + h.z * 7.); p.z = .02; vec4 y = h4(n * 5.3 + floor(T * 2.2 + h.z * 7.)); sd = (fract(y.xy - kk / U + .5) - .5) * U + kk; p = vec3((sd.x + sd.y) * .5, (sd.x - sd.y) * .5, .02); iso = isoks(p); d = p.x - p.y; lu = vec2(p.x + p.y, d) * uLraam.xy + uLraam.zw; nh = textureLod(uNah, lu, 0.).rg; l0 = vec3(textureLod(uL0, lu, 0.).r, textureLod(uL1, lu, 0.).r, textureLod(uL2, lu, 0.).r); W = uTaust.rgb * 1.4 + uKuuV.rgb * .8 + l0 * .55; lh = 12; s = vec2(1.5 + e * 7.) * vec2(1., .5); al = (1. - e) * .55; iso += q * s; vC = vec4(W * .9 + .01, al * nh.g * nh.r); } else { vec2 dir = normalize(vec2(.10 * tu, 1.)); iso += dir * q.x * 13. + vec2(-dir.y, dir.x) * q.y * 1.1; lh = 0; vC = vec4(W * 1.1 + .012, .34 * nh.g * mix(.25, 1., nh.r)); if (z <= .05) vC.a = 0.; } vUv = (vec2(float(lh & 3), float(lh >> 2)) + q * .5 + .5) / 4.; vP = vec4(0.); gl_Position = klipp(iso, d + .4); return; }
   if (k == 1) { lh = g.z < .5 ? 8 : 9; float w = T * (1.6 + g.y * 2.) + h.x * 9., b = maas ? .75 : cos(w * 1.3); float a = maas ? h.w * 6.28 : sin(w) * 1.2 + h.w * 6.28; vec2 e = vec2(q.x * (abs(b) * .85 + .15), q.y) * (2.6 + g.w * 2.2); iso += mat2(cos(a), sin(a), -sin(a), cos(a)) * e * vec2(1., maas ? .6 : 1.); vec3 c = mix(vec3(.62, .36, .06), vec3(.42, .16, .04), g.x); c = mix(c, vec3(.30, .20, .08), step(.75, g.y)); vC = vec4(c * W * (.75 + .45 * b), 1.); al = smoothstep(0., .05, f) * smoothstep(1., .82, f); }
   else if (k == 2) { lh = 13; float a = T * (g.y - .5) * 2. + h.w * 6.28; iso += mat2(cos(a), sin(a), -sin(a), cos(a)) * q * (1.6 + g.w * 2.2); float hq = step(.88, g.z); vC = vec4(mix(vec3(.34, .32, .31) * W, vec3(1.6, .5, .1), hq), 1.); al = .85 * smoothstep(0., .05, f) * smoothstep(1., .8, f); }
   else if (k == 3) { lh = 0; iso += q * (1.8 + g.w * 2.4); vC = vec4(vec3(.85, .9, 1.) * W * 1.3, 1.); al = .85 * smoothstep(0., .05, f) * smoothstep(1., .8, f); }
@@ -164,6 +164,30 @@ void main() {
   vC.a *= al * nh.g * mix(.1, 1., nh.r) * uIlm.z; vP = vec4(lis, 0., 0., 0.); vUv = (vec2(float(lh & 3), float(lh >> 2)) + vec2(q.x, -q.y) * .49 + .5) / 4.; gl_Position = klipp(iso, d + .5);
 }`;
 F.ilm = PEA + `in vec2 vUv; in vec4 vC; flat in vec4 vP; uniform sampler2D uAtlas; out vec4 o; void main() { vec4 m = textureLod(uAtlas, vUv, 0.); float a = m.r * vC.a; if (a < .004) discard; o = vec4(vC.rgb * mix(1., m.g, .8) * a, vP.x > .5 ? 0. : a); }`;
+
+/* ---------- Vihm: peen piisk langeb tuule suunas ja lõpeb seal, kus ta maad tabab; üksik tilk ei tohi silma hakata. Jutt helendab ainult lampide valguses. Vihma kannab märg maa: lombid ja piiskade ringid neis joonistab maapinna šeider (uLomp),
+   siin on ainult jutid ja kõval märjal maal paar tillukest pritset; murul kaob piisk ära. ---------- */
+V.vihm = PEA + VS + H4 + `uniform vec4 uIlm, uKoht; uniform vec4 uMarg[2]; uniform sampler2D uL0, uL1, uL2, uNah, uMyra; uniform usampler2D uPind; out vec2 vK; out vec3 vC; flat out vec4 vP;   // uIlm: –, arv, tugevus; uKoht: kaamera x, y, ulatus s ja d ühikutes; uMarg: pindade märgus; vP: liik (0 jutt, 2 pritsmed), alfa, vanus, seeme
+void main() {
+  float n = float(gl_InstanceID), T = uSyg.z; vec4 h = h4(n + 1.); vec2 q = nurk() * 2. - 1., U = uKoht.zw, kk = vec2(uKoht.x + uKoht.y, uKoht.x - uKoht.y);
+  const float L = 9.; float v = mix(12., 16., h.y), kukub = L / v, per = kukub + .22, a = T / per + h.z, f = fract(a) * per; vec4 j = h4(n * 3.1 + mod(floor(a), 911.) * 17.3 + 7.);
+  vec2 sd = (fract(j.xy - kk / U + .5) - .5) * U + kk; vec3 p = vec3((sd.x + sd.y) * .5, (sd.x - sd.y) * .5, max(L - f * v, 0.)); float d = p.x - p.y; vec2 iso = isoks(vec3(p.xy, 0.)), lu = vec2(sd.x, d) * uLraam.xy + uLraam.zw, nh = textureLod(uNah, lu, 0.).rg;
+  vec3 l0 = vec3(textureLod(uL0, lu, 0.).r, textureLod(uL1, lu, 0.).r, textureLod(uL2, lu, 0.).r), W = uTaust.rgb * 1.1 + uKuuV.rgb * .55; float px = 1. / uSyg.w, hoog = textureLod(uMyra, vec2(T * .011, .37), 0.).r, tihe = smoothstep(.20, .70, textureLod(uMyra, p.xy * .021 - vec2(T * .035, T * .012), 0.).g), al, kalle = uMuu.y * (.05 + .20 * max(hoog - .25, 0.) + .030 * (h.x - .5)); vP = vec4(0., 0., 0., j.z);
+  if (f < kukub) {      // jutt: tuhm ja pikk nagu pikal säril, kaugemad peenemad
+    bool ligi = h.w > .72; float pikk = ligi ? 30. + 20. * j.w : 15. + 13. * j.w, lai = ligi ? .34 : .25, w = max(lai, px * .62); al = (ligi ? .070 : .092) * lai / w * smoothstep(0., .12, f);
+    vec2 s = normalize(vec2(kalle, 1.)); iso -= vec2(kalle, 1.) * p.z * PZ; iso += s * (q.x - 1.) * pikk + vec2(-s.y, s.x) * q.y * w * 1.7; vC = W * .9 + l0 * .85 * exp(-p.z * .24);
+  } else {
+    int i = int(texelFetch(uPind, clamp(ivec2(floor(p.xy)), ivec2(0), textureSize(uPind, 0) - 1), 0).r); float e = (f - kukub) / .22, m = i > 7 ? 0. : uMarg[i >> 2][i & 3]; vC = W + l0 * .8; vP = vec4(2., 0., e, j.z);
+    if (j.w < m * .9) { float s = 1.5 + 1.1 * m; iso += q * vec2(s * 1.3, s) - vec2(0., s * .75); al = (.05 + .16 * m) * (1. - e) * smoothstep(.75, .55, e); } else al = 0.;
+  }
+  vP.y = al * mix(.45, 1.2, tihe) * nh.g * mix(.25, 1., nh.r) * uIlm.z; vK = q; gl_Position = vP.y < .003 ? vec4(3., 3., 3., 1.) : klipp(iso, d + .4);
+}`;
+F.vihm = PEA + `in vec2 vK; in vec3 vC; flat in vec4 vP; out vec4 o; float ruut(float x) { return x * x; }      // NB! pow(negatiivne, 2.) ja mõnel graafikal ka sqrt(0.) annavad NaN-i: must täpp heleda kumaga
+void main() {
+  float a = 0.; if (vP.x < .5) { float u = clamp(vK.x * .5 + .5, 0., 1.); a = exp(-ruut(vK.y) * 4.2) * u * sqrt(u + 1e-4) * smoothstep(1., .82, u) * 1.35; }
+  else { for (int i = 0; i < 3; i++) { float s = fract(vP.w * 7.3 + float(i) * .37) * 2. - 1., g = .55 + .45 * fract(vP.w * 13.7 + float(i) * .61), e = vP.z; vec2 k = (vK - vec2(s * (.15 + e * .8), .8 - (e * 3.4 - e * e * 3.6) * g * 1.7)) * vec2(1.25, 1.); a += exp(-dot(k, k) * 46.) * (1. - .3 * float(i)); } a += .5 * exp(-ruut(vK.x * 1.5) - ruut((vK.y - .82) * 6.)) * smoothstep(.4, .0, vP.z); }
+  a *= vP.y; if (!(a > .002)) discard; o = vec4(vC * a, a * .30);
+}`;
 
 /* ================= Loogika ================= */
 const hex = {}; function varv(h, vaike) { if (!h) return vaike; if (typeof h !== 'string') return h; let v = hex[h]; if (!v) { const n = parseInt(h.slice(1), 16), l = c => { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }; v = hex[h] = [l(n >> 16 & 255), l(n >> 8 & 255), l(n & 255)]; } return v; }
@@ -385,14 +409,17 @@ function loo(api) {
   const korgem = (m, a, n) => { gl.bindVertexArray(m.v); api.laadi(m, a, n); };
   fx.maas = () => { if (!mn) return; const P = api.P, A = api.A; gl.useProgram(P.maafx.p); api.seo(3, A.tVesi); gl.uniform1f(P.maafx.u.uVNihe, A.ala.uputus ? .25 : .62); korgem(vo.maafx, mf, mn); api.kopeeri(mn); };
   fx.peegeldus = () => { if (!kn) return; const P = api.P; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.useProgram(P.kuma.p); gl.uniform1f(P.kuma.u.uPeegelda, 1); korgem(vo.kuma, kf, kn); api.kopeeri(kn); gl.depthMask(true); };
-  const ILM = { vihm: [0, 420, 1], lehed: [1, 46, 1], tuhk: [2, 150, 1], lumi: [3, 260, 1], sademed: [4, 90, 1], tolm: [5, 130, 1] };
+  /* Kui kergesti hüppab piisk maast tagasi: 0 = muru ja vesi, mis piisa ära neelavad */
+  const MARG = { muda: .62, tee: .5, munakivi: .55, laudtee: .5, kruus: .3, adru: .3, turvas: .25, liiv: .2, muld: .2, pold: .15, kiriku: .5, krypt: .5, ruudud: .6, raudplaat: .6, parkett: .4, tellis: .4, klaas: .7, taevapind: .5 }, marg = new Float32Array(8); let margA = null;
+  const ILM = { vihm: [0, 1250, 1], lehed: [1, 46, 1], tuhk: [2, 150, 1], lumi: [3, 260, 1], sademed: [4, 90, 1], tolm: [5, 130, 1] };
   fx.peal = () => {
     const P = api.P; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); api.seo(15, tx.leht); if (soe > 0) { soe--; if (ln < 3) { lf.fill(0, 0, 48); ln = 4; } if (!kn) { kf.fill(0, 0, 16); kn = 1; } }
     if (ln > 2) { gl.useProgram(P.lint.p); gl.bindVertexArray(vo.lint.v); api.laadi(vo.lint, lf, ln); gl.drawArrays(gl.TRIANGLE_STRIP, 0, ln); M.info.joonistusi++; }
     if (kn) { gl.useProgram(P.kuma.p); gl.uniform1f(P.kuma.u.uPeegelda, 0); korgem(vo.kuma, kf, kn); api.kopeeri(kn); }
     // osakesed: saadame ainult uued
     gl.bindBuffer(gl.ARRAY_BUFFER, vo.osake.b); if (onN > 0) { const b = OS * 4; if (onN >= N) gl.bufferSubData(gl.ARRAY_BUFFER, 0, os); else if (on0 + onN <= N) gl.bufferSubData(gl.ARRAY_BUFFER, on0 * b, os, on0 * OS, onN * OS); else { gl.bufferSubData(gl.ARRAY_BUFFER, on0 * b, os, on0 * OS, (N - on0) * OS); gl.bufferSubData(gl.ARRAY_BUFFER, 0, os, 0, (on0 + onN - N) * OS); } onN = 0; } gl.useProgram(P.osake.p); gl.bindVertexArray(vo.osake.v); api.kopeeri(N);
-    const ilm = api.A.ala.ilm, w = ilm && ILM[ilm.sadu]; if (w) { const u = P.ilm.u, k = M.kaamera, U = (api.ix1 - api.ix0) / PX + 3, D = (api.iy1 - api.iy0) / PY + 14, n = Math.round(w[1] * piira(U * D / 640, .7, 3) * (ilm.saduN || 1) * (api.kv.osakesi < 2000 ? .5 : 1)); gl.useProgram(P.ilm.p); gl.bindVertexArray(api.tyhi); gl.uniform4f(u.uIlm, w[0], n, w[2], 0); gl.uniform4f(u.uKoht, k.x + 2.5, k.y - 2.5, U, D); api.kopeeri(n); }
+    const ilm = api.A.ala.ilm, w = ilm && ILM[ilm.sadu]; if (w) { const vihm = w[0] === 0, pr = vihm ? P.vihm : P.ilm, u = pr.u, k = M.kaamera, U = (api.ix1 - api.ix0) / PX + 3, D = (api.iy1 - api.iy0) / PY + 14, n = Math.round(w[1] * piira(U * D / 640, .7, 3) * (ilm.saduN || 1) * (api.kv.osakesi < 2000 ? .5 : 1)); gl.useProgram(pr.p); gl.bindVertexArray(api.tyhi); gl.uniform4f(u.uIlm, w[0], n, w[2], 0); gl.uniform4f(u.uKoht, k.x + 2.5, k.y - 2.5, U, D);
+      if (vihm) { const A = api.A; if (margA !== A) { margA = A; marg.fill(0); A.ala.pinnad.forEach((q, i) => { if (i < 8) marg[i] = MARG[q] || 0; }); } api.seo(2, A.tPind); gl.uniform4fv(u.uMarg, marg); } api.kopeeri(n); }
   };
   return fx;
 }

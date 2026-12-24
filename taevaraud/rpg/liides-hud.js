@@ -43,7 +43,7 @@ U.Kera = function (L, liik) {
 /* ---------- Mänguvaade ---------- */
 U.osad.hud = L => {
   const h = U.h, m = L.m, hud = L.hud = h('div.tr-kiht.tr-hud'), aar = h('div.tr-aar'), teated = L.kihtTeated = h('div.tr-kiht.tr-teated'); L.juur.append(aar, hud, teated);
-  const elu = new U.Kera(L, 'elu'), vagi = new U.Kera(L, 'vagi'), tase = h('div.tr-tase.tr-num'), xp = h('div.tr-xp', h('i')), kerad = h('div.tr-kerad'), staat = h('div.tr-staat'), jalgija = h('div.tr-jalgija'), siht = h('div.tr-siht'), mini = L.miniEl = h('button.tr-mini', { 'aria-label': 'Kaart', title: 'Kaart' }, L.miniCv = h('canvas'));
+  const elu = new U.Kera(L, 'elu'), vagi = new U.Kera(L, 'vagi'), tase = h('div.tr-tase.tr-num'), xp = h('div.tr-xp', h('i')), kerad = h('div.tr-kerad'), staat = h('div.tr-staat'), jalgija = h('div.tr-jalgija'), siht = h('div.tr-siht'), mini = L.miniEl = h('button.tr-mini', { 'aria-label': 'Kaart', title: 'Kaart' }, L.miniCv = h('canvas'), h('i.tr-nr', { 'aria-hidden': 'true' }, R.versioon ? R.versioon.nr : ''));
   mini.addEventListener('click', L.klops(() => L.ava('kaart')));
 
   /* oskusnupp: { el, sea(id), seis(…) } */
@@ -102,6 +102,8 @@ U.osad.hud = L => {
     kihid();
   };
   L.mootjad.push(korralda);
+  /* Mis ekraanil juba ees on (kaart, ülesanne, nupud, kerad): teeviidad hoiavad neist eemale */
+  L.hudKastid = () => [...hud.children].flatMap(e => (e === alus || e === kerad ? [...e.children] : [e])).filter(e => e.offsetWidth > 4 && e.offsetHeight > 4).map(e => { const r = L.rk(e); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   const kihid = () => { const mang = !!m.K && !L.ekraaniNimi; hud.style.display = mang ? '' : 'none'; };
 
   /* ---------- Oskused ja joogid ---------- */
