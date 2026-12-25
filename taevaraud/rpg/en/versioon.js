@@ -17,10 +17,12 @@
    1.17 selgemad nimed: Seitsme pitser ja Pitserivaht (enne Seitsme sulg, Suluvaht), oskus Hallahoog (enne Halla), pealik (enne eliit), mölder Madis; väikeses telefonis on oskuste nimed üleni näha
    1.18 uus ülesannete jälgija: iga ülesanne on tahvel raudse sihikuga (oma nool ja kaugus), tehtud samm saab linnukese, loendur on täppidena, laused on lühemad; telefonis saab tahvlit libistada ja sihikust kokku panna; sama raam on teadetel ja kaardi loendil
    1.19 jälgija seisab paigal ja muutub sujuvalt (telefonis ei kao ta enam võitluse ajaks), maas on noole ja täppide asemel õrnalt helendav joon, keelevalik on ainult kaks lipuga nuppu;
-        koju teleportimise nupp on tegevusnuppude juures (arvutis alumisel ribal põike kõrval, telefonis jookide reas) ja külla jõutakse poe ja sepikoja vahele, kus on ka teine aidakast */
+        koju teleportimise nupp on tegevusnuppude juures (arvutis alumisel ribal põike kõrval, telefonis jookide reas) ja külla jõutakse poe ja sepikoja vahele, kus on ka teine aidakast
+   1.20 koos saab mängida kuni neljakesi: igal sõbral on ekraanil oma värv, pilt ja elurõngas, vastased on mitmele tugevamad ja sinu enda lugu läheb edasi, kui teete koos sammu, mis on ka sinul käsil; surmaekraani nupp on kohe näha ja sealt pääseb alati edasi;
+        kaetud aken või teine kaart ei katkesta enam ühendust ega ärata magavaid koletisi */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.19', aeg: '25.12.2026' };
+R.versioon = { nr: '1.20', aeg: '25.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

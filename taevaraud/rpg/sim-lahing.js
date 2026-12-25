@@ -59,11 +59,11 @@ OSAD.lahing = {
     let s = 0; for (const l in A.oalus) s += this.veereta(A.oalus[l]); v[q.liik] = s * A.kord[q.liik] * p; return v;
   },
   /* Koletise kahju: kordaja löögi kohta, liik on nimi või jaotus { raud: .5, tuli: .5 } */
-  kolKahju(o, korda, liik) { const n = o.kahju * korda * (.92 + .16 * this.rnd()); if (!liik || typeof liik === 'string') return { [liik || 'raud']: n }; const v = {}; for (const l in liik) v[l] = n * liik[l]; return v; },
+  kolKahju(o, korda, liik) { const n = o.kahju * korda * (.92 + .16 * this.rnd()) * (this.hulk > 1 ? R.reeglid.hulgaKahju(this.hulk) : 1); if (!liik || typeof liik === 'string') return { [liik || 'raud']: n }; const v = {}; for (const l in liik) v[l] = n * liik[l]; return v; },
   /* kes → siht. info: { osk, krit (true = kindel täppislöök, false = ei ole), korda, dot, pk (tabamuse kaal 0–1 lisamõjude jaoks), vap, kaugus, lask, kritL, kaugelt } */
   kahjusta(kes, siht, kahju, info) {
     if (!siht || siht.surnud || !(siht.elu > 0) || siht.kes === 'npc' || !kahju) return 0; info = info || {};
-    if (siht === this.me) return this._saan(kes, kahju, info); if (siht === this.sober) return this.koos.sobrale(kes, kahju, info);
+    if (siht === this.me) return this._saan(kes, kahju, info); if (siht.kes === 'sober') return this.koos ? this.koos.sobrale(kes, kahju, info, siht) : 0;
     if (siht.puutumatu > 0 || siht.peidus) { if (!info.dot) this.teata({ k: 'mooda', x: siht.x, y: siht.y, z: 1.2, siht: siht.id }); return 0; }
     const me = this.me, A = this.A, m = A.m, P = this.P, minult = kes === me, oma = minult || !!(kes && kes.kes === 'kaaslane'), st = siht.st, d = siht.def || {}, otse = !info.dot;
     let k = info.korda === undefined ? 1 : info.korda, krit = false;

@@ -479,7 +479,7 @@ function loo(konteiner, opt) {
   function olendid(S, dt) {
     const L = S && S.olendid, me = S && S.me; if (L) for (let i = 0; i < L.length; i++) {
       const o = L[i]; let q = vis.get(o.id); if (!q) { q = uusVis(o); vis.set(o.id, q); olL.push(q); } const mina = o === me || o.kes === 'mina', dx = o.x - q.x, dy = o.y - q.y, l = Math.sqrt(dx * dx + dy * dy), mu = o.muundus, an2 = o.anim; if (l < 2) q.tee += l; q.kiirus = sega(q.kiirus, l / Math.max(dt, 1e-3), Math.min(1, dt * 10));
-      q.x = o.x; q.y = o.y; q.z = o.z || 0; q.tempel = kaadreid; q.kes = o.kes; q.kunst = kujuPakk((mu && mu.kunst) || o.kunst || o.t); q.kihid = mu ? null : o.kihid; q.suund = o.suund || 0; q.m = o.m || 1; q.r = o.r || .35; q.surnud = o.surnud || 0; q.labip = o.labip == null ? 1 : o.labip; q.eliit = o.eliit || 0; q.st = o.st; q.tv = o.varv; q.kuma = o.kuma; q.peidus = o.peidus ? 1 : 0; q.liik = o.liik; q.sein = 0;
+      q.x = o.x; q.y = o.y; q.z = o.z || 0; q.tempel = kaadreid; q.kes = o.kes; q.kunst = kujuPakk((mu && mu.kunst) || o.kunst || o.t); q.kihid = mu ? null : o.kihid; q.suund = o.suund || 0; q.m = o.m || 1; q.r = o.r || .35; q.surnud = o.surnud || 0; q.labip = o.labip == null ? 1 : o.labip; q.eliit = o.eliit || 0; q.st = o.st; q.tv = o.varv; q.kuma = o.kuma; q.peidus = o.peidus ? 1 : 0; q.liik = o.liik; q.sein = 0; q.pesa = o.pesa || 0;
       q.anim = an2 ? an2.n : q.surnud ? 'surm' : 'seis'; const pk = pakid.get(q.kunst), a = pk && animiks(pk.p, q.anim); if (pk && pk.p.lend) q.z = Math.max(0, q.z - pk.p.lend * q.m); if (pk && o.korgusK !== q.kunst) { o.korgusK = q.kunst; o.korgus = pakiKorgus(pk); } q.kn = a ? kaadriNr(a, an2 || q, q, q.anim) : 0;
       let siht = 1; if (!mina && me && M.udusoda) { const X = Math.floor(o.x), Y = Math.floor(o.y); siht = X >= 0 && Y >= 0 && X < A.w && Y < A.h && A.praegu[Y * A.w + X] === A.jarg ? 1 : 0; } if (q.uus) { q.alfa = mina ? 1 : siht * .5; q.uus = false; } q.alfa += (siht - q.alfa) * Math.min(1, dt * 9); q.valge = Math.max(0, q.valge - dt * 7); if (q.haju > 0) q.haju = Math.max(0, q.haju - dt * 2);
     }
@@ -510,7 +510,7 @@ function loo(konteiner, opt) {
     // suur koletis kangelase ees: tema kohal on aken, muidu kaoks kangelane bossi taha
     if (!mina && q.r * q.m >= .7) { const v = naha, t = v.me && !laip && D > v.d + .05 && Math.abs(v.x - X) < q.r * q.m * 52 + 12 && v.y > Y0 - ((pk && pk.korgus) || 1.75) * q.m * PZ && v.y < Y0 + 4 ? .85 : 0; q.labS += (t - q.labS) * v.k; if (q.labS < .01) q.labS = 0; }
     const KI = q.kihid, np = KI && KI.length && KI[0][0] === 'p' ? 1 : 0;      // peakate (p_…) käib kohe keha peale, enne relvi
-    if (ln + 5 > LAO || !alusta(key, (q.labS > .02 ? 1 : 0) | (pk && pk.p.pesad ? (q.kes === 'sober' ? 6 : 2) : 0))) return;
+    if (ln + 5 > LAO || !alusta(key, (q.labS > .02 ? 1 : 0) | (pk && pk.p.pesad ? (q.kes === 'sober' ? 6 + (q.pesa << 2) : 2) : 0))) return;
     // kaugemas käes olev ese joonistub enne: suundades 0–3 vasak ese all ja relv peal, muidu vastupidi
     const s8 = ((Math.round(q.suund / (Math.PI / 4)) % 8) + 8) % 8, tagurpidi = kihte > 2 + np && s8 <= 3;
     for (let j = 0; j < kihte; j++) {
@@ -583,7 +583,7 @@ function loo(konteiner, opt) {
   const txA = new Float32Array(8);
   function seoLehed(b, normaal) { let l0 = null; for (let j = 0; j < 4; j++) { const l = (j < b.k && lehed[b.l[j]]) || l0; if (!l) continue; if (!l0) l0 = l; txA[j * 2] = 1 / l.w; txA[j * 2 + 1] = 1 / l.h; seo(j, l.V); if (normaal) seo(4 + j, l.N); } return l0; }
   /* Kangelase riided: osade värvid (R.valimus) ja pakkide keskmised toonid šeideri massiivideks */
-  const riided = () => ({ v: '', A: new Float32Array(64), B: new Float32Array(64), C: new Float32Array(64), M: new Float32Array(64) }), minuRiided = riided(), sobraRiided = riided();      // sõber: teine mängija samas maailmas (koos.js)
+  const riided = () => ({ v: '', A: new Float32Array(64), B: new Float32Array(64), C: new Float32Array(64), M: new Float32Array(64) }), riietus = [riided(), null, null, null];      // 0 = mina, 1 + o.pesa = sõber samas maailmas (koos.js); sõbra oma tehakse alles siis, kui ta kohale jõuab
   function arvutaRiided(q, ryy, ids) {
     let v = ryy ? ryy.v : '-'; for (const id of ids) v += '|' + id + (pakid.has(id) ? 1 : 0); if (v === q.v) return q; q.v = v; q.A.fill(0); q.C.fill(0); for (let i = 0; i < 16; i++) { q.B[i * 4] = 2; q.B[i * 4 + 1] = q.B[i * 4 + 2] = q.B[i * 4 + 3] = 0; q.M[i * 4] = q.M[i * 4 + 1] = q.M[i * 4 + 2] = 1; }
     for (const id of ids) { const p = pakid.get(id), k = p && p.p.pesad; if (k) for (const n in k) { const m = k[n], i = n * 4, l = Math.max(.004, m[0] * .2126 + m[1] * .7152 + m[2] * .0722); q.B[i] = 1 / l; q.M[i] = m[0] / l; q.M[i + 1] = m[1] / l; q.M[i + 2] = m[2] / l; } }
@@ -593,7 +593,7 @@ function loo(konteiner, opt) {
   function joonistaSpr(peegelda) {
     let p = null, r0 = null; gl.bindVertexArray(vo.spr.v); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); const mip = !dprSuur();
     for (let i = 0; i < pn; i++) {
-      const b = partiid[i], l0 = seoLehed(b, true), pp = b.lipp & 2 ? P.sprK : P.spr; if (!l0) continue; if (pp !== p) { p = pp; gl.useProgram(p.p); gl.uniform1f(p.u.uPeegelda, peegelda ? 1 : 0); r0 = null; } if (b.lipp & 2) { const r = b.lipp & 4 ? sobraRiided : minuRiided; if (r !== r0) saadaRiided(p.u, r0 = r); }
+      const b = partiid[i], l0 = seoLehed(b, true), pp = b.lipp & 2 ? P.sprK : P.spr; if (!l0) continue; if (pp !== p) { p = pp; gl.useProgram(p.p); gl.uniform1f(p.u.uPeegelda, peegelda ? 1 : 0); r0 = null; } if (b.lipp & 2) { const r = riietus[b.lipp >> 2] || riietus[0]; if (r !== r0) saadaRiided(p.u, r0 = r); }
       gl.depthMask(!(b.lipp & 1)); gl.uniform1f(p.u.uLod, mip ? Math.max(0, Math.log2(2 * l0.V.w / l0.w / (pxs * (peegelda ? .5 : 1))) - .35) : 0); gl.uniform2fv(p.u.uTx, txA); nihe(vo.spr, b.i); kopeeri(b.n);
     } gl.depthMask(true);
   }
@@ -604,7 +604,7 @@ function loo(konteiner, opt) {
     vaade(dt); if (!A || !A.valmis || laeb) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     if (!maailmAlates) maailmAlates = performance.now();
     if (A.uuenda || !A.tPind) { A.esimene = true; ehitaAla(); } pime = Math.max(0, pime - dt * 2.2); if (kaadreid % 20 === 0) { const k = muutused(); if (k) ehitaAla(k); }      // uks läks lahti või sein kadus
-    const me = (S && S.me) || null; if (!me) S = null; vaatle(me, dt); seinakorgused(me, dt); olendid(S, dt); if (me && me.kunst) arvutaRiided(minuRiided, me.ryy, [me.kunst].concat(me.kihid || [])); const sb = S && S.sober; if (sb && sb.kunst) arvutaRiided(sobraRiided, sb.ryy, [sb.kunst].concat(sb.kihid || [])); kogu(S, dt); const sn = jarjesta(); if (fx) fx.samm(dt, S); const vn = valgused(S, dt), maaN = kontrolliTykke(); yldised(S); moot();
+    const me = (S && S.me) || null; if (!me) S = null; vaatle(me, dt); seinakorgused(me, dt); olendid(S, dt); if (me && me.kunst) arvutaRiided(riietus[0], me.ryy, [me.kunst].concat(me.kihid || [])); if (S && S.teised) for (const q of S.teised) if (q.kunst && q.pesa < 3) arvutaRiided(riietus[1 + q.pesa] || (riietus[1 + q.pesa] = riided()), q.ryy, [q.kunst].concat(q.kihid || [])); kogu(S, dt); const sn = jarjesta(); if (fx) fx.samm(dt, S); const vn = valgused(S, dt), maaN = kontrolliTykke(); yldised(S); moot();
     // 1. valguskaart
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.L); gl.viewport(0, 0, lk.W, lk.H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (vn) { seo(0, tx.ringid); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 16, vn, gl.RGBA, gl.FLOAT, rgL); seo(14, A.tSdf); gl.useProgram(P.valgus.p); gl.bindVertexArray(vo.valgus.v); laadi(vo.valgus, vaL, vn); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); kopeeri(vn); gl.disable(gl.BLEND); } moot('valgus');

@@ -4,11 +4,11 @@
    Keeled: eestikeelne kood on allikas; kaustas demo/rpg/en/ on samad failid inglise tekstidega (teeb rpg/inglise/tolge.js). Keelt vahetades laetakse moodulid uuesti ja mäng algab avalehelt. */
 {
 const FAILID = ['alus', 'versioon', 'asjad', 'reeglid', 'oskused', 'koletised', 'koletised-bossid', 'sim-ruum', 'sim-lahing', 'sim-meel', 'sim', 'loot-andmed', 'loot-nimega', 'loot', 'loot-eri', 'loot-sepp', 'valimus', 'kunst/valimus',
-  'lugu', 'lugu-dialoogid', 'lugu-koodeks', 'lugu-esemed', 'maailm', 'maailm-ehitaja', 'maailm-asustus', 'maailm-seaded', 'maailm-valjas', 'maailm-sees', 'maailm-kyla', 'yl', 'kaev', 'koju', 'konto', 'koos', 'koos-mang',
+  'lugu', 'lugu-dialoogid', 'lugu-koodeks', 'lugu-esemed', 'maailm', 'maailm-ehitaja', 'maailm-asustus', 'maailm-seaded', 'maailm-valjas', 'maailm-sees', 'maailm-kyla', 'yl', 'kaev', 'koju', 'konto', 'koos', 'koos-lugu', 'koos-mang',
   'mootor-sheiderid', 'mootor-tekstuurid', 'mootor-fx', 'mootor', 'heli', 'liides.css', 'liides-pildid', 'liides-ikoonid', 'liides', 'liides-hud', 'liides-ylesanded', 'liides-sildid', 'liides-sisend', 'liides-ese', 'liides-lava', 'liides-kott', 'liides-kangelane', 'liides-kohamargid', 'liides-saar', 'liides-kaart', 'liides-raamat', 'liides-kyla', 'liides-sepp', 'liides-konto', 'liides-koos', 'liides-ekraanid', 'mang'];
 /* failid, millel on kaustas rpg/en/ ingliskeelne paar (test f6-inglise.js kontrollib, et nimekiri on täpne) */
 const EN = new Set(['alus', 'versioon', 'reeglid', 'oskused', 'koletised', 'koletised-bossid', 'sim-lahing', 'sim', 'loot-andmed', 'loot-nimega', 'loot', 'loot-eri', 'loot-sepp',
-  'lugu', 'lugu-dialoogid', 'lugu-koodeks', 'lugu-esemed', 'maailm', 'maailm-ehitaja', 'maailm-asustus', 'maailm-seaded', 'maailm-valjas', 'maailm-sees', 'maailm-kyla', 'yl', 'kaev', 'koju', 'konto',
+  'lugu', 'lugu-dialoogid', 'lugu-koodeks', 'lugu-esemed', 'maailm', 'maailm-ehitaja', 'maailm-asustus', 'maailm-seaded', 'maailm-valjas', 'maailm-sees', 'maailm-kyla', 'yl', 'kaev', 'koju', 'konto', 'koos-lugu',
   'liides', 'liides-hud', 'liides-ylesanded', 'liides-sildid', 'liides-sisend', 'liides-ese', 'liides-lava', 'liides-kott', 'liides-kangelane', 'liides-saar', 'liides-kaart', 'liides-raamat', 'liides-kyla', 'liides-sepp', 'liides-konto', 'liides-koos', 'liides-ekraanid', 'mang']);
 
 /* Kutse link (#koos-KOOD). Lehe kest võib aadressi lõpu enne mängu laadimist ära võtta, sellepärast jääb kood kohe meelde; kustub siis, kui sellega on kokku saadud. */

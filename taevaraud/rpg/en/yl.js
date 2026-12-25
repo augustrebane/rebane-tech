@@ -19,6 +19,10 @@
    MUUTUS: { liik: 'uus'|'etapp'|'loendur'|'valmis', id, nimi, etapp, tekst, n, vaja, tasu: { xp, taaler, ese: [esemed] } } · { liik: 'nimi', boss, nimi }
            · { liik: 'koht', ala, id, nimi, tekst } · { k: 'korjas', mark|tooraine|ese|taaler, n } (kingitus, liides näitab nagu leidu) · { k: 'utlus', … } (boss räägib)
            Kui paneel on lahti, ootavad muutused selle sulgemist ja lähevad siis ise liidesele.
+   KOOS MÄNGIDES (koos-lugu.js): Y.kylas = true külalisel, kelle ees on võõrustaja loo koopia. Seda koopiat siin ei muudeta: sündmused, jutu küsimine ja lõpetamine lähevad Y.oma'le { syndmus(e), dialoog(npc), jutt(id) },
+           mis vaatab, kas see samm on käsil tema enda loos.
+           Y.omas(K, E, ala, f) teeb f() ajaks K looks tema enda loo E; paik ala loeb kohal olemisena, E.ala ise ei muutu. Y.kuulab(mis, id): mida see mängija oma loos tegi ('algas' ja 'jutt' dialoog, 'kiri', 'asi').
+           Y.kontrolli(K, mang) lõpetab sammud, mis on juba täidetud · Y.annab(id): kas dialoogi mõnes harus on tegu
    SEIS K.edu: yl[id] = { etapp: etapi id, n, valmis }, lipud, nimed, loetud, kasutatud[objekt], naidatud[dialoog], kohad['ala/koht'], tapetud[liik],
            bossid[id], nimega[id], kord[ala] (mitmes külastus), kaev { korrus, parim }, pooleli[npc] = { id, juur }, hoiul: [esemed, mis ei mahtunud kotti] */
 (function (G) {
@@ -28,12 +32,17 @@ const LG = () => R.lugu || {}, YL = () => LG().ylesanded || {}, DL = () => LG().
 
 /* ---------- Seis: vana, vigane või puuduv seis ei tee mängu katki ---------- */
 const KUJU = { lipud: 0, yl: 0, kasutatud: 0, naidatud: 0, kohad: 0, tapetud: 0, bossid: 0, nimega: 0, kord: 0, pooleli: 0, nimed: 1, loetud: 1, hoiul: 1 }, terved = new WeakSet();
+Y.kylas = false; Y.kuulab = null; Y.oma = null; let kohal = null;      // kohal: paik, kus külaline oma loo sammu ajal päriselt on
+Y.omas = (K, E, ala, f) => { const vana = [K.edu, Y.kylas, kohal, Y.kuulab]; K.edu = E; Y.kylas = false; kohal = ala; Y.kuulab = null; try { return f(); } finally { [K.edu, Y.kylas, kohal, Y.kuulab] = vana; } };
+/* Kodus ootavad bossijutud järjekorras: ühe külaskäigu ajal võib langeda mitu bossi */
+const jargmineJutt = E => { const L = loend(E.bossiOotel); if (L.length) E.bossiJutt = L.shift(); else delete E.bossiJutt; if (L.length) E.bossiOotel = L; else delete E.bossiOotel; };
+const kuulda = (mang, mis, id) => { if (mang && Y.kuulab) Y.kuulab(mis, id); };
 Y.paranda = K => {
   if (!K || typeof K !== 'object') return null; if (!onObj(K.edu)) K.edu = {}; const E = K.edu;
   for (const f in KUJU) if (KUJU[f] ? !Array.isArray(E[f]) : !onObj(E[f])) E[f] = KUJU[f] ? [] : {};
   E.nimed = E.nimed.filter(q => typeof q === 'string'); E.loetud = [...new Set(E.loetud.filter(q => typeof q === 'string'))]; E.hoiul = E.hoiul.filter(onObj);
   for (const id in E.yl) {
-    const q = E.yl[id], y = YL()[id]; if (!onObj(q)) { delete E.yl[id]; continue; } q.n = Math.max(0, num(q.n)); if (!y) continue;
+    const q = E.yl[id], y = Object.prototype.hasOwnProperty.call(YL(), id) ? YL()[id] : null; if (!onObj(q) || (!y && id in {})) { delete E.yl[id]; continue; } q.n = Math.max(0, num(q.n)); if (!y) continue;
     const e = typeof q.etapp === 'number' ? y.etapid[q.etapp] : y.etapid.find(z => z.id === q.etapp); q.etapp = (e || (q.valmis ? y.etapid[y.etapid.length - 1] : y.etapid[0])).id;
   }
   for (const n in E.pooleli) if (!onObj(E.pooleli[n]) || !DL()[E.pooleli[n].id]) delete E.pooleli[n];
@@ -56,7 +65,7 @@ const juba = (K, s) => {
     case 'kasuta': return !!E.kasutatud[s.obj];
     case 'leia': return leitud(K, s.asi) >= (s.n || 1);
     case 'lipp': return !!E.lipud[s.lipp];
-    case 'joua': return E.ala === s.ala && (!s.koht || !!E.kohad[s.ala + '/' + s.koht]);
+    case 'joua': return (kohal || E.ala) === s.ala && (!s.koht || !!E.kohad[s.ala + '/' + s.koht]);
     case 'tapa': return (s.n || 1) === 1 && (num(E.bossid[s.t]) > 0 || num(E.nimega[s.t]) > 0);
     default: return false;
   }
@@ -72,6 +81,7 @@ const edasi = (K, id, mang, V) => {
   if (e !== algne) V.push({ liik: 'etapp', id, nimi: y.nimi, etapp: e.id, tekst: tekst(K, e.tekst), tasu: { xp } });
 };
 const kontrolli = (K, mang, V) => { for (const id of kasil(K)) { const e = etapp(K, id), q = edu(K).yl[id]; if (juba(K, e.siht)) edasi(K, id, mang, V); else if (e.siht.k === 'leia') { const n = leitud(K, e.siht.asi); if (n > q.n) { q.n = n; V.push({ liik: 'loendur', id, nimi: YL()[id].nimi, n, vaja: e.siht.n || 1 }); } } } };
+Y.kontrolli = (K, mang) => { const V = []; if (K) kontrolli(K, mang, V); return K ? valja(K, mang, V) : V; };
 const alusta = (K, id, mang, V) => {
   const E = edu(K), y = YL()[id]; if (!y || E.yl[id]) return; const e = y.etapid[0]; E.yl[id] = { etapp: e.id, n: 0 };
   V.push({ liik: 'uus', id, nimi: y.nimi, etapp: e.id, tekst: tekst(K, e.tekst) }); if (juba(K, e.siht)) edasi(K, id, mang, V);
@@ -104,7 +114,7 @@ const saiNime = (K, n, V) => {
 
 /* ---------- Teod ---------- */
 Y.tee = (K, tegu, mang) => {
-  const V = []; if (!K || !tegu) return V; const E = edu(K); for (const l of loend(tegu.lipp)) E.lipud[l] = E.lipud[l] || 1; for (const n of loend(tegu.nimi)) saiNime(K, n, V);
+  const V = []; if (!K || !tegu || Y.kylas) return V; const E = edu(K); for (const l of loend(tegu.lipp)) E.lipud[l] = E.lipud[l] || 1; for (const n of loend(tegu.nimi)) saiNime(K, n, V);
   for (const id of loend(tegu.alusta)) alusta(K, id, mang, V); for (const id of loend(tegu.lopeta)) lopeta(K, id, mang, V); if (tegu.anna) { const r = anna(K, tegu.anna, mang); V.push(...kingitus(tegu.anna, r)); }
   kontrolli(K, mang, V); return valja(K, mang, V);
 };
@@ -112,10 +122,9 @@ Y.tee = (K, tegu, mang) => {
 /* ---------- Dialoogid ---------- */
 const valikud = (K, d) => (d.valikud || []).filter(v => Y.kehtib(K, v.kui));
 /* Kas valiku taga on midagi, mis lugu muudab (tegu mõnes harus) */
-const annab = (id, nahtud) => { const d = DL()[id]; if (!d || (nahtud = nahtud || new Set()).has(id)) return false; nahtud.add(id); return !!d.tegu || (d.valikud || []).some(v => v.tegu || (v.viib && annab(v.viib, nahtud))); };
+const annab = (id, nahtud) => { const d = DL()[id]; if (!d || (nahtud = nahtud || new Set()).has(id)) return false; nahtud.add(id); return !!d.tegu || (d.valikud || []).some(v => v.tegu || (v.viib && annab(v.viib, nahtud))); }; Y.annab = id => annab(id);
 const hargneb = (K, d) => { const v = valikud(K, d); return v.length > 0 && v.every(q => q.viib || q.tegu) && v.some(q => q.tegu || annab(q.viib)); };
-Y.kylas = false;                         // koos mängides teise maailmas: lugu läheb edasi ainult võõrustaja seadmes (koos-mang.js)
-Y.dialoog = (K, npc) => { if (Y.kylas) return null;
+Y.dialoog = (K, npc) => { if (Y.kylas) return Y.oma ? Y.oma.dialoog(npc) : null;
   if (!K || !npc) return null; const E = edu(K), D = DL(), p = E.pooleli[npc];
   if (p && D[p.id]) { const d = D[p.id], v = valikud(K, d); if (v.length === 1 && v[0].viib && D[v[0].viib] && !v[0].tegu) return Object.assign({ id: v[0].viib }, D[v[0].viib]); if (v.length) return { id: p.id, npc, tahtsus: d.tahtsus || 100, read: (d.read || []).slice(-1), valikud: d.valikud, jatk: 1 }; delete E.pooleli[npc]; }
   let b = null; for (const id in D) { const d = D[id]; if (d.npc !== npc || d.alam || (d.yks && E.naidatud[id]) || (b && num(d.tahtsus) <= num(b.tahtsus)) || !Y.kehtib(K, d.kui)) continue; b = Object.assign({ id }, d); } return b;
@@ -123,16 +132,16 @@ Y.dialoog = (K, npc) => { if (Y.kylas) return null;
 Y.huvi = (K, npc) => { const d = Y.dialoog(K, npc), t = d ? num(d.tahtsus) : 0; return t >= 100 ? 2 : t >= 40 ? 1 : 0; };
 /* Eesmärk „räägi" täitub, kui näidati dialoogi, mille tingimus käib sama etapi kohta. Valikuga jutt loeb alles siis, kui see on lõpuni räägitud. */
 Y.naidatud = (K, id, mang) => {
-  const V = [], d = DL()[id]; if (!K || !d) return V; const E = edu(K), p = E.pooleli[d.npc], juur = (d.alam || (p && p.id === id)) && p ? p.juur : id; E.naidatud[id] = 1;
+  const V = [], d = DL()[id]; if (!K || !d) return V; if (Y.kylas) { if (Y.oma) Y.oma.jutt(id); return V; } kuulda(mang, 'jutt', id); const E = edu(K), p = E.pooleli[d.npc], juur = (d.alam || (p && p.id === id)) && p ? p.juur : id; E.naidatud[id] = 1;
   if (hargneb(K, d)) E.pooleli[d.npc] = { id, juur };
-  else { delete E.pooleli[d.npc]; if (E.bossiJutt === d.npc) delete E.bossiJutt; const k = DL()[juur] && DL()[juur].kui; if (k && k.yl) { const e = etapp(K, k.yl); if (e && e.siht && e.siht.k === 'raagi' && e.siht.npc === d.npc && (k.etapp == null || loend(k.etapp).includes(e.id))) edasi(K, k.yl, mang, V); } }
+  else { delete E.pooleli[d.npc]; if (E.bossiJutt === d.npc) jargmineJutt(E); const k = DL()[juur] && DL()[juur].kui; if (k && k.yl) { const e = etapp(K, k.yl); if (e && e.siht && e.siht.k === 'raagi' && e.siht.npc === d.npc && (k.etapp == null || loend(k.etapp).includes(e.id))) edasi(K, k.yl, mang, V); } }
   for (const q of PA()) if (q.dialoog === juur && q.tegu === 'kasuta' && !q.kordub && !E.pooleli[d.npc]) E.kasutatud[q.id] = 1; kontrolli(K, mang, V); if (mang) mang._ylUuenda = 1; return valja(K, mang, V);
 };
 
 /* ---------- Põhilugu ei jää seisma ----------
    Peatükk lõpeb dialoogis, mis paneb lipu ja alustab järgmise. Kui see jäi vahele (jutt pandi kinni, vana salvestus), tehakse see siin järele. */
 const valvur = (K, mang, V) => {
-  const E = edu(K), P = LG().peatykid || []; let kaib = false;
+  if (kohal) return; const E = edu(K), P = LG().peatykid || []; let kaib = false;
   for (let i = 0; i < P.length; i++) { const q = E.yl[P[i].yl]; if (!q || !YL()[P[i].yl]) continue; kaib = true; if (!q.valmis || i + 1 >= P.length) continue; E.lipud['peatykk' + P[i].nr + '_labi'] = E.lipud['peatykk' + P[i].nr + '_labi'] || 1; if (!E.yl[P[i + 1].yl]) alusta(K, P[i + 1].yl, mang, V); }
   if (!kaib) for (const id in YL()) if (YL()[id].alguses) alusta(K, id, mang, V);
   // paadimees on pärast lõppu läinud: tema münt ootab paadisillal
@@ -155,14 +164,14 @@ const KUULAB = {
   },
   objekt(K, E, e, mang, V) {
     if (e.id === 'suleuks') { if (e.olek === 'kinni') V.push({ k: 'teade', tekst: 'The door is shut. It was closed from the inside.' }); }
-    else if (e.tegu === 'loe') { const kiri = e.kiri || (e.andmed && e.andmed.kiri), o = kiri && LG().kirjad && LG().kirjad[kiri] && LG().kirjad[kiri].nimeOsa; if (kiri && !E.loetud.includes(kiri)) E.loetud.push(kiri); if (o) bossiNimi(K, o.boss, V); }
-    else if (e.tegu === 'kasuta') { const q = PA().find(z => z.id === e.id && z.tegu === 'kasuta'); if (q && Y.kehtib(K, q.kui)) kasutas(K, E, q, mang, V); }
+    else if (e.tegu === 'loe') { const kiri = e.kiri || (e.andmed && e.andmed.kiri), o = kiri && LG().kirjad && LG().kirjad[kiri] && LG().kirjad[kiri].nimeOsa; if (kiri) kuulda(mang, 'kiri', kiri); if (kiri && !E.loetud.includes(kiri)) E.loetud.push(kiri); if (o) bossiNimi(K, o.boss, V); }
+    else if (e.tegu === 'kasuta') { const q = PA().find(z => z.id === e.id && z.tegu === 'kasuta'); if (q && Y.kehtib(K, q.kui)) { kuulda(mang, 'asi', q.id); kasutas(K, E, q, mang, V); } }
     else if (e.tegu === 'mine' && e.andmed && e.andmed.ala === 'kaev') E.kaev.korrus = 1 + 5 * Math.floor(Math.max(0, E.kaev.parim - 1) / 5);          // kaev mäletab iga viiendat korrust
   },
   surm(K, E, e, mang, V) {
     if ((e.kes && e.kes !== 'kuri') || !e.t) return; E.tapetud[e.t] = num(E.tapetud[e.t]) + 1; if (e.nid) E.nimega[e.nid] = num(E.nimega[e.nid]) + 1; if (e.boss) E.bossid[e.t] = num(E.bossid[e.t]) + 1;
     for (const id of kasil(K)) { const s = etapp(K, id).siht, q = E.yl[id]; if (!s || s.k !== 'tapa' || (s.t !== e.t && s.t !== e.nid)) continue; q.n++; if (q.n >= (s.n || 1)) edasi(K, id, mang, V); else V.push({ liik: 'loendur', id, nimi: YL()[id].nimi, n: q.n, vaja: s.n }); }
-    if (e.boss && LG().bossid && LG().bossid[e.t] && e.t !== 'vanapaike' && Y.dialoog(K, e.t)) { E.bossiJutt = e.t; bossiJutt(K, e.t, mang, 2000); }                  // Vana Päikese lõpuvaliku avab juhtkood
+    if (e.boss && LG().bossid && LG().bossid[e.t] && e.t !== 'vanapaike' && Y.dialoog(K, e.t)) { if (E.bossiJutt && E.bossiJutt !== e.t) E.bossiOotel = loend(E.bossiOotel).filter(b => b !== e.t && b !== E.bossiJutt).concat(E.bossiJutt); E.bossiJutt = e.t; bossiJutt(K, e.t, mang, 2000); }                  // Vana Päikese lõpuvaliku avab juhtkood
   },
   paastik(K, E, e, mang, V) { const m = /^koht_([a-z0-9]+)_(.+)$/.exec(e.lipp || ''); if (m && ALAD()[m[1]]) { const v = Y.koht(K, m[1], m[2], mang); if (v) V.push(v); } else if (e.lipp) E.lipud[e.lipp] = E.lipud[e.lipp] || 1; },
   ala(K, E, e) { const v = onObj(e.valja) ? e.valja : null; if (v && v.ala === 'kaev' && num(v.korrus) > 0) E.kaev.korrus = Math.floor(v.korrus); },
@@ -176,7 +185,7 @@ const kasutas = (K, E, q, mang, V) => {
 /* Pärast võitu räägib boss. Valikuga jutt avaneb uuesti, kuni valik on tehtud; kui kangelane vahepeal lahkus või suri, siis järgmisel saabumisel. */
 const bossiJutt = (K, boss, mang, viivitus) => {
   if (!mang || !mang.L || !mang.L.ava || typeof setTimeout !== 'function') return; const S = mang.S;
-  const proovi = () => { if (mang.K !== K || mang.S !== S || mang.L.elus === false || edu(K).bossiJutt !== boss || (S && S.me && S.me.surnud)) return; if (mang.L.avatud || (mang.olek && mang.olek !== 'mang')) { setTimeout(proovi, 350); return; } const d = Y.dialoog(K, boss), E = edu(K); if (d && hargneb(K, d)) E.pooleli[boss] = E.pooleli[boss] || { id: d.id, juur: d.id }; else delete E.bossiJutt; if (d) { mang.L.ava('dialoog', { npc: boss, dialoog: d }); setTimeout(proovi, 1200); } };
+  const proovi = () => { if (mang.K !== K || mang.S !== S || mang.L.elus === false || edu(K).bossiJutt !== boss || (S && S.me && S.me.surnud)) return; if (mang.L.avatud || (mang.olek && mang.olek !== 'mang')) { setTimeout(proovi, 350); return; } const d = Y.dialoog(K, boss), E = edu(K); if (d && hargneb(K, d)) E.pooleli[boss] = E.pooleli[boss] || { id: d.id, juur: d.id }; else jargmineJutt(E); if (d) { kuulda(mang, 'algas', d.id); mang.L.ava('dialoog', { npc: boss, dialoog: d }); setTimeout(proovi, 1200); } };
   setTimeout(proovi, viivitus);
 };
 
@@ -206,7 +215,7 @@ const valja = (K, mang, V) => {
   return [];
 };
 const votaJarel = (K, mang) => { const V = mang._ylJarel ? mang._ylJarel.splice(0) : []; valvur(K, mang, V); if (V.length || mang._ylUuenda) Y.uuenda(K, mang); return V; };
-Y.syndmus = (K, e, mang) => { if (Y.kylas) return [];
+Y.syndmus = (K, e, mang) => { if (Y.kylas) { if (Y.oma) Y.oma.syndmus(e); return []; }
   if (!K || !e) return []; let V = mang && ((mang._ylJarel && mang._ylJarel.length) || mang._ylUuenda) && !lahti(mang) ? votaJarel(K, mang) : null; if (mang && mang.S && mang.S.me) kone(K, e, mang, V = V || []); const f = Object.prototype.hasOwnProperty.call(KUULAB, e.k) ? KUULAB[e.k] : null; if (!f) return V || [];
   V = V || []; f(K, edu(K), e, mang, V); kontrolli(K, mang, V); if (!lahti(mang)) valvur(K, mang, V); if (mang && !lahti(mang) && (V.length || mang._ylUuenda)) Y.uuenda(K, mang); return valja(K, mang, V);
 };
@@ -241,7 +250,8 @@ Y.aktiivsed = K => {
 
 /* ---------- Teejuht: milline ülesanne juhib ja kus on tema siht ---------- */
 Y.jalgitav = (K, V) => { if (!K) return null; V = V || Y.aktiivsed(K); return V.find(q => q.id === edu(K).jalgi) || V[0] || null; };
-Y.jalgi = (K, id) => { const E = edu(K), V = Y.aktiivsed(K); if (V.some(q => q.id === id)) E.jalgi = id; else delete E.jalgi; return Y.jalgitav(K, V); };
+Y.jalgi = (K, id) => { const E = edu(K), V = Y.aktiivsed(K); if (V.some(q => q.id === id)) E.jalgi = id; else E.jalgi = ''; return Y.jalgitav(K, V); };      // mitte delete: külas on see väli haak, mis kirjutab enda loosse
+
 Y.teekond = (a, b) => {
   const A = ALAD(), eel = { [a]: null }, jrk = [a]; if (!A[a] || !A[b]) return [];
   while (jrk.length) { const x = jrk.shift(); if (x === b) { const o = [b]; while (eel[o[0]] != null) o.unshift(eel[o[0]]); return o; } for (const n of A[x].naabrid || []) if (!(n in eel) && A[n]) { eel[n] = x; jrk.push(n); } } return [];

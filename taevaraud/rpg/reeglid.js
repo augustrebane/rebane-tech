@@ -27,6 +27,8 @@ Q.koletiseKahju = t => (8.5 + 2.5 * t * (1 + .008 * t)) * (1 - Q.ALGUS.kahju * R
 Q.algaja = K => 1 - (Q.ALGUS.klass[K.klass] || 0) * R.piira((Q.ALGUS.klassini - K.tase) / (Q.ALGUS.klassini - 1), 0, 1);      // kangelase saadud kahju kordaja
 /* Kogemus. K.xp on edenemine praegusel tasemel (0 … xpPiir). */
 Q.MAX_TASE = 50;
+/* Mitu mängijat on koos (koos.js): koletise elu ja löögi kordaja. Kogemuse ja saagi saab igaüks täies mahus. */
+Q.hulgaElu = n => 1 + .6 * (Math.max(1, n) - 1); Q.hulgaKahju = n => 1 + .08 * (Math.max(1, n) - 1);
 Q.koletiseXp = t => 6 * (1 + .25 * (t - 1)) * Math.pow(1.03, t - 1);
 Q.tapmisi = t => (t <= 36 ? Math.min(Q.ALGUS.xp[0] + Q.ALGUS.xp[1] * t, 52 + 1.3 * t) : 98.8 + 24 * (t - 36));   // mitu tavalist koletist on ühe taseme jaoks vaja
 Q.xpPiir = t => (t >= Q.MAX_TASE ? Infinity : Math.round(Q.koletiseXp(t) * Q.tapmisi(t)));
@@ -205,6 +207,7 @@ Q.paranda = K => {
   n.kott = Array.isArray(K.kott) ? K.kott.filter(q => q && ese(q.e) && q.x >= 0 && q.y >= 0) : []; n.taaler = Math.floor(R.arv(K.taaler, 0, 1e9, 0)); n.raskus = Math.round(R.arv(K.raskus, 0, 2, 0)); n.aeg = R.arv(K.aeg, 0, 1e9, 0); if (K.viimati) n.viimati = R.arv(K.viimati, 0, 1e14, 0);
   n.joogid = { elu: Math.round(R.arv(K.joogid && K.joogid.elu, 0, Q.JOOKE, 0)), vagi: Math.round(R.arv(K.joogid && K.joogid.vagi, 0, Q.JOOKE, 0)) };
   const e = EDU(), k = (K.edu && typeof K.edu === 'object') ? K.edu : {}; for (const f in e) if (k[f] !== undefined && k[f] !== null && typeof k[f] === typeof e[f] && Array.isArray(k[f]) === Array.isArray(e[f])) e[f] = k[f]; for (const f in k) if (!(f in e)) e[f] = k[f]; n.edu = e;
+  if (n.raskus && !(e.lipud && e.lipud.lopp)) n.raskus = 0;      // raskust saab valida alles pärast oma loo lõppu; kuni 1.19 sai seda kogemata muuta sõbra maailmas, kus lugu oli läbi
   return n;
 };
 /* Kogemus: tagastab, mitu taset tõusti */

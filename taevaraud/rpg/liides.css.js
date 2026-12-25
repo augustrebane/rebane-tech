@@ -311,6 +311,7 @@ U.CSS = `
 .tr-teade.koht i{display:block;font:italic 400 16.5px/1.3 var(--f-tekst);color:#d9caa8;margin-top:2px}
 @keyframes tr-sisse{from{opacity:0;transform:translateX(-18px)}}
 .tr-loosung{left:0;right:0;top:24%;text-align:center;padding:0 16px;text-shadow:0 2px 5px #000,0 0 22px #000;animation:tr-loosung 3.6s both}
+.ekraanil .tr-loosung{visibility:hidden}
 .tr-loosung h2{font:600 clamp(38px,11vmin,64px)/1 var(--f-pealk);color:#fbeed6}
 .tr-loosung p{font:500 17px/1.25 var(--f-tekst);font-style:italic;color:var(--linane2);margin-top:8px}
 .tr-loosung .tr-riba2{height:11px;width:min(250px,64%);margin:10px auto 0;background:var(--p-voo-tume) center/auto 11px;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
@@ -324,6 +325,8 @@ U.CSS = `
 .tr.pysti .tr-utlus{max-width:calc(100vw - 76px)}
 .tr-utlus.l-nimega b{color:#ffdc6b}
 .tr-utlus.all{max-width:min(620px,calc(100vw - 420px))}
+.tr.puude .tr-utlus.l-jutt{padding:6px 16px 9px;font-size:calc(16px*var(--ts));line-height:1.22}
+.tr.puude .tr-utlus.l-jutt b{font-size:18px;margin-bottom:1px}
 .tr.madal .tr-utlus.all{max-width:max(260px,min(372px,calc(100vw - 474px)))}
 .tr-utlus.l-hyyd span,.tr-utlus.l-parast span{color:#ffe9b8}
 .tr-aar{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(150,14,6,.62) 100%)}
@@ -352,6 +355,7 @@ U.CSS = `
 /* ---------- Paneelid ---------- */
 .tr-varjuta{z-index:19;background:radial-gradient(ellipse at 50% 40%,rgba(9,6,4,.62),rgba(5,3,2,.9));animation:tr-ilmu .18s}
 @keyframes tr-ilmu{from{opacity:0}}
+@keyframes tr-surmnupp{from{opacity:.6}}
 .tr-paneel{position:absolute;z-index:20;inset:0;display:flex;flex-direction:column;background:linear-gradient(rgba(8,5,3,.42),rgba(8,5,3,.62)),var(--p-puit) 50% 0/192px;border:12px solid transparent;border-image:var(--p-raam) 62/31px round;background-clip:padding-box;box-shadow:0 10px 60px #000,inset 0 0 50px rgba(0,0,0,.75);animation:tr-ava .2s cubic-bezier(.2,.9,.3,1);font-size:1em}
 .tr-paneel.taevas{border-image-source:var(--p-raam-taevas)}
 @keyframes tr-ava{from{opacity:0;transform:translateY(14px)}}
@@ -1238,20 +1242,70 @@ U.CSS = `
 .tr-ilmub{animation:tr-ilmub 1.4s both}
 @keyframes tr-ilmub{from{opacity:0;filter:blur(6px)}}
 
-/* ---------- Kahekesi koos (liides-koos.js) ---------- */
-.tr .tr-sober{display:block;width:176px;padding:5px 9px 8px;text-align:left;background:linear-gradient(90deg,rgba(8,20,30,.86),rgba(8,20,30,.52));border-left:3px solid #6fc4ea;color:#e9f6ff;text-shadow:0 1px 2px #000;pointer-events:auto}
-.tr .tr-sober[hidden]{display:none}
-.tr-sober>div:first-child{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}
-.tr-sober b{min-width:0;font:600 19px/1.05 var(--f-pealk);overflow:hidden;text-overflow:ellipsis}
-.tr-sober small{flex:none;margin-left:auto;font:600 14px/1 var(--f-sans);color:#a9d3e6}
-.tr-sober em{flex:none;width:0;height:0;border:5px solid transparent;border-left:9px solid #8fdcff;border-right:0}
-.tr-soberelu{height:7px;margin-top:6px;background:rgba(0,0,0,.7);box-shadow:0 0 0 1px #000}
-.tr-soberelu i{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;transition:transform .15s linear;background:linear-gradient(#8fdcff,#3f93bd)}
-.tr-sober.vait{opacity:.78}
-.tr-sober.vait .tr-soberelu i{filter:saturate(.15)}
-.tr-sober.langes{border-left-color:#e0593f}
-.tr-sober.langes small{color:#ff9c86}
-.tr.avatud .tr-sober{visibility:hidden}
+/* ---------- Koos mängimine (liides-koos.js) ---------- */
+/* sõbra märk: raudrõngas, selle soones elu sõbra värvi, sees tema nägu. Kohad annab L.sobraKoht, siin on ainult sujuv liikumine nende vahel. */
+.tr-sobramark{--ms:46px;position:relative;isolation:isolate;flex:none;display:block;width:var(--ms);height:var(--ms);border-radius:50%;background:radial-gradient(circle,rgba(10,7,5,.9) 62%,transparent 71%)}
+.tr-sobramark::before{content:'';position:absolute;z-index:1;inset:0;background:var(--jr-sobrarong) center/100% 100%;pointer-events:none}
+.tr-sobramark .nagu{position:absolute;inset:14.5%;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 34%,#2a221b),#0f0b08 78%);color:var(--c);transition:filter .3s,opacity .3s}
+.tr-sobramark .nagu canvas{display:block;width:100%;height:100%;filter:brightness(1.2) saturate(1.12)}
+.tr-sobramark .nagu .tr-i{width:62%;height:62%}
+.tr-sobramark .elu{position:absolute;z-index:2;inset:0}
+.tr-sobramark .elu svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.tr-sobramark .elu circle{fill:none;stroke:var(--c);stroke-width:3.7;stroke-dasharray:100;transition:stroke-dashoffset .25s linear,stroke .3s}
+.tr-sobramark .nool{position:absolute;z-index:4;inset:-16.7%;opacity:0;transition:opacity .25s,transform .12s linear;pointer-events:none}
+.tr-sobramark .nool svg{display:block;width:100%;height:100%}
+.tr-sobramark .nool path{fill:var(--c);stroke:#0c0705;stroke-width:1.6;stroke-linejoin:round}
+.tr-sobramark .mis{position:absolute;z-index:3;inset:0;display:grid;place-items:center;color:#ffe9c2;filter:drop-shadow(0 1px 2px #000);pointer-events:none}
+.tr-sobramark .mis .tr-i{width:46%;height:46%}
+.kaugel>.tr-sobramark .nool{opacity:1}
+/* seisud: tuleb alles, mäng on peidus, side on maas, langenud, elu vähe */
+.laeb>.tr-sobramark .nagu,.ootab>.tr-sobramark .nagu{filter:grayscale(.7) brightness(.75)}
+.eemal>.tr-sobramark .nagu,.katkes>.tr-sobramark .nagu{filter:grayscale(1) brightness(.42)}
+.langes>.tr-sobramark .nagu{filter:grayscale(1) brightness(.4) sepia(1) hue-rotate(-38deg) saturate(3.2)}
+.langes>.tr-sobramark .mis{color:#ffb9a6}
+.laeb>.tr-sobramark .elu circle,.ootab>.tr-sobramark .elu circle{stroke-dasharray:26 74;stroke-dashoffset:0!important;opacity:.85;transform-origin:50% 50%;animation:tr-koosring 1.6s linear infinite}
+.eemal>.tr-sobramark .elu circle,.katkes>.tr-sobramark .elu circle{opacity:.35}
+.hada>.tr-sobramark .elu circle{stroke:#ff5a3c}
+.hada>.tr-sobramark::after{content:'';position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,80,50,.55),0 0 12px 2px rgba(255,70,40,.6);animation:tr-soberhada .9s ease-in-out infinite}
+@keyframes tr-soberhada{0%,100%{opacity:.25}50%{opacity:1}}
+/* märgid mänguvaates */
+.tr-sobrad{pointer-events:none}
+.tr-sobrad[hidden]{display:none}
+.tr.avatud .tr-sobrad{visibility:hidden}
+.tr-sobrad .tr-sobramark{width:var(--ms);height:var(--ms)}
+.tr .tr-sober{position:absolute;left:0;top:0;pointer-events:auto;text-align:left;text-shadow:0 1px 2px #000,0 0 5px #000;transition:transform .34s cubic-bezier(.3,.75,.25,1),opacity .3s;animation:tr-sobertuleb .35s ease-out}
+.tr .tr-sober.laheb{opacity:0;pointer-events:none}
+@keyframes tr-sobertuleb{from{opacity:0}}
+.tr-sober b{overflow:hidden;white-space:nowrap;color:var(--c)}
+.tr-sober small{white-space:nowrap}
+/* arvutis: tahvel nagu ülesannete kõrvalread */
+.tr-sobrad.loend .tr-sober{display:flex;align-items:center;width:222px;height:48px;padding-right:13px}
+.tr-sobrad.loend .tr-sober::before{content:'';position:absolute;inset:4px 0 4px 22px;z-index:-1;border:14px solid transparent;border-image:var(--jr-muukuld) 56 fill/14px stretch;border-radius:9px;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:filter .2s}
+.tr-sobrad.loend .tr-sober:hover::before{filter:brightness(1.3)}
+.tr-sobrad.loend b{flex:1;min-width:0;margin-left:9px;padding-bottom:1px;font:600 18px/1.25 var(--f-pealk)}
+.tr-sobrad.loend small{flex:none;margin-left:8px;font:600 14px/1.3 var(--f-sans);color:#e2d4b6}
+.tr-sobrad.loend .langes small{color:#ff9c86}
+/* telefonis: märk ja nimi selle all; kaugus on märgi serval ainult siis, kui sõpra ekraanil näha ei ole */
+.tr-sobrad.tulp .tr-sober,.tr-sobrad.rida .tr-sober{width:52px;height:calc(var(--ms) + 16px)}
+.tr-sobrad.rida .tr-sober{left:auto;right:0}
+.tr-sobrad.tulp .tr-sobramark,.tr-sobrad.rida .tr-sobramark{margin:0 auto}
+.tr-sobrad.tulp b,.tr-sobrad.rida b{display:block;width:52px;font:700 14px/16px var(--f-sans);text-align:center}
+.tr-sobrad.tulp small,.tr-sobrad.rida small{display:none}
+.tr-sobrad.tulp .kaugel small,.tr-sobrad.rida .kaugel small{position:absolute;z-index:5;left:50%;top:calc(var(--ms) - 15px);display:block;padding:0 4px;transform:translateX(-50%);font:800 14px/15px var(--f-sans);color:#fff4dc;background:rgba(9,6,4,.82);border-radius:7px}
+.tr-sobrad.nimeta .tr-sober{height:var(--ms)}
+.tr-sobrad.nimeta b{display:none}
+/* püstises telefonis on tulp vasakus servas (vasakukäelisel paremas): teated ja vihjed hõljuvad selle kõrval, mitte peal */
+.tr.koosriba.koosvasak .tr-teated>.tr-rida{left:62px!important}
+.tr.koosriba.koosvasak .tr-teade{max-width:calc(100vw - 72px)}
+.tr.koosriba.koosvasak .tr-utlus{max-width:calc(100vw - 124px)}
+.tr.koosriba.koosvasak .tr-leid{margin-left:54px;width:min(198px,calc(100vw - 166px))}
+.tr.koosriba.koosparem .tr-leid{margin-right:54px;width:min(198px,calc(100vw - 166px))}
+.tr.pysti.koosriba .tr-leid>canvas{width:44px;height:55px}
+.tr.pysti.koosriba .tr-leid .tr-nupp{padding:0 4px}
+.tr.pysti.kitsas.koosriba .tr-leid>canvas{display:none}
+.tr.koosriba.koosvasak .tr-vihje{left:62px!important;max-width:calc(100vw - 124px)!important}
+.tr.koosriba.koosparem .tr-teade{max-width:calc(100vw - 96px)}
+.tr.koosriba.koosparem .tr-vihje{right:62px!important;max-width:calc(100vw - 124px)!important}
 .tr-koossisu{display:flex;flex-direction:column;gap:14px}
 .tr-koossisu>*{flex:none}
 .tr-koossisu .tr-pealk{margin-bottom:-6px}
@@ -1278,10 +1332,22 @@ U.CSS = `
 .tr-koosvalik button[aria-checked=true]{background:rgba(120,80,24,.42);box-shadow:inset 0 0 0 2px #e2b44c}
 .tr-koosvalik b{display:block;font:600 21px/1.05 var(--f-pealk);color:#fbeed6;overflow-wrap:anywhere}
 .tr-koosvalik span{display:block;margin-top:3px;font:500 15px/1.2 var(--f-sans);color:var(--linane2)}
-.tr-koossober{display:flex;align-items:center;gap:14px;padding:10px 12px;background:rgba(8,20,30,.5);border-left:3px solid #6fc4ea}
-.tr-koossober .tr-kirik,.tr-koossober .tr-kirik canvas{flex:none;width:58px;height:58px}
-.tr-koossober h3{font:600 26px/1 var(--f-pealk);color:#fbeed6;overflow-wrap:anywhere}
-.tr-koossober p{margin-top:4px;font:500 16px/1.25 var(--f-sans);color:var(--linane2)}
+/* Loojasaare kaardil on sõbrad sinu kilbi kõrval (sama märk mis minikaardil) */
+.tr-koht .sobrad{position:absolute;left:calc(50% + 17px);bottom:calc(100% + 8px);display:flex;gap:3px;pointer-events:none}
+.tr-koht .sobrad i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fffaf0 2px,var(--c) 2.8px);box-shadow:0 0 0 1.5px #140b06,0 1px 4px #000}
+.tr-koosloend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px;margin:0;padding:0;list-style:none}
+.tr-koosloend li{display:flex;align-items:center;gap:11px;min-width:0;padding:6px 12px 6px 7px;background:rgba(0,0,0,.36);box-shadow:inset 0 0 0 1px rgba(200,170,110,.22)}
+.tr-koosloend li.mina{background:rgba(120,80,24,.26)}
+.tr-koosloend li>div{flex:1;min-width:0}
+.tr-koosloend b{display:block;font:600 21px/1.1 var(--f-pealk);color:var(--c);overflow-wrap:anywhere}
+.tr-koosloend div>span{display:block;margin-top:1px;font:500 15px/1.2 var(--f-sans);color:var(--linane2)}
+.tr-koosloend small{flex:none;max-width:92px;font:600 14px/1.15 var(--f-sans);color:#c9b486;text-align:right;text-wrap:balance}
+.tr-koosloend .langes small,.tr-koosloend .katkes small{color:#ff9c86}
+.tr-kooskutse{display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;background:rgba(8,20,30,.5);border-left:3px solid #6fc4ea}
+.tr-kooskutse b{display:block;font:600 21px/1.1 var(--f-pealk);color:#e9f6ff}
+.tr-kooskutse p>span{display:block;margin-top:3px;font:500 16px/1.35 var(--f-sans);color:var(--linane2)}
+.tr-kooskutse .tr-kood{padding:0}
+.tr-kooskutse .tr-kood b{width:clamp(26px,8vmin,34px);padding:6px 0 4px;font:700 clamp(23px,7vmin,30px)/1 var(--f-sans);color:#fff1d8}
 .tr-surmkoos{font:500 17px/1.35 var(--f-sans);color:#cfe9f6;text-shadow:0 1px 3px #000;text-align:center}
 .tr .tr-nupp.lukus{opacity:.6}
 

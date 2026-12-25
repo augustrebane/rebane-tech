@@ -123,14 +123,15 @@ R.mang.loo = (kont, env, o) => {
       const pakid = [...new Set(PYSIVAD.concat(ohutu('pakid', () => R.maailm.pakid(id, ala), []) || [], kangelasePakid(K), ala.npc && ala.npc.length ? ala.npc.map(n => 'n_' + n.id) : []))];
       const vanad = pakidAlal.filter(p => !pakid.includes(p)); if (vanad.length) M.vabasta(vanad); pakidAlal = pakid;
       await M.lae(pakid, k => ohutu('liides', () => L.laeb(typeof k === 'number' ? k * .94 : 0))); if (!elus) return false;
-      await M.ala(ala); if (!elus) return false;                           // laadimisekraan kaob alles siis, kui maa on joonistatud
+      await M.ala(ala); if (!elus) return false; if (W && !(koos && koos.kylas)) { vahetus = 0; return false; }      // külaskäik lõppes laadimise ajal: võõras paik ei tohi enda lukku jõuda
+                                // laadimisekraan kaob alles siis, kui maa on joonistatud
       const S = J ? J.S : R.sim.loo({ K, ala, seeme: W ? W.sim : (Math.random() * 4294967295) >>> 0, raskus: W ? W.raskus : K.raskus, needus: id === 'kaev' ? ohutu('kaev', () => R.kaev.sim(K), null) : null }); if (id === 'kaev') ohutu('kaev', () => R.kaev.kangelasele(S, K)); S.leebe = VOITLUS[seaded().voitlus] || 1; if (J) jatka(S);
       const p = lisa.nael || leiaKoht(ala, koht, eelmine); if (p) { S.me.x = p.x; S.me.y = p.y; if (S.kohal) S.kohal(p.x, p.y); } if (lisa.nael && !J) { R.koju.puhasta(S, lisa.nael); S.me.puutumatu = 2.5; }
       mang.ala = ala; mang.S = S; K.edu.ala = id; if (koht === 'teekivi' || !K.edu.teekivid) K.edu.teekivid = K.edu.teekivid || []; seis = 0; juhtX = juhtY = 0; kaamX = S.me.x; kaamY = S.me.y; kaamera(0, true);
       ohutu('liides', () => L.laeb(1)); mang.olek = 'mang'; vahetus = 0;
       jaga([{ k: 'saabus', ala: id, nimi: ala.nimi, kust: eelmine, esimene: !(K.edu.kaidud && K.edu.kaidud[id]) }]); (K.edu.kaidud || (K.edu.kaidud = {}))[id] = 1;
       ohutu('heli', () => { H.taust(ala.taustaheli || ala.muusika || id); H.muusika(ala.muusika || id, 0); }); mang.salvesta(true); mang.kaevKysib = id === 'kaev' && !W; ette(); if (koos && !W) koos.saabus(); return true;
-    } catch (e) { vahetus = 0; viga('piirkond ' + id, e); mang.olek = mang.S ? 'mang' : 'avaleht'; ohutu('liides', () => mang.L.teade && mang.L.teade('You cannot go there right now.', { liik: 'ei' })); if (!mang.S && id !== 'kyla') return mang.mine('kyla'); return false; }
+    } catch (e) { vahetus = 0; viga('piirkond ' + id, e); mang.olek = mang.S ? 'mang' : 'avaleht'; ohutu('liides', () => mang.L.teade && mang.L.teade('You cannot go there right now.', { liik: 'ei' })); if (koos && !W && mang.S) ohutu('koos', () => koos.saabus()); if (!mang.S && id !== 'kyla') return mang.mine('kyla'); return false; }
   };
   /* Naela juurde tagasi: sama simulatsioon läheb edasi. Vahepeal vahetatud varustus, tase ja oskused loetakse uuesti; elu on täis nagu igal pool mujal, kuhu jõutakse. */
   function jatka(S) { const me = S.me; Object.assign(S.sisend, { vx: 0, vy: 0, siht: null, lyo: false, osk: -1, poige: false, jook: null }); S.synd.length = 0; S.uuenda(); me.elu = me.eluMax; me.vagi = Math.max(me.vagi, me.vagiMax * (mang.K.klass === 'sulane' ? .5 : 1)); me.puutumatu = Math.max(me.puutumatu || 0, 2.5); }
@@ -207,7 +208,7 @@ R.mang.loo = (kont, env, o) => {
   };
   mang.vali = i => { const K = mang.profiil.kangelased[i]; if (koos) koos.katki(); if (!K || (konto && konto.enneMangu(K.id, () => mang.vali(mang.profiil.kangelased.findIndex(q => q.id === K.id))))) return; K.viimati = Date.now(); mang.profiil.kangelased.splice(i, 1); mang.profiil.kangelased.unshift(K); mang.K = K; mang.mine(alaTunnus(K.edu.ala).nimi && !alaTunnus(K.edu.ala).sees ? K.edu.ala : K.edu.kaidud && !K.edu.kaidud.kyla ? 'rand' : 'kyla', null); };
   mang.kustuta = i => { const K = mang.profiil.kangelased[i]; if (!K) return; mang.profiil.kangelased.splice(i, 1); if (konto) konto.kadus(K.id); mang.salvesta(true); };
-  mang.raagi = npc => { if (!npc) return; mang.L.ava('dialoog', { npc }); };
+  mang.raagi = npc => { if (!npc) return; if (koos) koos.raagib(npc); mang.L.ava('dialoog', { npc }); };
   mang.muutus = () => { const S = mang.S; if (S) { ohutu('sim', () => S.uuenda()); const uued = kangelasePakid(mang.K).filter(p => !pakidAlal.includes(p)); if (uued.length) { pakidAlal = pakidAlal.concat(uued); M.lae(uued).catch(e => viga('pakk', e)); } } mang.salvesta(); };
   mang.elusta = () => { const K = mang.K, S = mang.S; if (!K || (koos && koos.kylas)) return; if (K.karm) return mang.avalehele(); K.taaler = Math.max(0, K.taaler - Math.floor(K.taaler * .05)); if (S && S.arka) ohutu('sim', () => S.arka()); mang.mine('kyla', null); };
   mang.avalehele = () => { if (koos) koos.katki(); if (konto) ohutu('konto', () => { konto.enne(); konto.varsti(1000); }); must = true; kirjuta(); if (mang.L.kaardidKinni) mang.L.kaardidKinni(true); mang.L.sulge(); koju = null; mang.K = null; mang.S = null; mang.ala = null; mang.olek = 'avaleht'; ohutu('heli', () => { H.taust('avaleht'); H.muusika('avaleht', 0); }); };

@@ -57,6 +57,7 @@ U.osad.saar = L => {
     for (const id of jrk) {
       const a = A[id], tk = tkiv.includes(id), siht = sihid.filter(q => q.a === id), t = a.tase || [1, 1], raske = t[0] > tase + 2, kerge = S[id] === 2 && t[1] < tase - 1, med = h('div.med'), e = h('div.tr-koht', { 'data-id': id, klass: 's' + S[id] + (id === siin ? ' siin' : '') + (a.lisa ? ' lisa' : '') + (tk ? ' tk' : '') });
       if (tk) med.append(h('i.kuma')); med.append(svg(M.medaljon(id, { polev: tk, kaidud: S[id] === 2, siin: id === siin }), 'plaat')); if (a.teekivi && !tk && S[id] === 2) med.append(h('i.kustunud')); if (a.boss && S[id] === 2 && !bossVoit(a.boss)) med.append(svg(M.kolju, 'kolju')); if (siht.length) med.append(h('span.leek')); if (id === siin) med.append(svg(M.kilp(K.klass), 'kilp'));
+      if (id === siin && L.sobrad) { const V = L.sobrad(); if (V.length) med.append(h('span.sobrad', { 'aria-hidden': 'true' }, V.map(q => h('i', { style: '--c:' + q.varv })))); }      // koos mängides on sõbrad alati samas paigas
       const silt = h('div.silt', h('b', a.nimi), a.rahulik || kerge ? null : h('small', { klass: raske ? 'raske' : '' }, 'level ' + tasemed(t))); e.append(med, silt); sildid.append(e); kohad[id] = { e, silt, x: 0, y: 0, w: 0, h: 0, r: a.lisa ? 15 : 20, siin: id === siin, leek: siht.length };
     }
 

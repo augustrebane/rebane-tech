@@ -26,7 +26,7 @@ U.osad.konto = L => {
   L.kontol = () => ['korras', 'lahku', 'viga', 'tais'].includes(olek());
   L.kontorida = pikk => { const t = h('span'), s = pikk ? h('small') : null, q = { el: h('p.tr-konto', { role: 'status', klass: pikk ? 'pikk' : '' }, h('i', { 'aria-hidden': 'true' }), h('span', t, s)), t, s }; read = read.filter(z => z.el.isConnected).concat(q); taida(q); return q.el; };
   L.kontoUudis = () => { uudis = performance.now() + 5000; L.kontoMuutus(false); setTimeout(() => { if (L.elus) L.kontoMuutus(false); }, 5100); };
-  L.kontoMuutus = uued => { if (uued && L.avalehtUuesti) L.avalehtUuesti(); read = read.filter(q => q.el.isConnected); read.forEach(taida); };
+  L.kontoMuutus = uued => { if (uued && L.avalehtUuesti) L.avalehtUuesti(); if (uued && L.koosUuesti) L.koosUuesti(); read = read.filter(q => q.el.isConnected); read.forEach(taida); };
 
   const kaart = (pealk, tekst, nupud, o) => L.kaardile(h('div.tr-leht2.tr-kontokaart', h('div.tr-kaart', { style: '--c:#e2b44c' }, h('div.tr-kaardisisu', h('h3.tr-pealk', pealk), h('p.tr-tekst', tekst))), nupud), o);
   /* Kaks seisu samast kangelasest: mängija valib ja kinnitab. Mängu ajal ei sulgu see kõrvale koputades. */
