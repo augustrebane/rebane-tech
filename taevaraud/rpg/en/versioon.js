@@ -23,10 +23,14 @@
    1.21 kõik aknad on uues ühes kujunduses: sama raam, sakid ja sulgemise rist alati samas kohas, igas aknas üks peamine nupp ja suurem kiri; uued on kott, kangelase leht, eseme kaart, pood, aidakast, sepikoda, oskused,
         kaart, raamat, menüü, seaded, avaleht, koos mängimise aken, surmaekraan, küsimused ja teated; kõik mahub ära ka väikeses külili telefonis (568 × 320) ja suurema tekstiga
    1.22 sepikojas saab sulatada mitu eset korraga (rühmad, „Sulata kõik") ja poes müüa mitu korraga („Müü kõik"); mida võib veel vaja minna, küsitakse eraldi ja jääb vaikimisi alles; sepikoda ütleb enne maksmist, mida saad,
-        ja kannatamatu teine koputus ei maksa enam midagi; koju teleportimise valgus jookseb mööda maapinda, mitte sellest läbi */
+        ja kannatamatu teine koputus ei maksa enam midagi; koju teleportimise valgus jookseb mööda maapinda, mitte sellest läbi
+   1.23 efektid on sujuvamad ja ilusamad: teed näitab ühtlase joone asemel tuuleiil, mis jookseb mööda maad sihi poole; ohu hoiatused, löögilained, leegid, hinged, löögikaared, kiired ja leidude kuma valgustavad maad ennast;
+        Ussikuninga krooni rästikud on uued: suuremad, kuldse sakilise mustriga, looklevad sujuvalt, tõusevad kuldsest udust ja vajuvad sinna tagasi; lendavate noolte sabad on ka kiire ekraaniga õige pikkusega
+   1.24 vaenlased liiguvad ja mõtlevad paremini: igaüks läheb hoogu ja pidurdab oma kaalu järgi, pöörab end sujuvalt ega libise küljega; kari piirab su sisse ja lööb kordamööda, laskjad otsivad vaba joone;
+        kes su silmist kaotas, tuleb sinna, kus sind viimati nähti, ja läheb siis jala koju; raskus on sätitud samaks mis enne; Ussikuninga krooni rästikud pöörduvad pidevalt; telefonis ei kata bossi lause enam teateid */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.22', aeg: '25.12.2026' };
+R.versioon = { nr: '1.24', aeg: '25.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

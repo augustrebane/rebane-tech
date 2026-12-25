@@ -146,7 +146,7 @@ Z.valimuseks = valimuseks;
 class Seos {
   /* mina: minu täht ('v' = võõrustaja: algul kuuluvad kõik koletised talle). o: { nr: ala järjenumber, andmed(id) → { nimi, klass, valimus, x, y } või null sõbra kohta, tegu(liik, id, väärtus) juhtkoodile } */
   constructor(S, side, mina, o) {
-    const voor = mina === 'v'; Object.assign(this, { S, side, mina, voor, o, loendur: 0, vid: new Map(), uued: [], vait: 0, viim: null, eemal: false, valmis: voor, sobrad: new Map(), kaasT: new Map(), aladT: new Map(), asjadT: new Map(), surmad: new Map(), tasutud: new Set(), varased: new Map(), valT: 0, valS: '', loobunud: 0, orbT: 0, prahiT: 0, summaT: 0, yksiT: -9, s: null, kelt: '' });
+    const voor = mina === 'v'; Object.assign(this, { S, side, mina, voor, o, loendur: 0, vid: new Map(), uued: [], vait: 0, viim: null, eemal: false, valmis: voor, sobrad: new Map(), kaasT: new Map(), aladT: new Map(), asjadT: new Map(), surmad: new Map(), tasutud: new Set(), varased: new Map(), valT: 0, valS: '', loobunud: 0, orbT: 0, prahiT: 0, summaT: 0, kiireT: 0, yksiT: -9, s: null, kelt: '' });
     S.teised = []; if (!voor) S.olendid = S.olendid.filter(q => q.kes !== 'kuri' || typeof q.vid === 'number');      // peale ala enda koletiste tulevad kõik teised võõrustajalt
     for (const q of S.olendid) if (q.kes === 'kuri') { if (typeof q.vid !== 'number') q.vid = mina + ++this.loendur; if (q.boss || q.arkvel) q._vv = {}; q.ep = 1; q.om = 'v'; q.aj = q.elud = 0; q.nukk = voor ? 0 : 1; if (q.nukk) this._nukuks(q); this.vid.set(q.vid, q); }
     /* juurde tulnud koletise suurim tase ja mitu neist võib kogemust anda (kirstudes varitsejad): rohkemat aus leht ei saada */
@@ -182,7 +182,7 @@ class Seos {
   _yksi() { let vait = false; for (const s of this.sobrad.values()) { if (!s.eemal && this.side.vaikus(s.pid) < 1200) return false; if (!s.ara) vait = true; } return vait; }
 
   /* ---------- Omanikud ---------- */
-  _nukuks(o) { const S = this.S; if (o.tegu || o.syst) S._katkesta(o, 1); o.siht = null; o.lx = o.ly = 0; o.nv = null; o.loogid = []; o.ai = {}; o.kuulT = S.aeg; if (o.boss) for (const b of S.obj.slice()) if (b.bossi === o.id) S.votaObj(b); }      // bossi hauad ja vaigusüdamed teeb uus omanik ise
+  _nukuks(o) { const S = this.S; if (o.tegu || o.syst) S._katkesta(o, 1); o.siht = null; o.lx = o.ly = o.vx = o.vy = o.ootab = 0; o.nv = null; o.loogid = []; o.ai = {}; o.kuulT = S.aeg; if (o.boss) for (const b of S.obj.slice()) if (b.bossi === o.id) S.votaObj(b); }      // bossi hauad ja vaigusüdamed teeb uus omanik ise
   _omaks(o) { o.nukk = 0; o.aj = 0; o.om = this.mina; o.nv = null; o.loogid = null; o.siht = null; o.sihtT = 0; o.tegu = null; o.wt = 0; o.ai = o.boss ? { paus: 1 } : {}; o.cd = {}; o.eiSihi = 0; if (o.anim.n !== 'seis') this.S._anim(o, 'seis'); if (!o.boss && o.def.loo) o.def.loo(this.S, o); if (o.peidus) { o.peidus = 0; this.S.ruum.vabasta(o); } o.ootab = Math.max(o.ootab || 0, .12); if (o.lisa.some(l => l.id === 'kutsuja')) { const osa = o.elu / o.eluMax; o._kn = Math.max(num(o._kn), osa < .34 ? 2 : osa < .67 ? 1 : 0); } if (o.hukub) this.S.hukuta(o); }      // „Kutsuja" on sellise elu juures oma abi juba kutsunud (o._kn)
   /* Kes jääb peale: suurem järk; võrdse järgu korral see, kes tuli varem */
   _tugevam(ep, kes, o) { return ep > o.ep || (ep === o.ep && JRK(kes) < JRK(o.om)); }
@@ -201,7 +201,7 @@ class Seos {
   }
   _annaYle(o, kellele) {
     if (this.uued.includes(o)) this._teataUus(o); else this._teataVorm(o); const st = []; for (const id in o.st) if (o.st[id] > 0 && STAAT.includes(id)) { const q = o.stt[id] || {}; st.push([STAAT.indexOf(id), r2(o.st[id]), Math.round(num(q.v) * 1000) / 1000, num(q.n, 1), this._tunnus(q.kes)]); }
-    const f = {}, k = o.hk || 1; for (const z of ['tousnud', 'tostetud', 'hyytud', 'jark', '_kn']) if (o[z]) f[z] = o[z]; if (!o.arkvel) f.m = 1; if (o.hukub) f.h = 1; o.ep++; this.side.teata('anna', o.vid, o.ep, kellele, Math.round(o.elu / o.eluMax * 1e4), kh(o.x), kh(o.y), nk(o.suund), st, r1(o.vap / k), r1(o.vapMax / k), f); this._nukuks(o); o.nukk = 1; o.om = kellele;
+    const f = {}, k = o.hk || 1; for (const z of ['tousnud', 'tostetud', 'hyytud', 'jark', '_kn']) if (o[z]) f[z] = o[z]; if (!o.arkvel) f.m = 1; if (o.hukub) f.h = 1; if (o.ai.kartis) f.k = 1; o.ep++; this.side.teata('anna', o.vid, o.ep, kellele, Math.round(o.elu / o.eluMax * 1e4), kh(o.x), kh(o.y), nk(o.suund), st, r1(o.vap / k), r1(o.vapMax / k), f); this._nukuks(o); o.nukk = 1; o.om = kellele;
   }
   /* Kelle omanik on eemal (leht peidus, side kadunud, lahkus), selle nõuab endale esimene kohalolija ja ütleb seda kõigile; teised ootavad tema sõna. Kes jäi üksi, võtab nad ainult ajutiselt (o.aj):
      muidu käiks boss, kelle kallal teised edasi on, tema seadmes kodus ja paraneks kõigile. Pärast üksi olemist ootame hetke, kuni kõik on jälle kuulda. */
@@ -330,8 +330,8 @@ class Seos {
   }
   /* Kas käib midagi, mille pärast peab pilt sageli minema. Kes on kõigist sõpradest kaugel, seda ei ole nende ekraanil: talle piisab rahulikust sammust (sündmused lähevad ikka kohe teele). */
   kiire() {
-    const S = this.S, me = S.me, L = S.teised.filter(s => !s.eemal), naha = o => L.some(s => H(o.x - s.x, o.y - s.y) < 36), mina = naha(me); if (mina && (me.tegu || me.syst || H(me.kx, me.ky) > .3 || S.lasud.length > 0)) return true;
-    for (const o of S.kurjad) if (o.arkvel && !o.nukk && !o.surnud && (mina || naha(o))) return true; return false;
+    const S = this.S, me = S.me, L = S.teised.filter(s => !s.eemal), naha = o => L.some(s => H(o.x - s.x, o.y - s.y) < 36), mina = naha(me); if (mina && (me.tegu || me.syst || H(me.kx, me.ky) > .3 || S.lasud.length > 0)) { this.kiireT = S.aeg + .35; return true; }
+    for (const o of S.kurjad) if (o.arkvel && !o.nukk && !o.surnud && (mina || naha(o))) { this.kiireT = S.aeg + .35; return true; } return S.aeg < this.kiireT;      // ka peatumine peab kohe kohale jõudma: muidu libiseks pilt teistel meetri üle ja hüppaks tagasi
   }
 
   /* ---------- Alguse seis: külaline tuli alles siis, kui siin oli juba mängitud ----------
@@ -380,13 +380,18 @@ class Seos {
   leia(vid) { const o = this.vid.get(vid); return o && this.S.olendid.includes(o) ? o : null; }
   /* Võrgust tulnud koht jääb ritta; näitame seda VIIVE võrra hiljem saatja kella järgi (nihe = väikseim teel oldud aeg) */
   _siht(o, x, y, s, t) {
-    x /= KRD; y /= KRD; let q = o.nv; if (!q || q.s !== this.s) q = o.nv = { s: this.s, L: [], ex: 0, ey: 0, uus: 1, hype: 0 }; const L = q.L, v = L[L.length - 1]; if (v && (t === v.t || AEG(t, v.t) < 0)) return; if (v && H(x - v.x, y - v.y) > 5) { L.length = 0; q.hype = 1; } L.push({ t, x, y, s }); if (L.length > 7) L.shift();
+    x /= KRD; y /= KRD; let q = o.nv; if (!q || q.s !== this.s) q = o.nv = { s: this.s, L: [], ex: 0, ey: 0, vx: 0, vy: 0, uus: 1, hype: 0, ees: 0 }; const L = q.L, v = L[L.length - 1]; if (v && (t === v.t || AEG(t, v.t) < 0)) return; if (v && H(x - v.x, y - v.y) > 5) { L.length = 0; q.hype = 1; } L.push({ t, x, y, s }); if (L.length > 7) L.shift();
   }
   _nyyd(s) { return (this.side.kell() - num(s.nihe) - Z.VIIVE + 1e9) % 1e7; }
+  /* Kahe pildi vahel käib kõver, mitte sirge: iga pildi juures on kiirus see, millega sinna jõuti, seega ei muutu see ühe kaadriga (pilte tuleb kümme sekundis). Söösti ja ilmumise kiirus (üle 8 m/s) edasi ei kandu, muidu libiseks pilt üle. */
   _liiguta(o, dt) {
-    const S = this.S, q = o.nv, L = q.L, T = this._nyyd(q.s); let i = L.length - 1; while (i > 0 && AEG(L[i].t, T) > 0) i--; const a = L[i], b = L[i + 1], u = AEG(T, a.t); let x = a.x, y = a.y, s = a.s;
-    if (b && u > 0) { const k = Math.min(1, u / Math.max(1, AEG(b.t, a.t))); x += (b.x - a.x) * k; y += (b.y - a.y) * k; s += vahe(a.s, b.s) * k; } else if (!b && u > 0 && i > 0) { const c = L[i - 1], d = AEG(a.t, c.t); if (d > 20 && d < 450) { const k = Math.min(u, 220) / d; x += (a.x - c.x) * k; y += (a.y - c.y) * k; } }      // järgmine pilt hilineb: jätkab hetke samas suunas
-    if (q.uus || q.hype) { const lahedal = !q.hype && H(o.x - x, o.y - y) < 4; q.ex = lahedal ? o.x - x : 0; q.ey = lahedal ? o.y - y : 0; q.uus = q.hype = 0; } const k = Math.exp(-dt * 9); q.ex *= k; q.ey *= k;
+    const S = this.S, q = o.nv, L = q.L, T = this._nyyd(q.s); let i = L.length - 1; while (i > 0 && AEG(L[i].t, T) > 0) i--; const a = L[i], b = L[i + 1], c = L[i - 1], u = AEG(T, a.t); let x = a.x, y = a.y, s = a.s, vx = 0, vy = 0;
+    if (b && u > 0) {
+      const d = Math.max(1, AEG(b.t, a.t)), k = Math.min(1, u / d), dx = b.x - a.x, dy = b.y - a.y, m = Math.min(1, 160 / d) * d; if (b.vx === undefined) { const z = Math.min(1 / d, .008 / (H(dx, dy) || 1)); b.vx = dx * z; b.vy = dy * z; } if (a.vx === undefined) { a.vx = b.vx; a.vy = b.vy; }
+      const h = k * k * (3 - 2 * k), g = k * (1 - k) * (1 - k) * m, j = k * k * (k - 1) * m; x += dx * h + a.vx * g + b.vx * j; y += dy * h + a.vy * g + b.vy * j; s += vahe(a.s, b.s) * k; vx = dx / d * 1000; vy = dy / d * 1000; if (q.ees) { q.ees = 0; q.uus = 1; }
+    } else if (c && !b && u > 0) { const d = AEG(a.t, c.t); if (d > 20 && d < 450) { const dx = a.x - c.x, dy = a.y - c.y, z = Math.min(1 / d, .008 / (H(dx, dy) || 1)), k = Math.min(u, 220) * z; x += dx * k; y += dy * k; q.ees = 1; if (u < 220) { vx = dx * z * 1000; vy = dy * z * 1000; } } }      // järgmine pilt hilineb: jätkab hetke samas suunas
+    if (q.uus || q.hype) { const l = !q.hype && H(o.x - x, o.y - y) < 4 ? 1 : 0; q.ex = l * (o.x - x + vx * dt); q.ey = l * (o.y - y + vy * dt); q.vx = l * ((o.kx || 0) - vx); q.vy = l * ((o.ky || 0) - vy); q.uus = q.hype = 0; }      // vahe senise pildiga kaob vedruna: ka kiirus ei muutu ühe kaadriga
+    const W = 9, k = Math.exp(-dt * W), ax = (q.vx + q.ex * W) * dt, ay = (q.vy + q.ey * W) * dt; q.ex = (q.ex + ax) * k; q.ey = (q.ey + ay) * k; q.vx = (q.vx - ax * W) * k; q.vy = (q.vy - ay * W) * k;
     o.x = piira(x + q.ex, .1, S.ruum.w - .1); o.y = piira(y + q.ey, .1, S.ruum.h - .1); o.suund = S._poora(o.suund, s, dt * 15);
   }
   _nukuAnim(o, n, seq, t, eel, kestus) {
@@ -410,11 +415,13 @@ class Seos {
     if (Array.isArray(summa)) this._vordle(kes, summa); const alles = new Set(); if (Array.isArray(kaas)) for (const q of kaas.slice(0, 8)) { if (!Array.isArray(q)) continue; const z = this.kaasT.get(q[0]); if (!z || z.s !== sob) continue; alles.add(q[0]); this._siht(z.o, num(q[1]), num(q[2]), num(q[3]) / 64 * TAU, t); z.o.elu = num(q[4], 1000); this._nukuAnim(z.o, q[5] === undefined ? 0 : q[5], q[6], q[7], q[8], q[9]); z.o.z = piira(num(q[10]) / 20, 0, 6); z.n = S.aeg; }
     for (const [id, z] of this.kaasT) if (z.s === sob && !alles.has(id) && S.aeg - z.n > .7) { this.kaasT.delete(id); const i = S.olendid.indexOf(z.o); if (i >= 0) S.olendid.splice(i, 1); }
   }
+  /* Omanik vahetus ja uuelt omanikult ei ole veel ühtegi pilti (umbes kolmandik sekundit): ei jää jooksu pealt seisma nagu puuklots, vaid pidurdab ja pöörab uue sihi poole */
+  _ootel(o, dt) { const S = this.S, k = Math.exp(-dt * 9), s = this.sobrad.get(o.om); if (!(o.anim.kestus > 0)) { S.ruum.liiguta(o, o.kx * k * dt, o.ky * k * dt); if (s && !s.eemal) o.suund = S._poora(o.suund, Math.atan2(s.y - o.y, s.x - o.x), dt * 5); } }
   /* Nuku samm: sujuvalt võrgust tulnud koha poole, liigutus jookseb siin edasi */
   nukusamm(o, dt) {
     const S = this.S, a = o.anim, q = o.nv, x0 = o.x, y0 = o.y; if (o.mark && (o.mark.t -= dt) <= 0) o.mark = null; if (o.lahti && (o.lahti.t -= dt) <= 0) o.lahti = null; if (o.murtud > 0) o.murtud -= dt; if (o.kaitstud > 0) o.kaitstud -= dt; if (o.udus > 0 && (o.udus -= dt) <= 0) o.moodub = 0; if (o.puutumatu > 0) o.puutumatu -= dt; if (o.varjus > 0) o.varjus -= dt; o.kaug = S.d(o, S.me);
     for (const id in o.st) if ((o.st[id] -= dt) <= 0) { delete o.st[id]; delete o.stt[id]; }
-    if (q && q.L.length) this._liiguta(o, dt); else if (o.kes === 'kuri' && !o.arkvel) { a.t += dt; o.kx = o.ky = 0; return; }
+    if (q && q.L.length) this._liiguta(o, dt); else if (o.kes === 'kuri') { if (!o.arkvel) { a.t += dt; o.kx = o.ky = 0; return; } this._ootel(o, dt); }
     o.kx = (o.x - x0) / dt; o.ky = (o.y - y0) / dt; const v = H(o.kx, o.ky); if (a.kestus > 0) { a.t += dt; if (a.t > a.kestus + .25) { S._anim(o, 'seis'); a.kestus = a.eel = 0; } } else a.t += a.n === 'liigu' || a.n === 'jooks' ? dt * piira(v / Math.max(.6, o.kes === 'sober' ? 4.6 : (o.def && o.def.kiirus) || 2), .4, 1.7) : dt;
   }
   /* Kangelased ei seisa üksteise sees: iga seade nihutab oma kangelast */
@@ -439,8 +446,8 @@ const VASTU = {
   },
   anna(vid, ep, kellele, elu, x, y, su, st, vap, vapMax, f) {
     if (!TAHT.test(kellele)) return; const S = this.S, o = this.leia(vid), oli = !!o && !o.nukk; if (!o || o.surnud) { if (o) this._noue(o, ep, kellele); if (this.surmad.has(vid)) { if (kellele === this.mina) this._ytleSurm(vid); } else this._ootab(vid, 'anna', [vid, ep, kellele, elu, x, y, su, st, vap, vapMax, f]); return; }
-    if (!this._noue(o, ep, kellele) || kellele !== this.mina) return; x = num(x) / KRD; y = num(y) / KRD; if (H(o.x - x, o.y - y) > .7) this._pane(o, x, y); o.suund = num(su) / 64 * TAU; f = onObj(f) ? f : {}; const k = o.hk || 1, e = piira(num(elu, 1) / 1e4 * o.eluMax, .5, o.eluMax); o.elu = oli ? Math.min(o.elu, e) : e; o.arkvel = f.m ? 0 : 1; o.siht = f.m ? null : S.me; o.sihtT = .4; o.vap = piira(num(vap), 0, 1e6) * k; if (vapMax > 0) o.vapMax = Math.min(num(vapMax), 1e6) * k;
-    o.st = {}; o.stt = {}; for (const q of Array.isArray(st) ? st.slice(0, 9) : []) if (Array.isArray(q) && STAAT[q[0]] && q[1] > 0) { o.st[STAAT[q[0]]] = piira(num(q[1]), 0, 60); o.stt[STAAT[q[0]]] = { v: num(q[2]), n: num(q[3], 1), a: 0, kes: this.olend(q[4]) }; } for (const z of ['tousnud', 'tostetud', 'hyytud']) if (f[z]) o[z] = num(f[z], 1); o._kn = piira(num(f._kn), 0, 2); if (o.boss) { o.jark = o.arkvel ? piira(num(f.jark, 1), 1, 3) : 0; o.lyokHoog = 1; S.boss = o.arkvel ? o : S.boss === o ? null : S.boss; } if (f.h && o.kutsutud && !o.hukub) { o.hukub = 1; S.hukuta(o); }
+    if (!this._noue(o, ep, kellele) || kellele !== this.mina) return; x = num(x) / KRD; y = num(y) / KRD; const d = H(o.x - x, o.y - y); if (d > 3 || (d > .7 && !S.ruum.otse(o.x, o.y, x, y, o.rk * .85, o.mask))) this._pane(o, x, y); o.suund = num(su) / 64 * TAU; f = onObj(f) ? f : {}; const k = o.hk || 1, e = piira(num(elu, 1) / 1e4 * o.eluMax, .5, o.eluMax); o.elu = oli ? Math.min(o.elu, e) : e; o.arkvel = f.m ? 0 : 1; o.siht = f.m ? null : S.me; o.sihtT = .4; o.vap = piira(num(vap), 0, 1e6) * k; if (vapMax > 0) o.vapMax = Math.min(num(vapMax), 1e6) * k;
+    o.st = {}; o.stt = {}; for (const q of Array.isArray(st) ? st.slice(0, 9) : []) if (Array.isArray(q) && STAAT[q[0]] && q[1] > 0) { o.st[STAAT[q[0]]] = piira(num(q[1]), 0, 60); o.stt[STAAT[q[0]]] = { v: num(q[2]), n: num(q[3], 1), a: 0, kes: this.olend(q[4]) }; } for (const z of ['tousnud', 'tostetud', 'hyytud']) if (f[z]) o[z] = num(f[z], 1); o._kn = piira(num(f._kn), 0, 2); if (f.k) o.ai.kartis = 1; if (o.boss) { o.jark = o.arkvel ? piira(num(f.jark, 1), 1, 3) : 0; o.lyokHoog = 1; S.boss = o.arkvel ? o : S.boss === o ? null : S.boss; } if (f.h && o.kutsutud && !o.hukub) { o.hukub = 1; S.hukuta(o); }
   },
   /* Surm jääb alati peale, välja arvatud siis, kui koletis on pärast seda juba tõusnud (l = mitmes elu lõppes) */
   surm(vid, ep, tapja, krit, liik, l) {
@@ -460,7 +467,7 @@ const VASTU = {
   },
   omad(L) { if (Array.isArray(L)) for (let i = 0; i + 1 < Math.min(L.length, 240); i += 2) VASTU.oma.call(this, L[i], L[i + 1]); },
   /* Kes koletise ära andis, oli teda vahepeal rohkem löönud kui uus omanik. Magaja ärkab: haavatud magajat ei ole olemas. */
-  alla(vid, osa) { const S = this.S, o = this.leia(vid); if (!o || o.surnud || o.nukk) return; const e = Math.max(1, piira(num(osa, 1e4) / 1e4, 0, 1) * o.eluMax); if (!(e < o.elu)) return; if (!o.arkvel) S.arata(o, this.s); o.elu = e; if (o.boss && o.def.sai) o.def.sai(S, o, this.s, surmaks(0, 0)); },
+  alla(vid, osa, hype) { const S = this.S, o = this.leia(vid); if (!o || o.surnud) return; if (o.nukk) { const k = this._kellele(o); if (num(hype) < 3 && this.sobrad.has(k)) this.side.utle(k, 'alla', vid, osa, num(hype) + 1); return; } const e = Math.max(1, piira(num(osa, 1e4) / 1e4, 0, 1) * o.eluMax); if (!(e < o.elu)) return; if (!o.arkvel) S.arata(o, this.s); o.elu = e; if (o.boss && o.def.sai) o.def.sai(S, o, this.s, surmaks(0, 0)); },
   /* Kontrollsumma ei klappinud: teine küsib, mis koletised on minu omad */
   nimed() { const L = []; for (const o of this.S.kurjad) if (!o.nukk && !o.aj && !o.surnud) L.push(o.vid, o.ep, num(o.elud)); for (let i = 0; i === 0 || i < L.length; i += 240) this.side.utle(this.kelt, 'nimekiri', L.slice(i, i + 240), i === 0 ? 1 : 0, i + 240 >= L.length ? 1 : 0); },
   nimekiri(L, algus1, lopp) {
@@ -494,7 +501,7 @@ const VASTU = {
   syn(k, mis, x, y, suund) { mis = tunnus(mis); if (!mis) return; const e = { k: k === 'loits' ? 'loits' : 'lyok', x: num(x), y: num(y), suund: num(suund), sober: 1 }; if (k === 'loits') { if (!on(R.oskused, mis)) return; e.osk = mis; } else { if (!on(R.RELVAD, mis)) return; e.relv = mis; } this.vait++; this.S.teata(e); this.vait--; },
   boss(vid, jark, ep) { const S = this.S, o = this.leia(vid); if (!o || !o.boss || o.surnud || !this._kehtib(o, ep)) return; S.boss = o; o.arkvel = 1; o.kuulT = S.aeg; o.jark = piira(num(jark, 1), 1, 3); this.vait++; if (o.jark === 1 && o.def.arkas) o.def.arkas(S, o); S.teata({ k: 'boss', id: o.t, jark: o.jark, x: o.x, y: o.y }); this.vait--; },
   uks(id, valja) { const S = this.S, q = S.obj.find(b => b.id === id); if (!q) return; if (valja) { if (q.andmed) q.andmed.valja = null; return; } this._uks(id); },
-  kaas(id, q) { const S = this.S, s = this.s; if (!VID.test(String(id)) || !onObj(q) || this.kaasT.has(id)) return; let n = 0; for (const z of this.kaasT.values()) if (z.s === s) n++; const k = tunnus(q.k); if (!k || n > 12) return; const o = S._olend({ kes: 'sobrake', t: tunnus(q.t) || 'koer', kunst: k, x: s.x, y: s.y, r: .3, m: piira(num(q.m, 1), .3, 3), elu: 1000 }); o.nukk = 1; o.varv = varviks(q.v); o.kuma = varviks(q.u); o.labip = piira(num(q.b, 1), .1, 1); this.kaasT.set(id, { o, s, n: S.aeg }); },
+  kaas(id, q) { const S = this.S, s = this.s; if (!VID.test(String(id)) || !onObj(q) || this.kaasT.has(id)) return; let n = 0; for (const z of this.kaasT.values()) if (z.s === s) n++; const k = tunnus(q.k); if (!k || n > 12) return; const o = S._olend({ kes: 'sobrake', t: tunnus(q.t) || 'koer', kunst: k, x: s.x, y: s.y, r: .3, m: piira(num(q.m, 1), .3, 3), elu: 1000 }); o.nukk = 1; o.varv = varviks(q.v); o.kuma = varviks(q.u); o.labip = piira(num(q.b, 1), .1, 1); const d = on(R.kaaslased || {}, o.t) && R.kaaslased[o.t]; if (d && d.kunst === k) { o.r = d.r; if (d.valgus) o.valgus = Object.assign({}, d.valgus); } this.kaasT.set(id, { o, s, n: S.aeg }); },      // mõõt ja valgus on igas seadmes samad: sõber näeb minu kaaslast nii nagu mina
   asi(id, q) { const S = this.S; if (!VID.test(String(id)) || !onObj(q) || typeof q.p !== 'string' || !/^[a-z_]{2,20}\d{0,2}$/.test(q.p) || !on(R.ASJAD, q.p) && !on(R.ASJAD, algus(q.p)) || this.asjadT.size > 60 || this.asjadT.has(id)) return; const side = this.side, kelle = String(id)[0]; this.vait++; const b = S.lisaObj({ id: 'n' + tunnus(id), p: q.p, x: num(q.x), y: num(q.y), r: piira(num(q.r, .5), .1, 3), elu: Math.max(0, num(q.e)), silt: tekst(q.s, 60) || undefined, oluline: q.o ? 1 : 0, olek: tunnus(q.l) || null, tegu: q.e > 0 ? 'kasuta' : null, nukk: 1, sai(S2, o, n) { if (n > 0) { side.utle(kelle, 'asiloo', id, r1(n)); S2.teata({ k: 'tabas', x: o.x, y: o.y, z: 1.1, n, krit: false, liik: 'raud', kes: S2.me.id, siht: o.id, minule: false, asi: 1 }); } return 0; } }); this.vait--; this.asjadT.set(id, b); },
   asiloo(id, n) { const b = this.S.obj.find(q => q._vn === id); if (b && b.elu > 0) this.S.lyoObj(b, { raud: Math.max(0, num(n)) }, {}); },
   asiots(id, katki) { const S = this.S, b = this.asjadT.get(id); if (!b) return; if (katki) { b.elu = 0; b.olek = 'katki'; S._purus = S.obj.filter(q => q.elu > 0); this.vait++; S.teata({ k: 'objekt', id: b.id, tegu: 'purunes', olek: 'katki', p: b.p }); this.vait--; } else { this.vait++; S.votaObj(b); this.vait--; this.asjadT.delete(id); } },

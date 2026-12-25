@@ -307,7 +307,8 @@ U.CSS = `
 .tr-teated{z-index:12;pointer-events:none}
 .tr-teated>*{position:absolute}
 .tr-teade,.tr-leid,.tr-vihje{color:var(--linane);background:linear-gradient(rgba(26,21,16,.93),rgba(14,11,9,.96));border:1px solid rgba(226,186,110,.24);border-radius:3px;box-shadow:inset 3px 0 0 var(--c,#c9a55a),0 0 0 1px rgba(0,0,0,.8),0 4px 14px rgba(0,0,0,.45);animation:tr-ilmu .16s}
-.tr-rida{display:flex;flex-direction:column;align-items:flex-start;transition:top .3s cubic-bezier(.3,.75,.25,1)}
+.tr-rida{display:flex;flex-direction:column;align-items:flex-start;transition:top .3s cubic-bezier(.3,.75,.25,1),opacity .2s}
+.tr-rida.tuhm{opacity:.08}
 /* arvutis on alumine serv paigal ja teine teade tuleb esimese kohale, telefonis on paigal ülemine serv */
 .tr.hiir .tr-rida{flex-direction:column-reverse}
 .tr-teatekoht{display:flex;align-items:flex-start}

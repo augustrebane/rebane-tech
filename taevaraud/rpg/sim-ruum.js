@@ -12,7 +12,7 @@ class Ruum {
     this.t = new Uint8Array(n); if (ala.tokk) for (let i = 0; i < n; i++) this.t[i] = ala.tokk[i] || 0;
     this.d = new Uint16Array(n); this.g = new Uint32Array(n); this.gen = 0;                                   // vooväli
     this.ag = new Uint32Array(n); this.ad = new Float32Array(n); this.at = new Int32Array(n); this.ac = new Uint32Array(n); this.agen = 0; // A*
-    this.kast = Array.from({ length: 32 }, () => []); this.vx = -1; this.vy = -1;
+    this.kast = Array.from({ length: 32 }, () => []); this.vx = -1; this.vy = -1; this.px = 0; this.py = 0; this.prad = 30; this.ootel = 0;
   }
   /* Ruudu väärtus; väljaspool ala on sein */
   v(x, y) { const ix = F(x), iy = F(y); return ix < 0 || iy < 0 || ix >= this.w || iy >= this.h ? 1 : this.t[iy * this.w + ix]; }
@@ -74,9 +74,11 @@ class Ruum {
     for (let r = 1; r <= max; r++) { let b = null, bd = 1e9; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r || this.kinni(ix + i, iy + j, mask)) continue; const d = Math.hypot(ix + i + .5 - x, iy + j + .5 - y); if (d < bd) { bd = d; b = { x: ix + i + .5, y: iy + j + .5 }; } } if (b) return b; }
     return null;
   }
-  /* Vooväli: kaugus kangelasest kuni 30 ruutu. Seina kõrval on kallim, nii hoiavad koletised koridori keskele. */
-  voog(x, y) {
-    const cx = F(x), cy = F(y), w = this.w, h = this.h, t = this.t, d = this.d, g = this.g, gen = ++this.gen, K = this.kast, RAD = 30; this.vx = cx; this.vy = cy;
+  /* Voo uus siht: väli ise arvutatakse alles siis, kui keegi seda vajab (lagedal lähevad kõik otse) */
+  vooKoht(x, y, rad) { this.vx = F(x); this.vy = F(y); this.px = x; this.py = y; this.prad = rad || 30; this.ootel = 1; }
+  /* Vooväli: kaugus kangelasest kuni 30 ruutu (rad). Seina kõrval on kallim, nii hoiavad koletised koridori keskele. */
+  voog(x, y, rad) {
+    const cx = F(x), cy = F(y), w = this.w, h = this.h, t = this.t, d = this.d, g = this.g, gen = ++this.gen, K = this.kast, RAD = rad || 30; this.vx = cx; this.vy = cy; this.ootel = 0;
     for (const k of K) k.length = 0; if (cx < 0 || cy < 0 || cx >= w || cy >= h) return; const s = cy * w + cx; d[s] = 0; g[s] = gen; K[0].push(s); let jaab = 1, c = 0;
     const x0 = Math.max(0, cx - RAD), x1 = Math.min(w - 1, cx + RAD), y0 = Math.max(0, cy - RAD), y1 = Math.min(h - 1, cy + RAD);
     while (jaab > 0) {
@@ -94,11 +96,11 @@ class Ruum {
       c++; if (c > 60000) break;
     }
   }
-  /* Järgmine punkt voo järgi (kuni 4 sammu ette, kui sinna saab otse); null, kui teed ei ole */
+  /* Järgmine punkt voo järgi (kuni 9 sammu ette, kui sinna saab otse: nii lõikab nurga sujuvalt, mitte ruut ruudu haaval); null, kui teed ei ole */
   vooSamm(o) {
-    const w = this.w, g = this.g, d = this.d, gen = this.gen; let ix = F(o.x), iy = F(o.y), i = iy * w + ix; if (ix < 0 || iy < 0 || ix >= w || iy >= this.h) return null;
+    if (this.ootel) this.voog(this.px, this.py, this.prad); const w = this.w, g = this.g, d = this.d, gen = this.gen; let ix = F(o.x), iy = F(o.y), i = iy * w + ix; if (ix < 0 || iy < 0 || ix >= w || iy >= this.h) return null;
     let c = g[i] === gen ? d[i] : 65535, bx = -1, by = -1;
-    for (let s = 0; s < 5; s++) {
+    for (let s = 0; s < 10; s++) {
       let nx = -1, ny = -1;
       for (let k = 0; k < 8; k++) { const jx = ix + NX[k], jy = iy + NY[k]; if (jx < 0 || jy < 0 || jx >= w || jy >= this.h) continue; const j = jy * w + jx; if (g[j] !== gen || d[j] >= c) continue; if (k > 3 && (this.kinni(ix + NX[k], iy, KAIB) || this.kinni(ix, iy + NY[k], KAIB))) continue; c = d[j]; nx = jx; ny = jy; }
       if (nx < 0) break; if (s > 0 && !this.otse(o.x, o.y, nx + .5, ny + .5, o.rk * .9, KAIB)) break; bx = nx; by = ny; ix = nx; iy = ny;
@@ -106,14 +108,14 @@ class Ruum {
     return bx < 0 ? null : { x: bx + .5, y: by + .5 };
   }
   /* A*: punktide loend sihtkohani (viimane on siht ise) või null. Kui siht on kinni, minnakse lähimasse vabasse ruutu. */
-  tee(x1, y1, x2, y2, mask, r) {
-    mask = mask || KAIB; r = r || .3; const w = this.w, h = this.h, siht = this.lahivaba(x2, y2, mask); if (!siht) return null; const so = { x: siht.x, y: siht.y, rk: r + .02, mask }; this.vabasta(so); if (this.vaba(so.x, so.y, mask)) { siht.x = so.x; siht.y = so.y; } if (this.vaba(x1, y1, mask) && this.otse(x1, y1, siht.x, siht.y, r, mask)) return [siht];
+  tee(x1, y1, x2, y2, mask, r, piir) {
+    mask = mask || KAIB; r = r || .3; piir = piir || 30000; const w = this.w, h = this.h, siht = this.lahivaba(x2, y2, mask); if (!siht) return null; const so = { x: siht.x, y: siht.y, rk: r + .02, mask }; this.vabasta(so); if (this.vaba(so.x, so.y, mask)) { siht.x = so.x; siht.y = so.y; } if (this.vaba(x1, y1, mask) && this.otse(x1, y1, siht.x, siht.y, r, mask)) return [siht];
     const a0 = this.lahivaba(x1, y1, mask); if (!a0) return null; const s = F(a0.y) * w + F(a0.x), gx = F(siht.x), gy = F(siht.y), e = gy * w + gx, gen = ++this.agen, ac = this.ac, ag = this.ag, ad = this.ad, at = this.at, H = [], HK = [];
     const hh = (ix, iy) => { const dx = Math.abs(ix - gx), dy = Math.abs(iy - gy); return dx > dy ? dx + .414 * dy : dy + .414 * dx; };
     const pane = (i, k) => { let n = H.length; H.push(i); HK.push(k); while (n > 0) { const p = (n - 1) >> 1; if (HK[p] <= k) break; H[n] = H[p]; HK[n] = HK[p]; n = p; } H[n] = i; HK[n] = k; };
     const vota = () => { const v = H[0], i = H.pop(), k = HK.pop(), n = H.length; if (n) { let p = 0; for (;;) { let c = 2 * p + 1; if (c >= n) break; if (c + 1 < n && HK[c + 1] < HK[c]) c++; if (HK[c] >= k) break; H[p] = H[c]; HK[p] = HK[c]; p = c; } H[p] = i; HK[p] = k; } return v; };
     ag[s] = gen; ad[s] = 0; at[s] = -1; pane(s, hh(s % w, F(s / w))); let leitud = false, n = 0, lahim = s, ld = 1e9;
-    while (H.length && n < 30000) {
+    while (H.length && n < piir) {
       const i = vota(); if (ac[i] === gen) continue; ac[i] = gen; n++;      // iga ruut ainult korra: muidu sai piir pikal ringil enne otsa
       const ix = i % w, iy = (i - ix) / w; if (i === e) { leitud = true; break; } const c0 = ad[i], hd = hh(ix, iy); if (hd < ld) { ld = hd; lahim = i; }
       for (let k = 0; k < 8; k++) {

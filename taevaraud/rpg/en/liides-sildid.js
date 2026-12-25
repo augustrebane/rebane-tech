@@ -95,15 +95,15 @@ U.osad.sildid = L => {
   /* boss või nimega koletis räägib: rida hõljub tema kohal; kui teda näha ei ole, siis ekraani ülaosas */
   const ytl = []; L.on('utlus', e => { if (!e.tekst || !L.kihtTeated) return; for (const q of ytl.splice(0)) q.el.remove(); const el = U.h('div.tr-utlus', { klass: 'l-' + (e.laad || ''), role: 'status' }, e.laad === 'nimega' || !(m.S && m.S.boss) ? U.h('b', e.nimi || '') : null, U.h('span', e.tekst)); L.kihtTeated.append(el); ytl.push({ el, oid: e.oid, jutt: e.laad === 'jutt', t: 0, T: piira(2.4 + String(e.tekst).length * .052, 3.4, 7.5), x: null }); });
   L.igal(dt => {
-    for (let i = ytl.length - 1; i >= 0; i--) {
+    let tuhm = false; for (let i = ytl.length - 1; i >= 0; i--) {
       const q = ytl[i], S = m.S, su = L.avatud || !S; q.el.style.visibility = su ? 'hidden' : ''; if (!S || L.ekraaniNimi) { q.el.remove(); ytl.splice(i, 1); continue; } if (su) continue; q.t += dt; if (q.t > q.T) { q.el.remove(); ytl.splice(i, 1); continue; }
       const o = S.olendid.find(z => z.id === q.oid), w = q.el.offsetWidth, h = q.el.offsetHeight, p = o && m.M && m.M.ekraanil ? L.ekr(o.x, o.y, (o.korgus || 1.75) * (o.m || 1) + .55 + (o.z || 0)) : null, naha = p && p[0] > -40 && p[0] < W + 40 && p[1] > -20 && p[1] < H, yla = L.sihiY ? L.sihiY() : 70; let x = naha ? p[0] : W / 2, y = naha ? p[1] - h : H * .24; const pv = L.puude && L.pysti ? 62 : 6, vv = L.pysti && L.juur.classList.contains('koosriba') && L.juur.classList.contains('koosvasak') ? 60 : 6; x = piira(x, w / 2 + vv, Math.max(w / 2 + vv, W - w / 2 - pv));      // telefonis on paremas servas nupud ja koos mängides vasakus sõbrad
       // rõhtsas vaates on sõnad all nagu subtiitrid: seal ei kata need bossi
       if (!L.pysti) { if (!q.all) { q.all = 1; q.el.classList.add('all'); continue; } x = W / 2 + (L.puude && L.kangiKoht ? (L.kangiKoht.x < W / 2 ? -94 : 94) : 0); y = H - h - (L.puude ? 10 : 92); }
       else if (q.jutt) { x = Math.max(W / 2, w / 2 + vv); y = Math.min(H * .61, (L.puude && L.nupud ? L.nupud.elu.el.offsetTop : H - 92) - 8) - h; }      // koos mängides kuuldud vestlus (koos-lugu.js): kangelase all, jookide kohal; jälgija ja rääkijad jäävad näha
-      else y = piira(y, yla, Math.max(yla, H * .62 - h));
+      else { y = piira(y, yla, Math.max(yla, H * .62 - h)); const ta = L.teateAla ? L.teateAla() : null; if (ta && y + h > ta[0] - 4 && y < ta[1] + 4) { if (ta[1] + 4 + h < H * .7) y = ta[1] + 4; else tuhm = true; } }      // teadete kaartidele lause peale ei lähe
       if (q.x == null) { q.x = x; q.y = y; } else { const k = Math.min(1, dt * 9); q.x += (x - q.x) * k; q.y += (y - q.y) * k; } q.el.style.transform = 'translate(' + (q.x - w / 2).toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; q.el.style.opacity = Math.min(1, q.t * 4, (q.T - q.t) * 2.2).toFixed(2);
-    }
+    } if (L.teatedTuhmiks) L.teatedTuhmiks(tuhm);
   });
   /* kellel on midagi öelda: kootud täht pea kohal (kuldne põhiloo, hele muu jutu jaoks) */
   const HV = new Map(); let hvAeg = -9; const huvi = o => { if (L.t - hvAeg > 1.2) { hvAeg = L.t; HV.clear(); } const n = o.npc || o.t; if (!HV.has(n)) { let v = 0; if (R.yl && R.yl.huvi) try { v = R.yl.huvi(m.K, n) || 0; } catch (e) { U.viga(e); } HV.set(n, v); } return HV.get(n); }; L.huvi = huvi; L.on('yl', () => { hvAeg = -9; });

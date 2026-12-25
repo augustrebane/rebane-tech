@@ -103,7 +103,9 @@ R.mang.loo = (kont, env, o) => {
   }
 
   /* ---------- Piirkonna vahetus ---------- */
-  const kangelasePakid = K => { const q = ohutu('kunst', () => R.reeglid.kunst && R.reeglid.kunst(K), null), o = K.osk || {}; return (q ? [q.kunst].concat(q.kihid || []).filter(Boolean) : ['k_' + K.klass + '_1']).concat(o.jahikoer ? 'a_koer' : [], o.hingekutse ? 'a_hing' : []); };
+  /* Kaaslased, keda kantav ese kutsub (R.eri[id].pakid): pildid koos kangelasega, et keegi ei ilmuks nähtamatuna */
+  const eriPakid = K => { const v = []; for (const m of ohutu('eri', () => R.loot.koik(K), null) || []) if (m[0] === 'eri') { const x = R.eri && R.eri[m[1]]; if (x && x.pakid) v.push(...x.pakid(m.slice(2))); } return v; };
+  const kangelasePakid = K => { const q = ohutu('kunst', () => R.reeglid.kunst && R.reeglid.kunst(K), null), o = K.osk || {}; return (q ? [q.kunst].concat(q.kihid || []).filter(Boolean) : ['k_' + K.klass + '_1']).concat(o.jahikoer ? 'a_koer' : [], o.hingekutse ? 'a_hing' : [], eriPakid(K)); };
   /* Kes tuli mängu pärast laadimist (esemete abilised, kutsutud koletised, hundiks muutumine), selle pildid laeme siis juurde */
   let puuduT = 0, puuduN = 0; const puuduolevad = dt => { const S = mang.S, uued = []; puuduT += dt; if (puuduT < .25 && S.olendid.length === puuduN) return; puuduT = 0; puuduN = S.olendid.length; for (const o of S.olendid) for (const p of [o.muundus && o.muundus.kunst, o.kunst || o.t].concat(o.kihid || [])) if (p && !pakidAlal.includes(p) && !uued.includes(p)) uued.push(p); if (uued.length) { pakidAlal = pakidAlal.concat(uued); M.lae(uued).catch(e => viga('pakk', e)); } };
   const alaTunnus = id => (R.maailm.alad && R.maailm.alad[id]) || {};

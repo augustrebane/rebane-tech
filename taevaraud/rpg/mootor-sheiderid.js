@@ -326,17 +326,19 @@ void main() {
 V.spr = PEA + VS + VALGUS + `
 layout(location = 0) in vec4 aR;   // iso x0, y0, laius, kõrgus
 layout(location = 1) in vec4 aU;   // u0, v0, u1, v1
-layout(location = 2) in vec4 aD;   // d vasakul, d paremal, pesa + 8 × peegel + 16 × osadega leht, tuul
+layout(location = 2) in vec4 aD;   // d vasakul, d paremal, pesa + 8 × peegel + 16 × osadega leht, tuul (> 0) või roomava keha pööre (nurk - 8)
 layout(location = 3) in vec4 aV;   // toon, labip
-layout(location = 4) in vec4 aE;   // välge, hajumine, läbipaistvus kangelase ümber, esiletõst
+layout(location = 4) in vec4 aE;   // välge, hajumine (> 0 põlev serv, < 0 kuldne udu), läbipaistvus kangelase ümber, esiletõst
 layout(location = 5) in vec4 aK;   // kuma, seeme
 layout(location = 6) in vec4 aL;   // valguse nihe d-s, sügavuse nihe, valguse laius (0 punkt … 1 veerg, < 0 ankru koht), kuma tugevus
-layout(location = 7) in vec4 aX;   // nähtavuse alampiir, täitevalgus eest, kaadri ümber lisatud äär (tekstuuri piksleid)
+layout(location = 7) in vec4 aX;   // nähtavuse alampiir, täitevalgus eest, kaadri ümber lisatud äär (tekstuuri piksleid), kalle (nihe kõrguse kohta)
 uniform sampler2D uL0, uL1, uL2, uNah, uKuuvari, uMyra; uniform float uPeegelda; uniform vec2 uTx[4];      // uTx: piksli mõõt iga pesa lehel
+uniform vec4 uIil; flat out vec2 vIi;      // teejuhi tuuleiil: koht maailmas ja tõuge ekraanil (px); taim kummardub, kui iil temast üle käib
 out vec4 vUi; flat out vec4 vA; flat out vec4 vTt; flat out vec4 vRaam; flat out vec4 vE; flat out vec4 vK; out vec4 vV; out vec4 vR, vG, vB; out vec3 vN; out vec4 vM;   // vUi: uv ja iso; vA: pesa, peegel, kuma tugevus, täitevalgus; vTt: piksli mõõt, tuul, d
 void main() {
-  vec2 q = nurk(); vec2 iso = aR.xy + aR.zw * q; float dg = mix(aD.x, aD.y, q.x), d = dg + aL.y; int p = int(aD.z + .5);
+  vec2 q = nurk(); vec2 iso = aR.xy + aR.zw * q; float dg = mix(aD.x, aD.y, q.x), d = dg + aL.y; iso.x += aX.w * (dg * PY - iso.y); int p = int(aD.z + .5);
   int ps = p & 7; vec2 tx = uTx[ps & 3]; vA = vec4(float(ps & 3) + ((p & 16) != 0 ? 8. : 0.), (p & 8) != 0 ? -1. : 1., aL.w, aX.y); vRaam = vec4(min(aU.xy, aU.zw) + tx * aX.z, max(aU.xy, aU.zw) - tx * aX.z); vUi = vec4(mix(aU.xy, aU.zw, q), iso); vE = aE; vK = aK; vV = aV; vTt = vec4(tx, aD.w, dg);
+  if (aD.w < -4.) { float b = aD.w + 8., C = cos(b), S = sin(b); vec2 r = aR.zw * q; iso = aR.xy + vec2(r.x * C + r.y * S * PX / PY, r.y * C - r.x * S * PY / PX); vUi.zw = iso; }   // maas roomav keha: ruut pöördub maapinna tasandis (nurga koha arvutab mootor: lamab)
   float z = (dg * PY - iso.y) / PZ;
   if (uPeegelda > .5) { iso.y = 2. * dg * PY - iso.y; }
   gl_Position = klipp(iso, d);
@@ -346,6 +348,7 @@ void main() {
   vec2 w = vec2(sv + dv, sv - dv) * .5; float kuu = 1. - textureLod(uKuuvari, (w + uKuuM.zw * .9) * uKuuM.xy, 0.).r * uKuuS.w;
   vec2 um = textureLod(uMyra, w * .045 + uUdu2.xy, 0.).rg; float un = um.r * .65 + um.g * .35;
   vN = vec3(nh, un); vM = vec4(z, kuu, w);
+  vec2 iv = w - uIil.xy; vIi = uIil.zw * exp(-dot(iv, iv) * .28) * min(aD.w, 1.5);
 }`;
 const PESADV = `uniform sampler2D uV0, uV1, uV2, uV3;
 vec4 votaV(int p, vec2 u, float l) { if (p == 0) return textureLod(uV0, u, l); if (p == 1) return textureLod(uV1, u, l); if (p == 2) return textureLod(uV2, u, l); return textureLod(uV3, u, l); }
@@ -369,6 +372,7 @@ vec3 riie(int p, vec2 u, vec3 v, inout float laik, out vec3 ek) {
 }
 `;
 const SPR = def => PEA + def + VALGUS + `uniform float uLod;` + PESADV + PESADN + (def ? RIIE : '') + `uniform sampler2D uMyra;
+flat in vec2 vIi;
 in vec4 vUi; flat in vec4 vA; flat in vec4 vTt; flat in vec4 vRaam; flat in vec4 vE; flat in vec4 vK; in vec4 vV; in vec4 vR, vG, vB; in vec3 vN; in vec4 vM; out vec4 o;
 void main() {
   int pq = int(vA.x + .5), pesa = pq & 3; vec2 tx = vTt.xy, isoP = vUi.zw;
@@ -376,7 +380,7 @@ void main() {
   vec2 u = vUi.xy; float z = vM.x;
   if (vTt.z > 0.) {                     // tuul: kogu puu õõtsub, oksad ja lehed värelevad omas taktis
     float t = uSyg.z * uMuu.y, k = clamp(z * .16, 0., 1.4), f = vTt.w * 1.7; vec2 q = isoP * .035;
-    vec2 d = vec2(sin(t * .9 + f) * 1.5 + sin(t * 1.7 + f * 2. + q.y * .7) * .9 + sin(t * 3.1 + q.x + q.y * 1.3) * .45, sin(t * 2.3 + q.x * 1.4 - q.y + f) * .5 + sin(t * 3.7 + q.x * 2.1 + q.y * .8) * .25); u += d * k * vTt.z * tx * 1.5; if (u.x < vRaam.x || u.y < vRaam.y || u.x > vRaam.z || u.y > vRaam.w) discard; }
+    vec2 d = vec2(sin(t * .9 + f) * 1.5 + sin(t * 1.7 + f * 2. + q.y * .7) * .9 + sin(t * 3.1 + q.x + q.y * 1.3) * .45, sin(t * 2.3 + q.x * 1.4 - q.y + f) * .5 + sin(t * 3.7 + q.x * 2.1 + q.y * .8) * .25); u += d * k * vTt.z * tx * 1.5; u -= vec2(vIi.x * vA.y, vIi.y) * (min(max(z, 0.) * .7, 1.) * (1. + .3 * sin(uSyg.z * 13. + q.x * 3. + q.y * 2.))) * tx; if (u.x < vRaam.x || u.y < vRaam.y || u.x > vRaam.z || u.y > vRaam.w) discard; }
   vec4 v = votaV(pesa, u, uLod); float serv = 0.;
   if (vE.w > 0.) {                        // esiletõst: heledam äär väljaspool kuju
     bvec4 b = bvec4(u.x < vRaam.x, u.y < vRaam.y, u.x > vRaam.z, u.y > vRaam.w); if (any(b)) v = vec4(0.);
@@ -395,8 +399,13 @@ void main() {
 #endif
   if (vK.x + vK.y + vK.z > 0.) { float r = 1. - n.z; c += vK.rgb * a * (.045 + r * r * r * 2.1) * (.85 + .15 * sin(uSyg.z * 3. + vK.w * 6.)); }
   c = mix(c, uduvarv(l0) * a, uduhulk(z, vN.z)); c = sodi(c, a, vN.xy); a *= vN.y;      // avastamata kohal seisev asi hajub, muidu jääks must siluett
-  if (vE.y > 0.) {                        // hajumine: tuhaks põlev serv
-    float m = textureLod(uMyra, u * 6. + vK.w, 0.).g * .65 + textureLod(uMyra, u * 17. - vK.w, 0.).b * .35, q = m - vE.y * 1.15 + .08; if (q < 0.) discard; c += vec3(2.2, .75, .22) * a * smoothstep(.09, .0, q) * .9;
+  if (vE.y < 0.) {                        // kuldsest udust tõusmine ja sinna vajumine (krooni rästik): enne süttib kuldne muster ja serv, siis tuleb keha ise, altpoolt üles; muster seisab ekraanil paigal ega hüppa kaadri vahetudes
+    float h = -vE.y, r = 1. - n.z, m = textureLod(uMyra, isoP * .017 + vK.w, 0.).g * .62 + textureLod(uMyra, isoP * .053 - vK.w, 0.).b * .38, q = m * .8 + .42 - clamp(z, 0., 1.1) * .30 - h * 1.45, l = smoothstep(-.42, -.02, q) * (1. - smoothstep(.02, .40, q)), k = smoothstep(-.10, .22, q);
+    c = c * k + (vr * 2.1 + vec3(.55, .31, .085) * a * (.04 + r * r * 1.0)) * l * (.5 + .9 * m); a *= max(k, l * .22);
+  }
+  if (vE.y > 0.) {                        // hajumine: keha laguneb ühelt küljelt nagu tuhk tuules, õhukese hõõguva äärega; ääre värv tuleb surnu liigist (vK, mootor.js hajuvarv). Müra on pildi, mitte lehe mõõdus, siis on tükid sujuvad ja igal pakil ühesuurused
+    vec2 w = isoP * .0039; float m = textureLod(uMyra, w * vec2(1.3, 2.) + vK.w, 0.).g * .60 + textureLod(uMyra, w * vec2(3.1, 4.4) - vK.w, 0.).b * .40, kylg = (u.x - vRaam.x) / max(vRaam.z - vRaam.x, 1e-5), q = clamp((m - .2) * 1.67, 0., 1.) * .62 + kylg * .38 + .16 - vE.y * 1.2;
+    if (q < 0.) discard; float alg = smoothstep(0., .14, vE.y), jaab = smoothstep(0., .11, q), aar = smoothstep(.21, .03, q) * alg; c *= jaab * (1. - smoothstep(.42, .10, q) * alg * .55); a *= jaab; c += (vK.x + vK.y + vK.z > .01 ? vK.rgb * 1.35 : vec3(1., .36, .10)) * a * aar * aar;
   }
   if (vE.x != 0.) c += ((vE.x < 0. ? vec3(1.15, .15, .07) : vec3(1.5, 1.38, 1.2)) * a * (.18 + .82 * n.z * n.z) + c * 1.1) * abs(vE.x);      // tabamuse välge: vastasel valge, kangelasel punane
   if (serv > 0.) { c += vK.rgb * serv * 1.6 * (1. - a); a = max(a, serv); }

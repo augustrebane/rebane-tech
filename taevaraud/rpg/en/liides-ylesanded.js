@@ -1,7 +1,7 @@
 /* Tehtud skriptiga rpg/inglise/tolge.js failist demo/rpg/liides-ylesanded.js. Ära muuda käsitsi. */
 'use strict';
 /* Taevaraud, liides: ülesannete jälgimine. Üks ülesanne on jälgitav (mängija valitud või põhilugu) ja juhib teed:
-   jälgija ekraanil, helendav joon maas, leek sihi kohal, tee mõlemal paiga kaardil.
+   jälgija ekraanil, tuuleiil, mis jookseb maas mööda teed, leek sihi kohal, tee mõlemal paiga kaardil.
    Jälgijas on iga ülesanne tahvel nagu teeviit: raudsihik (nool; kohal leek; tehtud sammu järel linnuke), nimi, kaugus, lühike lause, loenduri täpid ja paigad teel.
    Arvutis on ees jälgitav ülesanne ja all ühekõrguste ridadena need, mille siht on siinsamas, igaüks oma noole ja kaugusega. Telefonis on üks tahvel ja täpirida: täpp iga ülesande kohta, täis täpp on siinsamas;
    täppe puudutades või tahvlit libistades tuleb järgmine. Sihikut vajutades jääb alles ainult nool ja kaugus (seade jalgijaTekst). Kõndides ja võideldes seisab jälgija paigal: vt jaotist „Jälgija ekraanil".
@@ -12,7 +12,7 @@
    L.jalgi(id) · L.jalgiJargmist(samm)   vali jälgitav; klahv N võtab järgmise, samm −1 eelmise
    L.ylKoht(q)              { a, nimi, teada, kaugus (paikades), lahim, lahimNimi }: millises paigas siht on ja kas see on juba kaardil
    L.jalgija                { el, uuenda(peidus), naitab(id) }: hud paigutab ja uuendab; naitab ütleb, kas ülesanne on praegu jälgijas näha
-   L.teejuht(c, E, su, dt)  annab mootorile maas helendava joone (M.rada) ja joonistab leegi sihi kohale (kutsub liides-sildid iga kaader)
+   L.teejuht(c, E, su, dt)  saadab sihi poole tuuleiile (M.rada) ja joonistab leegi sihi kohale (kutsub liides-sildid iga kaader)
    U.leek(c, x, y, k, pea, a) leek lõuendile · U.teeKaardile(c, L.juht, X, k) tee punktiirina kaardile */
 (function (G) {
 const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
@@ -185,25 +185,34 @@ U.osad.ylesanded = L => {
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { moodud = ''; });
 
-  /* ---------- Maailmas: õrnalt helendav joon mööda teed ja leek sihi kohal ----------
-     Joone joonistab mootor maapinnale (M.rada): olendid, asjad ja seinad jäävad selle peale. Siin on ainult joone kuju.
-     Tee esimesed 12,5 m on punktidena iga poole meetri tagant, kangelase suhtes. Iga punkt libiseb oma uude kohta, seega ei hüppa joon ka siis, kui tee ümber arvutatakse; nurgad on silutud. */
-  const PT = 26, SP = Array.from({ length: PT }, () => [0, 0]), QP = Array.from({ length: PT }, () => [0, 0]), JP = new Float32Array(72 * 4), RADA = { 1: [1, .60, .20], 0: [.30, .62, 1] }, sujuv = (a, b, v) => { const u = piira((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
-  let na = 0, teeId = '', rahuT = 9, joonis = 0, lO = null, lA = 0;
-  const silu = (me, u) => { for (let i = 0; i < PT; i++) { const q = teel(J, i * .5), p = SP[i], x = q ? q[0] - me.x : 0, y = q ? q[1] - me.y : 0; p[0] += (x - p[0]) * u; p[1] += (y - p[1]) * u; } };
-  const rada = (me, tug) => {
-    const M = m.M; if (!M || !M.rada) return; const lopp = Math.min(J.kaugus - .5, 11.8), algus = .8; if (tug < .01 || lopp - algus < .6) { if (joonis) { joonis = 0; M.rada(JP, 0); } return; }
-    const viim = Math.min(PT - 1, Math.ceil(J.kaugus * 2)); for (let i = 0; i < PT; i++) { QP[i][0] = SP[i][0]; QP[i][1] = SP[i][1]; } for (let k = 0; k < 3; k++) { let ex = QP[0][0], ey = QP[0][1]; for (let i = 1; i < viim; i++) { const q = QP[i], x = q[0], y = q[1]; q[0] = (ex + 2 * x + QP[i + 1][0]) / 4; q[1] = (ey + 2 * y + QP[i + 1][1]) / 4; ex = x; ey = y; } }
-    const n = Math.min(72, Math.ceil((lopp - algus) / .17) + 1), hajub = Math.min(5.5, (lopp - algus) * .6); for (let k = 0; k < n; k++) {
-      const d = algus + (lopp - algus) * k / (n - 1), i = Math.min(PT - 2, Math.floor(d * 2)), u = d * 2 - i, a = QP[Math.max(0, i - 1)], b = QP[i], c = QP[i + 1], e = QP[Math.min(PT - 1, i + 2)], kr = z => .5 * (2 * b[z] + (c[z] - a[z]) * u + (2 * a[z] - 5 * b[z] + 4 * c[z] - e[z]) * u * u + (3 * b[z] - a[z] - 3 * c[z] + e[z]) * u * u * u), j = k * 4, w = J.kaugus - d, tx = c[0] - b[0], ty = c[1] - b[1], tl = H(tx, ty) || 1, lai = (.075 * Math.sin(w * .83) + .045 * Math.sin(w * 1.9 + 1.3)) * sujuv(algus, 3.5, d);      // õige õrn looklemine, et joon ei oleks nagu nööriga tõmmatud; laine on maa küljes, mitte kangelase
-      JP[j] = me.x + kr(0) - ty / tl * lai; JP[j + 1] = me.y + kr(1) + tx / tl * lai; JP[j + 2] = w; JP[j + 3] = tug * sujuv(algus, 2.8, d) * (1 - sujuv(lopp - hajub, lopp, d));
-    } joonis = 1; M.rada(JP, n, RADA[J.q.pea ? 1 : 0]);
+  /* ---------- Maailmas: tuuleiil mööda teed sihi poole ja leek sihi kohal ----------
+     Iil sünnib kangelase jalgade juures, jookseb kuni 14 m mööda teed ja hajub; järgmine tuleb umbes kolme sekundi pärast ja vahepeal on maa puhas. Kui siht vahetub, läheb uus iil kohe teele.
+     Siin on iili tee, koht ja tugevus, välimuse (valgus maas, tuulejooned, lehed) teeb mootor (M.rada). Iil võtab tee kaasa sünni hetkel ja see jääb maa külge: kõndimine ega tee ümberarvutamine ei liiguta teel olevat iili.
+     Iili ots on kirjas kaugusena sihist (IQ.w, m) ja see kaugus ainult väheneb. Kangelase ümber ja selja taga on iil kustunud, nii ei jää ta kõndides jalgade alla. */
+  const RN = 72, RV = .2, RP = 14, JP = new Float32Array(RN * 4), TX = new Float32Array(RN), TY = new Float32Array(RN), RADA = { 1: [1, .60, .20], 0: [.30, .62, 1] }, IQ = { w: 0, v: 0, nr: 0, tug: 1, siht: 0 }, sujuv = (a, b, v) => { const u = piira((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+  const iil = { on: false, n: 0, pikk: 0, w0: 0, s: 0, t: 0, me: 0, vme: 0, lisa: 0, pea: 1 }; let na = 0, teeId = '', rahuT = 9, oota = 0, lO = null, lA = 0;
+  /* uus iil: tee kangelasest edasi, nurgad ümaraks silutud ja punktid ühtlase vahega */
+  const synnib = me => {
+    const K = pikkus(J.tee), P = Math.min(K, RP), N = Math.min(RN, Math.max(4, Math.round(P / RV) + 1)), h = P / (N - 1); if (P < .8) return false; for (let i = 0; i < N; i++) { const q = teel(J, i * h); TX[i] = q[0]; TY[i] = q[1]; }
+    for (let k = 0; k < 24; k++) { let ex = TX[0], ey = TY[0]; for (let i = 1; i < N - 1; i++) { const x = TX[i], y = TY[i]; TX[i] = (ex + 2 * x + TX[i + 1]) / 4; TY[i] = (ey + 2 * y + TY[i + 1]) / 4; ex = x; ey = y; } }
+    let pikk = 0; for (let i = 1; i < N; i++) pikk += H(TX[i] - TX[i - 1], TY[i] - TY[i - 1]); const n = N, v = pikk / (n - 1); let j = 1, s = 0, l = H(TX[1] - TX[0], TY[1] - TY[0]); for (let k = 0; k < n; k++) { const d = k * v; while (j < N - 1 && d > s + l) { s += l; j++; l = H(TX[j] - TX[j - 1], TY[j] - TY[j - 1]); } const u = l > 0 ? piira((d - s) / l, 0, 1) : 0, e = k * 4; JP[e] = TX[j - 1] + (TX[j] - TX[j - 1]) * u; JP[e + 1] = TY[j - 1] + (TY[j] - TY[j - 1]) * u; JP[e + 2] = K - P + pikk - d; }
+    iil.on = true; iil.n = n; iil.pikk = pikk; iil.w0 = JP[2]; iil.s = iil.t = iil.me = iil.lisa = 0; iil.vme = piira(((me.kx || 0) * (JP[4] - JP[0]) + (me.ky || 0) * (JP[5] - JP[1])) / (v || 1), 0, 9); iil.pea = J.q.pea ? 1 : 0; IQ.nr++; IQ.siht = K - P < .05 ? 1 : 0; oota = 2.7 + Math.random() * .5; return true;
+  };
+  /* kui kaugel mööda iili teed kangelane praegu on: otsime ainult eelmise koha ümbrusest */
+  const teelMe = me => { const v = iil.pikk / (iil.n - 1), a = Math.max(0, Math.floor(iil.me / v) - 6), z = Math.min(iil.n - 1, a + 18); let b = iil.me, bd = 1e9; for (let i = a; i < z; i++) { const e = i * 4, dx = JP[e + 4] - JP[e], dy = JP[e + 5] - JP[e + 1], u = piira(((me.x - JP[e]) * dx + (me.y - JP[e + 1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), d = H(JP[e] + dx * u - me.x, JP[e + 1] + dy * u - me.y); if (d < bd - .001) { bd = d; b = (i + u) * v; } } return bd > 7 ? -1 : b; };      // −1: kangelane on mujal (teekivi, hüpe)
+  const lase = () => { if (iil.on) { iil.on = false; const M = m.M; if (M && M.rada) M.rada(JP, 0); } };
+  const puhu = (me, tahab, dt) => {
+    const M = m.M; if (!M || !M.rada) return; oota -= dt; if (tahab && oota <= 0) synnib(me); if (!iil.on) return;
+    const b = teelMe(me); if (b < 0) { lase(); oota = 0; return; } const v = piira((b - iil.me) / Math.max(dt, .004), 0, 9); iil.me = b; iil.vme += (v - iil.vme) * (1 - Math.exp(-dt * 5)); iil.t += dt;      // jooksva kangelase eest läheb iil kiiremini, muidu jookseks ta iilile järele
+    const e = 1 - Math.exp(-iil.t / .30); IQ.v = 3.2 + 5.2 * e + iil.vme * .62; iil.lisa += iil.vme * .62 * dt; iil.s = 8.4 * iil.t - 1.56 * e + iil.lisa; IQ.w = iil.w0 - iil.s; IQ.tug = na * na * (3 - 2 * na); if (IQ.tug < .01) oota = 0; if (iil.s > iil.pikk + (IQ.siht ? 7.5 : 4.5) || IQ.tug < .01) { lase(); return; }
+    const vahe = iil.pikk / (iil.n - 1), algab = Math.min(1.7, iil.pikk * .5); for (let k = 0; k < iil.n; k++) { const s = k * vahe; JP[k * 4 + 3] = sujuv(.25, algab, s - iil.me) * (IQ.siht ? 1 : 1 - sujuv(iil.pikk - 5, iil.pikk - .3, s)); } M.rada(JP, iil.n, RADA[iil.pea], IQ);
   };
   L.juhtOlend = () => (J.koht && J.koht.o && L.seade('teejuht') ? J.koht.o : null);
   L.juhtValju = () => (J.koht && J.koht.valju != null && L.seade('teejuht') ? { id: J.koht.valju, pea: J.q.pea } : null);
   L.teejuht = (c, E, su, dt) => {
-    const me = m.S && m.S.me, on = !!me && !me.surnud && !L.avatud && !!J.koht && J.tee.length > 1 && L.seade('teejuht'), id = on ? J.q.id + '|' + m.ala.id : ''; rahuT = L.ohtLahedal || (m.S && m.S.boss && !m.S.boss.surnud) ? 0 : rahuT + dt;
-    if (on) lyhenda(J, me); if (id !== teeId) { teeId = id; na = 0; if (on) silu(me, 1); } na += piira((on && rahuT > .9 && J.kaugus > (na > .5 ? 3 : 4.5) ? 1 : 0) - na, -dt * 2.5, dt * 1.6); if (on) silu(me, 1 - Math.exp(-dt * 8)); rada(me, on ? na * na * (3 - 2 * na) : 0);      // võitluse ajal hajub joon ära ja tuleb rahus tagasi
+    const me = m.S && m.S.me, on = !!me && !me.surnud && !L.avatud && !!J.koht && J.tee.length > 1 && L.seade('teejuht'), id = on ? J.voti : ''; rahuT = L.ohtLahedal || (m.S && m.S.boss && !m.S.boss.surnud) ? 0 : rahuT + dt;
+    if (on) lyhenda(J, me); if (id !== teeId) { teeId = id; oota = 0; lase(); }      // vana sihi iil ei puhu edasi, kui jälgid juba muud
+    const rahus = on && rahuT > .9; na = piira(na + (rahus ? dt * 5 : -dt * 2.5), 0, 1); if (on) puhu(me, rahus && J.kaugus > 1.8, dt); else lase();      // võitluse ajal hajub iil ära ja uus tuleb rahus tagasi
     const siht = on && J.koht.o && !J.koht.o.surnud ? J.koht.o : null; if (siht !== lO) { lA -= dt * 5; if (lA <= 0 || !lO) { lO = siht; lA = 0; } } else lA = Math.min(1, lA + dt * 4); const q = lO; if (!q || !me || lA <= .01) return;
     const kuri = q.kes === 'kuri', elus = !!q.kes, B = R.ASJAD && R.ASJAD[String(q.p || '').replace(/\d+$/, '')], z = elus ? (q.korgus || 1.75) * (q.m || 1) + .18 + (q.z || 0) : Math.min(2.6, (B && B.h) || 1) + .3, s = E(q.x, q.y, z), d = H(q.x - me.x, q.y - me.y), hy = Math.sin(L.t * 2) * 1.2; if (s[0] < -20 || s[0] > L.W + 20 || s[1] < -10 || s[1] > L.H + 30) return;
     U.leek(c, s[0], s[1] - (elus && !kuri ? 21 + 19 * piira((13 - d) / 3, 0, 1) : kuri ? 26 : 33) + hy, 1.15, J.q ? J.q.pea : 1, lA);

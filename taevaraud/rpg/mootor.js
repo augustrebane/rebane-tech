@@ -78,6 +78,36 @@ function lombid(a, K) {
   return v;
 }
 
+/* ================= Olendi keha pildil =================
+   Simulatsioon ütleb koha, vaate suuna ja tegevuse; siin saab sellest pilt, mis liigub nagu päris keha. Ainult pilt: koht, löögid ja hoiatused jäävad täpselt samaks.
+   Suund: pilte on ainult kaheksa, seepärast käib suur pööre läbi vahepealsete ja kahe pildi piiril (7,5° varu) suund ei vilgu. Kõndides vaatab keha sinna, kuhu ta läheb (külg ees ei libise), aeglaselt taandudes astub tagurpidi.
+   Samm: läheb edasi täpselt nii palju, kui keha maas liigub; kõnd algab ja lõpeb kaadril, kus jalad on koos, ja ühe kaadri pikkune peatus ei katkesta seda.
+   q on mootori seis olendi kohta (vis), W = { n, m, k }: kõnni kaadreid, meetreid ringi kohta, jalad koos; liug: 1 = lendab (selg ees ei lenda), 2 = hõljub ilma jalgadeta (vaatab, kuhu simulatsioon käsib); test: f6-mootor.js, osa „liikumine". */
+const NELJANDIK = Math.PI / 4, RING = Math.PI * 2, nurgaVahe = (a, b) => { const d = (b - a) % RING; return d > Math.PI ? d - RING : d < -Math.PI ? d + RING : d; };
+const KEHA = { piir: .5 + 7.5 / 45, algab: .4, lopeb: .2, ootab: .1, samm: .06, taandub: 2.6 };
+function kehaUus(q, o) { q.vx = q.vy = q.hx = q.hy = q.kylg = q.kylgA = 0; q.ps = o.suund || 0; q.s8 = ((Math.round(q.ps / NELJANDIK) % 8) + 8) % 8; q.suund = q.s8 * NELJANDIK; q.kond = q.taga = q.lopp = q.sP = q.veel = 0; q.kaibT = q.sT = -9; q.kaibN = 'liigu'; q.seisN = 'seis'; q.eD = q.eT = 0; }
+function kehaSamm(q, o, dx, dy, dt, aeg, W, liug) {
+  const an = o.anim, n = an ? an.n : o.surnud ? 'surm' : 'seis', kaib = n === 'liigu' || n === 'jooks', l = Math.sqrt(dx * dx + dy * dy); if (l >= 2) kehaUus(q, o);      // hüpe teise kohta: ei jookse sinna
+  else { const e = Math.exp(-dt / .08), u = dt > 1e-5 ? (1 - e) / dt : 12.5; q.vx = q.vx * e + dx * u; q.vy = q.vy * e + dy * u; const g = Math.exp(-dt / .08), oma = o.kx !== undefined; q.hx = q.hx * g + (oma ? o.kx * dt : dx) * (dt > 1e-5 ? (1 - g) / dt : 12.5); q.hy = q.hy * g + (oma ? o.ky * dt : dy) * (dt > 1e-5 ? (1 - g) / dt : 12.5); }      // v: kuidas koht muutub; h: kuhu ta ise tahab (ilma teiste tõugeteta)
+  const v = Math.sqrt(q.vx * q.vx + q.vy * q.vy), mina = o.kes === 'mina' || o.kes === 'sober', kindel = n === 'surm' || n === 'viga', tegu = kindel || (an && an.kestus > 0); if (kaib) { q.kaibT = aeg; q.kaibN = n; } else if (!tegu) q.seisN = n;
+  let pilt = n; if (tegu) { q.kond = 0; if (kaib && l < 2) q.tee += l; } else {
+    const f = W ? (((q.tee / W.m * W.n) % W.n) + W.n) % W.n : 0, pool = W ? W.n / 2 : 1;
+    if (aeg - q.kaibT < KEHA.ootab && v > (q.kond === 1 ? KEHA.lopeb : KEHA.algab)) { if (!q.kond && W) q.tee += ((((W.k + .02 - f) % pool) + pool) % pool) * W.m / W.n; q.kond = 1; } else if (q.kond === 1) { q.kond = W && ((((q.taga ? f - W.k : W.k - f) % pool) + pool) % pool) < 2.2 ? 2 : 0; q.lopp = .2; }      // kui jalad olid just koos, jääb kohe seisma, muidu astub sammu lõpuni
+    if (q.kond === 1) q.tee += (q.taga ? -v : v) * dt;      // silutud kiirus: kokku täpselt läbitud maa, aga ilma nõksudeta
+    else if (q.kond === 2) { q.lopp -= dt; if (!W || q.lopp <= 0 || Math.floor(f) % pool === W.k % pool) q.kond = 0; else q.tee += (q.taga ? -1 : 1) * W.m / W.n * dt / (mina ? .042 : KEHA.samm); }      // viimane samm lõpuni
+    pilt = q.kond ? q.kaibN : q.seisN; }
+  let siht = q.ps; const kiire = tegu || mina; if (kindel) siht = q.ps;      // võpataja ja laip ei pöördu
+  else if (q.kond !== 2) {
+    let b = 0; const h = Math.sqrt(q.hx * q.hx + q.hy * q.hy); if (q.kond === 1 && h > .3 && liug !== 2) { const mu = Math.atan2(q.hy, q.hx), a = nurgaVahe(o.suund || 0, mu); q.taga = !liug && h < KEHA.taandub && Math.abs(a) > (q.taga ? 1.9 : 2.35) ? 1 : 0; q.kylgA = q.taga ? nurgaVahe(o.suund || 0, mu + Math.PI) : a; b = sile(.35, .9, Math.abs(q.kylgA)) * sile(.6, 1.5, h); } else q.taga = 0;
+    q.kylg = tegu ? 0 : q.kylg + (b - q.kylg) * (1 - Math.exp(-dt * 5)); siht = (o.suund || 0) + q.kylg * q.kylgA; }      // küljega liikuja pöörab keha käigu poole; silutud on ainult see, kui palju (0–1), siis ei pööra keha üle ja lühike nihe ei keera teda
+  const d = nurgaVahe(q.ps, siht), a = Math.abs(d), w = mina ? (tegu ? Math.max(40 * dt, a * (1 - Math.exp(-dt / .02))) : a) : kiire ? Math.max(18 * dt, a * (1 - Math.exp(-dt / .05))) : Math.max((7 + 2 * v) * dt, a * (1 - Math.exp(-dt / .1))); q.ps += d < -w ? -w : d > w ? w : d; q.veel = dt > 1e-4 ? Math.max(a - w, Math.min(a, w) / dt * .06) : 0;      // kangelast pöörab simulatsioon ise sujuvalt; ainult löögi eel hüppab suund korraga
+  const k = q.ps / NELJANDIK, j = (((k - q.s8) % 8) + 12) % 8 - 4; if (Math.abs(j) > KEHA.piir + (!kiire && j * q.sP < 0 ? .7 * Math.max(0, 1 - (aeg - q.sT) / .7) : 0)) { q.s8 = ((Math.round(k) % 8) + 8) % 8; q.sP = j; q.sT = aeg; } q.suund = q.s8 * NELJANDIK; return pilt;      // äsja tehtud pööret ei võeta kohe tagasi
+}
+/* Kõnni kaader, kus jalad on kõige rohkem koos: kuju piirdekast on seisu omale kõige lähemal. Seal kõnd algab ja lõpeb. */
+function sammuAlgus(p, a, s) {
+  const f = p.f; let b = 0, bv = 1e9; if (!f || !s) return 0; const D = Math.min(a.d > 1 ? a.d : 1, s.d > 1 ? s.d : 1); for (let k = 0; k < a.n; k++) { let v = 0; for (let r = 0; r < D; r++) { const i = (a.i + r * a.n + k) * 7; let m = 1e9; for (let j = 0; j < s.n; j++) { const e = (s.i + r * s.n + j) * 7, x = f[i + 5] - f[e + 5], y = f[i + 6] - f[e + 6]; m = Math.min(m, Math.abs(x) + Math.abs(x + f[i + 3] - f[e + 3]) + Math.abs(y + f[i + 4] - f[e + 4]) + Math.abs(y) * .5); } v += m; } if (v < bv) { bv = v; b = k; } } return b;
+}
+
 function loo(konteiner, opt) {
   opt = opt || {}; const T = R.mootorTekstuurid, SH = R.mootorSheiderid; let kvNimi = KV[opt.kvaliteet] ? opt.kvaliteet : 'auto'; const puude = !!(G.matchMedia && G.matchMedia('(pointer: coarse)').matches), kvSeaded = n => Object.assign({}, KV[n], n === 'auto' && puude ? { res0: .85 } : null, opt.seaded || {}), kv = kvSeaded(kvNimi);
   const louend = document.createElement('canvas'); louend.className = 'rpg-maailm'; louend.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none';
@@ -468,29 +498,95 @@ function loo(konteiner, opt) {
   const ANIMID = { jooks: ['liigu', 'seis'], liigu: ['jooks', 'seis'], lyo2: ['lyo', 'eri'], eri: ['lyo', 'loits'], loits: ['eri', 'lyo'], poige: ['jooks', 'liigu'], raagib: ['seis'], too: ['seis'], lyo: ['lyo2', 'eri', 'seis'], viga: ['seis'], surm: ['viga', 'seis'], ark: ['eri2', 'eri', 'loits', 'lyo'], eri2: ['eri', 'lyo'], loige: ['lyo', 'eri'], valve: ['eri', 'seis'], siht: ['lyo', 'seis'], taak: ['lyo', 'eri'] };
   function animiks(p, n) { const t = p.anim; if (!t) return null; if (t[n]) return t[n]; const v = ANIMID[n]; if (v) for (let i = 0; i < v.length; i++) if (t[v[i]]) return t[v[i]]; for (const k in t) return t[k]; return null; }
   function kaadriNr(a, o, q, n) {
-    const N = a.n; if (N <= 1) return 0; const t = o.t || 0; if (n === 'surm') return Math.min(N - 1, Math.floor(t * a.kps)); if (n === 'seis' || n === 'raagib' || n === 'too') return Math.floor(aeg * a.kps + q.seeme * N * 7) % N; if (n === 'liigu' || n === 'jooks') return a.m ? Math.floor(q.tee / (a.m * q.m) * N) % N : Math.floor(t * a.kps) % N;
+    const N = a.n; if (N <= 1) return 0; const t = o.t || 0; if (n === 'surm') return Math.min(N - 1, Math.floor(t * a.kps)); if (n === 'seis' || n === 'raagib' || n === 'too') return Math.floor(q.hing * a.kps + q.seeme * N * 7) % N; if (n === 'liigu' || n === 'jooks') return a.m ? ((Math.floor(q.tee / (a.m * q.m) * N) % N) + N) % N : Math.floor(t * a.kps) % N;
     if (o.eel > 0 && o.kestus > o.eel && a.tabab != null) return piira(Math.floor((t < o.eel ? t / o.eel * a.tabab : a.tabab + (t - o.eel) / (o.kestus - o.eel) * (N - a.tabab)) + 1e-4), 0, N - 1); if (o.kestus > 0) return piira(Math.floor(t / o.kestus * N), 0, N - 1); return a.silmus === 0 ? Math.min(N - 1, Math.floor(t * a.kps)) : Math.floor(t * a.kps) % N;
   }
   /* Bossi järgmise kuju pakk (nimi2, nimi3) võib puududa: siis jääb esimene kuju */
   const kujuPakk = k => { if (pakid.has(k) || !/\d$/.test(k)) return k; const p = k.replace(/\d$/, ''); return pakid.has(p) ? p : k; };
   /* Kuju kõrgus meetrites seisu kaadrite järgi: sildid ja eluriba lähevad pea kohale */
   const pakiKorgus = pk => { if (pk.korgus) return pk.korgus; const p = pk.p, a = p && p.anim && p.f ? animiks(p, 'seis') : null; let s = 0, n = 0; if (a) for (let i = a.i, e = a.i + a.n * (a.d > 1 ? a.d : 1); i < e && i * 7 + 6 < p.f.length; i++) { s -= p.f[i * 7 + 6]; n++; } return (pk.korgus = n ? piira(s / n / ((p.s || 2) * PZ) - (p.lend || 0), .3, 6) : 1.75); };      // lend: lennukõrgus on lendajate piltides juba sees
-  function uusVis(o) { const q = VABA.pop() || {}; q.id = o.id; q.x = o.x; q.y = o.y; q.z = 0; q.tee = q.alfa = q.valge = q.haju = 0; q.valgeT = -9; q.seeme = ((((o.id | 0) || R.rasi(o.id)) * 2654435761 >>> 0) % 1000) / 1000; q.kunst = ''; q.kihid = null; q.anim = 'seis'; q.kn = 0; q.suund = 0; q.m = 1; q.r = .3; q.surnud = 0; q.kes = o.kes; q.tempel = 0; q.uus = true; q.labip = 1; q.labS = 0; q.eliit = 0; q.kiirus = 0; q.st = q.tv = q.kuma = null; q.nahtav = false; q.peidus = 0; q.t = o.t; return q; }
+  function uusVis(o) { const q = VABA.pop() || {}; q.id = o.id; q.x = o.x; q.y = o.y; q.z = 0; q.tee = q.alfa = q.valge = q.haju = 0; q.valgeT = -9; q.seeme = ((((o.id | 0) || R.rasi(o.id)) * 2654435761 >>> 0) % 1000) / 1000; q.kunst = ''; q.kihid = null; q.anim = 'seis'; q.kn = 0; q.suund = 0; q.m = 1; q.r = .3; q.surnud = 0; q.kes = o.kes; q.tempel = 0; q.uus = true; q.labip = 1; q.labS = 0; q.eliit = 0; q.kiirus = 0; q.st = q.tv = q.kuma = null; q.nahtav = false; q.peidus = 0; q.t = o.t; kehaUus(q, o); q.tee = q.seeme * 5; q.vA = ''; q.vS = q.vK = 0; q.vT = -9; q.vP = ''; q.eA = ''; q.eS = q.eK = 0; q.touseb = q.tousT = q.jalg = q.hing = 0; q.ark = o.arkvel ? 1 : 0; q.arkT = q.lookT = -9; q.kalle = q.kalK = q.hoog = q.venib = 0; return q; }
+  /* Kõnni andmed kehaSamm-ile (üks objekt kõigile, et prügi ei tekiks) */
+  const KONNIK = { n: 8, m: 1, k: 0 }, HOLJUB = { virvatuli: 2, kild: 2, tuulispask: 2, leinaja: 2, peegelneid: 2, nakk: 2 }; let simAeg;      // hõljujatel ei ole jalgu, mis libiseksid: nemad vaatavad sihile otsa
+  function konniks(pk, m) { const a = pk && pk.p.anim && (pk.p.anim.liigu || pk.p.anim.jooks); if (!a || !a.m) return null; if (pk.astub === undefined) pk.astub = sammuAlgus(pk.p, a, pk.p.anim.seis); KONNIK.n = a.n; KONNIK.m = a.m * m; KONNIK.k = pk.astub; return KONNIK; }
+  /* Kalle: jalad jäävad paigale ja pea nihkub (šeider: aX.w). Hoogu võttes ettepoole, pidurdades tahapoole, löögi saanu löögist eemale; raskem kõigub vähem. Vedru, mis rahuneb veerand sekundiga. */
+  const kergus = q => 2 / (1 + q.r * q.m / .35);
+  function kallutab(q, dt) {
+    if (q.surnud || q.anim === 'surm') { q.kalle *= Math.exp(-dt * 12); q.kalK = 0; return; } const X = (q.vx + q.vy) * .7071; q.hoog += (X - q.hoog) * (1 - Math.exp(-dt / .2)); const siht = piira((X - q.hoog) * .022 * kergus(q), -.06, .06), n = Math.max(1, Math.ceil(dt * 120 - .01)), h = dt / n;
+    for (let i = 0; i < n; i++) { q.kalK += (324 * (siht - q.kalle) - 25 * q.kalK) * h; q.kalle += q.kalK * h; } q.kalle = piira(q.kalle, -.14, .14); if (Math.abs(q.kalle) < 2e-4 && Math.abs(q.kalK) < 2e-3 && !siht) q.kalle = q.kalK = 0;
+  }
+  function voppub(q, e, S) {
+    const a = vis.get(e.kes) || (S && S.me), dx = a ? q.x - a.x : 0, dy = a ? q.y - a.y : 0, l = Math.hypot(dx, dy), p = l > .05 ? (dx + dy) / l * .7071 : q.seeme < .5 ? -.4 : .4, vahe = Math.min(1, (aeg - q.lookT) / .3); q.lookT = aeg;      // kiire relv ei tohi olendit värisema panna: tihe löök annab väiksema tõuke
+    q.kalK += (p < 0 ? -1 : 1) * (.3 + .7 * Math.abs(p)) * (e.krit ? 2.6 : 2) * (e.minule ? .7 : 1) * kergus(q) * vahe;
+  }
+  /* Ärkaja ajab end hetkeks sirgu: on näha, et ta märkas */
+  function arkab(q, o) { const on = o.arkvel ? 1 : 0; if (on && !q.ark && o.kes === 'kuri' && !q.surnud) q.arkT = aeg; q.ark = on; const u = (aeg - q.arkT) / .45; q.venib = u >= 0 && u < 1 ? .05 * Math.sin(Math.PI * Math.sqrt(u)) * kergus(q) : 0; }
+  /* Jalg puudutab maad: sama tolm või pritsmed mis kangelasel (sündmus „samm"); raske loom tõstab rohkem tolmu. Hõljuja, lendaja ja väike loom jälge ei jäta. */
+  const SAMMUJALG = { k: 'samm', x: 0, y: 0, pind: null }, SAMMUTOLM = { k: 'tolm', x: 0, y: 0, z: .04, r: .2 };
+  function astub(q, pk, W) {
+    if (!fx || !W || q.kond !== 1 || q.taga || HOLJUB[q.kunst] || pk.p.lend || q.r * q.m < .3 || q.kes === 'mina' || q.kes === 'sober' || q.peidus || q.alfa < .5) return; const p = Math.floor((q.tee / W.m - W.k / W.n) * 2 + .5); if (p === q.jalg) return; q.jalg = p; if (!q.nahtav) return;
+    const a = A.ala, i = Math.floor(q.y) * A.w + Math.floor(q.x), pind = a.pinnad && a.pind ? a.pinnad[a.pind[i]] : null; SAMMUJALG.x = SAMMUTOLM.x = q.x; SAMMUJALG.y = SAMMUTOLM.y = q.y; SAMMUJALG.pind = pind; fx.syndmus(SAMMUJALG, false); if (q.r * q.m >= .58 && pind !== 'rabavesi' && pind !== 'meri' && pind !== 'vaip') fx.syndmus(SAMMUTOLM, true);
+  }
+  /* Surnust tõusja (S.elusta annab talle 0,7 s): surma pildid tagurpidi, muidu hüppaks laip ühe kaadriga püsti. Löök, haav ja kõnd katkestavad. */
+  function touseb(q, pk, an) { const a = pk && pk.p.anim && pk.p.anim.surm, u = (aeg - q.tousT) / q.touseb; if (!a || q.surnud || q.kond || u >= 1 || (an && an.kestus > 0 && an.n !== 'viga')) { q.touseb = 0; return; } q.anim = 'surm'; q.kn = piira(a.n - 1 - Math.floor(u * a.n), 0, a.n - 1); }
+  /* Pildi vahetus sulab: vana jääb alla, uus ilmub peale ja siis kaob vana serv (keha ei ole hetkekski läbipaistev). Seisja hingamine sulab pikalt, aeglane löök ja samm lühidalt, kiire kõnni ja kiire pöörde kaadrid jäävad teravaks; madala kvaliteediga sulab ainult liigutuse vahetus. */
+  function sulab(q, dt, l) {
+    const P = aeg - q.vT, sama = q.vA === q.anim && q.vS === q.s8; if (q.eD > 0 && (q.eT += dt) >= q.eD) q.eD = 0; if (sama && q.vK === q.kn && q.vP === q.kunst) return;
+    const T = q.vP !== q.kunst || l >= 2 || !q.vA ? 0 : !sama ? q.veel > .5 ? 0 : !q.kond && q.anim !== q.seisN ? .05 : .07 : P > .105 && kv.osakesi >= 2000 ? q.anim === q.seisN ? Math.min(.2, P * .75) : q.kond ? P > .2 ? .14 : .06 : .05 : 0; if (!(q.eD > 0 && q.eT < q.eD * .3 && T > 0)) { q.eA = q.vA; q.eS = q.vS; q.eK = q.vK; } q.eD = T; q.eT = Math.min(dt, T * .3); q.vA = q.anim; q.vS = q.s8; q.vK = q.kn; q.vP = q.kunst; q.vT = aeg;
+  }
   function olendid(S, dt) {
-    const L = S && S.olendid, me = S && S.me; if (L) for (let i = 0; i < L.length; i++) {
-      const o = L[i]; let q = vis.get(o.id); if (!q) { q = uusVis(o); vis.set(o.id, q); olL.push(q); } const mina = o === me || o.kes === 'mina', dx = o.x - q.x, dy = o.y - q.y, l = Math.sqrt(dx * dx + dy * dy), mu = o.muundus, an2 = o.anim; if (l < 2) q.tee += l; q.kiirus = sega(q.kiirus, l / Math.max(dt, 1e-3), Math.min(1, dt * 10));
-      q.x = o.x; q.y = o.y; q.z = o.z || 0; q.tempel = kaadreid; q.kes = o.kes; q.kunst = kujuPakk((mu && mu.kunst) || o.kunst || o.t); q.kihid = mu ? null : o.kihid; q.suund = o.suund || 0; q.m = o.m || 1; q.r = o.r || .35; q.surnud = o.surnud || 0; q.labip = o.labip == null ? 1 : o.labip; q.eliit = o.eliit || 0; q.st = o.st; q.tv = o.varv; q.kuma = o.kuma; q.peidus = o.peidus ? 1 : 0; q.liik = o.liik; q.sein = 0; q.pesa = o.pesa || 0;
-      q.anim = an2 ? an2.n : q.surnud ? 'surm' : 'seis'; const pk = pakid.get(q.kunst), a = pk && animiks(pk.p, q.anim); if (pk && pk.p.lend) q.z = Math.max(0, q.z - pk.p.lend * q.m); if (pk && o.korgusK !== q.kunst) { o.korgusK = q.kunst; o.korgus = pakiKorgus(pk); } q.kn = a ? kaadriNr(a, an2 || q, q, q.anim) : 0;
+    const L = S && S.olendid, me = S && S.me, seisak = !!S && S.aeg !== undefined && S.aeg === simAeg; if (S) simAeg = S.aeg;      // aken lahti: maailm seisab, keegi ei jää sammu pealt seisma
+    if (L) for (let i = 0; i < L.length; i++) {
+      const o = L[i]; let q = vis.get(o.id); if (!q) { q = uusVis(o); vis.set(o.id, q); olL.push(q); } const mina = o === me || o.kes === 'mina', dx = o.x - q.x, dy = o.y - q.y, l = Math.sqrt(dx * dx + dy * dy), mu = o.muundus, an2 = o.anim; q.kiirus = sega(q.kiirus, l / Math.max(dt, 1e-3), Math.min(1, dt * 10));
+      q.x = o.x; q.y = o.y; q.z = o.z || 0; q.tempel = kaadreid; q.kes = o.kes; q.kunst = kujuPakk((mu && mu.kunst) || o.kunst || o.t); q.kihid = mu ? null : o.kihid; q.m = o.m || 1; q.r = o.r || .35; if (q.surnud && !o.surnud) { q.touseb = l < 2 && !mina ? .62 : 0; q.tousT = aeg; } q.surnud = o.surnud || 0; q.labip = o.labip == null ? 1 : o.labip; q.eliit = o.eliit || 0; q.st = o.st; q.tv = o.varv; q.kuma = o.kuma; q.peidus = o.peidus ? 1 : 0; q.liik = o.liik; q.sein = 0; q.pesa = o.pesa || 0;
+      const pk = pakid.get(q.kunst), madu = pk && pk.p.sula, W = konniks(pk, q.m); if (madu) { q.anim = an2 ? an2.n : q.surnud ? 'surm' : 'seis'; if (l < 2) q.tee += l; q.suund = o.suund || 0; q.kond = q.taga = q.touseb = 0; } else if (!seisak) { q.anim = kehaSamm(q, o, dx, dy, dt, aeg, W, HOLJUB[q.kunst] || q.kunst === 'sulevaht' ? 2 : pk && pk.p.lend ? 1 : 0); astub(q, pk, W); }      // pitserivaht (sulevaht): pilt näitab täpselt, kus on kilp ja kus selg
+      const a = pk && animiks(pk.p, q.anim); q.hing += q.ark && q.kes === 'kuri' ? dt * 1.35 : dt;      // ärkvel vastane hingab rahutumalt kui valvur
+      if (pk && pk.p.lend) q.z = Math.max(0, q.z - pk.p.lend * q.m); if (pk && o.korgusK !== q.kunst) { o.korgusK = q.kunst; o.korgus = pakiKorgus(pk); } q.kn = a ? kaadriNr(a, an2 || q, q, q.anim) : 0; if (madu) { sujuv(q, pk, o, dt); q.eD = q.kalle = q.venib = 0; q.vA = ''; } else { q.sjO = q.helk = null; q.sula = 0; if (q.touseb) touseb(q, pk, an2); sulab(q, dt, l); if (!seisak) { kallutab(q, dt); arkab(q, o); } }      // maol on oma üleminek (sujuv), teistel ühine (sulab)
       let siht = 1; if (!mina && me && M.udusoda) { const X = Math.floor(o.x), Y = Math.floor(o.y); siht = X >= 0 && Y >= 0 && X < A.w && Y < A.h && A.praegu[Y * A.w + X] === A.jarg ? 1 : 0; } if (q.uus) { q.alfa = mina ? 1 : siht * .5; q.uus = false; } q.alfa += (siht - q.alfa) * Math.min(1, dt * 9); q.valge = Math.max(0, q.valge - dt * 7); if (q.haju > 0) q.haju = Math.max(0, q.haju - dt * 2);
     }
+    for (const q of olL) if (q.helk && q.tempel !== kaadreid) lahkub(q, dt);
     for (let i = olL.length - 1; i >= 0; i--) { const q = olL[i]; if (q.tempel === kaadreid) continue; if (q.surnud || q.anim === 'surm') q.haju += dt / 1.1; else q.alfa -= dt * 5; if (q.haju >= 1 || q.alfa <= 0) { vis.delete(q.id); olL[i] = olL[olL.length - 1]; olL.pop(); q.kihid = q.st = q.tv = q.kuma = null; VABA.push(q); } }
+  }
+
+  /* ---------- Sujuv keha: pakk, millel on väli sula (krooni rästik) ----------
+     Uus asend on kohe täies jõus ja eelmine hajub selle peal (vanaPilt), seega ei hüppa kaader ega pööre. Seisu ja roomamise vahel käib animatsioon 'yle' edasi (kera keerdub lahti) või tagasi.
+     Kaaslane tõuseb kuldsest udust ('tous') ja vajub lahkudes sinna tagasi; keha ilmub ja kaob sama hajumisega mis surnud (haju), udu teeb mootor-fx.js (udust). */
+  const TOUS = .66, KERRA = .34, LAHTI = .46, LAHTIM = 1.45, JARJEST = { seis: 1, yle: 1, tous: 1 };      // sekundit; LAHTIM: nii mitme meetriga on keha kerast väljas (kera ise seisab sel ajal maailmas paigal)
+  const kvant = (a, samm, n, vana, lai) => { const t = a / samm; let d = (t - vana) % n; if (d > n / 2) d -= n; else if (d < -n / 2) d += n; return vana < 0 || Math.abs(d) > (lai || .62) ? ((Math.round(t) % n) + n) % n : vana; };      // suund vahetub alles siis, kui pööre on kindel: piiri peal ei võbele
+  const tekib = (q, ootab) => { q.tous = 1 + ootab; q.haju = 1; if (!ootab && fx) fx.udust(q, 0); };
+  function sujuv(q, pk, o, dt) {
+    const A = pk.p.anim, oma = q.kes === 'kaaslane' || q.kes === 'sobrake', tee = q.sjO === o ? Math.hypot(o.x - q.sjX, o.y - q.sjY) : 0; let an = q.anim, kn = q.kn;
+    if (q.sjO !== o) { q.sjO = o; q.sI = q.sJ = -1; q.sula = 0; q.sulaT = 1; q.pA = q.sA = ''; q.pS = q.sS = q.pK = q.sK = 0; q.yle = an === 'liigu' ? 1 : 0; q.kesk = A.yle ? q.yle : 1; q.lapik = an === 'liigu' ? 1 : 0; q.nx = q.ny = 0; q.tous = q.laheb = 0; q.helk = pk.p.helk || null; if (oma && A.tous && !q.surnud) tekib(q, q.kes === 'sobrake' ? .25 : 0); }      // sõbra kaaslase õige koht tuleb alles järgmise pakiga
+    else if (oma && q.tous <= 1 && tee > 2.5) tekib(q, 0);      // maha jäänud kaaslane tuuakse kangelase juurde
+    q.sjX = o.x; q.sjY = o.y; if (q.tous > 0) { const enne = q.tous; q.tous = Math.max(0, enne - dt / TOUS); if (enne > 1 && q.tous <= 1 && fx) fx.udust(q, 0); q.haju = piira((q.tous - .16) / .72, 0, 1); if (an === 'seis') { an = 'tous'; kn = piira(Math.floor((1 - q.tous) * A.tous.n), 0, A.tous.n - 1); } }
+    if (A.yle && (an === 'liigu' || an === 'seis')) {
+      const enne = q.yle; q.yle = an === 'liigu' ? Math.min(1, enne + Math.max(dt / LAHTI, tee / LAHTIM)) : Math.max(0, enne - dt / KERRA);
+      if (q.yle > 0 && q.yle < 1) { an = 'yle'; kn = Math.min(A.yle.n - 1, Math.floor(q.yle * A.yle.n)); } else if (q.yle === 1 && enne < 1) { kn = peegelS(q.pS) ? A.liigu.n / 2 : 0; q.tee = kn / A.liigu.n * A.liigu.m * q.m; }      // roomamine algab kaadrist, milleni kera lahti keerdus
+    } else q.yle = 0;
+    const a = A[an], e = an === 'lyo' && o.kes === 'kaaslane' && o.siht, su = e && !e.surnud ? Math.atan2(e.y - o.y, e.x - o.x) : o.suund || 0, s = a && a.d === 9 ? (q.sJ = kvant(su, Math.PI / 8, 16, q.sJ)) * Math.PI / 8 : (q.sI = kvant(su, Math.PI / 4, 8, an === 'yle' && q.pA === 'liigu' ? -1 : q.sI, an === 'yle' ? .95 : 0)) * Math.PI / 4;      // hammustab sinna, kus vastane on, ka siis, kui pööre jäi pooleli; lahti keerdudes jääb ühe pildi juurde, pöörab lamab
+    if (an === 'liigu' && peegelS(s)) kn = (kn + a.n / 2) % a.n;      // peegelpildil on laine poole ringi võrra nihkes: nii jätkub sama laine ka üle peegelduse piiri
+    q.kesk = an === 'liigu' || !A.yle ? Math.min(1, q.kesk + dt / .5) : Math.max(0, q.kesk - dt / KERRA); q.lapik += ((an === 'liigu' ? 1 : an === 'yle' ? q.yle : 0) - q.lapik) * Math.min(1, dt * 9);      // lapik: maas roomav keha ei heida pikka kuuvarju (kõrval näis see teise ussina)
+    q.sula = Math.max(1e-3, q.sula - dt / q.sulaT);      // päris nulli ei lähe: vanaPilt pöörab ka uue pildi
+    if (q.pA && a) {
+      const muu = an !== q.pA || s !== q.pS, t = s !== q.pS || (an !== q.pA && !JARJEST[q.pA]) || (an !== q.pA && !JARJEST[an] && an !== 'liigu') ? pk.p.sula : an !== q.pA ? .05 : kn === q.pK || an === 'liigu' || (an === 'lyo' && kn <= a.tabab) ? 0 : an === 'seis' ? 1 / a.kps : .05;      // roomamine ja löök ise on kiired: seal näeks kahte pilti korraga
+      if (t > 0 && (muu || q.sula < .3)) { q.sA = q.pA; q.sS = q.pS; q.sK = q.pK; q.sula = 1; q.sulaT = t; }
+    }
+    if (an === q.sA && s !== q.sS && (an === 'liigu' || an === 'yle')) q.sK = an === 'yle' || peegelS(q.sS) === peegelS(s) ? kn : (kn + a.n / 2) % a.n;      // hajuv eelmine suund roomab samas taktis edasi
+    q.pA = an; q.pS = s; q.pK = kn; q.anim = an; q.kn = kn; q.suund = s; q.paris = su;
+  }
+  /* Kaaslane läks ära: vajub kerra ja hajub kuldseks tolmuks */
+  function lahkub(q, dt) {
+    const pk = pakid.get(q.kunst), a = pk && pk.p.anim.tous; if (!q.laheb) { q.laheb = 1; q.surnud = Math.max(q.surnud, .01); if (fx && q.nahtav) fx.udust(q, 1); q.sA = q.anim; q.sS = q.suund; q.sK = q.kn; q.sula = 1; q.sulaT = .14; }
+    q.sula = Math.max(0, q.sula - dt / q.sulaT); if (!a || q.anim === 'surm') return; const kn = Math.floor(piira(1 - q.haju * 1.45, 0, .999) * a.n); if (q.anim === 'tous' && kn !== q.kn && q.sula < .3) { q.sA = 'tous'; q.sS = q.suund; q.sK = q.kn; q.sula = 1; q.sulaT = .08; } q.anim = 'tous'; q.kn = kn;
   }
 
   /* ---------- Sprite'ide nimekiri: kirjutame lattu, sorteerime sügavuse järgi, jagame tekstuuripesadesse ---------- */
   const LAO = 1800, ladu = new Float32Array(LAO * SF), laduL = new Int32Array(LAO), valmis = new Float32Array(LAO * SF), votmed = new Float32Array(LAO), esim = new Int32Array(LAO), mitu = new Int32Array(LAO), lipud = new Uint8Array(LAO), jrk = new Int32Array(LAO), partiid = []; let ln = 0, an = 0, pn = 0; for (let i = 0; i < 160; i++) partiid.push({ i: 0, n: 0, l: [0, 0, 0, 0], k: 0, lipp: 0 });
   const alusta = (key, lipp) => { if (an >= LAO) return false; votmed[an] = key; esim[an] = ln; mitu[an] = 0; lipud[an] = lipp; return true; }, lopeta = () => { mitu[an] = ln - esim[an]; if (mitu[an]) an++; };
   const RIDA5 = [1, 2, 3, 4, 3, 2, 1, 0], PEEGEL5 = [0, 0, 0, 0, 1, 1, 1, 0], tt = [1, 1, 1], kk = [0, 0, 0]; let kPeegel = 0;
-  function animKaader(q, anim, suund, kn) { const a = animiks(q.p, anim); if (!a) return null; const s8 = ((Math.round(suund / (Math.PI / 4)) % 8) + 8) % 8; let k = a.i + Math.min(kn, a.n - 1); kPeegel = 0; if (a.d === 5) { kPeegel = PEEGEL5[s8]; k += RIDA5[s8] * a.n; } else if (a.d === 8) k += s8 * a.n; else if (a.d > 8) k += ((Math.round(suund / (2 * Math.PI) * a.d) % a.d) + a.d) % a.d * a.n; else kPeegel = s8 >= 3 && s8 <= 5 ? 1 : 0; return votaKaader(q, k); }
+  /* d = 9: 16 suunda (madu), read 7, 7,5, 0, 0,5 … 3, ülejäänud seitse peegeldatakse */
+  const RIDA9 = [2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1], s16 = a => ((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16;
+  function animKaader(q, anim, suund, kn) { const a = animiks(q.p, anim); if (!a) return null; const s8 = ((Math.round(suund / (Math.PI / 4)) % 8) + 8) % 8; let k = a.i + Math.min(kn, a.n - 1); kPeegel = 0; if (a.d === 5) { kPeegel = PEEGEL5[s8]; k += RIDA5[s8] * a.n; } else if (a.d === 9) { const s = s16(suund); kPeegel = s > 6 && s < 14 ? 1 : 0; k += RIDA9[s] * a.n; } else if (a.d === 8) k += s8 * a.n; else if (a.d > 8) k += ((Math.round(suund / (2 * Math.PI) * a.d) % a.d) + a.d) % a.d * a.n; else kPeegel = s8 >= 3 && s8 <= 5 ? 1 : 0; return votaKaader(q, k); }
   function lisaAsi(s, al) {
     if (ln + s.plokid.length > LAO || !alusta(s.key, s.labS > .02 ? 1 : 0)) return; const k = s.k; let f = null; if (k.n > 1) f = votaKaader(k.q, k.i + Math.floor(aeg * k.kps + s.x * 3 + 60) % k.n); const l = f ? f.l.id : k.l.id, L = ladu;
     for (let i = 0; i < s.plokid.length; i++) { const p = s.plokid[i], e = ln * SF; for (let j = 0; j < SF; j++) L[e + j] = p[j]; if (f) { L[e] = (s.x + s.y) * PX + (s.peegel ? -(f.ox + f.w) : f.ox) * s.m; L[e + 1] = (s.x - s.y) * PY - s.z * PZ + f.oy * s.m; L[e + 2] = f.w * s.m; L[e + 3] = f.h * s.m; L[e + 4] = s.peegel ? f.u1 : f.u0; L[e + 5] = f.v0; L[e + 6] = s.peegel ? f.u0 : f.u1; L[e + 7] = f.v1; } L[e + 15] = al; L[e + 16] = s.valge * .5; L[e + 18] = s.labS; if (s.esile) { L[e + 19] = 1; L[e + 20] = .72; L[e + 21] = .56; L[e + 22] = .30; if (!s.suur && !L[e + 30]) laiendaE(e, k.l, L[e + 2], L[e + 3]); } L[e + 28] = s.nahtus; laduL[ln++] = l; } lopeta();
@@ -503,21 +599,39 @@ function loo(konteiner, opt) {
     if (s.jaat > 0) { tt[0] *= .62; tt[1] *= .92; tt[2] *= 1.42; kk[0] += .10; kk[1] += .26; kk[2] += .46; } else if (s.aegl > 0) { tt[0] *= .78; tt[1] *= .93; tt[2] *= 1.15; } if (s.myrk > 0) { tt[0] *= .78; tt[1] *= 1.05; tt[2] *= .6; kk[1] += .06; } if (s.polet > 0) { const f = (.7 + .3 * Math.sin(aeg * 17 + q.seeme * 9)) * (q.r * q.m >= .7 ? .35 : 1);      // suur kogu jääb leekides loetavaks
       kk[0] += .75 * f; kk[1] += .24 * f; kk[2] += .04; } if (s.nork > 0) { tt[0] *= .85; tt[1] *= .78; tt[2] *= .95; }
   }
+  /* Hajuv laip: äär ja kuma liigi värvi, tõuseb sujuvalt; oma kumaga (võimas) vastane hajub oma värvis */
+  function hajuvarv(q) { const c = fx && fx.hajuv && (fx.hajuv[q.liik] || fx.hajuv.olend); if (!c || q.kuma) return; const e = Math.min(1, q.haju * 5) * .55; kk[0] += c[0] * e; kk[1] += c[1] * e; kk[2] += c[2] * e; }
   const INIM = { inimene: 1, h: 1.75 };
   function lisaOlend(q) {
     q.nahtav = false; const pk = pakid.get(q.kunst), al = piira(q.alfa, 0, 1) * q.labip; if (al < .01 || q.peidus) return; const X = (q.x + q.y) * PX, Y0 = (q.x - q.y) * PY, Y = Y0 - q.z * PZ, D = q.x - q.y, mina = q.kes === 'mina', hele = mina || q.kes === 'sober' ? 1.12 : 1; if (X < ix0 - 260 || X > ix1 + 260 || Y0 < iy0 - 60 || Y0 > iy1 + 420) return; q.nahtav = true; seisundivarv(q);
     const laip = q.anim === 'surm' && (q.surnud > .5 || q.haju > 0), key = parandaJrk(q.x, q.y, D, X - 34, X + 34) - (laip ? .35 : 0), kihte = 1 + (q.kihid ? Math.min(3, q.kihid.length) : 0), sh = esil, esile = sh && sh.t === 'olend' && sh.id === q.id && !laip;
+    if (q.haju > 0) hajuvarv(q);
     // suur koletis kangelase ees: tema kohal on aken, muidu kaoks kangelane bossi taha
     if (!mina && q.r * q.m >= .7) { const v = naha, t = v.me && !laip && D > v.d + .05 && Math.abs(v.x - X) < q.r * q.m * 52 + 12 && v.y > Y0 - ((pk && pk.korgus) || 1.75) * q.m * PZ && v.y < Y0 + 4 ? .85 : 0; q.labS += (t - q.labS) * v.k; if (q.labS < .01) q.labS = 0; }
     const KI = q.kihid, np = KI && KI.length && KI[0][0] === 'p' ? 1 : 0;      // peakate (p_…) käib kohe keha peale, enne relvi
-    if (ln + 5 > LAO || !alusta(key, (q.labS > .02 ? 1 : 0) | (pk && pk.p.pesad ? (q.kes === 'sober' ? 6 + (q.pesa << 2) : 2) : 0))) return;
+    const su = q.eD > 0 && al > .97 && !q.haju ? q.eT / q.eD : 1;
+    if (ln + 9 > LAO || !alusta(key, (q.labS > .02 ? 1 : 0) | (pk && pk.p.pesad ? (q.kes === 'sober' ? 6 + (q.pesa << 2) : 2) : 0))) return;
     // kaugemas käes olev ese joonistub enne: suundades 0–3 vasak ese all ja relv peal, muidu vastupidi
-    const s8 = ((Math.round(q.suund / (Math.PI / 4)) % 8) + 8) % 8, tagurpidi = kihte > 2 + np && s8 <= 3;
+    for (let w = su < 1 ? 0 : 1; w < 2; w++) { const s8 = w ? q.s8 : q.eS, vA = w ? q.anim : q.eA, vK = w ? q.kn : q.eK, vS = w ? q.suund : s8 * NELJANDIK, ak = al * (w ? Math.min(1, su * 2) : Math.min(1, 2 - su * 2)), tagurpidi = kihte > 2 + np && s8 <= 3; if (ak < .02) continue;
     for (let j = 0; j < kihte; j++) {
-      const p = !j ? pk : pakid.get(KI[j <= np ? 0 : tagurpidi ? kihte - 1 - j + np : j - 1]); let f = null, pe = 0; if (p && p.lehed.length && p.p.anim) { f = animKaader(p, q.anim, q.suund, q.kn); pe = kPeegel; } if (!f) { if (j || laadib.has(q.kunst)) continue; f = asendus(q.kunst || '?', INIM); pe = 0; }
-      const m = q.m, e = ln * SF, L = ladu; L[e] = X + (pe ? -(f.ox + f.w) : f.ox) * m; L[e + 1] = Y + f.oy * m; L[e + 2] = f.w * m; L[e + 3] = f.h * m; L[e + 4] = pe ? f.u1 : f.u0; L[e + 5] = f.v0; L[e + 6] = pe ? f.u0 : f.u1; L[e + 7] = f.v1; L[e + 8] = L[e + 9] = D; L[e + 10] = (pe ? 8 : 0) + (f.l.osad ? 16 : 0); L[e + 11] = 0; L[e + 12] = tt[0] * hele; L[e + 13] = tt[1] * hele; L[e + 14] = tt[2] * hele; L[e + 15] = al; L[e + 16] = mina ? -q.valge * .55 : q.valge * .6; L[e + 17] = q.haju; L[e + 18] = q.labS; L[e + 19] = 0;
-      L[e + 20] = kk[0]; L[e + 21] = kk[1]; L[e + 22] = kk[2]; L[e + 23] = q.seeme; L[e + 24] = 0; L[e + 25] = laip ? .15 : .6; L[e + 26] = -Math.max(1, X - L[e]); L[e + 27] = 1; L[e + 28] = mina ? 1 : 0; L[e + 29] = mina ? .16 : q.kes === 'kuri' ? .035 : .07; L[e + 30] = L[e + 31] = 0; if (esile && !j) { L[e + 19] = 1; if (kk[0] + kk[1] + kk[2] < .1) { const v = q.kes === 'kuri'; L[e + 20] = v ? .78 : .60; L[e + 21] = v ? .20 : .56; L[e + 22] = v ? .11 : .38; } laiendaE(e, f.l, L[e + 2], L[e + 3]); } laduL[ln++] = f.l.id;
-    } lopeta();
+      const p = !j ? pk : pakid.get(KI[j <= np ? 0 : tagurpidi ? kihte - 1 - j + np : j - 1]); let f = null, pe = 0; if (p && p.lehed.length && p.p.anim) { f = animKaader(p, vA, vS, vK); pe = kPeegel; } if (!f) { if (j || laadib.has(q.kunst)) continue; f = asendus(q.kunst || '?', INIM); pe = 0; }
+      const m = q.m, e = ln * SF, L = ladu; L[e] = X + (pe ? -(f.ox + f.w) : f.ox) * m; L[e + 1] = Y + f.oy * m * (1 + q.venib); L[e + 2] = f.w * m; L[e + 3] = f.h * m * (1 + q.venib); L[e + 4] = pe ? f.u1 : f.u0; L[e + 5] = f.v0; L[e + 6] = pe ? f.u0 : f.u1; L[e + 7] = f.v1; L[e + 8] = L[e + 9] = D; L[e + 10] = (pe ? 8 : 0) + (f.l.osad ? 16 : 0); L[e + 11] = 0; L[e + 12] = tt[0] * hele; L[e + 13] = tt[1] * hele; L[e + 14] = tt[2] * hele; L[e + 15] = ak; L[e + 16] = mina ? -q.valge * .55 : q.valge * .6; L[e + 17] = q.helk ? -q.haju : q.haju; L[e + 18] = q.labS; L[e + 19] = 0;
+      L[e + 20] = kk[0]; L[e + 21] = kk[1]; L[e + 22] = kk[2]; L[e + 23] = q.seeme; L[e + 24] = 0; L[e + 25] = laip ? .15 : w && su < 1 ? .604 : .6; L[e + 26] = -Math.max(1, X - L[e]); L[e + 27] = 1; L[e + 28] = mina ? 1 : 0; L[e + 29] = mina ? .16 : q.kes === 'kuri' ? .035 : .07; L[e + 30] = 0; L[e + 31] = q.kalle; if (esile && !j) { L[e + 19] = 1; if (kk[0] + kk[1] + kk[2] < .1) { const v = q.kes === 'kuri'; L[e + 20] = v ? .78 : .60; L[e + 21] = v ? .20 : .56; L[e + 22] = v ? .11 : .38; } laiendaE(e, f.l, L[e + 2], L[e + 3]); } laduL[ln++] = f.l.id;
+    } } if (q.sula > 0 && pk) vanaPilt(q, pk, X, Y); lopeta();
+  }
+  /* Maas roomava keha pilt. Keha voolab kerast välja küljelt, seepärast on roomamise pildid kohast kõrval (paki väli kylg, meetrites vasakule): esimese poole sekundiga (kesk) nihkub ta oma koha peale.
+     Seejärel pöörab šeider (aD.w) ta maapinna tasandis pildi suunast tema päris suunda. Nii on pööre pidev ja kõrvuti suundade pildid langevad kokku. Püstist pead ei pöörata, see läheks viltu. */
+  const VANA = {}, peegelS = s => s > 2.5 && s < 5.3;      // selle suuna pilt on peegeldatud (RIDA9 ja PEEGEL5)
+  function lamab(o, q, pk, an, s, e, X, Y) {
+    const k = an === 'liigu' ? 1 : an === 'yle' ? Math.min(1, q.yle * 1.5) : 0, L = ladu; o.nx = o.ny = 0; if (!k) return;
+    const d = q.paris - s, b = piira(Math.atan2(Math.sin(d), Math.cos(d)), -1, 1) * k, n = (pk.p.kylg || 0) * q.m * q.kesk * (peegelS(s) ? -1 : 1), C = Math.cos(b), S = Math.sin(b); o.nx = Math.sin(s) * n; o.ny = -Math.cos(s) * n;
+    const x = L[e] - X + (o.nx + o.ny) * PX, y = L[e + 1] - Y + (o.nx - o.ny) * PY; L[e] = X + x * C + y * S * PX / PY; L[e + 1] = Y + y * C - x * S * PY / PX; L[e + 11] = b - 8; L[e + 26] = -Math.max(1, X - L[e]);
+  }
+  /* Eelmine asend hajub uue peal: sama rida mis äsja kirjutatud pildil, ainult kaader ja tugevus on teised. Pöördel kaob vana kiiresti, et kahte ussi näha ei oleks; paigal hingates läheb kaader kaadriks ühtlaselt */
+  function vanaPilt(q, pk, X, Y) {
+    const e = ln * SF, L = ladu; lamab(q, q, pk, q.anim, q.suund, e - SF, X, Y); if (q.sula < .01) return;
+    const f = animKaader(pk, q.sA, q.sS, q.sK), pe = kPeegel, m = q.m; if (!f || ln >= LAO) return; for (let j = 0; j < SF; j++) L[e + j] = L[e - SF + j]; L[e + 11] = 0;
+    L[e] = X + (pe ? -(f.ox + f.w) : f.ox) * m; L[e + 1] = Y + f.oy * m; L[e + 2] = f.w * m; L[e + 3] = f.h * m; L[e + 4] = pe ? f.u1 : f.u0; L[e + 5] = f.v0; L[e + 6] = pe ? f.u0 : f.u1; L[e + 7] = f.v1; L[e + 10] = pe ? 8 : 0; L[e + 15] *= q.anim === 'seis' && q.sA === 'seis' ? q.sula : q.sula * q.sula; L[e + 19] = 0; L[e + 26] = -Math.max(1, X - L[e]); L[e + 30] = 0; lamab(VANA, q, pk, q.sA, q.sS, e, X, Y); laduL[ln++] = f.l.id;
   }
   function lisaLeid(o) {
     const X = (o.x + o.y) * PX, D = o.x - o.y, Y = D * PY - (o.z || 0) * PZ; if (X < ix0 - 40 || X > ix1 + 40 || Y < iy0 - 40 || Y > iy1 + 60 || !teadaKoht(o.x, o.y)) return; const k = leiuKaader(o), oma = k.asendus, sm = oma ? 1 : Math.min(1.2, (k.w > k.h * 1.6 || k.h > k.w * 1.6 ? 46 : 32) / Math.max(k.w, k.h)), w = k.w * sm, h = k.h * sm * (oma ? 1 : .80), e = ln * SF, L = ladu, sh = esil, es = sh && sh.t === 'maas' && sh.id === o.id; if (ln >= LAO || !alusta(D - .2, 0)) return;
@@ -556,7 +670,7 @@ function loo(konteiner, opt) {
   function valgused(S, dt) {
     kn = 0; const me = S && S.me, O = S && S.olendid; if (A.valgusM !== A.objS.size) ehitaValgused();
     for (let i = 0; i < A.valgused.length; i++) { const q = A.valgused[i]; if (me && !teadaKoht(q.x, q.y)) continue; const f = virve(q.seeme, q.vir) * TUG, j = q.vir * .05; pakuValgus(q.x + Math.sin(aeg * 5.3 + q.seeme) * j, q.y + Math.cos(aeg * 4.1 + q.seeme * 2) * j, q.h, q.r, q.v[0] * f, q.v[1] * f, q.v[2] * f, q.oma, 0, .22); }
-    if (O) for (let i = 0; i < O.length; i++) { const o = O[i], v = o.valgus || (o.eliit >= 3 && o.kes === 'kuri' ? BOSSIV : null); if (!v || o.surnud || o === me || o.peidus) continue; const q = vis.get(o.id), f = TUG * .9 * (q ? q.alfa : 1) * virve(q ? q.seeme : 0, .12), c = v.v || KV0; pakuValgus(o.x, o.y, (v.h || 1) + (o.z || 0), v.r || 4, c[0] * f, c[1] * f, c[2] * f, .1, o.id, .2); }
+    if (O) for (let i = 0; i < O.length; i++) { const o = O[i], v = o.valgus || (o.eliit >= 3 && o.kes === 'kuri' ? BOSSIV : null); if (!v || o.surnud || o === me || o.peidus) continue; const q = vis.get(o.id), f = TUG * .9 * (q ? q.alfa * (1 - q.haju) : 1) * virve(q ? q.seeme : 0, .12), c = v.v || KV0; pakuValgus(o.x, o.y, (v.h || 1) + (o.z || 0), v.r || 4, c[0] * f, c[1] * f, c[2] * f, .1, o.id, .2); }
     if (me) { const v = me.valgus, c = (v && v.v) || VAIKE, k = Math.min(1, dt * 9); ladC += (Math.cos(me.suund || 0) - ladC) * k; ladS += (Math.sin(me.suund || 0) - ladS) * k; const f = TUG * (v ? .78 : .5) * (A.ala.sees ? 1.45 : 1.15) * virve(.37, .10); pakuValgus(me.x + ladC * .22 - ladS * .36, me.y + ladS * .22 + ladC * .36, (v && v.h) || 1.25, ((v && v.r) || 6) * (A.ala.sees ? 1.2 : 1), c[0] * f, c[1] * f, c[2] * f, .1, me.id, .24); }
     if (fx) fx.valgused(pakuValgus, S);
     let lained = 0; for (let i = 0; i < kn; i++) if (kandid[i].ring) lained++; M.info.laineid = lained; const n = Math.min(kn, kv.valgusi + lained, VM); for (let i = 0; i < n; i++) { let b = i; for (let j = i + 1; j < kn; j++) if (kandid[j].w > kandid[b].w) b = j; const t = kandid[i]; kandid[i] = kandid[b]; kandid[b] = t; }      // tähtsamad ette
@@ -575,7 +689,7 @@ function loo(konteiner, opt) {
     vaN = 0; if (!A.kuuOn) return 0; let n = 0, b = null, rx = -kuu.hy, ry = kuu.hx; if (rx + ry < 0) { rx = -rx; ry = -ry; } const tg = piira((A.ala.ilm && A.ala.ilm.tugevus != null ? A.ala.ilm.tugevus : 1) * 1.1, 0, 1);
     for (let i = 0; i < olL.length; i++) { const q = olL[i]; if (!q.nahtav || q.alfa < .1) continue; const kihte = 1 + (q.kihid ? Math.min(3, q.kihid.length) : 0); for (let j = 0; j < kihte && n < 118; j++) {
       const p = pakid.get(j ? q.kihid[j - 1] : q.kunst); if (!p || !p.lehed.length || !p.p.anim) continue; const f = animKaader(p, q.anim, q.suund, q.kn); if (!f) continue; const pe = kPeegel; let s = -1; if (b) for (let z = 0; z < b.k; z++) if (b.l[z] === f.l.id) s = z; if (s < 0) { if (b && b.k < 4) { s = b.k; b.l[b.k++] = f.l.id; } else { if (vaN >= vaP.length) return n; b = vaP[vaN++]; b.i = n; b.n = 0; b.k = 1; b.l[0] = f.l.id; s = 0; } }
-      const M1 = q.m / 45.2548, l = (pe ? -(f.ox + f.w) : f.ox) * M1, yl = -f.oy * q.m / PZ * kuu.cot * (q.anim === 'surm' ? .4 : 1), e = n * 16, zn = q.z * kuu.cot, a = vaV; a[e] = q.x - kuu.hx * zn; a[e + 1] = q.y - kuu.hy * zn; a[e + 2] = rx; a[e + 3] = ry; a[e + 4] = -kuu.hx * yl; a[e + 5] = -kuu.hy * yl; a[e + 6] = l; a[e + 7] = l + f.w * M1; a[e + 8] = pe ? f.u1 : f.u0; a[e + 9] = f.v0; a[e + 10] = pe ? f.u0 : f.u1; a[e + 11] = f.v1; a[e + 12] = s; a[e + 13] = .52 * tg * q.alfa * q.labip * (1 - q.haju); a[e + 14] = 1; a[e + 15] = 0; n++; b.n++; } } return n;
+      const M1 = q.m / 45.2548, l = (pe ? -(f.ox + f.w) : f.ox) * M1, yl = -f.oy * q.m / PZ * kuu.cot * (q.anim === 'surm' ? .4 : 1), e = n * 16, zn = q.z * kuu.cot, a = vaV; a[e] = q.x - kuu.hx * zn + (q.sjO ? q.nx : 0); a[e + 1] = q.y - kuu.hy * zn + (q.sjO ? q.ny : 0); a[e + 2] = rx; a[e + 3] = ry; a[e + 4] = -kuu.hx * yl; a[e + 5] = -kuu.hy * yl; a[e + 6] = l; a[e + 7] = l + f.w * M1; a[e + 8] = pe ? f.u1 : f.u0; a[e + 9] = f.v0; a[e + 10] = pe ? f.u0 : f.u1; a[e + 11] = f.v1; a[e + 12] = s; a[e + 13] = .52 * tg * q.alfa * q.labip * (1 - q.haju) * (q.sjO ? 1 - .92 * q.lapik : 1); a[e + 14] = 1; a[e + 15] = 0; n++; b.n++; } } return n;
   }
 
   /* ================= Joonistamine ================= */
@@ -604,10 +718,12 @@ function loo(konteiner, opt) {
     vaade(dt); if (!A || !A.valmis || laeb) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     if (!maailmAlates) maailmAlates = performance.now();
     if (A.uuenda || !A.tPind) { A.esimene = true; ehitaAla(); } pime = Math.max(0, pime - dt * 2.2); if (kaadreid % 20 === 0) { const k = muutused(); if (k) ehitaAla(k); }      // uks läks lahti või sein kadus
+    yhisValge = Math.max(0, yhisValge - dt * 3.6);      // välgatus kustub päris aja järgi: varem kadus see kiirel ekraanil kaks korda rutem
     const me = (S && S.me) || null; if (!me) S = null; vaatle(me, dt); seinakorgused(me, dt); olendid(S, dt); if (me && me.kunst) arvutaRiided(riietus[0], me.ryy, [me.kunst].concat(me.kihid || [])); if (S && S.teised) for (const q of S.teised) if (q.kunst && q.pesa < 3) arvutaRiided(riietus[1 + q.pesa] || (riietus[1 + q.pesa] = riided()), q.ryy, [q.kunst].concat(q.kihid || [])); kogu(S, dt); const sn = jarjesta(); if (fx) fx.samm(dt, S); const vn = valgused(S, dt), maaN = kontrolliTykke(); yldised(S); moot();
     // 1. valguskaart
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.L); gl.viewport(0, 0, lk.W, lk.H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (vn) { seo(0, tx.ringid); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 16, vn, gl.RGBA, gl.FLOAT, rgL); seo(14, A.tSdf); gl.useProgram(P.valgus.p); gl.bindVertexArray(vo.valgus.v); laadi(vo.valgus, vaL, vn); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); kopeeri(vn); gl.disable(gl.BLEND); } moot('valgus');
+    if (fx) fx.valguskaart();      // teejuhi tuuleiil on päris valgus maapinnal
     // 2. udusõda
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.nah); tyhista(gl.COLOR_ATTACHMENT0); gl.useProgram(P.nah.p); seo(1, A.tTeada); seo(13, tx.myra); seo(14, A.tSdf); gl.uniform4f(P.nah.u.uSilm, me ? me.x : 0, me ? me.y : 0, A.ala.sees ? 14 : 19, me && M.udusoda ? 1 : 0); tais(); moot('udusoda'); seoValgus(); laadi(vo.spr, valmis, sn);
     // 3. peegeldus vees (pool mõõtu)
@@ -630,7 +746,7 @@ function loo(konteiner, opt) {
     const p = P.alla, o = tx.oits, n = o.length; gl.useProgram(p.p); let src = tx.hdr, sw = cw, sh = ch, zx = rw / cw, zy = rh / ch;
     for (let i = 0; i < n; i++) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb.oits[i]); tyhista(gl.COLOR_ATTACHMENT0); gl.viewport(0, 0, o[i].w, o[i].h); seo(0, src); const l = i ? 1 : 1.6; gl.uniform4f(p.u.uSamm, l / sw, l / sh, zx, zy); gl.uniform1f(p.u.uLavi, i ? 0 : .85); tais(); src = o[i]; sw = o[i].w; sh = o[i].h; zx = zy = 1; }
     const q = P.yles; gl.useProgram(q.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = n - 1; i > 0; i--) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb.oits[i - 1]); gl.viewport(0, 0, o[i - 1].w, o[i - 1].h); seo(0, o[i]); gl.uniform4f(q.u.uSamm, 1 / o[i].w, 1 / o[i].h, 0, 0); gl.uniform1f(q.u.uTug, .85); tais(); } gl.disable(gl.BLEND);
-    const l = P.lopp, ilm = A.ala.ilm || TYHI, t = TOONID[ilm.toon] || TOONID[A.ala.id] || TOONID.vaikimisi; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.useProgram(l.p); seo(0, tx.hdr); seo(1, o[0]); gl.uniform4f(l.u.uVarjud, t[0][0], t[0][1], t[0][2], .125 * (ilm.oitseng == null ? 1 : ilm.oitseng)); gl.uniform4f(l.u.uHeledad, t[1][0], t[1][1], t[1][2], t[5] * (ilm.saritus || 1) * (A.ala.sees ? 1.16 : 1)); gl.uniform4f(l.u.uToon, t[2], t[3], t[4], res < .95 ? .5 : dpr < 1.5 ? .30 : 0); yhisValge = Math.max(0, yhisValge - .06); gl.uniform4f(l.u.uValge, 1, .97, .9, Math.min(.85, yhisValge)); gl.uniform4f(l.u.uTera, (kaadreid * 7.31) % 97, .012, pime, dpr < 1.5 ? 1 : 0); tais();
+    const l = P.lopp, ilm = A.ala.ilm || TYHI, t = TOONID[ilm.toon] || TOONID[A.ala.id] || TOONID.vaikimisi; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.useProgram(l.p); seo(0, tx.hdr); seo(1, o[0]); gl.uniform4f(l.u.uVarjud, t[0][0], t[0][1], t[0][2], .125 * (ilm.oitseng == null ? 1 : ilm.oitseng)); gl.uniform4f(l.u.uHeledad, t[1][0], t[1][1], t[1][2], t[5] * (ilm.saritus || 1) * (A.ala.sees ? 1.16 : 1)); gl.uniform4f(l.u.uToon, t[2], t[3], t[4], res < .95 ? .5 : dpr < 1.5 ? .30 : 0); gl.uniform4f(l.u.uValge, 1, .97, .9, Math.min(.85, yhisValge)); gl.uniform4f(l.u.uTera, (kaadreid * 7.31) % 97, .012, pime, dpr < 1.5 ? 1 : 0); tais();
   }
   /* Dünaamiline lahutus: kui kaadrid venivad, joonistame väiksemalt; kui aega jääb üle, proovime tagasi suuremaks.
      Mõõdame aega joonistatud kaadrist järgmise ekraanikaadrini ja ainult siis, kui joonistatakse igal ekraanikaadril (avatud paneeli all joonistab mäng harva).
@@ -654,7 +770,7 @@ function loo(konteiner, opt) {
   M.syndmus = (e, S) => {
     if (!e || labi) return; const f = e.k === 'fx' ? e.fx || e : e; if (f.k === 'raputus') { varin = Math.min(1, varin + (f.v == null ? .5 : f.v) * sea.varin); return; } if (f.k === 'valge') { yhisValge = Math.min(1, f.v == null ? .5 : f.v); return; }
     // tabamuse välge: kiire relv ei tohi vastast üleni valgeks värvida
-    if (e.k === 'tabas') { const q = vis.get(e.siht && e.siht.id != null ? e.siht.id : e.siht); if (q && !e.dot) { const suur = !!(S && S.boss && S.boss.id === q.id), kohe = e.krit && !suur; if (kohe || !(aeg - q.valgeT < (suur ? .34 : .16))) { q.valgeT = aeg; q.valge = Math.max(q.valge, suur ? .34 : e.minule ? .8 : kohe ? .85 : .6); } } } if (fx) fx.syndmus(e.k === 'fx' ? f : e, e.k === 'fx');
+    if (e.k === 'tabas') { const q = vis.get(e.siht && e.siht.id != null ? e.siht.id : e.siht); if (q && !e.dot) { const suur = !!(S && S.boss && S.boss.id === q.id), kohe = e.krit && !suur; if (kohe || !(aeg - q.valgeT < (suur ? .34 : .16))) { q.valgeT = aeg; q.valge = Math.max(q.valge, suur ? .34 : e.minule ? .8 : kohe ? .85 : .6); } if (!q.surnud) voppub(q, e, S); } } if (fx) fx.syndmus(e.k === 'fx' ? f : e, e.k === 'fx');
   };
   M.ekraanil = (x, y, z) => { const k = M.kaamera, s = k.suum || 1; return [((x + y) - (k.x + k.y)) * PX * s + W / 2, ((x - y) - (k.x - k.y)) * PY * s - (z || 0) * PZ * s + H / 2]; };
   M.maailma = (px, py) => { const k = M.kaamera, s = k.suum || 1, X = (px - W / 2) / s + (k.x + k.y) * PX, Y = (py - H / 2) / s + (k.x - k.y) * PY; return [X / 64 + Y / 32, X / 64 - Y / 32]; };
@@ -705,6 +821,6 @@ function loo(konteiner, opt) {
   M.lihtne = () => lihtne;
   looGL(); M.suurus(); return M;
 }
-R.mootor = { toetatud, teade: () => tugiTeade, mark, loo, KV, OMAD, TOONID, failid: ['rpg/mootor-sheiderid.js', 'rpg/mootor-tekstuurid.js', 'rpg/mootor-fx.js', 'rpg/mootor.js'] };
+R.mootor = { keha: { uus: kehaUus, samm: kehaSamm, sammuAlgus, KEHA }, toetatud, teade: () => tugiTeade, mark, loo, KV, OMAD, TOONID, failid: ['rpg/mootor-sheiderid.js', 'rpg/mootor-tekstuurid.js', 'rpg/mootor-fx.js', 'rpg/mootor.js'] };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

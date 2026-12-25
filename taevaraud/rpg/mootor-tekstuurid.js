@@ -71,7 +71,7 @@ T.osakesed = () => {
   pane(11, (u, v, i, q) => { const a = Math.max(0, 1 - Math.abs(u)) * Math.exp(-Math.abs(v) * 22), b = Math.max(0, 1 - Math.abs(v)) * Math.exp(-Math.abs(u) * 22), c = Math.exp(-Math.hypot(u, v) * 7); q[0] = R.piira(a * a + b * b + c, 0, 1); q[1] = 1; q[2] = R.piira(c * 1.4, 0, 1); });
   pane(12, (u, v, i, q) => { const d = Math.hypot(u, v); q[0] = S(.16, 0, Math.abs(d - .74)) ; q[1] = 1; q[2] = S(.06, 0, Math.abs(d - .74)); });
   pane(13, (u, v, i, q) => { const d = Math.hypot(u, v * 1.3) + (m1[i] - .5) * 1.3 + (m3[i] - .5) * .5; q[0] = S(.55, .42, d); q[1] = .4 + .6 * m2[i]; q[2] = 0; });
-  pane(14, (u, v, i, q) => { const y = (v + 1) / 2, x = u + Math.sin(y * 5.5 + .4) * .24 * (1 - y * .3) + (m1[i] - .5) * .25, l = .34 * Math.sin(Math.PI * Math.pow(y, .6)) + .02, k = S(1, 0, Math.abs(x) / l); q[0] = k * S(1, .75, y) * S(0, .12, y); q[1] = .6 + .4 * m3[i]; q[2] = S(.55, 1, k) * y; });
+  pane(14, (u, v, i, q) => { const y = (v + 1) / 2, all = Math.max(0, (.80 - y) / .80), x = u + Math.sin(y * 5.2 + .6) * .26 * all + (m1[i] - .5) * .9 * all, w = .11 + .20 * all, pea = Math.exp(-(u * u * 15 + (y - .80) * (y - .80) * 60)), loor = Math.exp(-x * x / (w * w)) * Math.pow(1 - all, 1.3) * S(.94, .74, y) * (.45 + .9 * m3[i]); q[0] = R.piira(pea * .85 + loor * .5, 0, 1); q[1] = .6 + .4 * m3[i]; q[2] = S(.5, 1, pea); });      // hingekild: pehme pea ja laiali hajuv loor
   pane(15, (u, v, i, q) => { const d = Math.hypot(u, v); q[0] = S(.42, .3, d); q[1] = 1; q[2] = 0; });
   return { N, o };
 };
