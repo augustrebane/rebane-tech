@@ -478,7 +478,7 @@ const REBANE = (() => {
       float ligi=exp(-dot(p-s,p-s)*22.); a*=max(O,V*mix(.8,.58,L))*mix(1.-katab*.86,1.,max(ligi,V*.6)); c+=vec3(.10,.42,.30)*katab*O*.16*smoothstep(.9,.4,y);
       a+=vec3(1.,.42,.10)*.012/(dot(p-s,p-s)*22.+.018)*mix(.45,1.,O);
       a*=1.+.5*V; c+=a*(1.-c*.5); 
-      c=mix(c,Z.rgb,Z.a*smoothstep(Uk-.24,Uk+.10,y)*(1.-ketas*valgus*(1.-L))*(1.-paistab*kettad*exp(-max(lp-.040,0.)*26.))*(1.-.35*smoothstep(.3,.9,gl_FragCoord.x/R.x)));      // taeva lagi on kella ja ilma all ühtlasem
+      c=mix(c,Z.rgb,Z.a*smoothstep(Uk-.24,Uk+.10,y)*(1.-ketas*valgus*(1.-L)*kettad)*(1.-paistab*kettad*exp(-max(lp-.040,0.)*26.))*(1.-.35*smoothstep(.3,.9,gl_FragCoord.x/R.x)));      // taeva lagi on kella ja ilma all ühtlasem
       { float u=(gl_FragCoord.x/R.x+.04)/1.08, Y=500.*(1.-y/Mh), dz=((((((((944.71)*u-5566.71)*u+10722.64)*u-8668.39)*u+2857.02)*u-310.88)*u+188.71)-Y)/500.*Mh; c=mix(c,mix(G[0],G[1],clamp((Y-110.)/100.,0.,1.)),1.-smoothstep(.004,.19,dz)); }      // taevas sulab künkaks: sama värv, mis künka serval
       c+=(h2(gl_FragCoord.xy+fract(t))-.5)/200.;
       gl_FragColor=vec4(c,1.); }`;
