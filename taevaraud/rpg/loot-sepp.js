@@ -52,7 +52,7 @@ Z.tood = [
   { id: 'paneKiri', n: 'Koo kiri sisse', kes: 'laas', mote: 'Lõngakera kiri läheb esemesse, kus on veel ruumi. Nii saab ka harilikust esemest asja.' },
   { id: 'karasta', n: 'Karasta taevarauas', kes: 'laas', mote: 'Iga eset ainult üks kord. Pooltel kordadel saab esemest taevaraud. Muidu jääb raud vait või vastab needusega.' },
   { id: 'tunne', n: 'Tunne ära', kes: 'ell', mote: 'Ell võtab eseme kätte ja ütleb, mis see on. Raha ta selle eest ei võta.' },
-  { id: 'votaNeedus', n: 'Võta needus maha', kes: 'ell', mote: 'Ell harutab needuse lahti. Hind kaob, aga koos sellega ka pool jõust.' }
+  { id: 'votaNeedus', n: 'Võta needus maha', kes: 'ell', mote: 'Ell harutab needuse lahti. Halb kaob, aga koos sellega ka pool jõust.' }
 ];
 const KARAST = { taevaraud: 50, vaikus: 20, needus: 30 };
 Z.karastus = KARAST;

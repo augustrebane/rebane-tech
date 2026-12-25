@@ -7,18 +7,20 @@ const TAU = Math.PI * 2, piira = (v, a, b) => (v < a ? a : v > b ? b : v), num =
 
 U.esenimi = e => (e && R.loot && R.loot.nimi ? R.loot.nimi(e) : (e && e.nimi) || '');
 const PESANIMI = { sorm1: 'left ring', sorm2: 'right ring' };
+/* otsuse märgid: parem, halvem, sama hea */
+const MARGID = { kolm_yles: 'M12 5.500l8.500 13h-17z', kolm_alla: 'M12 18.500l-8.500-13h17z', kolm_sama: 'M4 7.500h16v3H4zM4 13.500h16v3H4z' };
 
 U.osad.ese = L => {
-  const h = U.h, m = L.m;
+  const h = U.h, m = L.m; Object.assign(U.IK, MARGID);
   L.liiginimi = e => { const q = R.loot && R.loot.kirjeldus ? R.loot.kirjeldus(e, m.K).find(z => z.s === 'liik') : null; return q ? q.t : (R.HARULDUS[e.h] || {}).n || ''; };
   L.pesad = e => (R.loot && R.loot.pesad ? R.loot.pesad(e) : []);
   L.saabSelga = e => { if (!R.loot || !R.loot.sobib || !L.pesad(e).length) return false; return !!R.loot.sobib(m.K, e, L.parimPesa(e)).ok; };
   L.parimPesa = e => (R.loot && R.loot.parimPesa ? R.loot.parimPesa(m.K, e) : L.pesad(e).find(p => !m.K.varustus[p]) || L.pesad(e)[0]);
-  /* võrdlus seljas olevaga: { read: [{ n, tekst, hea }], pea, parem, vastu } */
+  /* võrdlus seljas olevaga: { read: [{ n, tekst, hea }], pea, hin (hinnangu muutus), parem, vastu } */
   L.vordlus = (e, pesa) => {
     const K = m.K; if (!R.loot || !R.loot.vordle || !K || !L.pesad(e).length) return null; pesa = pesa || L.parimPesa(e); let v = []; try { v = R.loot.vordle(K, e, pesa) || []; } catch (er) { U.viga(er); }
     const read = v.filter(q => q.protsent || q.tekst).map(q => ({ n: q.n, voti: q.voti, v: q.protsent, hea: q.protsent > 0, arv: q.protsent ? (q.protsent > 0 ? '+' : '−') + U.arv(Math.abs(q.protsent), Math.abs(q.protsent) < 10 ? 1 : 0) + '%' : '', tekst: q.tekst }));
-    const pea = read.filter(q => q.v).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]; if (pea) pea.tekst = pea.n + ' ' + pea.arv; let hin = pea ? pea.v : 0; if (R.loot.hinnang) try { hin = R.loot.hinnang(K, e, pesa); } catch (er) { /* jääb */ } return { read, pea: pea || null, parem: hin > .005 && L.saabSelga(e), vastu: K.varustus[pesa] || null, pesa, seljas: K.varustus[pesa] === e };
+    let hin = 0; try { hin = R.loot.hinnang(K, e, pesa); } catch (er) { U.viga(er); } const suund = Math.abs(hin) > .005 && L.saabSelga(e) ? Math.sign(hin) : 0, pea = read.filter(q => q.v * suund > 0).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]; if (pea) pea.tekst = pea.n + ' ' + pea.arv; return { read, pea: pea || null, hin, parem: hin > .005 && L.saabSelga(e), vastu: K.varustus[pesa] || null, pesa, seljas: K.varustus[pesa] === e };
   };
   const heliks = e => { const l = U.liik(e); return ['sormus', 'solg'].includes(l) ? 'ehe' : ['ryy', 'pea', 'kindad', 'voo', 'saapad', 'raamat', 'long'].includes(l) && e.h !== 5 ? 'riie' : 'raud'; }; L.eseheli = e => L.heli(heliks(e));
 
@@ -30,44 +32,48 @@ U.osad.ese = L => {
 
   /* ---------- Kaart ---------- */
   L.tykk = (e, o) => {                                                    // → element. o: { vordlus: 0|1, pesa, silt }
-    o = o || {}; const K = m.K, v = U.varv(e), read = R.loot && R.loot.kirjeldus ? R.loot.kirjeldus(e, K) : [{ t: e.nimi, s: 'nimi' }], sisu = h('div.tr-kaardisisu'), kaart = h('div.tr-kaart.h' + (e.h || 0), { style: '--c:' + v }, sisu); if (o.silt) kaart.append(h('div.tr-silt2', o.silt));
+    o = o || {}; const K = m.K, v = U.varv(e), read = R.loot && R.loot.kirjeldus ? R.loot.kirjeldus(e, K) : [{ t: e.nimi, s: 'nimi' }], sees = h('div.tr-kaardisisu', h('div.poolA'), h('div.poolB')), kaart = h('div.tr-kaart.h' + (e.h || 0), { style: '--c:' + v }, sees); let sisu = sees.firstChild; if (o.silt) kaart.append(h('div.tr-silt2', o.silt));
     const nimi = read.find(q => q.s === 'nimi'), liik = read.find(q => q.s === 'liik'); sisu.append(h('div.tr-kaardipea', h('div.tr-nisk', U.eseEl(e)), h('div', h('h3', nimi ? nimi.t : U.esenimi(e)), liik ? h('p', liik.t) : null)));
-    const suur = h('div', { style: 'display:flex;flex-wrap:wrap;gap:2px 16px' }), muud = []; let onsuur = false; const lisa = (n, t, ees) => { suur.append(h('div.tr-suurarv', ees ? h('span', ees) : null, h('b', n), h('span', t))); onsuur = true; };
+    /* üks suur arv (relval kahju sekundis, rüül kaitse) ja kohe selle kõrval otsus: parem või halvem kui see, mis on seljas */
+    const suur = h('div.tr-pearida'), muud = [], tapsem = []; const lisa = (n, t) => suur.append(h('div.tr-suurarv', h('b', n), h('span', t)));
     const unik = e.u && !e.tundmatu && R.loot ? (R.loot.nimega && R.loot.nimega[e.u]) || (R.loot.seitse && R.loot.seitse[e.u]) : null, lood = unik && R.lugu && R.lugu.esemed ? R.lugu.esemed[e.u] : null, maluL = [];
     for (const q of read) {
-      if (q === nimi || q === liik) continue; if (unik && (q.s === 'malu' || (q.s === 'lugu' && (q.t === unik.omanik || (lood && lood.includes(q.t)))))) { if (q.s === 'malu') maluL.push(q.t); continue; }
-      let k; if (q.s === 'arv' && (k = /^Damage (.+?) · (.+)$/.exec(q.t))) { if (e.d) { const l = R.loot.LIIGID && R.loot.LIIGID[U.liik(e)], ki = (l && l.ki) || 1, d = R.loot.relv && K && K.varustus.relv === e ? (R.loot.relv(K) || e).d : e.d; lisa(U.arv((d[0] + d[1]) / 2 * ki, 1), 'damage per second'); } muud.push(['arv', q.t, null]); continue; }
+      if (q === nimi || q === liik || (o.hinnata && q.s === 'hind')) continue; if (unik && (q.s === 'malu' || (q.s === 'lugu' && (q.t === unik.omanik || (lood && lood.includes(q.t)))))) { if (q.s === 'malu') maluL.push(q.t); continue; }
+      let k; if (q.s === 'arv' && (k = /^Damage (.+?) · (.+)$/.exec(q.t))) { if (e.d) { const l = R.loot.LIIGID && R.loot.LIIGID[U.liik(e)], ki = (l && l.ki) || 1, d = R.loot.relv && K && K.varustus.relv === e ? (R.loot.relv(K) || e).d : e.d; lisa(U.arv((d[0] + d[1]) / 2 * ki, 1), 'damage per second'); } tapsem.push(q.t); continue; }
       if (q.s === 'arv' && (k = /^Armour (\d+)$/.exec(q.t))) { lisa(k[1], 'armour'); continue; } if (q.s === 'arv' && (k = /^Block (\d+)%$/.exec(q.t))) { lisa(k[1] + '%', 'block'); continue; } muud.push([q.s, q.t, q.c]);
     }
-    if (onsuur) sisu.append(suur); if (o.vordlus) { const w = L.vordlusEl(e, o.pesa); if (w) sisu.append(w); }
-    let margid = null, eel = ''; for (const [s, t, c] of muud) {
+    const w0 = o.vordlus ? L.vordlus(e, o.pesa) : null, w = w0 && e.tundmatu && !w0.parem ? null : w0; if (w && !w.seljas && L.saabSelga(e)) { const [ik, sona, kl] = w.hin > .005 ? ['kolm_yles', 'better', 'tr-hea'] : w.hin < -.005 ? ['kolm_alla', 'worse', 'tr-halb'] : ['kolm_sama', 'equal', '']; suur.append(h('div.tr-otsus', { klass: kl }, U.ik(ik), h('span', sona))); }
+    if (suur.childElementCount) sisu.append(suur); for (const t of tapsem) sisu.append(h('div.r.tapsem', t)); if (w) { const q = L.vordlusEl(e, o.pesa); if (q) sisu.append(q); }
+    sisu = sees.lastChild; let margid = null, eel = ''; for (const [s, t, c] of muud) {
       if (s === 'mark') { if (!margid) { margid = h('div.tr-pesad'); (e.pesad || []).forEach(id => margid.append(h('span', { klass: id ? 'on' : '', html: id ? U.pildid.mark(id) : '' }))); const ty = (e.pesad || []).filter(z => !z).length; if (ty) margid.append(h('small', ty === 1 ? 'empty socket' : U.arv(ty) + ' empty sockets')); sisu.append(margid); } if (t !== 'Empty socket') sisu.append(h('div.r', { style: 'color:' + (c || '#8fe0ae') }, t)); eel = s; continue; }
       if ((s === 'lugu' && eel !== 'lugu') || (s === 'komplekt' && eel !== 'komplekt')) sisu.append(h('div.tr-vooriba')); sisu.append(h('div.r.' + s, { style: c && s !== 'lugu' && s !== 'kiri' ? 'color:' + c : c && s === 'kiri' ? 'color:' + c : null }, s === 'hind' ? [h('span', { style: 'display:inline-flex;vertical-align:-3px;margin-right:5px;color:#e2b44c', html: U.svg('taaler') }), t] : t)); eel = s;
     }
     if (unik) { const kast = h('div.tr-malu'), o2 = piira(num(e.malu && e.malu.o) || 1, 1, 3); for (let i = 0; i < 3; i++) { if (i < o2) kast.append(h('div.osa.lahti', h('q', (lood && lood[i]) || (i === 0 ? unik.omanik : 'A memory has woken.')))); else if (i === o2) { const g = unik.teod && unik.teod[i - 1], n = g ? Math.min(g.n || 1, Math.floor(num(e.malu && e.malu.n))) : 0, N = g ? g.n || 1 : 1, siis = maluL.find(t => /^Then: /.test(t)); kast.append(h('div.osa.kinni', h('small', (g && R.loot.teguTekst ? R.loot.teguTekst(g) : 'This memory is still asleep') + (N > 1 ? ': ' + U.arv(n) + '\u00a0/\u00a0' + U.arv(N) : '') + '.'), N > 1 ? h('div.tr-kude', { style: 'margin:4px 0 3px' }, h('i', { style: 'width:' + (n / N * 100).toFixed(1) + '%' })) : null, siis ? h('small', { style: 'opacity:.85' }, siis) : null)); } else kast.append(h('div.osa.kinni', h('small', i === 2 ? 'The third memory comes after the second.' : 'Comes later.'))); } const hind = [...sisu.querySelectorAll('.r.hind')].pop(), p = h('div.tr-vooriba', { style: '--b:var(--p-voo-huum)' }); if (hind) { sisu.insertBefore(p, hind); sisu.insertBefore(kast, hind); } else sisu.append(p, kast); }
     return kaart;
   };
+  /* mis muutub, kui see selga panna: nool, nimi ja vahe protsentides */
   L.vordlusEl = (e, pesa) => {
     const v = L.vordlus(e, pesa); if (!v || v.seljas) return null; if (!v.read.length) return v.vastu ? h('div.tr-vordlus', h('h4', 'As strong as ' + U.esenimi(v.vastu))) : null;
-    return h('div.tr-vordlus', h('h4', v.vastu ? 'Compared with: ' + U.esenimi(v.vastu) + (PESANIMI[v.pesa] ? ' (' + PESANIMI[v.pesa] + ')' : '') : 'This slot is empty'), v.read.filter(q => q.v).map(q => h('div', h('span', q.n), h('b', { klass: q.hea ? 'tr-hea' : 'tr-halb' }, q.arv))), v.read.filter(q => !q.v && q.tekst).map(q => h('h4', q.tekst)));
+    return h('div.tr-vordlus', h('h4', v.vastu ? 'Compared with: ' + U.esenimi(v.vastu) + (PESANIMI[v.pesa] ? ' (' + PESANIMI[v.pesa] + ')' : '') : 'This slot is empty'), h('div.read', v.read.filter(q => q.v).map(q => h('div', { klass: q.hea ? 'tr-hea' : 'tr-halb' }, U.ik(q.hea ? 'kolm_yles' : 'kolm_alla'), h('span', q.voti === 'kahju' ? 'Damage/s' : q.n), h('b', q.arv)))), v.read.filter(q => !q.v && q.tekst).map(q => h('h4', q.tekst)));
   };
-  /* kaart üle ekraani koos nuppudega (telefon ja klõps arvutis). nupud: [element]; seljas: võrdle seljas olevaga */
+  /* kaart üle ekraani koos nuppudega (telefon ja klõps arvutis). nupud: [element]: klassiga „vaikne“ nupud lähevad ühte ritta, peamine tegu on nende all kogu laiuses; seljas: võrdle seljas olevaga */
   L.naitaEset = (e, nupud, o) => {
     /* Pikk ese täidab telefonis terve ekraani ja kõrvale puudutada ei ole kuhugi: rist ja vaba riba kaardi kohal on sellepärast alati olemas */
-    o = o || {}; let kinni = null; const riba = h('div.tr-leherist', L.nupp('', () => kinni(), { ikoon: 'rist', ruut: 1, silt: 'Close' })), leht = h('div.tr-leht2', riba, L.tykk(e, { vordlus: o.vordlus !== 0, pesa: o.pesa }), h('div.tr-nupud', nupud || [])); riba.addEventListener('click', L.klops(q => { if (q.target === riba) kinni(); }));
-    kinni = L.kaardile(leht, { sulgus: o.sulgus }); const si = leht.querySelector('.tr-kaardisisu'), pikk = () => si.classList.toggle('pikk', si.scrollHeight - si.scrollTop - si.clientHeight > 6); si.addEventListener('scroll', pikk, { passive: true }); pikk(); return { kinni, leht };
+    o = o || {}; let kinni = null; const riba = h('div.tr-leherist', L.nupp('', () => kinni(), { ikoon: 'rist', ruut: 1, silt: 'Close' })), V = (nupud || []).filter(Boolean), vaiksed = V.filter(b => b.classList.contains('vaikne')), leht = h('div.tr-leht2', { style: '--c:' + U.varv(e) }, riba, L.tykk(e, { vordlus: o.vordlus !== 0, pesa: o.pesa, hinnata: o.hinnata }), h('div.tr-nupud', o.selgitus ? h('p.tr-teoselgitus', o.selgitus) : null, vaiksed.length ? h('div.tr-teod', vaiksed) : null, V.filter(b => !vaiksed.includes(b)))); riba.addEventListener('click', L.klops(q => { if (q.target === riba) kinni(); }));
+    kinni = L.kaardile(leht, { sulgus: o.sulgus }); const si = leht.querySelector('.tr-kaardisisu'), pikk = () => si.classList.toggle('pikk', si.scrollHeight - si.scrollTop - si.clientHeight > 6); if ((L.lai || (!L.madal && L.W >= 640)) && si.scrollHeight - si.clientHeight > 6) leht.classList.add('kaheks'); si.addEventListener('scroll', pikk, { passive: true }); pikk(); return { kinni, leht };
   };
 
   /* ---------- Vihik hiire juures (arvuti): ese ja selle kõrval seljas olev ---------- */
-  let vihik = null, vihikE = null;
-  L.vihikKinni = () => { if (vihik) vihik.remove(); vihik = null; vihikE = null; };
-  /* esemekaart hiire all: põhikaart on eseme kõrval vabal poolel; seljas oleva eseme kaart tuleb kõrvale ainult siis, kui see eset ega kotti ei kata */
+  let vihik = null, vihik2 = null, vihikE = null;
+  L.vihikKinni = () => { if (vihik) vihik.remove(); if (vihik2) vihik2.remove(); vihik = vihik2 = vihikE = null; };
+  /* esemekaart hiire all: põhikaart on eseme kõrval vabal poolel, seljas oleva eseme kaart tema kõrval või, kui sinna ei mahu, eseme teisel poolel */
   L.vihik = (e, r, o) => {
-    if (L.puude || vihikE === e) return; L.vihikKinni(); vihikE = e; o = o || {}; const K = m.K, p = L.pesad(e), seljas = Object.values(K.varustus).includes(e), vs = !seljas && o.vordlus !== 0 ? K.varustus[L.parimPesa(e)] : null;
-    r = L.rk(r); const vasak = r.left - 16, parem = L.W - r.right - 16, lai = Math.max(vasak, parem), korge = L.H - 12, yks = L.tykk(e, { vordlus: p.length && !seljas }); vihik = h('div.tr-vihik', yks); L.kiht.kaardid.append(vihik); const laiemaks = q => { if (q.offsetHeight > korge && lai >= vihik.offsetWidth + 104) q.classList.add('lai'); }; laiemaks(yks);
-    if (vs && lai >= vihik.offsetWidth + 336) { const q = L.tykk(vs, { silt: 'Worn' }); vihik.append(q); laiemaks(q); }
+    if (L.puude || vihikE === e) return; L.vihikKinni(); if (e === L.valitud && L.avatud === 'sepp') return; vihikE = e; o = o || {}; const K = m.K, p = L.pesad(e), seljas = Object.values(K.varustus).includes(e), vs = !seljas && o.vordlus !== 0 ? K.varustus[L.parimPesa(e)] : null;
+    r = L.rk(r); const vasak = r.left - 16, parem = L.W - r.right - 16, lai = Math.max(vasak, parem), korge = L.H - 12, yks = L.tykk(e, { vordlus: p.length && !seljas, hinnata: o.hinnata }); vihik = h('div.tr-vihik', yks); L.kiht.kaardid.append(vihik); const laiemaks = q => { if (q.offsetHeight > korge) q.classList.add('lyhi'); if (q.offsetHeight > korge && lai >= vihik.offsetWidth + 104) q.classList.add('lai'); }; laiemaks(yks);
+    if (vs) { const q = L.tykk(vs, { silt: 'Worn' }); if (lai >= vihik.offsetWidth + 384) { vihik.append(q); laiemaks(q); } else if (Math.min(vasak, parem) >= 384) L.kiht.kaardid.append(vihik2 = h('div.tr-vihik', q)); }
     const kk = piira(korge / vihik.offsetHeight, .7, 1), w = vihik.offsetWidth * kk, hh = vihik.offsetHeight * kk, vasakul = vasak >= w || vasak >= parem; if (vasakul) vihik.style.flexDirection = 'row-reverse'; if (kk < 1) { vihik.style.transformOrigin = '0 0'; vihik.style.transform = 'scale(' + kk + ')'; }
     vihik.style.left = piira(vasakul ? r.left - w - 10 : r.right + 10, 6, Math.max(6, L.W - w - 6)) + 'px'; vihik.style.top = piira(r.top - 30, 6, Math.max(6, L.H - hh - 6)) + 'px';
+    if (vihik2) { if (vihik2.offsetHeight > korge) vihik2.firstChild.classList.add('lyhi'); const k2 = piira(korge / vihik2.offsetHeight, .7, 1), w2 = vihik2.offsetWidth * k2; if (k2 < 1) { vihik2.style.transformOrigin = '0 0'; vihik2.style.transform = 'scale(' + k2 + ')'; } vihik2.style.left = (vasakul ? r.right + 10 : r.left - w2 - 10) + 'px'; vihik2.style.top = piira(r.top - 30, 6, Math.max(6, L.H - vihik2.offsetHeight * k2 - 6)) + 'px'; }
   };
 
   /* ---------- Sädemed ---------- */

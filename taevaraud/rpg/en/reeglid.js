@@ -256,10 +256,11 @@ Q.oskuseTekst = (K, id, A) => {
 };
 
 /* ---------- Näitajate leht ---------- */
+/* Kangelase leht rühmadena. voti: peamine arv (dps, elu, kaitse, vagi), vastu: vastupidavus sellele kahjuliigile, om: põhiomadus; nende järgi paigutab liides */
 Q.leht = (K, A) => {
-  A = A || Q.arvuta(K); const C = Q.KLASS[K.klass], W = R.RELVAD[A.relv], P = v => F(v, 1) + '%', m = A.m;
+  A = A || Q.arvuta(K); const C = Q.KLASS[K.klass], W = R.RELVAD[A.relv], P = v => F(v, 1) + '%', PL = v => (v < 0 ? '' : '+') + P(v), m = A.m;      // PL: lisa märgiga, needuse all võib see olla ka miinusega
   const pohi = o => (C.pohi === o ? 'Each point gives ' + C.kelle + ' 1% damage. ' : '');
-  const kah = Object.keys(A.kahju).map(l => vahe(A.kahju[l][0], A.kahju[l][1]) + ' ' + R.KAHJU[l].om).join(', ');
+  const kah = Object.keys(A.kahju).map(l => vahe(A.kahju[l][0], A.kahju[l][1]).replace('–', '\u2060–\u2060') + '\u00a0' + R.KAHJU[l].om).join(', ');      // vahemik ei murdu kahele reale
   const V = { tuli: 'Fire resistance', kylm: 'Cold resistance', pikne: 'Lightning resistance', myrk: 'Poison resistance', hing: 'Soul resistance' };
   const vs = [['vsKoolnu', 'the dead'], ['vsLoom', 'beasts'], ['vsOlend', 'creatures'], ['vsRaud', 'iron things'], ['vsNimetu', 'the nameless'], ['vsEliit', 'elites'], ['vsBoss', 'bosses']].filter(q => m[q[0]]);
   const muu = [['eluL', 'Life per hit', 0], ['eluI', 'Life from damage dealt', 1], ['eluTap', 'Life per kill', 0], ['vagiL', 'Power per hit', 0], ['vagiTap', 'Power per kill', 0], ['ala', 'Area', 1], ['kestus', 'Effect duration', 1], ['lask', 'Extra shots', 0], ['labi', 'Shots pierce', 0], ['kaaslK', 'Companion damage', 1], ['kaaslE', 'Companion life', 1]].filter(q => m[q[0]]);
@@ -270,27 +271,27 @@ Q.leht = (K, A) => {
       { n: 'Wisdom', v: F(A.tark), om: 'tark', selgitus: '' + pohi('tark') + 'Gives power, speeds up its return and protects a little against fire, cold, lightning, poison and soul damage.' },
       { n: 'Grit', v: F(A.visa), om: 'visa', selgitus: 'Each point gives ' + C.kelle + ' ' + F(C.eluV, 1) + ' life and speeds up its return.' } ] },
     { ryhm: 'Attack', read: [
-      { n: 'Damage per second', v: F(A.dps, A.dps < 100 ? 1 : 0), selgitus: 'The average damage of ordinary blows with critical hits, before the enemy’s armour. Skills use weapon damage per second, not that of a single blow.' },
+      { n: 'Damage per second', voti: 'dps', v: F(A.dps, A.dps < 100 ? 1 : 0), selgitus: 'The average damage of ordinary blows with critical hits, before the enemy’s armour. Skills use weapon damage per second, not that of a single blow.' },
       { n: 'Blow damage', v: kah, selgitus: 'The damage of one ordinary blow. Weapon: ' + W.n.toLowerCase() + '. ' + (W.omadus || '') },
       { n: 'Attack speed', v: F(A.kiirus, 2), selgitus: 'How many ordinary blows you make per second.' },
       { n: 'Casting speed', v: P(A.loits * 100), selgitus: 'How quickly skills come out. Half of your attack speed bonus counts here too.' },
       { n: 'Critical hit chance', v: P(A.krit), selgitus: 'A critical hit deals much more damage.' },
       { n: 'Critical hit damage', v: P(A.kritk), selgitus: 'How big a critical hit is compared with an ordinary one.' },
-      { n: 'Skill recovery', v: (A.taast >= 0 ? '+' : '') + P(A.taast), selgitus: 'How much shorter the wait for skills is.' } ].concat(vs.map(q => ({ n: 'Damage to ' + q[1], v: '+' + P(m[q[0]]), selgitus: 'Extra damage only to these enemies.' }))) },
+      { n: 'Skill recovery', v: PL(A.taast), selgitus: 'How much shorter the wait for skills is.' } ].concat(vs.map(q => ({ n: 'Damage to ' + q[1], v: PL(m[q[0]]), selgitus: 'Extra damage only to these enemies.' }))) },
     { ryhm: 'Defence', read: [
-      { n: 'Life', v: F(A.elu), selgitus: 'When life runs out, it is all over.' },
-      { n: 'Armour', v: F(A.kaitse), selgitus: 'Reduces iron damage from an enemy of your level by ' + F(A.vastu.raud) + '%.' },
+      { n: 'Life', voti: 'elu', v: F(A.elu), selgitus: 'When life runs out, it is all over.' },
+      { n: 'Armour', voti: 'kaitse', v: F(A.kaitse), selgitus: 'Reduces iron damage from an enemy of your level by ' + F(A.vastu.raud) + '%.' },
       { n: 'Block chance', v: P(A.blokk), selgitus: A.vasak === 'kilp' ? 'Only a quarter of a blocked blow reaches you.' : 'Without a shield, block counts for half.' },
-      { n: 'Dodge chance', v: P(A.vaist), selgitus: 'The chance that a blow misses by itself. The dodge button is surer: you cannot be hit during the leap.' } ].concat(Object.keys(V).map(l => ({ n: V[l], v: P(A.vastu[l]), selgitus: 'Reduces this damage. 75% at most.' })), m.vahem ? [{ n: 'Damage reduction', v: P(A.vahem), selgitus: 'Reduces all damage.' }] : [], m.okas ? [{ n: 'Thorns', v: F(m.okas), selgitus: 'Whoever hits you up close takes this much iron damage.' }] : []) },
+      { n: 'Dodge chance', v: P(A.vaist), selgitus: 'The chance that a blow misses by itself. The dodge button is surer: you cannot be hit during the leap.' } ].concat(Object.keys(V).map(l => ({ n: V[l], vastu: l, v: P(A.vastu[l]), selgitus: 'Reduces this damage. 75% at most.' })), m.vahem ? [{ n: 'Damage reduction', v: P(A.vahem), selgitus: 'Reduces all damage.' }] : [], m.okas ? [{ n: 'Thorns', v: F(m.okas), selgitus: 'Whoever hits you up close takes this much iron damage.' }] : []) },
     { ryhm: 'Power and movement', read: [
-      { n: 'Power', v: F(A.vagi), selgitus: 'Skills cost power. An ordinary blow gives ' + A.lyokVagi + ' power per hit.' },
+      { n: 'Power', voti: 'vagi', v: F(A.vagi), selgitus: 'Skills cost power. An ordinary blow gives ' + A.lyokVagi + ' power per hit.' },
       { n: 'Power per second', v: F(A.vagiT, 1), selgitus: 'This much power returns by itself.' },
       { n: 'Life per second', v: F(A.eluT, 1), selgitus: 'This much life returns by itself.' },
-      { n: 'Movement speed', v: P(A.liik / C.liik * 100), selgitus: 'How fast you walk.' } ].concat(muu.map(q => ({ n: q[1], v: (q[2] ? '+' : '') + F(m[q[0]], 1) + (q[2] ? '%' : ''), selgitus: 'Comes from items and skills.' }))) },
+      { n: 'Movement speed', v: P(A.liik / C.liik * 100), selgitus: 'How fast you walk.' } ].concat(muu.map(q => ({ n: q[1], v: q[2] ? PL(m[q[0]]) : F(m[q[0]], 1), selgitus: 'Comes from items and skills.' }))) },
     { ryhm: 'Finds', read: [
-      { n: 'Find luck', v: '+' + P(A.leid), selgitus: 'The chance that a found item is rarer.' },
-      { n: 'Thalers', v: '+' + P(A.raha), selgitus: 'You find this much more money.' },
-      { n: 'Experience', v: '+' + P(A.xp), selgitus: 'You gain levels this much faster.' },
+      { n: 'Find luck', v: PL(A.leid), selgitus: 'The chance that a found item is rarer.' },
+      { n: 'Thalers', v: PL(A.raha), selgitus: 'You find this much more money.' },
+      { n: 'Experience', v: PL(A.xp), selgitus: 'You gain levels this much faster.' },
       { n: 'Pickup range', v: F(A.korje, 1) + ' m', selgitus: 'From how far thalers and draughts come to you by themselves.' },
       { n: 'Light', v: F(A.valgus, 1) + ' m', selgitus: 'How far you see in the dark.' } ] }
   ];

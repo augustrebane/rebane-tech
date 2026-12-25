@@ -10,7 +10,7 @@ U.kunas = t => { if (!(t > 0)) return ''; const d = new Date(t), n = new Date(),
 const LAUSE = {
   otsin: 'Checking whether your account has a save…', tyhi: 'There are no heroes on your account yet.', korras: 'Saving to your account.', seade: 'Saving only to this device.',
   katkes: 'Not saving to your account right now, only to this device.',
-  viga: 'Cannot reach the account. Your progress is safe on this device.', tais: 'The account is full. Your progress is safe on this device.', uuem: 'The account holds a save from a newer version. Reload the page.', lahku: 'The account has a different save. Choose which one to continue.'
+  viga: 'Cannot reach the account. Your progress is safe on this device.', tais: 'The account is full. Your progress is safe on this device.', uuem: 'The account holds a save from a newer version. Reload the page.', lahku: 'The account has another save. Choose which to continue.'
 };
 const SELGITUS = {
   korras: 'You will find the same hero on every device where you are signed in. Only you can see it.', tyhi: 'When you create a hero, it is saved to this device and to your account.',
@@ -34,7 +34,7 @@ U.osad.konto = L => {
   L.kontoKysib = (q, fn) => {
     if (kysimus) kysimus(); const nimi = q.siin.nimi || q.seal.nimi || 'This hero', kus = { arvuti: 'On another device (computer)', telefon: 'On another device (phone)', tahvel: 'On another device (tablet)' }[q.seade] || 'On another device', luhi = K => 'level ' + K.tase + ', played ' + U.aeg(K.aeg), kelle = z => (z === 'siin' ? 'this device’s' : 'the other device’s');
     const pool = (kumb, K, teine, silt, t) => h('button.tr-kangelane.tr-seis', { 'data-kumb': kumb, onclick: L.klops(() => { L.heli('klops'); L.kysi('Continue this save?', 'You will continue ' + kelle(kumb) + ' save: ' + luhi(K) + '. ' + kelle(kumb === 'siin' ? 'seal' : 'siin').replace(/^./, q => q.toUpperCase()) + ' save (' + luhi(teine) + ') will be lost.', 'Continue this one', () => { if (kysimus) kysimus(); fn(kumb); }, { ei: 'Back' }); }, { kindel: 1 }) }, h('div', h('h3', silt), h('p', 'Level ' + K.tase + (kuhu(K) ? ', ' + kuhu(K) : '')), h('p', 'Played ' + U.aeg(K.aeg) + (t ? ', last ' + U.kunas(t) : ''))));
-    const kinni = kaart('Which save do you want to continue?', nimi + ' has been played separately on two devices. The save you choose is kept.', h('div.tr-seisud', pool('siin', q.siin, q.seal, 'On this device', q.siin.viimati), pool('seal', q.seal, q.siin, kus, q.seal.viimati || q.aeg)), { kindel: q.mangus, sulgus: () => { kysimus = null; } }); kysimus = () => { kysimus = null; kinni(); };
+    const kinni = kaart('Which save do you want to continue?', nimi + ' has been played separately on two devices. The save you choose is kept.', h('div.tr-seisud', pool('siin', q.siin, q.seal, 'On this device', q.siin.viimati), pool('seal', q.seal, q.siin, kus, q.seal.viimati || q.aeg), q.mangus ? null : L.nupp('Back', () => kinni(), { klass: 'vaikne' })), { kindel: q.mangus, sulgus: () => { kysimus = null; } }); kysimus = () => { kysimus = null; kinni(); };
   };
   /* Enne mängima asumist ootame korraks konto vastust, et mitte jätkata vana seisu */
   L.kontoOotab = (fn, katki) => { let ise = 0; const kinni = kaart('One moment', 'Checking whether your account has a newer save.', h('div.tr-nupud', L.nupp('Continue now', () => fn(), {})), { kindel: 1, sulgus: () => { if (!ise && katki) katki(); } }); return () => { ise = 1; kinni(); }; };

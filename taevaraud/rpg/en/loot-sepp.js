@@ -53,7 +53,7 @@ Z.tood = [
   { id: 'paneKiri', n: 'Knit a property in', kes: 'laas', mote: 'The property in a ball of yarn goes into an item that still has room. That way even a common item can become something.' },
   { id: 'karasta', n: 'Temper in sky-iron', kes: 'laas', mote: 'Once per item. Half the time the item becomes sky-iron. Otherwise the iron stays silent or answers with a curse.' },
   { id: 'tunne', n: 'Identify', kes: 'ell', mote: 'Ell takes the item in her hands and says what it is. She takes no money for it.' },
-  { id: 'votaNeedus', n: 'Lift the curse', kes: 'ell', mote: 'Ell unravels the curse. The price goes, but half of the power goes with it.' }
+  { id: 'votaNeedus', n: 'Lift the curse', kes: 'ell', mote: 'Ell unravels the curse. The harm goes, but half of the power goes with it.' }
 ];
 const KARAST = { taevaraud: 50, vaikus: 20, needus: 30 };
 Z.karastus = KARAST;

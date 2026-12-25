@@ -255,10 +255,11 @@ Q.oskuseTekst = (K, id, A) => {
 };
 
 /* ---------- Näitajate leht ---------- */
+/* Kangelase leht rühmadena. voti: peamine arv (dps, elu, kaitse, vagi), vastu: vastupidavus sellele kahjuliigile, om: põhiomadus; nende järgi paigutab liides */
 Q.leht = (K, A) => {
-  A = A || Q.arvuta(K); const C = Q.KLASS[K.klass], W = R.RELVAD[A.relv], P = v => F(v, 1) + '%', m = A.m;
+  A = A || Q.arvuta(K); const C = Q.KLASS[K.klass], W = R.RELVAD[A.relv], P = v => F(v, 1) + '%', PL = v => (v < 0 ? '' : '+') + P(v), m = A.m;      // PL: lisa märgiga, needuse all võib see olla ka miinusega
   const pohi = o => (C.pohi === o ? 'Iga punkt annab ' + C.kelle + ' 1% kahju juurde. ' : '');
-  const kah = Object.keys(A.kahju).map(l => vahe(A.kahju[l][0], A.kahju[l][1]) + ' ' + R.KAHJU[l].om).join(', ');
+  const kah = Object.keys(A.kahju).map(l => vahe(A.kahju[l][0], A.kahju[l][1]).replace('–', '\u2060–\u2060') + '\u00a0' + R.KAHJU[l].om).join(', ');      // vahemik ei murdu kahele reale
   const V = { tuli: 'Kaitse tule eest', kylm: 'Kaitse külma eest', pikne: 'Kaitse pikse eest', myrk: 'Kaitse mürgi eest', hing: 'Kaitse hingekahju eest' };
   const vs = [['vsKoolnu', 'koolnute'], ['vsLoom', 'loomade'], ['vsOlend', 'olendite'], ['vsRaud', 'raudsete'], ['vsNimetu', 'nimetute'], ['vsEliit', 'pealike'], ['vsBoss', 'bosside']].filter(q => m[q[0]]);
   const muu = [['eluL', 'Elu iga tabamusega', 0], ['eluI', 'Elu tehtud kahjust', 1], ['eluTap', 'Elu iga tapetu eest', 0], ['vagiL', 'Vägi iga tabamusega', 0], ['vagiTap', 'Vägi iga tapetu eest', 0], ['ala', 'Mõjuala', 1], ['kestus', 'Mõjude kestus', 1], ['lask', 'Lisalasud', 0], ['labi', 'Lask läbistab', 0], ['kaaslK', 'Kaaslaste kahju', 1], ['kaaslE', 'Kaaslaste elu', 1]].filter(q => m[q[0]]);
@@ -269,27 +270,27 @@ Q.leht = (K, A) => {
       { n: 'Tarkus', v: F(A.tark), om: 'tark', selgitus: pohi('tark') + 'Annab väge, kiirendab väe taastumist ja kaitseb natuke tule, külma, pikse, mürgi ja hingekahju eest.' },
       { n: 'Visadus', v: F(A.visa), om: 'visa', selgitus: 'Iga punkt annab ' + C.kelle + ' ' + F(C.eluV, 1) + ' elu ja kiirendab elu taastumist.' } ] },
     { ryhm: 'Rünnak', read: [
-      { n: 'Kahju sekundis', v: F(A.dps, A.dps < 100 ? 1 : 0), selgitus: 'Tavaliste löökide keskmine kahju koos täppislöökidega, vastase kaitset maha arvamata. Oskused arvestavad relva kahju sekundis, mitte ühe löögi oma.' },
+      { n: 'Kahju sekundis', voti: 'dps', v: F(A.dps, A.dps < 100 ? 1 : 0), selgitus: 'Tavaliste löökide keskmine kahju koos täppislöökidega, vastase kaitset maha arvamata. Oskused arvestavad relva kahju sekundis, mitte ühe löögi oma.' },
       { n: 'Löögi kahju', v: kah, selgitus: 'Ühe tavalise löögi kahju. Relv: ' + W.n.toLowerCase() + '. ' + (W.omadus || '') },
       { n: 'Löögikiirus', v: F(A.kiirus, 2), selgitus: 'Mitu tavalist lööki teed sekundis.' },
       { n: 'Loitsimiskiirus', v: P(A.loits * 100), selgitus: 'Kui kiiresti sa oskusi kasutad. Pool löögikiiruse lisast loeb ka siin.' },
       { n: 'Täppislöögi võimalus', v: P(A.krit), selgitus: 'Täppislöök teeb palju rohkem kahju.' },
       { n: 'Täppislöögi kahju', v: P(A.kritk), selgitus: 'Kui suur on täppislöök tavalise löögiga võrreldes.' },
-      { n: 'Oskuste taastumine', v: (A.taast >= 0 ? '+' : '') + P(A.taast), selgitus: 'Kui palju lüheneb oskuste ooteaeg.' } ].concat(vs.map(q => ({ n: 'Kahju ' + q[1] + ' vastu', v: '+' + P(m[q[0]]), selgitus: 'Lisakahju ainult neile vastastele.' }))) },
+      { n: 'Oskuste taastumine', v: PL(A.taast), selgitus: 'Kui palju lüheneb oskuste ooteaeg.' } ].concat(vs.map(q => ({ n: 'Kahju ' + q[1] + ' vastu', v: PL(m[q[0]]), selgitus: 'Lisakahju ainult neile vastastele.' }))) },
     { ryhm: 'Kaitse', read: [
-      { n: 'Elu', v: F(A.elu), selgitus: 'Kui elu otsa saab, on kõik läbi.' },
-      { n: 'Kaitse', v: F(A.kaitse), selgitus: 'Vähendab sinu taseme vastase raudkahju ' + F(A.vastu.raud) + '% võrra.' },
+      { n: 'Elu', voti: 'elu', v: F(A.elu), selgitus: 'Kui elu otsa saab, on kõik läbi.' },
+      { n: 'Kaitse', voti: 'kaitse', v: F(A.kaitse), selgitus: 'Vähendab sinu taseme vastase raudkahju ' + F(A.vastu.raud) + '% võrra.' },
       { n: 'Tõrje võimalus', v: P(A.blokk), selgitus: A.vasak === 'kilp' ? 'Tõrjutud löögist jõuab sinuni ainult neljandik.' : 'Ilma kilbita loeb tõrje poole võrra vähem.' },
-      { n: 'Põiklemise võimalus', v: P(A.vaist), selgitus: 'Võimalus, et löök läheb ise mööda. Põikenupp on kindlam: hüppe ajal sind ei tabata.' } ].concat(Object.keys(V).map(l => ({ n: V[l], v: P(A.vastu[l]), selgitus: 'Vähendab seda kahju. Kõige rohkem 75%.' })), m.vahem ? [{ n: 'Saad vähem kahju', v: P(A.vahem), selgitus: 'Vähendab igasugust kahju.' }] : [], m.okas ? [{ n: 'Okkad', v: F(m.okas), selgitus: 'Nii palju raudkahju saab see, kes sind lähedalt lööb.' }] : []) },
+      { n: 'Põiklemise võimalus', v: P(A.vaist), selgitus: 'Võimalus, et löök läheb ise mööda. Põikenupp on kindlam: hüppe ajal sind ei tabata.' } ].concat(Object.keys(V).map(l => ({ n: V[l], vastu: l, v: P(A.vastu[l]), selgitus: 'Vähendab seda kahju. Kõige rohkem 75%.' })), m.vahem ? [{ n: 'Saad vähem kahju', v: P(A.vahem), selgitus: 'Vähendab igasugust kahju.' }] : [], m.okas ? [{ n: 'Okkad', v: F(m.okas), selgitus: 'Nii palju raudkahju saab see, kes sind lähedalt lööb.' }] : []) },
     { ryhm: 'Vägi ja liikumine', read: [
-      { n: 'Vägi', v: F(A.vagi), selgitus: 'Oskused maksavad väge. Tavaline löök annab tabamuse eest ' + A.lyokVagi + ' väge.' },
+      { n: 'Vägi', voti: 'vagi', v: F(A.vagi), selgitus: 'Oskused maksavad väge. Tavaline löök annab tabamuse eest ' + A.lyokVagi + ' väge.' },
       { n: 'Vägi sekundis', v: F(A.vagiT, 1), selgitus: 'Nii palju väge taastub ise.' },
       { n: 'Elu sekundis', v: F(A.eluT, 1), selgitus: 'Nii palju elu taastub ise.' },
-      { n: 'Liikumiskiirus', v: P(A.liik / C.liik * 100), selgitus: 'Kui kiiresti sa käid.' } ].concat(muu.map(q => ({ n: q[1], v: (q[2] ? '+' : '') + F(m[q[0]], 1) + (q[2] ? '%' : ''), selgitus: 'Tuleb esemetest ja oskustest.' }))) },
+      { n: 'Liikumiskiirus', v: P(A.liik / C.liik * 100), selgitus: 'Kui kiiresti sa käid.' } ].concat(muu.map(q => ({ n: q[1], v: q[2] ? PL(m[q[0]]) : F(m[q[0]], 1), selgitus: 'Tuleb esemetest ja oskustest.' }))) },
     { ryhm: 'Leiud', read: [
-      { n: 'Leiuõnn', v: '+' + P(A.leid), selgitus: 'Võimalus, et leitud ese on haruldasem.' },
-      { n: 'Taalrid', v: '+' + P(A.raha), selgitus: 'Nii palju rohkem raha leiad.' },
-      { n: 'Kogemus', v: '+' + P(A.xp), selgitus: 'Nii palju kiiremini tõused tasemel.' },
+      { n: 'Leiuõnn', v: PL(A.leid), selgitus: 'Võimalus, et leitud ese on haruldasem.' },
+      { n: 'Taalrid', v: PL(A.raha), selgitus: 'Nii palju rohkem raha leiad.' },
+      { n: 'Kogemus', v: PL(A.xp), selgitus: 'Nii palju kiiremini tõused tasemel.' },
       { n: 'Korjeulatus', v: F(A.korje, 1) + ' m', selgitus: 'Kui kaugelt taalrid ja joogid ise sinu juurde tulevad.' },
       { n: 'Valgus', v: F(A.valgus, 1) + ' m', selgitus: 'Kui kaugele sa pimedas näed.' } ] }
   ];

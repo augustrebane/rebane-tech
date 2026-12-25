@@ -85,7 +85,7 @@ U.loo = (konteiner, mang) => {
     const z = kordaja(konteiner.clientWidth, konteiner.clientHeight); if (z !== L.z) { L.z = U.z = z; const s = j.style; if (z === 1) s.width = s.height = s.right = s.bottom = s.transform = s.transformOrigin = ''; else { s.right = s.bottom = 'auto'; s.width = s.height = 100 / z + '%'; s.transformOrigin = '0 0'; s.transform = 'scale(' + z + ')'; } }
     const w = j.clientWidth || konteiner.clientWidth, hh = j.clientHeight || konteiner.clientHeight; if (!w || !hh) return; L.W = w; L.H = hh;
     L.lai = w >= 760 && hh >= 540; L.madal = !L.lai && hh < 500 && w > hh; L.pysti = !L.lai && !L.madal;
-    j.classList.toggle('lai', L.lai); j.classList.toggle('madal', L.madal); j.classList.toggle('pysti', L.pysti); j.classList.toggle('kitsas', w < 360);
+    j.classList.toggle('lai', L.lai); j.classList.toggle('madal', L.madal); j.classList.toggle('pysti', L.pysti); j.classList.toggle('kitsas', w < 360); j.classList.toggle('kitsaslai', L.lai && w < 1060);
     for (const f of L.mootjad) try { f(); } catch (e) { U.viga(e); }
   };
   L.mootjad = [];
@@ -94,7 +94,10 @@ U.loo = (konteiner, mang) => {
   /* ---------- Nupp. Üks vajutus korraga: pärast tegu on nupud hetkeks lukus, et topeltkoputus ei tabaks järgmist asja samas kohas. ---------- */
   let lukus = 0; const nyyd = () => performance.now();
   L.lukusta = ms => { lukus = Math.max(lukus, nyyd() + (ms == null ? 160 : ms)); }; L.lukus = () => nyyd() < lukus;
-  L.klops = (f, o) => e => { if (e) { e.stopPropagation(); if (e.detail > 1 && o && o.kindel) return; } if (L.lukus()) return; L.lukusta(o && o.kindel ? 420 : 130); try { f(e); } catch (er) { U.viga(er); } };
+  L.klops = (f, o) => e => { if (e) { e.stopPropagation(); if (e.detail > 1 && o && o.kindel) return; } if (L.lukus()) return; L.lukusta(o && o.kindel ? 420 : 130);
+    /* klaviatuuriga vajutatud nupp (detail 0): kui akna sisu ehitati uuesti, läheb fookus sama koha nupule, kui tegu ise seda mujale ei pannud */
+    const P = ava && ava.el, a = document.activeElement, i = e && !e.detail && P && a !== P && P.contains(a) ? [...P.querySelectorAll('button')].indexOf(a) : -1; try { f(e); } catch (er) { U.viga(er); }
+    if (i >= 0 && !a.isConnected && document.activeElement === document.body && ava && ava.el === P && !L.kaardid.length) { const b = P.querySelectorAll('button')[i]; if (b) b.focus({ preventScroll: true }); } };
   L.nupp = (tekst, fn, o) => {
     o = o || {}; const b = h('button.tr-nupp', { klass: (o.pea ? 'pea ' : '') + (o.oht ? 'oht ' : '') + (o.ruut ? 'tr-ruut ' : '') + (o.klass || ''), title: o.silt, 'aria-label': o.silt, 'aria-disabled': o.keelatud ? 'true' : null }, o.ikoon ? U.ik(o.ikoon) : null, tekst ? h('span', tekst, o.lisa ? [' ', h('small', o.lisa)] : null) : null, o.tapp ? h('i.tr-tapp') : null);
     b.addEventListener('click', L.klops(e => { if (o.keelatud) { L.heli('ei'); if (typeof o.keelatud === 'string') L.teade(o.keelatud, { liik: 'ei' }); return; } if (o.heli !== null) L.heli(o.heli || 'klops'); fn(e); }, o)); return b;
@@ -118,25 +121,27 @@ U.loo = (konteiner, mang) => {
   const sulge = vaikselt => { const O = ava; if (!O) return; ava = null; L.kaardidKinni(true); for (const f of O.tyhista) try { f(); } catch (e) { U.viga(e); } U.tyhjenda(kiht.paneelid); j.classList.remove('avatud'); if (!vaikselt) { L.heli('sulge'); L.lukusta(160); try { j.focus({ preventScroll: true }); } catch (e) { /* ei sega */ } } };
   L.sulge = () => { if (L.kaardidKinni()) return; if (!ava) return; const O = ava; sulge(); if (O.p.sulgus) O.p.sulgus(O); if (L.pime) L.pime(); };
   L.uuenda = () => { if (ava && ava.uuenda) try { ava.uuenda(); } catch (e) { U.viga(e); } if (L.hudUuenda) L.hudUuenda(); };
-  /* tavaline raam: pealkiri, sulgemisnupp, vajadusel vahekaardid all. Tagastab { el, sisu, pais } */
+  /* Akna kest: üks päiserida (arvutis sakid, muidu akna nimi), nurgas rist, kirivöö, sisu ja jalus. Suurus ja koht on kõigil samad (.tr-paneel), aken ise neid ei määra.
+     o: { nimi, pais (element või loend päisesse), klass, kinni (sisu ei keri), veerg (sisu ühes kuni 680 px veerus keskel), jalus: [['klahv', 'tegu'], …] (arvutis kuni neli vihjet) }. Tagastab { el, sisu, pais, h2, jalus(uus loend) } */
   /* Pealkiri, mis kitsal ekraanil ära ei mahu (inglise keeles on mõni pikem), läheb väiksemaks, kõige rohkem kolmandiku võrra */
   L.mahuta = (...E) => requestAnimationFrame(() => { for (const e of E) { if (!e || !e.isConnected) continue; e.style.fontSize = ''; const s = getComputedStyle(e), w = e.clientWidth, r = document.createRange(); r.selectNodeContents(e); const v = r.getBoundingClientRect().width / (L.z || 1); if (w && v > w) e.style.fontSize = Math.floor(parseFloat(s.fontSize) * Math.max(.67, w / v) * 2) / 2 + 'px'; } });
   L.raam = (O, o) => {
-    o = o || {}; const p = O.p, pais = h('div.tr-pais', h('h2', o.nimi || p.nimi)), sisu = h('div.tr-sisu', { klass: o.kinni ? 'kinni' : '' }), el = h('div.tr-paneel', { klass: (p.vaht ? 'vahtidega ' : '') + (o.klass || ''), style: o.style || null });
-    if (o.pais) pais.append(...[].concat(o.pais)); pais.append(L.nupp('', () => L.sulge(), { ikoon: 'rist', ruut: 1, silt: 'Close', heli: null })); el.append(pais, sisu); if (p.vaht) el.append(L.vahed(O.nimi)); L.mahuta(pais.firstChild); return { el, sisu, pais, h2: pais.firstChild };
+    o = o || {}; const p = O.p, pais = h('div.tr-pais', h('h2', o.nimi || p.nimi)), sisu = h('div.tr-sisu', { klass: (o.kinni ? 'kinni ' : '') + (o.veerg ? 'veerg' : '') }), el = h('div.tr-paneel', { klass: (p.vaht ? 'vahtidega ' : '') + (o.klass || ''), style: o.style || null });
+    if (o.pais) pais.append(...[].concat(o.pais)); pais.append(L.nupp('', () => L.sulge(), { ikoon: 'rist', ruut: 1, silt: 'Close', heli: null, klass: 'tr-sulge' })); el.append(pais, sisu); if (p.vaht) el.append(L.vahed(O.nimi)); L.mahuta(pais.firstChild);
+    let riba = null; const jalus = V => { if (riba) riba.remove(); riba = null; if (V && V.length) el.append(riba = h('div.tr-vihjeriba', V.slice(0, 4).map(([k, t]) => h('span', k ? h('kbd', k) : null, t)))); }; jalus(o.jalus); return { el, sisu, pais, h2: pais.firstChild, jalus };
   };
-  L.vahed = nimi => { const T = L.tapid ? L.tapid() : {}; return h('div.tr-vahed', { role: 'tablist' }, L.VAHED.filter(n => L.paneelid[n]).map(n => { const p = L.paneelid[n]; return h('button', { role: 'tab', 'aria-selected': String(n === nimi), title: p.nimi, onclick: L.klops(() => { if (n !== nimi) L.ava(n); }) }, U.ik(p.ikoon), L.W >= 350 || L.lai ? h('span', p.lyhi || p.nimi) : null, L.lai && !L.puude ? h('kbd', p.klahv) : null, T[n] && n !== nimi ? h('i.tr-tapp') : null); })); };
+  L.vahed = nimi => { const T = L.tapid ? L.tapid() : {}; return h('div.tr-vahed', { role: 'tablist' }, L.VAHED.filter(n => L.paneelid[n]).map(n => { const p = L.paneelid[n]; return h('button', { role: 'tab', 'aria-selected': String(n === nimi), title: p.nimi, onclick: L.klops(() => { if (n !== nimi) L.ava(n); else if (ava && ava.algus) ava.algus(); }) }, U.ik(p.ikoon), L.W >= 350 || L.lai ? h('span', p.lyhi || p.nimi) : null, L.lai && !L.puude ? h('kbd', p.klahv) : null, T[n] && n !== nimi ? h('i.tr-tapp') : null); })); };
 
   /* ---------- Kaardikiht paneelide kohal (esemekaart, küsimus) ---------- */
   L.kaardile = (el, o) => { o = o || {}; const k = h('div.tr-kiht.tr-kaardikiht', { style: 'pointer-events:auto', onclick: e => { if (e.target === k && !o.kindel) L.klops(() => L.kaardidKinni())(e); } }, el), z = { k, sulgus: o.sulgus }; L.kaardid.push(z); kiht.kaardid.appendChild(k); L.lukusta(140); return () => { const i = L.kaardid.indexOf(z); if (i >= 0) { L.kaardid.splice(i, 1); k.remove(); if (z.sulgus) z.sulgus(); } }; };
   L.kaardidKinni = koik => { let oli = false; while (L.kaardid.length) { const z = L.kaardid.pop(); z.k.remove(); oli = true; if (z.sulgus) z.sulgus(); if (!koik) break; } if (oli) L.lukusta(140); return oli; };
   /* küsimus kahe nupuga */
-  L.kysi = (pealkiri, tekst, jah, fn, o) => { o = o || {}; const kinni = L.kaardile(h('div.tr-leht2', h('div.tr-kaart', { style: '--c:' + (o.varv || '#8c7a58') }, h('div.tr-kaardisisu', h('h3.tr-pealk', pealkiri), h('p.tr-tekst', tekst))), h('div.tr-nupud', L.nupp(o.ei || 'No', () => kinni()), L.nupp(jah, () => { kinni(); fn(); }, { pea: 1, oht: o.oht, kindel: 1 })))); return kinni; };
+  L.kysi = (pealkiri, tekst, jah, fn, o) => { o = o || {}; const kinni = L.kaardile(h('div.tr-kysi', { role: 'alertdialog', 'aria-label': pealkiri }, h('h3', pealkiri), h('p', tekst), h('div.tr-nupud', L.nupp(o.ei || 'No', () => kinni()), L.nupp(jah, () => { kinni(); fn(); }, Object.assign({ pea: 1, kindel: 1 }, o.nupp))))); return kinni; };
 
-  /* puuteekraanil kerimisriba ei paista: noolemärk lõikeserva nurgas ütleb, et allpool on veel */
+  /* puuteekraanil kerimisriba ei paista: alumine serv hajub ja nool keskel ütleb, et allpool on veel */
   const vihjed = []; let vt = 0; L.igal(dt => {
-    vt += dt; if (vt < .2) return; vt = 0; let n = 0; const juur = !L.puude ? null : L.kaardid.length ? L.kaardid[L.kaardid.length - 1].k : ava ? ava.el : L.ekraaniNimi ? j.querySelector('.tr-ekraan') : null;
-    if (juur) { for (const q of juur.querySelectorAll('.tr-kerib,.tr-sisu,.tr-kaardisisu,.tr-valikud')) { if (n > 2 || q.clientHeight < 56 || q.scrollHeight - q.clientHeight - q.scrollTop < 14 || !/auto|scroll/.test(getComputedStyle(q).overflowY)) continue; const b = L.rk(q); let v = vihjed[n]; if (!v) { v = vihjed[n] = h('i.tr-kerivihje', { 'aria-hidden': 'true' }, U.ik('parem')); j.append(v); } const all = q.dataset.vihje === 'all'; v.hidden = false; v.classList.toggle('all', all); v.style.transform = 'translate(' + Math.round(all ? b.left + b.width / 2 - 14 : b.right - 34) + 'px,' + Math.round(b.bottom + (all ? 14 : -26)) + 'px)'; n++; } }
+    vt += dt; if (vt < .2) return; vt = 0; let n = 0; const juur = !L.puude ? (['avaleht', 'uus'].includes(L.ekraaniNimi) && !ava && !L.kaardid.length ? j.querySelector('.tr-ekraan') : null) : L.kaardid.length ? L.kaardid[L.kaardid.length - 1].k : ava ? ava.el : L.ekraaniNimi ? j.querySelector('.tr-ekraan') : null;
+    if (juur) { for (const q of juur.querySelectorAll('.tr-kerib,.tr-sisu,.tr-kaardisisu,.tr-valikud')) { if (n > 2 || q.clientHeight < 56 || q.scrollHeight - q.clientHeight - q.scrollTop < 14 || !/auto|scroll/.test(getComputedStyle(q).overflowY)) continue; const b = L.rk(q); let v = vihjed[n]; if (!v) { v = vihjed[n] = h('i.tr-kerivihje', { 'aria-hidden': 'true' }, U.ik('parem')); j.append(v); } const all = q.dataset.vihje === 'all'; v.hidden = false; v.classList.toggle('all', all); v.style.width = Math.round(all ? 28 : b.width) + 'px'; v.style.transform = 'translate(' + Math.round(all ? b.left + b.width / 2 - 14 : b.left) + 'px,' + Math.round(b.bottom + (all ? -8 : -44)) + 'px)'; n++; } }
     for (; n < vihjed.length; n++) vihjed[n].hidden = true;
   });
 

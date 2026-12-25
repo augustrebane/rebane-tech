@@ -10,7 +10,7 @@
    VAADE     nimi(e) varv(e) suurus(e) ikoon(e) liik(e) pesad(e) nouTase(e) kirjeldus(e, K) modTekst(m) vordle(K, e, pesa) erivagi(e) → tekst · teguTekst(tegu, n) · margiTekst(e, märk) · osaTekstid(e, K, 2 | 3)
    MÕJU      modid(e, K) koik(K) relv(K) → { d, kiirus, liik, kaks, r } · kannab(K, id) → kas nimega ese on seljas
    KANDMINE  sobib(K, e, pesa) varusta(K, e, pesa) votaMaha(K, pesa) kotti(K, e) tosta(K, e, x, y) → { ok, miks, vahetus } viska(K, e) korrasta(K) lukk(e)
-   AIDAKAST  aita(P, K, e, x, y) (kotist kasti) · aidast(P, K, e, x, y) (kastist kotti) · tostaAidas(P, e, x, y) · korrastaAit(P)
+   AIDAKAST  aita(P, K, e, x, y, riiul) (kotist kasti; riiul 0 | 1: kumb on telefonis lahti) · aidast(P, K, e, x, y) (kastist kotti) · tostaAidas(P, e, x, y) · korrastaAit(P)
    MÄLU      tunne(e, K) · syndmus(K, e, S) → [{ ese, osa }] (anna S kaasa: siis loevad ka elu ja kaugus) · koodeks(P)
    KORJAMINE korjatud(P, e): sündmus 'korjas' { mark | tooraine, n } → profiili märgid ja tooraine (ese, taaler ja jook lisab simulatsioon ise) · kogu(P, K, S.maas) → { ese, maha, taaler }: kõik maast kaasa, kui mängija ise enam korjata ei saa
    SALVESTUS kontrolli(e) → ese | null · kontrolliK(K) · kontrolliP(P) */
@@ -337,7 +337,8 @@ L.hinnang = (K, e, pesa) => { if (!L.sobib(K, e, pesa).ok) return -1; pesa = pes
 
 /* ================= Kott ja kast ================= */
 const mahub = (list, W, H, w, h, x, y, valja) => { if (!(x >= 0 && y >= 0) || x + w > W || y + h > H || x !== Math.floor(x) || y !== Math.floor(y)) return false; for (const q of list) { if (valja && valja.includes(q)) continue; const [a, b] = L.suurus(q.e); if (x < q.x + a && q.x < x + w && y < q.y + b && q.y < y + h) return false; } return true; };
-const koht = (list, W, H, w, h, valja) => { for (let x = 0; x <= W - w; x++) for (let y = 0; y <= H - h; y++) if (mahub(list, W, H, w, h, x, y, valja)) return { x, y }; return null; };
+/* aidakastil (12 rida) on telefonis kaks riiulit, korraga näha 6 rida: koht otsitakse enne riiuli r seest, siis teiselt riiulilt ja alles viimaks üle nende piiri */
+const koht = (list, W, H, w, h, valja, r) => { const otsi = (a, b) => { for (let x = 0; x <= W - w; x++) for (let y = a; y <= b - h; y++) if (mahub(list, W, H, w, h, x, y, valja)) return { x, y }; return null; }; return (H > 6 && (r ? otsi(6, 12) || otsi(0, 6) : otsi(0, 6) || otsi(6, 12))) || otsi(0, H); };
 const leia = (list, e) => list.find(q => q.e === e || (e && q.e.id === (e.id || e))) || null;
 const kattuvad = (list, w, h, x, y, valja) => list.filter(q => { if (q === valja) return false; const [a, b] = L.suurus(q.e); return x < q.x + a && q.x < x + w && y < q.y + b && q.y < y + h; });
 L.kotis = (K, e) => leia(K.kott, e);
@@ -348,7 +349,7 @@ const tosta = (list, W, H, e, x, y) => {
   const [w, h] = L.suurus(e), oma = leia(list, e); if (!(x >= 0 && y >= 0) || x + w > W || y + h > H) return { ok: false, miks: 'It does not fit here.' }; const k = kattuvad(list, w, h, x, y, oma);
   if (!k.length) { if (oma) { oma.x = x; oma.y = y; } else list.push({ e, x, y }); return { ok: true, vahetus: null }; } if (k.length > 1) return { ok: false, miks: 'More than one item is in the way.' };
   const q = k[0]; if (!oma) { list.splice(list.indexOf(q), 1); list.push({ e, x, y }); return { ok: true, vahetus: q.e }; }
-  const [a, b] = L.suurus(q.e), x0 = oma.x, y0 = oma.y; oma.x = x; oma.y = y; let p = mahub(list, W, H, a, b, x0, y0, [q]) ? { x: x0, y: y0 } : koht(list, W, H, a, b, [q]); if (!p) { oma.x = x0; oma.y = y0; return { ok: false, miks: 'There would be no room for the other item.' }; } q.x = p.x; q.y = p.y; return { ok: true, vahetus: null };
+  const [a, b] = L.suurus(q.e), x0 = oma.x, y0 = oma.y; oma.x = x; oma.y = y; let p = mahub(list, W, H, a, b, x0, y0, [q]) ? { x: x0, y: y0 } : koht(list, W, H, a, b, [q], y >= 6); if (!p) { oma.x = x0; oma.y = y0; return { ok: false, miks: 'There would be no room for the other item.' }; } q.x = p.x; q.y = p.y; return { ok: true, vahetus: null };
 };
 L.tosta = (K, e, x, y) => { const r = tosta(K.kott, 10, 6, e, x, y); if (r.ok) markLeid(K, e); return r; };
 const korda = (list, W, H) => {
@@ -358,7 +359,7 @@ const korda = (list, W, H) => {
 L.korrasta = K => korda(K.kott, 10, 6); L.korrastaAit = P => korda(P.aidakast, 10, 12);
 L.viska = (K, e) => { const q = leia(K.kott, e); if (!q) return null; K.kott.splice(K.kott.indexOf(q), 1); return q.e; };
 L.lukk = e => { if (e.lukus) delete e.lukus; else e.lukus = 1; return !!e.lukus; };
-L.aita = (P, K, e, x, y) => { if (!Array.isArray(P.aidakast)) P.aidakast = []; const q = leia(K.kott, e); if (!q) return { ok: false, miks: 'It is not in the bag.' }; const [w, h] = L.suurus(q.e), p = x !== undefined ? (mahub(P.aidakast, 10, 12, w, h, x, y) ? { x, y } : null) : koht(P.aidakast, 10, 12, w, h); if (!p) return { ok: false, miks: 'There is no room in the stash.' }; K.kott.splice(K.kott.indexOf(q), 1); P.aidakast.push({ e: q.e, x: p.x, y: p.y }); return { ok: true }; };
+L.aita = (P, K, e, x, y, riiul) => { if (!Array.isArray(P.aidakast)) P.aidakast = []; const q = leia(K.kott, e); if (!q) return { ok: false, miks: 'It is not in the bag.' }; const [w, h] = L.suurus(q.e), p = x !== undefined ? (mahub(P.aidakast, 10, 12, w, h, x, y) ? { x, y } : null) : koht(P.aidakast, 10, 12, w, h, null, riiul); if (!p) return { ok: false, miks: 'There is no room in the stash.' }; K.kott.splice(K.kott.indexOf(q), 1); P.aidakast.push({ e: q.e, x: p.x, y: p.y }); return { ok: true }; };
 L.aidast = (P, K, e, x, y) => { const q = leia(P.aidakast || [], e); if (!q) return { ok: false, miks: 'It is not in the stash.' }; const [w, h] = L.suurus(q.e), p = x !== undefined ? (mahub(K.kott, 10, 6, w, h, x, y) ? { x, y } : null) : koht(K.kott, 10, 6, w, h); if (!p) return { ok: false, miks: 'There is no room in the bag.' }; P.aidakast.splice(P.aidakast.indexOf(q), 1); K.kott.push({ e: q.e, x: p.x, y: p.y }); markLeid(K, q.e); return { ok: true }; };
 L.tostaAidas = (P, e, x, y) => tosta(P.aidakast, 10, 12, e, x, y);
 
