@@ -372,7 +372,7 @@ const REBANE = (() => {
     const hall = Math.pow(P, 1.6) * .8, toon = sega([.80, .93, 1.32], [.90, .97, 1.10], valge), vv = taevavarv(k).map(v => { const h = v[0] * .3 + v[1] * .5 + v[2] * .2, g = toon.map(x => x * h).map(x => x * (1 - .10 * valge - .16 * vihm)); return sega(v, g, hall); });
     // kella ja ilma värv: selges või pimedas taevas hele, heledate pilvede ees tume; taeva lage kallutatakse samas suunas
     const lum = l => [.2126, .7152, .0722].reduce((s, q, i) => { const x = (vv[3][i] + vv[2][i]) / 2; return s + q * (x <= .04 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); }, 0); siis.tume = lum() > (P < .35 ? .34 : .2);
-    return { z: siis.tume ? [...sega(vv[0], [1, 1, 1], .65), .46 + .14 * P] : [...vv[3].map(x => x * .42), .62 - .19 * (1 - valge) + .20 * P], v: vv.flat(), pilv: P, tume: Math.max(vihm, sadu * .4), oo: sujuv(-4, -11, k), taht: sujuv(-5, -12, k), udu: on(45, 48) ? 1 : 0, vihm, sadu, tuul: ilm.tuul, kaar: vihm && k > 0 && k < 42 && P < .9 ? 1 : 0, valge, paike: koht(t.paike), pk: k, kuu: koht(t.kuu), kk: t.kuu.k, faas: t.faas };
+    return { z: siis.tume ? [...sega(vv[0], [.93, .98, 1], .55), .28 + .32 * P] : [...vv[3].map((x, i) => x * [.26, .44, .72][i]), .62 - .19 * (1 - valge) + .20 * P], v: vv.flat(), pilv: P, tume: Math.max(vihm, sadu * .4), oo: sujuv(-4, -11, k), taht: sujuv(-5, -12, k), udu: on(45, 48) ? 1 : 0, vihm, sadu, tuul: ilm.tuul, kaar: vihm && k > 0 && k < 42 && P < .9 ? 1 : 0, valge, paike: koht(t.paike), pk: k, kuu: koht(t.kuu), kk: t.kuu.k, faas: t.faas };
   }
   const pandud = new Map(), pane = (e, n, v) => { let m = pandud.get(e); if (!m) pandud.set(e, m = {}); if (m[n] !== v) { m[n] = v; e.style.setProperty(n, v); } }; let lagiAeg = 0;
   function varvi() {      // maa, tekst ja menüü; taevas läheb varjutajasse
@@ -478,7 +478,7 @@ const REBANE = (() => {
       float ligi=exp(-dot(p-s,p-s)*22.); a*=max(O,V*mix(.8,.58,L))*mix(1.-katab*.86,1.,max(ligi,V*.6)); c+=vec3(.10,.42,.30)*katab*O*.16*smoothstep(.9,.4,y);
       a+=vec3(1.,.42,.10)*.012/(dot(p-s,p-s)*22.+.018)*mix(.45,1.,O);
       a*=1.+.5*V; c+=a*(1.-c*.5); 
-      c=mix(c,Z.rgb,Z.a*smoothstep(Uk-.30,Uk+.10,y)*(1.-ketas*valgus*(1.-L))*(1.-paistab*kettad*exp(-max(lp-.040,0.)*26.))*(1.-.35*smoothstep(.3,.9,gl_FragCoord.x/R.x)));      // taeva lagi on kella ja ilma all ühtlasem
+      c=mix(c,Z.rgb,Z.a*smoothstep(Uk-.24,Uk+.10,y)*(1.-ketas*valgus*(1.-L))*(1.-paistab*kettad*exp(-max(lp-.040,0.)*26.))*(1.-.35*smoothstep(.3,.9,gl_FragCoord.x/R.x)));      // taeva lagi on kella ja ilma all ühtlasem
       { float u=(gl_FragCoord.x/R.x+.04)/1.08, Y=500.*(1.-y/Mh), dz=((((((((944.71)*u-5566.71)*u+10722.64)*u-8668.39)*u+2857.02)*u-310.88)*u+188.71)-Y)/500.*Mh; c=mix(c,mix(G[0],G[1],clamp((Y-110.)/100.,0.,1.)),1.-smoothstep(.004,.19,dz)); }      // taevas sulab künkaks: sama värv, mis künka serval
       c+=(h2(gl_FragCoord.xy+fract(t))-.5)/200.;
       gl_FragColor=vec4(c,1.); }`;
