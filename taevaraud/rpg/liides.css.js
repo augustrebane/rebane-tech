@@ -113,7 +113,7 @@ U.CSS = `
 .tr-plaat{position:relative;display:flex;align-items:center;gap:8px;height:80px;margin:0 -18px;padding:14px 26px 4px;pointer-events:auto;border:7px solid transparent;border-bottom:0;border-image:var(--p-aaris) 14/7px round;background:linear-gradient(rgba(10,7,5,.35),rgba(10,7,5,.62)),var(--p-puit) 0 0/200px;background-clip:padding-box;box-shadow:0 -3px 14px rgba(0,0,0,.7)}
 .tr-plaat .tr-xp{position:absolute;left:12px;right:12px;top:0;bottom:auto;height:11px;background-size:auto 11px;pointer-events:auto;box-shadow:0 1px 0 #000}
 .tr-plaat .tr-xp i{background-size:auto 11px}
-.tr-plaat .tr-osk{position:relative;--d:50px;flex:none}
+.tr-plaat .tr-osk{position:relative;--d:var(--pesa,50px);flex:none}
 .tr-plaat .tr-vahe{width:2px;height:44px;background:linear-gradient(transparent,#6b5b44,transparent)}
 .tr-plaat .tr-osk .tr-osksilt{display:none}
 .tr-menyyd{display:grid;grid-template-columns:repeat(3,34px);gap:3px}
@@ -134,12 +134,23 @@ U.CSS = `
 .tr-mini .tr-nr{position:absolute;right:0;bottom:-3px;font:500 12px/1 var(--f-sans);color:rgba(214,196,158,.62);text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
 .tr-mini::after{content:'';position:absolute;inset:0;background:var(--p-kaardirong) center/100% 100%;pointer-events:none}
 .tr-kiir{display:flex;gap:8px;right:8px}
-.tr .tr-koju.tuhm{opacity:.62}
-.tr .tr-koju.ootab{box-shadow:0 0 0 2px rgba(255,170,80,.75),0 0 14px 2px rgba(255,140,50,.5)}
-.tr .tr-koju.kaib{box-shadow:0 0 0 2px #ffcf7a,0 0 18px 4px rgba(255,190,90,.65)}
-.tr.tr .tr-nupp.tr-koju>.tr-klahv{position:absolute;right:-9px;bottom:-9px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;font:700 14px/1 var(--f-sans);background:#17120e;border:1px solid #6b5b44;color:var(--linane2);pointer-events:none}
+/* koju ja tagasi: samasugune nupp nagu põige; kuulamise ajal täitub võru, ootav nael hõõgub */
+.tr-kojupilt{position:absolute;inset:0;display:grid;place-items:center;color:#ffeccb;background:radial-gradient(circle at 38% 30%,#96692f,#432a11 66%,#1b1007)}
+.tr-kojupilt.nael{color:#ffe0c0;background:radial-gradient(circle at 38% 30%,#a4491c,#4a1b0b 66%,#1c0a05)}
+.tr-kojupilt .tr-i{width:60%;height:60%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.75))}
+.tr-koju:active .tr-pilt{filter:brightness(1.35)}
+.tr-koju:active{transform:scale(.94)}
+.tr-koju .tr-klahv{z-index:2}
+.tr-koju.tuhm .tr-pilt{filter:grayscale(.75) brightness(.55)}
+.tr-koju::before{content:'';position:absolute;z-index:1;inset:-2px;border-radius:50%;background:conic-gradient(#ffd98c calc(var(--t,0)*1turn),rgba(255,217,140,.2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));opacity:0;transition:opacity .3s;pointer-events:none}
+.tr .tr-koju{transition:box-shadow .4s}
+.tr .tr-koju.ootab{box-shadow:0 0 0 1.5px rgba(255,150,70,.7),0 0 13px 2px rgba(255,130,45,.45)}
+.tr .tr-koju.kaib{box-shadow:0 0 16px 4px rgba(255,190,90,.5)}
+.tr-koju.kaib::before{opacity:1}
 .tr-kojuriba{left:50%;top:59%;transform:translateX(-50%);width:min(78vw,330px);text-align:center;pointer-events:none}
+.tr.madal .tr-kojuriba{width:min(33vw,330px)}
 .tr-kojuriba p{margin:0 0 7px;font:600 19px/1.2 var(--f-tekst);color:#ffe6b8;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 14px #000}
+.tr.madal .tr-kojuriba p{font-size:17px}
 .tr-kojuriba>div{height:9px;border:1px solid #6b5432;background:rgba(10,7,5,.82);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
 .tr-kojuriba i{display:block;height:100%;transition:transform .08s linear;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#8a4a16,#ffb84f 70%,#fff0c4)}
 .tr-kojuriba.tagasi i{background:linear-gradient(90deg,#5a1e10,#ff7a3c 70%,#ffd9b0)}
@@ -151,62 +162,72 @@ U.CSS = `
 .tr-staat i.halb{border-color:#c0452f}
 .tr-staat .tr-i{width:19px;height:19px}
 .tr-staat b{position:absolute;z-index:1;right:-2px;bottom:-4px;font:800 14px/1 var(--f-sans);text-shadow:0 0 3px #000,0 0 3px #000}
-/* ülesande jälgija (liides-ylesanded.js): iga ülesanne on tahvel, raudsihik istub tahvli vasakul serval ja kõigi ridade tekst algab samalt joonelt */
-.tr-jalgija{--sk:50px;--sv:35px;padding-left:25px;display:flex;flex-direction:column;gap:5px;font:500 calc(15.5px*var(--ts))/1.23 var(--f-sans);text-shadow:0 1px 2px #000;color:var(--linane);pointer-events:none}
+/* ülesande jälgija (liides-ylesanded.js): iga ülesanne on tahvel, raudsihik istub tahvli vasakul serval. Kohad ja kõrgused annab sea(), siin on ainult sujuv liikumine nende vahel. */
+.tr-jalgija{--sk:50px;--sv:32px;--ux:.34s cubic-bezier(.3,.75,.25,1);font:500 calc(15.5px*var(--ts))/1.23 var(--f-sans);text-shadow:0 1px 2px #000;color:var(--linane);pointer-events:none;transition:opacity .24s}
 .tr-jalgija[hidden]{display:none}
+.tr-jalgija.varjus{opacity:0}
+.tr-jalgija.kohe,.tr-jalgija.kohe *,.tr-jalgija.kohe *::before,.tr-jalgija.kohe *::after{transition:none!important}
 .tr .tr-jalgija button{pointer-events:auto;text-align:left}
-.tr-yl{position:relative;z-index:0;display:block;width:100%}
-.tr-yl::before{content:'';position:absolute;inset:0;z-index:-1;border:14px solid transparent;border-image:var(--jr-muu) 56 fill/14px stretch;border-radius:9px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
-.tr-yl.muu.pea::before{border-image-source:var(--jr-muukuld)}
-.tr-yl.jalgitav::before{border-image-source:var(--jr-sini)}
-.tr-yl.jalgitav.pea::before{border-image-source:var(--jr-pea)}
-.tr-ylsisu{display:grid;grid-template-columns:1fr auto auto;align-content:start;column-gap:10px;width:100%;min-height:46px;padding:8px 13px 10px 36px}
+.tr .tr-jalgija.varjus button,.tr-jalgija .varjus button,.tr .tr-jalgija button.varjus{pointer-events:none}
+.tr-yl{position:absolute;z-index:0;top:0;right:0;display:block;width:var(--jl,280px);transition:transform var(--ux),height var(--ux),width var(--ux),opacity .24s}
+.tr.puude .tr-yl{right:auto;left:23px}
+/* kaks raami üksteise peal: kuldne põhilool, sinine kõrvallool; vahetus hajub */
+.tr-yl::before,.tr-yl::after{content:'';position:absolute;inset:0;z-index:-1;border:14px solid transparent;border-image:var(--jr-muukuld) 56 fill/14px stretch;border-radius:9px;box-shadow:0 3px 10px rgba(0,0,0,.5);transition:opacity .3s,filter .8s}
+.tr-yl::after{border-image-source:var(--jr-muu)}
+.tr-yl.jalgitav::before{border-image-source:var(--jr-pea)}
+.tr-yl.jalgitav::after{border-image-source:var(--jr-sini)}
+.tr-yl.pea::after,.tr-yl.korval::before{opacity:0}
+.tr-yl.uus::before,.tr-yl.uus::after{filter:brightness(1.75);transition:opacity .3s,filter .12s}
+.tr.hiir .tr-yl.muu:hover::before,.tr.hiir .tr-yl.muu:hover::after,.tr.hiir .tr-yl.jalgitav:hover::before,.tr.hiir .tr-yl.jalgitav:hover::after{filter:brightness(1.3);transition:opacity .3s,filter .2s .06s}
+.tr-ylaken{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.tr-ylsisu{position:absolute;top:0;right:0;display:block;width:var(--jl,280px);min-height:50px;padding:8px 13px 10px 36px;transition:opacity .16s}
+.tr.puude .tr-ylsisu{right:auto;left:0}
 .tr-yl h4{font:600 calc(21px*var(--ts))/1.08 var(--f-pealk);color:#ffd98c}
 .tr-yl.korval h4{color:#cfe2ff}
-.tr-yl .kaugus{font:800 calc(15px*var(--ts))/1.5 var(--f-sans);color:#ffe9c2;white-space:nowrap;min-width:3em;text-align:right}
+.tr-yl.jalgitav h4{padding-right:calc(60px*var(--ts))}
+.tr-yl .kaugus{position:absolute;top:8px;right:13px;width:3.7em;font:800 calc(15px*var(--ts))/1.5 var(--f-sans);color:#ffe9c2;white-space:nowrap;text-align:right;pointer-events:none;transition:opacity .16s,transform var(--ux)}
 .tr-yl.korval .kaugus{color:#dbe8fa}
-.tr-yl .loe{font:800 calc(14px*var(--ts))/1.4 var(--f-sans);color:#e8c98b}
-.tr-yl.korval .loe{color:#9cc3f2}
-.tr-yl.jalgitav .loe,.tr-yl.lahti .loe,.tr-yl .loe[hidden]{display:none}
-.tr-yl p,.tr-yl .tapid,.tr-yl .teel{grid-column:1/-1}
 .tr-yl p{margin-top:2px;text-wrap:balance;text-decoration-line:line-through;text-decoration-color:transparent;text-decoration-thickness:1px}
-.tr-yl .teel{margin-top:4px;font:500 calc(14px*var(--ts))/1.2 var(--f-sans);color:#c9b486}
-.tr-yl .teel[hidden],.tr-yl .tapid[hidden]{display:none}
-.tr-yl .tapid{display:flex;align-items:center;gap:3px;min-height:16px;margin-top:5px;padding-left:1px}
+.tr-yl .teel,.tr-yl .tapid{display:flex;align-items:center;height:calc(17px*var(--ts));margin-top:4px}
+.tr-yl .teel{font:500 calc(14px*var(--ts))/1 var(--f-sans);color:#c9b486;white-space:nowrap}
+.tr-yl .teel[hidden],.tr-yl .tapid[hidden],.tr-yl .loe[hidden]{display:none}
+.tr-yl .tapid{gap:3px;padding-left:1px}
 .tr-yl .tapid>i{flex:none;width:9px;height:9px;transform:rotate(45deg) scale(.78);background:#0c0806;box-shadow:inset 0 0 0 1.3px #7d6a48}
 .tr-yl .tapid.tihe>i{width:8px;height:8px;margin-right:-1px}
 .tr-yl .tapid>i.on{background:linear-gradient(135deg,#fff0b8,#f0a93a);box-shadow:0 0 5px rgba(255,180,80,.65)}
 .tr-yl.korval .tapid>i{box-shadow:inset 0 0 0 1.3px #55708f}
 .tr-yl.korval .tapid>i.on{background:linear-gradient(135deg,#f2f8ff,#6fa3e6);box-shadow:0 0 5px rgba(110,170,255,.6)}
-.tr-yl .tapid>i.uus{animation:tr-tappuus .7s ease-out}
-@keyframes tr-tappuus{0%{transform:rotate(45deg) scale(2.3);filter:brightness(1.7)}}
+.tr-yl .tapid>i.uus,.tr-yl .tapid b.uus,.tr-yl .loe.uus{animation:tr-tappuus .9s ease-out}
+@keyframes tr-tappuus{0%{filter:brightness(2.2)}}
 .tr-yl .tapid b{margin-left:7px;font:800 calc(14px*var(--ts))/1 var(--f-sans);color:#ffe9c2}
 .tr-yl.korval .tapid b{color:#dbe8fa}
-.tr-yl .tapid b.uus,.tr-yl .loe.uus{animation:tr-arvuus .7s ease-out}
-@keyframes tr-arvuus{0%{transform:scale(1.5);color:#fff}}
 .tr-yl .riba{flex:1;height:5px;background:#0c0806;box-shadow:inset 0 0 0 1px #7d6a48}
-.tr-yl .riba i{display:block;height:100%;background:linear-gradient(90deg,#a8662a,#ffd98c)}
-.tr-yl.muu .tr-ylsisu{min-height:42px;align-content:center;padding-top:7px;padding-bottom:8px}
-.tr-yl.muu:not(.lahti) p,.tr-yl.muu:not(.lahti) .tapid{display:none}
-.tr.hiir .tr-yl.muu:hover p{display:block}
-.tr-yl.muu h4{font-size:calc(18px*var(--ts));line-height:1.1}
-.tr-yl.muu .kaugus{font-size:calc(14px*var(--ts));line-height:1.4}
-.tr-yl.muu p{margin-top:1px;font-size:calc(14.5px*var(--ts));line-height:1.18;color:#d3c7b0}
-.tr.hiir .tr-yl.muu:hover::before,.tr.hiir .tr-yl.jalgitav:hover::before{filter:brightness(1.35)}
+.tr-yl .riba i{display:block;height:100%;background:linear-gradient(90deg,#a8662a,#ffd98c);transition:width .5s}
+/* kõrvalrida: alati üks rida, alati sama kõrge */
+.tr-yl.muu{height:40px}
+.tr-ylrida1{position:absolute;inset:0 calc(16px + 3.4em) 1px 24px;display:flex;align-items:center;gap:8px}
+.tr-yl.muu h4{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:1px;font-size:calc(18px*var(--ts));line-height:1.25}
+.tr-yl .loe{flex:none;font:800 calc(14px*var(--ts))/1.4 var(--f-sans);color:#e8c98b}
+.tr-yl.korval .loe{color:#9cc3f2}
+.tr-yl.muu .kaugus{top:calc(50% - .72em);font-size:calc(14px*var(--ts));line-height:1.4}
+.tr-yl.tuleb,.tr-yl.laheb{opacity:0}
+.tr .tr-jalgija .tr-yl.laheb{pointer-events:none}
 /* sihik: nool, kohal leek, tehtud sammu järel linnuke */
-.tr-sihik{position:absolute;left:calc(var(--sv)/-2);top:3px;width:var(--sv);height:var(--sv);background:var(--jr-rong) center/100% 100%;pointer-events:none}
+.tr-sihik{position:absolute;left:calc(var(--sv)/-2);top:calc(50% - var(--sv)/2);width:var(--sv);height:var(--sv);background:var(--jr-rong) center/100% 100%;pointer-events:none}
 .tr-yl.jalgitav .tr-sihik{left:0;top:0;width:var(--sk);height:var(--sk)}
-.tr .tr-sihikunupp{position:absolute;z-index:1;left:calc(var(--sk)/-2);top:3px;width:var(--sk);height:var(--sk);border-radius:50%}
-.tr-sihik::before{content:'';position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle,rgba(255,180,74,.5),rgba(255,180,74,0) 70%)}
-.tr-yl.korval .tr-sihik::before{background:radial-gradient(circle,rgba(111,176,255,.5),rgba(111,176,255,0) 70%)}
-.tr-sihik>i,.tr-sihik>.leek{position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.tr .tr-sihikunupp{position:absolute;z-index:1;left:calc(var(--sk)/-2);top:3px;width:var(--sk);height:var(--sk);border-radius:50%;transition:transform var(--ux)}
+.tr-sihik::before,.tr-sihik::after{content:'';position:absolute;inset:20%;border-radius:50%;transition:opacity .3s}
+.tr-sihik::before{background:radial-gradient(circle,rgba(255,180,74,.5),rgba(255,180,74,0) 70%)}
+.tr-sihik::after{background:radial-gradient(circle,rgba(111,176,255,.5),rgba(111,176,255,0) 70%)}
+.tr-yl.pea .tr-sihik::after,.tr-yl.korval .tr-sihik::before{opacity:0}
+.tr-sihik>i,.tr-sihik>.leek{position:absolute;z-index:1;inset:0;opacity:0;transition:opacity .24s}
 .tr-sihik svg{display:block;width:100%;height:100%}
-.tr-sihik>.leek{inset:19%}
-.tr-sihik.nool>.noel{opacity:1;transition:opacity .2s,transform .17s linear}
-.tr-sihik.ei>.leek{opacity:.55}
-.tr-sihik.nool.ei>.leek{opacity:0}
-.tr-sihik.kohal>.leek{opacity:1;animation:tr-leekkohal 1.5s ease-in-out infinite alternate}
-@keyframes tr-leekkohal{from{transform:scale(.92)}to{transform:scale(1.12) translateY(-1px)}}
+.tr-sihik>.leek{inset:17%}
+.tr-sihik .leek svg,.tr-sihik .leek *{animation:none}
+.tr-sihik.nool>.noel{opacity:1}
+.tr-yl.pea .tr-sihik.ei>.leek.kuld,.tr-yl.korval .tr-sihik.ei>.leek.sini{opacity:.5}
+.tr-yl.pea .tr-sihik.kohal>.leek.kuld,.tr-yl.korval .tr-sihik.kohal>.leek.sini{opacity:1}
+.tr-sihik .noel path{transition:fill .3s,stroke .3s}
 .tr-sihik .h{fill:#fff0b8}
 .tr-sihik .v{fill:#f3b43e}
 .tr-sihik .j{fill:none;stroke:#7a3f0c;stroke-width:1.1;stroke-linejoin:round}
@@ -215,50 +236,51 @@ U.CSS = `
 .tr-yl.korval .tr-sihik .j{stroke:#1f4678}
 .tr-sihik .linnuke path{fill:none;stroke:#ffe9a8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:32}
 .tr-sihik .linnuke .t{stroke:#1a0d04;stroke-width:7.5}
-.tr-yl.tehtud .tr-sihik>i,.tr-yl.tehtud .tr-sihik>.leek{opacity:0;animation:none}
+.tr .tr-yl.tehtud .tr-sihik>.noel,.tr .tr-yl.tehtud .tr-sihik>.leek{opacity:0}
 .tr-yl.tehtud .tr-sihik>.linnuke{opacity:1}
 .tr-yl.tehtud .linnuke path{animation:tr-linnuke .45s ease-out}
 @keyframes tr-linnuke{from{stroke-dashoffset:32}to{stroke-dashoffset:0}}
 .tr-yl.tehtud p{color:#a99d87;text-decoration-color:rgba(255,207,122,.75);transition:color .3s,text-decoration-color .3s}
-.tr-yl.tehtud .teel{opacity:0}
 .tr-yl.valmis .kaugus{color:#bfe6a6}
-.tr-yl.valmis{animation:tr-ylkaob .3s 2.1s ease-in forwards}
-@keyframes tr-ylkaob{to{opacity:0;transform:translateX(26px)}}
-.tr-yl.tuleb{animation:tr-yltuleb .28s ease-out}
-@keyframes tr-yltuleb{from{opacity:0;transform:translateX(var(--tx,16px))}}
-/* uus samm: valgus käib korra üle tahvli */
-.tr-yl.uus::after{content:'';position:absolute;inset:3px;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,224,160,.34) 50%,transparent 65%) 0 0/300% 100% no-repeat;opacity:0;animation:tr-ylvalgus 1.1s ease-out}
-.tr-yl.uus p,.tr-yl.uus .teel{animation:tr-ylsamm .5s ease-out}
-@keyframes tr-ylvalgus{0%{opacity:1;background-position:100% 0}100%{opacity:1;background-position:0 0}}
-@keyframes tr-ylsamm{from{opacity:0;transform:translateY(7px)}}
-.tr-yljalus{display:flex;justify-content:flex-end;gap:6px}
+.tr-yl.vahetub .tr-ylsisu,.tr-yl.vahetub .kaugus{opacity:0;transition:opacity .13s}
+.tr-yljalus{position:absolute;top:0;right:0;display:flex;gap:6px;transition:transform var(--ux),opacity .24s}
+.tr-yljalus.varjus,.tr .tr-yltapid.varjus{opacity:0;visibility:hidden;transition:transform var(--ux),opacity .2s,visibility 0s .2s}
 .tr .tr-yljalus button{display:flex;align-items:center;gap:6px;min-height:28px;padding:2px 4px;font:500 14px/18px var(--f-sans);color:#cbbd9f}
 .tr.hiir .tr-yljalus button:hover{color:#ffe9b8}
 .tr-yljalus .tr-klahv{min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;font:700 14px/1 var(--f-sans);background:#17120e;border:1px solid #6b5b44;color:var(--linane2);text-shadow:none}
 /* telefon: üks tahvel ja täpirida; täis täpp = siinsamas, suur = jälgitav */
-.tr .tr-yltapid{display:flex;align-items:center;align-self:flex-start;gap:8px;min-height:44px;margin:-9px 0 -19px;padding:0 24px 8px 15px}
-.tr-yltapid i{flex:none;width:9px;height:9px;transform:rotate(45deg);background:#1c1510;box-shadow:inset 0 0 0 1.5px #a37d3e,0 0 0 1px #0a0705,0 0 4px #000}
+.tr .tr-yltapid{position:absolute;top:0;left:23px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 24px 8px 15px;transition:transform var(--ux),opacity .24s}
+.tr-yltapid i{flex:none;width:9px;height:9px;transform:rotate(45deg);background:#1c1510;box-shadow:inset 0 0 0 1.5px #a37d3e,0 0 0 1px #0a0705,0 0 4px #000;transition:transform .25s,background-color .25s}
 .tr-yltapid i.korval{background:#141a22;box-shadow:inset 0 0 0 1.5px #5e83b3,0 0 0 1px #0a0705,0 0 4px #000}
 .tr-yltapid i.siin{background:#c98f35}
 .tr-yltapid i.siin.korval{background:#6796d0}
 .tr-yltapid i.on{transform:rotate(45deg) scale(1.35);background:#ffdf9a;box-shadow:0 0 0 1px #0a0705,0 0 8px #ffb84a}
 .tr-yltapid i.on.korval{background:#dcebff;box-shadow:0 0 0 1px #0a0705,0 0 8px #6fb0ff}
-.tr.puude .tr-jalgija{--sk:46px;padding-left:23px;font-size:calc(15px*var(--ts));line-height:1.2}
-.tr.puude .tr-ylsisu{padding:7px 12px 9px 32px;column-gap:8px}
+.tr.puude .tr-jalgija{--sk:46px;font-size:calc(15px*var(--ts));line-height:1.2}
+.tr.puude .tr-ylsisu{padding:7px 12px 9px 32px}
 .tr.puude .tr-yl h4{font-size:calc(19px*var(--ts))}
-.tr.puude .tr-yl .teel{margin-top:3px}
+.tr.puude .tr-yl .teel,.tr.puude .tr-yl .tapid{margin-top:3px}
+.tr.puude .tr-yl .kaugus{top:7px;right:12px}
 /* ainult nool ja kaugus */
-.tr-jalgija.kokku{align-items:flex-end}
-.tr.puude .tr-jalgija.kokku{align-items:flex-start}
-.tr-jalgija.kokku .tr-yl{width:auto}
-.tr-jalgija.kokku .tr-yl.muu,.tr-jalgija.kokku h4,.tr-jalgija.kokku p,.tr-jalgija.kokku .tapid,.tr-jalgija.kokku .teel{display:none}
-.tr-jalgija.kokku .tr-ylsisu{display:flex;align-items:center;min-height:50px;min-width:92px}
+.tr-jalgija.kokku .tr-yl.jalgitav{width:98px}
+.tr-jalgija.kokku .tr-ylsisu>*{opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
+.tr-ylsisu>*{transition:opacity .2s .12s}
+.tr-jalgija.kokku .tr-yl.jalgitav .kaugus{transform:translateY(6px)}
+.tr-jalgija.kokku .tr-sihikunupp{transform:translateY(-3px)}
+.tr-jalgija.kokku .tr-yl.muu{opacity:0;visibility:hidden;pointer-events:none;transition:transform var(--ux),opacity .2s,visibility 0s .2s}
 
 /* sihtmärgi ja bossi riba */
 .tr-siht{display:flex;flex-direction:column;align-items:center;gap:2px;text-shadow:0 1px 3px #000,0 0 7px #000}
 .tr-siht h4{font:700 17px/1.1 var(--f-sans);color:var(--c,var(--linane))}
 .tr-siht small{font:500 14px/1.15 var(--f-sans);color:var(--linane2);text-align:center}
 .tr-siht .tr-elu{width:190px}
+/* püstine telefon: kerade ja kaardi vahel, kindel laius */
+.tr.pysti .tr-siht:not(.tr-boss) h4{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:17px}
+.tr.pysti .tr-siht:not(.tr-boss) .tr-elu{width:100%;height:10px}
+.tr.pysti .tr-siht:not(.tr-boss) small{line-height:15px;text-wrap:balance}
+.tr.pysti .tr-staat{gap:3px}
+.tr.pysti .tr-staat i{width:24px;height:24px}
+.tr.pysti .tr-staat .tr-i{width:16px;height:16px}
 .tr-elu{position:relative;height:12px;background:#180b08;border:2px solid #4d4a48;box-shadow:0 1px 4px #000,inset 0 0 5px #000;overflow:hidden}
 .tr-elu i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(#d8503a,#8d2115 55%,#5f130b)}
 .tr-elu i.jarel{background:#e9b06a;opacity:.75;transition:transform .5s .25s}
@@ -273,7 +295,7 @@ U.CSS = `
 /* teated */
 .tr-teated{z-index:12;pointer-events:none}
 .tr-teated>*{position:absolute}
-.tr-rida{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.tr-rida{display:flex;flex-direction:column;align-items:flex-start;gap:5px;transition:top .3s cubic-bezier(.3,.75,.25,1)}
 /* sama raam mis ülesande jälgijal */
 .tr-teade{position:relative;z-index:0;display:flex;align-items:center;gap:9px;max-width:304px;padding:7px 14px 8px 12px;font:500 15.5px/1.2 var(--f-sans);text-shadow:0 1px 2px #000;animation:tr-sisse .22s}
 .tr-teade::before{content:'';position:absolute;inset:0;z-index:-1;border:14px solid transparent;border-image:var(--jr-muukuld) 56 fill/14px stretch;border-radius:9px;box-shadow:0 3px 9px rgba(0,0,0,.45)}
@@ -321,7 +343,7 @@ U.CSS = `
 .tr-vihje::before{content:'';position:absolute;left:0;right:0;top:-6px;height:5px;background:var(--p-voo-kitsas) 0 0/auto 5px}
 .tr-vihje kbd{font:700 15px/1 var(--f-sans);padding:3px 7px;border:1px solid #a08a5c;background:#2a2018;color:#ffe9c2}
 .tr-vihje b{color:var(--kask);font-weight:700}
-@keyframes tr-vihje{from{opacity:0;transform:translateY(10px)}}
+@keyframes tr-vihje{from{opacity:0;translate:0 10px}}
 .tr-sorm{position:absolute;z-index:11;width:52px;height:52px;margin:-26px;border-radius:50%;border:3px solid #ffe9c2;background:rgba(255,233,194,.22);pointer-events:none;animation:tr-sorm 1.7s infinite}
 .tr-sorm.paremale{animation-name:tr-sormp}
 @keyframes tr-sorm{0%{transform:scale(1.4);opacity:0}25%,60%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
@@ -1177,15 +1199,17 @@ U.CSS = `
 .tr-helita{min-height:44px;align-self:center;padding:4px 14px;background:none;border:0;cursor:pointer;font:500 15px/1.25 var(--f-sans);color:#e6d8ba;text-shadow:0 1px 3px #000,0 0 10px #000}
 .tr-versioon{margin:0;text-align:center;font:400 14px/1.3 var(--f-sans);color:#b8ab8e;text-shadow:0 1px 2px #000,0 0 8px #000}
 .tr-helita u{color:#ffd58a;text-underline-offset:3px}
-.tr-keel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 5px 4px 14px;background:rgba(12,9,8,.78);box-shadow:inset 0 0 0 1px rgba(214,170,96,.42)}
-.tr-keel>span{font:600 17px/1.2 var(--f-sans);color:#f7e6c0;white-space:nowrap}
-.tr-keel .tr-lyli{flex:0 1 190px;min-width:0}
-.tr-keel .tr-lyli button{flex:1 1 0;min-width:0;color:#f0dfb8}
-.tr-keel .tr-lyli button[aria-pressed=true]{color:#fff}
-.tr.hiir .tr-keel .tr-lyli button[aria-pressed=false]:hover{background:rgba(190,74,48,.45);color:#fff}
-.tr.madal .tr-keel{margin-top:10px}
-.tr.madal .tr-keel .tr-lyli{flex:none}
-.tr.madal .tr-keel .tr-lyli button{flex:none;min-width:clamp(62px,10vw,84px)}
+/* keelevaliku nupul on lipp */
+.tr-lipp{flex:none;display:block;width:24px;height:15.3px;box-shadow:0 0 0 1px rgba(8,5,4,.9),0 0 0 2px rgba(255,240,210,.38)}
+.tr-lyli button.lipuga{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px}
+.tr-lyli button[aria-pressed=false] .tr-lipp{filter:brightness(.82) saturate(.9)}
+.tr.kitsas .tr-lyli button.lipuga{gap:7px;padding:0 8px}
+.tr.kitsas .tr-lipp{width:20px;height:12.7px}
+.tr-keel{justify-content:center;gap:8px}
+.tr-keel button{flex:0 1 150px;color:#f0dfb8;background:rgba(12,9,8,.78);box-shadow:inset 0 0 0 1px rgba(214,170,96,.42)}
+.tr.hiir .tr-keel button[aria-pressed=false]:hover{background:rgba(120,46,30,.7);color:#fff}
+.tr.madal .tr-keel{margin-top:10px;align-self:stretch}
+.tr.madal .tr-keel button{flex-basis:128px}
 .tr-konto i{flex:none;width:9px;height:9px;border-radius:50%;background:#8c7f68;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
 .tr-konto[data-olek=korras] i{background:var(--roh)}
 .tr-konto[data-olek=otsin] i{background:var(--kask);animation:tr-konto 1s ease-in-out infinite alternate}

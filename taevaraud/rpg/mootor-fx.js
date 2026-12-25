@@ -76,6 +76,16 @@ void main() {
   if (k == 20) { float x = joon(d - vR.x * mix(1., .45, t), .05); o = vec4(C * x * 1.4 * (1. - t) * A * nah, x * .3 * (1. - t)); return; }   // sihtkoha märk
 }`;
 
+/* ---------- Teejuht maas: õrnalt helendav joon mööda teed sihi poole (M.rada). Joonistatakse koos jälgedega, seega jääb olendite, asjade ja seinte alla. ---------- */
+V.rada = PEA + VS + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; uniform sampler2D uNah; out vec2 vK; out vec4 vC; out vec2 vNh;   // a0: maailma x, y, tee sihini (m), risti −1–1; a1: värv, tugevus
+void main() { vK = a0.zw; vC = a1; vNh = textureLod(uNah, vec2(a0.x + a0.y, a0.x - a0.y) * uLraam.xy + uLraam.zw, 0.).rg; gl_Position = klipp(isoks(vec3(a0.xy, 0.)), uSyg.x - .97 / uSyg.y); }`;
+F.rada = PEA + `in vec2 vK; in vec4 vC; in vec2 vNh; uniform sampler2D uMyra; out vec4 o;
+void main() {
+  float x = vK.y, T = uSyg.z, n = texture(uMyra, vec2(vK.x * .050 + T * .024, .37)).g, m = texture(uMyra, vec2(vK.x * .019 + T * .010, .81)).r, e = smoothstep(.30, .72, n * .65 + m * .35);      // valgus voogab aeglaselt sihi poole ja püsib kõndides maa küljes
+  float serv = 1. - smoothstep(.70, 1., abs(x)), kuma = exp(-x * x * 5.5) * serv, joon = exp(-x * x * mix(120., 46., e)); float a = vC.a * vNh.y * mix(.45, 1., vNh.x); vec3 c = vC.rgb * (kuma * mix(.055, .115, e) + joon * mix(.17, .37, e)) + mix(vC.rgb, vec3(1.), .55) * joon * joon * e * .10;
+  o = vec4(c * a, (kuma * .03 + joon * .07) * a);
+}`;
+
 /* ---------- Püstised kujundid: leek, kuma, valgussammas, kilp, tulekera, hing … ---------- */
 V.kuma = PEA + VS + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; layout(location = 2) in vec4 a2; layout(location = 3) in vec4 a3; uniform float uPeegelda; uniform sampler2D uNah;   // a0: iso x, y (alumine serv), pool laiust, kõrgus; a1: d, liik, seeme, kulg; a2: värv, tugevus; a3: lisa, maapinna iso y
 out vec2 vQ; flat out vec4 v1; flat out vec4 v2; flat out vec4 v3; flat out float vNa;
@@ -192,12 +202,12 @@ void main() {
 /* ================= Loogika ================= */
 const hex = {}; function varv(h, vaike) { if (!h) return vaike; if (typeof h !== 'string') return h; let v = hex[h]; if (!v) { const n = parseInt(h.slice(1), 16), l = c => { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }; v = hex[h] = [l(n >> 16 & 255), l(n >> 8 & 255), l(n & 255)]; } return v; }
 const LIIK = { raud: [1, .86, .66], tuli: [1, .42, .10], kylm: [.42, .78, 1], jaa: [.42, .78, 1], pikne: [.72, .80, 1], myrk: [.42, .85, .18], hing: [.62, .45, 1] };
-const KILDV = [.55, .16, .07], NEEDV = [.55, .16, 1], TYHIV = [.42, .05, .14], PUNA = [1, .17, .05], KULD = [1, .66, .24], VALGE = [1, .95, .86], HELE = [.75, .72, .66], LEEKV = [1, .55, .18], JAAV = [.45, .80, 1], MYRKV = [.40, .82, .16], HINGV = [.62, .72, 1];
+const SERVAD = [-1, 1], KILDV = [.55, .16, .07], NEEDV = [.55, .16, 1], TYHIV = [.42, .05, .14], PUNA = [1, .17, .05], KULD = [1, .66, .24], VALGE = [1, .95, .86], HELE = [.75, .72, .66], LEEKV = [1, .55, .18], JAAV = [.45, .80, 1], MYRKV = [.40, .82, .16], HINGV = [.62, .72, 1];
 
 function loo(api) {
   const T = R.mootorTekstuurid, N = api.kv.osakesi, OS = 24, os = new Float32Array(N * OS), fx = {}; let gl, vo = {}, tx = {}, oi = 0, on0 = 0, onN = 0, viimS = null;
   const M = api.M, MF = 260, mf = new Float32Array(MF * 16), KF = 260, kf = new Float32Array(KF * 16), LF = 3600, lf = new Float32Array(LF * 12); let mn = 0, kn = 0, ln = 0, kPeeg = 0;
-  function gls() { gl = api.gl; api.programmid(V, F); vo = { maafx: api.massiiv([4, 4, 4, 4]), kuma: api.massiiv([4, 4, 4, 4]), lint: api.massiiv([4, 4, 4]), osake: api.massiiv([4, 4, 4, 4, 4, 4]) }; gl.bindVertexArray(vo.lint.v); for (let i = 0; i < 3; i++) gl.vertexAttribDivisor(i, 0); gl.bindVertexArray(null); for (let i = 0; i < N; i++) os[i * OS + 3] = -1e6; gl.bindBuffer(gl.ARRAY_BUFFER, vo.osake.b); gl.bufferData(gl.ARRAY_BUFFER, os, gl.DYNAMIC_DRAW); onN = 0; const a = T.osakesed(); tx.leht = api.baidid(a.N, a.N, a.o); }
+  function gls() { gl = api.gl; api.programmid(V, F); vo = { maafx: api.massiiv([4, 4, 4, 4]), kuma: api.massiiv([4, 4, 4, 4]), lint: api.massiiv([4, 4, 4]), osake: api.massiiv([4, 4, 4, 4, 4, 4]), rada: api.massiiv([4, 4]) }; gl.bindVertexArray(vo.lint.v); for (let i = 0; i < 3; i++) gl.vertexAttribDivisor(i, 0); gl.bindVertexArray(vo.rada.v); for (let i = 0; i < 2; i++) gl.vertexAttribDivisor(i, 0); gl.bindVertexArray(null); for (let i = 0; i < N; i++) os[i * OS + 3] = -1e6; gl.bindBuffer(gl.ARRAY_BUFFER, vo.osake.b); gl.bufferData(gl.ARRAY_BUFFER, os, gl.DYNAMIC_DRAW); onN = 0; const a = T.osakesed(); tx.leht = api.baidid(a.N, a.N, a.o); }
   gls(); fx.taasta = gls;
   const L = T.LAHTER, VA = 16, LI = 32, aeg = () => api.aeg % 7200;
 
@@ -291,7 +301,7 @@ function loo(api) {
   };
   fx.syndmus = (e, otse) => { if (e.x === undefined && e.id === undefined && !SYND[e.k] && !FX[e.k]) return; const f = otse ? FX[e.k] : SYND[e.k] || FX[e.k]; if (f) f(e); else if (otse && e.x != null) FX.sade(e); };
   let soe = 0;         // esimesed kaadrid pärast ala vahetust joonistavad iga šeideriga midagi nähtamatut, et esimene löök ei hakiks
-  fx.puhasta = () => { soe = 3; for (const a of [maaV, kujuV, lintV, valV, sabaV]) for (const q of a) q.on = 0; for (let i = 0; i < N; i++) os[i * OS + 3] = -1e6; on0 = 0; onN = N; oi = 0; lasuS.clear(); };
+  fx.puhasta = () => { rn = 0; soe = 3; for (const a of [maaV, kujuV, lintV, valV, sabaV]) for (const q of a) q.on = 0; for (let i = 0; i < N; i++) os[i * OS + 3] = -1e6; on0 = 0; onN = N; oi = 0; lasuS.clear(); };
 
   /* ================= Kaader ================= */
   const lasuS = new Map(); let leegiAeg = 0, tempel = 0;
@@ -407,7 +417,18 @@ function loo(api) {
 
   /* ================= Joonistamine ================= */
   const korgem = (m, a, n) => { gl.bindVertexArray(m.v); api.laadi(m, a, n); };
-  fx.maas = () => { if (!mn) return; const P = api.P, A = api.A; gl.useProgram(P.maafx.p); api.seo(3, A.tVesi); gl.uniform1f(P.maafx.u.uVNihe, A.ala.uputus ? .25 : .62); korgem(vo.maafx, mf, mn); api.kopeeri(mn); };
+  fx.maas = () => {
+    const P = api.P, A = api.A; if (rn > 2) { gl.useProgram(P.rada.p); gl.bindVertexArray(vo.rada.v); api.laadi(vo.rada, rf, rn); gl.drawArrays(gl.TRIANGLE_STRIP, 0, rn); M.info.joonistusi++; }
+    if (!mn) return; gl.useProgram(P.maafx.p); api.seo(3, A.tVesi); gl.uniform1f(P.maafx.u.uVNihe, A.ala.uputus ? .25 : .62); korgem(vo.maafx, mf, mn); api.kopeeri(mn);
+  };
+  /* Teejuhi joon: p = [x, y, tee sihini, tugevus, …] ühtlase vahega punktid kangelasest eemale, n punkti, c värv; n = 0 kustutab. Laius on kindel (pool RL meetrit kummalegi poole), serv hajub šeideris. */
+  const RL = .42, RN = 72, rf = new Float32Array(RN * 2 * 8); let rn = 0;
+  M.rada = (p, n, c) => {
+    n = Math.min(n | 0, RN); rn = 0; if (n < 2) return; for (let i = 0; i < n; i++) {
+      const a = Math.max(0, i - 1) * 4, b = Math.min(n - 1, i + 1) * 4, dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * RL, ny = dx / l * RL, k = i * 4;
+      for (const s of SERVAD) { const e = rn++ * 8; rf[e] = p[k] + nx * s; rf[e + 1] = p[k + 1] + ny * s; rf[e + 2] = p[k + 2]; rf[e + 3] = s; rf[e + 4] = c[0]; rf[e + 5] = c[1]; rf[e + 6] = c[2]; rf[e + 7] = p[k + 3]; }
+    }
+  };
   fx.peegeldus = () => { if (!kn) return; const P = api.P; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.useProgram(P.kuma.p); gl.uniform1f(P.kuma.u.uPeegelda, 1); korgem(vo.kuma, kf, kn); api.kopeeri(kn); gl.depthMask(true); };
   /* Kui kergesti hüppab piisk maast tagasi: 0 = muru ja vesi, mis piisa ära neelavad */
   const MARG = { muda: .62, tee: .5, munakivi: .55, laudtee: .5, kruus: .3, adru: .3, turvas: .25, liiv: .2, muld: .2, pold: .15, kiriku: .5, krypt: .5, ruudud: .6, raudplaat: .6, parkett: .4, tellis: .4, klaas: .7, taevapind: .5 }, marg = new Float32Array(8); let margA = null;

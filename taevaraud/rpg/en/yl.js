@@ -254,7 +254,10 @@ Y.sihikoht = (K, S, ala, q) => {
   if (s.k === 'joua') p = s.koht && ala.kohad ? ala.kohad[s.koht] : null;
   else if (s.k === 'raagi') p = O.find(o => o.kes === 'npc' && !o.peidus && (o.npc || o.t) === s.npc);
   else if (s.k === 'loe' || s.k === 'kasuta') p = ((S && S.obj) || []).find(z => !z.peidus && ((s.kiri && z.kiri === s.kiri) || (s.obj && (z.id === s.obj || (z.andmed && z.andmed.obj === s.obj)))));
-  else if (s.k === 'tapa') { const me = S && S.me; let b = 1e9; for (const o of O) { if (o.kes !== 'kuri' || o.surnud || (o.t !== s.t && o.nid !== s.t)) continue; const d = me ? Math.hypot(o.x - me.x, o.y - me.y) + (o.peidus ? 500 : 0) : 0; if (d < b) { b = d; p = o; } } if (!p && s.n > 1) { const k = mujal(ala.id, s.t), e = k && v.find(z => z.ala === k[1]); if (e) return { x: e.x, y: e.y, valju: e.id, teel: k.slice(1) }; } }
+  else if (s.k === 'tapa') {
+    const me = S && S.me, sobib = o => o.kes === 'kuri' && !o.surnud && (o.t === s.t || o.nid === s.t), kaugus = o => (me ? Math.hypot(o.x - me.x, o.y - me.y) + (o.peidus ? 500 : 0) : 0); let b = 1e9; for (const o of O) if (sobib(o)) { const d = kaugus(o); if (d < b) { b = d; p = o; } }
+    const M = S && (S._ylSiht || (S._ylSiht = {})), vana = M && M[q.id]; if (vana && vana !== p && p && sobib(vana) && O.includes(vana) && kaugus(vana) < b * 1.6 + 5) p = vana; if (M) M[q.id] = p;      // siht püsib: lähim koletis vahetub liikudes kogu aeg ja nool hüppaks ühelt teisele
+    if (!p && s.n > 1) { const k = mujal(ala.id, s.t), e = k && v.find(z => z.ala === k[1]); if (e) return { x: e.x, y: e.y, valju: e.id, teel: k.slice(1) }; } }
   return p && isFinite(p.x) && isFinite(p.y) ? { x: p.x, y: p.y, o: p } : null;
 };
 
