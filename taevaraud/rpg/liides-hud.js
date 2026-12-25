@@ -68,7 +68,7 @@ U.osad.hud = L => {
   const alus = h('div.tr-alus'), plaat = h('div.tr-plaat');
 
   /* mida mängija peaks vaatama: punktid, uued esemed, uued leheküljed */
-  L.tapid = () => { const K = m.K, T = {}; if (!K) return T; if (K.omPunkte > 0) T.leht = 1; if (K.oskPunkte > 0 && voibOppida(K)) T.oskused = 1; if (L.uued && L.uued.size) T.kott = 1; if (L.uusRaamat) T.raamat = 1; return T; };
+  L.tapid = () => { const K = m.K, T = {}; if (!K) return T; if (K.omPunkte > 0) T.leht = 1; if (K.oskPunkte > 0 && voibOppida(K)) T.oskused = 1; if (L.uued && L.uued.size && (K.kott.some(q => L.uued.has(q.e.id)) || Object.values(K.varustus).some(e => e && L.uued.has(e.id)))) T.kott = 1; if (L.uusRaamat) T.raamat = 1; return T; };
   const voibOppida = K => { if (!R.reeglid || !R.reeglid.saabOppida || !R.oskused) return true; for (const id in R.oskused) if (R.oskused[id].klass === K.klass && R.reeglid.saabOppida(K, id).ok) return true; return false; };
   const tapp = (b, on) => { const q = b.querySelector('.tr-tapp'); if (on && !q) b.appendChild(h('i.tr-tapp')); else if (!on && q) q.remove(); };
 

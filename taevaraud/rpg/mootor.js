@@ -13,7 +13,7 @@
    M.kvaliteet('auto' | 'korge' | 'madal')          Promise; seni on maailm pime
    M.ala(ala)                   Promise; seni on maailm pime. Muutunud ala.tokk ja ala.sein loetakse ise (uks avanes, sein kadus)
    M.kadunud()                  mitu sekundit on WebGL-i kontekst kadunud olnud (0 = korras); M.lihtne() = kas maapind käib varušeideriga (vt mark)
-   M.udusoda = false            kogu kaart näha (testid); M.info: ms, sprite, valgusi, res, malu (baitides)
+   M.udusoda = false            kogu kaart näha (testid); M.info: ms, sprite, valgusi, laineid (valguslained), jalgi (kujundid maas), res, malu (baitides)
    ala.nahtud, ilm.saritus, ilm.oitseng, ilm.margus, ilm.tuul, ilm.saduN, udu.korgus, udu.laik: valikulised */
 (function (G) {
 const R = G.RPG = G.RPG || {};
@@ -82,7 +82,7 @@ function loo(konteiner, opt) {
   opt = opt || {}; const T = R.mootorTekstuurid, SH = R.mootorSheiderid; let kvNimi = KV[opt.kvaliteet] ? opt.kvaliteet : 'auto'; const puude = !!(G.matchMedia && G.matchMedia('(pointer: coarse)').matches), kvSeaded = n => Object.assign({}, KV[n], n === 'auto' && puude ? { res0: .85 } : null, opt.seaded || {}), kv = kvSeaded(kvNimi);
   const louend = document.createElement('canvas'); louend.className = 'rpg-maailm'; louend.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none';
   konteiner.appendChild(louend);
-  const M = { kaamera: { x: 0, y: 0, suum: 1 }, nahtud: new Uint8Array(1), louend, siht: null, udusoda: true, seaded: kv, info: { ms: 0, joonistusi: 0, sprite: 0, valgusi: 0, osakesi: 0, res: 1, malu: 0 } };
+  const M = { kaamera: { x: 0, y: 0, suum: 1 }, nahtud: new Uint8Array(1), louend, siht: null, udusoda: true, seaded: kv, info: { ms: 0, joonistusi: 0, sprite: 0, valgusi: 0, laineid: 0, osakesi: 0, jalgi: 0, res: 1, malu: 0 } };
   let gl = null, kadunud = false, kadusAeg = 0, lihtne = false, maailmAlates = 0, labi = false, aeg = 0, kaadreid = 0, P = {}, tx = {}, fb = {}, bf = {}, vo = {}, fx = null;
   let lompPeegel = true, W = 1, H = 1, cw = 1, ch = 1, dpr = 1, res = 1, rw = 1, rh = 1, pxs = 1, suum = 1, CX = 0, CY = 0, ix0 = 0, iy0 = 0, ix1 = 0, iy1 = 0;
   const yld = new Float32Array(13 * 4), pakid = new Map(), ootel = new Set(); let A = null;      // A = ehitatud ala
@@ -548,8 +548,8 @@ function loo(konteiner, opt) {
   }
 
   /* ---------- Valgused ---------- */
-  const VM = 64, TUG = 2.75, vaL = new Float32Array(VM * 12), rgL = new Float32Array(16 * 64 * 4), kandid = []; for (let i = 0; i < 260; i++) kandid.push({ x: 0, y: 0, h: 0, r: 0, cr: 0, cg: 0, cb: 0, oma: 0, id: 0, w: 0, s: .2 }); let kn = 0, ladS = 0, ladC = 1, rm = 0;
-  function pakuValgus(x, y, h, r, cr, cg, cb, oma, id, s) { if (kn >= kandid.length || r <= .05 || cr + cg + cb <= .004) return; const X = (x + y) * PX, Y = (x - y) * PY, q = r * 46; if (X + q < ix0 || X - q > ix1 || Y + q * .6 < iy0 || Y - q * .6 > iy1 + 60) return; const k = kandid[kn++], cx = (X - CX) / 420, cy = (Y - CY) / 420; k.x = x; k.y = y; k.h = h; k.r = r; k.cr = cr; k.cg = cg; k.cb = cb; k.oma = oma; k.id = id; k.s = s || .22; k.w = (cr + cg + cb) * r / (1 + cx * cx + cy * cy); }
+  const VM = 64, TUG = 2.75, vaL = new Float32Array(VM * 12), rgL = new Float32Array(16 * 64 * 4), kandid = []; for (let i = 0; i < 260; i++) kandid.push({ x: 0, y: 0, h: 0, r: 0, cr: 0, cg: 0, cb: 0, oma: 0, id: 0, w: 0, s: .2, ring: 0 }); let kn = 0, ladS = 0, ladC = 1, rm = 0;
+  function pakuValgus(x, y, h, r, cr, cg, cb, oma, id, s, ring) { if (kn >= kandid.length || r <= .05 || cr + cg + cb <= .004) return; const X = (x + y) * PX, Y = (x - y) * PY, q = r * 46; if (X + q < ix0 || X - q > ix1 || Y + q * .6 < iy0 || Y - q * .6 > iy1 + 60) return; const k = kandid[kn++], cx = (X - CX) / 420, cy = (Y - CY) / 420; k.x = x; k.y = y; k.h = h; k.r = r; k.cr = cr; k.cg = cg; k.cb = cb; k.oma = oma; k.id = id; k.s = s || .22; k.ring = ring || 0; k.w = (cr + cg + cb) * r / (1 + cx * cx + cy * cy); }
   const virve = (s, v) => { if (!v) return 1; const t = aeg * 7 + s * 13.7, a = Math.sin(t) * .35 + Math.sin(t * 2.3 + s) * .3 + Math.sin(t * 5.1 + s * 2) * .2 + Math.sin(t * .63 + s * 5) * .35; return 1 - v * (.42 - .42 * a); };
   /* Varju heitev ring selle valguse ritta; kui koht on täis, jääb lähem */
   function varjaja(k, e, x, y, rr, hh) { const dx = x - k.x, dy = y - k.y, d = dx * dx + dy * dy; if (d > k.r * k.r || d < .02) return; let o = -1; if (rm < kv.ringe) o = rm++; else { let vd = d; for (let j = 0; j < rm; j++) { const q = e + j * 4, ax = rgL[q] - k.x, ay = rgL[q + 1] - k.y, D = ax * ax + ay * ay; if (D > vd) { vd = D; o = j; } } if (o < 0) return; } const q = e + o * 4; rgL[q] = x; rgL[q + 1] = y; rgL[q + 2] = rr; rgL[q + 3] = hh; }
@@ -559,11 +559,11 @@ function loo(konteiner, opt) {
     if (O) for (let i = 0; i < O.length; i++) { const o = O[i], v = o.valgus || (o.eliit >= 3 && o.kes === 'kuri' ? BOSSIV : null); if (!v || o.surnud || o === me || o.peidus) continue; const q = vis.get(o.id), f = TUG * .9 * (q ? q.alfa : 1) * virve(q ? q.seeme : 0, .12), c = v.v || KV0; pakuValgus(o.x, o.y, (v.h || 1) + (o.z || 0), v.r || 4, c[0] * f, c[1] * f, c[2] * f, .1, o.id, .2); }
     if (me) { const v = me.valgus, c = (v && v.v) || VAIKE, k = Math.min(1, dt * 9); ladC += (Math.cos(me.suund || 0) - ladC) * k; ladS += (Math.sin(me.suund || 0) - ladS) * k; const f = TUG * (v ? .78 : .5) * (A.ala.sees ? 1.45 : 1.15) * virve(.37, .10); pakuValgus(me.x + ladC * .22 - ladS * .36, me.y + ladS * .22 + ladC * .36, (v && v.h) || 1.25, ((v && v.r) || 6) * (A.ala.sees ? 1.2 : 1), c[0] * f, c[1] * f, c[2] * f, .1, me.id, .24); }
     if (fx) fx.valgused(pakuValgus, S);
-    const n = Math.min(kn, kv.valgusi, VM); for (let i = 0; i < n; i++) { let b = i; for (let j = i + 1; j < kn; j++) if (kandid[j].w > kandid[b].w) b = j; const t = kandid[i]; kandid[i] = kandid[b]; kandid[b] = t; }      // tähtsamad ette
+    let lained = 0; for (let i = 0; i < kn; i++) if (kandid[i].ring) lained++; M.info.laineid = lained; const n = Math.min(kn, kv.valgusi + lained, VM); for (let i = 0; i < n; i++) { let b = i; for (let j = i + 1; j < kn; j++) if (kandid[j].w > kandid[b].w) b = j; const t = kandid[i]; kandid[i] = kandid[b]; kandid[b] = t; }      // tähtsamad ette
     for (let i = 0; i < n; i++) {
-      const k = kandid[i], e = i * 64, r = k.r, d = i * 12; rm = 0; for (let j = 0; j < olL.length; j++) { const q = olL[j]; if (q.nahtav && q.id !== k.id && q.alfa > .3 && q.surnud < .6 && q.z < 1) varjaja(k, e, q.x, q.y, Math.min(.34, q.r * .72) * Math.min(1.6, q.m), 1.75 * q.m); }
-      for (let gy = Math.max(0, k.y - r) >> 2, gz = (k.y + r) >> 2; gy <= gz; gy++) for (let gx = Math.max(0, k.x - r) >> 2, gw = (k.x + r) >> 2; gx <= gw; gx++) { const g = A.ruudustik.get(gy * 4096 + gx); if (g) for (let j = 0; j < g.length; j += 4) varjaja(k, e, g[j], g[j + 1], g[j + 2], g[j + 3]); }
-      vaL[d] = k.x; vaL[d + 1] = k.y; vaL[d + 2] = k.h; vaL[d + 3] = r; vaL[d + 4] = k.cr; vaL[d + 5] = k.cg; vaL[d + 6] = k.cb; vaL[d + 7] = k.s; vaL[d + 8] = k.oma; vaL[d + 9] = i; vaL[d + 10] = rm; vaL[d + 11] = 0;
+      const k = kandid[i], e = i * 64, r = k.r, d = i * 12; rm = 0; if (!k.ring) for (let j = 0; j < olL.length; j++) { const q = olL[j]; if (q.nahtav && q.id !== k.id && q.alfa > .3 && q.surnud < .6 && q.z < 1) varjaja(k, e, q.x, q.y, Math.min(.34, q.r * .72) * Math.min(1.6, q.m), 1.75 * q.m); }
+      if (!k.ring) for (let gy = Math.max(0, k.y - r) >> 2, gz = (k.y + r) >> 2; gy <= gz; gy++) for (let gx = Math.max(0, k.x - r) >> 2, gw = (k.x + r) >> 2; gx <= gw; gx++) { const g = A.ruudustik.get(gy * 4096 + gx); if (g) for (let j = 0; j < g.length; j += 4) varjaja(k, e, g[j], g[j + 1], g[j + 2], g[j + 3]); }
+      vaL[d] = k.x; vaL[d + 1] = k.y; vaL[d + 2] = k.h; vaL[d + 3] = r; vaL[d + 4] = k.cr; vaL[d + 5] = k.cg; vaL[d + 6] = k.cb; vaL[d + 7] = k.ring ? Math.max(k.s, lk.q * 1.6) : k.s; vaL[d + 8] = k.oma; vaL[d + 9] = i; vaL[d + 10] = rm; vaL[d + 11] = k.ring;      // laine ei tohi olla valguskaardi ruudust kitsam, muidu ta väreleb
     }
     return n;
   }

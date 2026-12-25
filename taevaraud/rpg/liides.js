@@ -93,6 +93,10 @@ U.loo = (konteiner, mang) => {
   /* ---------- Nupp. Üks vajutus korraga: pärast tegu on nupud hetkeks lukus, et topeltkoputus ei tabaks järgmist asja samas kohas. ---------- */
   let lukus = 0; const nyyd = () => performance.now();
   L.lukusta = ms => { lukus = Math.max(lukus, nyyd() + (ms == null ? 160 : ms)); }; L.lukus = () => nyyd() < lukus;
+  /* Teine koputus samas kohas: eelmine oli alla 1,5 s tagasi ja alla 30 px eemal ning asi sõrme all vahetus pärast t0, mis on samuti alla 1,5 s vana.
+     Kannatamatu topeltkoputus ei tohi vastata küsimusele, mis alles ilmus, ega maksta tööd, mis tuli äsja sõrme alla. Kes puudutab vahepeal midagi muud, ei oota midagi. */
+  let eel = null, praegu = null; j.addEventListener('pointerdown', e => { eel = praegu; praegu = [e.clientX, e.clientY, nyyd()]; }, true);
+  L.samas = t0 => !!eel && nyyd() - t0 < 1500 && nyyd() - praegu[2] < 1000 && praegu[2] - eel[2] < 1500 && Math.hypot(praegu[0] - eel[0], praegu[1] - eel[1]) < 30;
   L.klops = (f, o) => e => { if (e) { e.stopPropagation(); if (e.detail > 1 && o && o.kindel) return; } if (L.lukus()) return; L.lukusta(o && o.kindel ? 420 : 130);
     /* klaviatuuriga vajutatud nupp (detail 0): kui akna sisu ehitati uuesti, läheb fookus sama koha nupule, kui tegu ise seda mujale ei pannud */
     const P = ava && ava.el, a = document.activeElement, i = e && !e.detail && P && a !== P && P.contains(a) ? [...P.querySelectorAll('button')].indexOf(a) : -1; try { f(e); } catch (er) { U.viga(er); }
@@ -126,16 +130,25 @@ U.loo = (konteiner, mang) => {
   L.mahuta = (...E) => requestAnimationFrame(() => { for (const e of E) { if (!e || !e.isConnected) continue; e.style.fontSize = ''; const s = getComputedStyle(e), w = e.clientWidth, r = document.createRange(); r.selectNodeContents(e); const v = r.getBoundingClientRect().width / (L.z || 1); if (w && v > w) e.style.fontSize = Math.floor(parseFloat(s.fontSize) * Math.max(.67, w / v) * 2) / 2 + 'px'; } });
   L.raam = (O, o) => {
     o = o || {}; const p = O.p, pais = h('div.tr-pais', h('h2', o.nimi || p.nimi)), sisu = h('div.tr-sisu', { klass: (o.kinni ? 'kinni ' : '') + (o.veerg ? 'veerg' : '') }), el = h('div.tr-paneel', { klass: (p.vaht ? 'vahtidega ' : '') + (o.klass || ''), style: o.style || null });
-    if (o.pais) pais.append(...[].concat(o.pais)); pais.append(L.nupp('', () => L.sulge(), { ikoon: 'rist', ruut: 1, silt: 'Sulge', heli: null, klass: 'tr-sulge' })); el.append(pais, sisu); if (p.vaht) el.append(L.vahed(O.nimi)); L.mahuta(pais.firstChild);
+    if (o.pais) pais.append(...[].concat(o.pais)); pais.append(L.nupp('', () => { if (!L.samas(L.kaartKinni)) L.sulge(); }, { ikoon: 'rist', ruut: 1, silt: 'Sulge', heli: null, klass: 'tr-sulge' })); el.append(pais, sisu); if (p.vaht) el.append(L.vahed(O.nimi)); L.mahuta(pais.firstChild);
     let riba = null; const jalus = V => { if (riba) riba.remove(); riba = null; if (V && V.length) el.append(riba = h('div.tr-vihjeriba', V.slice(0, 4).map(([k, t]) => h('span', k ? h('kbd', k) : null, t)))); }; jalus(o.jalus); return { el, sisu, pais, h2: pais.firstChild, jalus };
   };
   L.vahed = nimi => { const T = L.tapid ? L.tapid() : {}; return h('div.tr-vahed', { role: 'tablist' }, L.VAHED.filter(n => L.paneelid[n]).map(n => { const p = L.paneelid[n]; return h('button', { role: 'tab', 'aria-selected': String(n === nimi), title: p.nimi, onclick: L.klops(() => { if (n !== nimi) L.ava(n); else if (ava && ava.algus) ava.algus(); }) }, U.ik(p.ikoon), L.W >= 350 || L.lai ? h('span', p.lyhi || p.nimi) : null, L.lai && !L.puude ? h('kbd', p.klahv) : null, T[n] && n !== nimi ? h('i.tr-tapp') : null); })); };
 
   /* ---------- Kaardikiht paneelide kohal (esemekaart, küsimus) ---------- */
-  L.kaardile = (el, o) => { o = o || {}; const k = h('div.tr-kiht.tr-kaardikiht', { style: 'pointer-events:auto', onclick: e => { if (e.target === k && !o.kindel) L.klops(() => L.kaardidKinni())(e); } }, el), z = { k, sulgus: o.sulgus }; L.kaardid.push(z); kiht.kaardid.appendChild(k); L.lukusta(140); return () => { const i = L.kaardid.indexOf(z); if (i >= 0) { L.kaardid.splice(i, 1); k.remove(); if (z.sulgus) z.sulgus(); } }; };
-  L.kaardidKinni = koik => { let oli = false; while (L.kaardid.length) { const z = L.kaardid.pop(); z.k.remove(); oli = true; if (z.sulgus) z.sulgus(); if (!koik) break; } if (oli) L.lukusta(140); return oli; };
+  /* kui kaart kaob, on sõrme all kohe see, mis oli tema taga (akna rist, koti ese): telefonis on siis hetk vaikust ja L.samas(L.kaartKinni) tunneb teise koputuse ära */
+  L.kaartKinni = -1e9; const kadus = () => { L.kaartKinni = nyyd(); L.lukusta(L.puude ? 450 : 140); };
+  L.kaardile = (el, o) => { o = o || {}; const algus = nyyd(), k = h('div.tr-kiht.tr-kaardikiht', { style: 'pointer-events:auto', onclick: e => { if (e.target === k && !o.kindel && !L.samas(algus)) L.klops(() => L.kaardidKinni())(e); } }, el), z = { k, sulgus: o.sulgus }; L.kaardid.push(z); kiht.kaardid.appendChild(k); L.lukusta(140); return () => { const i = L.kaardid.indexOf(z); if (i >= 0) { L.kaardid.splice(i, 1); k.remove(); kadus(); if (z.sulgus) z.sulgus(); } }; };
+  L.kaardidKinni = koik => { let oli = false; while (L.kaardid.length) { const z = L.kaardid.pop(); z.k.remove(); oli = true; if (z.sulgus) z.sulgus(); if (!koik) break; } if (oli) kadus(); return oli; };
   /* küsimus kahe nupuga */
-  L.kysi = (pealkiri, tekst, jah, fn, o) => { o = o || {}; const kinni = L.kaardile(h('div.tr-kysi', { role: 'alertdialog', 'aria-label': pealkiri }, h('h3', pealkiri), h('p', tekst), h('div.tr-nupud', L.nupp(o.ei || 'Ei', () => kinni()), L.nupp(jah, () => { kinni(); fn(); }, Object.assign({ pea: 1, kindel: 1 }, o.nupp))))); return kinni; };
+  L.kysi = (pealkiri, tekst, jah, fn, o) => { o = o || {}; const algus = nyyd(), kinni = L.kysikast(h('div.tr-kysi', { 'aria-label': pealkiri }, h('h3', pealkiri), h('p', tekst), h('div.tr-nupud', L.nupp(o.ei || 'Ei', () => { if (!L.samas(algus)) kinni(); }, { klass: o.ei ? '' : 'ei' }), L.nupp(jah, () => { if (L.samas(algus)) return; kinni(); fn(); }, Object.assign({ pea: 1, kindel: 1 }, o.nupp))))); return kinni; };
+  /* klaviatuuriga kinnitatud töö ehitab nupu, kust küsimus algas, uuesti: fookus läheb akna samale nupule, mitte lehele */
+  L.fookusele = sel => { if (document.activeElement !== document.body || !ava || !ava.el || L.kaardid.length) return; const b = [...ava.el.querySelectorAll(sel)].find(b => b.getClientRects().length); if (b) b.focus({ preventScroll: true }); };
+  /* küsimuse kast läheb kaardikihti ja saab fookuse: muidu avaks teine Enter küsimuse all oleva nupuga sama küsimuse veel kord. Pärast läheb fookus tagasi */
+  L.kysikast = (kast, o) => { const enne = document.activeElement, fookus = e => { try { e.focus({ preventScroll: true }); } catch (er) { /* ei sega */ } }; kast.setAttribute('role', 'alertdialog'); kast.tabIndex = -1;
+    /* Tab käib ainult küsimuse nuppudel, mitte selle taga oleval aknal */
+    kast.addEventListener('keydown', e => { if (e.key !== 'Tab') return; e.preventDefault(); e.stopPropagation(); const l = [...kast.querySelectorAll('button')].filter(b => b.getClientRects().length), i = l.indexOf(document.activeElement); if (l.length) l[e.shiftKey ? (i > 0 ? i : l.length) - 1 : (i + 1) % l.length].focus(); });
+    const kinni = L.kaardile(kast, Object.assign({}, o, { sulgus: () => { if (enne && enne.isConnected && enne !== document.body) fookus(enne); } })); fookus(kast); return kinni; };
 
   /* puuteekraanil kerimisriba ei paista: alumine serv hajub ja nool keskel ütleb, et allpool on veel */
   const vihjed = []; let vt = 0; L.igal(dt => {

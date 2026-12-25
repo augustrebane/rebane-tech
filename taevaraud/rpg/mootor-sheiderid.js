@@ -417,7 +417,7 @@ void main() { int p = int(vM.x + .5); vec2 r = vTx * (1. + vT * 9.) * vM.z; floa
   a = a * .2 * vM.y * (1. - vT * .55); if (a < .004) discard; o = vec4(0., 0., 0., a); }`;
 
 /* ---------- Valguskaart: üks nelinurk valguse kohta, kolm sihtmärki (R, G, B; igaühes summa ja suund) ---------- */
-V.valgus = PEA + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; layout(location = 2) in vec4 a2; out vec2 vP; flat out vec4 l0, l1, l2;   // a0: x, y, h, r; a1: rgb, valguse suurus; a2: oma keha raadius, varjajate rida, varjajate arv, pehmus
+V.valgus = PEA + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; layout(location = 2) in vec4 a2; out vec2 vP; flat out vec4 l0, l1, l2;   // a0: x, y, h, r; a1: rgb, valguse suurus; a2: oma keha raadius, varjajate rida, varjajate arv, laine raadius (0 = tavaline valgus)
 void main() { vec2 q = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)) * 2. - 1.; vec2 sd = vec2(a0.x + a0.y, a0.x - a0.y) + q * a0.w * 1.41422; vP = vec2(sd.x + sd.y, sd.x - sd.y) * .5; l0 = a0; l1 = a1; l2 = a2; gl_Position = vec4((sd * uLraam.xy + uLraam.zw) * 2. - 1., 0., 1.); }`;
 F.valgus = PEA + `in vec2 vP; flat in vec4 l0, l1, l2; uniform sampler2D uSdf, uRingid; layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; layout(location = 2) out vec4 o2;
 float sdf(vec2 p) { return textureLod(uSdf, p * uAla.xy, 0.).r; }
@@ -433,7 +433,9 @@ void main() {
     float hk = l0.z * u / D; nah *= mix(1., k, smoothstep(c.w + .30, c.w - .25, hk) * .88);
   }
   if (nah <= .003) discard;
-  float q = D2 / R2, a = (1. - q) * (1. - q) / (1. + 5.5 * q) * nah; vec3 L = normalize(vec3(v, max(l0.z - .15, .12)));
+  float q = D2 / R2, a = (1. - q) * (1. - q) / (1. + 5.5 * q) * nah; vec3 L = vec3(v, max(l0.z - .15, .12));
+  if (l2.w > 0.) { float x = (D - l2.w) / l1.w; a = exp(-x * x * (x > 0. ? 2.6 : .75)) * smoothstep(1., .8, q) * nah; L.xy = e * (D - l2.w); }      // valguslaine: valgus on ringjoonel, mitte keskel, ja jookseb üle maa. Konarused, asjad ja seinad võtavad ta vastu nagu iga valguse
+  L = normalize(L);
   vec3 K = vec3(.7071 * (L.x + L.y), -.35355 * (L.x - L.y) + .86603 * L.z, .61237 * (L.x - L.y) + .5 * L.z); vec3 c = l1.rgb * a;
   o0 = c.r * vec4(1., K); o1 = c.g * vec4(1., K); o2 = c.b * vec4(1., K);
 }`;

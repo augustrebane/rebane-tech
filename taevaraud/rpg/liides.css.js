@@ -53,7 +53,7 @@ U.CSS = `
 .tr .tr-nupp.pea:active,.tr .tr-nupp.pea.all{background:linear-gradient(#5b1811,#74231a)}
 .tr .tr-nupp.vaikne{background:none;border-color:transparent;box-shadow:none;color:var(--linane2)}
 .tr .tr-nupp.vaikne:active{background:rgba(255,236,200,.1);color:var(--linane)}
-.tr .tr-nupp.oht:not(.pea){color:#ffab94}
+.tr .tr-nupp.oht:not(.pea):not([aria-disabled=true]){color:#ffab94}
 .tr .tr-nupp[aria-disabled=true]{background:#17130f;border-color:#3b3222;color:#a1967f;box-shadow:0 0 0 1px rgba(0,0,0,.7);text-shadow:none}
 .tr .tr-nupp small{font:500 .9em/1.1 var(--f-sans);color:var(--kask);margin-left:.25em}
 .tr .tr-nupp.pea small{color:#ffe0b4}
@@ -487,9 +487,13 @@ U.CSS = `
 .tr-minuosa>.tr-nukk+h4{margin-top:10px!important}
 .tr h4.tr-pealk.nuppudega::after{order:1}
 .tr-kottriba{order:2;display:flex;align-items:center;gap:6px}
-/* kitsas kott (väike telefon külili): „Müü harilikud“ mahub ilma ikoonita ühele reale */
+/* kitsas kott: müüginupud ei murdu. Kahe nupu korral (.kahega) kaob telefonis ikoon ja hind läheb nime alla, päris kitsas aknas kaob ka sõna „Kotis“ */
 .tr-minuosa>.nuppudega{container-type:inline-size}
+.tr-kottriba .tr-nupp>span{white-space:nowrap}
 @container (max-width:265px){.tr .tr-kottriba .tr-nupp:not(.tr-ruut)>.tr-i{display:none}}
+@container (max-width:440px){.tr .kahega .tr-kottriba .tr-nupp:not(.tr-ruut)>.tr-i{display:none}.kahega .tr-kottriba .tr-nupp small{display:block}}
+@container (max-width:340px){.kahega>span:first-child{display:none}}
+@container (max-width:290px){.tr .kahega .tr-kottriba{gap:4px;margin-left:-14px}.tr .kahega .tr-kottriba .tr-nupp:not(.tr-ruut){padding-left:5px;padding-right:5px;font-size:14px}.tr .kahega .tr-kottriba .tr-nupp small{font-size:14px}}
 .tr.pysti .tr-koht2 .tr-pealk.nuppudega::after{display:none}
 .tr.pysti .tr-koht2 .tr-kottriba{flex:1;justify-content:flex-end}
 .tr.pysti .kohavaade .tr-sisu,.tr.pysti .minavaade .tr-sisu{padding:8px}
@@ -689,6 +693,9 @@ U.CSS = `
 .tr.madal .tr-kaardikiht .tr-kysi .tr-nupud{flex:none;flex-direction:row}
 .tr.madal .tr-kaardikiht:has(.tr-kysi){align-items:center}
 .tr.madal .tr-kaardikiht .tr-kysi .tr-nupud .tr-nupp{flex:1 1 0}
+/* „Ei" on lühike, tegu ei ole: vastuse nupp saab ülejäänud laiuse ja jääb ühele reale */
+.tr .tr-kaardikiht .tr-kysi .tr-nupud .tr-nupp.ei{flex:0 1 96px}
+.tr.kitsas .tr-kaardikiht .tr-kysi .tr-nupud .tr-nupp.ei{flex-basis:64px}
 
 /* sama nägu teistel küsimuse moodi kaartidel (nime hüüdmine, kahe seisu valik) */
 .tr .tr-kaardikiht .tr-leht2:not(:has(.tr-leherist)) .tr-kaart{border-color:var(--pronks);background:linear-gradient(#211a14,#16110d);box-shadow:0 0 0 1px #000,0 14px 44px rgba(0,0,0,.8)}
@@ -820,6 +827,7 @@ U.CSS = `
 .tr-oskus[aria-pressed=true]>span,.tr.hiir .tr-oskus:hover>span{color:#fff}
 /* enne → pärast ühes reas (oskuse järgmine aste, sepikoda) */
 .tr-vahetus{white-space:nowrap;color:var(--linane3)}
+.tr-vahetus.pikk{white-space:normal}
 .tr-vahetus b{font-weight:700;color:var(--linane)}
 .tr-vahetus .uus{color:#a6df93}
 .tr-vahetus.halb .uus{color:#ffab94}
@@ -1403,7 +1411,7 @@ U.CSS = `
 .tr.hiir .tr-seppese button.koht:hover{box-shadow:inset 0 0 0 1px var(--kask)}
 .tr-seppese .jutt{flex:1;min-width:0}
 .tr-seppese h3{font:600 23px/1.06 var(--f-pealk);color:#fbeed6;text-shadow:0 1px 2px #000}
-.tr-seppese p{margin-top:3px;text-wrap:balance;font:500 15.5px/1.25 var(--f-sans);color:var(--linane2)}
+.tr-seppese p{margin-top:3px;text-wrap:balance;font:500 calc(15.5px*var(--ts))/1.25 var(--f-sans);color:var(--linane2)}
 .tr-seppese .varu{flex:none}
 .tr-toor.nimedega{gap:1px 13px;font:500 14.5px/1.3 var(--f-sans);color:#cbb992}
 .tr-toor.nimedega b{font-size:16px;color:#fbeed6}
@@ -1418,12 +1426,14 @@ U.CSS = `
 .tr-seppood h4{margin:15px 0 3px}
 .tr-seppood h4:first-child{margin-top:0}
 .tr-seppood>.tr-seppjutt{margin-bottom:14px}
+.tr-seppood>.tr-muutub+.tr-seppjutt{margin-top:12px}
 .tr-sepptoo{flex:none;border-bottom:1px solid var(--joon)}
 .tr-sepptoo .paa{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:43px;padding:4px 8px 5px 10px;text-align:left;color:inherit}
 .tr.puude .tr-sepptoo .paa{min-height:50px}
 .tr.suur .tr-sepptoo .paa{min-height:49px}
-.tr-sepptoo.kinni .paa{padding-top:2px;padding-bottom:3px}
-.tr-sepptoo.kinni:not(.koos) .tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-sepptoo:not(.koos) .paa{padding-top:2px;padding-bottom:3px}
+.tr-sepptoo:not(.koos) .tx b{white-space:nowrap}      /* pikk hind läheb kahele reale, nimi mitte: rida jääb sama kõrgeks */
+.tr-sepptoo:not(.koos) .tx small{width:0;min-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-sepptoo .paa::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:3px;border-radius:2px;background:var(--kask);opacity:0}
 .tr.hiir .tr-sepptoo .paa:hover{background:rgba(255,236,200,.05)}
 .tr-sepptoo.avatud .paa,.tr.hiir .tr-sepptoo.avatud .paa:hover{background:linear-gradient(90deg,rgba(226,180,76,.17),rgba(226,180,76,.05))}
@@ -1458,7 +1468,7 @@ U.CSS = `
 .tr-seppleht .sisu{flex:1 1 0;min-height:0;margin-top:7px;padding-right:4px;display:flex;flex-direction:column;gap:11px}
 .tr-seppleht .sisu>*{flex:none}
 .tr-seppleht .sisu>h4{margin:6px 0 -3px}
-.tr-seppjutt{font:500 calc(16.5px*var(--ts))/1.36 var(--f-sans);color:#e2d3b1}
+.tr-seppjutt{font:500 calc(16.5px*var(--ts))/1.36 var(--f-sans);color:#e2d3b1;text-wrap:pretty}
 .tr-seppjutt.vaike{font-size:calc(15.5px*var(--ts));color:var(--linane2)}
 .tr-seppjutt.puudu{color:#ffab94}
 .tr-seppjutt.puudu small{display:block;font-size:calc(15.5px*var(--ts));color:var(--linane2)}
@@ -1512,7 +1522,7 @@ U.CSS = `
 .tr-seppese.napp .koht{grid-row:1/3;width:54px;height:64px}
 .tr-seppese.napp .koht canvas{width:48px;height:54px}
 .tr-seppese.napp h3{font-size:21px}
-.tr-seppese.napp p{font-size:15px;line-height:1.2}
+.tr-seppese.napp p{font-size:calc(15px*var(--ts));line-height:1.2}
 .tr-seppese.napp .varu{grid-area:2/2/3/4}
 .tr-seppese.napp .tr-toor{gap:2px 18px}
 .tr-seppese.napp .nimi{display:none}
@@ -1522,13 +1532,16 @@ U.CSS = `
 .tr-varurida .tr-i{display:block;width:20px;height:20px}
 .tr:has(.tr-seletus) .tr-kerivihje{z-index:30}      /* kerimise nool ja hajuv serv jäävad seletuse alla, muidu ei saa selle keskmisi ridu lugeda */
 .tr.madal .sepipeit .tr-sepilaud.kaks{grid-template-columns:max(var(--vasak,380px),min(300px,46%)) minmax(0,1fr)}      /* madalal ekraanil on kantavate rida kitsas, tööde veerg ei või nii kitsaks jääda */
-.tr-seppese.napp .tr-abi{grid-area:1/3}
+.tr.lai .tr-seppese.napp{grid-template-columns:auto minmax(0,1fr) auto auto}
+.tr.lai .tr-seppese.napp .varu{grid-column:2/5}
+.tr-seppese.napp .tr-abi{grid-area:1/4}
 .tr-seppese.napp .muu{grid-area:1/3;padding:0 10px;margin-right:-6px;font-size:15.5px;color:var(--kask)}
 .tr.pysti .tr-sepilaud{padding:3px 6px 0}
 .tr.pysti .tr-seppood{padding-right:0}
 .tr-sepppais>.tr-nupp{margin-left:-10px;margin-right:-8px}
 .tr:not(.lai) .tr-sepppais h3{font-size:23px}
 .tr:not(.lai) .tr-seppleht .sisu{margin-top:2px}
+.tr.madal .tr-seppese h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tr.madal .tr-seppese .koht{width:46px;height:50px}
 .tr.madal .tr-seppese .koht canvas{width:42px;height:46px}
 .tr:not(.lai) .tr-pais .tr-toor{margin-left:auto;gap:2px 16px;font-size:15.5px}
@@ -1537,7 +1550,8 @@ U.CSS = `
 .tr.madal .tr-sepptoo .paa{min-height:44px}
 /* kitsas tööde loend: hind läheb töö nime alla, kõrval jookseks ta nime peale */
 .tr-seppood{container-type:inline-size}
-@container (max-width:290px){.tr-sepptoo .paa{flex-wrap:wrap;gap:1px 11px}.tr-sepptoo .paa>.tx{flex:1 1 calc(100% - 37px)}.tr-sepptoo .paa>.tx+*{margin-left:37px}}
+@container (max-width:290px){.tr-sepptoo .paa{flex-wrap:wrap;gap:1px 11px}.tr-sepptoo .paa>.tx{flex:1 1 calc(100% - 37px)}.tr-sepptoo .paa>.tx+*{margin-left:37px}.tr-sepptoo:not(.kinni) .tx small{display:none}}
+@container (max-width:300px){.tr.suur .tr-sepptoo:not(.kinni) .tx small{display:none}.tr.suur .tr-sepptoo .tx b{white-space:normal}}
 .tr-koht2.sepipeit .tr-minuosa>:is(.nuppudega,.tr-ruudud,.tr-minaall){display:none}
 .tr-koht2.sepipeit.pysti .tr-kohaosa{flex:1 1 0;height:auto;margin-bottom:10px}
 .tr-koht2.sepipeit.kahes{display:block;position:relative}
@@ -2128,6 +2142,120 @@ U.CSS = `
 .tr-vihik .lyhi .tr-kaardipea{min-height:60px}
 .tr-vihik .lyhi :is(.tr-nisk,.tr-nisk canvas){height:60px}
 .tr-kasttyhi{position:absolute;inset:0;display:grid;place-content:center;padding:0 12%;pointer-events:none}
+/* ---------- Sepikoja kaks vaadet: „Tee paremaks" ja „Sulata" ----------
+   .tr-sepikest: sakid (arvutis; telefonis on need päises), siis .tr-sepilaud (paremaks) või .tr-seppsulatus */
+.tr-sepikest{height:100%;min-height:0;display:flex;flex-direction:column}
+.tr-sepikest>.tr-harud{flex:none;margin-bottom:14px}
+.tr-sepikest>.tr-sepilaud,.tr-sepikest>.tr-seppsulatus{flex:1 1 0;min-height:0;height:auto}
+.tr-seppvaated.paises{margin:0 auto 0 -8px}
+/* suure rahasumma või asenduskirjaga võib „Tee paremaks" minna kahele reale: rist jääb alati ekraanile */
+.tr.pysti .tr-seppvaated.paises{flex:0 1 auto;min-width:0}
+.tr.pysti .tr-seppvaated.paises button{flex:0 1 auto;padding:0 9px;white-space:normal;line-height:1.05}
+.tr-seppsulatus{display:flex;flex-direction:column}
+.tr-seppsulatus>*{flex:none}
+.tr:not(.lai) .tr-seppsulatus>h4{display:none}
+.tr.pysti .tr-seppsulatus{padding:0 6px}
+.tr-seppkiir{display:flex;gap:8px;margin-top:9px;container-type:inline-size}
+.tr:not(.lai) .tr-seppkiir{gap:6px;margin-top:0}
+.tr-seppkiir>button:not(.tr-nupp){flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:1px 8px;padding:0 6px;border-radius:3px;text-align:center;font:600 calc(16.5px*var(--ts))/1.05 var(--f-sans);background:rgba(255,236,200,.035);box-shadow:inset 0 0 0 1px var(--joon2)}
+.tr.hiir .tr-seppkiir>button:not(.tr-nupp):hover{background:rgba(255,236,200,.08)}
+.tr-seppkiir>button.all:not(.tr-nupp),.tr.hiir .tr-seppkiir>button.all:not(.tr-nupp):hover{background:rgba(226,180,76,.14);box-shadow:inset 0 0 0 1px var(--kask)}
+.tr-seppkiir>button.tyhi>*{opacity:.55}
+.tr-seppkiir b{font-weight:800;color:#fff6e4}
+.tr-seppsulatus>h4.tr-kiirpais{min-height:34px;gap:12px}
+.tr .tr-tyhjenda{flex:none}
+.tr .tr-tyhjenda.peidus{visibility:hidden}
+@container (max-width:330px){.tr-seppkiir>button:not(.tr-nupp)>span{flex:1 0 100%;order:1;font-size:calc(14.5px*var(--ts))}.tr-seppkiir>button:not(.tr-nupp)>b{font-size:17px}}
+.tr-seppvalik{flex:1 1 0!important;min-height:0;margin-top:10px;display:flex;flex-direction:column;gap:9px;padding-right:4px}
+.tr-seppvalik>*{flex:none}
+.tr-seppvalik>.tr-osa{margin-top:10px}
+/* kui kerimisriba ilmub, ei tohi read kitsamaks minna */
+.tr.lai .tr-seppvalik,.tr.lai .tr-seppleht .sisu{scrollbar-gutter:stable}
+.tr:not(.lai) .tr-seppvalik{margin-top:6px;gap:5px;padding-right:0}
+.tr-soovid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px}
+.tr-sepprida{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:49px;border-bottom:1px solid var(--joon);text-align:left}
+.tr-sepprida .paa{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;text-align:left}
+.tr-sepprida .pilt{flex:none;width:40px;height:42px;display:grid;place-items:center;border-radius:2px;background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 8%,transparent) 72%),#120e0b;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.tr-sepprida .pilt canvas{width:36px;height:38px;object-fit:contain}
+.tr-sepprida .tx{flex:1;min-width:0}
+.tr-sepprida .tx b,.tr-sepprida .tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-sepprida .tx b{font:600 calc(16.5px*var(--ts))/1.16 var(--f-sans)}
+/* loendis läheb pikk nimi kahele reale, kolme punkti ei ole */
+.tr-soovid .tr-sepprida .tx b{white-space:normal;text-wrap:balance}
+.tr-sepprida .tx small{margin-top:1px;font:500 calc(14.5px*var(--ts))/1.2 var(--f-sans);color:var(--linane2)}
+.tr-sepprida.vaart .tx small{color:#ffb38a;white-space:normal}
+.tr-sepprida .tr-hinnad{gap:4px 9px}
+.tr.hiir button.tr-sepprida:hover,.tr.hiir .tr-sepprida .paa:hover{background:rgba(255,236,200,.05)}
+.tr .tr-sepprida>.tr-nupp{flex:none;min-width:34px;width:34px;min-height:40px;height:40px;padding:0}
+.tr.puude .tr-sepprida>.tr-nupp{min-width:44px;width:44px;min-height:44px;height:44px}
+.tr .tr-seppsaak{height:auto;min-height:46px;margin-top:8px}
+.tr-seppsaak>*{justify-content:center;gap:2px;container-type:inline-size}
+/* „+12" ilmub arvu kõrvale: ükski arv ei nihku */
+.tr-seppsaak b{position:relative;gap:6px;font-size:19px}
+.tr-seppsaak b .tr-num{font:inherit;color:inherit}
+.tr-seppsaak b>span:first-child{line-height:0}
+.tr-seppsaak b .tr-i{width:19px;height:19px}
+.tr .tr-seppsaak i{position:absolute;left:100%;margin-left:5px;font-style:normal;color:#a6df93}
+@container (max-width:88px){.tr .tr-seppsaak b i{margin-left:2px;font-size:14px}}
+.tr-seppsulatus>.tr-sepptegu{margin-top:10px}
+.tr:not(.lai) .tr-seppsulatus>.tr-sepptegu{margin-top:6px}
+.tr:not(.lai) .tr-seppsulatus>.tr-sepptegu .tr-nupp{min-height:48px}
+.tr:not(.lai) .tr-seppsaak{min-height:38px;margin-top:4px}
+.tr:not(.lai) .tr-seppsaak b{font-size:17px;gap:5px}
+.tr:not(.lai) .tr-seppsaak b .tr-i{width:17px;height:17px}
+/* märk kotis: süte kuma ja leek nurgas; mida sulatada ei saa, on tuhm */
+.tr-ese.sulab{z-index:1;background:radial-gradient(ellipse at 50% 90%,rgba(255,116,48,.62),rgba(120,44,16,.5) 60%,rgba(60,22,10,.5)),#120e0b;box-shadow:inset 0 0 0 2px #ff8d56}
+/* väikeses ruudustikus on märk väiksem, et ese jääks äratuntavaks */
+.tr-ese .tr-sulaleek{position:absolute;left:3px;top:3px;width:min(19px,calc(var(--u)*.42));height:min(19px,calc(var(--u)*.42));padding:2px;border-radius:2px;background:#1a0d07;color:#ff9a63}
+.tr-ese i.tr-sulaleek{display:grid;place-items:center;padding:0;background:#ffd257;color:#241205;font:900 min(16px,calc(var(--u)*.36))/1 var(--f-sans)}
+.tr-ese.sulab.hoia{box-shadow:inset 0 0 0 2px #ffd257}
+.tr-ese.eisula canvas{opacity:.35}
+.tr-pesad.suur button.uuspesa{color:var(--kask);box-shadow:0 0 0 2px rgba(226,180,76,.45)}
+.tr-pesad.suur button.uuspesa.valitud{box-shadow:0 0 0 2px var(--kask),0 0 12px rgba(226,180,76,.55)}
+/* küsimus: mida võib veel vaja minna, on kollases kastis ridadena, muud esemed väikeste piltidena; pikk loend keritakse, nupud jäävad paigale */
+.tr-sulakysi>.pais{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 20px}
+.tr-sulakysi>.pais .tr-hinnad{gap:4px 16px;font-size:18px}
+.tr-sulakysi>.pais b{color:#a6df93}
+.tr-sulakysi>.sisu{min-height:0;overflow:hidden auto;touch-action:pan-y;display:flex;flex-direction:column;gap:13px;margin-top:13px}
+.tr-sulakysi>.sisu>*{flex:none}
+.tr-kysi.tr-sulakysi p{margin:0;overflow:visible}
+.tr-sulakysi .pilt{flex:none;width:40px;height:42px;display:grid;place-items:center;border-radius:2px;background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 8%,transparent) 72%),#120e0b;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.tr-sulakysi .pilt canvas{width:36px;height:38px;object-fit:contain}
+.tr-sulatykid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px}
+.tr-sulahoia{display:flex;flex-direction:column;gap:8px;padding:10px 12px 11px;border-radius:3px;background:rgba(255,210,87,.06);box-shadow:inset 0 0 0 1px rgba(255,210,87,.32)}
+.tr-kysi .tr-sulahoia p{color:#ffd257}
+.tr-sulahoia>div{display:flex;align-items:center;gap:11px}
+.tr-sulahoia b{display:block;font:600 calc(17px*var(--ts))/1.15 var(--f-sans)}
+.tr-sulahoia small{display:block;margin-top:1px;font:500 calc(15px*var(--ts))/1.25 var(--f-sans);color:var(--linane2)}
+.tr-sulaka{display:flex;align-items:center;gap:11px;min-height:46px;margin:-7px -12px 3px;padding:0 12px;border-bottom:1px solid rgba(255,210,87,.2);text-align:left;font:600 calc(16.5px*var(--ts))/1.2 var(--f-sans);color:var(--linane)}
+.tr.hiir .tr-sulaka:hover{background:rgba(255,210,87,.07)}
+.tr-sulaka i{flex:none;width:22px;height:22px;margin:0 9px;display:grid;place-items:center;border-radius:3px;box-shadow:inset 0 0 0 1.5px #a99c80}
+.tr-sulaka i .tr-i{width:17px;height:17px;stroke-width:3.2;color:#1a120b;opacity:0}
+.tr-sulaka.all i{background:#ffd257;box-shadow:none}
+.tr-sulaka.all i .tr-i{opacity:1}
+.tr.madal .tr-sulakysi{width:min(100%,640px);padding:14px 20px}
+.tr.madal .tr-kysi.tr-sulakysi .tr-nupud{margin-top:12px}
+.tr.madal .tr-sulakysi>.sisu{margin-top:8px;gap:8px 14px}
+.tr.madal .tr-sulakysi>.sisu.kaks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tr.madal .tr-sulakysi .kaks>p{grid-column:1/-1}
+.tr.madal .tr-sulahoia{gap:5px;padding-top:8px}
+.tr.madal .tr-sulakysi .tr-sulahoia .pilt{height:36px}
+.tr.madal .tr-sulakysi .tr-sulahoia .pilt canvas{height:33px}
+.tr.madal .tr-sulaka{min-height:44px}
+.tr-kysi:focus{outline:0!important}
+.tr-sepprida .tx small i{font-style:normal;font-weight:700;color:var(--roh)}
+.tr-seppabi .tr-soovid{margin:6px 0 16px}
+.tr-seppabi>.tr-seppjutt{margin:6px 0 14px}
+.tr.kitsas .tr-seppese.napp .tr-toor{gap:2px 10px}
+.tr-kerib :focus-visible{outline-offset:-2px}
+.tr-saagid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 28px;margin-top:6px}
+.tr-saagid>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:31px;border-bottom:1px solid var(--joon);font:600 calc(15.5px*var(--ts))/1.2 var(--f-sans)}
+.tr-soovid{container-type:inline-size}
+@container (max-width:300px){.tr-soovid .tr-sepprida .tr-hinnad{display:none}}      /* kitsas loend: nimi ja kasu on tähtsamad, hind on järgmisel lehel nupul */
+.tr-seppsulatus.yhele .tr-seppvalik{overflow:hidden;justify-content:center}
+.tr-seppsulatus.yhele .tr-sepprida{border-bottom:0}
+.tr-sepppuudu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:7px 0 4px}
+.tr-sepppuudu>p{flex:1 1 165px}
 `;
 U.stiil = () => {                                                        // paneb stiili ja fondid lehele ühe korra
   if (document.getElementById('tr-stiil')) return; const s = document.createElement('style'); s.id = 'tr-stiil'; s.textContent = U.CSS; document.head.appendChild(s);

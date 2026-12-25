@@ -20,10 +20,12 @@
    1.20 koos saab mängida kuni neljakesi: igal sõbral on ekraanil oma värv, pilt ja elurõngas, vastased on mitmele tugevamad ja sinu enda lugu läheb edasi, kui teete koos sammu, mis on ka sinul käsil; surmaekraani nupp on kohe näha ja sealt pääseb alati edasi;
         kaetud aken või teine kaart ei katkesta enam ühendust ega ärata magavaid koletisi
    1.21 kõik aknad on uues ühes kujunduses: sama raam, sakid ja sulgemise rist alati samas kohas, igas aknas üks peamine nupp ja suurem kiri; uued on kott, kangelase leht, eseme kaart, pood, aidakast, sepikoda, oskused,
-        kaart, raamat, menüü, seaded, avaleht, koos mängimise aken, surmaekraan, küsimused ja teated; kõik mahub ära ka väikeses külili telefonis (568 × 320) ja suurema tekstiga */
+        kaart, raamat, menüü, seaded, avaleht, koos mängimise aken, surmaekraan, küsimused ja teated; kõik mahub ära ka väikeses külili telefonis (568 × 320) ja suurema tekstiga
+   1.22 sepikojas saab sulatada mitu eset korraga (rühmad, „Sulata kõik") ja poes müüa mitu korraga („Müü kõik"); mida võib veel vaja minna, küsitakse eraldi ja jääb vaikimisi alles; sepikoda ütleb enne maksmist, mida saad,
+        ja kannatamatu teine koputus ei maksa enam midagi; koju teleportimise valgus jookseb mööda maapinda, mitte sellest läbi */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.21', aeg: '25.12.2026' };
+R.versioon = { nr: '1.22', aeg: '25.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);
