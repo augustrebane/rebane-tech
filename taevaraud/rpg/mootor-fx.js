@@ -98,13 +98,13 @@ void main() {
 
 /* ---------- Valgus maas: ohu hoiatused, leidude ja alade kuma. Joonistatakse kaks korda: uKorda = 1 valgustab (korrutab maapinda, nii jääb selle pilt läbi näha), uKorda = 0 liidab helenduse ja selge serva.
    Hoiatuses (11 ring, 12 koonus, 13 riba) jookseb valguse laine löögi algusest servani ja jõuab kohale täpselt tabamuse hetkel; nelinurk ulatub kujust 0,5 m üle, et serv saaks hajuda. ---------- */
-V.maavalgus = PEA + VS + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; layout(location = 2) in vec4 a2; layout(location = 3) in vec4 a3; uniform sampler2D uNah;   // samad väljad mis maafx-il; 14: a3 = kuju (0 lai, 1 kokku tõmmatud), kui palju valgustab, kui palju helendab; 15: pöörlemise suund, valgustab, helendab
-out vec2 vL; out vec2 vW; flat out vec2 vR; flat out vec4 v1; flat out vec4 v2; flat out vec4 v3; out vec2 vNh;
-void main() { vec2 l = (nurk() * 2. - 1.) * a0.zw; vec2 w = a0.xy + vec2(l.x * a1.x - l.y * a1.y, l.x * a1.y + l.y * a1.x); vL = l; vW = w; vR = a0.zw; v1 = a1; v2 = a2; v3 = a3; vNh = textureLod(uNah, vec2(w.x + w.y, w.x - w.y) * uLraam.xy + uLraam.zw, 0.).rg; gl_Position = klipp(isoks(vec3(w, 0.)), uSyg.x - .97 / uSyg.y); }`;
-F.maavalgus = PEA + `in vec2 vL; in vec2 vW; flat in vec2 vR; flat in vec4 v1; flat in vec4 v2; flat in vec4 v3; in vec2 vNh; uniform sampler2D uMyra; uniform float uKorda; out vec4 o;
+V.maavalgus = PEA + VS + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; layout(location = 2) in vec4 a2; layout(location = 3) in vec4 a3;   // samad väljad mis maafx-il; 14: a3 = kuju (0 lai, 1 kokku tõmmatud), kui palju valgustab, kui palju helendab; 15: pöörlemise suund, valgustab, helendab
+out vec2 vL; out vec2 vW; flat out vec2 vR; flat out vec4 v1; flat out vec4 v2; flat out vec4 v3; out vec2 vLu;
+void main() { vec2 l = (nurk() * 2. - 1.) * a0.zw; vec2 w = a0.xy + vec2(l.x * a1.x - l.y * a1.y, l.x * a1.y + l.y * a1.x); vL = l; vW = w; vR = a0.zw; v1 = a1; v2 = a2; v3 = a3; vLu = vec2(w.x + w.y, w.x - w.y) * uLraam.xy + uLraam.zw; gl_Position = klipp(isoks(vec3(w, 0.)), uSyg.x - .97 / uSyg.y); }`;
+F.maavalgus = PEA + `in vec2 vL; in vec2 vW; flat in vec2 vR; flat in vec4 v1; flat in vec4 v2; flat in vec4 v3; in vec2 vLu; uniform sampler2D uMyra, uNah; uniform usampler2D uPind; uniform float uKorda; out vec4 o;
 float ruut(float x) { return x * x; }
 void main() {
-  int k = int(v1.z + .5); float t = clamp(v1.w, 0., 1.), T = uSyg.z, d = length(vL), x, u, pikk; vec2 p = vL; vec3 C = v2.rgb; float A = v2.a * vNh.y * mix(.35, 1., vNh.x);
+  int k = int(v1.z + .5); float t = clamp(v1.w, 0., 1.), T = uSyg.z, d = length(vL), x, u, pikk; vec2 p = vL; vec3 C = v2.rgb; vec2 nh = texture(uNah, vLu).rg; float A = v2.a * nh.y * mix(.35, 1., nh.x); if (texelFetch(uPind, clamp(ivec2(floor(vW)), ivec2(0), textureSize(uPind, 0) - 1), 0).r == 255u) A = 0.;      // nähtavus igas punktis eraldi: pika hoiatuse otsad võivad olla avastamata pimeduses. 255: sein või tühjus, seal ei ole maad, mida valgustada
   vec4 m1 = texture(uMyra, vW * .42 + vec2(T * .013, -T * .009)), m2 = texture(uMyra, vW * 1.55 + v3.w); float tera = m1.g * .62 + m2.r * .38, an = atan(p.y, p.x + 1e-5);      // tera: valgus jääb maa terade vahele, mitte ühtlaseks kihiks
   if (k == 14) {                                                                                                                              // kuma: hajuv valguslaik, serva ei ole
     float r = d / vR.x, g = ruut(max(0., 1. - r * r)); g = mix(g, ruut(g), v3.x) * (.70 + .60 * smoothstep(.32, .68, tera)); o = vec4(C * g * A * (uKorda > .5 ? v3.y : v3.z), 0.); return; }
@@ -805,7 +805,7 @@ function loo(api) {
   fx.maas = () => {
     const P = api.P, A = api.A;
     if (mn) { gl.useProgram(P.maafx.p); api.seo(3, A.tVesi); gl.uniform1f(P.maafx.u.uVNihe, A.ala.uputus ? .25 : .62); korgem(vo.maafx, mf, mn); api.kopeeri(mn); }
-    if (soe > 0 && !vn) { vf.fill(0, 0, 16); vn = 1; } if (vn) { gl.useProgram(P.maavalgus.p); gl.bindVertexArray(maaB.v); api.laadi(maaB, vf, vn); gl.blendFunc(gl.DST_COLOR, gl.ONE); gl.uniform1f(P.maavalgus.u.uKorda, 1); api.kopeeri(vn); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.maavalgus.u.uKorda, 0); api.kopeeri(vn); }      // enne valgustab maad, siis liidab helenduse
+    if (soe > 0 && !vn) { vf.fill(0, 0, 16); vn = 1; } if (vn) { gl.useProgram(P.maavalgus.p); api.seo(2, A.tPind); gl.bindVertexArray(maaB.v); api.laadi(maaB, vf, vn); gl.blendFunc(gl.DST_COLOR, gl.ONE); gl.uniform1f(P.maavalgus.u.uKorda, 1); api.kopeeri(vn); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.maavalgus.u.uKorda, 0); api.kopeeri(vn); }      // enne valgustab maad, siis liidab helenduse
   };
   fx.peegeldus = () => { if (!kn) return; const P = api.P; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.useProgram(P.kuma.p); gl.uniform1f(P.kuma.u.uPeegelda, 1); korgem(vo.kuma, kf, kn); api.kopeeri(kn); gl.depthMask(true); };
   /* Kui kergesti hüppab piisk maast tagasi: 0 = muru ja vesi, mis piisa ära neelavad */
