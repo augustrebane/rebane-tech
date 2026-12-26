@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pootsmani koduleht (kavand)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#bfe5e6">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0}
+html{height:100%;background:#bfe5e6;color:#1b2b33;font:400 1.0625rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100%;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:linear-gradient(#bfe5e6,#e9f4ee 58%,#8fc3cb 58.2%,#5fa3b1)}
+main{width:min(100%,25rem);padding:clamp(24px,6vw,36px);border-radius:22px;background:#fffdf6;box-shadow:0 18px 50px -18px #1b4a5880}
+h1{font-size:1.625rem;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+p{margin-top:8px;color:#43555e}
+label{display:block;margin-top:24px;font-weight:650}
+.vali{position:relative;margin-top:6px}
+input[type=password],input[type=text]{width:100%;height:52px;padding:0 84px 0 14px;border:2px solid #7d929b;border-radius:12px;background:#fff;color:inherit;font:inherit}
+input:focus-visible,button:focus-visible{outline:3px solid #ffb21e;outline-offset:2px}
+.naita{position:absolute;right:4px;top:4px;height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:#1f6475;font:inherit;font-size:.9375rem;font-weight:650;cursor:pointer}
+.ava{width:100%;height:52px;margin-top:16px;border:0;border-radius:12px;background:#1f6475;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ava:hover{background:#174e5c}.ava[aria-disabled=true]{opacity:.75;cursor:progress}
+#teade{min-height:1.5em;margin-top:12px;color:#a02a14;font-weight:600}#teade.rahulik{color:#43555e;font-weight:400}
+.peidus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pootsmani uue kodulehe kavand</h1>
+  <p>Leht on parooli all. Parooli saad sellelt, kes sulle lingi saatis.</p>
+  <form id="vorm">
+    <input class="peidus" type="text" name="username" value="pootsman" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+    <label for="parool">Parool</label>
+    <div class="vali"><input id="parool" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="teade" required><button class="naita" type="button" aria-pressed="false" aria-label="Näita parooli">Näita</button></div>
+    <button class="ava" type="submit">Ava leht</button>
+    <p id="teade" role="status"><noscript>Lehe avamiseks peab JavaScript olema lubatud.</noscript></p>
+  </form>
+</main>
+<script>
+/* Kavand on failis leht.bin krüptitult (AES-256-GCM, võti paroolist). Siin lehel parooli ei ole ja seda ei saadeta kuhugi. */
+(() => {
+  const $ = q => document.querySelector(q), vali = $('#parool'), nupp = $('.ava'), teade = $('#teade'), naita = $('.naita'), MEELES = 'pootsman-voti'; let tootab = false, pakk = null;
+  const utle = (t, rahulik) => { teade.className = rahulik ? 'rahulik' : ''; teade.textContent = t; };
+  const lae = () => pakk = pakk || fetch('leht.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Uint8Array(b)).catch(() => { pakk = null; throw new Error('vork'); });
+  const lahti = (voti, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(16, 28) }, voti, b.subarray(28));
+  function kuva(d) {
+    const n = new DataView(d).getUint32(0, true), pais = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, n)));
+    let k = 4 + n; const html = new TextDecoder().decode(new Uint8Array(d, k, pais.html)); k += pais.html; const pildid = {};
+    for (const [f, l] of pais.pildid) { pildid[f] = URL.createObjectURL(new Blob([new Uint8Array(d, k, l)], { type: 'image/webp' })); k += l; }
+    window.PILDID = pildid; document.open(); document.write(html.replace(/(["'])14\/([\w.-]+\.webp)\1/g, (m, j, f) => j + pildid[f] + j)); document.close();
+  }
+  const votiks = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  $('#vorm').addEventListener('submit', async e => {
+    e.preventDefault(); if (tootab) return; const p = vali.value.trim().toLowerCase().replace(/[\s-]+/g, '-'); if (!p) return; tootab = true; nupp.setAttribute('aria-disabled', 'true'); utle('Avan lehte …', true);
+    try {
+      if (!window.crypto || !crypto.subtle) throw new Error('vana'); const b = await lae(), alus = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
+      const raw = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b.subarray(0, 16), iterations: 1000000 }, alus, 256), d = await lahti(await votiks(raw), b);
+      try { sessionStorage.setItem(MEELES, btoa(String.fromCharCode(...new Uint8Array(raw)))); } catch {} kuva(d);
+    } catch (v) { tootab = false; nupp.removeAttribute('aria-disabled'); utle(v.message === 'vork' ? 'Lehte ei saanud alla laadida. Kontrolli internetiühendust ja proovi uuesti.' : v.message === 'vana' ? 'See brauser on lehe avamiseks liiga vana.' : 'See parool ei sobi. Proovi uuesti.'); vali.focus(); vali.select(); }
+  });
+  naita.addEventListener('click', () => { const n = vali.type === 'password'; vali.type = n ? 'text' : 'password'; naita.textContent = n ? 'Peida' : 'Näita'; naita.setAttribute('aria-label', n ? 'Peida parool' : 'Näita parooli'); naita.setAttribute('aria-pressed', n); vali.focus(); });
+  /* Samal kaardil lehte värskendades parooli uuesti ei küsita; kaardi sulgemisel läheb see meelest */
+  (async () => { let m = null; try { m = sessionStorage.getItem(MEELES); } catch {} if (m) { document.body.style.visibility = 'hidden'; try { kuva(await lahti(await votiks(Uint8Array.from(atob(m), c => c.charCodeAt(0))), await lae())); return; } catch (v) { document.body.style.visibility = ''; if (v.message !== 'vork') try { sessionStorage.removeItem(MEELES); } catch {} } } lae().catch(() => {}); if (matchMedia('(pointer: fine)').matches) vali.focus(); })();
+})();
+</script>
+</body>
+</html>
