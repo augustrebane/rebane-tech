@@ -555,20 +555,21 @@ const REBANE = (() => {
       if (algab || (rahulik.matches && voti !== soe)) { kogus = 0; aegu = 0; Object.assign(ots, { x, y, vx: 0, vy: 0 }); for (let i = 0, n = Math.ceil(ELU * 30); i < n; i++) samm(x, y, sx, -sy, 1 / 30, aeg - (n - i) / 30, L); soe = voti; }
       else if (dt > 0 && !rahulik.matches) { const n = Math.ceil(Math.min(dt, .5) / .034), x0 = ots.x, y0 = ots.y; for (let i = 1; i <= n; i++) samm(x0 + (x - x0) * i / n, y0 + (y - y0) * i / n, sx, -sy, Math.min(dt, .5) / n, aeg - dt * (1 - i / n), L); }
       // laigud ühtlase vahega mööda jälge; heledus on pikkuse kohta, seega on kiirelt tõmmatud jälg hõredam
+      laike = 0; if (!P || Math.max(olek.oo, tuli) < .01) return;      // päeval jälge ei näe
       // kui mitu kihti jälge on igas püstises veerus: kihid jagavad kiirte heleduse, muidu tekiksid volti minnes üksikud eredad tulbad
       const veerg = x => Math.max(1, Math.min(398, (x / L + .3) / 1.6 * 400)); kiht.fill(0); const lv = 1.6 * L / 400;
       for (let i = 0; i < kogus - 1; i++) { let a = veerg(X[i]), b = veerg(X[i + 1]); if (a > b) [a, b] = [b, a]; const w = 1 - S(.55, 1, A[i] / ELU); for (let n = a | 0; n <= b; n++) kiht[n] += w * Math.max(0, Math.min(b, n + 1) - Math.max(a, n)); }
       const nr = Math.max(1, Math.round(.016 / lv)); for (let z = 0; z < 2; z++) { for (let n = 0; n < 400; n++) { let q = 0; for (let g = -nr; g <= nr; g++) q += kiht[Math.max(0, Math.min(399, n + g))]; kiht2[n] = q / (2 * nr + 1); } kiht.set(kiht2); }
       const jagab = x => { const q = veerg(x), i = q | 0, c = kiht[i] + (kiht[i + 1] - kiht[i]) * (q - i); return 1 / Math.max(.8, c); };
-      laike = 0; const M = kogus, kiud = (f, kiir) => { let jaab = 0;
-        for (let i = 0; i < M - 1; i++) { const gx = X[i + 1] - X[i], gy = Y[i + 1] - Y[i], l = Math.hypot(gx, gy); if (l < 1e-7) continue; const u = Math.min(1, A[i] / ELU), venib = l / Math.max(1e-3, A[i + 1] - A[i]), r = kiir ? .0065 + .009 * u : K * (3.2 + 17 * S(0, .17, u)) * (1 + 1.3 * S(.35, 2.2, venib)), vahe = Math.max(r * .55, l / 24), hore = (.30 / Math.max(.30, venib)) ** .7 * (1 - S(.55, 1, u));
+      const M = kogus, kiud = (f, kiir) => { let jaab = 0;
+        for (let i = 0; i < M - 1; i++) { const gx = X[i + 1] - X[i], gy = Y[i + 1] - Y[i], l = Math.hypot(gx, gy); if (l < 1e-7) continue; const u = Math.min(1, A[i] / ELU), venib = l / Math.max(1e-3, A[i + 1] - A[i]), r = kiir ? .0080 + .010 * u : K * (3.2 + 17 * S(0, .17, u)) * (1 + 1.3 * S(.35, 2.2, venib)), vahe = Math.max(r * .95, l / 24), hore = (.30 / Math.max(.30, venib)) ** .7 * (1 - S(.55, 1, u));
           for (; jaab < l; jaab += vahe) { const g = jaab / l, a = A[i] + (A[i + 1] - A[i]) * g, v = Math.min(1, a / ELU), t0 = aegu - a, la = K * 40 * S(0, .40, v), x = X[i] + gx * g + (kiir ? .25 : 1) * la * Math.sin(t0 * 2.3 + f * 2.4 + aeg * .35), y = Y[i] + gy * g + la * .7 * Math.sin(t0 * 1.7 + f * 2.6 - aeg * .3);
             if (kiir) laik(x, y, r * 2, (.05 + .27 * S(.02, .50, v)) * (.65 + .6 * f1(x * 6 - aeg * .09)) * (f ? .8 : 1), -.14, 1, v, hore * jagab(x) * (f ? .45 : .85) * S(.004, .22, v) * vahe * Math.abs(gx) / l / (r * 1.77) * (.30 + 1.25 * f1(x * 17 + aeg * .10 + f * 5) ** 1.6 + .75 * f1(x * 44 - aeg * .16 + f * 9) ** 2), 1);
             else laik(x, y, r * 2, r * 2, -1, 1, v, hore * (f ? .28 : .42) * (1 - .90 * S(.07, .46, v)) * vahe / (r * 1.77), 0); } jaab -= l; } };
       kiud(0, 1); kiud(1, 1); kiud(0, 0); kiud(1, 0);
     }
     function joonista() {
-      if (!P || Math.max(olek.oo, tuli) < .01) return; const o = olek; gl.useProgram(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE); gl.bindBuffer(gl.ARRAY_BUFFER, B); gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, laike * 4 * T), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, T * 4, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, T * 4, 16);
+      if (!laike) return; const o = olek; gl.useProgram(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE); gl.bindBuffer(gl.ARRAY_BUFFER, B); gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, laike * 4 * T), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, T * 4, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, T * 4, 16);
       gl.uniform2f(Q.R, taevas.width, taevas.height); gl.uniform4fv(Q.Z, o.z); for (const [n, x] of [['t', aeg], ['V', tuli], ['O', o.oo], ['P', o.pilv], ['L', o.valge], ['Al', ilmub], ['Uk', infoY]]) gl.uniform1f(Q[n], x); gl.drawElements(gl.TRIANGLES, laike * 6, gl.UNSIGNED_SHORT, 0); gl.disableVertexAttribArray(1); gl.disable(gl.BLEND);
     }
     const koht = u => { const q = Math.max(0, Math.min(kogus - 1.001, u * (N - 1))), i = q | 0, f = q - i, b = Math.min(kogus - 1, i + 1), gx = X[b] - X[i], gy = Y[b] - Y[i], l = Math.hypot(gx, gy) || 1; return [(X[i] + gx * f) * H, (1 - Y[i] - gy * f) * H, gy / l, gx / l, u]; };
