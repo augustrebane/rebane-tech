@@ -522,7 +522,7 @@ const REBANE = (() => {
       void main(){      // e: koht laigus, q: vanus 0..1, tugevus, liik (0 kuma, 1 kiir)
         float u=q.x, I; vec3 c;
         if(q.z<.5){ I=exp(-dot(e,e)*4.)*smoothstep(1.,.7,length(e)); c=mix(vec3(1.,.80,.50),vec3(.80,.95,.55),smoothstep(.0,.07,u)); c=mix(c,vec3(.30,.95,.62),smoothstep(.04,.24,u)); }
-        else { I=exp(-e.x*e.x*4.)*smoothstep(1.,.7,abs(e.x))*smoothstep(-.14,.10,e.y)*exp(-max(e.y,0.)*2.7)*smoothstep(1.,.65,e.y);
+        else { I=exp(-e.x*e.x*4.)*smoothstep(1.,.7,abs(e.x))*smoothstep(-.14,.10+.42*smoothstep(.3,.9,u),e.y)*exp(-max(e.y,0.)*2.7)*smoothstep(1.,.65,e.y);
           c=mix(vec3(.16,.95,.62),vec3(.20,.55,.95),smoothstep(.15,.8,e.y)); c=mix(c,vec3(.72,.28,.80),smoothstep(.6,1.5,e.y)); c=mix(vec3(.55,.95,.48),c,smoothstep(.03,.35,u)); }
         float yy=gl_FragCoord.y/R.y; I*=q.y*smoothstep(0.,.3,Al*2.2-u)*max(O,V*mix(.8,.58,L))*(1.+.5*V)*(1.-.62*P*smoothstep(.1,.9,u)*(1.-.6*V))*(1.-Z.a*.8*smoothstep(Uk-.24,Uk+.10,yy))*smoothstep(.20,.32,yy);
         gl_FragColor=vec4(min(c*I,1.)+(fract(sin(dot(gl_FragCoord.xy+u*61.,vec2(12.9898,78.233)))*43758.5453)-.5)/560.,1.); }`;      // müra hoiab nõrgad üleminekud astmeteta
@@ -564,7 +564,7 @@ const REBANE = (() => {
       const M = kogus, kiud = (f, kiir) => { let jaab = 0;
         for (let i = 0; i < M - 1; i++) { const gx = X[i + 1] - X[i], gy = Y[i + 1] - Y[i], l = Math.hypot(gx, gy); if (l < 1e-7) continue; const u = Math.min(1, A[i] / ELU), venib = l / Math.max(1e-3, A[i + 1] - A[i]), r = kiir ? .0080 + .010 * u : K * (3.2 + 17 * S(0, .17, u)) * (1 + 1.3 * S(.35, 2.2, venib)), vahe = Math.max(r * .95, l / 24), hore = (.30 / Math.max(.30, venib)) ** .7 * (1 - S(.55, 1, u));
           for (; jaab < l; jaab += vahe) { const g = jaab / l, a = A[i] + (A[i + 1] - A[i]) * g, v = Math.min(1, a / ELU), t0 = aegu - a, la = K * 40 * S(0, .40, v), x = X[i] + gx * g + (kiir ? .25 : 1) * la * Math.sin(t0 * 2.3 + f * 2.4 + aeg * .35), y = Y[i] + gy * g + la * .7 * Math.sin(t0 * 1.7 + f * 2.6 - aeg * .3);
-            if (kiir) laik(x, y, r * 2, (.05 + .27 * S(.02, .50, v)) * (.65 + .6 * f1(x * 6 - aeg * .09)) * (f ? .8 : 1), -.14, 1, v, hore * jagab(x) * (f ? .45 : .85) * S(.004, .22, v) * vahe * Math.abs(gx) / l / (r * 1.77) * (.30 + 1.25 * f1(x * 17 + aeg * .10 + f * 5) ** 1.6 + .75 * f1(x * 44 - aeg * .16 + f * 9) ** 2), 1);
+            if (kiir) laik(x, y, r * 2, (.05 + .27 * S(.02, .50, v)) * (.65 + .6 * f1(x * 6 - aeg * .09)) * (f ? .8 : 1), -.14, 1, v, hore * (1 - .75 * S(.42, .92, v)) * jagab(x) * (f ? .45 : .85) * S(.004, .22, v) * vahe * Math.abs(gx) / l / (r * 1.77) * (.44 + .95 * f1(x * 17 + aeg * .10 + f * 5) ** 1.6 + .75 * f1(x * 44 - aeg * .16 + f * 9) ** 2), 1);
             else laik(x, y, r * 2, r * 2, -1, 1, v, hore * (f ? .28 : .42) * (1 - .90 * S(.07, .46, v)) * vahe / (r * 1.77), 0); } jaab -= l; } };
       kiud(0, 1); kiud(1, 1); kiud(0, 0); kiud(1, 0);
     }
