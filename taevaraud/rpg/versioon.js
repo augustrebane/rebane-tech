@@ -34,10 +34,14 @@
         plahvatused, löögilained, puhangud, kiired ja maas põlevad alad lõpevad seina ees, ka kahju; viimase bossi tume hoiatus on selgelt näha ja tema pöörlev kiir on pildil täpselt seal, kus ta lööb; välgatus on valgus, mitte hall loor
    1.27 koos mängides ei hakki mäng aeglases seadmes, kui kott või mõni muu aken on lahti: paiga kaarti maalitakse siis ainult kaardi aknas
    1.28 telefonis ei kata ükski kiri enam kangelast: teated, kohtade lood, paiga nimi ja bossi sõnad on tema jalgade all või vabas nurgas, vastus sinu enda vajutusele tuleb kohe; ülesande tahvel ei lõika enam viimast rida pooleks;
-        oskusi saab lohistada nupule ja nupult nupule, parema hiirenupu oskus on eraldi valitav (klõps ribal või paremklõps oskusel), telefonis on nuppude paigutamiseks sama kaar mis mängus ja ka suurele nupule saab panna oskuse */
+        oskusi saab lohistada nupule ja nupult nupule, parema hiirenupu oskus on eraldi valitav (klõps ribal või paremklõps oskusel), telefonis on nuppude paigutamiseks sama kaar mis mängus ja ka suurele nupule saab panna oskuse
+   1.29 teine saar: kui esimese saare lugu on läbi, tuleb Koidu küla paadisillale võõras paat ja viib Päevasaarele, kus päike ei ole kolm aastat loojunud. Uued on Õhtu sadam, Kadakaväli, Uustalu, Tuletorn ja Õllekelder,
+        6. peatükk kolme kõrvallooga, viis vastast ja Pillimees; sinu enda pikk vari paneb langenud magama; kümme nimega eset, Uustalu pulmarong, kullatud esemed; saarel on oma kaart, muusika, pood ja sepikoda;
+        link #paevasaar annab valmis kangelase, kellega saab saart kohe proovida; kes andis esimese saare lõpus oma nime ära, jääb nimeta ka pärast lehe avamist; eelmise paiga kohalugu ei tule enam järgmisse paika kaasa;
+        poe kaup läheb keelt vahetades kaasa; vana leht samas seadmes ei viska saare esemeid ära */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.28', aeg: '26.12.2026' };
+R.versioon = { nr: '1.29', aeg: '26.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

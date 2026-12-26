@@ -60,6 +60,8 @@ X.kyla = (rnd0, o) => {
   for (const b of E.obj) if (['tynn', 'kast', 'kotid', 'korv'].includes(b.p)) { b.tegu = ''; b.tyhi = 1; }                                            // külas ei lõhuta midagi
   E.obj = E.obj.filter(b => { if (!b.tyhi) return true; const a = { p: b.p, x: b.x, y: b.y }; for (const v of ['v', 's', 'm', 'peegel']) if (b[v]) a[v] = b[v]; E.asjad.push(a); return false; });
   if (hommik) E.asjad = E.asjad.filter(a => !['latern', 'torvik'].includes(a.p) || rnd() < .15);
+  // Pärast lugu seisab silla otsas võõras paat teiselt saarelt. Pannakse kõige viimasena: küla enda juhus ei tohi nihkuda ja küla jääb samaks
+  if (M.nahtav(o.K, 'sadam')) { E.asi('pulmapaat', 25, 7.6, { vette: 1, tapne: 1 }); q = E.valja('sadam', 25, 9.6, { r: 1.1, silt: M.SAARED[2].nimi, lukus: 'Paadi ninas on kiri. Loe see läbi.' }); q.tulek = { x: 25, y: 14 }; E.kohad.sadam = { x: 25, y: 14, r: 2 }; }
   return E.lopeta({ kambad: 0 });
 };
 

@@ -3,9 +3,9 @@
    Failide järjekord: alus.js, loot-andmed.js, loot-nimega.js, siis loot.js, loot-eri.js, loot-sepp.js.
 
    ESE (ainult see fail tõlgendab): { id, b, h, t, om: [[mod…]], ki: [kirja id | 0], d: [min, max], k: kaitse, u: nimega eseme või Seitsme id, kp + tk: komplekt ja tükk,
-     tv: taevaväe id, pesad: [märk|null], side, tundmatu: 1, nid + neetud: needus, malu: { n, o, a }, karast, kandja: [nimi, talu], kootud: kirja id, valik: pooleli ümberkudumine, lukus: 1, nimi, hind }
+     tv: taevaväe id, kuld: 1 (kullatud: jaotis „Kuld“), pesad: [märk|null], side, tundmatu: 1, nid + neetud: needus, malu: { n, o, a }, karast, kandja: [nimi, talu], kootud: kirja id, valik: pooleli ümberkudumine, lukus: 1, nimi, hind }
 
-   LOOMINE   tee({ tase, h, liik, baas, klass, u, K, rnd, tundmatu, neetud }) · langetus({ t, liik, tase, eliit, boss, nid, K, raskus, leid, rnd }) · kirst({ tase, liik, K, rnd, leid, raskus }) · loe('u:hundiema' | 'h2' | 'h2:sormus', { tase, K, rnd })
+   LOOMINE   tee({ tase, h, liik, baas, klass, u, K, rnd, tundmatu, neetud, kuld, kus (kangelane, kelle paiga järgi otsustatakse, mis kukkuda võib; vaikimisi K) }) · langetus({ t, liik, tase, eliit, boss, nid, K, raskus, leid, rnd }) · kirst({ tase, liik, K, rnd, leid, raskus }) · loe('u:hundiema' | 'h2' | 'h2:sormus', { tase, K, rnd })
    VAADE     nimi(e) varv(e) suurus(e) ikoon(e) liik(e) pesad(e) nouTase(e) kirjeldus(e, K) modTekst(m) vordle(K, e, pesa) erivagi(e) → tekst · teguTekst(tegu, n) · margiTekst(e, märk) · osaTekstid(e, K, 2 | 3)
    MÕJU      modid(e, K) koik(K) relv(K) → { d, kiirus, liik, kaks, r } · kannab(K, id) → kas nimega ese on seljas
    KANDMINE  sobib(K, e, pesa) varusta(K, e, pesa) votaMaha(K, pesa) kotti(K, e) tosta(K, e, x, y) → { ok, miks, vahetus } viska(K, e) korrasta(K) lukk(e)
@@ -71,12 +71,20 @@ L.pesad = e => { const p = liigiInfo(e).pesa; if (p === 'sorm') return ['sorm1',
 L.kaheKae = e => !!liigiInfo(e).kaks;
 /* Eseme tase: Seitse kasvavad koos kangelasega */
 const tase = (e, K) => (onSeitse(e) && K ? P2(num(K.tase), 1, L.T_MAX) : P2(num(e.t) || 1, 1, L.T_MAX));
-L.nouTase = (e, K) => (onSeitse(e) ? 1 : P2(Math.max(num(e.nou), tase(e, K) - 2), 1, 50));
+L.nouTase = (e, K) => (onSeitse(e) ? 1 : P2(Math.max(num(e.nou), tase(e, K) - (e.kuld ? 4 : 2)), 1, 50));
 /* Relva kahju ja rüü kaitse taseme järgi; q = õnn 0,94–1,06 */
 const kahjuArv = (b, t, q) => { const l = L.LIIGID[b.liik]; if (!l.kk) return null; const v = L.RELVAJOUD(t) * l.kk * b.x / l.ki * (q || 1), a = Math.round(v * (1 - l.lai) * 10) / 10; return [a, Math.max(a + 1, Math.round(v * (1 + l.lai) * 10) / 10)]; };
 const kaitseArv = (b, t, q) => { const l = L.LIIGID[b.liik]; return l.k ? Math.max(1, Math.round(L.KAITSEJOUD(t) * l.k * b.x * (q || 1))) : 0; };
 L.kahjuArv = kahjuArv; L.kaitseArv = kaitseArv;
 const D = (e, K) => (onSeitse(e) ? kahjuArv(baas(e), tase(e, K), 1.03) : e.d || null), KA = (e, K) => (onSeitse(e) ? kaitseArv(baas(e), tase(e, K), 1.05) : num(e.k));
+
+/* ================= Kuld (Päevasaar) =================
+   Raud kasvab, kuld mitte. Kullatud ese (e.kuld = 1, haruldus 1–4) on kohe parima veeretusega ja kaks taset kõrgem kui raudne, mida saab kanda samal tasemel. Rohkem temaga midagi ei juhtu:
+   nimega ese jääb teise mälestuse väe juurde ja mälestused ei avane, pesi, needust ega kandja nime ei ole, sepp teda ei puutu (loot-sepp.js), müügihind on topelt. Umbes iga kümnes ese, mis Päevasaarel maha jääb. */
+const PARIM = { kiri: 1.45, halb: .8, oma: 1.12, alus: 1.06 }, KULLAOSA = .1;                       // kirja, kahe otsaga kirja halva poole, nimega eseme ja pärandi omaduse, relva kahju või rüü kaitse parim veeretus
+const osaNr = e => (e.kuld ? 2 : P2(num(e.malu && e.malu.o), 1, 3));                              // mitmenda mälestuse jõud eseme väel on
+/* Salvestusest tulnud kullatud ese: väli jääb alles; kõik, mida kullal olla ei saa (pesad, needus, sepa pooleli või tehtud töö), läheb ära */
+const kullaks = n => { if (n.h < 1 || n.h > 4 || n.b === 'long' || onSeitse(n) || (n.h === 1 && !L.kirju(n))) return; n.kuld = 1; n.pesad = []; for (const k of ['side', 'nid', 'neetud', 'neetudHea', 'karast', 'kandja', 'valik', 'kootud', 'koo', 'taien', 'lisatud', 'nou']) delete n[k]; if (n.malu) n.malu = { n: 0, o: n.tundmatu ? 0 : 1 }; };
 
 /* ================= Nimi ================= */
 const vaike = s => s[0].toLowerCase() + s.slice(1), suur = s => s[0].toUpperCase() + s.slice(1);
@@ -95,6 +103,12 @@ L.nimeta = (e, rnd) => {
 };
 L.nimi = e => (!e ? '' : e.tundmatu ? (L.mitmus(e) ? 'Tundmatud ' : 'Tundmatu ') + L.liigiNimi(e) : e.nimi || L.nimeta(e));
 
+/* Teise saare asjad (saar: 2 eseme, pärandi tüki või märgi küljes) kukuvad seal kolm korda sagedamini ja vanad pärandid seal harvem. Loojasaarel neid ei ole, põhjatus kaevus tulevad ainult need, mis on juba kord leitud */
+L.saareKaal = (x, K, id) => { const E = (K && K.edu) || {}, siin = !!(R.maailm && R.maailm.saar && R.maailm.saar(E.ala) > 1); if (!(x.saar > 1)) return siin && x.kp ? .4 : 1; return siin ? 3 : E.ala === 'kaev' && E.leitud && E.leitud[id] ? 1 : 0; };
+const saareKaal = (x, K, id) => (!x.saar && !x.kp ? 1 : L.saareKaal(x, K, id));
+/* Kas kangelane on teisel saarel juba käinud: siis on sealsed asjad ka raamatus ja arvudes */
+L.baasLahti = K => { const E = (K && K.edu) || {}; return E.saabus2 > 0 || !!(E.kaidud && E.kaidud.sadam) || !!(R.maailm && R.maailm.saar && R.maailm.saar(E.ala) > 1); };
+
 /* ================= Loomine ================= */
 let loendur = 0;
 const uusId = rnd => 'e' + Math.floor(rnd() * 4294967296).toString(36) + (loendur = (loendur + 1) % 46656).toString(36);
@@ -110,59 +124,67 @@ L.valiLiik = (rnd, klass, K, relvi) => {
   const kl = klass || rnd.vali(KLASSID); if (p === 'vasak') return rnd.vali(KLASSIVASAK[kl]);
   const kaes = K && K.klass === kl && K.varustus && K.varustus.relv ? L.liik(K.varustus.relv) : null; return kaes && KLASSIRELV[kl].includes(kaes) && rnd() < Math.min(.75, .4 + maas('relv') * .07) ? kaes : rnd.vali(KLASSIRELV[kl]);
 };
-const valiBaas = (liik, t, rnd) => { const v = Object.keys(L.baasid).filter(b => L.baasid[b].liik === liik && L.baasid[b].al <= t && t <= (L.baasid[b].kuni || 99)); if (!v.length) return Object.keys(L.baasid).find(b => L.baasid[b].liik === liik); v.sort((a, b) => L.baasid[b].al - L.baasid[a].al); return liik === 'ryy' ? rnd.vali(v.slice(0, 3)) : v.length > 1 && rnd() < .22 ? v[1] : v[0]; };
+const valiBaas = (liik, t, rnd, kus) => { const v = Object.keys(L.baasid).filter(b => L.baasid[b].liik === liik && L.baasid[b].al <= t && t <= (L.baasid[b].kuni || 99) && (!L.baasid[b].saar || L.baasLahti(kus))); if (!v.length) return Object.keys(L.baasid).find(b => L.baasid[b].liik === liik); v.sort((a, b) => L.baasid[b].al - L.baasid[a].al); return liik === 'ryy' ? rnd.vali(v.slice(0, 3)) : v.length > 1 && rnd() < .22 ? v[1] : v[0]; };
 /* Millised kirjad võivad sellele esemele tulla. keelud: { rühm: 1 } */
-L.lubatudKirjad = (e, klass, keelud, tMax) => {
+L.lubatudKirjad = (e, klass, keelud, tMax, kus) => {
   const liik = L.liik(e), t = tMax || e.t, kl = liigiInfo(e).klass || klass, v = [];
-  for (const id in L.kirjad) { const k = L.kirjad[id]; if (!k.l.includes(liik) || k.al > t || (keelud && keelud[k.r]) || (k.klass && k.klass !== kl)) continue; let w = k.w; const m = k.m[0][0]; if (m === 'joud' || m === 'osav' || m === 'tark') w *= kl && PEAOM[kl] === m ? 1.7 : .45; if (kl === 'sulane' && /^(loitsuk|vagip|tulip|kylmp|piknep|hingp)$/.test(m)) w *= .3; if (kl === 'noid' && /^(kiirus|raudp|raudK)$/.test(m) && liik !== 'sirp') w *= .5; if (kl && kl !== 'noid' && kl !== 'kytt' && k.r === 'kaasl') w *= .25; v.push([w, id]); }
+  for (const id in L.kirjad) { const k = L.kirjad[id]; if (!k.l.includes(liik) || k.al > t || (keelud && keelud[k.r]) || (k.klass && k.klass !== kl)) continue; let w = k.w * saareKaal(k, kus, id); if (!w) continue; const m = k.m[0][0]; if (m === 'joud' || m === 'osav' || m === 'tark') w *= kl && PEAOM[kl] === m ? 1.7 : .45; if (kl === 'sulane' && /^(loitsuk|vagip|tulip|kylmp|piknep|hingp)$/.test(m)) w *= .3; if (kl === 'noid' && /^(kiirus|raudp|raudK)$/.test(m) && liik !== 'sirp') w *= .5; if (kl && kl !== 'noid' && kl !== 'kytt' && k.r === 'kaasl') w *= .25; v.push([w, id]); }
   return v;
 };
 /* Kui hästi kiri välja tuli: enamasti 0,8–1,2, harva (sagedamini kõrgel tasemel) kuni 1,45 */
 const onnestus = (rnd, t) => (rnd() < .05 + Math.min(.1, t * .0025) ? 1.22 + .23 * rnd() : .8 + .4 * rnd());
 /* Paneb kirja esemele: arvud veeretatakse. rohk = kordaja (kirjatud esemel on kirjad tugevamad) */
-L.kirjaArvud = (id, e, t, rnd, rohk) => { const k = L.kirjad[id], relvas = !!liigiInfo(e).kk, q = onnestus(rnd, t) * (rohk || 1) * (relvas ? 1 : k.e || 1), kl = liigiInfo(e).klass; return k.m.map(m => teeMod(m, t, m[1] < 0 ? q / (rohk || 1) : q, rnd, kl, baas(e).liik)); };
+L.kirjaArvud = (id, e, t, rnd, rohk) => { const k = L.kirjad[id], relvas = !!liigiInfo(e).kk, osa = relvas ? 1 : k.e || 1, q = (e.kuld ? PARIM.kiri : onnestus(rnd, t)) * (rohk || 1) * osa, kl = liigiInfo(e).klass; return k.m.map(m => teeMod(m, t, m[1] < 0 ? (e.kuld ? PARIM.halb * osa : q / (rohk || 1)) : q, rnd, kl, baas(e).liik)); };
 const ryhmad = e => { const v = {}; for (const k of e.ki || []) if (L.kirjad[k]) v[L.kirjad[k].r] = 1; return v; };
 L.ryhmad = ryhmad;
 L.kirju = e => new Set((e.ki || []).filter(Boolean)).size;
-const lisaKirjad = (e, n, klass, rnd, rohk) => {
+const lisaKirjad = (e, n, klass, rnd, rohk, kus) => {
   const keelud = ryhmad(e); let oskusi = 0;
-  for (let i = 0; i < n; i++) { let v = L.lubatudKirjad(e, klass, keelud); if (oskusi >= 2) v = v.filter(q => !/^(osk|oskm|haru)$/.test(L.kirjad[q[1]].r)); if (!v.length) break; const id = rnd.kaal(v); keelud[L.kirjad[id].r] = 1; if (/^(osk|oskm|haru)$/.test(L.kirjad[id].r)) oskusi++; for (const m of L.kirjaArvud(id, e, e.t, rnd, rohk)) { e.om.push(m); e.ki.push(id); } }
+  for (let i = 0; i < n; i++) { let v = L.lubatudKirjad(e, klass, keelud, 0, kus); if (oskusi >= 2) v = v.filter(q => !/^(osk|oskm|haru)$/.test(L.kirjad[q[1]].r)); if (!v.length) break; const id = rnd.kaal(v); keelud[L.kirjad[id].r] = 1; if (/^(osk|oskm|haru)$/.test(L.kirjad[id].r)) oskusi++; for (const m of L.kirjaArvud(id, e, e.t, rnd, rohk)) { e.om.push(m); e.ki.push(id); } }
 };
 const teePesad = (e, rnd) => {
+  if (e.kuld) { e.pesad = []; return; }
   const om = liigiInfo(e).om, u = omaU(e); let n = 0; if (u && u.pesi) n = u.pesi; else if (e.h === 0) n = rnd.kaal([[42, 0], [30, 1], [19, 2], [9, 3]]); else n = rnd() < [0, .26, .24, .4, .3, .6][e.h] ? 1 : 0;
   n = Math.min(om, n); e.pesad = []; for (let i = 0; i < n; i++) e.pesad.push(null);
 };
-const TALUD = Object.keys(L.margid || {});
+const TALUD = Object.keys(L.margid || {}).filter(id => !L.margid[id].saar), TALUD2 = Object.keys(L.margid || {}).filter(id => L.margid[id].saar);
+/* Kelle talust eseme kandja oli: Päevasaarel pooltel kordadel sealsest talust */
+const kandjaTalu = (rnd, kus) => (TALUD2.length && L.paevasaarel(kus) && rnd() < .5 ? rnd.vali(TALUD2) : rnd.vali(TALUD));
 /* Needus eseme külge */
 L.nea = (e, nid, rnd, klass) => {
   const n = L.needused[nid]; if (!n) return e; const kl = liigiInfo(e).klass || klass, q = () => .9 + .2 * rnd(); e.nid = nid; e.neetud = []; for (const m of n.hea) e.neetud.push(teeMod(m, e.t, q(), rnd, kl, baas(e).liik)); e.neetudHea = e.neetud.length; for (const m of n.hind) e.neetud.push(teeMod(m, e.t, q(), rnd, kl)); if (n.eri) e.neetud.push(['eri'].concat(n.eri)); return e;
 };
 L.tee = v => {
-  v = v || {}; const rnd = v.rnd || juhuRnd(), K = v.K || null, klass = v.klass || (K && K.klass) || null; let t = Math.round(P2(num(v.tase) || 1, 1, L.T_MAX)), h = v.h === undefined ? 1 : P2(Math.round(num(v.h)), 0, 5), u = v.u || null; const e = { id: uusId(rnd), b: null, h, t, om: [], ki: [], pesad: [] };
+  v = v || {}; const rnd = v.rnd || juhuRnd(), K = v.K || null, kus = v.kus || K, klass = v.klass || (K && K.klass) || null; let t = Math.round(P2(num(v.tase) || 1, 1, L.T_MAX)), h = v.h === undefined ? 1 : P2(Math.round(num(v.h)), 0, 5), u = v.u || null; const e = { id: uusId(rnd), b: null, h, t, om: [], ki: [], pesad: [] };
   if (u && L.komplektid[u] && !L.nimega[u] && !L.tykid[u]) { const v2 = Object.keys(L.komplektid[u].tykid); u = v2[Math.floor(rnd() * v2.length)]; }
   if (u && !uAndmed(u) && !L.tykid[u]) u = null;
   if (!u && h === 3) u = valiTykk(rnd, t, klass, v.liik, K); if (!u && (h === 4 || (h === 5 && rnd() < .6))) u = valiNimega(rnd, t, klass, v.liik, null, K);
   if (!u && (h === 3 || h === 4)) e.h = h = 2;
+  { const x = u && uAndmed(u); if ((v.kuld || (x && x.kuld)) && h >= 1 && h <= 4 && !(x && (x.seitse || x.kasvab))) { e.kuld = 1; e.t = t = Math.min(L.T_MAX, t + 2); } }
   if (u) {
     const x = uAndmed(u) || L.tykid[u]; e.b = x.b; if (L.tykid[u]) { e.tk = u; e.kp = x.kp; e.h = 3; } else { e.u = u; if (h !== 5) e.h = 4; e.malu = { n: 0, o: 0 }; if (L.seitse[u]) e.kp = 'seitse'; }
-    if (!onSeitse(e)) { e.t = t = Math.max(t, Math.min(x.al || 1, 40)); const kl = L.LIIGID[L.baasid[e.b].liik].klass || klass; for (const m of x.m) { e.om.push(teeMod(m, t, (.88 + .24 * rnd()) * (L.tykid[u] ? 1.05 : 1.14), rnd, kl, baas(e).liik)); e.ki.push(0); } }
+    if (!onSeitse(e)) { e.t = t = Math.max(t, Math.min(x.al || 1, 40)); const kl = L.LIIGID[L.baasid[e.b].liik].klass || klass; for (const m of x.m) { e.om.push(teeMod(m, t, (e.kuld ? PARIM.oma : .88 + .24 * rnd()) * (L.tykid[u] ? 1.05 : 1.14), rnd, kl, baas(e).liik)); e.ki.push(0); } }
   } else {
-    e.b = v.baas && L.baasid[v.baas] ? v.baas : valiBaas(v.liik && L.LIIGID[v.liik] ? v.liik : L.valiLiik(rnd, klass, K), t, rnd); const kl = liigiInfo(e).klass || klass || rnd.vali(KLASSID);
-    if (h === 1) lisaKirjad(e, rnd() < .42 ? 1 : 2, kl, rnd, 1.25); else if (h === 2) lisaKirjad(e, rnd.kaal(t < 10 ? [[62, 3], [33, 4], [5, 5]] : t < 25 ? [[36, 3], [44, 4], [20, 5]] : [[20, 3], [45, 4], [35, 5]]), kl, rnd, 1); else if (h === 5) lisaKirjad(e, 5, kl, rnd, 1.1);
-    if (h === 2 && rnd() < .65) e.kandja = [rnd.vali(L.KANDJAD), rnd.vali(TALUD)];
-    if (h === 2 && (v.neetud || (v.neetud === undefined && t >= 6 && rnd() < .08))) { const nid = typeof v.neetud === 'string' ? v.neetud : rnd.vali(Object.keys(L.needused)); L.nea(e, nid, rnd, kl); }
+    e.b = v.baas && L.baasid[v.baas] ? v.baas : valiBaas(v.liik && L.LIIGID[v.liik] ? v.liik : L.valiLiik(rnd, klass, K), t, rnd, kus); const kl = liigiInfo(e).klass || klass || rnd.vali(KLASSID);
+    if (h === 1) lisaKirjad(e, rnd() < .42 ? 1 : 2, kl, rnd, 1.25, kus); else if (h === 2) lisaKirjad(e, rnd.kaal(t < 10 ? [[62, 3], [33, 4], [5, 5]] : t < 25 ? [[36, 3], [44, 4], [20, 5]] : [[20, 3], [45, 4], [35, 5]]), kl, rnd, 1, kus); else if (h === 5) lisaKirjad(e, 5, kl, rnd, 1.1, kus);
+    if (h === 2 && !e.kuld && rnd() < .65) e.kandja = [rnd.vali(L.KANDJAD), kandjaTalu(rnd, kus)];
+    if (h === 2 && !e.kuld && (v.neetud || (v.neetud === undefined && t >= 6 && rnd() < .08))) { const nid = typeof v.neetud === 'string' ? v.neetud : rnd.vali(Object.keys(L.needused)); L.nea(e, nid, rnd, kl); }
   }
   if (h === 5) { e.h = 5; e.tv = v.tv && L.taevavaed[v.tv] ? v.tv : rnd.vali(Object.keys(L.taevavaed)); }
-  const b = baas(e), q = .94 + .12 * rnd(); if (!onSeitse(e)) { const d = kahjuArv(b, t, q); if (d) e.d = d; const k = kaitseArv(b, t, q); if (k) e.k = k; }
+  const b = baas(e), q = e.kuld ? PARIM.alus : .94 + .12 * rnd(); if (!onSeitse(e)) { const d = kahjuArv(b, t, q); if (d) e.d = d; const k = kaitseArv(b, t, q); if (k) e.k = k; }
   teePesad(e, rnd); e.nimi = L.nimeta(e, rnd);
   if (v.tundmatu !== undefined ? v.tundmatu : e.h >= 3 || (e.h === 2 && rnd() < .25)) e.tundmatu = 1; else if (e.malu) e.malu.o = 1;
   e.hind = L.vaartus(e); return e;
 };
+/* Saar, kus kangelane on; kodudes ei võidelda */
+const rahulik = id => { const A = R.maailm && R.maailm.alad && R.maailm.alad[id]; return A ? !!A.rahulik : id === 'kyla'; };
+/* Kes seda tööd sellel saarel teeb: { id, n, o, os, le, tais, taiso } (lugu.js). Ilma loota, ainult testides, on nimi tühi */
+const kes = L.kes = (K, roll) => (R.lugu && R.lugu.kes ? R.lugu.kes(K, roll) : { id: '', n: '', o: '', os: '', le: '', tais: '', taiso: '' });
 /* Nimega eseme valik. allikas: { t, koht, boss } – sihitud jaht: kindlad kohad annavad oma asju palju sagedamini */
 const valiNimega = (rnd, t, klass, liik, allikas, K) => {
   const v = [], leitud = (K && K.edu && K.edu.leitud) || {};
   for (const id in L.nimega) {
-    const u = L.nimega[id], b = L.baasid[u.b], kl = L.LIIGID[b.liik].klass; if (u.al > t + 1 || (liik && b.liik !== liik)) continue; let w = u.w || 1;
+    const u = L.nimega[id], b = L.baasid[u.b], kl = L.LIIGID[b.liik].klass; if (u.al > t + 1 || u.valik || (liik && b.liik !== liik)) continue; let w = (u.w || 1) * saareKaal(u, K, id); if (!w) continue;
     if (klass) w *= kl ? (kl === klass ? 2.1 : .28) : 1.2; if (!leitud[id]) w *= 1.7; const vahe = t - u.al; if (vahe > 14) w *= .75;
     if (allikas) { if (allikas.boss && u.kust.includes(allikas.boss)) w *= 14; else if (allikas.koht && u.kust.includes(allikas.koht)) w *= 14; if (allikas.t && u.kust.includes(allikas.t)) w *= 4; }
     v.push([w, id]);
@@ -172,7 +194,7 @@ const valiNimega = (rnd, t, klass, liik, allikas, K) => {
 const valiTykk = (rnd, t, klass, liik, K) => {
   // kui pärandist on midagi juba leitud, tulevad puuduvad tükid palju sagedamini: nii saab selle ühe läbimänguga kokku
   const v = [], leitud = (K && K.edu && K.edu.leitud) || {}, alga = {}; for (const id in L.tykid) if (leitud[id]) alga[L.tykid[id].kp] = 1;
-  for (const id in L.tykid) { const x = L.tykid[id], k = L.komplektid[x.kp], b = L.baasid[x.b], oma = !k.klass || k.klass === klass || !klass; if (x.al > t + 1 || (liik && b.liik !== liik)) continue; v.push([(!k.klass ? 1.3 : oma ? 1.6 : .3) * (leitud[id] ? .25 : alga[x.kp] && oma ? 5 : 1), id]); }
+  for (const id in L.tykid) { const x = L.tykid[id], k = L.komplektid[x.kp], b = L.baasid[x.b], oma = !k.klass || k.klass === klass || !klass, sk = saareKaal(x, K, id); if (!sk || x.al > t + 1 || (liik && b.liik !== liik)) continue; v.push([(!k.klass ? 1.3 : oma ? 1.6 : .3) * (leitud[id] ? .25 : alga[x.kp] && oma ? 5 : 1) * sk, id]); }
   return v.length ? rnd.kaal(v) : null;
 };
 L.valiNimega = valiNimega; L.valiTykk = valiTykk;
@@ -186,7 +208,7 @@ L.algvarustus = (K, P) => {
 L.loe = (s, o) => { o = o || {}; const K = o.K, t = o.tase || (K && K.tase) || 1, m = String(s).split(':'), v = { tase: t, K, klass: K && K.klass, rnd: o.rnd }; if (m[0] === 'u') return L.tee(Object.assign(v, { u: m[1], h: 4, tundmatu: o.tundmatu ? 1 : 0 })); if (m[0] === 'kp') return L.tee(Object.assign(v, { h: 3, u: m[1], tundmatu: 0 })); const h = /^h(\d)$/.exec(m[0]); return L.tee(Object.assign(v, { h: h ? +h[1] : 2, liik: L.LIIGID[m[1]] ? m[1] : undefined, tundmatu: 0 })); };
 /* Väärtus taalrites (müügihind) */
 L.MYYDUID = 12;                                  // mitu viimati müüdud eset saab tagasi osta
-L.vaartus = e => { if (e.b === 'long') return Math.round(4 + num(e.t) * .8); const t = P2(num(e.t) || 1, 1, L.T_MAX), k = [.45, 1, 2.7, 7, 11, 26][P2(num(e.h), 0, 5)]; return Math.max(1, Math.round((2 + t * .62 + t * t * .007) * k * (.85 + .06 * L.kirju(e)) * (e.nid ? .8 : 1))); };
+L.vaartus = e => { if (e.b === 'long') return Math.round(4 + num(e.t) * .8); const t = P2(num(e.t) || 1, 1, L.T_MAX), k = [.45, 1, 2.7, 7, 11, 26][P2(num(e.h), 0, 5)]; return Math.max(1, Math.round((2 + t * .62 + t * t * .007) * k * (.85 + .06 * L.kirju(e)) * (e.nid ? .8 : 1))) * (e.kuld ? 2 : 1); };
 
 /* ================= Mõjud ================= */
 /* Kõik eseme mõjud koos allikaga: [{ m, s: 'imp'|'kiri'|'oma'|'malu'|'eri'|'taevas'|'mark'|'side'|'hea'|'needus', ki, i }] */
@@ -195,8 +217,8 @@ const tukeldus = L.osad = (e, K) => {
   const k = KA(e, K); if (k) pane(['kaitse', k], 'pohi'); if (b.blokk) pane(['blokk', b.blokk], 'pohi'); for (const m of b.imp || []) pane(teeMod(m, t), 'imp'); if (e.tundmatu) return v;
   for (let i = 0; i < (e.om || []).length; i++) pane(e.om[i], e.ki && e.ki[i] ? 'kiri' : 'oma', { ki: e.ki ? e.ki[i] : 0, i });
   if (u) {
-    const o = P2(num(e.malu && e.malu.o), 1, 3); if (u.seitse || u.kasvab) for (const m of u.m) pane(teeMod(m, t, 1.12, null, null, li), 'oma');
-    for (let i = 0; i < o - 1; i++) for (const m of (u.osad && u.osad[i]) || []) pane(teeMod(m, t, 1.1, null, null, li), 'malu', { osa: i + 2 });
+    const o = osaNr(e); if (u.seitse || u.kasvab) for (const m of u.m) pane(teeMod(m, t, 1.12, null, null, li), 'oma');
+    for (let i = 0; i < (e.kuld ? 0 : o - 1); i++) for (const m of (u.osad && u.osad[i]) || []) pane(teeMod(m, t, 1.1, null, null, li), 'malu', { osa: i + 2 });
     if (R.eri[u.id] && u.p && (!u.seitse || o >= 2)) pane(['eri', u.id].concat(u.p[o - 1]), 'eri');
     if (u.id === 'poolikvoo') { const p = u.p[o - 1][0], n = p >= 2 ? 2 : 1; for (const m of L.poolikKiri(e, K, n, p === 1.4 ? 1.4 : 1)) pane(m, 'ala'); }
   }
@@ -208,7 +230,7 @@ const tukeldus = L.osad = (e, K) => {
 };
 /* Pooleli jäänud kirivöö: igas piirkonnas uus kiri, sama paik annab sama kirja */
 L.poolikKiri = (e, K, n, rohk) => {
-  const ala = (K && K.edu && K.edu.ala) || 'kyla', rnd = R.juhus('vöö' + e.id + ala), klass = K && K.klass, v = [], x = { b: e.b, t: tase(e, K), ki: [], om: [] }, keelud = { om1: 1 };
+  const ala = (K && K.edu && K.edu.ala) || 'kyla', rnd = R.juhus('vöö' + e.id + ala), klass = K && K.klass, v = [], x = { b: e.b, t: tase(e, K), ki: [], om: [], kuld: e.kuld }, keelud = { om1: 1 };
   for (let i = 0; i < n; i++) { const l = L.lubatudKirjad(x, klass, keelud).filter(q => !/^(osk|haru)$/.test(L.kirjad[q[1]].r)); if (!l.length) break; const id = rnd.kaal(l); keelud[L.kirjad[id].r] = 1; for (const m of L.kirjaArvud(id, x, x.t, rnd, 1.1 * rohk)) v.push(m); } return v;
 };
 /* Millise sideme annavad need märgid (kolmene võidab kahese) */
@@ -229,7 +251,7 @@ L.koik = K => {
   // Ihalembi kindad: teiste esemete kirjad on tugevamad
   const ih = on('ihalemb_kindad'); if (ih && ih.malu && ih.malu.o >= 2) { const k = 1 + L.seitse.ihalemb_kindad.p[ih.malu.o - 1][0] / 100; for (const p in iga) if (W[p] !== ih) iga[p] = iga[p].map(q => (q.s === 'kiri' || q.s === 'oma' ? Object.assign({}, q, { m: korruta(q.m, k) }) : q)); }
   // paariline: vasaku sõrmuse omadused loevad veel korra
-  const pa = on('paariline'); if (pa && iga.sorm1) { const o = P2(num(pa.malu && pa.malu.o), 1, 3), k = L.nimega.paariline.p[o - 1][0] / 100; for (const q of iga.sorm1) if (q.m[0] !== 'eri' && !TAIS[q.m[0]]) v.push(korruta(q.m, k)); }
+  const pa = on('paariline'); if (pa && iga.sorm1) { const o = osaNr(pa), k = L.nimega.paariline.p[o - 1][0] / 100; for (const q of iga.sorm1) if (q.m[0] !== 'eri' && !TAIS[q.m[0]]) v.push(korruta(q.m, k)); }
   for (const p in iga) for (const q of iga[p]) v.push(q.m);
   for (const id in kp) v.push(...komplektiModid(L.komplektid[id], kp[id].size, P2(num(K.tase), 1, L.T_MAX)));
   // sama erivägi loeb ühe korra (parim)
@@ -246,7 +268,7 @@ L.modTekst = m => { if (!m) return ''; if (m[0] !== 'eri' && m[0] !== 'oskm' && 
 const KESKSONA = { 0: ['Harilik', 'Harilikud'], 1: ['Kirjatud', 'Kirjatud'], 2: ['Vägev', 'Vägevad'], 4: ['Nimega', 'Nimega'], 5: ['Taevarauast', 'Taevarauast'] };
 const OSASTAV = { kodukaija: 'kodukäijat', kondine: 'kondist', rott: 'katkurotti', kaaren: 'raisakaarnat', leinaja: 'leinajat', marukoer: 'marukoera', uppunu: 'uppunut', nakk: 'näkki', virvatuli: 'virvatuld', rastik: 'rästikut', mudakoll: 'mudakolli', libahunt: 'libahunti', luupainaja: 'luupainajat', kannukoll: 'kännukolli', tuulispask: 'tuulispaska', mesikapp: 'mesikäppa', koerakoon: 'koerakoonlast', laskur: 'koolnud musketäri', kubjas: 'kubjast', raudkratt: 'raudkratti', peegelneid: 'peegelneidu', nimetu: 'nimetut', soekoll: 'söekolli', rauauss: 'rauaussi', kild: 'päikesekildu', sulevaht: 'pitserivahti' };
 L.OSASTAV = OSASTAV;
-const LIIGIOS = { koolnu: 'koolnut', loom: 'looma', olend: 'olendit', raud: 'raudset', nimetu: 'nimetut' }, STTEGU = { uim: 'Uimasta', jaat: 'Jääta', polet: 'Süüta', myrk: 'Mürgita', hirm: 'Ehmata', veri: 'Pane veritsema', aegl: 'Aeglusta' };
+const LIIGIOS = { koolnu: 'koolnut', loom: 'looma', olend: 'olendit', raud: 'raudset', nimetu: 'nimetut', unetu: 'unetut' }, STTEGU = { uim: 'Uimasta', jaat: 'Jääta', polet: 'Süüta', myrk: 'Mürgita', hirm: 'Ehmata', veri: 'Pane veritsema', aegl: 'Aeglusta' };
 const OSKOS = { rehering: 'Reheringi', kaksiknool: 'Kaksiknoolt', piksenool: 'Piksenoolt', needmine: 'Needmist' }, ALAS = { krypt: 'Püha Mardi kirikus', uppunud: 'Uppunud külas', hiis: 'Vaikses hiies', mets: 'Varesemetsas', rauakoda: 'Rauakojas', talud: 'Tühjades taludes' };
 /* Mida tuleb teha, et järgmine mälestus avaneks */
 L.teguTekst = g => {
@@ -282,10 +304,11 @@ L.kirjeldus = (e, K) => {
   if (e.b === 'long') { pane('Hoiab omadust teise eseme jaoks', 'liik', HALL); for (const m of e.om) pane(suur(L.modTekst(m)), 'kiri', SININE); const k = L.kirjad[e.ki[0]]; if (k) { pane('Sobib: ' + k.l.map(x => L.LIIGID[x].n).join(', '), 'arv', HALL); if (VAHK[k.m[0][0]]) pane('Raskel relval tuleb arv suurem, kiirel relval ja ehtel väiksem.', 'arv', HALL); else if (k.e && k.e !== 1 && k.l.some(x => L.LIIGID[x].kk) && k.l.some(x => !L.LIIGID[x].kk)) pane('Relval tuleb arv suurem, mujal väiksem.', 'arv', HALL); } pane(b.lause, 'lugu', TUHM); pane('Müügihind ' + L.taalrit(L.vaartus(e)), 'hind', HALL); return v; }
   if (e.tundmatu) { pane((e.h === 3 ? 'Pärand' : KESKSONA[e.h][i]) + (e.h === 3 ? ', mida keegi veel ära ei tunne' : ' ' + l.n + ', mida keegi veel ära ei tunne'), 'liik', HALL); }
   else pane((e.h === 3 ? 'Pärand: ' + L.komplektid[e.kp].n : KESKSONA[e.h][i] + ' ' + (u || e.h === 0 ? l.n : vaike(b.n))) + (e.nid ? ', neetud' : '') + (l.kaks ? ' · kahe käe relv' : ''), 'liik', HALL);
+  if (e.kuld) pane('Kullatud. Kõik on kohe käes ja rohkem ei tule.', 'kuld', '#f3c34b');
   const d = D(e, K), k = KA(e, K); if (d) { const n = x => (d[1] >= 10 ? String(Math.round(x)) : F(x)); pane('Kahju ' + n(d[0]) + '–' + n(d[1]) + ' · ' + F(l.ki) + (F(l.ki) === '1' ? ' löök' : ' lööki') + ' sekundis', 'arv', VALGE); } if (k) pane('Kaitse ' + k, 'arv', VALGE); if (b.blokk) pane('Tõrje ' + b.blokk + '%', 'arv', VALGE);
   const nou = L.nouTase(e, K), kl = l.klass; if (nou > 1 || kl) { const liiga = K && num(K.tase) < nou, vale = K && kl && K.klass !== kl; const x = []; if (kl) x.push('Ainult ' + { sulane: 'sulasele', kytt: 'kütile', noid: 'nõiale' }[kl]); if (nou > 1) x.push((x.length ? 'nõutav tase ' : 'Nõutav tase ') + nou); pane(x.join(' · '), 'arv', liiga || vale ? PUNA : HALL); }
   for (const q of O) if (q.s === 'imp') rida(q, 'arv', VALGE);
-  if (e.tundmatu) { pane('Ell oskab öelda, mis see on. Võid seda ka kanda: ' + kannaTekst(e) + '.', 'lugu', LUGU); return v; }
+  if (e.tundmatu) { pane(kes(K, 'mall').n + ' oskab öelda, mis see on. Võid seda ka kanda: ' + kannaTekst(e) + '.', 'lugu', LUGU); return v; }
   for (const q of O) if (q.s === 'kiri' || q.s === 'oma' || q.s === 'malu') rida(q, 'kiri', q.s === 'malu' ? KULD : SININE);
   for (const q of O) if (q.s === 'eri') pane(R.modTekst(q.m), 'erivagi', KULD);
   for (const q of O) if (q.s === 'ala') pane('Siin paigas: ' + L.modTekst(q.m), 'erivagi', KULD);
@@ -294,7 +317,7 @@ L.kirjeldus = (e, K) => {
   if (e.pesad && e.pesad.length) { e.pesad.forEach((id, j) => { if (!id) { pane('Tühi pesa', 'mark', TUHM); return; } const m = O.filter(q => q.s === 'mark' && q.i === j).map(q => L.modTekst(q.m)); pane(L.margid[id].n + ' märk: ' + m.join(', ') + (e.kandja && e.kandja[1] === id ? ' (kodus 50% tugevam)' : ''), 'mark', ROHE); });
     const s = O.filter(q => q.s === 'side'); if (s.length) { const x = L.sidemed[s[0].side]; pane((x.n === '———' ? '———' : x.n) + ' (' + L.SIDELIIGID[x.liik].toLowerCase() + ')', 'side', LILLA); for (const q of s) q.m[0] === 'eri' ? pane(R.modTekst(q.m), 'side', LILLA) : rida(q, 'side', num(q.m[1]) < 0 ? PUNA : LILLA); pane(x.miks, 'lugu', LUGU); } }
   if (tk || (u && u.seitse)) { const kp = L.komplektid[e.kp], on = L.komplektiArv(K, e.kp); pane(kp.n + ' ' + on.size + '/' + Object.keys(kp.tykid).length, 'komplekt', ROHE); for (const id in kp.tykid) { const x = kp.tykid[id]; if (x.seitse) { const oma = PESAD.map(p => K && K.varustus && K.varustus[p]).find(z => z && z.u === id); pane('· ' + (oma ? L.nimi(oma) : id === e.u ? L.nimi(e) : teabNime(K, id) ? x.n : x.nimetu), 'komplekt', on.has(id) ? ROHE : TUHM); } else pane('· ' + x.n, 'komplekt', on.has(id) ? ROHE : TUHM); } const tt = K ? num(K.tase) || 1 : t; for (const x in kp.osad) pane(x + ' tükki: ' + kp.osad[x].map(m => L.modTekst(teeMod(m, tt, 1))).join(', '), 'komplekt', on.size >= +x ? ROHE : TUHM); if (kp.eri) pane(kp.taisosa + ' tükki: ' + vaikeEsi(R.modTekst(['eri'].concat(kp.eri))), 'komplekt', on.size >= kp.taisosa ? KULD : TUHM); }
-  if (u) {
+  if (u && e.kuld) { if (u.kuld) pane(u.omanik, 'lugu', LUGU); pane('Kuld ei mäleta kedagi.', 'lugu', LUGU); } else if (u) {
     const o = P2(num(e.malu && e.malu.o), 1, 3), lood = (R.lugu && R.lugu.esemed && R.lugu.esemed[u.id]) || null;
     if (lood) { for (let j = 0; j < o; j++) pane(lood[j], 'lugu', LUGU); } else pane(u.omanik, 'lugu', LUGU);
     if (o < 3) { const g = u.teod[o - 1]; pane((o === 1 ? 'Teine' : 'Kolmas') + ' mälestus: ' + vaikeEsi(L.teguTekst(g)) + (g.n > 1 ? ' (' + Math.min(g.n, Math.floor(num(e.malu.n))) + '/' + g.n + ')' : '') + '.', 'malu', KULD); const m = L.osaTekstid(e, K, o + 1), p = u.p && R.eri[u.id] && JSON.stringify(u.p[o]) !== JSON.stringify(u.p[o - 1]) ? R.modTekst(['eri', u.id].concat(u.p[o])) : null; pane('Siis: ' + m.concat(p ? [vaikeEsi(p)] : []).join('; ').replace(/\.$/, '') + '.', 'malu', TUHM); if (u.seitse && o === 2 && !e.malu.nimi) pane('Siis saab ese oma nime tagasi.', 'malu', TUHM); }
@@ -386,7 +409,7 @@ const edu = K => (K.edu = K.edu || {}), enda = K => (K && typeof K.toJSON === 'f
 const markLeid = (K, e) => { if (!K || !e || e.tundmatu) return; const E = edu(K); if (on(L.seitse, e.u) && e.malu) { if (num(e.malu.o) < 3) annaNimi(K, e); else if (!teabNime(K, e.u)) { const N = enda(K); if (!Array.isArray(N.nimed)) N.nimed = []; N.nimed.push(omanikuNimi(e.u)); } } if (e.u || e.tk) { const id = e.u || e.tk; E.leitud = E.leitud || {}; if (!E.leitud[id]) E.leitud[id] = 1; if (e.u) { E.malestused = E.malestused || {}; E.malestused[e.u] = Math.max(num(E.malestused[e.u]), num(e.malu && e.malu.o)); } } if (e.tv) { E.taevad = E.taevad || {}; E.taevad[e.tv] = 1; } if (e.nid) { E.needused = E.needused || {}; E.needused[e.nid] = 1; } if (e.side) { E.sidemed = E.sidemed || {}; E.sidemed[e.side] = 1; } };
 L.markLeid = markLeid;
 /* Eseme äratundmine (Ell või ise kandes). Nimega ese ütleb esimese osa oma loost. */
-L.tunne = (e, K) => { if (!e) return e; delete e.tundmatu; delete e.tn; if (e.malu) { const oli = K && K.edu && K.edu.malestused ? num(K.edu.malestused[e.u]) : 0; e.malu.o = Math.max(1, num(e.malu.o)); e.malu.n = 0; if (oli > 1) e.malu.kiire = 1; } e.nimi = L.nimeta(e); e.hind = L.vaartus(e); if (K) markLeid(K, e); return e; };
+L.tunne = (e, K) => { if (!e) return e; delete e.tundmatu; delete e.tn; if (e.malu) { const oli = K && K.edu && K.edu.malestused ? num(K.edu.malestused[e.u]) : 0; e.malu.o = Math.max(1, num(e.malu.o)); e.malu.n = 0; if (oli > 1 && !e.kuld) e.malu.kiire = 1; } e.nimi = L.nimeta(e); e.hind = L.vaartus(e); if (K) markLeid(K, e); return e; };
 const LOEND = {}, loend = K => LOEND[K.id] || (LOEND[K.id] = { kiire: {}, jook: -999, bossT: -1, viimane: '' });
 /* Kui palju sündmus tegu edasi viib. −1 = järjestus katkes. */
 const loeTegu = (g, e, K, S, ese, D) => {
@@ -401,7 +424,7 @@ const loeTegu = (g, e, K, S, ese, D) => {
     case 'kiire': { if (!tapp) return 0; const a = D.kiire[ese.id] || (D.kiire[ese.id] = []), t = S ? num(S.aeg) : num(K.aeg); a.push(t); while (a.length && t - a[0] > g.s) a.shift(); return a.length > num(ese.malu.n) ? a.length - num(ese.malu.n) : 0; }
     case 'puutumatu': return tapp ? 1 : e.k === 'tabas' && e.minule && !e.dot && num(e.n) > 0 ? -1 : 0; case 'joogita': return tapp ? 1 : e.k === 'jook' ? -1 : 0;
     case 'mark': return e.k === 'mark' && (g.id ? e.ese === ese.id && e.id === g.id : 1) ? 1 : 0; case 'side': return e.k === 'side' && e.ese === ese.id && (!g.liik || e.liik === g.liik) ? 1 : 0; case 'ala': return tapp && g.ala.includes(ala) ? 1 : 0;
-    case 'alad': { if (!ala || ala === 'kyla') return 0; const a = ese.malu.a || (ese.malu.a = []); if (a.includes(ala)) return 0; a.push(ala); return 1; }
+    case 'alad': { if (!ala || rahulik(ala)) return 0; const a = ese.malu.a || (ese.malu.a = []); if (a.includes(ala)) return 0; a.push(ala); return 1; }
     case 'leid': return e.k === 'korjas' && e.ese && num(e.ese.h) >= g.h && (!g.liik || L.liik(e.ese) === g.liik) ? 1 : 0; case 'kaugel': return tapp && (!S || !S.me || Math.hypot(e.x - S.me.x, e.y - S.me.y) >= g.m) ? 1 : 0;
     case 'kulu': return e.k === 'kulu' ? num(e.n) : 0; case 'sulata': case 'koo': case 'karasta': return e.k === g.k ? num(e.n) || 1 : 0; case 'paar': return tapp && K.varustus.sorm1 && K.varustus.sorm2 && K.varustus.sorm1.u === 'kaksantud' && K.varustus.sorm2.u === 'kaksantud' ? 1 : 0;
     case 'vagi': return e.k === 'erivagi' && e.id === ese.u ? 1 : 0; case 'raagi': return (e.k === 'raagi' || (e.k === 'objekt' && e.tegu === 'raagi')) && e.npc === g.npc ? 1 : 0;
@@ -416,7 +439,7 @@ L.syndmus = (K, e, S) => {
   for (const p of PESAD) {
     const x = K.varustus[p]; if (!x) continue;
     if (x.tundmatu) { if (e.k === 'surm' && (e.kes === undefined || e.kes === 'kuri')) { x.tn = num(x.tn) + 1; if (x.tn >= TUNDMATU_N) { L.tunne(x, K); v.push({ ese: x, osa: 1, tuntud: 1 }); } } continue; }
-    const u = omaU(x); if (!u || !x.malu || x.malu.o >= 3 || !u.teod) continue; let g = u.teod[x.malu.o - 1]; if (!g) continue; if (g.k === 'surm' && K.karm) g = { k: 'bossmadal', n: 1 };
+    const u = omaU(x); if (!u || x.kuld || !x.malu || x.malu.o >= 3 || !u.teod) continue; let g = u.teod[x.malu.o - 1]; if (!g) continue; if (g.k === 'surm' && K.karm) g = { k: 'bossmadal', n: 1 };
     const d = loeTegu(g, e, K, S, x, DD); if (!d) continue; if (d < 0) { x.malu.n = 0; continue; } x.malu.n = num(x.malu.n) + d * (x.malu.kiire && !/^(kiire|puutumatu|joogita)$/.test(g.k) ? 2 : 1);
     if (x.malu.n >= g.n) { x.malu.o++; x.malu.n = 0; delete x.malu.a; delete DD.kiire[x.id]; x.nimi = L.nimeta(x); x.hind = L.vaartus(x); markLeid(K, x); v.push({ ese: x, osa: x.malu.o }); }
   }
@@ -442,13 +465,15 @@ L.kogu = (P, K, maas) => {
 L.koodeks = P => {
   P.koodeks = P.koodeks && typeof P.koodeks === 'object' ? P.koodeks : {}; const C = P.koodeks.loot = P.koodeks.loot && typeof P.koodeks.loot === 'object' ? P.koodeks.loot : {}; for (const k of ['leitud', 'malestused', 'sidemed', 'taevad', 'needused', 'jaht', 'margid', 'nimed']) if (!C[k] || typeof C[k] !== 'object') C[k] = {};
   for (const K of P.kangelased || []) { for (const id in L.seitse) if (teabNime(K, id)) C.nimed[id] = 1; if (K && K.varustus) for (const p of PESAD) if (K.varustus[p]) markLeid(K, K.varustus[p]); if (K && Array.isArray(K.kott)) for (const q of K.kott) markLeid(K, q.e); const E = (K && K.edu) || {}; for (const k of ['leitud', 'malestused', 'sidemed', 'taevad', 'needused', 'jaht']) for (const id in E[k] || {}) C[k][id] = Math.max(num(C[k][id]), num(E[k][id])); } for (const id in P.marked || {}) if (P.marked[id] > 0) C.margid[id] = 1;
-  const jaht = []; const pane = (id, nimi, boss) => { const n = num(C.jaht[id]), saak = Object.keys(L.nimega).filter(u => L.nimega[u].kust.includes(id)).map(u => ({ id: u, nimi: L.nimega[u].n, liik: L.LIIGID[L.baasid[L.nimega[u].b].liik].n, al: L.nimega[u].al, leitud: !!C.leitud[u] })); jaht.push({ id, nimi, boss, voidetud: n, teada: n > 0, saak }); };
+  // Päevasaare asjad ja kohad tulevad nimekirja siis, kui mõni kangelane on seal käinud või midagi sealset on leitud: enne loevad arvud ainult Loojasaart
+  const paev = (P.kangelased || []).some(K => !!L.baasLahti && L.baasLahti(K)) || [[L.nimega, C.leitud], [L.tykid, C.leitud], [L.margid, C.margid], [L.sidemed, C.sidemed]].some(([T, c]) => Object.keys(T).some(id => T[id].saar && c[id])), read = T => Object.keys(T).filter(id => !T[id].saar || paev);
+  const jaht = []; const pane = (id, nimi, boss) => { if (!paev && L.paevaKohad && L.paevaKohad[id]) return; const n = num(C.jaht[id]), saak = Object.keys(L.nimega).filter(u => L.nimega[u].kust.includes(id)).map(u => ({ id: u, nimi: L.nimega[u].n, liik: L.LIIGID[L.baasid[L.nimega[u].b].liik].n, al: L.nimega[u].al, leitud: !!C.leitud[u] })); jaht.push({ id, nimi, boss, voidetud: n, teada: n > 0, saak }); };
   const nk = (R.lugu && R.lugu.nimegaKoletised) || {}, kohaNimi = {}; for (const n in L.NIMEGA_KOHT) if (nk[n]) kohaNimi[L.NIMEGA_KOHT[n]] = nk[n].nimi; for (const id in L.bossid) pane(id, L.bossid[id], 1); for (const id in L.lisakohad) pane(id, kohaNimi[id] || L.lisakohad[id], 0); for (const id in L.nimegaSaak) pane(id, (nk[id] && nk[id].nimi) || id, 0);
   const loe = (o, c) => Object.keys(o).filter(id => c[id]).length;
-  return { nimega: Object.keys(L.nimega).map(id => ({ id, nimi: L.nimega[id].n, leitud: !!C.leitud[id], osi: num(C.malestused[id]) })), seitse: Object.keys(L.seitse).map(id => ({ id, nimi: num(C.malestused[id]) >= 3 || C.nimed[id] ? L.seitse[id].n : L.seitse[id].nimetu, leitud: !!C.leitud[id], osi: num(C.malestused[id]) })),
-    komplektid: Object.keys(L.komplektid).filter(k => k !== 'seitse').map(k => ({ id: k, nimi: L.komplektid[k].n, lugu: L.komplektid[k].lugu, tykid: Object.keys(L.komplektid[k].tykid).map(t => ({ id: t, nimi: L.tykid[t].n, leitud: !!C.leitud[t] })) })),
-    sidemed: Object.keys(L.sidemed).map(id => ({ id, nimi: L.sidemed[id].n, liik: L.SIDELIIGID[L.sidemed[id].liik], leitud: !!C.sidemed[id], talud: C.sidemed[id] ? L.sidemed[id].talud : null, miks: C.sidemed[id] ? L.sidemed[id].miks : null })), margid: Object.keys(L.margid).map(id => ({ id, nimi: L.margid[id].n, leitud: !!C.margid[id], n: num(P.marked && P.marked[id]) })), taevavaed: Object.keys(L.taevavaed).map(id => ({ id, nimi: L.taevavaed[id].n, leitud: !!C.taevad[id] })), jaht,
-    kokku: { nimega: [loe(L.nimega, C.leitud), Object.keys(L.nimega).length], parandid: [loe(L.tykid, C.leitud), Object.keys(L.tykid).length], sidemed: [loe(L.sidemed, C.sidemed), Object.keys(L.sidemed).length], seitse: [loe(L.seitse, C.leitud), 7] } };
+  return { nimega: read(L.nimega).map(id => ({ id, nimi: L.nimega[id].n, leitud: !!C.leitud[id], osi: num(C.malestused[id]) })), seitse: Object.keys(L.seitse).map(id => ({ id, nimi: num(C.malestused[id]) >= 3 || C.nimed[id] ? L.seitse[id].n : L.seitse[id].nimetu, leitud: !!C.leitud[id], osi: num(C.malestused[id]) })),
+    komplektid: read(L.komplektid).filter(k => k !== 'seitse').map(k => ({ id: k, nimi: L.komplektid[k].n, lugu: L.komplektid[k].lugu, tykid: Object.keys(L.komplektid[k].tykid).map(t => ({ id: t, nimi: L.tykid[t].n, leitud: !!C.leitud[t] })) })),
+    sidemed: read(L.sidemed).map(id => ({ id, nimi: L.sidemed[id].n, liik: L.SIDELIIGID[L.sidemed[id].liik], leitud: !!C.sidemed[id], talud: C.sidemed[id] ? L.sidemed[id].talud : null, miks: C.sidemed[id] ? L.sidemed[id].miks : null })), margid: read(L.margid).map(id => ({ id, nimi: L.margid[id].n, leitud: !!C.margid[id], n: num(P.marked && P.marked[id]) })), taevavaed: Object.keys(L.taevavaed).map(id => ({ id, nimi: L.taevavaed[id].n, leitud: !!C.taevad[id] })), jaht,
+    kokku: { nimega: [loe(L.nimega, C.leitud), read(L.nimega).length], parandid: [loe(L.tykid, C.leitud), read(L.tykid).length], sidemed: [loe(L.sidemed, C.sidemed), read(L.sidemed).length], seitse: [loe(L.seitse, C.leitud), 7] } };
 };
 
 /* ================= Langetus ================= */
@@ -470,21 +495,22 @@ const kohane = (K, e) => { const l = L.LIIGID[L.liik(e)]; if ((l.klass && l.klas
 const yksEse = (o, h, allikas, vahim) => {
   const { rnd, K } = o, klass = K ? K.klass : null, tark = rnd() < .65, tase = P2(o.tase + rnd.kaal([[20, -1], [50, 0], [24, 1], [6, 2]]) + num(allikas && allikas.lisa), 1, L.T_MAX), S = K ? onn(K) : { n4: 0, n2: 0 };
   const abi = { v: 1 + Math.max(0, num(S.n2) - 45) / 30, n: 1 + Math.max(0, num(S.n4) - 260) / 160 }; let r = valiHaruldus(rnd, h, L.leiuKordaja(o.leid) * (1 + .35 * num(o.raskus)), abi, tase); if (vahim !== undefined && r < vahim) r = vahim;
-  if (K && L.kannab(K, 'hobunael')) { S.naelu = num(S.naelu) + 1; const u = PESAD.map(p => K.varustus[p]).find(e => e && e.u === 'hobunael'), n = L.nimega.hobunael.p[P2(num(u && u.malu && u.malu.o), 1, 3) - 1][0]; if (S.naelu >= n) { S.naelu = 0; r = Math.min(5, r + 1); if (r === 3 && rnd() < .5) r = 4; } }
+  if (K && L.kannab(K, 'hobunael')) { S.naelu = num(S.naelu) + 1; const u = PESAD.map(p => K.varustus[p]).find(e => e && e.u === 'hobunael'), n = L.nimega.hobunael.p[(u ? osaNr(u) : 1) - 1][0]; if (S.naelu >= n) { S.naelu = 0; r = Math.min(5, r + 1); if (r === 3 && rnd() < .5) r = 4; } }
+  const kuld = r >= 1 && r <= 4 && !!L.paevasaarel && L.paevasaarel(K) && rnd() < KULLAOSA;
   const kl = tark ? klass : rnd.vali(KLASSID); let e = null;
-  if (r === 4 || r === 5) { const u = r === 5 && rnd() < .4 ? null : valiNimega(rnd, tase, klass, null, allikas, K); e = u ? L.tee({ u, h: r, tase, K, klass: kl, rnd }) : L.tee({ h: r === 5 ? 5 : 2, tase, K, klass: kl, rnd, liik: L.valiLiik(rnd, kl, K) }); if (r === 5 && !u) { /* vägev taevarauast */ } }
-  else if (r === 3) { const u = valiTykk(rnd, tase, klass, null, K); e = u ? L.tee({ u, h: 3, tase, K, klass: kl, rnd }) : L.tee({ h: 2, tase, K, klass: kl, rnd, liik: L.valiLiik(rnd, kl, K) }); }
+  if (r === 4 || r === 5) { const u = r === 5 && rnd() < .4 ? null : valiNimega(rnd, tase, klass, null, allikas, K); e = u ? L.tee({ u, h: r, tase, K, klass: kl, rnd, kuld }) : L.tee({ h: r === 5 ? 5 : 2, tase, K, klass: kl, rnd, kuld, liik: L.valiLiik(rnd, kl, K) }); if (r === 5 && !u) { /* vägev taevarauast */ } }
+  else if (r === 3) { const u = valiTykk(rnd, tase, klass, null, K); e = u ? L.tee({ u, h: 3, tase, K, klass: kl, rnd, kuld }) : L.tee({ h: 2, tase, K, klass: kl, rnd, kuld, liik: L.valiLiik(rnd, kl, K) }); }
   else {
-    e = L.tee({ h: r, tase, klass: kl, K: null, rnd, liik: L.valiLiik(rnd, kl, tark ? K : null, tark ? 1 : 2.2) });
+    e = L.tee({ h: r, tase, klass: kl, K: null, kus: K, rnd, kuld, liik: L.valiLiik(rnd, kl, tark ? K : null, tark ? 1 : 2.2) });
     // pikalt pole midagi paremat leitud: esemest tehakse mitu ja maha kukub see, mis kangelasele kõige rohkem sobib
-    if (K && r >= 1 && tark && num(S.np) > 80) { let hea = kohane(K, e); for (let i = Math.min(6, 1 + Math.floor((S.np - 80) / 25)); i > 0; i--) { const x = L.tee({ h: r, tase, klass, K: null, rnd, liik: L.valiLiik(rnd, klass, K) }), v = kohane(K, x); if (v > hea) { hea = v; e = x; } } }
+    if (K && r >= 1 && tark && num(S.np) > 80) { let hea = kohane(K, e); for (let i = Math.min(6, 1 + Math.floor((S.np - 80) / 25)); i > 0; i--) { const x = L.tee({ h: r, tase, klass, K: null, kus: K, rnd, kuld, liik: L.valiLiik(rnd, klass, K) }), v = kohane(K, x); if (v > hea) { hea = v; e = x; } } }
   }
   if (K && e.h >= 1 && kohane(K, e) > .015) S.np = 0;
   if (K && e) { const sobiv = !L.LIIGID[L.liik(e)].klass || L.LIIGID[L.liik(e)].klass === klass; if (e.h >= 4) S.n4 = 0; if (e.h >= 3 || (e.h === 2 && sobiv)) S.n2 = 0; } return e;
 };
 /* Kangelase päris esimene suur kirst: vägev ese, mis sobib talle kohe ja on praegusest selgelt parem (tuntud, et arvud oleksid kohe näha) */
-const esmaleid = q => { const K = q.K, t = P2(Math.min(q.tase, num(K.tase) + 2), 1, L.T_MAX); let hea = null, parim = -9; for (let i = 0; i < 7; i++) { const e = L.tee({ h: 2, tase: t, klass: K.klass, rnd: q.rnd, liik: L.valiLiik(q.rnd, K.klass, K), tundmatu: 0, neetud: false }), v = kohane(K, e); if (v > parim) { parim = v; hea = e; } } onn(K).n2 = 0; onn(K).np = 0; return hea; };
-const valiMark = (rnd, tase) => rnd.kaal(Object.keys(L.margid).map(id => [L.margid[id].w * (tase < 8 && (id === 'tuhja' || id === 'koidu') ? .3 : 1), id]));
+const esmaleid = q => { const K = q.K, t = P2(Math.min(q.tase, num(K.tase) + 2), 1, L.T_MAX); let hea = null, parim = -9; for (let i = 0; i < 7; i++) { const e = L.tee({ h: 2, tase: t, klass: K.klass, kus: K, rnd: q.rnd, liik: L.valiLiik(q.rnd, K.klass, K), tundmatu: 0, neetud: false }), v = kohane(K, e); if (v > parim) { parim = v; hea = e; } } onn(K).n2 = 0; onn(K).np = 0; return hea; };
+const valiMark = (rnd, tase, K) => rnd.kaal(Object.keys(L.margid).map(id => [L.margid[id].w * (tase < 8 && (id === 'tuhja' || id === 'koidu') ? .3 : 1) * saareKaal(L.margid[id], K, id), id]).filter(q => q[0] > 0));
 L.valiMark = valiMark;
 const jookVaja = (K, l) => (K && K.joogid && num(K.joogid[l]) >= 5 ? .35 : K && K.joogid && num(K.joogid[l]) <= 1 ? 1.7 : 1);
 L.langetus = o => {
@@ -492,19 +518,19 @@ L.langetus = o => {
   const allikas = { t: o.t, boss: bossId, koht: eliit === 3 ? nimegaKoht(o, ala) : null, lisa: bossId ? 1 : eliit === 3 ? 1 : 0 }; if (K) { const S = onn(K); S.n4 = num(S.n4) + 1; S.n2 = num(S.n2) + 1; S.np = num(S.np) + 1; S.kokku = num(S.kokku) + 1; }
   if (bossId) {
     const esimene = K && !(enda(K).bossid && enda(K).bossid[bossId]) && !num(onn(K)['b_' + bossId]); if (K) onn(K)['b_' + bossId] = num(onn(K)['b_' + bossId]) + 1; if (esimene) { const u = valiNimega(rnd, Math.max(t + 1, 6), K.klass, null, allikas, K); if (u) { v.push(L.tee({ u, h: bossId === 'vanapaike' ? 5 : 4, tase: t + 1, K, klass: K.klass, rnd })); onn(K).n4 = 0; } }          // Vana Päike annab esimesel korral kindlasti taevaraua eseme
-    v.push(yksEse(q, F.boss.h, allikas, 2)); for (let i = 0; i < 3; i++) v.push(yksEse(q, F.boss.h, allikas)); for (let i = 0; i < 4; i++) v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(1.6, 3)) }); v.push({ jook: 'elu' }, { jook: rnd() < .5 ? 'elu' : 'vagi' }, { mark: valiMark(rnd, t) }, { tooraine: 'hing', n: 1 }); if (rnd() < (esimene ? 1 : .22) && t >= 13) v.push({ tooraine: 'taevas', n: 1 }); return v.filter(Boolean);
+    v.push(yksEse(q, F.boss.h, allikas, 2)); for (let i = 0; i < 3; i++) v.push(yksEse(q, F.boss.h, allikas)); for (let i = 0; i < 4; i++) v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(1.6, 3)) }); v.push({ jook: 'elu' }, { jook: rnd() < .5 ? 'elu' : 'vagi' }, { mark: valiMark(rnd, t, K) }, { tooraine: 'hing', n: 1 }); if (rnd() < (esimene ? 1 : .22) && t >= 13) v.push({ tooraine: 'taevas', n: 1 }); return v.filter(Boolean);
   }
-  if (eliit === 3) { const S = K ? onn(K) : {}, id = 'n_' + (o.nid || allikas.koht || o.t), esimene = K && !S[id]; if (K) S[id] = 1; v.push(yksEse(q, F.nimega.h, allikas, 2)); if (esimene && rnd() < .15) { const u = valiNimega(rnd, t + 1, K.klass, null, allikas, K); if (u) { v.push(L.tee({ u, h: 4, tase: t + 1, K, klass: K.klass, rnd })); S.n4 = 0; } } v.push(yksEse(q, F.eliit.h, allikas)); for (let i = 0; i < 2; i++) v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(1.4, 2.4)) }); if (rnd() < (esimene ? .5 : .2)) v.push({ mark: valiMark(rnd, t) }); if (rnd() < .2) v.push({ tooraine: 'hing', n: 1 }); if (rnd() < .6) v.push({ jook: 'elu' }); return v.filter(Boolean); }
-  if (eliit) { const n = eliit > 1 ? 2 : 1; v.push(yksEse(q, F.eliit.h, allikas, 1)); if (rnd() < (n > 1 ? .6 : .15) * Math.min(1, L.TASEKASV(t) + .1)) v.push(yksEse(q, F.eliit.h, allikas)); v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(1, 2)) }); if (rnd() < .02 * n) v.push({ mark: valiMark(rnd, t) }); if (rnd() < .2) v.push({ tooraine: rnd() < .6 ? 'raud' : 'kiri', n: 1 }); if (rnd() < .3) v.push({ jook: rnd() < .7 ? 'elu' : 'vagi' }); return v.filter(Boolean); }
-  const f = F.tavaline; if (rnd() < f.ese * L.TASEKASV(t)) v.push(yksEse(q, f.h, allikas)); if (rnd() < f.taaler) v.push({ taaler: Math.max(1, Math.round(L.TAALER(t) * rnd.v(.6, 1.4))) }); { const l = rnd() < .68 ? 'elu' : 'vagi'; if (rnd() < f.jook * jookVaja(K, l)) v.push({ jook: l }); } if (rnd() < f.mark) v.push({ mark: valiMark(rnd, t) }); if (rnd() < f.too) v.push({ tooraine: rnd() < .55 ? 'raud' : 'kiri', n: 1 }); return v.filter(Boolean);
+  if (eliit === 3) { const S = K ? onn(K) : {}, id = 'n_' + (o.nid || allikas.koht || o.t), esimene = K && !S[id]; if (K) S[id] = 1; v.push(yksEse(q, F.nimega.h, allikas, 2)); if (esimene && rnd() < .15) { const u = valiNimega(rnd, t + 1, K.klass, null, allikas, K); if (u) { v.push(L.tee({ u, h: 4, tase: t + 1, K, klass: K.klass, rnd })); S.n4 = 0; } } v.push(yksEse(q, F.eliit.h, allikas)); for (let i = 0; i < 2; i++) v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(1.4, 2.4)) }); if (rnd() < (esimene ? .5 : .2)) v.push({ mark: valiMark(rnd, t, K) }); if (rnd() < .2) v.push({ tooraine: 'hing', n: 1 }); if (rnd() < .6) v.push({ jook: 'elu' }); return v.filter(Boolean); }
+  if (eliit) { const n = eliit > 1 ? 2 : 1; v.push(yksEse(q, F.eliit.h, allikas, 1)); if (rnd() < (n > 1 ? .6 : .15) * Math.min(1, L.TASEKASV(t) + .1)) v.push(yksEse(q, F.eliit.h, allikas)); v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(1, 2)) }); if (rnd() < .02 * n) v.push({ mark: valiMark(rnd, t, K) }); if (rnd() < .2) v.push({ tooraine: rnd() < .6 ? 'raud' : 'kiri', n: 1 }); if (rnd() < .3) v.push({ jook: rnd() < .7 ? 'elu' : 'vagi' }); return v.filter(Boolean); }
+  const f = F.tavaline; if (rnd() < f.ese * L.TASEKASV(t)) v.push(yksEse(q, f.h, allikas)); if (rnd() < f.taaler) v.push({ taaler: Math.max(1, Math.round(L.TAALER(t) * rnd.v(.6, 1.4))) }); { const l = rnd() < .68 ? 'elu' : 'vagi'; if (rnd() < f.jook * jookVaja(K, l)) v.push({ jook: l }); } if (rnd() < f.mark) v.push({ mark: valiMark(rnd, t, K) }); if (rnd() < f.too) v.push({ tooraine: rnd() < .55 ? 'raud' : 'kiri', n: 1 }); return v.filter(Boolean);
 };
 /* Nimega koletise saak: tema enda nimekiri, lisakoha nimekiri või (tundmatu nime puhul) alati sama koha oma */
-const nimegaKoht = (o, ala) => { if (o.nid && L.NIMEGA_KOHT[o.nid]) return L.NIMEGA_KOHT[o.nid]; if (o.nid && L.nimegaSaak[o.nid]) return o.nid; if (ala && L.lisakohad[ala]) return ala; const k = Object.keys(L.nimegaSaak), s = o.nid || o.nimi || o.t; return s ? k[R.rasi(String(s)) % k.length] : null; };
+const nimegaKoht = (o, ala) => { if (o.nid && L.NIMEGA_KOHT[o.nid]) return L.NIMEGA_KOHT[o.nid]; if (o.nid && L.nimegaSaak[o.nid]) return o.nid; if (ala && L.lisakohad[ala]) return ala; const k = L.nimegaVanad || Object.keys(L.nimegaSaak), s = o.nid || o.nimi || o.t; return s ? k[R.rasi(String(s)) % k.length] : null; };
 L.nimegaKoht = nimegaKoht;
 L.kirst = o => {
   const v = [], rnd = o.rnd || juhuRnd(), K = o.K || null, t = P2(Math.round(num(o.tase) || 1), 1, 99), suur = o.liik === 'kirst_suur', h = suur ? L.SAGEDUS.suur.h : L.SAGEDUS.kirst.h, q = { rnd, K, tase: Math.min(t, L.T_MAX), leid: o.leid !== undefined ? o.leid : 0, raskus: o.raskus };
   const esmane = suur && K && !num(onn(K).suuri); if (suur && K) onn(K).suuri = num(onn(K).suuri) + 1;
-  if (suur) { v.push(esmane ? esmaleid(q) : yksEse(q, h, { lisa: 1 }, rnd() < .5 ? 2 : 1), yksEse(q, h, {}, 1)); v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(2, 3.5)) }, { taaler: Math.round(L.TAALER(t) * rnd.v(1, 2)) }); if (rnd() < .22) v.push({ mark: valiMark(rnd, t) }); if (rnd() < .3) v.push({ tooraine: rnd() < .85 ? 'kiri' : 'hing', n: 1 }); } else { if (rnd() < .85 * Math.min(1, L.TASEKASV(t) + .15)) v.push(yksEse(q, h, {})); v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(1, 2.2)) }); if (rnd() < .05) v.push({ mark: valiMark(rnd, t) }); if (rnd() < .2) v.push({ tooraine: rnd() < .5 ? 'raud' : 'kiri', n: 1 }); }
+  if (suur) { v.push(esmane ? esmaleid(q) : yksEse(q, h, { lisa: 1 }, rnd() < .5 ? 2 : 1), yksEse(q, h, {}, 1)); v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(2, 3.5)) }, { taaler: Math.round(L.TAALER(t) * rnd.v(1, 2)) }); if (rnd() < .22) v.push({ mark: valiMark(rnd, t, K) }); if (rnd() < .3) v.push({ tooraine: rnd() < .85 ? 'kiri' : 'hing', n: 1 }); } else { if (rnd() < .85 * Math.min(1, L.TASEKASV(t) + .15)) v.push(yksEse(q, h, {})); v.push({ taaler: Math.round(L.TAALER(t) * rnd.v(1, 2.2)) }); if (rnd() < .05) v.push({ mark: valiMark(rnd, t, K) }); if (rnd() < .2) v.push({ tooraine: rnd() < .5 ? 'raud' : 'kiri', n: 1 }); }
   if (rnd() < .4) v.push({ jook: rnd() < .7 ? 'elu' : 'vagi' }); return v.filter(Boolean);
 };
 
@@ -529,6 +555,7 @@ L.kontrolli = e => {
   if (Array.isArray(e.neetud)) { const v = e.neetud.slice(0, 8).map(m => modOk(m, t)).filter(Boolean); if (v.length) { n.neetud = v; if (L.needused[e.nid]) { n.nid = e.nid; n.neetudHea = Math.round(R.arv(e.neetudHea, 0, v.length, Math.min(v.length, L.needused[e.nid].hea.length))); } } }
   if (Array.isArray(e.kandja) && L.KANDJAD.includes(e.kandja[0]) && L.margid[e.kandja[1]]) n.kandja = [e.kandja[0], e.kandja[1]]; if (e.karast === 1 || e.karast === -1) n.karast = e.karast; if (e.tundmatu) { n.tundmatu = 1; if (e.tn) n.tn = Math.floor(R.arv(e.tn, 0, TUNDMATU_N - 1, 0)); } if (e.algne) n.algne = 1; if (e.lukus) n.lukus = 1; if (e.relvast) n.relvast = 1; if (e.nou) n.nou = Math.round(R.arv(e.nou, 1, 50, 1)); if (typeof e.kootud === 'string' && L.kirjad[e.kootud]) n.kootud = e.kootud; if (e.koo) n.koo = Math.round(R.arv(e.koo, 0, 99, 0)); if (e.taien) n.taien = Math.round(R.arv(e.taien, 0, 99, 0)); if (e.lisatud) n.lisatud = Math.round(R.arv(e.lisatud, 0, 9, 0));
   if (e.valik && Array.isArray(e.valik.v) && typeof e.valik.ki === 'string' && n.ki.includes(e.valik.ki)) { const v = e.valik.v.filter(q => q && L.kirjad[q.ki] && Array.isArray(q.m)).map(q => ({ ki: q.ki, m: q.m.map(m => modOk(m, t)).filter(Boolean) })).filter(q => q.m.length).slice(0, 3); if (v.length) n.valik = { ki: e.valik.ki, v }; }
+  if (e.kuld || (u && u.kuld)) kullaks(n);
   if (n.h === 1 && !L.kirju(n) && e.b !== 'long') n.h = 0; if (n.h === 2 || n.h === 5) { if (puhasNimi(e.nimi)) n.nimi = e.nimi; } n.nimi = L.nimeta(n); n.hind = L.vaartus(n); return n;
 };
 /* yle: siia lähevad esemed, mis ruutudesse ei mahu */
@@ -541,11 +568,22 @@ L.ootelt = P => { const enne = Array.isArray(P.ootel) ? P.ootel : []; if (!Array
 /* Kangelase esemed korda: vigased parandatakse või visatakse ära, korduvad jäävad ühekordseks */
 L.kontrolliK = (K, nahtud, yle) => {
   if (!K || typeof K !== 'object') return K; nahtud = nahtud || {}; const W = K.varustus && typeof K.varustus === 'object' ? K.varustus : {}, v = {}; for (const p of ['pea', 'keha', 'kasi', 'jalg', 'voo', 'solg', 'sorm1', 'sorm2', 'relv', 'vasak']) { let e = L.kontrolli(W[p]); if (e && (nahtud[e.id] || !L.pesad(e).includes(p) || (L.LIIGID[L.liik(e)].klass && L.LIIGID[L.liik(e)].klass !== K.klass))) e = null; if (e) nahtud[e.id] = 1; v[p] = e; } if (v.relv && v.vasak && L.kaheKae(v.relv)) { v.vasak = null; }
-  K.varustus = v; K.kott = kontrolliRuudustik(K.kott, 10, 6, nahtud, yle); K.taaler = Math.floor(R.arv(K.taaler, 0, 1e9, 0)); const E = edu(K); if (E.onn && typeof E.onn !== 'object') delete E.onn; if (Array.isArray(E.myydud)) E.myydud = E.myydud.map(L.kontrolli).filter(e => e && !nahtud[e.id]).slice(-L.MYYDUID); else delete E.myydud; for (const k of ['leitud', 'malestused', 'sidemed', 'taevad', 'needused', 'jaht']) if (E[k] !== undefined && (typeof E[k] !== 'object' || E[k] === null || Array.isArray(E[k]))) E[k] = {}; return K;
+  K.varustus = v; K.kott = kontrolliRuudustik(K.kott, 10, 6, nahtud, yle); K.taaler = Math.floor(R.arv(K.taaler, 0, 1e9, 0)); const E = edu(K); if (E.onn && typeof E.onn !== 'object') delete E.onn; if (Array.isArray(E.myydud)) E.myydud = E.myydud.map(L.kontrolli).filter(e => e && !nahtud[e.id]).slice(-L.MYYDUID); else delete E.myydud; for (const k in E) if (/^pood_/.test(k) && E[k] && Array.isArray(E[k].kaup)) E[k].kaup = E[k].kaup.filter(q => q && (!q.e || (q.e = L.kontrolli(q.e)))); for (const k of ['leitud', 'malestused', 'sidemed', 'taevad', 'needused', 'jaht']) if (E[k] !== undefined && (typeof E[k] !== 'object' || E[k] === null || Array.isArray(E[k]))) E[k] = {}; return K;
 };
 L.kontrolliP = P => {
   if (!P || typeof P !== 'object') return P; const nahtud = {}, yle = []; for (const K of Array.isArray(P.kangelased) ? P.kangelased : []) L.kontrolliK(K, nahtud, yle); P.aidakast = kontrolliRuudustik(P.aidakast, 10, 12, nahtud, yle);
   P.ootel = (Array.isArray(P.ootel) ? P.ootel : []).map(L.kontrolli).filter(e => e && !nahtud[e.id] && (nahtud[e.id] = 1)).concat(yle); L.ootelt(P); const m = {}; for (const id in P.marked && typeof P.marked === 'object' ? P.marked : {}) if (L.margid[id]) { const n = Math.floor(R.arv(P.marked[id], 0, 999, 0)); if (n > 0) m[id] = n; } P.marked = m; const t = P.tooraine && typeof P.tooraine === 'object' ? P.tooraine : {}; P.tooraine = {}; for (const id in L.tooraine) P.tooraine[id] = Math.floor(R.arv(t[id], 0, 9999, 0)); return P;
+};
+/* ---------- Varu vana lehe vastu ----------
+   Vana leht (kuni 1.28) viskab lugedes ära esemed ja märgid, mida ta ei tunne. Sellepärast on Päevasaare asjad salvestuses ka väljal seaded.varu: seadeid hoiab vana leht muutmata alles (kontole need ei lähe).
+   L.varu(P) → välja sisu; L.varust(P, v) paneb puuduvad asjad oma kohale tagasi (enne kontrolli) ja tagastab nende arvu. */
+const saar2 = (T, id) => !!id && (T[id] || {}).saar > 1, vooras = e => !!e && (saar2(L.baasid, e.b) || saar2(L.nimega, e.u) || saar2(L.tykid, e.tk));
+L.varu = P => { const k = {}, m = {}; for (const K of P.kangelased) { const s = {}; for (const p in K.varustus) if (vooras(K.varustus[p])) s[p] = K.varustus[p]; k[K.id] = { s, kott: K.kott.filter(q => vooras(q.e)), hoiul: ((K.edu || {}).hoiul || []).filter(vooras) }; } for (const id in P.marked) if (saar2(L.margid, id)) m[id] = P.marked[id]; return { k, kast: P.aidakast.filter(q => vooras(q.e)), ootel: P.ootel.filter(vooras), m }; };
+L.varust = (P, v) => {
+  if (!v || typeof v !== 'object') return 0; const on2 = new Set(), arr = a => (Array.isArray(a) ? a : []), E = K => arr((K.edu || {}).hoiul); for (const K of P.kangelased) for (const e of Object.values(K.varustus || {}).concat(arr(K.kott).map(q => q && q.e), E(K))) if (e) on2.add(e.id); for (const e of arr(P.aidakast).map(q => q && q.e).concat(arr(P.ootel))) if (e) on2.add(e.id);
+  let n = 0; const uus = e => (vooras(e) && !on2.has(e.id) ? (on2.add(e.id), ++n) : 0);
+  for (const K of P.kangelased) { const x = (v.k || {})[K.id]; if (!x) continue; for (const p in x.s) if (uus(x.s[p])) { if (K.varustus && !K.varustus[p]) K.varustus[p] = x.s[p]; else P.ootel.push(x.s[p]); } for (const q of arr(x.kott)) if (uus(q.e)) K.kott.push(q); for (const e of arr(x.hoiul)) if (uus(e)) P.ootel.push(e); }
+  for (const q of arr(v.kast)) if (uus(q.e)) P.aidakast.push(q); for (const e of arr(v.ootel)) if (uus(e)) P.ootel.push(e); for (const id in v.m) if (saar2(L.margid, id) && !(P.marked[id] > 0)) { P.marked[id] = v.m[id]; n++; } return n;
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

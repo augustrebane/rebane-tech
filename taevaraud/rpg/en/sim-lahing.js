@@ -4,7 +4,7 @@
 (function (G) {
 const R = G.RPG = G.RPG || {}, Q = R.reeglid = R.reeglid || {};
 const OSAD = R.simOsad = R.simOsad || {};
-const VS = { koolnu: 'vsKoolnu', loom: 'vsLoom', olend: 'vsOlend', raud: 'vsRaud', nimetu: 'vsNimetu' }, PI = Math.PI, TAU = PI * 2, H = Math.hypot;
+const VS = { koolnu: 'vsKoolnu', loom: 'vsLoom', olend: 'vsOlend', raud: 'vsRaud', nimetu: 'vsNimetu', unetu: 'vsUnetu' }, PI = Math.PI, TAU = PI * 2, H = Math.hypot;
 const vahe = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 /* Staatuste reeglid mängijale (liidese vihjetekstid) */
 Q.STAATUSED = {

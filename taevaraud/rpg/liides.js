@@ -69,8 +69,16 @@ U.loo = (konteiner, mang) => {
     for (const [k, n, s, v] of [['voo-tume', 'taht', 3, 'tume'], ['voo-must', 'hammas', 3, 'must'], ['voo-kuld', 'hammas', 3, 'kuld'], ['voo-huum', 'hammas', 3, 'huum'], ['voo-madar', 'romb', 3, 'madar'], ['voo-kitsas', 'kitsas', 3, 'tume']]) j.style.setProperty('--p-' + k, 'url("' + P.vooUrl(n, s, v) + '")'); };
   L.pildid();
   /* kunstniku pakid laeb liides ise, kui neid veel ei ole; puuduv fail ei ole viga */
+  /* Kummal saarel kangelane on (1 | 2) ja kes seal seda tööd teeb: { id, n, o, os, le, tais, taiso }, nimed käänetes failis lugu.js. Laasi või Oti sepikoda, Elli või Kreeda laud */
+  L.saareNr = () => (R.maailm && R.maailm.saar && mang.K && mang.K.edu ? R.maailm.saar(mang.ala ? mang.ala.id : mang.K.edu.ala) : 1);
+  L.kes = roll => (R.lugu && R.lugu.kes ? R.lugu.kes(mang.K, roll, L.saareNr()) : { id: '', n: '', o: '', os: '', le: '', tais: '', taiso: '' });
+  /* Selle saare kodu: { id, kohas: 'Koidu külas', kohta: 'Koidu külla' } */
+  L.kodu = () => R.maailm.kodu(mang.ala ? mang.ala.id : mang.K && mang.K.edu ? mang.K.edu.ala : '');
   const pakkiEiOle = {}; L.pakk = id => { if (R.pakid && R.pakid[id]) return Promise.resolve(true); if (!R.lae || pakkiEiOle[id]) return Promise.resolve(false); return R.lae(['rpg/kunst/' + id + '.js']).then(() => !!(R.pakid && R.pakid[id]), () => { pakkiEiOle[id] = 1; return false; }); };
-  L.pakid = () => { for (const id of ['liidesepildid', 'oskusikoonid', 'ikoonid']) L.pakk(id).then(on => { if (!on || !L.elus) return; P.lehed(id, () => { if (!L.elus) return; if (id === 'liidesepildid') L.pildid(); if (U.uuedPildid) U.uuedPildid(id); L.uuenda(); }); }); };
+  const pakkKohale = id => L.pakk(id).then(on => { if (!on || !L.elus) return; P.lehed(id, () => { if (!L.elus) return; if (id === 'liidesepildid') L.pildid(); if (U.uuedPildid) U.uuedPildid(id); L.uuenda(); }); });
+  L.pakid = () => { for (const id of ['liidesepildid', 'oskusikoonid', 'ikoonid']) pakkKohale(id); L.pakid2(); };
+  /* Teise saare esemete pildid laetakse alles siis, kui mõni kangelane on sinna jõudmas (tase 36); teised neid ei vaja */
+  let teised = 0; L.pakid2 = () => { if (teised || !R.maailm || !R.maailm.alad || !R.maailm.alad[R.maailm.SAARED[2].kodu] || !((mang.profiil && mang.profiil.kangelased) || []).some(K => K && K.tase >= 36)) return; teised = 1; pakkKohale('ikoonid2'); };
 
   /* Suurel ekraanil (alates 1560 px laiusest) suureneb kogu liides tervikuna: L.z on kordaja, L.W ja L.H on liidese enda pikslid.
      Juurele langevad sündmused ja mootori ekraanipunktid on päris pikslites; L.px, L.rk ja L.ekr teisendavad need liidese piksliteks. */

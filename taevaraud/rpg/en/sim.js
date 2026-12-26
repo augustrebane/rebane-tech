@@ -80,7 +80,7 @@ class Sim {
     const d = R.koletised[t]; if (!d) return null; v = v || {}; const eliit = d.boss ? 0 : R.piira(Math.round(num(v.eliit)), 0, 3), p = this.ruum.lahivaba(num(x), num(y), d.lend ? LENDAB : KAIB, 8) || { x: num(x), y: num(y) }, E = ELIIT[eliit];
     const o = this._olend({ kes: v.kes || 'kuri', t, kunst: d.kunst || t, x: p.x, y: p.y, r: (d.r || .35) * E.m, m: (d.m || 1) * E.m, liik: d.liik, def: d, eliit, nimi: v.nimi || '', mask: d.lend ? LENDAB : KAIB, kaal: (d.kaal || 1) * E.m, suund: v.suund === undefined ? this.rnd() * TAU : num(v.suund) * PI / 4, tase: Math.max(1, Math.round(num(v.tase) || this.tase + E.tase)) });
     o.x = p.x; o.y = p.y; o.kodu = { x: p.x, y: p.y }; o.grupp = v.grupp === undefined ? null : v.grupp; o.meel = v.meel || null; o.rada = Array.isArray(v.rada) && v.rada.length > 1 && v.rada.every(q => q && isFinite(Array.isArray(q) ? q[0] + q[1] : q.x + q.y)) ? v.rada : null; o.nid = v.nid || null; o.annab = v.annab || null; o.boss = d.boss ? 1 : 0; if (d.lend) o.z = d.lend === true ? 1.2 : d.lend;
-    const RA = this.RA, k = num(v.korda) || 1; o.rk = Math.min(o.r, o.boss ? .95 : .48); if (this.ruum.vabasta(o)) { o.kodu.x = o.x; o.kodu.y = o.y; } o.elu = o.eluMax = Math.max(1, Q.koletiseElu(o.tase) * (d.elu || 1) * (1 + (E.elu - 1) * Math.min(1, .5 + o.tase * .06) / Math.max(1, Math.pow(d.elu || 1, .7))) * RA.elu * k); o.kahju = Q.koletiseKahju(o.tase) * (d.kahju || 1) * (1 + (E.kahju - 1) / Math.max(1, d.kahju || 1)) * RA.kahju; o.kaitse = Q.KOVER.C(o.tase) * .35 * (d.kaitse === undefined ? .5 : d.kaitse); o.vastu = {}; for (const l of Q.LIIGID) o.vastu[l] = Math.min(85, (d.vastu && d.vastu[l]) || 0) + (l === 'raud' ? 0 : ((d.vastu && d.vastu[l]) || 0) >= 0 ? RA.vastu : 0); o.kiirus = (d.kiirus || 2) * RA.kiirus * (.94 + this.rnd() * .12); o.tempo = RA.kiirus;
+    const RA = this.RA, k = (num(v.korda) || 1) * R.vari.elu(this, d); o.rk = Math.min(o.r, o.boss ? .95 : .48); if (this.ruum.vabasta(o)) { o.kodu.x = o.x; o.kodu.y = o.y; } o.elu = o.eluMax = Math.max(1, Q.koletiseElu(o.tase) * (d.elu || 1) * (1 + (E.elu - 1) * Math.min(1, .5 + o.tase * .06) / Math.max(1, Math.pow(d.elu || 1, .7))) * RA.elu * k); o.kahju = Q.koletiseKahju(o.tase) * (d.kahju || 1) * (1 + (E.kahju - 1) / Math.max(1, d.kahju || 1)) * RA.kahju; o.kaitse = Q.KOVER.C(o.tase) * .35 * (d.kaitse === undefined ? .5 : d.kaitse); o.vastu = {}; for (const l of Q.LIIGID) o.vastu[l] = Math.min(85, (d.vastu && d.vastu[l]) || 0) + (l === 'raud' ? 0 : ((d.vastu && d.vastu[l]) || 0) >= 0 ? RA.vastu : 0); o.kiirus = (d.kiirus || 2) * RA.kiirus * (.94 + this.rnd() * .12); o.tempo = RA.kiirus;
     if (o.boss) o.vapMax = d.tasakaal || 34; else if (eliit) o.vapMax = 12 + eliit * 5;
     if (v.varv || d.varv) o.varv = v.varv || d.varv; if (d.kuma) o.kuma = d.kuma; if (d.valgus) o.valgus = Object.assign({}, d.valgus); if (d.labip !== undefined) o.labip = d.labip;
     if (eliit) { const mitu = Math.min((eliit === 1 ? 1 : eliit) + RA.lisa, 1 + Math.floor(o.tase / 4) + RA.lisa), anna = [];      // esimestel tasemetel on lisajõude vähem
@@ -148,7 +148,7 @@ class Sim {
     this._voogT -= dt; if (this._voogT <= 0 && (Math.floor(me.x) !== this.ruum.vx || Math.floor(me.y) !== this.ruum.vy || this._voogUus)) { this._voogT = .18; this._voogUus = 0; let m = this.sobrad.length > 1 ? 12 : 0; for (const o of this.kurjad) if (o.arkvel) m = Math.max(m, 12, Math.abs(o.x - me.x), Math.abs(o.y - me.y)); if (m) this.ruum.vooKoht(me.x, me.y, Math.min(30, Math.ceil(m) + 8)); else { this.ruum.vx = -1; } }      // väli ulatub kaugeima ärkvel olendini ja natuke üle
     this._zet = 0; this._zetK = 0; for (const o of this.kurjad) if (o.tegu) { if (o.tegu.zet > 0) this._zet += o.tegu.zet; else if (o.tegu.zet) this._zetK++; } else { const q = o.ai.tk; if (q && (q.jk > this.aeg || q.jl > this.aeg)) this._zet += o.def.zet || 1; }      // löögijada vahe ja hetk pärast lööki: koht on kinni
     for (let i = 0; i < this.olendid.length; i++) { const o = this.olendid[i]; if (o !== me) this._olendSamm(o, dt); }
-    this._lahuta(dt); this._ohud(dt); this._lasud(dt); this._alad(dt); this._puhvrid(dt); this._hilised(dt); this._maas(dt); this._kohad(dt); if (this.samme % 30 === 0) this._korista();
+    this._lahuta(dt); this._ohud(dt); this._lasud(dt); this._alad(dt); this._puhvrid(dt); this._hilised(dt); this._maas(dt); this._kohad(dt); this._vari(dt); if (this.kaart.lavastus) this.kaart.lavastus(this, dt); if (this.samme % 30 === 0) this._korista();
     for (const e of this._eri) if (e.x.samm) e.x.samm(this, dt, e.p); if (this.koos) this.koos.samm(dt);
     if (me.muundus) { me.muundus.t -= dt; if (me.muundus.t <= 0) { me.muundus = null; me.kunst = this._kunst; this._vaja = 1; } else if (me.kunst !== me.muundus.kunst) { me.kunst = me.muundus.kunst; this._vaja = 1; } }
   }
@@ -269,7 +269,15 @@ class Sim {
 
   /* ---------- Kõndimine, asjad, leiud ---------- */
   mine(x, y) { const me = this.me; if (!isFinite(x) || !isFinite(y) || me.surnud) return false; const t = this.ruum.tee(me.x, me.y, R.piira(x, .1, this.ruum.w - .1), R.piira(y, .1, this.ruum.h - .1), me.mask, me.rk); me.teeSiht = null; if (!t || !t.length) { me.tee = null; return false; } me.tee = t; me.teeT = this.aeg; me.teeX = me.x; me.teeY = me.y; me.teeKinni = 0; return true; }
-  _teeUuesti() { const me = this.me, l = me.tee && me.tee[me.tee.length - 1], s = me.teeSiht; if (l) { this.mine(l.x, l.y); me.teeSiht = s; me.teeKinni = 1; } }
+  /* Kangelane ei liigu, kuigi tee on: otsib uue. Kui ees seisab inimene (külarahvas seisab vahel tee käänaku peal), läheb temast mööda sealt poolt, kust pääseb. */
+  _teeUuesti() {
+    const me = this.me, l = me.tee && me.tee[me.tee.length - 1], s = me.teeSiht; if (!l) return; this.mine(l.x, l.y); me.teeSiht = s; me.teeKinni = 1;
+    const T = me.tee; if (!T) return; let n = null; const dx = T[0].x - me.x, dy = T[0].y - me.y, d = H(dx, dy) || 1;
+    for (const o of this.olendid) { if (o.kes !== 'npc' || o.peidus || (s && s.q === o)) continue; const x = o.x - me.x, y = o.y - me.y, k = H(x, y); if (k < o.r + me.r + .5 && x * dx + y * dy > k * d * .3 && (!n || k < this.d(n, me))) n = o; } if (!n) return;      // ainult see, kes on päriselt ees
+    while (T.length > 1 && H(T[0].x - n.x, T[0].y - n.y) < n.r + me.r + .15) T.shift(); const a = Math.atan2(n.y - me.y, n.x - me.x), V = [];
+    for (const u of [PI / 2, -PI / 2]) for (const k of [.3, .6]) { const r = n.r + me.r + k, x = n.x + Math.cos(a + u) * r, y = n.y + Math.sin(a + u) * r; if (this.ruum.vaba(x, y, me.mask) && this.ruum.otse(me.x, me.y, x, y, me.rk * .85, me.mask)) V.push([H(x - me.x, y - me.y) + H(T[0].x - x, T[0].y - y), x, y]); }
+    V.sort((p, q) => p[0] - q[0]); if (V.length) T.unshift({ x: V[0][1], y: V[0][2] });
+  }
   peatu() { this.me.tee = null; this.me.teeSiht = null; }
   _kaugus(q) { const me = this.me, A = R.ASJAD && R.ASJAD[String(q.p || '').replace(/\d+$/, '')] || {}; const a = A.a ? [A.a[0] / 2, A.a[1] / 2] : [q.r || A.r || 0, q.r || A.r || 0]; return H(Math.max(0, Math.abs(q.x - me.x) - a[0]), Math.max(0, Math.abs(q.y - me.y) - a[1])); }
   kasuta(id) {
@@ -308,12 +316,13 @@ class Sim {
     this.maas.splice(this.maas.indexOf(m), 1); this.teata(e); this.konks('korjas', e, undefined); return true;
   }
   /* Maailm vahetub, kui kangelane astub väljapääsu ringi. Teel loeb ka kogu maa väljapääsu taga (kaart.taga): seal piisab, kui ta ise kolmandik sekundit väljapoole kõnnib.
-     Teel leiu või asja juurde ei vahetu midagi; löögi ajal ja hea leiu kõrval loeb ainult ring, et kaklus ja saak ei jääks poolele teele. */
+     Teel leiu või asja juurde ei vahetu midagi; löögi ajal ja hea leiu kõrval loeb ainult ring, et kaklus ja saak ei jääks poolele teele.
+     Kes juba ringis seisab (luges seal kirja või ütles paadile „veel mitte“), sellel piisab, kui ta kolmandik sekundit väljapoole lükkab. */
   _kohad(dt) {
     const me = this.me; if (me.surnud) return; const T = this.kaart.taga, siht = me.teeSiht, asjale = !!siht && siht.k !== 'valju', kiirus = H(me.kx || 0, me.ky || 0), s = this.sisend, nr = T ? T[Math.floor(me.y) * this.kaart.w + Math.floor(me.x)] : 0;
     for (const v of this.valjad) {
-      const ring = H(v.x - me.x, v.y - me.y) < (v.r || 1); let on = ring && !v.sees && !asjale; v.sees = ring;
-      if (nr && nr === v.nr && !asjale && !me.tegu && !me.syst && !s.lyo && !this._all && kiirus > .8 && me.kx * v.a + me.ky * v.b > kiirus * .3 && !this.maas.some(m => m.ese && m.ese.h > 0 && H(m.x - me.x, m.y - me.y) < 4)) { v.t += Math.min(dt, .1); if (v.t > .33) on = true; } else if (v.t > 0) v.t = 0; else if (v.t < 0) v.t = Math.min(0, v.t + dt);
+      const ring = H(v.x - me.x, v.y - me.y) < (v.r || 1), l = H(s.vx, s.vy), lykkab = ring && v.sees && !asjale && !me.tegu && !me.syst && !s.lyo && l > .3 && s.vx * v.a + s.vy * v.b > l * .5; let on = ring && !v.sees && !asjale; v.sees = ring;
+      if (lykkab || nr && nr === v.nr && !asjale && !me.tegu && !me.syst && !s.lyo && !this._all && kiirus > .8 && me.kx * v.a + me.ky * v.b > kiirus * .3 && !this.maas.some(m => m.ese && m.ese.h > 0 && H(m.x - me.x, m.y - me.y) < 4)) { v.t += Math.min(dt, .1); if (v.t > .33) on = true; } else if (v.t > 0) v.t = 0; else if (v.t < 0) v.t = Math.min(0, v.t + dt);
       if (on) this._valju(v);
     }
     for (const p of this.paastikud) if (!p.tehtud && H(p.x - me.x, p.y - me.y) < (p.r || 1)) { p.tehtud = 1; this.teata({ k: 'paastik', id: p.id, lipp: p.lipp }); }
@@ -331,10 +340,10 @@ class Sim {
       if (!me.surnud && !sober) { const m = this.A.m; this.vagi(this.A.tappVagi + m.vagiTap); if (m.eluTap) this.ravi(m.eluTap, 1); if (this.P.kuhilas) this.vihk(1); if (me.viha) for (const p of this.puhvrid) if (p.id === 'viha') p.t = Math.min(p.kestus, p.t + .5); if (o.mark) { this._markSurm(o); } this.konks('tappis', o, inf || {}); }
       if (o.needus && o.needus.t > this.aeg) { const f = o.needus.f; o.needus = null; f(this, o); }
     }
-    this.teata({ k: 'surm', x: o.x, y: o.y, t: o.t, liik: o.liik, eliit: o.eliit, nimi: o.nimi, id: o.id, kes: o.kes, nid: o.nid || null, boss: o.boss, xp, krit: inf ? inf.krit : 0 }); if (!(o.kaas && o.def.tous)) this.fx({ k: o.liik === 'raud' ? 'sade' : o.liik === 'nimetu' || o.def && o.def.hingeline ? 'hing' : 'veri', x: o.x, y: o.y, z: .8, suund: kes ? Math.atan2(o.y - kes.y, o.x - kes.x) : 0, n: 12, r: .8 });
+    this.teata({ k: 'surm', x: o.x, y: o.y, t: o.t, liik: o.liik, eliit: o.langenud ? Math.min(o.eliit, 2) : o.eliit, nimi: o.nimi, id: o.id, kes: o.langenud ? 'tousnu' : o.kes, nid: o.nid || null, boss: o.boss, xp, krit: inf ? inf.krit : 0 }); if (!(o.kaas && o.def.tous)) this.fx({ k: o.liik === 'raud' ? 'sade' : o.liik === 'nimetu' || o.def && o.def.hingeline ? 'hing' : 'veri', x: o.x, y: o.y, z: .8, suund: kes ? Math.atan2(o.y - kes.y, o.x - kes.x) : 0, n: 12, r: .8 });
     this._anim(o, 'surm', 0, .9); o.st = {}; o.stt = {}; o.peidus = 0; if (o.valgus && !o.boss) o.valgus = null;
     if (!nukk) { if (o.def && o.def.surm) o.def.surm(this, o, kes); for (const l of o.lisa) if (l.surm) l.surm(this, o, kes); }
-    if (kuri) { if (o.annab) this._annab(o.annab, o); if (!o.kutsutud) { this.lisaXp(xp); this._saak(o); } if (o.boss) { this.boss = this.boss === o ? null : this.boss; for (const k of this.kurjad) if (k.kutsutud && !k.surnud) { k.hukub = 1; if (!k.nukk) this.hukuta(k); } for (const a of this.alad) if (a.kuri) a.otsas = 1; this.teata({ k: 'boss', id: o.t, jark: -1, lopp: 1, x: o.x, y: o.y }); } if ((o.eliit > 1 || o.boss)) this.teata({ k: 'peatus', t: o.boss ? .35 : .12 }); }
+    if (kuri) { if (o.annab) this._annab(o.annab, o); if (!o.kutsutud) { this.lisaXp(xp); this._saak(o); } if (o.boss) { this.boss = this.boss === o ? null : this.boss; for (const k of this.kurjad) if (k.kutsutud && !k.surnud) { k.hukub = 1; if (!k.nukk) this.hukuta(k); } for (const a of this.alad) if (a.kuri) a.otsas = 1; this.teata({ k: 'boss', id: o.t, jark: -1, lopp: 1, x: o.x, y: o.y }); } if ((o.eliit > 1 || o.boss)) this.teata({ k: 'peatus', t: o.boss ? .35 : .12 }); this._langes(o); }
   }
   /* Bossi kutsutud sureb kohe pärast teda (k.hukub). Kui ta sel hetkel sõbra kätte läks, teeb seda uus omanik. */
   hukuta(k) { this.hiljem(.2 + this.rnd() * .6, () => { if (!k.surnud && !k.nukk) { k.elu = 0; this._sure(k, null, null); } }); }

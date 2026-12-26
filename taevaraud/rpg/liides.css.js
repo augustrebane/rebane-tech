@@ -1466,6 +1466,8 @@ U.CSS = `
 .tr-koharida p.tr-kohavihje{color:#b9ac8d;font-size:calc(15px*var(--ts))}
 /* alamsakid päises on sama kõrged mis akna sakid: kuldne joon on samal kõrgusel */
 .tr-harud.paises{flex:none;align-self:flex-start;height:var(--pais);margin:0 4px 0 0;box-shadow:none}
+.tr-harud.paises .sakileek{display:inline-block;width:12px;height:16px;margin:-3px 0 0 6px;vertical-align:middle;filter:drop-shadow(0 0 5px rgba(255,170,60,.55))}
+.tr-harud.paises .sakileek svg{display:block;width:100%;height:100%}
 .tr-harud.paises button{flex:none;min-width:44px;min-height:var(--pais);padding:0 14px;font-size:17px}
 .tr-pais.kitsas h2{display:none}
 .tr.pysti .tr-harud.paises button{padding:0 8px;font-size:16px}
@@ -2308,6 +2310,8 @@ U.CSS = `
 .tr-vihik .lyhi .tr-kaardisisu{gap:3px;padding-block:10px 12px}
 .tr-vihik .lyhi .tr-kaardipea{min-height:60px}
 .tr-vihik .lyhi :is(.tr-nisk,.tr-nisk canvas){height:60px}
+.tr-vihik .lyhi :is(.r.erivagi,.r.needus,.tr-vordlus,.tr-vooriba,.tr-pesad){margin-block:1px}
+.tr-vihik .lyhi .tr-pesad>span{width:26px;height:26px}
 .tr-kasttyhi{position:absolute;inset:0;display:grid;place-content:center;padding:0 12%;pointer-events:none}
 /* ---------- Sepikoja kaks vaadet: „Tee paremaks" ja „Sulata" ----------
    .tr-sepikest: sakid (arvutis; telefonis on need päises), siis .tr-sepilaud (paremaks) või .tr-seppsulatus */

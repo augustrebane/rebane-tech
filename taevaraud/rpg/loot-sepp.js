@@ -1,8 +1,9 @@
 'use strict';
 /* Taevaraud: sepikoda (Laas), Elli tööd, pood (Rein, Viiu, Laas) ja õnnemäng „Põrsas kotis". Puhas loogika.
+   Teisel saarel teevad samu töid teised inimesed (R.maailm.TEENIJAD): nimi lauses tuleb alati funktsioonist L.kes(K, roll) ja pood teab kaupa müüja töö järgi.
    P = profiil (marked, tooraine, aidakast), K = kangelane, e = ese kotist, seljast või aidakastist.
 
-   SEPIKODA  L.sepp.tood = [{ id, n, kes: 'laas'|'ell', mote }] nuppude ja selgituste jaoks
+   SEPIKODA  L.sepp.tood = [{ id, n, roll: 'sepp'|'mall', mote }] nuppude ja selgituste jaoks · L.sepp.mote(id, K) selgitus selle saare tegija nimega
      vaata(too, P, K, e, o) → { ok, miks, hind: { taaler, raud, kiri, hing, taevas } }   midagi ei muuda (nupu olek ja hind)
      sulata(P, K, e) · sulataMitu(P, K, list) mitu korraga · hoia(K, e) miks ese võib veel vaja minna · saakKokku(list) · taienda(P, K, e) · koo(P, K, e, kirjaId, rnd) → valikud: [{ ki, m, tekst }] · kooVali(P, K, e, i) (i = −1 jätab vana) · avaPesa(P, K, e)
      votaKiri(P, K, e, kirjaId) → ese: lõngakera (algne ese kaob) · paneKiri(P, K, e, long) · paneMark(P, K, e, pesa, mark) → side, uus · votaMark(P, K, e, pesa)
@@ -42,28 +43,33 @@ const maxKirju = e => (e.h <= 1 ? 2 : e.h === 2 ? 5 : e.h === 5 && !e.u && !e.tk
 
 /* ================= Tööd: mõte ja tingimused ================= */
 Z.tood = [
-  { id: 'sulata', n: 'Sulata', kes: 'laas', mote: 'Ese läheb tooraineks. Laas ütleb enne kõva häälega, kelle oma see oli.' },
-  { id: 'taienda', n: 'Täienda', kes: 'laas', mote: 'Laas taob eseme sinu tasemele järele. Kõik arvud kasvavad, kirjad jäävad samaks.' },
-  { id: 'koo', n: 'Koo ümber', kes: 'laas', mote: 'Üks kiri harutatakse lahti ja saad valida kolme uue vahel. Edaspidi saab ümber kududa ainult sedasama kohta.' },
-  { id: 'avaPesa', n: 'Ava pesa', kes: 'laas', mote: 'Esemesse tehakse koht peremärgi jaoks. Mida rohkem pesi juba on, seda kallim on järgmine.' },
-  { id: 'paneMark', n: 'Pane peremärk', kes: 'laas', mote: 'Märk annab igas esemes eri jõu. Kaks või kolm märki, mille talusid miski sidus, loovad sideme.' },
-  { id: 'votaMark', n: 'Võta märk välja', kes: 'laas', mote: 'Märk tuleb tervena välja. Proovi julgelt: märgid ei kulu.' },
-  { id: 'votaKiri', n: 'Võta kiri lõngaks', kes: 'laas', mote: 'Üks kiri jääb alles lõngakerana, ese ise läheb kaotsi.' },
-  { id: 'paneKiri', n: 'Koo kiri sisse', kes: 'laas', mote: 'Lõngakera kiri läheb esemesse, kus on veel ruumi. Nii saab ka harilikust esemest asja.' },
-  { id: 'karasta', n: 'Karasta taevarauas', kes: 'laas', mote: 'Iga eset ainult üks kord. Pooltel kordadel saab esemest taevaraud. Muidu jääb raud vait või vastab needusega.' },
-  { id: 'tunne', n: 'Tunne ära', kes: 'ell', mote: 'Ell võtab eseme kätte ja ütleb, mis see on. Raha ta selle eest ei võta.' },
-  { id: 'votaNeedus', n: 'Võta needus maha', kes: 'ell', mote: 'Ell harutab needuse lahti. Halb kaob, aga koos sellega ka pool jõust.' }
+  { id: 'sulata', n: 'Sulata', roll: 'sepp', mote: 'Ese läheb tooraineks. Laas ütleb enne kõva häälega, kelle oma see oli.' },
+  { id: 'taienda', n: 'Täienda', roll: 'sepp', mote: 'Laas taob eseme sinu tasemele järele. Kõik arvud kasvavad, kirjad jäävad samaks.' },
+  { id: 'koo', n: 'Koo ümber', roll: 'sepp', mote: 'Üks kiri harutatakse lahti ja saad valida kolme uue vahel. Edaspidi saab ümber kududa ainult sedasama kohta.' },
+  { id: 'avaPesa', n: 'Ava pesa', roll: 'sepp', mote: 'Esemesse tehakse koht peremärgi jaoks. Mida rohkem pesi juba on, seda kallim on järgmine.' },
+  { id: 'paneMark', n: 'Pane peremärk', roll: 'sepp', mote: 'Märk annab igas esemes eri jõu. Kaks või kolm märki, mille talusid miski sidus, loovad sideme.' },
+  { id: 'votaMark', n: 'Võta märk välja', roll: 'sepp', mote: 'Märk tuleb tervena välja. Proovi julgelt: märgid ei kulu.' },
+  { id: 'votaKiri', n: 'Võta kiri lõngaks', roll: 'sepp', mote: 'Üks kiri jääb alles lõngakerana, ese ise läheb kaotsi.' },
+  { id: 'paneKiri', n: 'Koo kiri sisse', roll: 'sepp', mote: 'Lõngakera kiri läheb esemesse, kus on veel ruumi. Nii saab ka harilikust esemest asja.' },
+  { id: 'karasta', n: 'Karasta taevarauas', roll: 'sepp', mote: 'Iga eset ainult üks kord. Pooltel kordadel saab esemest taevaraud. Muidu jääb raud vait või vastab needusega.' },
+  { id: 'tunne', n: 'Tunne ära', roll: 'mall', mote: 'Ell võtab eseme kätte ja ütleb, mis see on. Raha ta selle eest ei võta.' },
+  { id: 'votaNeedus', n: 'Võta needus maha', roll: 'mall', mote: 'Ell harutab needuse lahti. Halb kaob, aga koos sellega ka pool jõust.' }
 ];
+/* Lausetes on tegija ainult nimetavas käändes, seega saab nime vahetada */
+Z.mote = (id, K) => { const t = Z.tood.find(q => q.id === id), a = R.lugu && R.lugu.kes ? R.lugu.kes(K, t.roll, 1).n : '', b = L.kes(K, t.roll).n; return a && b && a !== b ? t.mote.split(a).join(b) : t.mote; };
 const KARAST = { taevaraud: 50, vaikus: 20, needus: 30 };
 Z.karastus = KARAST;
+/* Kullatud ese (loot.js, jaotis „Kuld") jääb selliseks, nagu ta on: sepp ei tee temaga midagi, ära tunda saab. Esimene lause seisab tööde loendis üksi, sellepärast on see lühike; teise ütleb sepp, kes sellel saarel taob */
+const KULLATUD = (K, sula) => (sula ? 'Kullatud eset sulatada ei saa. ' : 'Kullatud eset muuta ei saa. ') + (L.paevasaarel && L.paevasaarel(K) ? 'Ott: „Kulda ma ei tao. See on pehme, aga lahti ei lase.“' : 'Laas: „See ei ole raud. Raud küsiks midagi.“');
 /* Kontroll ja hind. o: { ki, pesa, mark, long } */
 Z.vaata = (too, P, K, e, o) => {
   o = o || {}; const ei = (miks, h) => ({ ok: false, miks, hind: h || null }), kus = asukoht(P, K, e); if (!e || !kus) return ei('Vali ese.'); e = kus.e; const l = L.LIIGID[L.liik(e)], t = L.nouTase(e, K) > 1 ? num(e.t) : num(e.t), u = U(Math.max(num(e.t), 1)), hk = HK[e.h] || 1, loppu = h => { const p = puudu(P, K, h); return p ? ei(p, h) : { ok: true, hind: h }; };
-  if (too !== 'tunne' && too !== 'sulata' && e.tundmatu) return ei('Enne tuleb teada saada, mis see on. Ell aitab.');
+  if (too !== 'tunne' && too !== 'sulata' && e.tundmatu) return ei(L.kes(K, 'mall').id === 'kreet' ? 'Enne tuleb teada saada, mis see on. Kreet tunneb selle ära.' : 'Enne tuleb teada saada, mis see on. Ell aitab.');
   if (e.b === 'long' && too !== 'sulata') return ei('Lõngakera pannakse teisele esemele.');
   const seitse = !!(L.nimegaAndmed(e.u) && (L.nimegaAndmed(e.u).seitse || L.nimegaAndmed(e.u).kasvab));
+  if (e.kuld && too !== 'tunne') return ei(KULLATUD(K, too === 'sulata'));
   switch (too) {
-    case 'sulata': if (e.lukus) return ei('Ese on lukus.'); if (seitse) return ei('Seda Laas ei sulata. Ta paneb haamri käest.'); if (kus.kus === 'seljas') return ei('Võta see enne seljast.'); return { ok: true, hind: hind(0), saak: Z.saak(e) };
+    case 'sulata': if (e.lukus) return ei('Ese on lukus.'); if (seitse) return ei('Seda ' + L.kes(K, 'sepp').n + ' ei sulata. Ta paneb haamri käest.'); if (kus.kus === 'seljas') return ei('Võta see enne seljast.'); return { ok: true, hind: hind(0), saak: Z.saak(e) };
     case 'taienda': { if (seitse) return ei('See kasvab ise koos sinuga.'); const siht = Math.min(L.T_MAX, num(K.tase) + 1); if (e.t >= siht) return ei('See on juba sinu tasemel.'); if (num(e.taien) >= TAIEN[e.h]) return ei('Rohkem seda tugevdada ei saa. Raud on väsinud.'); const n = Math.min(5, siht - e.t); const h = hind(U(e.t + n) * (2 + n * 2.1) * hk, { raud: Math.ceil(n / 2) + (e.h > 1 ? 1 : 0) }); if (e.h === 2) h.kiri = 1; if (e.h >= 3) h.hing = 1; return Object.assign(loppu(h), { tase: e.t + n }); }
     case 'koo': { if (e.valik) return { ok: true, hind: hind(0), pooleli: 1 }; if (e.u || e.tk || !omaKirjad(e).length) return ei(e.u || e.tk ? 'Selle eseme omadusi vahetada ei saa. See on kellegi oma.' : 'Sellel esemel ei ole omadusi.'); const ki = o.ki; if (ki && !omaKirjad(e).includes(ki)) return ei('Sellist omadust siin ei ole.'); if (ki && e.kootud && e.kootud !== ki) return ei('Vahetada saab ainult seda omadust, mida on juba kord vahetatud.'); return loppu(hind(u * 9 * hk * Math.pow(1.3, Math.min(12, num(e.koo))), { kiri: e.h > 1 ? 2 : 1 })); }
     case 'avaPesa': { const n = (e.pesad || []).length; if (!l.om) return ei('Siia pesa teha ei saa.'); if (n >= l.om) return ei('Rohkem pesi siia ei mahu.'); const h = hind(u * [8, 20, 42][n], { raud: 2 + n }); if (n === 2) h.hing = 1; return loppu(h); }
@@ -114,7 +120,7 @@ Z.koo = (P, K, e, ki, rnd) => {
   for (let i = 0; i < 3 && l.length; i++) { const id = i === 0 && rnd() < .3 ? ki : rnd.kaal(l); l = l.filter(q => q[1] !== id && L.kirjad[q[1]].r !== L.kirjad[id].r); valikud.push({ ki: id, m: L.kirjaArvud(id, e, e.t, rnd, rohk) }); }
   e.koo = num(e.koo) + 1; e.valik = { ki, v: valikud }; return { ok: true, hind: v.hind, ese: e, valikud: valikud.map(q => Object.assign({ tekst: kiriTekst(q.m) }, q)), vana: ki, argas: a };
 };
-Z.kooVali = (P, K, e, i) => { const kus = asukoht(P, K, e); if (!kus || !kus.e.valik) return { ok: false, miks: 'Midagi ei ole pooleli.' }; e = kus.e; const q = e.valik, x = i >= 0 ? q.v[i] : null; if (i >= 0 && !x) return { ok: false, miks: 'Sellist valikut ei ole.' }; delete e.valik; if (x) { vahetaKiri(e, q.ki, x.ki, x.m); e.kootud = x.ki; } else e.kootud = q.ki; uuenda(K, e); return { ok: true, ese: e, argas: L.syndmus(K, { k: 'koo', n: 1 }) }; };
+Z.kooVali = (P, K, e, i) => { const kus = asukoht(P, K, e); if (!kus || !kus.e.valik) return { ok: false, miks: 'Midagi ei ole pooleli.' }; e = kus.e; if (e.kuld) return { ok: false, miks: KULLATUD(K) }; const q = e.valik, x = i >= 0 ? q.v[i] : null; if (i >= 0 && !x) return { ok: false, miks: 'Sellist valikut ei ole.' }; delete e.valik; if (x) { vahetaKiri(e, q.ki, x.ki, x.m); e.kootud = x.ki; } else e.kootud = q.ki; uuenda(K, e); return { ok: true, ese: e, argas: L.syndmus(K, { k: 'koo', n: 1 }) }; };
 Z.avaPesa = (P, K, e) => { const v = Z.vaata('avaPesa', P, K, e); if (!v.ok) return v; e = asukoht(P, K, e).e; const a = maksa(P, K, v.hind); e.pesad = e.pesad || []; e.pesad.push(null); return { ok: true, hind: v.hind, ese: e, argas: a }; };
 const sideme = (K, e, a) => { const s = L.leiaSide((e.pesad || []).filter(Boolean)), oli = e.side; if (s) e.side = s.id; else delete e.side; uuenda(K, e); if (s && s.id !== oli) { teata(K, { k: 'side', liik: s.liik, id: s.id, ese: e.id }, a); return s; } return null; };
 Z.paneMark = (P, K, e, pesa, mark) => {
@@ -141,25 +147,27 @@ Z.tunne = (P, K, e) => { const v = Z.vaata('tunne', P, K, e); if (!v.ok) return 
 /* ================= Pood ================= */
 const ostuHind = (e, K) => ymar(L.vaartus(e) * [9, 10, 12, 14, 16, 18][e.h] + U(num(e.t)) * .6);
 L.jookHind = (K, liik) => ymar(U(num(K.tase)) * (liik === 'elu' ? 1 : .85));
-/* Kaup püsib, kuni on tapetud 90 vastast või tõusnud tase: uksest sisse-välja käimine midagi uut ei too */
+/* Mida tegelane müüb, ütleb tema töö: ravija ainult jooke, sepp rauda ja harilikke asju, poepidaja jooke ja kõike muud */
+const kauplus = L.kauplus = npc => { const T = (R.maailm && R.maailm.TEENIJAD) || { 1: { sepp: 'laas', pood: 'rein', ravi: 'viiu' } }; for (const s in T) for (const r of ['sepp', 'pood', 'ravi']) if (T[s][r] === npc) return r; return ''; };
+/* Kaup püsib, kuni on tapetud 90 vastast või tõusnud tase: uksest sisse-välja käimine midagi uut ei too. Igal müüjal on oma kaup (K.edu['pood_' + npc]) */
 L.pood = (npc, K, rnd) => {
-  rnd = juhu(rnd); const t = num(K.tase) || 1, E = K.edu = K.edu || {}, jook = ['elu', 'vagi'].map(j => ({ jook: j, n: 1, hind: L.jookHind(K, j) })); if (npc === 'viiu') return jook;
+  const roll = kauplus(npc); rnd = juhu(rnd); const t = num(K.tase) || 1, E = K.edu = K.edu || {}, jook = ['elu', 'vagi'].map(j => ({ jook: j, n: 1, hind: L.jookHind(K, j) })); if (roll === 'ravi') return jook;
   const arv = num(E.onn && E.onn.kokku), voti = 'pood_' + npc; let q = E[voti]; if (!q || typeof q !== 'object' || !Array.isArray(q.kaup) || arv - num(q.arv) >= 90 || q.tase !== t || arv < num(q.arv)) {
     const kaup = [], ese = v => { const e = L.tee(Object.assign({ tase: Math.max(1, t + rnd.t(-1, 1)), klass: K.klass, rnd, tundmatu: 0, neetud: false }, v)); kaup.push({ e, hind: ostuHind(e, K) }); };
-    if (npc === 'laas') { for (let i = 0; i < 4; i++) { const liik = L.valiLiik(rnd, K.klass, K); ese({ h: 0, liik }); const e = kaup[kaup.length - 1].e, om = L.LIIGID[liik].om; while (e.pesad.length < Math.min(om, i < 2 ? om : 1)) e.pesad.push(null); kaup[kaup.length - 1].hind = ymar(ostuHind(e, K) + U(t) * [0, 3, 8, 18][e.pesad.length]); } kaup.push({ tooraine: 'raud', n: 3, hind: ymar(U(t) * 3) }); }
-    else { for (let i = 0; i < 4; i++) ese({ h: 1, liik: L.valiLiik(rnd, rnd() < .8 ? K.klass : null, K) }); ese({ h: 2, liik: L.valiLiik(rnd, K.klass, K) }); if (rnd() < .4) ese({ h: 2, liik: L.valiLiik(rnd, K.klass, K) }); if (t >= 8 && rnd() < .12) { ese({ h: 4 }); kaup[kaup.length - 1].leti_all = 1; } kaup.push({ mark: L.valiMark(rnd, t), n: 1, hind: ymar(U(t) * 20) }); if (rnd() < .5) kaup.push({ mark: L.valiMark(rnd, t), n: 1, hind: ymar(U(t) * 20) }); kaup.push({ tooraine: 'kiri', n: 2, hind: ymar(U(t) * 5) }); }
+    if (roll === 'sepp') { for (let i = 0; i < 4; i++) { const liik = L.valiLiik(rnd, K.klass, K); ese({ h: 0, liik }); const e = kaup[kaup.length - 1].e, om = L.LIIGID[liik].om; while (e.pesad.length < Math.min(om, i < 2 ? om : 1)) e.pesad.push(null); kaup[kaup.length - 1].hind = ymar(ostuHind(e, K) + U(t) * [0, 3, 8, 18][e.pesad.length]); } kaup.push({ tooraine: 'raud', n: 3, hind: ymar(U(t) * 3) }); }
+    else { for (let i = 0; i < 4; i++) ese({ h: 1, liik: L.valiLiik(rnd, rnd() < .8 ? K.klass : null, K) }); ese({ h: 2, liik: L.valiLiik(rnd, K.klass, K) }); if (rnd() < .4) ese({ h: 2, liik: L.valiLiik(rnd, K.klass, K) }); if (t >= 8 && rnd() < .12) { ese({ h: 4 }); kaup[kaup.length - 1].leti_all = 1; } kaup.push({ mark: L.valiMark(rnd, t, K), n: 1, hind: ymar(U(t) * 20) }); if (rnd() < .5) kaup.push({ mark: L.valiMark(rnd, t, K), n: 1, hind: ymar(U(t) * 20) }); kaup.push({ tooraine: 'kiri', n: 2, hind: ymar(U(t) * 5) }); }
     q = E[voti] = { arv, tase: t, kaup };
   }
-  return npc === 'rein' ? jook.concat(q.kaup) : q.kaup;
+  return roll === 'pood' ? jook.concat(q.kaup) : q.kaup;
 };
 L.osta = (K, kaup, P) => {
   if (!kaup || !(num(kaup.hind) >= 0)) return { ok: false, miks: 'Seda ei ole müüa.' }; if (num(K.taaler) < kaup.hind) return { ok: false, miks: 'Vaja on ' + L.taalrit(kaup.hind) + '.', hind: kaup.hind }; const E = K.edu = K.edu || {};
   if (kaup.jook) { K.joogid = K.joogid || { elu: 0, vagi: 0 }; const max = (R.reeglid && R.reeglid.JOOKE) || 6; if (num(K.joogid[kaup.jook]) >= max) return { ok: false, miks: 'Rohkem jooke vööle ei mahu.' }; K.joogid[kaup.jook] = num(K.joogid[kaup.jook]) + 1; }
-  else { const k = ['pood_rein', 'pood_laas'].map(v => E[v] && E[v].kaup).find(l => Array.isArray(l) && l.includes(kaup)); if (!k) return { ok: false, miks: 'See on juba müüdud.' }; if (kaup.e) { if (!L.kotti(K, kaup.e)) return { ok: false, miks: 'Kotis ei ole ruumi.' }; } else if (kaup.mark) { if (!P) return { ok: false, miks: 'Seda ei saa praegu osta.' }; P.marked = P.marked || {}; P.marked[kaup.mark] = num(P.marked[kaup.mark]) + (kaup.n || 1); } else if (kaup.tooraine) { if (!P) return { ok: false, miks: 'Seda ei saa praegu osta.' }; const T = varu(P); T[kaup.tooraine] = num(T[kaup.tooraine]) + (kaup.n || 1); } k.splice(k.indexOf(kaup), 1); }
+  else { const k = Object.keys(E).filter(v => v.indexOf('pood_') === 0).map(v => E[v] && E[v].kaup).find(l => Array.isArray(l) && l.includes(kaup)); if (!k) return { ok: false, miks: 'See on juba müüdud.' }; if (kaup.e) { if (!L.kotti(K, kaup.e)) return { ok: false, miks: 'Kotis ei ole ruumi.' }; } else if (kaup.mark) { if (!P) return { ok: false, miks: 'Seda ei saa praegu osta.' }; P.marked = P.marked || {}; P.marked[kaup.mark] = num(P.marked[kaup.mark]) + (kaup.n || 1); } else if (kaup.tooraine) { if (!P) return { ok: false, miks: 'Seda ei saa praegu osta.' }; const T = varu(P); T[kaup.tooraine] = num(T[kaup.tooraine]) + (kaup.n || 1); } k.splice(k.indexOf(kaup), 1); }
   K.taaler -= kaup.hind; return { ok: true, hind: kaup.hind, ese: kaup.e || null, argas: L.syndmus(K, { k: 'kulu', n: kaup.hind }) };
 };
 /* kas seda saab müüa: { ok, hind } või { ok: false, miks } */
-L.myyVaata = (K, e) => { const q = (K.kott || []).find(z => z.e === e || (e && z.e.id === e.id)), D = (q && q.e.u && L.nimegaAndmed(q.e.u)) || {}; return !q ? { ok: false, miks: 'Seda ei ole kotis.' } : q.e.lukus ? { ok: false, miks: 'Ese on lukus.' } : D.seitse || D.kasvab ? { ok: false, miks: 'Rein lükkab selle tagasi. „Seda ma ei osta. Sellel on keegi veel küljes.“' } : { ok: true, hind: L.vaartus(q.e) }; };
+L.myyVaata = (K, e) => { const q = (K.kott || []).find(z => z.e === e || (e && z.e.id === e.id)), D = (q && q.e.u && L.nimegaAndmed(q.e.u)) || {}; return !q ? { ok: false, miks: 'Seda ei ole kotis.' } : q.e.lukus ? { ok: false, miks: 'Ese on lukus.' } : D.seitse || D.kasvab ? { ok: false, miks: L.kes(K, 'pood').n + ' lükkab selle tagasi. „Seda ma ei osta. Sellel on keegi veel küljes.“' } : { ok: true, hind: L.vaartus(q.e) }; };
 L.myy = (K, e, P) => { const v = L.myyVaata(K, e); if (!v.ok) return v; const q = K.kott.find(z => z.e === e || z.e.id === e.id), h = v.hind, E = K.edu = K.edu || {}; e = q.e; if (P && (e.pesad || []).some(Boolean)) { P.marked = P.marked || {}; e.pesad = e.pesad.map(m => { if (m) P.marked[m] = num(P.marked[m]) + 1; return null; }); delete e.side; e.nimi = L.nimeta(e); } K.kott.splice(K.kott.indexOf(q), 1); K.taaler = num(K.taaler) + h; E.myydud = (Array.isArray(E.myydud) ? E.myydud : []).concat([e]).slice(-L.MYYDUID); return { ok: true, hind: h }; };
 /* Jupp viib külla kõik, mis on kuni astmeni maxH ja ei ole lukus */
 /* mida saab korraga müüa: ilma piirita kõik, mis kotis müüdav on (nupp „Müü kõik"); piiriga ainult selle harulduseni ja ilma asjadeta, mida võib veel vaja minna (Z.hoia) */

@@ -31,7 +31,10 @@ Q.MAX_TASE = 50;
 /* Mitu mängijat on koos (koos.js): koletise elu ja löögi kordaja. Kogemuse ja saagi saab igaüks täies mahus. */
 Q.hulgaElu = n => 1 + .6 * (Math.max(1, n) - 1); Q.hulgaKahju = n => 1 + .08 * (Math.max(1, n) - 1);
 Q.koletiseXp = t => 6 * (1 + .25 * (t - 1)) * Math.pow(1.03, t - 1);
-Q.tapmisi = t => (t <= 36 ? Math.min(Q.ALGUS.xp[0] + Q.ALGUS.xp[1] * t, 52 + 1.3 * t) : 98.8 + 24 * (t - 36));   // mitu tavalist koletist on ühe taseme jaoks vaja
+/* Mitu tavalist koletist on ühe taseme jaoks vaja. Pärast 38. taset on kõver laugem, sest seal käib teise saare lugu: 38 → 50 on 2026 tavalist. Q.saar2 = 0 annab vana kõvera (3346), seda vajavad ainult testid */
+Q.saar2 = Q.saar2 === undefined ? 1 : Q.saar2;
+const tapmisi1 = t => (t <= 36 ? Math.min(Q.ALGUS.xp[0] + Q.ALGUS.xp[1] * t, 52 + 1.3 * t) : 98.8 + 24 * (t - 36)), xpPiir1 = t => (t >= Q.MAX_TASE ? Infinity : Math.round(Q.koletiseXp(t) * tapmisi1(t)));
+Q.tapmisi = t => (Q.saar2 && t > 38 ? 146.8 + 4 * (t - 38) : tapmisi1(t));
 Q.xpPiir = t => (t >= Q.MAX_TASE ? Infinity : Math.round(Q.koletiseXp(t) * Q.tapmisi(t)));
 Q.RASKUSED = [
   { n: 'Time of souls', elu: 1, kahju: 1, kiirus: 1, lisa: 0, vastu: 0, zet: 0, xp: 1 },
@@ -198,7 +201,8 @@ Q.uusKangelane = v => {
 Q.paranda = K => {
   if (!K || typeof K !== 'object' || !Q.KLASS[K.klass]) return null;
   const C = Q.KLASS[K.klass], n = Q.uusKangelane({ nimi: K.nimi, klass: K.klass, karm: K.karm });
-  if (typeof K.id === 'string' && K.id) n.id = K.id; n.tase = Math.round(R.arv(K.tase, 1, Q.MAX_TASE, 1)); n.xp = Math.floor(R.arv(K.xp, 0, 1e12, 0)); if (n.xp >= Q.xpPiir(n.tase)) n.xp = 0;
+  if (typeof K.id === 'string' && K.id) n.id = K.id; n.tase = Math.round(R.arv(K.tase, 1, Q.MAX_TASE, 1)); n.xp = Math.floor(R.arv(K.xp, 0, 1e12, 0)); if (n.xp >= xpPiir1(n.tase)) n.xp = 0;
+  while (n.tase < Q.MAX_TASE && n.xp >= Q.xpPiir(n.tase)) { n.xp -= Q.xpPiir(n.tase); if (++n.tase >= Q.MAX_TASE) n.xp = 0; }      // laugem kõver: vana salvestus, mis uue piiri juba ületas, tõuseb (punktid arvutatakse allpool)
   let om = (n.tase - 1) * 5; for (const o of OM) { const x = Math.round(R.piira(R.arv(K.om && K.om[o], 0, 999, C.om[o]) - C.om[o], 0, om)); n.om[o] = C.om[o] + x; om -= x; } n.omPunkte = om;
   const lisa = Math.round(R.arv(K.lisaOsk, 0, 20, 0)); let osk = n.tase + lisa; if (lisa) n.lisaOsk = lisa;                      // lisaOsk = ülesannete eest saadud oskuspunktid
   for (const id in (K.osk && typeof K.osk === 'object' ? K.osk : {})) { const o = R.oskused && R.oskused[id]; if (!o || o.klass !== K.klass) continue; const a = Math.round(R.piira(R.arv(K.osk[id], 0, o.max, 0), 0, osk)); if (a > 0) { n.osk[id] = a; osk -= a; } } n.oskPunkte = osk;
@@ -209,6 +213,7 @@ Q.paranda = K => {
   n.kott = Array.isArray(K.kott) ? K.kott.filter(q => q && ese(q.e) && q.x >= 0 && q.y >= 0) : []; n.taaler = Math.floor(R.arv(K.taaler, 0, 1e9, 0)); n.raskus = Math.round(R.arv(K.raskus, 0, 2, 0)); n.aeg = R.arv(K.aeg, 0, 1e9, 0); if (K.viimati) n.viimati = R.arv(K.viimati, 0, 1e14, 0);
   n.joogid = { elu: Math.round(R.arv(K.joogid && K.joogid.elu, 0, Q.JOOKE, 0)), vagi: Math.round(R.arv(K.joogid && K.joogid.vagi, 0, Q.JOOKE, 0)) };
   const e = EDU(), k = (K.edu && typeof K.edu === 'object') ? K.edu : {}; for (const f in e) if (k[f] !== undefined && k[f] !== null && typeof k[f] === typeof e[f] && Array.isArray(k[f]) === Array.isArray(e[f])) e[f] = k[f]; for (const f in k) if (!(f in e)) e[f] = k[f]; n.edu = e;
+  if (e.lipud && e.lipud.lopp === 'anna' && !e.lipud.lopp2) n.nimi = '';      // kes oma nime ära andis, on ka pärast lehe avamist nimeta (kuni 1.27 sai ta siin klassi nime)
   if (n.raskus && !(e.lipud && e.lipud.lopp)) n.raskus = 0;      // raskust saab valida alles pärast oma loo lõppu; kuni 1.19 sai seda kogemata muuta sõbra maailmas, kus lugu oli läbi
   return n;
 };
@@ -276,7 +281,7 @@ Q.leht = (K, A) => {
   const pohi = o => (C.pohi === o ? 'Each point gives ' + C.kelle + ' 1% damage. ' : '');
   const kah = Object.keys(A.kahju).map(l => vahe(A.kahju[l][0], A.kahju[l][1]).replace('–', '\u2060–\u2060') + '\u00a0' + R.KAHJU[l].om).join(', ');      // vahemik ei murdu kahele reale
   const V = { tuli: 'Fire resistance', kylm: 'Cold resistance', pikne: 'Lightning resistance', myrk: 'Poison resistance', hing: 'Soul resistance' };
-  const vs = [['vsKoolnu', 'the dead'], ['vsLoom', 'beasts'], ['vsOlend', 'creatures'], ['vsRaud', 'iron things'], ['vsNimetu', 'the nameless'], ['vsEliit', 'elites'], ['vsBoss', 'bosses']].filter(q => m[q[0]]);
+  const vs = [['vsKoolnu', 'the dead'], ['vsLoom', 'beasts'], ['vsOlend', 'creatures'], ['vsRaud', 'iron things'], ['vsNimetu', 'the nameless'], ['vsUnetu', 'unetute'], ['vsEliit', 'elites'], ['vsBoss', 'bosses']].filter(q => m[q[0]]);
   const muu = [['eluL', 'Life per hit', 0], ['eluI', 'Life from damage dealt', 1], ['eluTap', 'Life per kill', 0], ['vagiL', 'Power per hit', 0], ['vagiTap', 'Power per kill', 0], ['ala', 'Area', 1], ['kestus', 'Effect duration', 1], ['lask', 'Extra shots', 0], ['labi', 'Shots pierce', 0], ['kaaslK', 'Companion damage', 1], ['kaaslE', 'Companion life', 1]].filter(q => m[q[0]]);
   return [
     { ryhm: 'Attributes', read: [

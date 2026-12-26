@@ -28,11 +28,14 @@ const KAIK = {
   raudkratt: { hoog: .19, pidur: .11, poore: 6, kaar: 1, rT: .72, rA: .3, rK: 2 }, soekoll: { hoog: .2, pidur: .16, poore: 6, kaar: 1, rT: .8, rA: .2, rK: 2 }, rauauss: { hoog: .24, pidur: .24, poore: 6, lT: 1.1, lA: .3 }, kild: { hoog: .4, pidur: .4, poore: 5, holjub: 1 },
   nimetu: { hoog: .46, pidur: .36, poore: 4.6, rT: 2.7, rA: .36, rK: 1, lT: 3.7, lA: .2 }, sulevaht: { hoog: .38, pidur: .18, poore: 0, rT: .95, rA: .24, rK: 2 },
   labidamees: { hoog: .24, pidur: .16, poore: 6 }, ussikuningas: { hoog: .24, pidur: .2, poore: 6, lT: 1.3, lA: .25 }, tuhaparun: { hoog: .16, pidur: .11, poore: 10 }, vanapaike: { hoog: .4, pidur: .25, poore: 4 }, vari: { hoog: .09, pidur: .07, poore: 14 },
-  koer: { hoog: .16, pidur: .13, poore: 12, nagu: .4 }
+  koer: { hoog: .16, pidur: .13, poore: 12, nagu: .4 },
+  // teine saar (koletised2.js): unetu tuigub, pulmaline astub tantsusammu, tuhahoidja on raske, peremeheta vari looklevalt
+  unetu: { hoog: .3, pidur: .2, poore: 6.5, kaar: 1.1, rT: 1.25, rA: .3, rK: 2, lT: 2.9, lA: .15 }, pulmaline: { hoog: .2, pidur: .15, poore: 9, rT: .62, rA: .16, rK: 1 }, tuhahoidja: { hoog: .38, pidur: .22, poore: 3.6, kaar: .75, rT: 1.15, rA: .28, rK: 2 }, kuldkagu: { hoog: .2, pidur: .2, poore: 6, holjub: 1 }, peremeheta: { hoog: .2, pidur: .2, poore: 9, lT: 1.5, lA: .22 }, pillimees: { hoog: .24, pidur: .16, poore: 5 }
 };
 R.kaigud = KAIK;
 /* Kellel oma rida ei ole (uus koletis, kutsutud), käib kaalu järgi: kerge kohe, raske aegamisi */
 const kaik = o => { if (o.kaik) return o.kaik; const d = o.def || KAIK; return o.kaik = d._kaik || (d._kaik = Object.assign({ hoog: Math.min(.4, .1 + .045 * Math.sqrt(o.kaal || 1)), pidur: Math.min(.3, .08 + .035 * Math.sqrt(o.kaal || 1)), poore: 9, kaar: 1.25, rT: 0, rA: 0, rK: 0, lT: 0, lA: 0, ring: 0, nagu: 1, taga: 1 }, KAIK[o.t])); };
+const REAVAHE = 1.35;      // hanereas käijate vahe (m)
 /* Laine −1…1, periood 1, keskmine null: siinuse kujuga, aga odavam (iga kõndija kutsub igal sammul) */
 const laine = t => { t -= Math.floor(t); return t < .5 ? 16 * t * (.5 - t) : -16 * (t - .5) * (1 - t); };
 
@@ -66,15 +69,17 @@ OSAD.meel = {
   _uni(o, dt) {
     const me = this.me, d = this.d(o, me); o.kaug = d; if (o.st.polet || o.st.veri || o.st.myrk) this._staatused(o, dt); if (o.surnud || o.arkvel) return; if (o.vx || o.vy) this._hoogu(o, dt);
     if (o.rada && d < 34 && !me.surnud) this._randab(o, dt); else { o.anim.t += dt; o.kx = o.ky = 0; if (o.anim.n !== 'seis') this._anim(o, 'seis'); if (d < 22) this._ringivaade(o, dt); }
-    if ((o.id + this.samme) & 7 || (me.surnud && !this.teine())) return; let v = o.def.vaade || 10; if (o.meel === 'magab') v *= .5; else if (o.meel === 'sööb') v *= .65; else if (o.meel === 'varitseb' || o.def.varitseb) v = Math.min(v, 5.5); const v0 = v; if (me.varjus > 0) v = 1.6; if (me.eiMarka && me.eiMarka[o.liik]) v = 0;
+    if ((o.id + this.samme) & 7 || (me.surnud && !this.teine())) return; let v = o.def.vaade || 10; if (o.meel === 'magab') v *= .5; else if (o.meel === 'sööb') v *= .65; else if (o.meel === 'varitseb' || o.def.varitseb) v = Math.min(v, 5.5); else if (o.meel === 'tantsib') v *= .6; const v0 = v; if (me.varjus > 0) v = 1.6; if (me.eiMarka && me.eiMarka[o.liik]) v = 0;
     const q = this.teised.length ? this.teised.find(z => !z.surnud && !z.eemal && !(z.varjus > 0) && this.d(o, z) < v0 && this.naeb(o, z)) : null; if (d < v && !me.surnud && this.naeb(o, me)) this.arata(o); else if (q) this.arata(o, q); else if (this.sobrad.length > 1) for (const s of this.sobrad) if (s !== me && !s.eiTaba && this.d(o, s) < v * .6 && this.naeb(o, s)) { this.arata(o); break; }
   },
-  /* Rännakul kamp: juht käib punktist punkti ja peatub vahel, teised hoiavad tema ümber oma koha. Nii ei käi keegi teise sees ega jää nurga taha. */
+  /* Rännakul kamp: juht käib punktist punkti ja peatub vahel, teised hoiavad tema ümber oma koha. Nii ei käi keegi teise sees ega jää nurga taha. Hanereas (def.hanerida) käib igaüks eelmise kannul. */
   _randab(o, dt) {
     const a = o.ai, T = this.aeg, aste = Math.min(1.5, o.kiirus * .5) / o.kiirus; let j = a.juht; this._dt = dt; o.wt -= dt; o.lx = o.ly = o.kp = 0;
-    if (!j || j.surnud || j.arkvel || !(a.jt > T)) { a.jt = T + 3; j = o; let nr = 0; for (const k of this.kurjad) if (k.rada === o.rada && k.grupp === o.grupp && !k.arkvel) { if (k.id < j.id) j = k; if (k.id < o.id) nr++; } a.juht = j; const n = nr * 2.4, r = (o.r + j.r + .45) * Math.sqrt(nr); a.jx = Math.cos(n) * r; a.jy = Math.sin(n) * r; }
+    if (!j || j.surnud || j.arkvel || !(a.jt > T)) { a.jt = T + 3; j = o; let nr = 0, e = null; for (const k of this.kurjad) if (k.rada === o.rada && k.grupp === o.grupp && !k.arkvel) { if (k.id < j.id) j = k; if (k.id < o.id) { nr++; if (!e || k.id > e.id) e = k; } } a.juht = j; a.ees = e; const n = nr * 2.4, r = (o.r + j.r + .45) * Math.sqrt(nr); a.jx = Math.cos(n) * r; a.jy = Math.sin(n) * r; }
     if (j === o) {
       if (a.rp > 0) { a.rp -= dt; this._ringivaade(o, dt); } else { const p = o.rada[(a.r || 0) % o.rada.length], x = Array.isArray(p) ? p[0] : p.x, y = Array.isArray(p) ? p[1] : p.y; a.rt = (a.rt || 0) + dt; if (H(x - o.x, y - o.y) < .7 || a.rt > 16) { a.r = ((a.r || 0) + 1) % o.rada.length; a.rt = 0; a.rp = 1.2 + this.rnd() * 2.4; a.vs0 = undefined; } else this._kohale(o, x, y, aste); }
+    } else if (o.def.hanerida && a.ees && !a.ees.surnud && !a.ees.arkvel) {
+      const e = a.ees, x = o.x - e.x, y = o.y - e.y, l = H(x, y) || 1, v = l - REAVAHE; if (v > (a.rk ? .06 : .3)) { a.rk = 1; a.vs0 = undefined; this._kohale(o, e.x + x / l * REAVAHE, e.y + y / l * REAVAHE, aste * Math.min(1.6, .55 + v)); } else { a.rk = 0; this._ringivaade(o, dt); }
     } else {
       let x = j.x + a.jx, y = j.y + a.jy; if (!this.ruum.vaba(x, y, o.mask)) { const l = H(o.x - j.x, o.y - j.y) || 1, r = o.r + j.r + .4; x = j.x + (o.x - j.x) / l * r; y = j.y + (o.y - j.y) / l * r; } const v = H(x - o.x, y - o.y); if (v > (a.rk ? .2 : .6)) { a.rk = 1; a.vs0 = undefined; this._kohale(o, x, y, aste * Math.min(1.45, .5 + v * .7)); } else { a.rk = 0; this._ringivaade(o, dt); }
     }
@@ -94,7 +99,7 @@ OSAD.meel = {
   lara(x, y, r) { for (const o of this.kurjad) if (!o.arkvel && !o.boss && H(o.x - x, o.y - y) < r) this.arata(o); },
   /* Kui kangelane on kaugel, on kohe kodus tagasi (seda ei ole näha). Langenud kangelase juurest kõnnib ta ise koju (_otsib). Sõber, kes jäi lihtsalt vaikseks (q.eemal ilma q.ara-ta), võitleb tõenäoliselt edasi seal, kus teda viimati nähti. */
   _kett(o, dt) {
-    const me = this.me; if (o.kutsutud || o.kes !== 'kuri') return; const kaugel = (me.surnud || o.kaug > (o.boss ? 34 : 30)) && !this._sobraga(o); if (!kaugel) { o.ai.kaugel = 0; return; } o.ai.kaugel = (o.ai.kaugel || 0) + dt; if (o.ai.kaugel > 4 && this.aeg - o.saiT > 4 && !(me.surnud && o.kaug < 20 && o.ai.kaugel < 60)) { if (o.boss) this._bossTagasi(o); else this._koju(o); }
+    const me = this.me; if ((o.kutsutud && !o.langenud) || o.kes !== 'kuri') return; const kaugel = (me.surnud || o.kaug > (o.boss ? 34 : 30)) && !this._sobraga(o); if (!kaugel) { o.ai.kaugel = 0; return; } o.ai.kaugel = (o.ai.kaugel || 0) + dt; if (o.ai.kaugel > 4 && this.aeg - o.saiT > 4 && !(me.surnud && o.kaug < 20 && o.ai.kaugel < 60)) { if (o.boss) this._bossTagasi(o); else this._koju(o); }
   },
   _sobraga(o) { return this.teised.some(q => !q.surnud && !(q.eemal && q.ara) && this.d(o, q) < 30); },      // sõber on veel tema juures (ka see, kes jäi vait): siis koju ei minda, seal paraneks ta kõigile
   /* Kelle kallale minna. Varjus kangelast ei nähta. */
@@ -109,9 +114,9 @@ OSAD.meel = {
   _ilmub() { this.me.varjus = 0; this.puhver('varjumine', 0); this.me.varjuLask = 0; },
   /* Siht kadus (varjus, langes): läheb sinna, kus teda viimati nähti, vaatab ringi, proovib paar kohta sealpool, kuhu ta liikus, ja läheb siis koju (kui omal kohal magab juba keegi, jääb kõrvale). Kes otsib, märkab uuesti ainult nähes või haava saades (_sihtE). */
   _otsib(o, dt) {
-    const a = tk(o), q = o.ai, t = this.aeg; if (a.vari > t) { if (this._konni(o, a.vx, a.vy, 1.1)) { this.vaata(o, this.me.x, this.me.y, 5); if (t - o.saiT < .5 && this.naeb(o, this.me)) a.vari = 0; } return; } if (o.def.paigal) return; if (q.nx === undefined) { if ((a.ot += dt) > 6 && !o.boss && !o.kutsutud && !this._sobraga(o)) this._koju(o); return; }
+    const a = tk(o), q = o.ai, t = this.aeg; if (a.vari > t) { if (this._konni(o, a.vx, a.vy, 1.1)) { this.vaata(o, this.me.x, this.me.y, 5); if (t - o.saiT < .5 && this.naeb(o, this.me)) a.vari = 0; } return; } if (o.def.paigal) return; if (q.nx === undefined) { if ((a.ot += dt) > 6 && !o.boss && !(o.kutsutud && !o.langenud) && !this._sobraga(o)) this._koju(o); return; }
     if (!a.of) { a.of = 1; const n = Math.atan2(o.y - q.ny, o.x - q.nx) + ((o.id % 5) - 2) * .55, r = Math.max(0, this.ruum.pikkus(q.nx, q.ny, n, 2.2 + (o.id % 3) * .25, o.mask) - .4); a.ox = q.nx + Math.cos(n) * r; a.oy = q.ny + Math.sin(n) * r; a.ov = 0; a.ot = t + 7; }      // igaüks oma küljelt, paar sammu enne kohta: muidu tuleksid kõik ühte punkti kokku ja astuksid paigal seisjale (Hirmutis) otsa
-    if (a.of > 3) { if (o.kutsutud || (o.boss && !this.me.surnud) || this._sobraga(o)) a.of = 2; else { if (!a.ov && H(o.kodu.x - o.x, o.kodu.y - o.y) < 2.5) a.ov = t; if (this._konni(o, o.kodu.x, o.kodu.y, .55) || (a.ov && t > a.ov + 4)) { if (o.boss) this._bossTagasi(o); else this._koju(o); } return; } }
+    if (a.of > 3) { if ((o.kutsutud && !o.langenud) || (o.boss && !this.me.surnud) || this._sobraga(o)) a.of = 2; else { if (!a.ov && H(o.kodu.x - o.x, o.kodu.y - o.y) < 2.5) a.ov = t; if (this._konni(o, o.kodu.x, o.kodu.y, .55) || (a.ov && t > a.ov + 4)) { if (o.boss) this._bossTagasi(o); else this._koju(o); } return; } }
     if (!a.ov && !this._konni(o, a.ox, a.oy, a.of > 1 ? .6 : .85) && t < a.ot) return; if (!a.ov) { a.ov = t + .8 + this.rnd() * .7; a.os = this.rnd() < .5 ? 1.5 : -1.5; } o.suund += a.os * Math.sin((a.ov - t) * 4) * dt; if (t < a.ov) return;
     a.ov = 0; a.of++; a.ot = t + 5; if (a.of > 3) return; const n = (q.nk === undefined ? Math.atan2(o.y - q.ny, o.x - q.nx) + this.rnd() - .5 : q.nk) + ((o.id % 5) - 2) * .5 + (a.of > 2 ? 1.6 : 0), r = this.ruum.pikkus(q.nx, q.ny, n, 3 + this.rnd() * 2.5, o.mask); a.ox = q.nx + Math.cos(n) * Math.max(0, r - .4); a.oy = q.ny + Math.sin(n) * Math.max(0, r - .4);
   },

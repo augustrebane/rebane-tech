@@ -68,6 +68,20 @@ R.PAKIASJAD = {
   },
   haud: {
     ribi: { k: 'taevarauast hiigelribi, praod hõõguvad', v: 3, r: .7, h: 5, b: 1, l: tr }, tykk: { k: 'maast turritav taevaraua kamakas', v: 3, r: .6, h: 1.2, l: tr }, nimepuu: { k: 'mustast rauast puu, lehtede asemel nimesildid', v: 2, r: .4, h: 4 }, kaed: { k: 'liivaklaasist tõusvad käed', v: 2, r: 0, h: .8 }, syda: { k: 'maast poolenisti paistev kustunud päike: hiiglaslik rauakera pragudega', r: 3, h: 4.5, b: 1, l: { r: 12, v: [1, .25, .1], h: 2, vir: .1 } }
+  },
+  /* teine saar (rpg/MAAILM2.md) */
+  paev: {
+    oisounapuu: { k: 'vana madal õunapuu täies õies: valged ja kahvaturoosad õied, all murul õielehed', v: 2, r: .35, h: 3.4, t: 1 }, paevirn: { k: 'laotud paekiviplaatide virn, üks plaat viltu', v: 2, a: [1.3, .9], h: .9 }, paeplaat: { k: 'maas paljanduv suur paeplaat, praos hein', v: 3, m: 1, h: .05 },
+    linad: { k: 'nööril kuivavad valged linad kahe posti vahel', s: 'xy', a: [2.6, .3], h: 1.9, t: 1 }, kaskpost: { k: 'väravapost, külge seotud noored kased, lehed värsked', r: .3, h: 3.2, t: 1 }, paikesekell: { k: 'päikesekella osuti: madal nelinurkne paekivist sammas (numbritega ketas on eraldi asi kellaketas samas kohas)', r: .2, h: .75 }, kellaketas: { k: 'päikesekella ketas maas, läbimõõt 2,6 m: kaksteist paekivi rooma numbritega, osuti vari langeb kuue kõrvale', m: 1, h: .05 },
+    tahvel: { k: 'puust koolitahvel jalgadel, kriidikiri', s: 'xy', a: [1.6, .4], h: 1.7 }, lammas: { k: 'seisev lammas, silmad lahti', v: 2, r: .4, h: .9 }
+  },
+  sadam: {
+    korts: { k: 'madal paekivist kõrts roostikatusega, aknad seest linaga kinni, uks lahti', a: [8, 5.5], h: 5.7, b: 1, l: kyynal }, laevasepp: { k: 'ümber pööratud suur paat sammastel, selle all sepikoda, ääs hõõgub', a: [7, 4.4], h: 4.5, b: 1, l: tuli }, paemaja: { k: 'väike paekivist elumaja roostikatusega, aken linaga kinni', v: 2, a: [5.5, 4.5], h: 4.7, b: 1 },
+    pulmapaat: { k: 'pulmapaat vee peal, vööris kaks noort kaske, pingil õlletünn', a: [4.4, 1.6], h: 2.6 }, kaipost: { k: 'jäme kaipost köiega (sobib kaile ja vette)', r: .24, h: 1.2 }, jarjekorratahvel: { k: 'puust teadetetahvel kahe posti vahel, kriidiga kirjutatud järjekord', s: 'xy', a: [1.5, .35], h: 2.2 }
+  },
+  uustalu: {
+    rehevarav: { k: 'rehealuse kahe poolega laudvärav, ava 3,1 m; lahti on pooled vaataja poole pööratud', s: 'xy', a: [3.6, .4], h: 2.9, b: 1, o: ['kinni', 'lahti'] }, pulmalaud: { k: 'pikk kaetud pulmalaud: leivad, õllekannud, iga taldriku kõrval müts', v: 2, a: [4, 1.3], h: 1 }, rakend: { k: 'rakkes hobune vankriga, vankris heinad, kirju vaip ja kast või kaks õllevaati', v: 2, a: [4.6, 1.5], h: 2.1 },
+    rehekolle: { k: 'suur kividest kolle, tühi ja puhtaks pühitud', a: [1.9, 1.4], h: 1.5 }, tanuvarn: { k: 'post varnaga, varnas valge pruuditanu, nõel sees', r: .15, h: 1.8 }, pillipink: { k: 'pink, millel on torupilli varukott, burdoontoru pingi najal', a: [1.6, .6], h: .95 }
   }
 };
 R.ASJAD = {};
@@ -77,11 +91,12 @@ for (const pk in R.PAKIASJAD) for (const n in R.PAKIASJAD[pk]) R.ASJAD[n] = Obje
 R.PINNAD = {
   muru: 'sügisene muru, kohati pruun', kulu: 'kahvatu kulu', muda: 'märg muda jälgedega', tee: 'pinnastee vankrirööbastega', munakivi: 'munakivisillutis', pold: 'küntud põld vagudega', liiv: 'rannaliiv kivikestega', adru: 'adru ja klibu', meri: { k: 'tume merevesi', vesi: 1 },
   sammal: 'paks sammal', turvas: 'must turvas', rabavesi: { k: 'pruun rabavesi', vesi: 1 }, laudtee: 'niisked lauad', mets: 'okkad, oksad ja muld', lehed: 'langenud kaselehed', muld: 'kaevatud hauamuld', kiriku: 'kiriku kivipõrand', krypt: 'tumedad krüptiplaadid', koobas: 'niiske koopapõrand', juurepind: 'mulla sees põimuvad juured',
-  parkett: 'kalasabaparkett, kriimuline', vaip: 'tume punane vaip mustriga', ruudud: 'must-valged kiviplaadid', tellis: 'tellispõrand', raudplaat: 'needitud raudplaadid', tuhk: 'tuhk ja söed', kruus: 'kaevanduse killustik', taevapind: 'must rauakoorik hõõguvate pragudega', klaas: 'sulanud ja tardunud liivaklaas', hall: 'härmatanud rohi'
+  parkett: 'kalasabaparkett, kriimuline', vaip: 'tume punane vaip mustriga', ruudud: 'must-valged kiviplaadid', tellis: 'tellispõrand', raudplaat: 'needitud raudplaadid', tuhk: 'tuhk ja söed', kruus: 'kaevanduse killustik', taevapind: 'must rauakoorik hõõguvate pragudega', klaas: 'sulanud ja tardunud liivaklaas', hall: 'härmatanud rohi',
+  paas: 'hele paeplaat, pragudes sammal', valgerohi: 'valgeks pleekinud madal rohi', klibu: 'hele paeklibu', savi: 'tallatud savipõrand'
 };
 /* Seinad: õmbluseta tekstuur 512 × 333 pikslit, katab 4 m laiust ja 2,6 m kõrgust. Mootor joonistab seina kastina (kaks külge ja pealt). */
 R.SEINAD = {
-  kirikusein: 'lubjatud paekivi, krohv koorub', kryptsein: 'suured tumedad kiviplokid', palk: 'tahutud palkide sein, takku vahel', koopasein: 'märg kaljusein', turbasein: 'kihiline turbasein juurtega', juuresein: 'põimunud jämedad juured', tapeet: 'tumeroheline mustriga tapeet, all puitpaneel', tellissein: 'tahmane tellissein', raudsein: 'needitud raudplaadid', kaevur: 'kaljusein puutugedega', sulesein: 'raiutud paekivi, reljeefis näota inimesed', taevasein: 'must taevaraud hõõguvate pragudega'
+  kirikusein: 'lubjatud paekivi, krohv koorub', kryptsein: 'suured tumedad kiviplokid', palk: 'tahutud palkide sein, takku vahel', koopasein: 'märg kaljusein', turbasein: 'kihiline turbasein juurtega', juuresein: 'põimunud jämedad juured', tapeet: 'tumeroheline mustriga tapeet, all puitpaneel', tellissein: 'tahmane tellissein', raudsein: 'needitud raudplaadid', kaevur: 'kaljusein puutugedega', sulesein: 'raiutud paekivi, reljeefis näota inimesed', taevasein: 'must taevaraud hõõguvate pragudega', paesein: 'laotud paekivimüür, hele'
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

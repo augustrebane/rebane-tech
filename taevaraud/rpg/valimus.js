@@ -7,17 +7,19 @@
    Osad: 1 rüü, 2 rüü teine riie, 3 käelabad, 4 käsivarrekaitsmed, 5 saapad, 6 vöö, 7 sõlg, 8–9 peakate, 10–11 relv (metall; puit ja nahk), 12–13 vasak käsi, 14 püksid, 15 põlev klaas. */
 (function (G) {
 const R = G.RPG = G.RPG || {}, V = R.valimus = {};
-V.PEA = { pea1: 'myts', pea2: 'laki', pea3: 'kaabu', pea4: 'kybar', pea5: 'visiir' };
-V.PEA_ERI = { pruudikroon: 'kroon', ussikroon: 'kroon', katkunokk: 'nokk', mardimask: 'mask', hundinahk: 'hunt', luige_tanu: 'tanu', himot_myts: 'laki', tammiku_myts: 'myts' };
+V.PEA = { pea1: 'myts', pea2: 'laki', pea3: 'kaabu', pea4: 'kybar', pea5: 'visiir', pea6: 'laki' };
+V.PEA_ERI = { pruudikroon: 'kroon', ussikroon: 'kroon', katkunokk: 'nokk', mardimask: 'mask', hundinahk: 'hunt', luige_tanu: 'tanu', himot_myts: 'laki', tammiku_myts: 'myts', panematatanu: 'tanu', pulma_kaabu: 'kaabu' };
 /* Relva teine või kolmas kuju (pakk r_<klass>_<liik>2 või 3), kui ikoonil on teistsugune ese kui tavalisel */
-V.RELVAKUJU = { koot4: 2, varavakang: 2, veski_koot: 2, vikat3: 2, kirves3: 2, kirves4: 2, kilp2: 2, pajakaas: 2, paadipohi: 2, kilp4: 3, kirikulaud: 3, vibu4: 2, karjusekepp: 2, kiriku_sau: 2, raastaalune: 2, sau3: 3, sau4: 3, kolmussi: 3, rehetuli: 3 };
+V.RELVAKUJU = { koot4: 2, varavakang: 2, veski_koot: 2, vikat3: 2, kirves3: 2, kirves4: 2, kilp2: 2, pajakaas: 2, paadipohi: 2, kilp4: 3, kirikulaud: 3, vibu4: 2, karjusekepp: 2, kiriku_sau: 2, raastaalune: 2, sau3: 3, sau4: 3, kolmussi: 3, rehetuli: 3,
+  koot5: 2, kirves5: 2, tuhakirves: 2, vibu5: 2, randlind: 2, sau5: 3, igihalg: 3 };
 V.kuju = e => (e && V.RELVAKUJU[ikoon(e)]) || '';
-const LAIGE = { ryy4: .30, ryy5: .72, ryy6: .80, kindad2: .22, kindad3: .40, kindad4: .82, saapad2: .34, saapad3: .32, saapad4: .80, voo3: .25, voo4: .75, pea4: .82, pea5: .86, ussikroon: .85, pruudikroon: .45, katkunokk: .35, jahi_saapad: .5, vahtmeister: .75, manivald_ryy: .8 };
+const LAIGE = { ryy4: .30, ryy5: .72, ryy6: .80, kindad2: .22, kindad3: .40, kindad4: .82, saapad2: .34, saapad3: .32, saapad4: .80, voo3: .25, voo4: .75, pea4: .82, pea5: .86, ussikroon: .85, pruudikroon: .45, katkunokk: .35, jahi_saapad: .5, vahtmeister: .75, manivald_ryy: .8, pea6: .82, kindad5: .12, saapad5: .42, voo5: .28, peiukuub: .08, pulma_kaabu: .10, pulma_kingad: .32 };
 /* Helendavad esemed: [r, g, b, tugevus, praod] ja mis osad (m metall või põhiosa, t teine osa, puudub = mõlemad) */
 const TULI = [1, .30, .05], JAA = [.30, .62, 1], VALK = [1, .78, .20], MYRK = [.38, .90, .16], HING = [.58, .36, 1], KUU = [.62, .74, 1];
 const KUMA = {
   viimanerehi: [TULI, .75, 1, 't'], rehetuli: [TULI, .8, 0], tuhakuub: [TULI, .45, 1], ihalemb_kindad: [TULI, .8, 1], koidusolg: [[1, .72, .30], .8, 0], kiriku_latern: [[1, .20, .06], .4, 0],
-  kuuniitja: [KUU, .55, 0, 'm'], kuusirp: [KUU, .40, 0, 'm'], auvolg: [VALK, .60, 0, 'm'], raastaalune: [JAA, .45, 0], jaasormed: [JAA, .30, 0], yleveekaija: [JAA, .28, 0], kolmetalve: [JAA, .16, 0], paadipohi: [JAA, .14, 0], silmakivi: [[.30, .85, .95], .8, 0], virvalatern: [[.25, .62, 1], .7, 0], laevalatern: [[.35, 1, .62], .35, 0], ussikroon: [[.9, .55, .12], .14, 0]
+  kuuniitja: [KUU, .55, 0, 'm'], kuusirp: [KUU, .40, 0, 'm'], auvolg: [VALK, .60, 0, 'm'], raastaalune: [JAA, .45, 0], jaasormed: [JAA, .30, 0], yleveekaija: [JAA, .28, 0], kolmetalve: [JAA, .16, 0], paadipohi: [JAA, .14, 0], silmakivi: [[.30, .85, .95], .8, 0], virvalatern: [[.25, .62, 1], .7, 0], laevalatern: [[.35, 1, .62], .35, 0], ussikroon: [[.9, .55, .12], .14, 0],
+  latern4: [[1, .72, .30], .75, 0], igihalg: [[1, .58, .20], .80, 0], tuhakirves: [TULI, .55, 0, 'm'], varjunuga: [[.30, .32, .85], .35, 0, 't']
 };
 const ELEM = { tuliK: TULI, kylmK: JAA, pikneK: VALK, myrkK: MYRK, hingK: HING };
 /* Paljas nahk ja tühjad pesad */

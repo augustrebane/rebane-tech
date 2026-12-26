@@ -8,13 +8,13 @@
    Rääkija 'mina' on kangelane, 'jutustaja' on kirjeldus ilma rääkijata (kaldkirjas, nimeta).
 
    TINGIMUS (kui). { yl, etapp, on, ei } nagu lepingus; etapp võib olla loend. Lisaks nimi: 'Liisu' (K.edu.nimed sisaldab), eiNimi, peatykk: [vähim, suurim],
-   ese: 'paariline' (nimega ese on seljas). Kontrollib R.lugu.sobib(K, kui). Alamdialoogid (väli alam: 1) avanevad ainult valiku kaudu.
+   ese: 'paariline' (nimega ese on seljas), saar: 1 | 2 (kummal saarel kangelane praegu on). Kontrollib R.lugu.sobib(K, kui). Alamdialoogid (väli alam: 1) avanevad ainult valiku kaudu.
 
    SIHT. 'raagi' täitub, kui näidati dialoogi, mille kui.yl ja kui.etapp on sama ülesande sama etapp. 'tapa' t on koletise, bossi või nimega koletise id.
    'loe' ja 'kasuta' täituvad kohe ka siis, kui kiri on juba loetud või objekt juba kasutatud. 'leia' loeb paigutuse kirjeid, millel on sama asi (kasutatud või loetud).
    'joua' ilma kohata täitub alale jõudmisel.
 
-   TEGU. { lipp, alusta, lopeta, anna, ava, nimi, lopp: 'sulge'|'anna'|'ytle' }. Ühes teos võib olla mitu võtit. anna on sama kujuga nagu tasu:
+   TEGU. { lipp, alusta, lopeta, anna, ava, nimi, lopp: 'sulge'|'anna'|'ytle', mine: 'ala' või 'ala:koht' }. ava, lopp ja mine täidab vestluse aken, muu R.yl.tee. Ühes teos võib olla mitu võtit. anna on sama kujuga nagu tasu:
    { xp, taaler, ese: 'u:id', mark: 'id', tooraine: { taevas: 1 } }. Viimase etapi täitumine lõpetab ülesande ise ja annab tasu.
 
    BOSSI NIMI. Kirjad annavad nime tükke (nimeOsa: { boss, osa: 'Lii··' }). R.lugu.nimeSeis(K, boss) → { mask, valmis, nimi }. Kui valmis, lisa nimi K.edu.nimed hulka
@@ -75,7 +75,7 @@ L.peatykid = [
 ];
 
 /* ---------- Ülesanded. alguses: 1 = käsil kohe mängu algusest. Kogemuse suurus: põhilugu umbes terve tase, kõrvallugu umbes kolmandik ---------- */
-const PEA = [0, 500, 1700, 4000, 8500, 20000], KORV = [0, 140, 500, 1200, 2600, 5000];
+const PEA = L.PEA = [0, 500, 1700, 4000, 8500, 20000, 30000, 41000, 55000], KORV = L.KORV = [0, 140, 500, 1200, 2600, 5000, 10000, 14000, 18000];      // indeks on peatüki number
 const yl = L.ylesanded = {};
 yl.nimeta = { nimi: 'Nameless Graves', peatykk: 1, pea: 1, alguses: 1, etapid: [
   { id: 'kylla', tekst: 'Go up from the shore to Koidu village.', siht: { k: 'joua', ala: 'kyla' } },
@@ -482,6 +482,11 @@ L.surmaread = [
   'Viiu says: “Again. This time watch where you step.”', 'Jupp waits. Jupp knows how.', 'You were called twice. Do not answer.', 'Rein put your things up for sale and took them back at once. He felt ashamed.',
   'Laas says: “The left boot is clicking again. Alive.”', 'The grave was too short for you.', 'The boatman looked your way and shook his head: no, not yet.', 'Miina drew a line with charcoal. The line went on.',
   'You did not stay in the soil. The soil did not recognise you yet.', 'Someone kept your place warm.' ];
+/* Teisel saarel: read surma ekraanil ja laused, mida näeb paadis (laadimise ajal, L.paadiLause: iga sõit järgmine lause). Vihjed teisele saarele lähevad loendisse L.laadimisvihjed2: neid näeb ainult sinna minnes */
+L.surmaread2 = ['You fell asleep for a moment. The whole harbour was envious.'];
+L.paadisRead = L.paadisRead || ['Rein is counting the cuckoo’s calls. He has got to four hundred.'];
+L.paadiLause = (K, kuhu) => { const P = L.paadisRead || [], k = K && K.edu && K.edu.kord ? K.edu.kord.sadam : 0; return P.length ? P[Math.max(0, 2 * (k || 1) - (R.maailm && R.maailm.saar && R.maailm.saar(kuhu) > 1 ? 1 : 2)) % P.length] : null; };
+L.laadimisvihjed2 = L.laadimisvihjed2 || [];
 
 /* ---------- Laadimisvihjed: osa aitab mängus, osa on vana tarkus ---------- */
 L.laadimisvihjed = [
@@ -548,10 +553,11 @@ L.puuduvSona = {
 const loend = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
 /* {nimi} → kangelase nimi */
 L.tekst = (K, s) => String(s).replace(/\{nimi\}/g, (K && K.nimi) || '———');
-/* Mitmes peatükk on käsil: 1–5, pärast lõppu 6 */
+/* Mitmes peatükk on käsil: 1–5, pärast esimese saare lõppu 6, teise saare peatükkide järel 7 ja 8 ning pärast selle lõppu 9.
+   Mitte rohkem kui üks üle viimase peatüki, mis loendis on: kuni järgmist kirjutatud ei ole, jääb „pärast lõppu" kestma */
 L.peatykk = K => {
   const l = (K && K.edu && K.edu.lipud) || {};
-  if (l.lopp) return 6;
+  if (l.lopp) return Math.min(l.lopp2 ? 9 : l.peatykk7_labi ? 8 : l.peatykk6_labi ? 7 : 6, Math.max(...L.peatykid.map(p => p.nr)) + 1);
   for (let i = 4; i >= 1; i--) if (l['peatykk' + i + '_labi']) return i + 1;
   return 1;
 };
@@ -560,10 +566,13 @@ L.etapp = (K, id) => {
   const q = K && K.edu && K.edu.yl && K.edu.yl[id], y = L.ylesanded[id]; if (!q || !y || q.valmis) return null;
   const e = typeof q.etapp === 'number' ? y.etapid[q.etapp] : y.etapid.find(z => z.id === q.etapp); return e ? e.id : null;
 };
+/* Kummal saarel kangelane praegu on (külalise enda loos loeb see paik, kus ta päriselt seisab) */
+const saar = K => { const M = R.maailm, e = (K && K.edu) || {}; return M && M.saar ? M.saar(M.teeb || (R.yl && R.yl.siin ? R.yl.siin(K) : e.ala)) : 1; };
 /* Kas tingimus kehtib */
 L.sobib = (K, kui) => {
   if (!kui) return true;
   const e = (K && K.edu) || {}, l = e.lipud || {}, n = e.nimed || [];
+  if (kui.saar && kui.saar !== saar(K)) return false;
   if (kui.yl) { const id = L.etapp(K, kui.yl); if (!id || (kui.etapp != null && !loend(kui.etapp).includes(id))) return false; }
   for (const f of loend(kui.on)) if (!l[f]) return false;
   for (const f of loend(kui.ei)) if (l[f]) return false;
@@ -573,6 +582,17 @@ L.sobib = (K, kui) => {
   if (kui.ese) { const v = (K && K.varustus) || {}; if (!Object.keys(v).some(p => v[p] && loend(kui.ese).includes(v[p].u))) return false; }
   return true;
 };
+/* Kes teeb seda tööd sellel saarel, kus kangelane on: { id, n nimetav, o omastav, os osastav, le alaleütlev, tais täisnimi, taiso täisnimi omastavas }. roll nagu R.maailm.teenija ('sepp', 'pood', 'mall', 'ravi', 'pors');
+   vaikimisi loeb kangelase koht, s = 1 | 2 annab kindla saare. Lause, milles on teenija nimi, võtab käände siit: nime külge lõppu ei liideta. */
+L.NIMED = {
+  ell: { n: 'Ell', o: 'Ell’s', os: 'Ell', le: 'Ell', tais: 'Ell the Rememberer', taiso: 'Ell the Rememberer’s' }, laas: { n: 'Laas', o: 'Laas’s', os: 'Laas', le: 'Laas', tais: 'Laas the Smith', taiso: 'Laas the Smith’s' },
+  rein: { n: 'Rein', o: 'Rein’s', os: 'Rein', le: 'Rein', tais: 'Hiiu Rein', taiso: 'Hiiu Rein’s' }, viiu: { n: 'Viiu', o: 'Viiu’s', os: 'Viiu', le: 'Viiu', tais: 'Viiu the Healer', taiso: 'Viiu the Healer’s' },
+  kreet: { n: 'Kreet', o: 'Kreet’s', os: 'Kreet', le: 'Kreet', tais: 'Kreet the Unraveller', taiso: 'Kreet the Unraveller’s' }, ott: { n: 'Ott', o: 'Ott’s', os: 'Ott', le: 'Ott', tais: 'Ott the Smith', taiso: 'Ott the Smith’s' },
+  hilja: { n: 'Hilja', o: 'Hilja’s', os: 'Hilja', le: 'Hilja', tais: 'Hilja', taiso: 'Hilja’s' }, ingel: { n: 'Ingel', o: 'Ingel’s', os: 'Ingel', le: 'Ingel', tais: 'Ingel the Healer', taiso: 'Ingel the Healer’s' }
+};
+L.kes = (K, roll, s) => { const M = R.maailm, id = (M && M.teenija && M.teenija(roll, s || saar(K))) || { sepp: 'laas', pood: 'rein', mall: 'ell', ravi: 'viiu', pors: 'rein' }[roll] || ''; return Object.assign({ id }, L.NIMED[id] || { n: '', o: '', os: '', le: '', tais: '', taiso: '' }); };
+/* Bossi viimane sõna: L.bossid[boss].sona = { kes: tegelase id, tekst, kui }. Tagastab selle, kui sõna sellel kangelasel tulla saab, muidu null (ringi ei teki) */
+L.sona = (K, boss) => { const b = L.bossid[boss], q = b && b.sona; return q && L.sobib(K, q.kui) ? q : null; };
 /* Bossi nime tükid kokku: { mask: 'Lii··', valmis, nimi } */
 L.nimeSeis = (K, boss) => {
   const b = L.bossid[boss], t = b && b.toeline; if (!t) return { mask: '', valmis: false, nimi: null };
@@ -583,10 +603,13 @@ L.nimeSeis = (K, boss) => {
 };
 /* Viimane küsimus: kas mängija kirjutas õige nime. Suur- ja väiketähed, tühikud ja kirjavahemärgid ei loe */
 L.nimeKontroll = s => L.lopud.ytle.oige.includes(String(s == null ? '' : s).toLowerCase().replace(/[^\p{L}]/gu, ''));
-/* Lühike ütlus, kui muud rääkida ei ole (peatüki ja lõpu järgi). n: juhuarv 0–1 */
+/* Lühike ütlus, kui muud rääkida ei ole (peatüki ja lõpu järgi). n: juhuarv 0–1. Peatüki jutud on suurima numbri alt, mis käsiloleval ega varasemal peatükil olemas on.
+   Kes seisab mõlemal saarel (Rein), räägib teisel saarel ainult neid, mis on loendis L.jutudSaarel[2][npc]; kui seda ei ole, siis samu mis kodus. */
+L.jutudSaarel = L.jutudSaarel || {};
 L.jutt = (K, npc, n) => {
-  const p = L.peatykk(K), v = (q, k) => (q && q[k]) || [], l = K && K.edu && K.edu.lipud && K.edu.lipud.lopp;
-  const a = v(L.jutud, npc).filter(q => l !== 'anna' || !/\{nimi\}|your name/.test(q)), b = v(v(L.jutudPeatykis, npc), p).concat(l ? v(v(L.jutudLopp, l), npc) : []);
+  const p = L.peatykk(K), v = (q, k) => (q && q[k]) || [], l = K && K.edu && K.edu.lipud && K.edu.lipud.lopp, oma = v(L.jutudSaarel[saar(K)], npc), P = (L.jutudPeatykis && L.jutudPeatykis[npc]) || {};
+  if (oma.length) { const u = p > 6 ? v(P, 7) : [], m = u.concat(u, oma); return m[Math.min(m.length - 1, Math.floor((n == null ? Math.random() : n) * m.length))]; }
+  const a = v(L.jutud, npc).filter(q => l !== 'anna' || !/\{nimi\}|your name/.test(q)), b = v(P, Math.max(0, ...Object.keys(P).map(Number).filter(k => k <= p))).concat(l ? v(v(L.jutudLopp, l), npc) : []);
   const m = l === 'ytle' && npc === 'miina' ? v(v(L.jutudLopp, l), npc) : b.concat(b, a); return m.length ? m[Math.min(m.length - 1, Math.floor((n == null ? Math.random() : n) * m.length))] : '';
 };
 /* Eliidi hüüdnimi: hyydnimi('kondine', rnd) → „Mats Luukõht", hyydnimi('rott', rnd) → „Tuhahammas". rnd annab juhuarvu 0–1 */

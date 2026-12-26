@@ -48,6 +48,7 @@ const paas = (S, q, info, cd, elu, tekst, varv) => {
   if (!info.surmav || S.aeg < num(q.t)) return false; q.t = S.aeg + cd; info.n = 0; info.surmav = 0; const me = S.me; me.elu = Math.max(me.elu, me.eluMax * elu / 100); me.puutumatu = Math.max(num(me.puutumatu), 1.5); if (tekst) S.teata({ k: 'teade', tekst }); S.fx({ k: 'laine', x: me.x, y: me.y, r: 4, varv: varv || '#ffe9c8', t: .7 }); S.fx({ k: 'sammas', x: me.x, y: me.y, h: 3, t: 1, varv: varv || '#ffe9c8' }); S.fx({ k: 'valge', v: .35 }); return true;
 };
 const lahimad = (S, x, y, r, n, valja) => S.lahedal(x, y, r, 'kuri').filter(o => !valja.includes(o.id) && !o.peidus).sort((a, b) => H(a.x - x, a.y - y) - H(b.x - x, b.y - y)).slice(0, n);
+L.eriabi = { F, jrk, sona, sek, kord, m, rk, oma, lyo, boom, otse, vagi, lisaKahjup, lisaLiik, oskm, iga, tervena, paigal, kaaslasi, kaidud, tiirleb, lopeta, paas, lahimad };      // samad abid teise saare vägedele (loot2-eri.js)
 
 /* ================= Relvad ================= */
 E.viimanerehi = { kirjeldus: p => 'Threshing ring pulls enemies in from up to ' + F(p[0]) + ' m away and deals ' + p[1] + '% more damage.',

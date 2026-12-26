@@ -58,7 +58,7 @@ Z.seade = () => { try { const v = 'taevaraud-seade'; let q = G.localStorage.getI
 
 /* ---------- Külalise lugu ----------
    Külas kehtib võõrustaja lugu (koopia). Päris lugu on kõrval ja kõik, mis kangelast kirjutab (seade, konto), saab K.toJSON kaudu selle. */
-Z.ISIKLIK = ['leitud', 'malestused', 'jaht', 'onn', 'sidemed', 'taevad', 'myydud', 'myyk', 'pood_rein', 'pood_laas', 'surmad', 'jalgi'];      // kangelase enda asjad, mitte lugu (leitud esemed, leiuõnn, poe kaup): need lähevad ka külas kohe tema enda salvestusse
+Z.ISIKLIK = ['leitud', 'malestused', 'jaht', 'onn', 'sidemed', 'taevad', 'myydud', 'myyk', 'pood_rein', 'pood_laas', 'pood_hilja', 'pood_ott', 'surmad', 'jalgi'];      // kangelase enda asjad, mitte lugu (leitud esemed, leiuõnn, poe kaup): need lähevad ka külas kohe tema enda salvestusse
 /* Mida võõrustaja loost saadetakse: isiklikke välju külaline niikuinii ei loe. Jalg ütleb, kas midagi olulist muutus: tapetute arv üksi ei ole põhjus saata (külalise lahtine aken joonistataks iga surma järel uuesti) */
 Z.looks = E => { const q = Object.assign({}, E); for (const f of Z.ISIKLIK) delete q[f]; return q; }; Z.looJalg = E => { const q = Z.looks(E); delete q.tapetud; return JSON.stringify(q); };
 Z.kylalugu = (K, edu) => {
@@ -66,6 +66,9 @@ Z.kylalugu = (K, edu) => {
   pane(edu); Object.defineProperty(K, 'toJSON', { configurable: true, enumerable: false, writable: true, value() { return Object.assign({}, this, { edu: oma }); } }); if (R.yl) R.yl.kylas = true;      // enne lugu, siis haak: vigase loo korral jääb kangelasele tema oma
   return { K, oma, uuenda: pane, lopp() { delete K.toJSON; K.edu = oma; if (R.yl) R.yl.kylas = false; } };
 };
+
+/* Külalise maailm: vastased ja nende kohad ütleb võõrustaja, bossi oma taseme (teine saar) arvutab külaline ise samast loost (E.saabus2) ja raskusest. Võõrustajalt taset ei võeta. */
+Z.vastased = (ala, ol) => { const oma = ala.olendid.filter(q => q.tase); ala.olendid = ol; for (const q of oma) { const z = ol.find(e => e.t === q.t && !!e.boss === !!q.boss && !e.tase); if (z) z.tase = q.tase; } return ala; };
 
 /* ---------- Mängu külge ---------- */
 Z.loo = (mang, o) => {
@@ -174,9 +177,9 @@ Z.loo = (mang, o) => {
   /* ---------- Maailm võõrustajalt külalistele ---------- */
   function saadaMaailm(kellele) {
     const S = mang.S, a = mang.ala, K = mang.K; if (!side || !tuntud().length || !S || !a || !K || mang.olek === 'laeb') return; if (!kellele) { seosLahti(); nr++; for (const z of liikmed.values()) { z.olek = 'laeb'; z.ootab = 0; } } else if (!nr) nr = 1;
-    if (!kellele || !seos) luguS = Z.looJalg(K.edu); side.suur(kellele || '', 'maailm', { nr, id: a.id, seeme: a.seeme, raskus: S.raskus, kord: num(a._kord), sim: S.seeme, koht: { x: Math.round(S.me.x * 100) / 100, y: Math.round(S.me.y * 100) / 100 }, edu: Z.looks(K.edu), ol: a.olendid }); if (!kohalolijad().length) sea('laeb');
+    if (!kellele || !seos) luguS = Z.looJalg(K.edu); side.suur(kellele || '', 'maailm', { nr, id: a.id, seeme: a.seeme, raskus: S.raskus, kord: num(a._kord), sim: S.seeme, soit: S._soit ? Math.round(S._soit.t * 10) / 10 : 0, koht: { x: Math.round(S.me.x * 100) / 100, y: Math.round(S.me.y * 100) / 100 }, edu: Z.looks(K.edu), ol: a.olendid }); if (!kohalolijad().length) sea('laeb');
   }
-  const maailmaks = q => { if (!onObj(q) || !Object.prototype.hasOwnProperty.call(R.maailm.alad, q.id) || !Array.isArray(q.ol) || q.ol.length > 400 || !onObj(q.koht)) return null; return { nr: num(q.nr), id: q.id, seeme: num(q.seeme), raskus: Math.min(2, Math.max(0, Math.round(num(q.raskus)))), kord: num(q.kord), sim: num(q.sim), koht: { x: num(q.koht.x), y: num(q.koht.y) }, edu: q.edu, ol: q.ol.filter(z => onObj(z) && Object.prototype.hasOwnProperty.call(R.koletised, z.t)).map(olendiks) }; };
+  const maailmaks = q => { if (!onObj(q) || !Object.prototype.hasOwnProperty.call(R.maailm.alad, q.id) || !Array.isArray(q.ol) || q.ol.length > 400 || !onObj(q.koht)) return null; return { nr: num(q.nr), id: q.id, seeme: num(q.seeme), raskus: Math.min(2, Math.max(0, Math.round(num(q.raskus)))), kord: num(q.kord), sim: num(q.sim), soit: Math.min(70, Math.max(0, num(q.soit))), saadud: kell(), koht: { x: num(q.koht.x), y: num(q.koht.y) }, edu: q.edu, ol: q.ol.filter(z => onObj(z) && Object.prototype.hasOwnProperty.call(R.koletised, z.t)).map(olendiks) }; };
   /* Võõrustaja koletise kirjest võtame ainult need väljad, mis ausas maailmas on, ja õiget liiki: taset ega tugevust ta ise öelda ei saa */
   const sonaks = v => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>&"\\]/g, '').slice(0, 60) : undefined), olendiks = z => ({ t: z.t, x: num(z.x), y: num(z.y), suund: num(z.suund), eliit: num(z.eliit), grupp: typeof z.grupp === 'number' ? z.grupp : undefined, boss: z.boss ? 1 : undefined, nimi: sonaks(z.nimi) || '', meel: sonaks(z.meel), nid: sonaks(z.nid), annab: sonaks(z.annab), rada: Array.isArray(z.rada) ? z.rada.slice(0, 40).filter(p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p => [num(p[0]), num(p[1])]) : undefined });
   async function laeMaailm(W) {
@@ -186,7 +189,7 @@ Z.loo = (mang, o) => {
         W = ootel; ootel = null; nr = W.nr; seosLahti(); if (!mang.K) { const P = mang.profiil, i = P.kangelased.findIndex(q => q.id === valitud.id), K = P.kangelased[i]; if (!K || K.karm) { lopeta('viga'); return; } valitud = K; if (i > 0) { P.kangelased.splice(i, 1); P.kangelased.unshift(K); } K.viimati = Date.now(); mang.K = K; }      // profiilist id järgi: konto võis ootamise ajal kõik kangelased uutega asendada, siis läheks vanaga mängitu kaduma
         if (!lugu) { mang.salvesta(true); lugu = Z.kylalugu(mang.K, W.edu); } else lugu.uuenda(W.edu); sea('laeb'); let ok = false; for (let i = 0; i < 40 && !ok && minu === kord && !ootel; i++) { ok = await mang.mine(W.id, W.koht, { koos: W }); if (!ok) await new Promise(f => setTimeout(f, 250)); }
         if (minu !== kord) return; if (ootel) continue; if (!ok) { lopeta('viga'); return; } const v = liikmed.get('v'); if (!v) return;
-        if (R.yl && R.yl.uuenda) R.yl.uuenda(mang.K, mang); seos = new Z.Seos(mang.S, side, side.id, andmed()); seos.lisa('v', { nimi: v.nimi, klass: v.klass, valimus: v.valimus, x: W.koht.x, y: W.koht.y }); side.teata('valmis', W.nr, Z.valimus(mang.S), Math.round(mang.S.me.x * 100) / 100, Math.round(mang.S.me.y * 100) / 100);
+        mang.S._soitAlgus = W.soit + (kell() - W.saadud) / 1000; if (R.yl && R.yl.uuenda) R.yl.uuenda(mang.K, mang); seos = new Z.Seos(mang.S, side, side.id, andmed()); seos.lisa('v', { nimi: v.nimi, klass: v.klass, valimus: v.valimus, x: W.koht.x, y: W.koht.y }); side.teata('valmis', W.nr, Z.valimus(mang.S), Math.round(mang.S.me.x * 100) / 100, Math.round(mang.S.me.y * 100) / 100);
       }
     } finally { laeb = false; if (ootel && minu !== kord) laeMaailm(ootel).catch(e => { vigane('maailm', e); lopeta('viga'); }); }      // vahepeal lõpetati ja liituti uuesti: uus maailm ootas selle laadimise lõppu
   }
@@ -200,7 +203,7 @@ Z.loo = (mang, o) => {
     const oli = k.olek, kylas = !!lugu; kord++; if (oli === 'ei' && !side && !tuba) return; seosLahti(); const s = side, t = tuba, sober = kes || k.sober, mitu = tuntud().length; side = null; tuba = null; for (const f of lahtiF) try { f(); } catch (e) { /* juba kinni */ } lahtiF = []; if (s) { s.lahti(); if (['ise', 'versioon', 'sama', 'aken', 'kadus', 'viga', 'eiLeia'].includes(miks)) for (const ms of [0, 140, 320]) setTimeout(() => s.hyvasti(miks), ms); } if (t) setTimeout(() => { try { const r = t.leave(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* tuba on juba läinud */ } }, 520);
     const kood = k.roll === 'k' ? k.kood : ''; k.roll = ''; k.kood = ''; valitud = null; ootel = null; nr = 0; liikmed.clear(); if (kylas) { const S = mang.S; if (S && S.synd.length && mang.jaga) mang.jaga(S.synd.splice(0)); lugu.lopp(); lugu = null; }      // ootel sündmused enne, kui oma lugu on jälle ees: sõbra maailma boss ei tohi sinna jõuda
     sea('ei', miks); if (!vaikselt) liides('koosTeade', 'lopp', { miks, sober, mitu, kylas, kood });
-    if (kylas && !vaikselt && mang.K) { const K = mang.K, A = R.maailm.alad, siia = K.edu.ala, kuhu = A[siia] && A[siia].nimi && !A[siia].sees ? siia : K.edu.kaidud && !K.edu.kaidud.kyla ? 'rand' : 'kyla'; const proovi1 = n => { if (mang.K !== K || lugu) return; if (laeb) { setTimeout(() => proovi1(n), 250); return; } mang.mine(kuhu, null).then(ok => { if (!ok && n < 40) setTimeout(() => proovi1(n + 1), 250); }).catch(e => vigane('koju', e)); }; proovi1(0); }      // külaline läheb tagasi oma maailma
+    if (kylas && !vaikselt && mang.K) { const K = mang.K, kuhu = R.maailm.jatkab(K); const proovi1 = n => { if (mang.K !== K || lugu) return; if (laeb) { setTimeout(() => proovi1(n), 250); return; } mang.mine(kuhu, null).then(ok => { if (!ok && n < 40) setTimeout(() => proovi1(n + 1), 250); }).catch(e => vigane('koju', e)); }; proovi1(0); }      // külaline läheb tagasi oma maailma
     mang.salvesta(true);
   }
   k.lopeta = () => lopeta('ise');

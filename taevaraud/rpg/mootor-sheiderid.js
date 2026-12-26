@@ -4,7 +4,8 @@
    „kaamera ruum" = x paremale, y üles, z vaataja poole. Kõik normaalid ja valguse suunad on kaamera ruumis.
    Värvid on lineaarsed ja alfaga läbi korrutatud.
    NB! Windowsi brauserid tõlgivad šeiderid Microsofti kompilaatoriga (d3dcompiler_47), mis võib õigestki GLSL-ist kokku joosta ja kogu brauseri graafika kaasa võtta.
-   Pärast iga šeideri muutmist käivita demo/test/suur/f6-windows.py. */
+   Pärast iga šeideri muutmist käivita demo/test/suur/f6-windows.py.
+   Päevasaar (rpg/MAAILM2.md): samad šeiderid koos reaga #define PAEV on tabelites nimega p_<nimi>. Mootor tõlgib need alles siis, kui avatakse esimene päevane ala; ilma selle reata on tekst täpselt sama mis enne, seega Loojasaare pilt ega hind ei muutu. */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 const PEA = `#version 300 es
@@ -26,6 +27,17 @@ layout(std140) uniform Yld {
   vec4 uAla;     // xy 1 / ala mõõt, z maapinna alfa tähendus (0 vesi, 1 kuma), w vee liik (0 meri, 1 raba)
 };
 const vec3 LUM = vec3(.2126, .7152, .0722);
+#ifdef PAEV
+layout(std140) uniform Paev {
+  vec4 uPa;      // x leitse: 0 öö … 1 täis päev; y mitu kangelase varju; z varju suurim pikkus m; w varjupildi veeru laius m
+  vec4 uPb;      // rgb taevavalgus kangelase varjus (sinine); w mitu meetrit varju annab üks meeter kõrgust
+  vec4 uPc;      // rgb taevavalgus suures varjus (jahe); w kui palju peegeldab hele maa valgust kujudele tagasi
+  vec4 uPd;      // rgb leitse (avastamata maa ja kaugus); w kui tugevalt kaugus hajub
+  vec4 uPe;      // päeva serv: xy suund päeva poole, z kaugus nullpunktist m, w 1 = serv on olemas
+  vec4 uPk[6];   // varjud: x, y, tugevus 0…1, veerg varjupildil
+  vec4 uPf;      // xy: kui kaugele on vesi voolanud (m, ülesõit)
+};
+#endif
 `;
 /* Tipušeideri abilised */
 const VS = `
@@ -35,6 +47,15 @@ vec2 nurk() { return vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1))
 `;
 /* Valgus: valguskaart hoiab iga värvikanali kohta summat ja suunda (r = summa, yzw = suund × summa), nii jääb punane valgus vasakult ja sinine paremalt eraldi. */
 const VALGUS = `
+#ifdef PAEV
+vec3 TAEV = vec3(0.);                    // ümbritsev valgus selles punktis (paevas): lagedal uTaust, suures varjus jahe, kangelase varjus sinine
+#define TAUST TAEV
+float VABA = 1.;                        // kui palju päikest on siinses õhus
+#define PAIKE * VABA
+#else
+#define TAUST uTaust.rgb
+#define PAIKE
+#endif
 struct Kiht { vec4 r, g, b; };
 vec3 summa(Kiht k) { return vec3(k.r.x, k.g.x, k.b.x); }
 float kyrgus(float z) { float q = max(z - 1.5, 0.); return 1. / (1. + q * q * .30); }          // koht üleval saab maas olevat valgust vähem
@@ -44,7 +65,10 @@ Kiht kallak(Kiht k, float z) { const vec3 U = vec3(0., .866, .5); float q = clam
 float kuuN(vec3 n) { return max((dot(n, uKuuS.xyz) + .22) / 1.22, 0.); }
 vec3 varvi(vec3 alb, vec3 n, float laik, float ao, Kiht k, float kuu, float kf) {
   float yles = dot(n, vec3(0., .866, .5));
-  vec3 v = uTaust.rgb * (.72 + .28 * yles) * ao + uKuuV.rgb * kuuN(n) * kuu + hajus(k, n) * kf * mix(ao, 1., .45);
+  vec3 v = TAUST * (.72 + .28 * yles) * ao + uKuuV.rgb * kuuN(n) * kuu + hajus(k, n) * kf * mix(ao, 1., .45);
+#ifdef PAEV
+  v += (uKuuV.rgb * (.25 + .75 * kuu) + TAUST) * vec3(1., .84, .62) * max(.5 - .5 * yles, 0.) * uPc.w * ao;      // hele maa valgustab kujusid altpoolt: vastu valgust seisja nägu on hämar, mitte must
+#endif
   vec3 c = alb * v;
   if (laik > .05) {
     vec3 L = k.r.yzw * .4 + k.g.yzw * .45 + k.b.yzw * .15; float m = length(L); L /= max(m, 1e-4);
@@ -57,12 +81,37 @@ vec3 varvi(vec3 alb, vec3 n, float laik, float ao, Kiht k, float kuu, float kf) 
 }
 /* Udu: kiht maapinnal, tihedus kahaneb kõrgusega; valgusallikad panevad udu hõõguma. */
 float uduhulk(float z, float laik) { return 1. - exp(-uUdu.w * mix(1., laik * 2., uUdu2.w) * exp(-max(z, 0.) / uUdu2.z)); }
-vec3 uduvarv(vec3 l0) { return uUdu.rgb * (uTaust.rgb * .95 + uKuuV.rgb * .24 + l0 * .20); }
+vec3 uduvarv(vec3 l0) { return uUdu.rgb * (TAUST * .95 + uKuuV.rgb * .24 PAIKE + l0 * .20); }      // päeval on udu varjus sama jahe kui maa: päikest seal ei ole
 /* Udusõda: x = näen praegu, y = avastatud */
 vec3 sodi(vec3 c, float a, vec2 nh) {
+#ifdef PAEV
+  { float n = smoothstep(.0, 1., nh.x), l = dot(c, LUM); vec3 oo = mix(l * vec3(.92, 1., 1.2), c, .30) * .52, pv = mix(mix(l * vec3(1.03, 1., .93), c, .50), uPd.rgb * a * min(.08 + l * 2.3, 1.), .28); return mix(mix(oo, pv, uPa.x), c, n) * nh.y; }      // päeval on see, mida praegu ei näe, heleda leitse taga; varjus on ka leitse hämar, muidu näeks kivi tagune välja nagu valgusvihk
+#endif
   float n = smoothstep(.0, 1., nh.x); vec3 m = mix(dot(c, LUM) * vec3(.92, 1., 1.2), c, .30) * mix(.52, .32, uTaust.w);
   return mix(m, c, n) * nh.y;
 }
+`;
+/* Päevasaar: kui palju otsest valgust jõuab punkti (w maapinnal, z kõrgus m), ja selle punkti ümbritsev valgus (TAEV).
+   k0: varjukaart (r kõik paigal varjud, g suur vari). Kangelase vari on varjupildil uHV: iga kangelane on omaette veerg, laiuses meetrid risti varjuga, kõrguses ruutjuur kaugusest jalgadest (jalgade juures on pilt teravam);
+   r = siluett, g = kas vari sinnani üldse jõuab (0 = sein on vahel). Kõrgem punkt on varjus siis, kui valguse poolt tulev kiir temast mööda maha langeb: nii ronib vari üle kivide ja kehade. */
+const PAEVV = `
+#ifdef PAEV
+uniform sampler2D uHV; float SINI = 0.;
+float serval(vec2 w) { return uPe.w > .5 ? smoothstep(-.22, .22, dot(w, uPe.xy) - uPe.z) : 1.; }      // päeva serv (ülesõit): 0 öö pool, 1 päeva pool
+float paevas(vec2 w, float z, vec2 k0, float ise) {
+  float v = 0.; int n = int(uPa.y + .5);
+  for (int i = 0; i < 6; i++) {
+    if (i >= n || ise > .5) break; vec4 h = uPk[i]; vec2 p = w - h.xy; float l = -dot(p, uKuuM.zw), u = p.x * uKuuM.w - p.y * uKuuM.z, L = l + z * uPb.w; if (uKuuM.w - uKuuM.z < 0.) u = -u;
+    if (h.z > .004 && l > -.25 && L > 0. && L < uPa.z && abs(u) < uPa.w * .5) { float x = (h.w + .5 + u / uPa.w) / 6.; v = max(v, textureLod(uHV, vec2(x, sqrt(L / uPa.z)), 0.).r * textureLod(uHV, vec2(x, sqrt(max(l - min(z, .35), 0.) / uPa.z)), 0.).g * h.z); }
+  }
+  float s = max(k0.g, 1. - serval(w)); SINI = v * (1. - s); TAEV = mix(mix(uTaust.rgb, uPc.rgb, s), uPb.rgb, SINI); VABA = 1. - .88 * s - .45 * SINI; return (1. - max(k0.r, s)) * (1. - v);
+}
+#define VW (w - uPf.xy)
+// avastamata maa: hele leitse, milles on kihte ja mis aeglaselt liigub; suures varjus jahedam ja hämaram. Sama valem maas ja seinal, muidu oleks nende vahel joon
+#define LEITSE(w) (uPd.rgb * (.18 + .46 * textureLod(uMyra, (w) * .017 + uSyg.z * vec2(.0030, .0016), 0.).r + .34 * textureLod(uMyra, (w) * .061 - uSyg.z * vec2(.0042, .0021), 0.).g + .15 * textureLod(uMyra, (w) * .17 + uSyg.z * vec2(-.0061, .0037), 0.).r) * mix(vec3(1.), vec3(.58, .68, .80), textureLod(uKuuvari, (w) * uKuuM.xy, 0.).g))
+#else
+#define VW w
+#endif
 `;
 /* Kaldajoon: kaugus veepiirist meetrites (vees +, kuival −). Müra m1 ja m2 on samad, mis maapinnal, nii langevad jäljed ja vesi kokku. */
 const KALLAS = `uniform sampler2D uVesiS; uniform float uVNihe;
@@ -236,17 +285,29 @@ vec2 ringid(vec2 p, float t) { return ring(p * 2.3, t, 0.) + ring(p * 2.9 + vec2
 `;
 V.maa = PEA + VS + `layout(location = 0) in vec4 a0; uniform vec2 uMot; out vec2 vIso; out vec3 vT;   // a0: iso x, y, külg, kiht; uMot: ääre osa ja sisu osa tekstuuris
 void main() { vec2 q = nurk(); vIso = a0.xy + a0.z * q; vT = vec3(uMot.x + uMot.y * q, a0.w); gl_Position = klipp(vIso, uSyg.x - .98 / uSyg.y); }`;
-F.maa = PEA + VALGUS + RINGID + `in vec2 vIso; in vec3 vT; out vec4 o; uniform sampler2DArray uMA, uMB; uniform sampler2D uL0, uL1, uL2, uNah, uKuuvari, uMyra, uPeegel, uVesiN, uLomp; uniform float uPeeg;
+F.maa = PEA + VALGUS + PAEVV + RINGID + `in vec2 vIso; in vec3 vT; out vec4 o; uniform sampler2DArray uMA, uMB; uniform sampler2D uL0, uL1, uL2, uNah, uKuuvari, uMyra, uPeegel, uVesiN, uLomp; uniform float uPeeg;
+#ifdef PAEV
+uniform sampler2D uDV;      // teiste olendite varjud (ekraani ruum, pool mõõtu)
+#endif
 void main() {
   float s = vIso.x / PX, d = vIso.y / PY; vec2 w = vec2(s + d, s - d) * .5, lu = vec2(s, d) * uLraam.xy + uLraam.zw; vec2 nh = texture(uNah, lu).rg; vec4 A = texture(uMA, vT);
   float D = uAla.z < .5 ? (A.a - .25) * 4. : -1., jarsk = fwidth(D);      // D: kaugus veepiirist meetrites (vees +); jarsk: laudtee serv, kus kaugus hüppab
   vec3 tume = nh.y < .996 ? uUdu.rgb * uMuu.z * (.5 + texture(uMyra, w * .05 + uSyg.z * .006).r) : vec3(0.);
+#ifdef PAEV
+  if (nh.y < .996) tume = mix(tume, LEITSE(w), uPa.x);
+#endif
   if (nh.y < .004) { o = vec4(tume, 1.); return; }
   vec4 B = texture(uMB, vT), v1 = vec4(.5), v2 = v1, v3 = v1; vec3 n; n.xy = B.xy * 2. - 1.; n.z = sqrt(max(.0, 1. - dot(n.xy, n.xy)));
-  Kiht k = Kiht(texture(uL0, lu), texture(uL1, lu), texture(uL2, lu)); float kuu = uKuuS.w > .5 ? 1. - texture(uKuuvari, w * uKuuM.xy).r : 1.; vec3 l0 = summa(k), c; float kuma = 0., vesi = 0., marg = 0., t = uSyg.z, raba = uAla.w, rahu = max(raba, uTaust.w * .85);      // rahu: rabas ja siseruumis vesi ei laineta
+  Kiht k = Kiht(texture(uL0, lu), texture(uL1, lu), texture(uL2, lu));
+#ifdef PAEV
+  vec2 k0 = texture(uKuuvari, w * uKuuM.xy).rg, dv = texture(uDV, gl_FragCoord.xy * uEkr.xy).rg; k0.r = max(k0.r, dv.r); float kuu = paevas(w, 0., k0, 0.); TAEV *= 1. - .62 * dv.g;
+#else
+  float kuu = uKuuS.w > .5 ? 1. - texture(uKuuvari, w * uKuuM.xy).r : 1.;
+#endif
+  vec3 l0 = summa(k), c; float kuma = 0., vesi = 0., marg = 0., t = uSyg.z, raba = uAla.w, rahu = max(raba, uTaust.w * .85);      // rahu: rabas ja siseruumis vesi ei laineta
   if (D > -.7) {
-    vec2 p = w * .19; v1 = texture(uVesiN, p * .62 + vec2(.010, .007) * t * mix(1.5, .5, rahu)); v2 = texture(uVesiN, p.yx * 1.45 - vec2(.014, -.010) * t * mix(1.6, .5, rahu)); v3 = texture(uVesiN, p * 3.3 + vec2(-.02, .03) * t * mix(1., .5, rahu));
-    D += ((v1.b - .5) * .20 + sin(t * .75 + w.x * .9 - w.y * .7 + v2.b * 3.) * .045) * (1. - rahu * .78) * smoothstep(1.2, .2, abs(D)); vesi = mix(smoothstep(-.012, .024, D), clamp(A.a * 1.15, 0., 1.), smoothstep(.25, .6, jarsk)); marg = smoothstep(-.55, -.02, D) * (1. - smoothstep(.25, .6, jarsk));
+    vec2 p = VW * .19; v1 = texture(uVesiN, p * .62 + vec2(.010, .007) * t * mix(1.5, .5, rahu)); v2 = texture(uVesiN, p.yx * 1.45 - vec2(.014, -.010) * t * mix(1.6, .5, rahu)); v3 = texture(uVesiN, p * 3.3 + vec2(-.02, .03) * t * mix(1., .5, rahu));
+    D += ((v1.b - .5) * .20 + sin(t * .75 + VW.x * .9 - VW.y * .7 + v2.b * 3.) * .045) * (1. - rahu * .78) * smoothstep(1.2, .2, abs(D)); vesi = mix(smoothstep(-.012, .024, D), clamp(A.a * 1.15, 0., 1.), smoothstep(.25, .6, jarsk)); marg = smoothstep(-.55, -.02, D) * (1. - smoothstep(.25, .6, jarsk));
   }
   float lomp = 0., niiske = 0.; vec2 rp = vec2(0.);
   if (uMuu.w > .5) { float q = textureLod(uLomp, w * uAla.xy, 0.).r + (texture(uMyra, w * .83 + .27).g - .5) * .16; lomp = smoothstep(.485, .59, q) * (1. - vesi); niiske = smoothstep(.12, .50, q) * (1. - vesi); if (lomp + vesi > .01) rp = ringid(w, t); }
@@ -263,14 +324,17 @@ void main() {
   }
   if (vesi > .0) {
     float kile = smoothstep(.0, .55, D), sygav = 1. - exp(-max(D - .04, 0.) * mix(1.25, 1.7, raba));      // kile: õhuke vesi peegeldab vähe, põhi paistab läbi
-    float w1 = w.x * .9 + w.y * .55 + v1.b * 2.2 - t * 1.15, w2 = w.x * .45 - w.y * 1.25 + v2.b * 1.8 - t * 1.5; vec2 laine = (cos(w1) * vec2(.9, .55) + cos(w2) * .7 * vec2(.45, -1.25)) * .10 * (1. - rahu);
+    float w1 = VW.x * .9 + VW.y * .55 + v1.b * 2.2 - t * 1.15, w2 = VW.x * .45 - VW.y * 1.25 + v2.b * 1.8 - t * 1.5; vec2 laine = (cos(w1) * vec2(.9, .55) + cos(w2) * .7 * vec2(.45, -1.25)) * .10 * (1. - rahu);
     vec2 r = (((v1.xy - .5) * 1.0 + (v2.xy - .5) * .75 + (v3.xy - .5) * .30) * mix(.52, .20, rahu) + laine) * mix(.30, 1., kile) + (uMuu.w > 0. ? (v3.zw - .5) * .22 * uMuu.w + rp * .5 : vec2(0.));
     vec3 vn = normalize(vec3(r.x, r.y, 1.)); vec3 nk = vec3(.7071 * (vn.x + vn.y), -.35355 * (vn.x - vn.y) + .86603 * vn.z, .61237 * (vn.x - vn.y) + .5 * vn.z);
     vec3 pohi = texture(uMA, vT + vec3(r * .014 * kile, 0.)).rgb; vec3 neel = mix(vec3(.035, .12, .15), vec3(.20, .085, .022), raba); float kaust = clamp(1. - abs(v1.b + v2.b - 1.) * 3.4, 0., 1.);
     pohi *= mix(vec3(.74), mix(vec3(.42, .60, .62), vec3(.56, .33, .15), raba), smoothstep(.0, .55, D)) * (1. + kaust * kaust * 1.1 * smoothstep(.03, .25, D) * (1. - raba * .6));
     vec3 al = mix(pohi, neel * mix(.16, .10, raba), sygav);
-    vec3 va = al * (uTaust.rgb * 1.0 + uKuuV.rgb * kuuN(nk) * kuu * .5 + hajus(k, nk) * .8); va = mix(c, va, smoothstep(.0, .30, D));      // õhuke kile vett on veel märja põranda värvi, serva ei teki
+    vec3 va = al * (TAUST * 1.0 + uKuuV.rgb * kuuN(nk) * kuu * .5 + hajus(k, nk) * .8); va = mix(c, va, smoothstep(.0, .30, D));      // õhuke kile vett on veel märja põranda värvi, serva ei teki
     float fr = .03 + .62 * pow(1. - clamp(nk.z, 0., 1.), 2.6); vec3 taevas = (uTaust.rgb * .85 + uKuuV.rgb * .06) * mix(vec3(.85, .95, 1.03), vec3(.62, .60, .62), raba) * mix(1., .62, uTaust.w);
+#ifdef PAEV
+    taevas = mix(taevas, uPd.rgb * vec3(.74, .92, 1.06) * (.62 + .5 * v1.b), uPa.x); va *= mix(vec3(1.), vec3(.62, .80, .92), uPa.x);      // päeval peegeldab vesi heledat leitset ja on ise külmem kui maa
+#endif
     vec2 su = gl_FragCoord.xy * uEkr.xy; vec4 pg = uPeeg > .5 ? texture(uPeegel, vec2(su.x + r.x * .018, su.y + (r.y - .1) * .03)) : vec4(0.);
     vec3 pe = mix(taevas, pg.rgb, pg.a); va += (pe * fr * 1.5 + pg.rgb * .16 * (1. - fr)) * mix(.12, 1., kile);
     float kk = pow(max(dot(nk, normalize(uKuuS.xyz + vec3(0., 0., 1.))), 0.), 240.); va += uKuuV.rgb * kuu * kk * 1.4 * kile;
@@ -279,6 +343,9 @@ void main() {
     float vaht = (serv * smoothstep(.30, .70, lohe) + hari * smoothstep(.42, .74, lohe) * .42) * (.45 + .55 * smoothstep(.35, .65, v3.b)) * smoothstep(.55, .12, jarsk); va += vaht * .19 * (1. - uTaust.w) * (1. - raba) * (uTaust.rgb * 2. + uKuuV.rgb + l0);
     va *= mix(1., B.a, .85); c = mix(c, va, vesi);
   }
+#ifdef PAEV
+  c += uPb.rgb * (SINI * .032 * (.7 + .6 * v2.g));      // õhtune taevas kumab varjus vastu ka tumedalt ja pruunilt maalt, muidu oleks vari seal hall
+#endif
   if (uUdu.w > .002) { vec2 um = texture(uMyra, w * .045 + uUdu2.xy).rg; c = mix(c, uduvarv(l0), uduhulk(0., um.r * .65 + um.g * .35)); } o = vec4(sodi(c, 1., nh) + tume * (1. - nh.y), 1.);
 }`;
 
@@ -292,7 +359,10 @@ void main() {
   else { p = vec3(a0.xy + q, h); vT = vec3(p.x * .25, -p.y / 2.6 * .65, a0.w); vVal = vec3(0.); }
   vP = p; vec2 iso = isoks(uPeegelda > .5 ? vec3(p.xy, -p.z) : p); gl_Position = klipp(iso, p.x - p.y);
 }`;
-F.sein = PEA + VALGUS + `in vec3 vP, vT; flat in int vF; flat in ivec2 vB; in vec2 vR; flat in float vH; flat in vec3 vVal; out vec4 o; uniform sampler2DArray uSV, uSN; uniform sampler2D uL0, uL1, uL2, uNah, uKuuvari, uMyra, uSdf;
+/* TAGA: maapinna koht, mis on ekraanil selle seinapunkti taga. Leitse loetakse sealt, siis läheb ta üle maa ja seina ühtlaselt: seina enda koha järgi võttes oli avastamata müür nagu valge triibuline ekraan */
+F.sein = PEA + VALGUS + PAEVV + `
+#define TAGA(p) ((p).xy + vec2(-.5, .5) * (p).z * PZ / PY)
+in vec3 vP, vT; flat in int vF; flat in ivec2 vB; in vec2 vR; flat in float vH; flat in vec3 vVal; out vec4 o; uniform sampler2DArray uSV, uSN; uniform sampler2D uL0, uL1, uL2, uNah, uKuuvari, uMyra, uSdf;
 void main() {
   vec2 w = vP.xy + vVal.xy * .30; vec2 nh = texture(uNah, vec2(w.x + w.y, w.x - w.y) * uLraam.xy + uLraam.zw).rg;
   if (vF == 2) {
@@ -301,25 +371,52 @@ void main() {
     if (nurk) { et = max(eX, eY); piki = eY > eX; }          // põrand on ainult nurga taga: kaks müüri saavad kaldlõikega kokku
     vec2 wo = vP.xy + (e0 < e1 ? vec2(0., -1.) : vec2(1., 0.)) * .55, wt = nurk ? vP.xy + vec2(-eX - .3 * min(1., eX * 4.), eY + .3 * min(1., eY * 4.)) : vP.xy + (piki ? vec2(0., eY + .3) : vec2(-eX - .3, 0.)), lu = vec2(wo.x + wo.y, wo.x - wo.y) * uLraam.xy + uLraam.zw, lt = vec2(wt.x + wt.y, wt.x - wt.y) * uLraam.xy + uLraam.zw;
     if (e < 8.) nh = max(nh, texture(uNah, lu).rg); if (et < 8.) nh = max(nh, texture(uNah, lt).rg); vec3 a = textureLod(uSV, vT, 4.).rgb; float my = texture(uMyra, vP.xy * .7).g;
-    vec3 c = a * .10 * (uTaust.rgb + uKuuV.rgb * .5) * (.6 + my * .8), l0 = summa(Kiht(texture(uL0, lu), texture(uL1, lu), texture(uL2, lu)));
+#ifdef PAEV
+    float lage = 1. - texture(uKuuvari, vP.xy * uKuuM.xy).g; TAEV = uTaust.rgb; a = mix(a, textureLod(uSV, vT, 1.).rgb, uPa.x);
+    vec3 c = a * mix(.10, .34 + .18 * lage, uPa.x) * (mix(uPc.rgb, uTaust.rgb, lage) + uKuuV.rgb * .5 * lage) * (.6 + my * .8);
+#else
+    vec3 c = a * .10 * (uTaust.rgb + uKuuV.rgb * .5) * (.6 + my * .8);
+#endif
+    vec3 l0 = summa(Kiht(texture(uL0, lu), texture(uL1, lu), texture(uL2, lu)));
     if (madal > 0. && et < 8.) {
       float lod = max(0., log2(float(textureSize(uSV, 0).x) * .25 / (45. * uSyg.w))); vec3 uv = vec3((piki ? vP.x : vP.y) * .25, -(et + .04) / 2.6, vT.z); vec4 A = textureLod(uSV, uv, lod), B = textureLod(uSN, uv, lod); vec3 m = vec3((B.xy * 2. - 1.) * .8, 0.); m.z = sqrt(max(.02, 1. - dot(m.xy, m.xy)));
       vec3 n = m.z * vec3(0., .86603, .5) + (piki ? m.x * vec3(.7071, -.35355, .61237) + m.y * vec3(-.7071, -.35355, .61237) : m.x * vec3(.7071, .35355, -.61237) + m.y * vec3(.7071, -.35355, .61237)); Kiht k = kallak(Kiht(texture(uL0, lt), texture(uL1, lt), texture(uL2, lt)), .3);
-      float kuu = 1. - texture(uKuuvari, (wt + uKuuM.zw * .4) * uKuuM.xy).r * uKuuS.w, kustub = mix(1., .05, smoothstep(.0, .95, et)); vec3 q = varvi(A.rgb * (.55 + my * .5), n, B.b * .6, .85, k, kuu, 1.); q += A.rgb * smoothstep(.07, .015, et) * (uTaust.rgb * .6 + summa(k) * .35); c = mix(c, q * kustub, madal);
+#ifdef PAEV
+      float kuu = paevas(wt, .45, texture(uKuuvari, (wt + uKuuM.zw * .4) * uKuuM.xy).rg, 0.),
+#else
+      float kuu = 1. - texture(uKuuvari, (wt + uKuuM.zw * .4) * uKuuM.xy).r * uKuuS.w,
+#endif
+      kustub = mix(1., .05, smoothstep(.0, .95, et)); vec3 q = varvi(A.rgb * (.55 + my * .5), n, B.b * .6, .85, k, kuu, 1.); q += A.rgb * smoothstep(.07, .015, et) * (uTaust.rgb * .6 + summa(k) * .35); c = mix(c, q * kustub, madal);
     }
     float serv = smoothstep(.085 + my * .05, .02, e); c += a * serv * (uTaust.rgb * .9 + uKuuV.rgb * .5 + l0 * .42) * mix(1., .6, madal); c += a * smoothstep(.06, .015, et) * (1. - madal) * (uTaust.rgb * .35 + uKuuV.rgb * .25);
-    o = vec4(sodi(c, 1., vec2(nh.x, nh.y)), 1.); return;
+    o = vec4(sodi(c, 1., vec2(nh.x, nh.y)), 1.);
+#ifdef PAEV
+    o.rgb += LEITSE(TAGA(vP)) * uPa.x * (1. - nh.y);
+#endif
+    return;
   }
-  if (nh.y < .004) { o = vec4(0., 0., 0., 1.); return; }
+  if (nh.y < .004) { o = vec4(0., 0., 0., 1.);
+#ifdef PAEV
+    o.rgb = LEITSE(TAGA(vP)) * uPa.x;
+#endif
+    return; }
   vec2 lu = vec2(w.x + w.y, w.x - w.y) * uLraam.xy + uLraam.zw; Kiht k = kallak(Kiht(texture(uL0, lu), texture(uL1, lu), texture(uL2, lu)), vP.z * .8); vec3 l0 = summa(k);
   vec4 A = texture(uSV, vT), B = texture(uSN, vT); vec3 m = vec3(B.xy * 2. - 1., 0.); m.z = sqrt(max(.02, 1. - dot(m.xy, m.xy)));
   // −y tahk: T = X, B = Z, N = −Y;  +x tahk: T = Y, B = Z, N = X
   vec3 n = vF == 0 ? m.x * vec3(.7071, -.35355, .61237) + m.y * vec3(0., .86603, .5) + m.z * vec3(-.7071, -.35355, .61237) : m.x * vec3(.7071, .35355, -.61237) + m.y * vec3(0., .86603, .5) + m.z * vec3(.7071, -.35355, .61237);
   float z = vP.z, nu = texture(uSdf, (vP.xy + vVal.xy * .42) * uAla.xy).r; float ao = mix(.35, 1., smoothstep(0., .75, z)) * mix(.45, 1., smoothstep(.06, .40, nu)); float tase = textureLod(uMyra, vP.xy * .31 + z * .17, 0.).g; A.rgb *= mix(.72, 1.12, tase) * mix(vec3(.62, .60, .58), vec3(1.), smoothstep(.0, .55, z + (tase - .5) * .5));
-  float kuu = 1. - texture(uKuuvari, (w + uKuuM.zw * (.4 + z * .35)) * uKuuM.xy).r * uKuuS.w; float ylal = smoothstep(.07, .0, vH - z);
+#ifdef PAEV
+  float kuu = paevas(w, z, texture(uKuuvari, (w + uKuuM.zw * (.4 + z * .35)) * uKuuM.xy).rg, 0.);
+#else
+  float kuu = 1. - texture(uKuuvari, (w + uKuuM.zw * (.4 + z * .35)) * uKuuM.xy).r * uKuuS.w;
+#endif
+  float ylal = smoothstep(.07, .0, vH - z);
   vec3 c = varvi(A.rgb, n, B.b, ao, k, kuu, 1. / (1. + max(z - 1.7, 0.) * max(z - 1.7, 0.) * .5)); c += A.rgb * ylal * (uTaust.rgb * .8 + uKuuV.rgb * .6 + l0 * .35);
   c += A.rgb * A.a * A.a * 3.4;
   if (uUdu.w > .002) { vec2 um = texture(uMyra, w * .045 + uUdu2.xy).rg; c = mix(c, uduvarv(l0), uduhulk(z, um.r * .65 + um.g * .35)); } o = vec4(sodi(c, 1., nh), 1.);
+#ifdef PAEV
+  o.rgb += LEITSE(TAGA(vP)) * uPa.x * (1. - nh.y);
+#endif
 }`;
 
 /* ---------- Sprite'id. Valgus, varjukaart ja udusõda loetakse tipus (hind ei sõltu katvusest) ---------- */
@@ -334,7 +431,11 @@ layout(location = 6) in vec4 aL;   // valguse nihe d-s, sügavuse nihe, valguse 
 layout(location = 7) in vec4 aX;   // nähtavuse alampiir, täitevalgus eest, kaadri ümber lisatud äär (tekstuuri piksleid), kalle (nihe kõrguse kohta)
 uniform sampler2D uL0, uL1, uL2, uNah, uKuuvari, uMyra; uniform float uPeegelda; uniform vec2 uTx[4];      // uTx: piksli mõõt iga pesa lehel
 uniform vec4 uIil; flat out vec2 vIi;      // teejuhi tuuleiil: koht maailmas ja tõuge ekraanil (px); taim kummardub, kui iil temast üle käib
-out vec4 vUi; flat out vec4 vA; flat out vec4 vTt; flat out vec4 vRaam; flat out vec4 vE; flat out vec4 vK; out vec4 vV; out vec4 vR, vG, vB; out vec3 vN; out vec4 vM;   // vUi: uv ja iso; vA: pesa, peegel, kuma tugevus, täitevalgus; vTt: piksli mõõt, tuul, d
+out vec4 vUi; flat out vec4 vA; flat out vec4 vTt; flat out vec4 vRaam; flat out vec4 vE; flat out vec4 vK; out vec4 vV; out vec4 vR, vG, vB; out vec3 vN; out vec4 vM;
+#ifdef PAEV
+out vec2 vSu;      // suur vari; 1 = kangelane ise (oma vari teda ei kata), 2 = suure asja veeruriba (kõrval on sama pildi järgmine riba)
+#endif
+// vUi: uv ja iso; vA: pesa, peegel, kuma tugevus, täitevalgus; vTt: piksli mõõt, tuul, d
 void main() {
   vec2 q = nurk(); vec2 iso = aR.xy + aR.zw * q; float dg = mix(aD.x, aD.y, q.x), d = dg + aL.y; iso.x += aX.w * (dg * PY - iso.y); int p = int(aD.z + .5);
   int ps = p & 7; vec2 tx = uTx[ps & 3]; vA = vec4(float(ps & 3) + ((p & 16) != 0 ? 8. : 0.), (p & 8) != 0 ? -1. : 1., aL.w, aX.y); vRaam = vec4(min(aU.xy, aU.zw) + tx * aX.z, max(aU.xy, aU.zw) - tx * aX.z); vUi = vec4(mix(aU.xy, aU.zw, q), iso); vE = aE; vK = aK; vV = aV; vTt = vec4(tx, aD.w, dg);
@@ -345,7 +446,12 @@ void main() {
   float sv = mix(aR.x + aR.z * .5, iso.x, aL.z) / PX; if (aL.z < 0.) sv = (aR.x - aL.z) / PX;   // aL.z < 0: valgus loetakse ankru kohast (iso nihe vasakust servast)
   float dv = dg + aL.x; vec2 lu = vec2(sv, dv) * uLraam.xy + uLraam.zw;
   vR = textureLod(uL0, lu, 0.); vG = textureLod(uL1, lu, 0.); vB = textureLod(uL2, lu, 0.); vec2 nh = max(textureLod(uNah, lu, 0.).rg, vec2(aX.x * .7, aX.x));
-  vec2 w = vec2(sv + dv, sv - dv) * .5; float kuu = 1. - textureLod(uKuuvari, (w + uKuuM.zw * .9) * uKuuM.xy, 0.).r * uKuuS.w;
+  vec2 w = vec2(sv + dv, sv - dv) * .5;
+#ifdef PAEV
+  vec2 kv = textureLod(uKuuvari, (w + uKuuM.zw * .9) * uKuuM.xy, 0.).rg; float kuu = 1. - kv.r; vSu = vec2(kv.g, (p & 32) != 0 ? 1. : aL.z > .99 ? 2. : 0.);
+#else
+  float kuu = 1. - textureLod(uKuuvari, (w + uKuuM.zw * .9) * uKuuM.xy, 0.).r * uKuuS.w;
+#endif
   vec2 um = textureLod(uMyra, w * .045 + uUdu2.xy, 0.).rg; float un = um.r * .65 + um.g * .35;
   vN = vec3(nh, un); vM = vec4(z, kuu, w);
   vec2 iv = w - uIil.xy; vIi = uIil.zw * exp(-dot(iv, iv) * .28) * min(aD.w, 1.5);
@@ -371,9 +477,12 @@ vec3 riie(int p, vec2 u, vec3 v, inout float laik, out vec3 ek) {
   laik = g; return c;
 }
 `;
-const SPR = def => PEA + def + VALGUS + `uniform float uLod;` + PESADV + PESADN + (def ? RIIE : '') + `uniform sampler2D uMyra;
+const SPR = def => PEA + def + VALGUS + PAEVV + `uniform float uLod;` + PESADV + PESADN + (def ? RIIE : '') + `uniform sampler2D uMyra;
 flat in vec2 vIi;
 in vec4 vUi; flat in vec4 vA; flat in vec4 vTt; flat in vec4 vRaam; flat in vec4 vE; flat in vec4 vK; in vec4 vV; in vec4 vR, vG, vB; in vec3 vN; in vec4 vM; out vec4 o;
+#ifdef PAEV
+in vec2 vSu;
+#endif
 void main() {
   int pq = int(vA.x + .5), pesa = pq & 3; vec2 tx = vTt.xy, isoP = vUi.zw;
   if (vN.y < .004) discard;
@@ -393,11 +502,27 @@ void main() {
 #ifdef RYY
   vec3 ek = vec3(0.); if (pq > 7) { g = 0.; vr = riie(pesa, u, v.rgb / max(a, .05), lg, ek) * a; }
 #endif
-  vec3 alb = vr * vV.rgb; vec3 c = varvi(alb, n, lg * a, 1., k, vM.y, kyrgus(z)); c += vr * g * 4.2 * vA.z + alb * vA.w * (.35 + .65 * n.z);
+  vec3 alb = vr * vV.rgb;
+#ifdef PAEV
+  float kuu = paevas(vM.zw, max(z, 0.), vec2(1. - vM.y, vSu.x), abs(vSu.y - 1.) < .5 ? 1. : 0.);
+#else
+  float kuu = vM.y;
+#endif
+  vec3 c = varvi(alb, n, lg * a, 1., k, kuu, kyrgus(z)); c += vr * g * 4.2 * vA.z + alb * vA.w * (.35 + .65 * n.z);
+#ifdef PAEV
+  if (uPa.x * kuu > .02) {              // vastu valgust: serv, mis on valguse poole, lööb kuldseks. Serva leiab alfa järgi: kaks tekslit valguse poole on juba tühi
+    vec2 v2 = normalize(uKuuS.xy + 1e-4), u2 = u + vec2(v2.x * vA.y, -v2.y) * tx * 2.2; float a2 = vSu.y > 1.5 || (u2.x > vRaam.x && u2.y > vRaam.y && u2.x < vRaam.z && u2.y < vRaam.w) ? votaV(pesa, u2, uLod).a : 0., r = 1. - n.z, s = max(dot(n.xy, v2), 0.);
+    c += uKuuV.rgb * vec3(1.08, .92, .66) * kuu * uPa.x * ((alb + a * .030) * r * r * s * 2.2 + (alb * 1.1 + a * .085) * max(a - a2, 0.) * (vTt.z > 0. ? .45 : 1.) * smoothstep(-.1, .5, z)); }
+#endif
 #ifdef RYY
   { float r = 1. - n.z; c += ek * a * (.55 + r * r * r * 1.9) * (.86 + .14 * sin(uSyg.z * 2.6 + isoP.y * .06)); }
 #endif
   if (vK.x + vK.y + vK.z > 0.) { float r = 1. - n.z; c += vK.rgb * a * (.045 + r * r * r * 2.1) * (.85 + .15 * sin(uSyg.z * 3. + vK.w * 6.)); }
+#ifdef PAEV
+  if (vV.r + vV.g + vV.b < .21) {       // peremeheta vari on püsti tõusnud: must siluett, mille servad hajuvad nagu suits ja jalad kaovad maasse
+    float m = textureLod(uMyra, isoP * .0105 + vec2(vK.w, uSyg.z * .045), 0.).g, m2 = textureLod(uMyra, isoP * .031 + vec2(uSyg.z * .020 - vK.w, uSyg.z * .10), 0.).r, s = smoothstep(.02, .60, n.z * .92 + (m - .5) * 1.15 + (m2 - .5) * .60 - .06), jalg = smoothstep(-.06, .34, z + (m2 - .5) * .3);
+    c = (mix(vec3(.050, .056, .092), vec3(.010, .010, .016), s) * (.7 + .6 * m) + vK.rgb * pow(1. - n.z, 2.) * .5) * a; float k = mix(.22, .97, s) * jalg; c *= k; a *= k; }
+#endif
   c = mix(c, uduvarv(l0) * a, uduhulk(z, vN.z)); c = sodi(c, a, vN.xy); a *= vN.y;      // avastamata kohal seisev asi hajub, muidu jääks must siluett
   if (vE.y < 0.) {                        // kuldsest udust tõusmine ja sinna vajumine (krooni rästik): enne süttib kuldne muster ja serv, siis tuleb keha ise, altpoolt üles; muster seisab ekraanil paigal ega hüppa kaadri vahetudes
     float h = -vE.y, r = 1. - n.z, m = textureLod(uMyra, isoP * .017 + vK.w, 0.).g * .62 + textureLod(uMyra, isoP * .053 - vK.w, 0.).b * .38, q = m * .8 + .42 - clamp(z, 0., 1.1) * .30 - h * 1.45, l = smoothstep(-.42, -.02, q) * (1. - smoothstep(.02, .40, q)), k = smoothstep(-.10, .22, q);
@@ -497,7 +622,7 @@ V.yles = TAIS;
 F.yles = PEA + `in vec2 vUv; uniform sampler2D uV; uniform vec4 uSamm; uniform float uTug; out vec4 o; vec3 vt(vec2 d) { return texture(uV, vUv + d * uSamm.xy).rgb; }
 void main() { o = vec4((vt(vec2(0.)) * 4. + (vt(vec2(-1., 0.)) + vt(vec2(1., 0.)) + vt(vec2(0., -1.)) + vt(vec2(0., 1.))) * 2. + vt(vec2(-1., -1.)) + vt(vec2(1., -1.)) + vt(vec2(-1., 1.)) + vt(vec2(1., 1.))) / 16. * uTug, 1.); }`;
 V.lopp = TAIS;
-F.lopp = PEA + `in vec2 vUv; uniform sampler2D uV, uOits; uniform vec4 uVarjud, uHeledad, uToon, uValge, uTera; out vec4 o;   // uVarjud: rgb, õitsengu tugevus; uHeledad: rgb, säritus; uToon: kontrast, küllastus, vinjett, teravus; uValge: rgb, välgatuse tugevus; uTera: seeme, tugevus, pimedus, servade silumine
+F.lopp = PEA + `in vec2 vUv; uniform sampler2D uV, uOits, uMyra; uniform vec4 uVarjud, uHeledad, uToon, uValge, uTera; out vec4 o;   // uVarjud: rgb, õitsengu tugevus; uHeledad: rgb, säritus; uToon: kontrast, küllastus, vinjett, teravus; uValge: rgb, välgatuse tugevus; uTera: seeme, tugevus, pimedus, servade silumine
 float juh(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec3 film(vec3 x) { x = max(x, 0.); return (x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14); }
 vec3 vt(vec2 u) { return texture(uV, clamp(u, uEkr.xy * .5, uEkr.zw - uEkr.xy * .5)).rgb; }
@@ -508,15 +633,53 @@ void main() {
     if (mx - mn > max(.035, mx * .16)) { vec2 d = vec2(-((la + lb) - (lg + lh)), (la + lg) - (lb + lh)); float r = max((la + lb + lg + lh) * .03, .008); d = clamp(d / (min(abs(d.x), abs(d.y)) + r), -5., 5.) * e; vec3 p = .5 * (vt(u - d * .1667) + vt(u + d * .1667)), q = p * .5 + .25 * (vt(u - d * .5) + vt(u + d * .5)); float lq = sqrt(dot(q, LUM)); c = (lq < mn || lq > mx) ? p : q; }
   }
   if (uToon.w > 0.) { vec3 m = (vt(u + vec2(e.x, 0.)) + vt(u - vec2(e.x, 0.)) + vt(u + vec2(0., e.y)) + vt(u - vec2(0., e.y))) * .25; c = max(c + clamp(c - m, -c * .35, c * .5 + .01) * uToon.w, 0.); }
-  c += texture(uOits, vUv).rgb * uVarjud.w; vec2 q = vUv - .5; float vj = 1. - smoothstep(.22, .95, dot(q, q) * 2.1) * uToon.z; c *= vj * uHeledad.w * (1. - uTera.z * uTera.z * (3. - 2. * uTera.z)) * (1. + uValge.rgb * uValge.w * 5.);      // välgatus on valgus, mitte loor: valgustatud koht lööb heledaks, pimedus jääb pimedaks
+  c += texture(uOits, vUv).rgb * uVarjud.w; vec2 q = vUv - .5;
+#ifdef PAEV
+  { // kaugus läheb heledaks: leitse tuleb valguse poolt (üleval paremal) ja pildi servadest, kangelase ümber on õhk selge
+    vec2 p = q / uEkr.xy * min(uEkr.x, uEkr.y), v = normalize(vec2(uKuuS.x, uKuuS.y + .001)); float d = length(p * vec2(1., 1.12)), ees = dot(p, v), my = textureLod(uMyra, p * .55 + uSyg.z * vec2(.0050, .0022), 0.).g * .6 + textureLod(uMyra, p * 1.3 - uSyg.z * vec2(.0040, .0061), 0.).r * .4;
+    float h = smoothstep(.26, .98, d * .72 + ees * .62 + (my - .5) * .34) * uPd.w; c = mix(c, uPd.rgb * (.92 + .22 * ees), h); }
+#endif
+  float vj = 1. - smoothstep(.22, .95, dot(q, q) * 2.1) * uToon.z; c *= vj * uHeledad.w * (1. - uTera.z * uTera.z * (3. - 2. * uTera.z)) * (1. + uValge.rgb * uValge.w * 5.);      // välgatus on valgus, mitte loor: valgustatud koht lööb heledaks, pimedus jääb pimedaks
   c *= .92; float mk = max(c.r, max(c.g, c.b)); vec3 hp = c / max(mk, 1e-4) * film(vec3(mk)).x; c = mix(film(c), hp, .55); float l = dot(c, LUM); c = mix(vec3(l), c, uToon.y);
-  c = c * mix(vec3(.84, .95, 1.17), uHeledad.rgb, smoothstep(.0, .50, l)); c += uVarjud.rgb * (1. - smoothstep(0., .42, l)) * smoothstep(-.02, .06, l + .02) * (1. - .9 * clamp((c.r - c.b) / (max(c.r, c.g) + .004), 0., 1.));      // soe tume pind jääb soojaks, muidu läheks punane leht lillaks
+#ifdef PAEV
+  c = c * mix(mix(vec3(.84, .95, 1.17), 1. + (uVarjud.rgb * 3. / max(uVarjud.r + uVarjud.g + uVarjud.b, 1e-4) - 1.) * .12, uPa.x), uHeledad.rgb, smoothstep(.0, .50, l));      // päeval annab varjudele värvi piirkonna toon: lagedal pruun, sadamas hall; sinine on ainult kangelase oma
+  { float mx = max(c.r, max(c.g, c.b)), kyll = (mx - min(c.r, min(c.g, c.b))) / max(mx, 1e-4); c = mix(c, l * vec3(1.07, 1.005, .86), smoothstep(.15, .70, l) * .62 * uPa.x * (1. - smoothstep(.70, .90, kyll))); }      // liiga valge: valguse käes värvid pleegivad (tuli ja leiud jäävad erksaks)
+#else
+  c = c * mix(vec3(.84, .95, 1.17), uHeledad.rgb, smoothstep(.0, .50, l));
+#endif
+  c += uVarjud.rgb * (1. - smoothstep(0., .42, l)) * smoothstep(-.02, .06, l + .02) * (1. - .9 * clamp((c.r - c.b) / (max(c.r, c.g) + .004), 0., 1.));      // soe tume pind jääb soojaks, muidu läheks punane leht lillaks
   c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), uToon.x);
   c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c));
   float t = juh(gl_FragCoord.xy + uTera.x) + juh(gl_FragCoord.xy * 1.31 + uTera.x + 7.7) - 1.; c += t * (uTera.y * (1. - .6 * l) + .5 / 255.); o = vec4(c, 1.);
 }`;
+/* ================= Päevasaar =================
+   p_<nimi> = sama šeider reaga #define PAEV; dvari, hvari ja suur on ainult päevasel saarel. */
+/* Teiste olendite varjud puhvrisse uDV (ekraani ruum, pool mõõtu), kattuvad varjud ei liitu (gl.MAX). Samad väljad mis V.vari; aM.z = hägu, üle 1 ka tumedam (peremeheta vari); aM.w = 1: vari on maa küljes (näha igal pool, kus on avastatud) */
+V.p_dvari = PEA + VS + `layout(location = 0) in vec4 aP; layout(location = 1) in vec4 aQ; layout(location = 2) in vec4 aU; layout(location = 3) in vec4 aM; uniform sampler2D uNah; uniform vec2 uTx[4]; flat out vec2 vTx; out vec2 vUv; flat out vec4 vM; out float vT; flat out vec4 vRaam;
+void main() { vec2 q = nurk(); vec2 w = aP.xy + aP.zw * mix(aQ.z, aQ.w, q.x) + aQ.xy * (1. - q.y); vUv = mix(aU.xy, aU.zw, q); vM = aM; vTx = uTx[int(aM.x + .5) & 3]; vT = 1. - q.y; vRaam = vec4(min(aU.xy, aU.zw), max(aU.xy, aU.zw)); vec2 nh = textureLod(uNah, vec2(aP.x + aP.y, aP.x - aP.y) * uLraam.xy + uLraam.zw, 0.).rg; vM.y *= mix(nh.r, nh.g, aM.w); gl_Position = klipp(isoks(vec3(w, 0.)), 0.); }`;
+F.p_dvari = PEA + PESADV + `
+flat in vec2 vTx; in vec2 vUv; flat in vec4 vM; in float vT; flat in vec4 vRaam; out vec4 o;
+void main() { int p = int(vM.x + .5); vec2 r = vTx * (.8 + vT * 3.4) * vM.z; float a = 0.; const vec2 T[7] = vec2[7](vec2(0.), vec2(.95, .2), vec2(.35, .9), vec2(-.55, .8), vec2(-.95, -.2), vec2(-.35, -.9), vec2(.55, -.8));
+  for (int i = 0; i < 7; i++) { vec2 u = vUv + T[i] * r; if (u.x > vRaam.x && u.y > vRaam.y && u.x < vRaam.z && u.y < vRaam.w) a += votaV(p, u, 0.).a; }
+  a = a / 7. * vM.y * (1. - vT * vT * .30); if (a < .004) discard; o = vec4(a, a * clamp(vM.z - 1., 0., 1.), 0., 0.); }`;
+/* Kangelase varjupilt: üks veerg kangelase kohta. uMis 0: üks kiht (keha, peakate, relv) siluetina, jalgade juures terav ja kaugemal pehmem; uMis 1: kanal g ütleb, kui kaugele vari enne seina ulatub (uLoik: pikkus m 25 kohas risti varjuga) */
+V.p_hvari = PEA + `uniform vec4 uQ; out vec2 vQ; void main() { vec2 q = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)); vQ = q; gl_Position = vec4(mix(uQ.xy, uQ.zw, q) * 2. - 1., 0., 1.); }`;
+F.p_hvari = PEA + `in vec2 vQ; uniform sampler2D uV; uniform vec4 uU, uS, uT; uniform float uLoik[25]; uniform float uMis; out vec4 o;   // uU: kaadri u0, v0, u1, v1; uS: kaadri vasak serv m, laius m, varju pikkus kaadri ülaservani m, tugevus; uT: laiendus jalgade juures ja lõpus, hägu m, hägu meetri kohta
+void main() {
+  float v = vQ.y * vQ.y * uPa.z, u = (vQ.x - .5) * uPa.w;
+  if (uMis > .5) { float j = vQ.x * 24.; int i = int(min(j, 23.)); float c = mix(uLoik[i], uLoik[i + 1], j - float(i)); o = vec4(0., smoothstep(c + .05, c - .05, v), 0., 1.); return; }
+  float lai = mix(uT.x, uT.y, smoothstep(0., 4.6, v)), r = uT.z + uT.w * v, a = 0.;
+  for (int i = 0; i < 14; i++) { float f = float(i), k = sqrt((f + .5) / 14.) * r, b = f * 2.39996; vec2 p = vec2(((u + cos(b) * k) / lai - uS.x) / uS.y, (v + sin(b) * k * 1.7) / uS.z); if (p.x > 0. && p.x < 1. && p.y > 0. && p.y < 1.) a += smoothstep(.15, .75, textureLod(uV, vec2(mix(uU.x, uU.z, p.x), mix(uU.w, uU.y, p.y)), 0.).a); }
+  o = vec4(a / 14. * uS.w, 0., 0., 1.);      // kanal g jääb seina jaoks: kui siluett sinna läheks, paistaks vari läbi seina
+}`;
+/* Suur vari (ala.suurvari) varjukaardile: ruutude kaart on enne silutud, siin saab sellest sirge serv, mis on umbes pool meetrit pehme */
+V.p_suur = TAIS;
+F.p_suur = PEA + `in vec2 vUv; uniform sampler2D uV; out vec4 o; void main() { o = vec4(smoothstep(.36, .64, texture(uV, vUv).r)); }`;
+const paevane = t => t.replace('\n', '\n#define PAEV 1\n');
+for (const n of ['maa', 'sein', 'spr', 'sprK', 'lopp']) { V['p_' + n] = paevane(V[n]); F['p_' + n] = paevane(F[n]); }
+for (const n of ['dvari', 'hvari', 'suur']) { V['p_' + n] = paevane(V['p_' + n]); F['p_' + n] = paevane(F['p_' + n]); }
 /* Varugraafika: lihtsam maapind (ilma vee all jätkuvate laudade, laudtee külgede ja servade silumiseta). Mootor võtab selle siis, kui täis šeider brauseri graafika kokku jooksutas. */
 const L = { maakoost: F.maakoost.replace('\n', '\n#define LIHTNE\n') };
-R.mootorSheiderid = { PEA, VS, VALGUS, KALLAS, TAIS, PESADV, PESADN, V, F, L };
+R.mootorSheiderid = { PEA, VS, VALGUS, PAEVV, KALLAS, TAIS, PESADV, PESADN, V, F, L, paevane };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

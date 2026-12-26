@@ -87,7 +87,7 @@ R.MOD = {
   okas: 'attackers take # iron damage', vahem: 'you take #% less damage',
   leid: '+#% chance to find rare items', raha: '+#% thalers', xp: '+#% experience', valgus: '+# m of light', korje: '+# m pickup range', jook: 'draughts work #% better',
   ala: '+#% area', lask: '+# extra {shot|shots}', labi: 'shots pierce # more {enemy|enemies}', kestus: 'effects last #% longer', kaaslK: 'companions deal #% more damage', kaaslE: 'companions have #% more life',
-  vsKoolnu: '+#% damage to the dead', vsLoom: '+#% damage to beasts', vsOlend: '+#% damage to creatures', vsRaud: '+#% damage to iron things', vsNimetu: '+#% damage to the nameless', vsBoss: '+#% damage to bosses', vsEliit: '+#% damage to elites',
+  vsKoolnu: '+#% damage to the dead', vsLoom: '+#% damage to beasts', vsOlend: '+#% damage to creatures', vsRaud: '+#% damage to iron things', vsNimetu: '+#% damage to the nameless', vsUnetu: '+#% damage to the sleepless', vsBoss: '+#% damage to bosses', vsEliit: '+#% damage to elites',
   uim: '#% chance to stun', aegl: '#% chance to slow', jaat: '#% chance to freeze', polet: '#% chance to set on fire', veri: '#% chance to cause bleeding', myrgi: '#% chance to poison',
   osk: '+# to “@”', haru: '+# to all “@” skills', oskK: '+# to all skills',
   vesi: 'you walk on water',

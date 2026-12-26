@@ -1,0 +1,114 @@
+/* Tehtud skriptiga rpg/inglise/tolge.js failist demo/rpg/loot2.js. Ära muuda käsitsi. */
+'use strict';
+/* Taevaraud, teise saare (Päevasaar) leiud: viies rida eseme baase, 10 nimega eset, pärand „Uustalu pulmarong“, peremärgid Uustalu ja Lepa, side „Pooleli kihlus“,
+   omadus vsUnetu ja see, mis kus kukub. Laetakse enne faili loot.js. Eriväed on failis loot2-eri.js, lood failis lugu2-esemed.js (R.lugu.esemed).
+   Paariline on loot-nimega.js: see fail ainult lisab kirjeid tema ja faili loot-andmed.js tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
+   Väljad on samad mis seal, juures on:
+     saar: 2   kirje kuulub Päevasaarele (puudub = Loojasaar). Kust ja kui tihti see kukub, ütlevad L.saareKaal ja L.baasLahti
+     kuld: 1   ese on alati kullatud (Pillimehe münt)
+     valik: 1  ese ei kuku kunagi: selle annab ainult lugu */
+(function (G) {
+const R = G.RPG = G.RPG || {}, L = R.loot = R.loot || {}, S = { saar: 2 };
+const lisa = (tabel, uued) => { for (const id in uued) { if (tabel[id]) throw new Error('loot2 ' + id); tabel[id] = Object.assign({ id }, uued[id], S); } };
+
+/* ================= Kus mis kukub =================
+   Loojasaarel kukub täpselt see, mis enne teist saart: uued kirjed jäävad valikust välja ja vanade kaal ei muutu (f6-loot.js, osa „vana“, võrdleb bait-baidilt). */
+L.paevasaarel = K => { const M = R.maailm; return !!(K && K.edu && M && M.saar) && M.saar(K.edu.ala) === 2; };
+/* L.saareKaal(kirje, K, id): kordaja nimega eseme, pärandi tüki, kirja või märgi kaalule selles paigas (Päevasaarel saare asjad ×3 ja vanad pärandid ×0,4; põhjatus kaevus ainult see, mis on juba leitud; mujal 0).
+   L.baasLahti(K): viies rida baase tuleb Päevasaarel ja pärast esimest sõitu sinna igal pool, ka kaevus. Mõlemad on failis loot.js. Kes merele ei ole läinud, selle leiud on samad mis enne. */
+
+/* ================= Omadus vsUnetu =================
+   Liik „unetu“ on ainult Päevasaarel, seega kukub ka omadus ainult seal (tekst on failis alus.js, R.MOD). */
+L.SKAALA.vsUnetu = [12, 38, 1];
+const RELV = 'koot vikat kirves mook vibu amb pyss nuga sau sirp';
+lisa(L.kirjad, { unetutevastu: { j: 'against the sleepless', m: [['vsUnetu', 1]], l: RELV.split(' ').concat('latern', 'solg', 'sormus'), w: 5, al: 36, r: 'vs' } });
+
+/* ================= Baasid =================
+   Alates tasemest 40, umbes 10% tugevamad kui sama liigi eelmine: nii x (kahju, kaitse) kui ka põhiomadus. Rüüd: Purjekuub on kerge (nagu Kirikukuub), Vahimantel keskmine (nagu Nahkkoller),
+   raskeks rüüks jääb Soomusrüü, sest rüü valitakse kolme uusima baasi seast. */
+lisa(L.baasid, {
+  koot5: { n: 'Iron flail', liik: 'koot', al: 40, x: 1.17, imp: [['uim', 1.43]], lause: 'It turns the grain to flour right there in the barn.', pilt: 'üleni raudne koot: rautatud vars, lühike kett ja jäme kandiline raudvarb, servad viljapeksust siledad' },
+  vikat5: { n: 'Long scythe', liik: 'vikat', al: 40, x: 1.17, imp: [['veri', 1.32], ['ala', .66]], lause: 'It reaches across the ditch. On the other side they thought it was not their turn yet.', pilt: 'väga pika sirge löega vikat, tera pikk ja kitsas nagu haugi selg' },
+  kirves5: { n: 'Broadaxe', liik: 'kirves', al: 40, x: 1.17, imp: [['kritk', 1.38]], lause: 'It hews a log smooth. The axe does not ask which log.', pilt: 'väga laia sirge teraga piilukirves, lühike kõrvale painutatud vars, tera läikima ihutud' },
+  mook5: { n: 'Watchman’s sword', liik: 'mook', al: 40, x: 1.17, imp: [['krit', 1.38]], lause: 'Worn by a man whose watch never ended.', pilt: 'tornivahi pikk sirge mõõk, lihtne sõõrikujuline kaitse, käepide higist tume, teral sada väikest sälku ühes reas' },
+  kilp5: { n: 'Hull shield', liik: 'kilp', al: 40, x: 1.38, blokk: 23, imp: [['liik', -.3]], lause: 'A ship’s plank that floated home. The ship did not.', pilt: 'kõrge kilp kolmest tõrvatud laevaplangust, soolaviirud, rauast naelapead ja jupp pardarauda serval' },
+  vibu5: { n: 'Storm bow', liik: 'vibu', al: 40, x: 1.17, imp: [['kiirus', 1], ['krit', .44]], lause: 'Taut even when there is no wind.', pilt: 'pikk hall ajupuust vibu, otsad tagasi paindes, nöör tõrvatud purjenöörist' },
+  amb4: { n: 'Ship’s crossbow', liik: 'amb', al: 40, x: 1.17, imp: [['labi', 2.2]], lause: 'It was bolted to the ship’s side. Then the side was taken away.', pilt: 'raske laevaamb rauast hargil, millel on küljes tükk pardapuud, teraskaar soolast rohekas' },
+  pyss4: { n: 'Swan gun', liik: 'pyss', al: 40, x: 1.17, imp: [['kritk', 1.65]], lause: 'Long as a swan’s neck. You can hear it across the bay.', pilt: 'väga pika rauaga linnupüss, pära heledast kasest, lukul graveeritud luik' },
+  nuga5: { n: 'Fish knife', liik: 'nuga', al: 40, x: 1.17, imp: [['krit', 1.21], ['veri', .88]], lause: 'It smells of fish. The fish no longer mind.', pilt: 'pikk kitsas kalanuga, kadakane käepide, teral kuivanud soomused' },
+  sau5: { n: 'Juniper staff', liik: 'sau', al: 40, x: 1.17, imp: [['loitsuk', 1], ['vagi', .55]], lause: 'It grew for a hundred years and bent for no one.', pilt: 'vana keerdus kadakatüvest sau, hall ja hõbedane, ülemises otsas elav roheline oks marjadega' },
+  sirp4: { n: 'Seaweed sickle', liik: 'sirp', al: 40, x: 1.17, imp: [['eluI', .55]], lause: 'The sea is harvested too. It grows over faster than a field.', pilt: 'laia teraga sirp, soolast rohekas, käepideme ümber keeratud kuivanud adru' },
+  raamat4: { n: 'Almanac', liik: 'raamat', al: 40, x: 1, imp: [['vagi', 1.21], ['loitsuk', .66]], lause: 'An old calendar. All the days are printed in advance.', pilt: 'väike paks tähtraamat, kaanel kuu ja päikese puulõige, lehtede vahel nöörist järjehoidjad' },
+  latern4: { n: 'Tower lantern', liik: 'latern', al: 40, x: 1, imp: [['valgus', 1.32], ['kaaslK', .66]], lause: 'It could be seen two leagues away. Someone must have seen it.', pilt: 'kuuekandiline vasest tornilatern läätsklaasidega, peal rõngas ja väike katus' },
+  pea6: { n: 'Watchman’s helm', liik: 'pea', al: 42, x: 1.43, raskus: 3, imp: [['vahem', .55]], lause: 'Soft inside, for dozing on watch.', pilt: 'kõrge harjaga vahimehe raudkiiver, laiad põseraud, seest paistab lambanahkne vooder' },
+  ryy8: { n: 'Sailcloth coat', liik: 'ryy', al: 40, x: .94, raskus: 1, imp: [['vagi', 1], ['loitsuk', .55]], lause: 'Sewn from a sail that was no longer needed.', pilt: 'pikk hele purjeriidest kuub, jämedad õmblused, õlal purje tugevdusrõngas' },
+  ryy9: { n: 'Watch cloak', liik: 'ryy', al: 42, x: 1.23, raskus: 2, imp: [['elu', .55]], lause: 'Long and woollen. The watch was longer.', pilt: 'raske hall villane vahimantel, kahekordne õlakeep, kõrge krae, vaskhaagid' },
+  kindad5: { n: 'Rope gloves', liik: 'kindad', al: 40, x: 1.49, imp: [['kritk', .44]], lause: 'The palms are worn through. The rope is whole.', pilt: 'paksust nahast meremehekindad, peopesad köiest läbi kulunud, randmel vaskneedid' },
+  saapad5: { n: 'Sea boots', liik: 'saapad', al: 40, x: 1.54, imp: [['liik', .44], ['vahem', .44]], lause: 'Water does not get in. Nor does it get out.', pilt: 'kõrged tõrvatud meresaapad raudninadega, sääre ülemine serv alla keeratud' },
+  voo5: { n: 'Key belt', liik: 'voo', al: 40, x: 1.49, imp: [['elu', .55], ['jook', .66]], lause: 'Seven keys and not a single door.', pilt: 'lai nahkvöö raudpandlaga, küljes rõngas seitsme eri suuruses võtmega' },
+  solg4: { n: 'Heart brooch', liik: 'solg', al: 40, x: 1, imp: [['elu', .55], ['vkoik', .55]], lause: 'It is given once. It is also asked back once.', pilt: 'hõbedane kahe ühte kasvanud südamega sõlg, peal väike kroon' },
+  sormus5: { n: 'Signet ring', liik: 'sormus', al: 40, x: 1, imp: [['leid', .55]], lause: 'The wax is still on it. No one remembers what the letter said.', pilt: 'raske pitsersõrmus tühja vapikilbiga, sooneis punane vaha' }
+});
+
+/* ================= Nimega esemed =================
+   p: väe arvud kolme mälestuse kaupa (umbes 60%, 80% ja 100%), omanik: lause kaardil (rpg/MAAILM2.md). kust: liik, nimega koletis, paik (iga leid selles paigas), boss või ülesanne, mis selle tasuks annab.
+   „Uinuta“: unetud on elavad inimesed, neid ei tapeta. */
+lisa(L.nimega, {
+  isamehemook: { n: 'The Wedding Master’s Sword', b: 'mook5', al: 39, m: [['kahjup', .8], ['visa', 1], ['vsUnetu', .8]], p: [[11], [14], [18]],
+    teod: [{ k: 'tapa', t: ['pulmaline'], n: 40, tekst: 'Put 40 wedding guests to sleep' }, { k: 'boss', id: 'pillimees', n: 1 }], osad: [[['vahem', .8]], [['kritk', 1]]], kust: ['ollekelder', 'pulmaline'],
+    omanik: 'The wedding master cut a cross above the door with it, to keep evil from getting in. He had no words for getting out.', pilt: 'pidulik sirge mõõk, käepidemel punane ja roheline pulmalint, tera otsas värskelt lõigatud puidu laast' },
+  tuhakirves: { n: 'The Ash Keeper’s Axe', b: 'kirves5', al: 39, m: [['kahjup', 1], ['polet', 1], ['joud', .8]], p: [[100, 3], [135, 3], [170, 3]],
+    teod: [{ k: 'st', st: 'polet', n: 150 }, { k: 'tapa', t: ['tuhahoidja'], n: 6, tekst: 'Put 6 ash keepers to sleep' }], osad: [[['eluTap', 1]], [['tulip', 1.2]]], kust: ['tuhahoidja', 'andrus'],
+    omanik: 'It guarded the hearth on the wedding night. The ash was not stolen, because no ash came.', pilt: 'lai tahmane kirves, vars söestunud, tera serv hõõgub nagu süsi' },
+  randlind: { n: 'Bird of Passage', b: 'vibu5', al: 38, m: [['kahjup', .6], ['osav', .9], ['liik', .4]], p: [[36], [48], [60]],
+    teod: [{ k: 'kaugel', m: 9, n: 60 }, { k: 'tapa', t: ['kuldkagu'], n: 6 }], osad: [[['krit', 1]], [['kiirus', .8]]], kust: ['tuletorn', 'kuldkagu'],
+    omanik: 'Birds of passage cannot land here. Nor can the arrow.', pilt: 'kerge hall vibu, mille kaared on kujult nagu sirutatud linnutiivad, otstes haned tiivasuled' },
+  varjunuga: { n: 'Shadow-Cutter', b: 'nuga5', al: 40, m: [['krit', 1], ['hingK', .8], ['vaist', .8]], p: [[3, 27], [3, 36], [3, 45]],
+    teod: [{ k: 'poige', n: 120 }, { k: 'tapa', t: ['peremeheta'], n: 30 }], osad: [[['hingp', 1]], [['kahjup', .8]]], kust: ['pillimees', 'peremeheta'],
+    omanik: 'Someone tried to cut their own shadow off at the heel. The shadow is still there.', pilt: 'must nuga ilma läiketa, tera läheb ühest servast üle siniseks varjuks' },
+  sirvilaud: { n: 'The Tally Board', b: 'raamat4', al: 38, m: [['vagi', 1], ['taast', 1], ['tark', 1]], p: [[10, 12], [8, 16], [7, 20]],
+    teod: [{ k: 'loits', n: 400 }, { k: 'tase', n: 2 }], osad: [[['vagiT', 1]], [['loitsuk', 1]]], kust: ['tuletorn', 'unetu'],
+    omanik: 'A notch for every day. The board filled up, and it was still the same day.', pilt: 'nööriga kokku seotud puulaudadest sirvilauad, täis sisse lõigatud ühesuguseid kriipse' },
+  igihalg: { n: 'The Everlasting Log', b: 'sau5', al: 39, m: [['tuliK', 1], ['polet', 1], ['vagi', .8]], p: [[8, 5], [6, 6], [5, 8]],
+    teod: [{ k: 'st', st: 'polet', n: 200 }, { k: 'kiire', n: 15, s: 10 }], osad: [[['tulip', 1]], [['loitsuk', 1]]], kust: ['ollekelder', 'tuhahoidja'],
+    omanik: 'It burned in the stove for over three years and was still not done.', pilt: 'pikk kasehalg sauaks, tohune koor terve, ülemine ots põleb rahuliku kollase leegiga ega söestu' },
+  panematatanu: { n: 'The Bonnet Never Worn', b: 'pea1', raskus: 1, al: 40, m: [['elu', 1], ['vkoik', 1], ['vaist', .8]], p: [[1.2, 30, 33], [1.6, 40, 25], [2, 50, 20]],
+    teod: [{ k: 'puutumatu', n: 25 }, { k: 'boss', id: 'pillimees', n: 1 }], osad: [[['eluT', 1]], [['elup', 1]]], kust: ['pulm', 'pillimees'],
+    omanik: 'It waited on its peg. The bride looked at the bonnet, then at the door, then at the bonnet again.', pilt: 'valge linane pruuditanu punase tikandi ja pikkade paeltega, nõel on veel sees' },
+  kaosolg: { n: 'The Cuckoo Brooch', b: 'solg4', al: 38, m: [['jook', 1], ['elu', .8], ['eluTap', .8]], p: [[12, .3], [12, .4], [12, .5]],
+    teod: [{ k: 'jook', n: 25 }, { k: 'tapa', t: ['kuldkagu'], n: 8 }], osad: [[['eluT', .8]], [['vahem', .7]]], kust: ['halg', 'kuldkagu'],
+    omanik: 'However many times it calls, that is how many years you will live. Someone counted past a hundred and then fell silent.', pilt: 'ümar hõbesõlg, millel istub kullatud kägu, serval pikk rida väikesi sälke' },
+  peiukuub: { n: 'The Bridegroom’s Coat', b: 'ryy8', raskus: 1, al: 40, m: [['elu', 1], ['liik', .4], ['vkoik', .6]], p: [[5, 5], [6, 5], [8, 5]],
+    teod: [{ k: 'samm', n: 4000 }, { k: 'boss', id: 'pillimees', n: 1 }], osad: [[['kiirus', .5], ['loitsuk', .5]], [['elup', .8]]], kust: ['pillimees', 'pulmaline'],
+    omanik: 'Tanel danced in it, his arm around an empty space. The coat still keeps that place.', pilt: 'sinine pidulik villane kuub hõbenööpidega, rinnas kaseoks, üks varrukas kõverdunud nagu kellegi ümber' },
+  pillimehemynt: { n: 'The Piper’s Coin', b: 'sormus5', al: 40, kuld: 1, valik: 1, m: [['kiirus', .6], ['loitsuk', .6], ['raha', 1]], p: [[3, 60], [3, 60], [3, 60]],
+    teod: [], osad: [], kust: ['pillimees'],
+    omanik: 'Paid in advance, so that he would play until the bride was done. Whoever takes the coin takes the job as well.', pilt: 'pehme kuldmünt, mis on ise sõrme ümber paindunud, peal torupill' }
+});
+
+/* Kes mida sagedamini pillab: boss, kaks lisapaika koos oma nimega koletisega ja kolm nimega koletist, kellel on oma nimekiri.
+   L.nimegaVanad: esimese saare nimega koletised. Tundmatu nimega koletise saak valitakse nende seast räsiga, seega ei tohi see nimekiri kasvada. */
+L.nimegaVanad = Object.keys(L.nimegaSaak);
+L.bossid.pillimees = 'Piper'; L.lisakohad.tuletorn = 'Lighthouse'; L.lisakohad.ollekelder = 'Ale Cellar'; L.NIMEGA_KOHT.evert = 'tuletorn'; L.NIMEGA_KOHT.isamees = 'ollekelder';
+const SAAK = { andrus: ['tuhakirves', 'sirvilaud'], kolmkymmendyks: ['varjunuga'], pesatu: ['kaosolg', 'randlind'] };
+L.paevaKohad = { pillimees: 1, tuletorn: 1, ollekelder: 1, andrus: 1, kolmkymmendyks: 1, pesatu: 1 };                  // Mäletusraamat näitab neid alles siis, kui saarel on käidud
+for (const id in SAAK) { L.nimegaSaak[id] = SAAK[id]; for (const u of SAAK[id]) if (!L.nimega[u].kust.includes(id)) L.nimega[u].kust.push(id); }
+
+/* ================= Pärand ================= */
+lisa(L.komplektid, { pulmarong: { n: 'The Uustalu Wedding Party', klass: null, al: 38, lugu: 'Everyone danced. No one counted which day it was.', osad: { 2: [['elup', .8], ['liik', .6]], 3: [['kiirus', .8], ['loitsuk', .8]] }, taisosa: 4, eri: ['par_tants', 3, 1, 12], tykid: {
+  pulma_kaabu: { n: 'The Bridegroom’s Hat', b: 'pea3', m: [['elu', 1], ['omad', .6], ['vkoik', .6]], lause: 'The ribbons flutter even when the man stands still.', pilt: 'must viltkaabu, ümber värvilised pulmapaelad, mille otsad lehvivad' },
+  pulma_voo: { n: 'The Bride’s Belt', b: 'voo2', m: [['elu', 1], ['omad', .8]], lause: 'There were thirty belts in the chest. This one was never given away.', pilt: 'uus eredates värvides kirivöö, korralikult rulli keeratud, tutid kammitud' },
+  pulma_kingad: { n: 'Wedding Shoes', b: 'saapad2', m: [['liik', 1], ['vaist', .8], ['elu', .6]], lause: 'The soles are not worn out. Neither is the dance.', pilt: 'punaste paeltega mustad pulmakingad, täiesti uued, ainult ninad tolmused' },
+  pulma_solg: { n: 'The Borrowed Brooch', b: 'solg4', m: [['krit', .8], ['elu', .7], ['vagi', .7]], lause: 'Borrowed for one day. The owner is waiting for evening.', pilt: 'suur vana hõbesõlg, mis on rinnas natuke viltu, nõela küljes laenaja seotud punane lõngasõlm' } } } });
+for (const k of ['pulmarong']) { const q = L.komplektid[k]; for (const id in q.tykid) { L.tykid[id] = Object.assign(q.tykid[id], { id, kp: k, al: q.al }, S); } }
+
+/* ================= Peremärgid ja side ================= */
+lisa(L.margid, {
+  uustalu: { n: 'Uustalu', mark: 'uks ilma läveta', w: 9, relv: [['vsUnetu', .8]], ryy: [['elup', .8]], ehe: [['liik', .4]] },
+  lepa: { n: 'Lepa', mark: 'kolm täppi', w: 9, relv: [['veri', .7]], ryy: [['kiirus', .5]], ehe: [['loitsuk', .6]] }
+});
+for (const id of ['uustalu', 'lepa']) { const m = L.margid[id]; m.talu = '' + m.n + ' farm'; m.pilt = 'väike kasetohust ketas, millesse on põletatud peremärk: ' + m.mark; }
+lisa(L.sidemed, { kihlus: { n: 'Unfinished Betrothal', liik: 'abielu', talud: ['uustalu', 'lepa'], m: [['kiirus', .9], ['elu', 1.2]], miks: 'At the wedding of Hilja of Lepa and Tanel of Uustalu they have danced for three and a half years. The betrothal is still unfinished.' } });
+
+if (typeof module !== 'undefined' && module.exports) module.exports = R;
+})(typeof window !== 'undefined' ? window : globalThis);

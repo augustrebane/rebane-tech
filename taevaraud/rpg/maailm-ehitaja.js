@@ -127,7 +127,7 @@ class Ehitaja {
   /* Asi, mida saab kasutada: põrge ruudustikus, kirje loendis obj (mitte asjad). Tagastab obj või null. */
   kasutatav(p, x, y, o) {
     o = o || {}; const a = this.proovi(p, x, y, Object.assign({ teel: 0 }, o), o.otsi || 1.6, o.otsi === 0 ? 1 : 12); if (!a) return null; this.asjad.splice(this.asjad.indexOf(a), 1);
-    const q = this.objekt({ id: o.id || p + '_' + (this.obj.length + 1), p, x: a.x, y: a.y, olek: a.olek || o.olek || '', tegu: o.tegu || 'ava', silt: o.silt || '' }); for (const k of ['v', 's', 'm', 'peegel']) if (a[k]) q[k] = a[k]; if (o.andmed) q.andmed = o.andmed; if (o.lukk) q.lukk = o.lukk; if (o.annab) q.annab = o.annab; if (o.kiri) q.kiri = o.kiri; if (o.vesi) q.vesi = 1;
+    const q = this.objekt({ id: o.id || p + '_' + (this.obj.length + 1), p, x: a.x, y: a.y, olek: a.olek || o.olek || '', tegu: o.tegu || 'ava', silt: o.silt || '' }); for (const k of ['v', 's', 'm', 'peegel']) if (a[k]) q[k] = a[k]; if (o.andmed) q.andmed = o.andmed; if (o.lukk) q.lukk = o.lukk; if (o.teade) q.teade = o.teade; if (o.annab) q.annab = o.annab; if (o.kiri) q.kiri = o.kiri; if (o.vesi) q.vesi = 1;
     if (a._r && a._k) q.ruudud = a._r.slice(); q._nr = a._nr; return q;
   }
   kirst(x, y, o) { o = o || {}; const suur = o.suur; return this.kasutatav(suur ? 'kirst_suur' : 'kirst', x, y, Object.assign({ silt: suur ? 'Kirjatud kirst' : 'Kirst', andmed: { kirst: suur ? 'kirst_suur' : 'kirst' } }, o)); }

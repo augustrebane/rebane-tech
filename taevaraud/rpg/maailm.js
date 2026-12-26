@@ -10,7 +10,8 @@ M.failid = ['rpg/maailm.js', 'rpg/maailm-ehitaja.js', 'rpg/maailm-asustus.js', '
 
 /* ---------- Alad ----------
    nimi, lyhi (laadimise ajal), peatykk 0–6, tase [vähim, suurim] raskusel 0, sees 0|1, teekivi 0|1, naabrid, lisa 1 = väike lisakoht,
-   kaart [x, y] asukoht saare kaardil (0–100, x paremale, y alla), rahulik 1 = siin ei võidelda, boss = bossi id */
+   kaart [x, y] asukoht saare kaardil (0–100, x paremale, y alla; puudub = paik, kust ainult läbi sõidetakse: teda ei ole kaardil ega loendites, sealt koju ei saa), rahulik 1 = siin ei võidelda, boss = bossi id,
+   saar 2 = teine saar (puudub = 1), kui { on: [lipp] } = millal paik mängus on (teisel saarel vaikimisi { on: ['lopp'] }) */
 M.alad = {
   kyla:      { nimi: 'Koidu küla', lyhi: 'Viimane küla, kus tuli põleb.', peatykk: 0, tase: [1, 1], sees: 0, teekivi: 1, rahulik: 1, naabrid: ['rand', 'talud', 'raba'], kaart: [30, 52] },
   rand:      { nimi: 'Hülgerand', lyhi: 'Meri toob kõik tagasi, mis sinna jäi.', peatykk: 1, tase: [1, 2], sees: 0, teekivi: 1, naabrid: ['kyla', 'laev'], kaart: [15, 60] },
@@ -304,8 +305,9 @@ M.HOMMIK = {
   anna:  { taust: [.29, .27, .27], suund: [-.60, -.45, .55], varv: [1, .76, .46], tugevus: 1.10, udu: { v: [.66, .54, .42], tihedus: .06 }, sadu: null, toon: 'hommik' },
   sulge: { taust: [.25, .27, .31], suund: [-.55, -.50, .66], varv: [.86, .88, .92], tugevus: .78, udu: { v: [.55, .58, .64], tihedus: .10 }, sadu: null, toon: 'rand' }
 };
+/* Teisel saarel on oma valgus: seda esimese saare lõpp ei muuda */
 M.ilm = (id, o) => {
-  const q = R.koopia(M.ILM[(o && o.ilme) || id] || M.ILM.kelder), l = o && o.K ? M.hommik(o.K) : ''; if (!l) return q; const h = R.koopia(M.HOMMIK[l]); if (id === 'kyla') return Object.assign(q, h);
+  const q = R.koopia(M.ILM[(o && o.ilme) || id] || M.ILM.kelder), l = o && o.K && M.saar(id) === 1 ? M.hommik(o.K) : ''; if (!l) return q; const h = R.koopia(M.HOMMIK[l]); if (id === 'kyla') return Object.assign(q, h);
   // päike on tagasi ka mujal: välialad jäävad oma nägu, aga valgus on soojem ja udu hõredam (vanadel aegadel, raskusel 1–2, on jälle hämar)
   if (M.alad[id] && !M.alad[id].sees && !o.raskus) { const s = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k); q.taust = s(q.taust, h.taust, .45); q.varv = s(q.varv, h.varv, .55); q.tugevus = q.tugevus * .5 + h.tugevus * .65; q.suund = h.suund; q.udu.tihedus *= .6; q.udu.v = s(q.udu.v, h.udu.v, .4); if (q.sadu === 'vihm') q.sadu = null; } return q;
 };
@@ -317,6 +319,39 @@ M.HELI = {
   park: { muusika: 'mois', taust: 'park' }, mois: { muusika: 'mois', taust: 'maja' }, rauakoda: { muusika: 'rauakoda', taust: 'ahjud' }, kaevandus: { muusika: 'kaevandus', taust: 'kaevandus' }, sulg: { muusika: 'sulg', taust: 'sulg' }, haud: { muusika: 'haud', taust: 'haud' }, kaev: { muusika: 'krypt', taust: 'koobas' },
   laev: { muusika: 'rand', taust: 'vesi' }, kelder: { muusika: 'talud', taust: 'koobas' }, roosaar: { muusika: 'raba', taust: 'raba' }, veski: { muusika: 'uppunud', taust: 'vesi' }, hundikoobas: { muusika: 'mets', taust: 'koobas' }, kabel: { muusika: 'kirik', taust: 'kirik' }, viinakook: { muusika: 'rauakoda', taust: 'ahjud' }, saht: { muusika: 'kaevandus', taust: 'kaevandus' }
 };
+
+/* ---------- Kaks saart ----------
+   Kodu on küla, kuhu lõng koju toob ja kus kangelane pärast surma ärkab. Käändes nimed on siin valmis, lõppu juurde ei liideta (inglise keeles on väljend teistsugune). */
+M.SAARED = {
+  1: { nimi: 'Loojasaar', kodu: 'kyla', kohas: 'Koidu külas', kohta: 'Koidu külla' },
+  2: { nimi: 'Päevasaar', kodu: 'sadam', kohas: 'Õhtu sadamas', kohta: 'Õhtu sadamasse' }
+};
+M.saar = id => (M.alad[id] && M.alad[id].saar) || 1;
+/* Selle saare kodu, kus on ala id: { id, kohas, kohta }. Kuni teise saare kodu ei ole tehtud, on kodu Koidu küla. */
+M.kodu = id => { const s = M.SAARED[M.saar(id)] || M.SAARED[1], q = M.alad[s.kodu] ? s : M.SAARED[1]; return { id: q.kodu, kohas: q.kohas, kohta: q.kohta }; };
+/* Kes mida teeb: sama töö, igal saarel oma inimene. roll: sepp | pood | mall (laud, kus asju ära tuntakse) | ravi | aidakast | pors; '' = seda ei paku siin keegi */
+M.TEENIJAD = {
+  1: { sepp: 'laas', pood: 'rein', mall: 'ell', ravi: 'viiu', pors: 'rein' },
+  2: { sepp: 'ott', pood: 'hilja', mall: 'kreet', ravi: 'ingel', aidakast: 'charlotte', pors: 'rein' }
+};
+M.teenija = (roll, saar) => (M.TEENIJAD[saar] || M.TEENIJAD[1])[roll] || '';
+/* Kas see paik on selle kangelase mängus olemas (kaart, loendid, teejuht, väljapääs) */
+const tingimus = (K, kui) => { if (R.lugu && R.lugu.sobib) return !!R.lugu.sobib(K, kui); const l = (K && K.edu && K.edu.lipud) || {}; return [].concat(kui.on || []).every(f => l[f]) && ![].concat(kui.ei || []).some(f => l[f]); };
+M.nahtav = (K, id) => { const A = M.alad[id], kui = A && (A.kui || (A.saar > 1 ? { on: ['lopp'] } : null)); return !!A && (!kui || tingimus(K, kui)); };
+/* Kas kangelane tohib sinna minna. Teisele saarele saab siis, kui pulmakutse on loetud; kes on seal juba käinud, pääseb alati tagasi */
+M.lahti = (K, id) => { if (M.saar(id) === 1) return !!M.alad[id]; if (!M.nahtav(K, id)) return false; const E = (K && K.edu) || {}; return !(R.lugu && R.lugu.kirjad && R.lugu.kirjad.pulmakutse) || !!(E.kaidud && E.kaidud[M.SAARED[2].kodu]) || (Array.isArray(E.loetud) && E.loetud.includes('pulmakutse')); };
+/* Raskus kehtib seal, mille lugu on läbi: teisel saarel on see 0, kuni lipp lopp2 puudub */
+M.raskus = (K, id) => (M.saar(id) === 1 || (K && K.edu && K.edu.lipud && K.edu.lipud.lopp2) ? (K && K.raskus) || 0 : 0);
+/* Ala tasemed [algus, lõpp] nii, nagu neid näitavad kaart ja sildid. Teine saar tõuseb kangelasega kaasa: E.saabus2 on tase, millega ta sinna esimest korda jõudis,
+   ja ükski paik ei ole sellest rohkem kui ühe võrra madalam. raskus: kui see on juba teada (koos mängides ütleb selle võõrustaja). Bossi tase on ala ülemine. */
+M.saabub = K => { const V = Object.values((K && K.varustus) || {}).filter(e => e && e.t > 0); return Math.max((K && K.tase) || 1, V.length ? Math.round(V.reduce((s, e) => s + e.t, 0) / V.length) : 0); };      // tase või seljas olevate asjade keskmine tase (Põhjatust kaevust saab asju kuni 60. tasemeni)
+M.saabus = (K, id) => { if (M.saar(id) > 1 && K && K.edu && !K.edu.saabus2) K.edu.saabus2 = M.saabub(K); };      // esimene kord üle mere: tase jääb meelde
+M.tasemed = (K, id, raskus) => {
+  const t = (M.alad[id] || {}).tase || [1, 1]; if (M.saar(id) === 1) return t.slice(); const r = raskus === undefined || raskus === null ? M.raskus(K, id) : raskus, s = Math.floor(((K && K.edu && K.edu.saabus2) || M.saabub(K)) - 1);
+  return t.map(a => (r ? Math.round((r > 1 ? 56 : 50) + (a - 38) / 2) : Math.max(a, s)));
+};
+/* Kus kangelane seisab, kui mäng avatakse: välialal sealsamas, koopas ja majas selle saare kodus. Pooleli jäänud ülesõit algab otsast. */
+M.jatkab = K => { const E = (K && K.edu) || {}, id = E.ala, A = M.alad[id]; return A && !A.sees ? id : M.saar(id) === 1 && E.kaidud && !E.kaidud[M.SAARED[1].kodu] ? 'rand' : M.kodu(id).id; };
 
 if (M.seo) M.seo();
 if (typeof module !== 'undefined' && module.exports) module.exports = R;

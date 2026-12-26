@@ -20,7 +20,7 @@
    Üldosa (T.liida jt) on puhas ja töötab ka Node'is; T.loo ühendab selle mänguga. Test: node demo/test/suur/f6-konto.js */
 (function (G) {
 const R = G.RPG = G.RPG || {}, T = R.konto = R.konto || {};
-T.V = 1;                       // dokumendi kuju. Kui vana leht uut seisu enam ei mõistaks (uus klass, teine kuju), tõsta: vana leht siis ei kirjuta
+T.V = 2;                       // dokumendi kuju. Kui vana leht uut seisu enam ei mõistaks (uus klass, uued esemed, teine kuju), tõsta: vana leht siis ei loe ega kirjuta kontot ja palub lehe uuesti laadida. 2: Päevasaar (versioon 1.29)
 T.DOK = 'taevaraud'; T.MAHT = 230000;                                    // dokument võib olla kuni 256 KiB
 T.UUED = 24; T.SABA = 3; T.AJALUGU = 150;                                // ajalugu: uusimad kõik, vanematest iga mängukorra kolm viimast, kokku kuni 150
 T.KOHTI = 24;                                                            // KOHTI: nii palju kangelasi mahub seisu, kui mitme seadme omad kokku saavad (luua saab kuni 6)
@@ -122,11 +122,13 @@ T.tyhine = (K, teine, aeg0, tuntud) => typeof aeg0 === 'number' && num(K.aeg) - 
 T.liida = (P, C, valik, ees) => {
   const B = P.konto.alus, V = P.konto.ver, D = P.konto.kadunud, r = { list: [], yhis: null, ver: {}, kadunud: {}, lahku: [], voetud: [], kustus: [], otsused: [], muutus: false }, siin = new Map(P.kangelased.map(K => [K.id, K])), seal = new Map(C.P.kangelased.map(K => [K.id, K]));
   const sama = (a, b) => a.h === b.h || (a.aj.length > 0 && viimane(a.aj) === viimane(b.aj)), suhe = (a, b) => (sama(a, b) ? 'sama' : sees(viimane(b.aj), a) ? 'siin' : sees(viimane(a.aj), b) ? 'seal' : 'lahku');
+  /* Sama tunnus, aga siin on esemeid puudu: siinset seisu luges vahepeal vana leht ja viskas tundmatud asjad ära. Terve seis on kontol */
+  const vaesem = (x, y) => { const s = new Set(x.map(e => e.id)); return y.some(e => !s.has(e.id)); }, kastis0 = y => y.aidakast.map(q => q.e).concat(y.ootel);
   const nimekiri = X => { const s = new Set(); for (const K of X.kangelased) for (const e of esemed(K)) s.add(e.id); for (const Y of [C.P, P]) for (const q of Y.aidakast || []) s.add(q.e.id); return s; }, onSiin = nimekiri(P), onSeal = nimekiri(C.P);
   for (const id of new Set([...siin.keys(), ...seal.keys()])) {
     const a = siin.get(id), b = seal.get(id), va = V[id] || VER(), vb = C.ver[id] || VER();
     if (a && b) {
-      let s = suhe(va, vb), otsus = false; if (s === 'lahku') { const k0 = uhineAeg(va, vb), v = (valik && valik[id]) || (T.tyhine(a, b, k0, onSeal) ? 'seal' : T.tyhine(b, a, k0, onSiin) ? 'siin' : null); if (v) { s = v; otsus = true; r.otsused.push({ id, kumb: v, kaotaja: v === 'siin' ? b : a }); } }
+      let s = suhe(va, vb), otsus = false; if (s === 'sama' && va.h !== vb.h && vaesem(esemed(a), esemed(b))) s = 'seal'; if (s === 'lahku') { const k0 = uhineAeg(va, vb), v = (valik && valik[id]) || (T.tyhine(a, b, k0, onSeal) ? 'seal' : T.tyhine(b, a, k0, onSiin) ? 'siin' : null); if (v) { s = v; otsus = true; r.otsused.push({ id, kumb: v, kaotaja: v === 'siin' ? b : a }); } }
       if (s === 'sama') { if (num(b.aeg) > num(a.aeg)) a.aeg = b.aeg; r.list.push(a); r.ver[id] = Object.assign(pikenda(va, vb), { h: va.h }); }
       else if (s === 'siin') { r.list.push(a); r.ver[id] = otsus ? uusVer(P, pikenda(vb, va), va.h, a.aeg) : va; }
       else if (s === 'seal') { r.list.push(b); r.ver[id] = otsus ? pikenda(va, vb) : vb; r.voetud.push(id); }
@@ -138,7 +140,7 @@ T.liida = (P, C, valik, ees) => {
     }
   }
   for (const id in Object.assign({}, C.kadunud, D)) if (!r.ver[id] && !r.kadunud[id]) r.kadunud[id] = D[id] || C.kadunud[id];
-  const ya = T.yhis(P), yb = T.yhis(C.P), va = V['*'] || VER(), vb = C.ver['*'] || VER(), s = suhe(va, vb);
+  const ya = T.yhis(P), yb = T.yhis(C.P), va = V['*'] || VER(), vb = C.ver['*'] || VER(), s0 = suhe(va, vb), s = s0 === 'sama' && va.h !== vb.h && (vaesem(kastis0(ya), kastis0(yb)) || Object.keys(yb.marked).some(m => !(ya.marked[m] > 0))) ? 'seal' : s0;
   if (s === 'seal') { r.yhis = yb; r.ver['*'] = vb; } else if (s === 'lahku') { r.yhis = T.kolm(ya, yb, B.find(A => sees(A.p['*'], vb)) || null, !B.some(A => !A.s)); const h = rasi(kindel(r.yhis)); r.ver['*'] = h === vb.h ? pikenda(va, vb) : uusVer(P, pikenda(vb, va), h); } else { r.yhis = ya; r.ver['*'] = s === 'sama' ? Object.assign(pikenda(va, vb), { h: va.h }) : va; }
   /* Kõrvale jäänud seisus oli ese aidakastist kangelase kätte võetud: valitud seisus on see ikka aidakastis */
   const kastis = new Set(r.yhis.aidakast.map(q => q.e.id).concat(r.yhis.ootel.map(e => e.id))), tagasi = []; for (const q of r.otsused) { const kast = new Map((q.kumb === 'siin' ? ya : yb).aidakast.map(z => [z.e.id, z])); for (const e of esemed(q.kaotaja)) if (kast.has(e.id) && !kastis.has(e.id)) { kastis.add(e.id); tagasi.push(kast.get(e.id)); } } if (tagasi.length) r.yhis = Object.assign({}, r.yhis, { aidakast: r.yhis.aidakast.concat(tagasi) });
