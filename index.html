@@ -483,7 +483,7 @@ const REBANE = (() => {
       float kettad=1.-smoothstep(.72,.95,P);      // paksu pilve taga ketast ei näe
       vec3 pv=mix(vec3(1.,.50,.20),vec3(1.,.93,.72),smoothstep(-1.,14.,Pk));      // päike: loojudes punakas
       float paistab=smoothstep(-7.,1.,Pk)*(1.-.6*P); float madal=1.-smoothstep(2.,16.,Pk); float pk=smoothstep(.036+px*3.,.036-px*2.,lp)*step(-2.5,Pk)*kettad, kuma=(.26*exp(-lp*lp*9.)+.35*exp(-lp*16.)+.55*exp(-max(lp-.030,0.)*30.)*kettad+.30*madal*exp(-dp.y*dp.y*90.-dp.x*dp.x*1.6))*paistab;
-      c=mix(c+pv*kuma*(1.-c*.6),mix(c,mix(pv,vec3(1.,.96,.86),.55),min(kuma,.90)),madal);      // madala päikese kuma ei lähe kettast heledamaks
+      c=mix(c+pv*kuma*(1.-c*.6),mix(c,mix(pv,vec3(1.,.96,.88),.68),min(kuma*1.1,.92)),madal*exp(-lp*lp*mix(9.,16.,smoothstep(6.,0.,Pk))));      // madala päikese kuma ei lähe kettast heledamaks
       c=mix(c,mix(mix(vec3(1.,.90,.62),vec3(1.,.99,.90),smoothstep(.5,7.,Pk)),vec3(1.,1.,.97),max(smoothstep(.042,.004,lp)*(.35+.65*smoothstep(1.,12.,Pk)),smoothstep(7.,14.,Pk))),pk);
       vec2 kd=dk/.027; float kz=sqrt(max(0.,1.-dot(kd,kd))), valgus=smoothstep(-.05,.12,kd.x*sin(Fa)-kz*cos(Fa)), ketas=smoothstep(.027+px,.027-px,lk)*step(-1.,Kk);
       float kuul=(.5-.5*cos(Fa))*(1.-L)*step(-1.,Kk); c+=vec3(.55,.62,.85)*(.42*exp(-max(lk-.024,0.)*34.)+.17*exp(-lk*8.)+.05*exp(-lk*2.6))*kuul*kettad+vec3(.45,.52,.75)*.05*exp(-(lk-.115)*(lk-.115)*3600.)*kuul*kettad; c=mix(c,vec3(.13,.16,.27),ketas*.5*T*kettad); if(lk<.031) c=mix(c,vec3(1.,.975,.90)*(.80+.20*smoothstep(.38,.60,pilv3(kd*.85+vec2(4.2,1.3))))*(.86+.14*kz),ketas*valgus*mix(1.,.5,L)*kettad*mix(1.,smoothstep(6.,20.,Kk),min(1.,L*4.)));      // kuu õige faasiga
