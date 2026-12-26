@@ -446,7 +446,7 @@ const REBANE = (() => {
   }
   if (proov) { const n = par.get('ilm'), w = NIMED[n] ?? 1; ilm = { kood: w, pilv: PILV[w] ?? 100, tuul: w > 60 ? 24 : 10, lumi: 0 }; } else { const h = hoid.loe(); if (h && Date.now() - h.aeg < 3 * 36e5 && h.aeg <= Date.now() && vota(h.j)) kysitud = h.aeg; }
 
-  /* Virmalised: varjutaja. Kardinad elavad taevas omaette (ankur An); saba otsast voolab nendeni valguslint (LINT). */
+  /* Virmalised: varjutaja. Kardinad elavad taevas omaette (ankur An); saba ots jätab taevasse valgusjälje (lint). */
   const FS = `precision highp float; uniform vec2 R, S, An, K, Pa, Ku; uniform vec4 Im; uniform float t, V, O, T, P, D, L, B, F, Pk, Kk, Fa, Tu, Ke, Kr, Kc, Al, Mh; uniform vec3 C[4], G[2]; uniform vec4 Z; uniform float Uk;
     float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
     float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
@@ -500,7 +500,7 @@ const REBANE = (() => {
         c=mix(c,c*.55+v*.62,B*.62*smoothstep(-.12,.06,u)*smoothstep(1.16,.94,u)*(dx>0.?step(s.y,y):smoothstep(.26,.36,y))); }      // vikerkaar algab samuti saba otsast
       vec3 a=kardin(p,An,.0,1.05,.42)+kardin(p,An,.13,.55,.34);
       float ligi=exp(-dot(p-s,p-s)*22.); a*=max(O,V*mix(.8,.58,L))*mix(1.-katab*.86,1.,max(ligi,V*.6)); c+=vec3(.10,.42,.30)*katab*O*.16*smoothstep(.9,.4,y);
-      a+=vec3(1.,.50,.18)*(.22*exp(-dot(p-s,p-s)*620.)+.09*exp(-length(p-s)*13.))*mix(.35,1.,O);
+      a+=vec3(1.,.62,.28)*(.10*exp(-dot(p-s,p-s)*900.)+.05*exp(-length(p-s)*15.))*mix(.35,1.,O);
       a*=1.+.5*V; c+=a*(1.-c*.5)*(1.-.7*ketas*valgus*(1.-L)*kettad); 
       c=mix(c,Z.rgb,Z.a*smoothstep(Uk-.24,Uk+.10,y)*(1.-ketas*valgus*(1.-L)*kettad)*(1.-paistab*kettad*exp(-max(lp-.040,0.)*26.))*(1.-.35*smoothstep(.3,.9,gl_FragCoord.x/R.x)));      // taeva lagi on kella ja ilma all ühtlasem
       { float u=(gl_FragCoord.x/R.x+.04)/1.08, Y=500.*(1.-y/Mh), dz=((((((((944.71)*u-5566.71)*u+10722.64)*u-8668.39)*u+2857.02)*u-310.88)*u+188.71)-Y)/500.*Mh; c=mix(c,mix(G[0],G[1],clamp((Y-110.)/100.,0.,1.)),1.-smoothstep(.004,.19,dz)); }      // taevas sulab künkaks: sama värv, mis künka serval
@@ -510,57 +510,68 @@ const REBANE = (() => {
   if (gl) { const s = (t, q) => { const o = gl.createShader(t); gl.shaderSource(o, q); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
     gl.attachShader(p, s(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }')); gl.attachShader(p, s(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
     if (gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.useProgram(taevaP = p); gl.bindBuffer(gl.ARRAY_BUFFER, taevaB = gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); U = {}; for (const n of ['R', 'S', 'An', 'K', 't', 'V', 'Pa', 'Ku', 'O', 'T', 'P', 'D', 'L', 'B', 'F', 'Pk', 'Kk', 'Fa', 'Tu', 'C', 'G', 'Mh', 'Im', 'Ke', 'Kr', 'Kc', 'Al', 'Z', 'Uk']) U[n] = gl.getUniformLocation(p, n); } }
-  /* Valguslint saba otsast kardinani. Iga punkt on pehme vedru oma koha poole sujuval kaarel (saba ots -> koht kardina serval): saba lähedal kiire, eemal laisem,
-     nii et viibe jookseb lainena mööda linti ja miski ei hüppa. Ristlõige ei sõltu sellest, kumba pidi lint on; kiirel venitusel lint hõreneb. Ühik: ekraani kõrgus, y üles. */
+  /* Saba valgusjälg. Saba ots jätab taevasse valgust: iga osake lahkub sabast, tõuseb, kandub ühise tuulega kardina serva poole ja kustub. Osakesed ajalises järjekorras on jälg.
+     Midagi ei ole kinni ega arvutata ümber, seepärast ei saa jälg hüpata ega katkeda. Joonistatakse pehmetest valguslaikudest (mitte ribast), nii ei ole tal serva ega volti:
+     kuma mööda jälge ja sellest kerkivad kiired, sama muster ja värv mis kardinal. Ühik: ekraani kõrgus, y üles. */
   const ankur = { x: 0, y: .6 }, lint = (() => {
-    const M = 72, N = 8, T = 6, V = new Float32Array(M * (N + 1) * T), I = new Uint16Array((M - 1) * N * 6), rada = Array.from({ length: M }, (_, i) => ({ u: i / (M - 1), x: 0, y: 0, vx: 0, vy: 0, X: 0, Y: 0, nx: 0, ny: 1, l: 0, h: 1, hele: 1 })), ots = { x: 0, y: 0, vx: 0, vy: 0 }, suund = { x: 0, y: 1, vx: 0, vy: 0 }; let P = null, B = null, E = null, Q = {}, enne = null, A0 = 0;
-    for (let i = 0, k = 0; i < M - 1; i++) for (let n = 0; n < N; n++) { const a = i * (N + 1) + n, b = a + N + 1; for (const z of [a, a + 1, b, b, a + 1, b + 1]) I[k++] = z; }
-    const VS = 'attribute vec4 a; attribute vec2 b; varying vec4 q; varying vec2 w; uniform vec2 R; void main(){ q=a; w=b; gl_Position=vec4(a.x*R.y/R.x*2.-1.,a.y*2.-1.,0.,1.); }';
-    const LS = `precision highp float; varying vec4 q; varying vec2 w; uniform vec2 R; uniform vec4 Z, Im; uniform float t, V, O, P, L, Al, Uk;
-      float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
-      float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
-      float f1(float x){ return n1(x)*.55+n1(x*2.3+7.)*.3+n1(x*5.1+3.)*.15; }
-      void main(){
-        float u=q.z, e=q.w, s=e*w.x, m=smoothstep(.16,.80,u), pohi=1.-e*e;      // u piki linti, e risti (-1..1), s: kui kõrgel lindi sees, m: lindist saab kardin
-        float siid=0.; for(int i=0;i<4;i++){ float n=float(i), c=(.62-.13*n)*sin(u*(3.6+n*1.5)-t*(.42+.13*n)+n*1.9)*smoothstep(0.,.25,u), g=(e-c)*(3.2+n*1.6); siid+=(.62-.10*n)*exp(-g*g)*(.55+.45*sin(u*(9.+n*3.)-t*(1.1+.2*n)+n*4.)); }
-        float kael=pohi*pohi*(.13+.62*siid+.55*exp(-u*13.));
-        float kiir=mix(.62,.42+.75*f1(u*8.5+t*.10+3.)*f1(u*8.5+t*.10+3.)*1.5,abs(w.x));      // kiired on seal, kus lint on rõhtsalt nagu kardin
-        float kard=smoothstep(0.,.62,1.-abs(e))*exp(-(s+.55)*1.25)*kiir;
-        float I=mix(kael,kard*.95,m), voog=.62+.70*f1(u*3.6-t*.38);
-        float l=u*.36, laine=Im.y*exp(-pow((l-Im.x)*8.,2.))+Im.w*exp(-pow((l-Im.z)*8.,2.));
-        I*=w.y*voog*(1.+.7*laine)*smoothstep(0.,.035,u)*(1.-smoothstep(.58,1.,u))*smoothstep(0.,.4,Al*2.2-u);
-        vec3 c=mix(vec3(1.,.55,.24),vec3(.95,.80,.42),smoothstep(.0,.16,u)); c=mix(c,vec3(.42,.93,.55),smoothstep(.10,.38,u)); c=mix(c,vec3(.16,.95,.62),smoothstep(.32,.72,u)); c=mix(c,vec3(.20,.55,.95),m*smoothstep(.0,1.,s)*.7);
-        float yy=gl_FragCoord.y/R.y; I*=max(O,V*mix(.8,.58,L))*(1.+.5*V)*(1.-.62*P*smoothstep(.1,.9,u)*(1.-.6*V))*(1.-Z.a*.8*smoothstep(Uk-.24,Uk+.10,yy))*smoothstep(.20,.32,yy);
-        gl_FragColor=vec4(min(c*I,1.),1.); }`;
+    const N = 210, IGA = 1 / 44, ELU = (N - 2) * IGA, MAX = 1400, T = 7, V = new Float32Array(MAX * 4 * T), I = new Uint16Array(MAX * 6), X = new Float32Array(N), Y = new Float32Array(N), A = new Float32Array(N), VX = new Float32Array(N), VY = new Float32Array(N), C1 = new Float32Array(N), serv = new Float32Array(65), kiht = new Float32Array(400), kiht2 = new Float32Array(400), ots = { x: 0, y: 0, vx: 0, vy: 0 }, S = (a, b, x) => sujuv(a, b, x);
+    let P = null, B = null, E = null, Q = {}, enne = null, A0 = 0, aegu = 0, kogus = 0, soe = '', laike = 0;
+    for (let i = 0, k = 0; i < MAX; i++) { const a = i * 4; for (const z of [a, a + 1, a + 2, a + 2, a + 1, a + 3]) I[k++] = z; }
+    const VS = 'attribute vec4 a; attribute vec3 b; varying vec2 e; varying vec3 q; uniform vec2 R; void main(){ e=a.zw; q=b; gl_Position=vec4(a.x*R.y/R.x*2.-1.,a.y*2.-1.,0.,1.); }';
+    const LS = `precision highp float; varying vec2 e; varying vec3 q; uniform vec2 R; uniform vec4 Z; uniform float t, V, O, P, L, Al, Uk;
+      void main(){      // e: koht laigus, q: vanus 0..1, tugevus, liik (0 kuma, 1 kiir)
+        float u=q.x, I; vec3 c;
+        if(q.z<.5){ I=exp(-dot(e,e)*4.)*smoothstep(1.,.7,length(e)); c=mix(vec3(1.,.80,.50),vec3(.80,.95,.55),smoothstep(.0,.07,u)); c=mix(c,vec3(.30,.95,.62),smoothstep(.04,.24,u)); }
+        else { I=exp(-e.x*e.x*4.)*smoothstep(1.,.7,abs(e.x))*smoothstep(-.14,.10,e.y)*exp(-max(e.y,0.)*2.7)*smoothstep(1.,.65,e.y);
+          c=mix(vec3(.16,.95,.62),vec3(.20,.55,.95),smoothstep(.15,.8,e.y)); c=mix(c,vec3(.72,.28,.80),smoothstep(.6,1.5,e.y)); c=mix(vec3(.55,.95,.48),c,smoothstep(.03,.35,u)); }
+        float yy=gl_FragCoord.y/R.y; I*=q.y*smoothstep(0.,.3,Al*2.2-u)*max(O,V*mix(.8,.58,L))*(1.+.5*V)*(1.-.62*P*smoothstep(.1,.9,u)*(1.-.6*V))*(1.-Z.a*.8*smoothstep(Uk-.24,Uk+.10,yy))*smoothstep(.20,.32,yy);
+        gl_FragColor=vec4(min(c*I,1.)+(fract(sin(dot(gl_FragCoord.xy+u*61.,vec2(12.9898,78.233)))*43758.5453)-.5)/560.,1.); }`;      // müra hoiab nõrgad üleminekud astmeteta
     if (U) { const s = (t, q) => { const o = gl.createShader(t); gl.shaderSource(o, q); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }; P = gl.createProgram(); gl.attachShader(P, s(gl.VERTEX_SHADER, VS)); gl.attachShader(P, s(gl.FRAGMENT_SHADER, LS)); gl.bindAttribLocation(P, 0, 'a'); gl.bindAttribLocation(P, 1, 'b'); gl.linkProgram(P);
-      if (gl.getProgramParameter(P, gl.LINK_STATUS)) { B = gl.createBuffer(); E = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, E); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); for (const n of ['R', 'Z', 'Im', 't', 'V', 'O', 'P', 'L', 'Al', 'Uk']) Q[n] = gl.getUniformLocation(P, n); } else P = null; }
+      if (gl.getProgramParameter(P, gl.LINK_STATUS)) { B = gl.createBuffer(); E = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, E); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); for (const n of ['R', 'Z', 't', 'V', 'O', 'P', 'L', 'Al', 'Uk']) Q[n] = gl.getUniformLocation(P, n); } else P = null; }
+    // sama müra mis varjutajal: kiired on jäljel ja kardinal ühes mustris
+    const h1 = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); }, n1 = x => { const i = Math.floor(x), f = x - i, g = f * f * (3 - 2 * f), a = h1(i); return a + (h1(i + 1) - a) * g; }, f1 = x => n1(x) * .55 + n1(x * 2.3 + 7) * .3 + n1(x * 5.1 + 3) * .15;
+    const laik = (x, y, a, b, c, d, u, w, liik) => { if (laike >= MAX || w < .002) return; let o = laike++ * 4 * T; for (let g = 0; g < 4; g++) { const ex = g & 1 ? 1 : -1, ey = g & 2 ? d : c; V[o] = x + ex * a; V[o + 1] = y + ey * b; V[o + 2] = ex; V[o + 3] = ey; V[o + 4] = u; V[o + 5] = w; V[o + 6] = liik; o += T; } };
     // sama kõver, mis varjutaja esimesel kardinal
-    const S = (a, b, x) => sujuv(a, b, x), kardinaY = x => { const a = Math.max(0, ankur.x - x), kx = (x - k.x * W / H) * 4.2, l = lained.reduce((s, q) => s + q.s * Math.exp(-(((a - q.a) * 6) ** 2)), 0); return ankur.y + (1 - Math.exp(-a * 9)) * .16 + a * .05 + (.055 * Math.sin(a * 6.5 - aeg * .23) + .035 * Math.sin(a * 14 + aeg * .17)) * S(.02, .35, a) + (.5 - k.y) * .05 * S(.1, .8, a) + keha.ke * .055 * Math.exp(-kx * kx) * S(.05, .3, a) + l * .03; };
-    // kriitiliselt summutatud vedru täpne lahend: sama tulemus igal kaadrisagedusel, ei võngu ega hüppa
-    const vetru = (q, x, y, w, dt) => { const e = Math.exp(-w * dt); for (const [p, v, c] of [['x', 'vx', x], ['y', 'vy', y]]) { const d = q[p] - c, b = q[v] + w * d; q[p] = c + (d + b * dt) * e; q[v] = (q[v] - w * b * dt) * e; } };
-    const silu = (z, n) => { while (n--) { let e = rada[0][z]; for (let i = 1; i < M - 1; i++) { const h = rada[i][z]; rada[i][z] = (e + 2 * h + rada[i + 1][z]) / 4; e = h; } } };
+    const kardinaY = x => { const a = Math.max(0, ankur.x - x), kx = (x - k.x * W / H) * 4.2, l = lained.reduce((s, q) => s + q.s * Math.exp(-(((a - q.a) * 6) ** 2)), 0); return ankur.y + (1 - Math.exp(-a * 9)) * .16 + a * .05 + (.055 * Math.sin(a * 6.5 - aeg * .23) + .035 * Math.sin(a * 14 + aeg * .17)) * S(.02, .35, a) + (.5 - k.y) * .05 * S(.1, .8, a) + keha.ke * .055 * Math.exp(-kx * kx) * S(.05, .3, a) + l * .03; };
+    const servY = (x, L) => { const q = Math.max(0, Math.min(63.999, (x / L + .25) / 1.5 * 64)), i = q | 0; return serv[i] + (serv[i + 1] - serv[i]) * (q - i); };
+    const lisa = (x, y, vx, vy, a) => { X.copyWithin(2, 1, N - 1); Y.copyWithin(2, 1, N - 1); A.copyWithin(2, 1, N - 1); VX.copyWithin(2, 1, N - 1); VY.copyWithin(2, 1, N - 1); X[1] = x; Y[1] = y; VX[1] = vx; VY[1] = vy; A[1] = a; kogus = Math.min(N, kogus + 1); };
+    /* üks ajasamm: saba ots liigub punktist (ots) punkti (x, y) */
+    function samm(x, y, dx, dy, dt, t, L) {
+      const vx = (x - ots.x) / dt, vy = (y - ots.y) / dt, f = 1 - Math.exp(-dt * 22); ots.vx += (vx - ots.vx) * f; ots.vy += (vy - ots.vy) * f; const v = Math.hypot(ots.vx, ots.vy), z = .20 / (1 + v * .9);
+      for (let i = 1; i < kogus; i++) { const a = A[i] += dt, px = X[i], py = Y[i], p = S(.05, 1.3, a), h = Math.exp(-dt * 2.6); VX[i] *= h; VY[i] *= h;
+        const sihis = Math.tanh((px - L * .20) / (L * .16)), vaba = servY(px, L) + .045 - py;
+        X[i] += (VX[i] + p * (-.105 * sihis + .020 * Math.sin(py * 9 + t * .55) + .016 * Math.sin(px * 6 - t * .8 + 2))) * dt; Y[i] += (VY[i] + (.085 + .025 * p) * Math.tanh(vaba * 9) + .16 * Math.max(0, vaba - .12) + p * .022 * Math.sin(px * 10 + t * .7)) * dt; }
+      // uued osakesed ühtlase vahega, ka siis, kui kaader kestab kaua
+      let u = aegu; aegu += dt; const vana = Math.floor(u / IGA), uus = Math.floor(aegu / IGA); for (let n = vana + 1; n <= uus; n++) { const g = (n * IGA - u) / dt; lisa(ots.x + (x - ots.x) * g, ots.y + (y - ots.y) * g, dx * .10 + ots.vx * z, dy * .10 + ots.vy * z, dt * (1 - g)); }
+      ots.x = x; ots.y = y; X[0] = x; Y[0] = y; A[0] = 0; kogus = Math.max(kogus, 1);
+      // jälg silub end pikapeale nagu niit vees (ilmutamata skeem, püsib iga sammu korral)
+      const r = .026 * dt / (IGA * IGA), M = kogus; if (M > 3) for (const q of [X, Y]) { C1[0] = 0; let e = q[0]; for (let i = 1; i < M; i++) { const c = i < M - 1 ? r : 0, m = 1 + r + c - r * C1[i - 1]; C1[i] = c / m; e = q[i] = (q[i] + r * e) / m; } for (let i = M - 2; i > 0; i--) q[i] += C1[i] * q[i + 1]; }
+    }
     function arvuta(s) {
-      const A = W / H, K = reb.w / 460 / H, x = s.x / H, y = 1 - s.y / H, algab = enne === null || Math.abs(A - A0) > .01, dt = algab ? 0 : Math.min(.05, Math.max(0, aeg - enne)), kohe = algab || rahulik.matches; enne = aeg; A0 = A;
+      const L = W / H, K = reb.w / 460 / H, x = s.x / H, y = 1 - s.y / H, algab = enne === null || Math.abs(L - A0) > .01, dt = algab ? 0 : Math.max(0, aeg - enne); enne = aeg; A0 = L;
       ankur.x = (reb.x + 442 * reb.w / 460) / H + .02; ankur.y = 1 - reb.y / H - 112 * K;      // koht, kus saba ots istudes on
-      // kinnituskoht kardinal: sabast vasakul, vasakus servas sabast paremal; libiseb aeglaselt järele
-      const jx = Math.max(A * .15, Math.min(ankur.x - .42, x - .46 * Math.tanh((x - A * .22) / .22))), [sx, sy] = sabaSuund(); if (kohe) { ots.x = jx; ots.vx = 0; suund.x = sx; suund.y = -sy; } else { vetru(ots, jx, 0, 4.5, dt); vetru(suund, sx, -sy, 9, dt); }
-      const X = ots.x, kalle = (kardinaY(X - .03) - kardinaY(X + .03)) / .06, Y = kardinaY(X) + .105, dx = X - x, dy = Y - y, D = Math.hypot(dx, dy) || 1, ax = suund.x * .45 + .25 * dx / D, ay = suund.y * .35 + .75, al = Math.hypot(ax, ay) || 1, m0 = Math.min(D * .80, .10 + Math.max(0, A - x) * 1.6), bx = dx / (Math.abs(dx) + .10), by = .10 - .8 * Math.max(-.5, Math.min(.5, kalle)) * dx / (Math.abs(dx) + .10) + .6 * Math.max(0, 1 - Math.abs(dx) / .25), bl = Math.hypot(bx, by), m1 = D * .85;
-      for (const q of rada) { const u = q.u, u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = u3 - 2 * u2 + u, c = 3 * u2 - 2 * u3, d = u3 - u2, tx = a * x + b * ax / al * m0 + c * X + d * bx / bl * m1, ty = a * y + b * ay / al * m0 + c * Y + d * by / bl * m1;
-        if (kohe || !u) { q.x = tx; q.y = ty; q.vx = q.vy = 0; } else vetru(q, tx, ty, 2 / (.012 + .27 * S(0, .55, u) - .09 * S(.6, 1, u)), dt); q.X = q.x; q.Y = q.y; }
-      silu('X', 6); silu('Y', 6);
-      let L0 = 0; for (let i = 0; i < M; i++) { const q = rada[i], a = rada[Math.max(0, i - 1)], b = rada[Math.min(M - 1, i + 1)], gx = b.X - a.X, gy = b.Y - a.Y, l = Math.hypot(gx, gy); if (l > 1e-5) { q.nx = gy / l; q.ny = -gx / l; } else if (i) { q.nx = a.nx; q.ny = a.ny; } q.l = l * (M - 1) / (i && i < M - 1 ? 2 : 1); L0 += q.l / M; }
-      silu('nx', 5); silu('ny', 5);
-      const f = kohe ? 1 : 1 - Math.exp(-dt * 14); for (let i = 0; i < M; i++) { const q = rada[i], u = q.u, a = rada[Math.max(0, i - 1)], b = rada[Math.min(M - 1, i + 1)], gx = b.X - a.X, gy = b.Y - a.Y, kov = Math.abs((b.nx - a.nx) * gx + (b.ny - a.ny) * gy) / (gx * gx + gy * gy + 1e-6), lai = K * (8 + 44 * S(0, .42, u)) + .125 * S(.15, 1, u) ** 1.3;
-        q.h += (Math.min(lai, .75 / Math.max(1e-3, kov)) - q.h) * f; q.hele += (Math.min(1, Math.max(.16, (.75 / Math.max(.75, q.l)) ** 1.2)) - q.hele) * f; }
-      silu('h', 6); silu('hele', 4);
-      for (let i = 0; i < M; i++) { const { X, Y, nx, ny, u, h, hele } = rada[i], m = S(.18, .9, u), z0 = Math.sin(u * 8 - aeg * 1.1) * .010 * Math.sin(u * Math.PI);
-        for (let n = 0; n <= N; n++) { const g = n / N * 2 - 1, o = (i * (N + 1) + n) * T, z = z0 + h * g * (1 + .6 * m * ny * g / (Math.abs(g) + .15)); V[o] = X + nx * z; V[o + 1] = Y + ny * z; V[o + 2] = u; V[o + 3] = g; V[o + 4] = ny; V[o + 5] = hele; } }
+      for (let i = 0; i < 65; i++) serv[i] = kardinaY((i / 64 * 1.5 - .25) * L);
+      const [sx, sy] = sabaSuund(), voti = rahulik.matches ? [x, y, L].map(q => q.toFixed(3)).join() : '';
+      if (algab || (rahulik.matches && voti !== soe)) { kogus = 0; aegu = 0; Object.assign(ots, { x, y, vx: 0, vy: 0 }); for (let i = 0, n = Math.ceil(ELU * 30); i < n; i++) samm(x, y, sx, -sy, 1 / 30, aeg - (n - i) / 30, L); soe = voti; }
+      else if (dt > 0 && !rahulik.matches) { const n = Math.ceil(Math.min(dt, .5) / .034), x0 = ots.x, y0 = ots.y; for (let i = 1; i <= n; i++) samm(x0 + (x - x0) * i / n, y0 + (y - y0) * i / n, sx, -sy, Math.min(dt, .5) / n, aeg - dt * (1 - i / n), L); }
+      // laigud ühtlase vahega mööda jälge; heledus on pikkuse kohta, seega on kiirelt tõmmatud jälg hõredam
+      // kui mitu kihti jälge on igas püstises veerus: kihid jagavad kiirte heleduse, muidu tekiksid volti minnes üksikud eredad tulbad
+      const veerg = x => Math.max(1, Math.min(398, (x / L + .3) / 1.6 * 400)); kiht.fill(0); const lv = 1.6 * L / 400;
+      for (let i = 0; i < kogus - 1; i++) { let a = veerg(X[i]), b = veerg(X[i + 1]); if (a > b) [a, b] = [b, a]; const w = 1 - S(.55, 1, A[i] / ELU); for (let n = a | 0; n <= b; n++) kiht[n] += w * Math.max(0, Math.min(b, n + 1) - Math.max(a, n)); }
+      const nr = Math.max(1, Math.round(.016 / lv)); for (let z = 0; z < 2; z++) { for (let n = 0; n < 400; n++) { let q = 0; for (let g = -nr; g <= nr; g++) q += kiht[Math.max(0, Math.min(399, n + g))]; kiht2[n] = q / (2 * nr + 1); } kiht.set(kiht2); }
+      const jagab = x => { const q = veerg(x), i = q | 0, c = kiht[i] + (kiht[i + 1] - kiht[i]) * (q - i); return 1 / Math.max(.8, c); };
+      laike = 0; const M = kogus, kiud = (f, kiir) => { let jaab = 0;
+        for (let i = 0; i < M - 1; i++) { const gx = X[i + 1] - X[i], gy = Y[i + 1] - Y[i], l = Math.hypot(gx, gy); if (l < 1e-7) continue; const u = Math.min(1, A[i] / ELU), venib = l / Math.max(1e-3, A[i + 1] - A[i]), r = kiir ? .0065 + .009 * u : K * (3.2 + 17 * S(0, .17, u)) * (1 + 1.3 * S(.35, 2.2, venib)), vahe = Math.max(r * .55, l / 24), hore = (.30 / Math.max(.30, venib)) ** .7 * (1 - S(.55, 1, u));
+          for (; jaab < l; jaab += vahe) { const g = jaab / l, a = A[i] + (A[i + 1] - A[i]) * g, v = Math.min(1, a / ELU), t0 = aegu - a, la = K * 40 * S(0, .40, v), x = X[i] + gx * g + (kiir ? .25 : 1) * la * Math.sin(t0 * 2.3 + f * 2.4 + aeg * .35), y = Y[i] + gy * g + la * .7 * Math.sin(t0 * 1.7 + f * 2.6 - aeg * .3);
+            if (kiir) laik(x, y, r * 2, (.05 + .27 * S(.02, .50, v)) * (.65 + .6 * f1(x * 6 - aeg * .09)) * (f ? .8 : 1), -.14, 1, v, hore * jagab(x) * (f ? .45 : .85) * S(.004, .22, v) * vahe * Math.abs(gx) / l / (r * 1.77) * (.30 + 1.25 * f1(x * 17 + aeg * .10 + f * 5) ** 1.6 + .75 * f1(x * 44 - aeg * .16 + f * 9) ** 2), 1);
+            else laik(x, y, r * 2, r * 2, -1, 1, v, hore * (f ? .28 : .42) * (1 - .90 * S(.07, .46, v)) * vahe / (r * 1.77), 0); } jaab -= l; } };
+      kiud(0, 1); kiud(1, 1); kiud(0, 0); kiud(1, 0);
     }
     function joonista() {
-      if (!P || Math.max(olek.oo, tuli) < .01) return; const o = olek, [a, b] = lained; gl.useProgram(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE); gl.bindBuffer(gl.ARRAY_BUFFER, B); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, T * 4, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, T * 4, 16);
-      gl.uniform2f(Q.R, taevas.width, taevas.height); gl.uniform4fv(Q.Z, o.z); gl.uniform4f(Q.Im, a ? a.a : 0, a ? a.s : 0, b ? b.a : 0, b ? b.s : 0); for (const [n, x] of [['t', aeg], ['V', tuli], ['O', o.oo], ['P', o.pilv], ['L', o.valge], ['Al', ilmub], ['Uk', infoY]]) gl.uniform1f(Q[n], x); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0); gl.disableVertexAttribArray(1); gl.disable(gl.BLEND);
+      if (!P || Math.max(olek.oo, tuli) < .01) return; const o = olek; gl.useProgram(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE); gl.bindBuffer(gl.ARRAY_BUFFER, B); gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, laike * 4 * T), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, T * 4, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, T * 4, 16);
+      gl.uniform2f(Q.R, taevas.width, taevas.height); gl.uniform4fv(Q.Z, o.z); for (const [n, x] of [['t', aeg], ['V', tuli], ['O', o.oo], ['P', o.pilv], ['L', o.valge], ['Al', ilmub], ['Uk', infoY]]) gl.uniform1f(Q[n], x); gl.drawElements(gl.TRIANGLES, laike * 6, gl.UNSIGNED_SHORT, 0); gl.disableVertexAttribArray(1); gl.disable(gl.BLEND);
     }
-    const koht = u => { const i = Math.min(M - 2, u * (M - 1) | 0), f = u * (M - 1) - i, a = rada[i], b = rada[i + 1]; return [(a.X + (b.X - a.X) * f) * H, (1 - a.Y - (b.Y - a.Y) * f) * H, a.nx, -a.ny, u]; };
+    const koht = u => { const q = Math.max(0, Math.min(kogus - 1.001, u * (N - 1))), i = q | 0, f = q - i, b = Math.min(kogus - 1, i + 1), gx = X[b] - X[i], gy = Y[b] - Y[i], l = Math.hypot(gx, gy) || 1; return [(X[i] + gx * f) * H, (1 - Y[i] - gy * f) * H, gy / l, gx / l, u]; };
     return { arvuta, joonista, koht };
   })();
   if (!U) taevas.style.display = 'none';
@@ -1132,7 +1143,7 @@ const REBANE = (() => {
       const [l1, l2] = lained; gl.uniform4f(U.Im, l1 ? l1.a : 0, l1 ? l1.s : 0, l2 ? l2.a : 0, l2 ? l2.s : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); lint.joonista(dt); }
     c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
     jaljed(dt); hunnikud(dt); lendlejad(s, dt); ilmastik(dt);
-    if (dt && Math.random() < dt * 9) sade(s.x, s.y, 1);
+    if (dt && Math.random() < dt * 5) sade(s.x, s.y, 1);
     c.globalCompositeOperation = 'lighter'; for (let i = sademed.length - 1; i >= 0; i--) { const q = sademed[i]; q.e -= dt * q.k; q.u += q.v * dt * (1 + q.u * .8); if (q.e <= 0 || q.u > 1) { sademed.splice(i, 1); continue; } if (q.u < 0) continue;
       const [x, y, nx, ny, lai] = lint.koht(q.u), o = q.n * (.35 + .9 * lai) * reb.w * .11 + Math.sin(aeg * 1.7 + q.f) * reb.w * .02 * q.u, g = Math.min(1, q.u * 2.6), a = Math.min(1, q.u * 22) * Math.min(1, q.e * 2.2) * (.55 + .45 * Math.sin(aeg * 5 + q.f)); c.fillStyle = `rgba(${255 - 115 * g | 0},${165 + 85 * g | 0},${70 + 110 * g | 0},${a.toFixed(3)})`; c.beginPath(); c.arc(x + nx * o, y + ny * o, q.r * (.5 + q.e * .5), 0, 7); c.fill(); } c.globalCompositeOperation = 'source-over';
   }
