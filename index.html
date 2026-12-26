@@ -162,7 +162,7 @@
       <path id="pn" fill="#2a1a22" d="M36 86L56 84L58 97L44 104z"/>
       <path id="pse" fill="#2a1a22" d="M118 104C122 93 137 88 150 90C149 102 140 110 130 109C125 108 121 107 118 104z"/><path id="pst" fill="#2a1a22"/><circle id="pilk" cx="131" cy="97" r="2.6" fill="#c9f7e4"/>
       <path class="laug" id="laug" fill="#dc5e1a" d="M116 105C120 90 137 85 153 88C152 104 142 113 129 111C123 110 119 109 116 105z"/>
-      <g id="ninalumi" fill="#fff" opacity="0"><path d="M66 82C64 73 72 68 79 71C87 69 95 73 95 79C88 84 76 88 68 87z"/><path d="M45 86C42 74 50 67 58 69C66 66 75 71 75 80C70 88 54 92 47 90z"/><path d="M31 88C29 78 38 73 45 76C53 75 56 82 54 88C50 96 36 97 31 88z"/></g>
+      <linearGradient id="ninalumevari" gradientUnits="userSpaceOnUse" x1="15.6" y1="76.4" x2="19.6" y2="96"><stop offset=".70"/><stop offset=".82"/></linearGradient><g id="ninalumi" fill="url(#ninalumevari)" opacity="0"><path d="M66 82C64 73 72 68 79 71C87 69 95 73 95 79C88 84 76 88 68 87z"/><path d="M45 86C42 74 50 67 58 69C66 66 75 71 75 80C70 88 54 92 47 90z"/><path d="M31 88C29 78 38 73 45 76C53 75 56 82 54 88C50 96 36 97 31 88z"/></g>
     </g>
     </g></g>
   </svg>
@@ -668,8 +668,9 @@ const REBANE = (() => {
     }
   }
   const KUMAD = ['120,255,196', '104,150,255'];
+  const KS = 2.5, kardin = (() => { const e = document.createElement('canvas'); return { e, g: e.getContext('2d'), on: false }; })();
   function joonistaRajad() {
-    for (const q of rajad) {
+    kardin.on = false; for (const q of rajad) {
       const N = q.p.length; if (N < 2) continue; const lopp = q.p[N - 1], ots = Math.hypot(q.x - lopp[0], q.y - lopp[1]) > .5 ? [[q.x, q.y, taevasus(q.y), 0]] : [], P = q.p.concat(ots), L = [0]; for (let n = 1; n < P.length; n++) L.push(L[n - 1] + Math.hypot(P[n][0] - P[n - 1][0], P[n][1] - P[n - 1][1])); const pikk = L[L.length - 1]; if (pikk < 3) continue;
       if (P.some(a => a[2] < .98)) {      // vagu: põhi, varjus serv ja hele serv; kaugemal kitsam
         const [r0, r1] = valge > .5 ? ['150,172,216', '238,243,253'] : ['112,122,186', '232,238,252'];
@@ -678,17 +679,21 @@ const REBANE = (() => {
           const T = A.concat(B.reverse()); cj.fillStyle = g; cj.beginPath(); cj.moveTo((T[0][0] + T[T.length - 1][0]) / 2, (T[0][1] + T[T.length - 1][1]) / 2); T.forEach((t, n) => { const u = T[(n + 1) % T.length]; cj.quadraticCurveTo(t[0], t[1], (t[0] + u[0]) / 2, (t[1] + u[1]) / 2); }); cj.fill(); };
         cj.globalAlpha = 1; for (let m = 0; m < 8; m++) riba(11 - m * .95, 0, siis.lumine ? r0 : '0,0,0', siis.lumine ? .085 : .032); if (siis.lumine) for (let m = 0; m < 7; m++) riba(6 - m * .8, 1.6 + m * .22, r1, .15);      // palju õhukesi kihte: serva ei ole näha
       }
-      if (P.some(a => a[2] > .02)) {      // taevas: pehmed kumalaigud ja nende kohal kiired, ilma jooneta
-        cj.globalCompositeOperation = 'lighter'; const samm = Math.max(5, pikk / 620), hele = 1 - .45 * valge; let n = 1, nr = 0;
-        for (let l = samm * .5; l < pikk; l += samm) {
+      /* Taevas: virmalisekardin. Laik on alati 5 px tagant, ükskõik kui pikk on jälg (muidu laguneb see täppideks); jälg ise ulatub kindla maani ja sulab sealt edasi õhku.
+         Joonistame väiksele lõuendile ja suurendame pehmelt, seega ei paista ükski laik eraldi. */
+      if (P.some(a => a[2] > .02)) {
+        const samm = 5, ULAT = Math.min(2300, W * 1.25), hele = 1 - .45 * valge, algus = Math.max(0, pikk - ULAT), g = kardin.g; if (kardin.e.width !== Math.ceil(W / KS) || kardin.e.height !== Math.ceil(H / KS)) { kardin.e.width = Math.ceil(W / KS); kardin.e.height = Math.ceil(H / KS); } if (!kardin.on) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, kardin.e.width, kardin.e.height); g.setTransform(1 / KS, 0, 0, 1 / KS, 0, 0); g.globalCompositeOperation = 'lighter'; kardin.on = true; }
+        let n = 1, nr = Math.floor(algus / samm); for (let l = (nr + .5) * samm; l < pikk; l += samm, nr++) {
           while (n < P.length - 1 && L[n] < l) n++; const a = P[n - 1], b = P[n], f = kinni((l - L[n - 1]) / Math.max(.001, L[n] - L[n - 1])), z = m => a[m] + (b[m] - a[m]) * f, w = z(2); if (w < .02) continue;
-          const t = z(3), x0 = z(0), y0 = z(1), ela = Math.min(1, t * 1.4), x = x0 + w * ela * Math.sin(aeg * .9 + y0 * .02) * 6, y = y0 + w * (ela * Math.sin(aeg * 1.3 + x0 * .012) * 7 - t * t * 3.2), A = w * hele * (.35 + .65 * PEHME(kinni(t * 5))) * (1 - PEHME(kinni(t / ELUIGA(w)))) * PEHME(kinni(l / 40)) * samm / 5; if (A < .01) continue;
-          const kulg = Math.abs(b[0] - a[0]) / Math.max(.001, L[n] - L[n - 1]), kiir = .55 + .45 * Math.sin(x0 * .11 + aeg * .8) * Math.sin(x0 * .037 - aeg * .5), h = H * (.09 + .11 * kiir) * w * PEHME(kinni(t * 3.2 + .12)), sinine = kinni((silm - y) / (H * .62)), s1 = 58 + 16 * t;
-          if (nr++ % 3 === 0) { cj.globalAlpha = Math.min(1, A * .20 * (1 - .75 * sinine)); cj.drawImage(kuma1, x - s1 / 2, y - s1 / 2, s1, s1); cj.globalAlpha = Math.min(1, A * .20 * (.12 + sinine)); cj.drawImage(kuma2, x - s1 / 2, y - s1 / 2, s1, s1); } cj.globalAlpha = Math.min(1, A * .15); cj.drawImage(kuma1, x - 10, y - 10, 20, 20);
-          cj.globalAlpha = Math.min(1, A * (.20 + .80 * kulg) * (.15 + .30 * kiir)); cj.drawImage(kiirepilt, x - 8, y - h, 16, h * 1.06);
-        } cj.globalCompositeOperation = 'source-over';
+          const t = z(3), x0 = z(0), y0 = z(1), ela = Math.min(1, t * 1.4), x = x0 + w * ela * Math.sin(aeg * .9 + y0 * .02) * 6, y = y0 + w * (ela * Math.sin(aeg * 1.3 + x0 * .012) * 7 - t * t * 5), kaug = 1 - PEHME(kinni((pikk - l) / ULAT)), A = w * hele * kaug * (.35 + .65 * PEHME(kinni(t * 5))) * (1 - PEHME(kinni(t / ELUIGA(w)))) * PEHME(kinni(l / 40)); if (A < .01) continue;
+          const kulg = Math.abs(b[0] - a[0]) / Math.max(.001, L[n] - L[n - 1]), kiir = .55 + .45 * Math.sin(x0 * .061 + aeg * .7) * Math.sin(x0 * .023 - aeg * .4), h = H * (.10 + .13 * kiir) * w * PEHME(kinni(t * 2.6 + .12)), sinine = kinni((silm - y) / (H * .62)), s1 = 64 + 22 * t;
+          if (nr % 3 === 0) { g.globalAlpha = Math.min(1, A * .27 * (1 - .75 * sinine)); g.drawImage(kuma1, x - s1 / 2, y - s1 / 2, s1, s1); g.globalAlpha = Math.min(1, A * .27 * (.12 + sinine)); g.drawImage(kuma2, x - s1 / 2, y - s1 / 2, s1, s1); }
+          const s2 = 22 + 12 * Math.min(1, t); g.globalAlpha = Math.min(1, A * .136 * (.6 + .5 * kiir)); g.drawImage(kuma1, x - s2 / 2, y - s2 / 2, s2, s2);
+          if (nr % 2 === 0) { g.globalAlpha = Math.min(1, A * (.16 + .84 * kulg) * (.32 + .64 * kiir) * .9); g.drawImage(kiirepilt, x - 15, y - h, 30, h * 1.05); }      // laius on kolm vahet: kiirte summa on ühtlane
+        }
       }
     }
+    if (kardin.on) { cj.globalCompositeOperation = 'lighter'; cj.globalAlpha = .62; cj.imageSmoothingQuality = 'high'; cj.drawImage(kardin.e, 0, 0, kardin.e.width * KS, kardin.e.height * KS); cj.globalCompositeOperation = 'source-over'; }
   }
   function jaljed(dt) {
     cj.setTransform(D, 0, 0, D, 0, 0); cj.clearRect(0, 0, W, H); loodus(dt);
@@ -735,10 +740,12 @@ const REBANE = (() => {
   function keriLopp() { keri = keriSiht = hoiab = 0; uuenda(true); pilt.classList.remove('kerib'); uuenda(true); }
   let keriV = 0;      // hoog tundides sekundis: lahti lastes liigub aeg veel edasi ja pöördub siis sujuvalt tagasi
   function kerimine(dt) {
-    if (!pilt.classList.contains('kerib')) return; const kaes = zest && zest.on && zest.liik !== 'saba';
-    if (kaes) { const w = 22, d = keri - keriSiht, b = keriV + w * d, e = Math.exp(-w * dt); keri = keriSiht + (d + b * dt) * e; keriV = (keriV - b * w * dt) * e; }
+    if (!pilt.classList.contains('kerib')) return; const enne = keri, kaes = zest && zest.on && zest.liik !== 'saba';
+    if (kaes) { const w = 11, d = keri - keriSiht, b = keriV + w * d, e = Math.exp(-w * dt); keri = keriSiht + (d + b * dt) * e; keriV = (keriV - b * w * dt) * e; }
     else if (hoiab > 0) { keriV *= Math.exp(-dt * 2.1); keri += keriV * dt; if (Math.abs(keriSiht - keri) > .02 && Math.abs(keriV) < .4) keri += (keriSiht - keri) * Math.min(1, dt * 6); else keriSiht = keri; if (Math.abs(keri) > 24) { keri = keriSiht = Math.sign(keri) * 24; keriV = 0; } if (Math.abs(keriV) < .5) hoiab -= dt; }
     else { keriV += (-keri * 7 - keriV * 5.3) * dt; keriV = Math.max(-13, Math.min(13, keriV)); keri += keriV * dt; keriSiht = 0; if (Math.abs(keri) < .012 && Math.abs(keriV) < .08) { keriV = 0; return keriLopp(); } }
+    // aeg liigub kuni 9 tundi sekundis: kiire ringitamine ei pane päeva ja ööd vilkuma
+    const piir = 9 * dt, d = piir * Math.tanh((keri - enne) / piir); if (dt && Math.abs(d - (keri - enne)) > 1e-6) { keri = enne + d; keriV = kinnita(keriV, -9, 9); }
     keriKohale();
   }
 
@@ -1058,7 +1065,7 @@ const REBANE = (() => {
   }
   /* Raputus nagu päris rebasel: pea vajub alla, silmad lähevad kinni ja pea pöörleb kiiresti küljelt küljele, kõrvad lendavad kaasa. Võnge käib laines ninast saba otsani.
      Lumi loksub ninal ja lendab kolme kamakana minema, igaüks oma vänge tipus; kamakas pudeneb lennul puuderlumeks. Lõpus hingab rebane välja. */
-  const kamakad = [0, 0, 0], ninalumi = v => { const e = $('ninalumi'); e.setAttribute('opacity', v.toFixed(3)); if (v > 0) { if (paigal.nl !== 1) { paigal.nl = 1; ninalumeKoht(0); } } else { paigal.nl = 0; kamakad.fill(0); for (const l of e.children) { l.removeAttribute('visibility'); l.removeAttribute('transform'); } } };
+  const kamakad = [0, 0, 0], ninalumi = v => { const e = $('ninalumi'); e.setAttribute('opacity', v.toFixed(3)); if (v > 0) { if (paigal.nl !== 1) { paigal.nl = 1; ninalumeKoht(0); } const paev = valge > .5 ? 1 : 0; if (paigal.nlv !== paev) { paigal.nlv = paev; [...$('ninalumevari').children].forEach((t, i) => t.setAttribute('stop-color', (paev ? ['#fdf8f8', '#c9cede'] : ['#e8eefc', '#aebcec'])[i])); } } else { paigal.nl = 0; kamakad.fill(0); for (const l of e.children) { l.removeAttribute('visibility'); l.removeAttribute('transform'); } } };
   function ninalumeKoht(y) {      // lumi püsib koonul ka pea pöördel; raputades loksub iga kamakas omamoodi
     const C = Math.cos(y), S = Math.sin(y), e = $('ninalumi'), f = keha; maaraTransform(e, `matrix(${C.toFixed(4)} ${(-.4165 * S).toFixed(4)} 0 1 ${(188 * (1 - C)).toFixed(2)} ${(60.2 * S).toFixed(2)})`);
     if (f.rapE > .02) for (let i = 0; i < 3; i++) if (!kamakad[i]) { const q = f.rapE * Math.sin(f.rapF - .9 - i * .5); maaraTransform(e.children[i], `translate(${(q * (2 + i)).toFixed(2)} ${(-Math.abs(q) * (1.5 + i * .7)).toFixed(2)}) rotate(${(q * 7).toFixed(2)} ${[80, 60, 42][i]} 84)`); }
@@ -1210,7 +1217,7 @@ const REBANE = (() => {
   function hunnikud(dt) {      // rebase ees: hunnik, mis katab lõikejoone, ja hiir
     for (let i = kuhjad.length - 1; i >= 0; i--) { const q = kuhjad[i]; q.g = Math.min(1, q.g + dt * 7); if (!(keha.teg && keha.teg.lumes) && (q.e -= dt / 6) <= 0) { kuhjad.splice(i, 1); continue; } const w = q.r * (.6 + .4 * q.g), h = q.r * .34 * q.g; let sd = q.s; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; c.globalAlpha = Math.min(1, q.e * 1.5); r();
       const t = siis.toon || ['rgb(255,255,255)', 'rgb(220,220,220)', 'rgb(190,190,190)'];
-      if (siis.lumine) for (const [m, dy, a] of [[1, 0, 2], [.72, h * .34, 1]]) { const g = c.createLinearGradient(0, q.y - h * m + dy, 0, q.y + h * .62), P = []; g.addColorStop(0, t[a]); g.addColorStop(.55, t[a]); g.addColorStop(1, t[1].replace('rgb(', 'rgba(').replace(')', ',0)')); for (let n = 0; n <= 10; n++) { const u = n / 5 - 1; P.push([q.x + u * w * (a === 2 ? 1 : 1.12), q.y + dy - h * m * (1 - u * u) ** .8 * (.72 + r() * .5)]); } c.fillStyle = g; c.beginPath(); c.moveTo(P[0][0], q.y + h * .62); c.lineTo(P[0][0], P[0][1]); for (let n = 1; n < 10; n++) c.quadraticCurveTo(P[n][0], P[n][1], (P[n][0] + P[n + 1][0]) / 2, (P[n][1] + P[n + 1][1]) / 2); c.lineTo(P[10][0], P[10][1]); c.lineTo(P[10][0], q.y + h * .62); c.fill(); }
+      if (siis.lumine) for (const [m, dy, a] of [[1, 0, 2], [.72, h * .34, 1]]) { const g = c.createLinearGradient(0, q.y - h * m + dy, 0, q.y + h * .62), P = []; g.addColorStop(0, t[a]); g.addColorStop(.55, t[a]); g.addColorStop(1, t[1].replace('rgb(', 'rgba(').replace(')', ',0)')); for (let n = 0; n <= 10; n++) { const u = n / 5 - 1; P.push([q.x + u * w * (a === 2 ? 1 : 1.12), q.y + dy - h * m * (1 - u * u) ** .8 * (.72 + r() * .5)]); } c.fillStyle = g; c.beginPath(); const all = q.y + h * .62; c.moveTo(P[0][0] - w * .34, all); c.quadraticCurveTo(P[0][0] - w * .04, all - h * .05, (P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2); for (let n = 1; n < 10; n++) c.quadraticCurveTo(P[n][0], P[n][1], (P[n][0] + P[n + 1][0]) / 2, (P[n][1] + P[n + 1][1]) / 2); c.quadraticCurveTo(P[10][0] + w * .04, all - h * .05, P[10][0] + w * .34, all); c.fill(); }
       else if (siis.aeg === 'sugis') for (let n = 0; n < 90; n++) { const u = r() * 2 - 1, y = r(); c.fillStyle = ['#e8a02c', '#d9702a', '#b8431f', '#f0c04a', '#8f5a22'][r() * 5 | 0]; c.beginPath(); c.ellipse(q.x + u * w, q.y + h * .5 - y * h * 1.5 * (1 - u * u), 7, 3.4, r() * 6, 0, 7); c.fill(); }
       else for (let n = 0; n < 70; n++) { const u = r() * 2 - 1, L = h * (1 + r() * 1.3) * (1.1 - u * u * .7), x = q.x + u * w * .95, y = q.y + h * .5 * r(), k = (r() - .5) * 12 + Math.sin(aeg * 2 + n) * 2; c.fillStyle = t[n % 3]; c.beginPath(); c.moveTo(x - 2.6, y); c.quadraticCurveTo(x + k * .3, y - L * .6, x + k, y - L); c.quadraticCurveTo(x + k * .5 + 2, y - L * .5, x + 2.6, y); c.fill(); }
     } c.globalAlpha = 1;
