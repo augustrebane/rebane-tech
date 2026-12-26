@@ -156,6 +156,9 @@ U.CSS = `
 .tr-koju::before{content:'';position:absolute;z-index:1;inset:-2px;border-radius:50%;background:conic-gradient(#ffd98c calc(var(--t,0)*1turn),rgba(255,217,140,.2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));opacity:0;transition:opacity .3s;pointer-events:none}
 .tr .tr-koju{transition:box-shadow .4s}
 .tr .tr-koju.ootab{box-shadow:0 0 0 1.5px rgba(255,150,70,.7),0 0 13px 2px rgba(255,130,45,.45)}
+/* jälgija soovitab: õrn hingav kuma, mitte vilkumine */
+.tr .tr-koju.juhib{box-shadow:0 0 0 2px rgba(255,222,150,.85),0 0 16px 4px rgba(255,190,90,.5);animation:tr-kojukutse 2.8s ease-in-out infinite}
+@keyframes tr-kojukutse{0%,100%{box-shadow:0 0 0 1.5px rgba(255,214,130,.5),0 0 9px 1px rgba(255,190,90,.25)}50%{box-shadow:0 0 0 2px rgba(255,228,165,.95),0 0 20px 6px rgba(255,190,90,.6)}}
 .tr .tr-koju.kaib{box-shadow:0 0 16px 4px rgba(255,190,90,.5)}
 .tr-koju.kaib::before{opacity:1}
 .tr-kojuriba{left:50%;top:59%;transform:translateX(-50%);width:min(78vw,330px);text-align:center;pointer-events:none}
@@ -202,6 +205,11 @@ U.CSS = `
 .tr-yl .teel,.tr-yl .tapid{display:flex;align-items:center;height:calc(17px*var(--ts));margin-top:4px}
 .tr-yl .teel{font:500 calc(14px*var(--ts))/1 var(--f-sans);color:#c9b486;white-space:nowrap}
 .tr-yl .teel[hidden],.tr-yl .tapid[hidden],.tr-yl .loe[hidden]{display:none}
+/* otsetee: teekivi, koju minek või nael viib sihi poole kiiremini kui jalad; lause ütleb, mida teha, ja on heledam kui paigad teel */
+.tr-yl .teel>i{display:none;flex:none;width:8px;height:8px;margin:0 8px 0 2px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe9ae,#c9832c);box-shadow:0 0 0 1px #1a0f06,0 0 7px rgba(255,170,60,.75)}
+.tr-yl .teel[data-viis=kivi]>i{display:block}
+.tr-yl .teel[data-viis=kivi],.tr-yl .teel[data-viis=koju],.tr-yl .teel[data-viis=nael]{color:#ffe2a0}
+.tr-yl .kaugus.klahv{width:auto;min-width:23px;height:23px;top:7px;padding:0 6px;display:grid;place-items:center;font:700 14px/1 var(--f-sans);background:#17120e;border:1px solid #a37d3e;color:#ffe9c2;box-shadow:0 0 9px rgba(255,190,90,.35)}
 .tr-yl .tapid{gap:3px;padding-left:1px}
 .tr-yl .tapid>i{flex:none;width:9px;height:9px;transform:rotate(45deg) scale(.78);background:#0c0806;box-shadow:inset 0 0 0 1.3px #7d6a48}
 .tr-yl .tapid.tihe>i{width:8px;height:8px;margin-right:-1px}
@@ -238,6 +246,8 @@ U.CSS = `
 .tr-sihik.nool>.noel{opacity:1}
 .tr-yl.pea .tr-sihik.ei>.leek.kuld,.tr-yl.korval .tr-sihik.ei>.leek.sini{opacity:.5}
 .tr-yl.pea .tr-sihik.kohal>.leek.kuld,.tr-yl.korval .tr-sihik.kohal>.leek.sini{opacity:1}
+.tr-sihik>.koju,.tr-sihik>.nael{inset:26%;color:#ffdf9a;filter:drop-shadow(0 1px 1px #000)}
+.tr-sihik.koju>.koju,.tr-sihik.nael>.nael{opacity:1}
 .tr-sihik .noel path{transition:fill .3s,stroke .3s}
 .tr-sihik .h{fill:#fff0b8}
 .tr-sihik .v{fill:#f3b43e}
@@ -247,7 +257,7 @@ U.CSS = `
 .tr-yl.korval .tr-sihik .j{stroke:#1f4678}
 .tr-sihik .linnuke path{fill:none;stroke:#ffe9a8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:32}
 .tr-sihik .linnuke .t{stroke:#1a0d04;stroke-width:7.5}
-.tr .tr-yl.tehtud .tr-sihik>.noel,.tr .tr-yl.tehtud .tr-sihik>.leek{opacity:0}
+.tr .tr-yl.tehtud .tr-sihik>.noel,.tr .tr-yl.tehtud .tr-sihik>.leek,.tr .tr-yl.tehtud .tr-sihik>.koju,.tr .tr-yl.tehtud .tr-sihik>.nael{opacity:0}
 .tr-yl.tehtud .tr-sihik>.linnuke{opacity:1}
 .tr-yl.tehtud .linnuke path{animation:tr-linnuke .45s ease-out}
 @keyframes tr-linnuke{from{stroke-dashoffset:32}to{stroke-dashoffset:0}}
@@ -1202,6 +1212,30 @@ U.CSS = `
 .tr-koht.vait:not(.hov) .silt{visibility:hidden}
 .tr-koht.uus .med{animation:truuskoht 1.5s 1s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes truuskoht{0%{transform:translate(-50%,-50%) scale(.2);filter:brightness(4)}60%{filter:brightness(2.2)}100%{transform:translate(-50%,-50%) scale(var(--zf,1));filter:none}}
+.tr-paigakaart{background:radial-gradient(ellipse at 50% 46%,#18222c,#0b1015 80%)}
+.tr-paigakaart .pilt{position:absolute;inset:0;width:100%;height:100%}
+.tr-paigakaart .mina{position:absolute;left:0;top:0;z-index:4;width:72px;height:72px;pointer-events:none}
+.tr-paigakaart .tr-koht .silt{font-size:calc(17.5px*var(--sk,1))}
+.tr-paigakaart .m-uks .silt{font-size:calc(19px*var(--sk,1))}
+.tr-paigakaart .tr-koht .silt small{font-size:calc(13.5px*var(--ts))}
+.tr-paigakaart .m-npc .silt,.tr-paigakaart .m-aidakast .silt{color:#e9dcbb}
+.tr-paigakaart .ootab .silt,.tr-paigakaart .m-siht .silt{color:#ffd873}
+.tr-paigakaart .m-koht .silt{font:italic 500 calc(15px*var(--sk,1))/1.04 var(--f-tekst);color:#cfc3a4}
+.tr-paigakaart .m-uks.s1 .silt{color:#c3c9cd}
+.tr-paigakaart .tr-koht{z-index:1}.tr-paigakaart .m-koht.tr-koht{z-index:0}.tr-paigakaart .jalgib,.tr-paigakaart .valitud{z-index:3}
+.tr-kohasiht small{display:block;margin-top:2px;font:600 calc(14.5px*var(--ts))/1.25 var(--f-sans);color:var(--kask)}
+.tr-paigakaart .kuma{width:210%;height:210%;margin:-105% 0 0 -105%}
+.tapp{display:block;width:8px;height:8px;transform:rotate(45deg);background:#cdbd97;border:1.5px solid #14100c;border-radius:1px;box-shadow:0 0 5px rgba(0,0,0,.7)}
+.tr-koht .med .tapp{left:50%;top:50%;margin:-5.500px 0 0 -5.500px}
+.tr-koht .med .ketas{inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffaf0 18%,var(--c) 42%);border:2px solid #140b06;box-shadow:0 1px 4px #000}
+.tr-paigakaart .m-siht .leek{left:50%;right:auto;top:auto;bottom:-2px;margin-left:-11px}
+.tr-paigakaart .m-siht .leek.jalgib{margin-left:-16px}
+.tr-kaardiarvud .tapp{margin:0 5px 0 2px;width:9px;height:9px;background:linear-gradient(135deg,#f3e6c4,#9d8a5f)}
+.tr-kseletus .sina{display:block;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9533a,#8f2716 60%,#430d05);border:2px solid #c98f3c;box-shadow:0 0 0 1px #0c0705}
+.tr .tr-koharida .tr-kohatagasi{position:absolute;z-index:2;right:4px;top:4px;width:40px;height:40px;display:grid;place-items:center;color:#b9ac8d;cursor:pointer}
+.tr.hiir .tr-koharida .tr-kohatagasi:hover{color:#fff}
+.tr-koharida .tr-kohatagasi .tr-i{width:17px;height:17px}
+.tr-koharida .tr-kohatagasi~.tr-kohaylal h3{padding-right:34px}
 .tr-kaardiaar{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px rgba(3,5,7,.72)}
 .tr-kaardioote{position:absolute;inset:0;display:grid;place-items:center;font:600 22px var(--f-pealk);color:#d7a061;background:#11171d;animation:trkuma 1.6s ease-in-out infinite}
 /* arvud kaardi serval ilma kastita: avastatud paigad, põlevad teekivid, võidetud bossid (nimed tulevad hiirega ja märkide seletuses) */

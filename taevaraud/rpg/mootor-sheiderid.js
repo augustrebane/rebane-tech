@@ -432,8 +432,8 @@ F.valgus = PEA + `in vec2 vP; flat in vec4 l0, l1, l2; uniform sampler2D uSdf, u
 float sdf(vec2 p) { return textureLod(uSdf, p * uAla.xy, 0.).r; }
 void main() {
   vec2 v = l0.xy - vP; float D2 = dot(v, v), R2 = l0.w * l0.w; if (D2 >= R2) discard;
-  float D = sqrt(D2); vec2 e = v / max(D, 1e-3); float nah = 1., lopp = D - l2.x, t = .10;
-  for (int i = 0; i < SAMME; i++) { if (t >= lopp) break; float h = sdf(vP + e * t); nah = min(nah, .5 + .5 * h * D / (l1.w * t + .02)); if (nah <= 0.) break; t += clamp(h * .9, .10, 1.6); }
+  float D = sqrt(D2); vec2 e = v / max(D, 1e-3); float nah = 1., laine = step(1e-4, l2.w), lopp = D - max(l2.x, .35 * laine), t = .10;      // laine on lai ja jookseb kaugele: tema sammud peavad ulatuma keskkohani ja sein (h < 0) peab ta päriselt kinni, muidu paistaks ta läbi seina. .35: plahvatus ise võib olla otse seina vastas
+  for (int i = 0; i < SAMME; i++) { if (t >= lopp) break; float h = sdf(vP + e * t); nah = min(nah, min(.5 + .5 * h * D / (l1.w * t + .02), 1. + h * 6. * laine)); if (nah <= 0.) break; t += max(clamp(h * .9, .10, 1.6), (lopp - t) / float(SAMME - i) * laine); }
   nah = smoothstep(0., 1., nah);
   int n = int(l2.z + .5), rida = int(l2.y + .5);
   for (int i = 0; i < n; i++) {
@@ -497,7 +497,7 @@ V.yles = TAIS;
 F.yles = PEA + `in vec2 vUv; uniform sampler2D uV; uniform vec4 uSamm; uniform float uTug; out vec4 o; vec3 vt(vec2 d) { return texture(uV, vUv + d * uSamm.xy).rgb; }
 void main() { o = vec4((vt(vec2(0.)) * 4. + (vt(vec2(-1., 0.)) + vt(vec2(1., 0.)) + vt(vec2(0., -1.)) + vt(vec2(0., 1.))) * 2. + vt(vec2(-1., -1.)) + vt(vec2(1., -1.)) + vt(vec2(-1., 1.)) + vt(vec2(1., 1.))) / 16. * uTug, 1.); }`;
 V.lopp = TAIS;
-F.lopp = PEA + `in vec2 vUv; uniform sampler2D uV, uOits; uniform vec4 uVarjud, uHeledad, uToon, uValge, uTera; out vec4 o;   // uVarjud: rgb, õitsengu tugevus; uHeledad: rgb, säritus; uToon: kontrast, küllastus, vinjett, teravus; uValge: rgb, hulk; uTera: seeme, tugevus, pimedus, servade silumine
+F.lopp = PEA + `in vec2 vUv; uniform sampler2D uV, uOits; uniform vec4 uVarjud, uHeledad, uToon, uValge, uTera; out vec4 o;   // uVarjud: rgb, õitsengu tugevus; uHeledad: rgb, säritus; uToon: kontrast, küllastus, vinjett, teravus; uValge: rgb, välgatuse tugevus; uTera: seeme, tugevus, pimedus, servade silumine
 float juh(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec3 film(vec3 x) { x = max(x, 0.); return (x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14); }
 vec3 vt(vec2 u) { return texture(uV, clamp(u, uEkr.xy * .5, uEkr.zw - uEkr.xy * .5)).rgb; }
@@ -508,10 +508,10 @@ void main() {
     if (mx - mn > max(.035, mx * .16)) { vec2 d = vec2(-((la + lb) - (lg + lh)), (la + lg) - (lb + lh)); float r = max((la + lb + lg + lh) * .03, .008); d = clamp(d / (min(abs(d.x), abs(d.y)) + r), -5., 5.) * e; vec3 p = .5 * (vt(u - d * .1667) + vt(u + d * .1667)), q = p * .5 + .25 * (vt(u - d * .5) + vt(u + d * .5)); float lq = sqrt(dot(q, LUM)); c = (lq < mn || lq > mx) ? p : q; }
   }
   if (uToon.w > 0.) { vec3 m = (vt(u + vec2(e.x, 0.)) + vt(u - vec2(e.x, 0.)) + vt(u + vec2(0., e.y)) + vt(u - vec2(0., e.y))) * .25; c = max(c + clamp(c - m, -c * .35, c * .5 + .01) * uToon.w, 0.); }
-  c += texture(uOits, vUv).rgb * uVarjud.w; vec2 q = vUv - .5; float vj = 1. - smoothstep(.22, .95, dot(q, q) * 2.1) * uToon.z; c *= vj * uHeledad.w * (1. - uTera.z * uTera.z * (3. - 2. * uTera.z));
+  c += texture(uOits, vUv).rgb * uVarjud.w; vec2 q = vUv - .5; float vj = 1. - smoothstep(.22, .95, dot(q, q) * 2.1) * uToon.z; c *= vj * uHeledad.w * (1. - uTera.z * uTera.z * (3. - 2. * uTera.z)) * (1. + uValge.rgb * uValge.w * 5.);      // välgatus on valgus, mitte loor: valgustatud koht lööb heledaks, pimedus jääb pimedaks
   c *= .92; float mk = max(c.r, max(c.g, c.b)); vec3 hp = c / max(mk, 1e-4) * film(vec3(mk)).x; c = mix(film(c), hp, .55); float l = dot(c, LUM); c = mix(vec3(l), c, uToon.y);
   c = c * mix(vec3(.84, .95, 1.17), uHeledad.rgb, smoothstep(.0, .50, l)); c += uVarjud.rgb * (1. - smoothstep(0., .42, l)) * smoothstep(-.02, .06, l + .02) * (1. - .9 * clamp((c.r - c.b) / (max(c.r, c.g) + .004), 0., 1.));      // soe tume pind jääb soojaks, muidu läheks punane leht lillaks
-  c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), uToon.x); c = mix(c, uValge.rgb, uValge.w);
+  c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), uToon.x);
   c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c));
   float t = juh(gl_FragCoord.xy + uTera.x) + juh(gl_FragCoord.xy * 1.31 + uTera.x + 7.7) - 1.; c += t * (uTera.y * (1. - .6 * l) + .5 / 255.); o = vec4(c, 1.);
 }`;

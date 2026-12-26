@@ -12,6 +12,7 @@ let muster = null; const MN = 256, myra = () => {
   if (muster) return muster; const rnd = R.juhus('raud'), G2 = [7, 14, 28, 56].map(n => ({ n, v: Array.from({ length: n * n }, () => rnd() * 2 - 1) })); muster = new Float32Array(MN * MN);
   for (let y = 0; y < MN; y++) for (let x = 0; x < MN; x++) { let s = 0, a = .56; for (const g of G2) { const n = g.n, V = g.v, u = x / MN * n, v = y / MN * n, i = u | 0, j = v | 0, k = sile(u - i), l = sile(v - j), i1 = (i + 1) % n, j1 = (j + 1) % n; s += a * ((V[j * n + i] * (1 - k) + V[j * n + i1] * k) * (1 - l) + (V[j1 * n + i] * (1 - k) + V[j1 * n + i1] * k) * l); a *= .56; } muster[y * MN + x] = s; } return muster;
 };
+U.kaardimyra = myra; U.kaardimyra.N = MN;      // sama sakiline serv on ka paiga kaardil (liides-paik.js)
 /* Avastatud osa: käidud kohtade ja nende vaheliste teede ümbrus. Tagastab kolm väikest lõuendit: mask, põlenud serv, hõõgus. */
 const avastatud = (p, S) => {
   const w = Math.ceil(p.w / RU), h = Math.ceil(p.h / RU), s = new Float32Array(w * h), f = new Float32Array(w * h).fill(-9), y1 = p.px / RU, koik = Object.keys(p.kohad), kaidud = koik.filter(id => S[id] === 2), osa = kaidud.length / koik.length, T = myra(), K = [0, 1, 2].map(() => { const cv = U.pildid.louend(w, h), c = cv.getContext('2d'); return { cv, c, d: c.createImageData(w, h) }; });
@@ -45,7 +46,8 @@ U.osad.saar = L => {
 
   L.saar = (O, kast) => {
     const M = U.kohamargid, A = ALAD(), K = m.K, E = K.edu, rida = O.rida, siin = E.ala, tase = K.tase || 1, tkiv = E.teekivid || [], el = h('div.tr-saar.tr-ilmakaart.laeb'), kiht = h('div.tr-ilm'), sildid = h('div.tr-kohad'), S = {}; for (const id in A) S[id] = L.alaSeis(id);
-    const koik = Object.keys(A), teada = koik.filter(id => S[id]), kaidud = teada.filter(id => S[id] === 2); let valitud = O.valitud || (O.andmed.koht && S[O.andmed.koht] ? O.andmed.koht : A[siin] ? siin : 'kyla'), p = null, su = 0, sx = 0, sy = 0, elus = true, seletus = null, koond = null, kq = 1, kastid = null;
+    const koik = Object.keys(A), teada = koik.filter(id => S[id]), kaidud = teada.filter(id => S[id] === 2); const soov = O.andmed.teekivi && L.otse && L.otse() && L.otse().viis === 'kivi' ? L.otse().kuhu : null;      // teekivi juures on kohe valitud paik, kuhu jälgija soovitab rännata
+    let valitud = O.valitud || (O.andmed.koht && S[O.andmed.koht] ? O.andmed.koht : soov && tkiv.includes(soov) ? soov : A[siin] ? siin : 'kyla'), p = null, su = 0, sx = 0, sy = 0, elus = true, seletus = null, koond = null, kq = 1, kastid = null;
     const W = () => el.clientWidth || 340, HH = () => el.clientHeight || 340, sihid = L.ylesanded().map(q => ({ id: q.id, a: q.siht && (q.siht.ala || L.leiaAla(q.siht)), pea: q.pea, nimi: q.nimi, tekst: q.lyhi || q.tekst })).filter(q => q.a && A[q.a]).sort((a, b) => !!b.pea - !!a.pea);
     const jalgitav = () => { const q = L.jalgitav(); return q && sihid.find(z => z.id === q.id) || null; }, bossVoit = b => +(E.bossid && E.bossid[b]) > 0, bossNimi = b => ((R.lugu && R.lugu.bossid && R.lugu.bossid[b]) || (R.koletised && R.koletised[b] && { nimi: R.koletised[b].n }) || {}).nimi || '', tasemed = t => (t[0] === t[1] ? t[0] : t[0] + '–' + t[1]);
     /* sihtkoht, mida kaardil veel ei ole: viimane teada paik sinna viival teel */

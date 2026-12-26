@@ -260,6 +260,11 @@ OSAD.lahing = {
     const a = { id: this._id++, k: v.k || 'tuli', x: v.x, y: v.y, r: v.r || 1.5, t: 0, kestus: v.kestus || 3, kuri: v.kes && v.kes.kes === 'kuri' ? 1 : 0, kes: v.kes || this.me, kahju: v.kahju || null, samm: v.samm || .5, a: v.viivis === undefined ? 0 : -v.viivis, osk: v.osk || null, jalgib: v.jalgib || null, staatus: v.staatus || null, tabas: v.tabas || null, igal: v.igal || null, lopp: v.lopp || null, syttib: v.syttib || null, pk: v.pk === undefined ? .25 : v.pk, suund: v.suund, andmed: v.andmed || null, olek: v.olek || null, otsas: 0 };
     this.alad.push(a); if (this.koos) this.koos.ala(a, v); return a;
   },
+  /* Ala ei ulatu läbi seina ega tühjuse kõrvaltuppa. Sama arvutus on pildil (toas(), mootor-fx.js): kus tuld ei ole näha, seal ta ka ei põleta. Sammas, kirst ja puu ala ei peata; keskkoha ümber jääb 0,75 m vahele, sest ala võib tekkida otse seina vastas */
+  alaKatab(a, x, y) {
+    const K = this.kaart, W = K.sein, dx = x - a.x, dy = y - a.y, l = H(dx, dy); if (l <= .75 || !(W || (K.sees && K.tokk))) return true;
+    for (let i = 0; i < 12; i++) { const f = (.75 + (l - .75) * (i + .5) / 12) / l, X = Math.floor(a.x + dx * f), Y = Math.floor(a.y + dy * f), j = Y * K.w + X; if (X < 0 || Y < 0 || X >= K.w || Y >= K.h) continue; if ((W && W[j]) || (K.sees && K.tokk && K.tokk[j] === 4)) return false; } return true;
+  },
   _alad(dt) {
     const L = this.alad; let n = 0;
     for (let i = 0; i < L.length; i++) {
@@ -268,9 +273,9 @@ OSAD.lahing = {
         a.a = Math.min(a.a - a.samm, a.samm); if (a.igal) a.igal(this, a);
         if (a.kahju || a.staatus || a.tabas) {
           const S = a.kuri ? this.sobrad.filter(o => !o.surnud && !o.eiTaba && this.sees({ kuju: 'ring', x: a.x, y: a.y, r: a.r }, o.x, o.y, o.r)) : this.lahedal(a.x, a.y, a.r, 'kuri');
-          for (const o of S) { if (o.peidus || o.surnud) continue; if (a.tabas && a.tabas(this, o, a) === false) break; if (a.kuri && a.kahju) { const T = o.alaT || (o.alaT = {}); if (this.aeg - (T[a.k] || -9) < a.samm * .8) continue; T[a.k] = this.aeg; }       // kattuvad lombid ei liitu
+          for (const o of S) { if (o.peidus || o.surnud || !this.alaKatab(a, o.x, o.y)) continue; if (a.tabas && a.tabas(this, o, a) === false) break; if (a.kuri && a.kahju) { const T = o.alaT || (o.alaT = {}); if (this.aeg - (T[a.k] || -9) < a.samm * .8) continue; T[a.k] = this.aeg; }       // kattuvad lombid ei liitu
             if (a.kahju && o.elu > 0) this.kahjusta(a.kes, o, typeof a.kahju === 'function' ? a.kahju(a, o) : a.kahju, { osk: a.osk, ala: 1, pk: a.pk, vap: 0, kaugelt: 1, torjumatu: 1, krit: a.kuri ? false : undefined }); if (a.staatus && o.elu > 0) for (const s of a.staatus) this.staatus(o, s[0], s[1], s[2], a.kes); }
-          if (a.kahju && !a.kuri) for (const b of this.purus()) if (!b.peidus && !b.oma && H(b.x - a.x, b.y - a.y) < a.r + (b.r || .5)) this.lyoObj(b, typeof a.kahju === 'function' ? a.kahju(a, b) : a.kahju, {});
+          if (a.kahju && !a.kuri) for (const b of this.purus()) if (!b.peidus && !b.oma && H(b.x - a.x, b.y - a.y) < a.r + (b.r || .5) && this.alaKatab(a, b.x, b.y)) this.lyoObj(b, typeof a.kahju === 'function' ? a.kahju(a, b) : a.kahju, {});
         }
       }
       if (a.t >= a.kestus || a.otsas) { if (this.koos && a.t < a.kestus - .1) this.koos.alaOtsas(a); if (a.lopp && !a.otsas) { a.otsas = 1; a.lopp(this, a); } } else L[n++] = a;

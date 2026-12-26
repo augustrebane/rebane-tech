@@ -126,6 +126,7 @@ R.mang.loo = (kont, env, o) => {
       const vanad = pakidAlal.filter(p => !pakid.includes(p)); if (vanad.length) M.vabasta(vanad); pakidAlal = pakid;
       await M.lae(pakid, k => ohutu('liides', () => L.laeb(typeof k === 'number' ? k * .94 : 0))); if (!elus) return false;
       await M.ala(ala); if (!elus) return false; if (W && !(koos && koos.kylas)) { vahetus = 0; return false; }      // külaskäik lõppes laadimise ajal: võõras paik ei tohi enda lukku jõuda
+      ohutu('liides', () => L.paigapilt && L.paigapilt.ette(ala));      // paiga kaart maalitakse kohe, kui seade on piisavalt kiire: siis avaneb kaart valmis pildiga
                                 // laadimisekraan kaob alles siis, kui maa on joonistatud
       const S = J ? J.S : R.sim.loo({ K, ala, seeme: W ? W.sim : (Math.random() * 4294967295) >>> 0, raskus: W ? W.raskus : K.raskus, needus: id === 'kaev' ? ohutu('kaev', () => R.kaev.sim(K), null) : null }); if (id === 'kaev') ohutu('kaev', () => R.kaev.kangelasele(S, K)); S.leebe = VOITLUS[seaded().voitlus] || 1; if (J) jatka(S);
       const p = lisa.nael || leiaKoht(ala, koht, eelmine); if (p) { S.me.x = p.x; S.me.y = p.y; if (S.kohal) S.kohal(p.x, p.y); } if (lisa.nael && !J) { R.koju.puhasta(S, lisa.nael); S.me.puutumatu = 2.5; }

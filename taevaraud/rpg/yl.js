@@ -10,6 +10,7 @@
    R.yl.jalgitav(K) · R.yl.jalgi(K, id)   ülesanne, mis juhib teed: mängija valitud (K.edu.jalgi), muidu põhilugu
    R.yl.sihikoht(K, S, ala, q) kus on ülesande q siht siin alal: { x, y, o } (o = olend või asi) või väljapääs järgmisse paika { x, y, valju, teel: [alad sihini] };
                                null, kui kohta siin ei ole · R.yl.teekond(a, b) alad teel a → b, mõlemad otsad kaasa arvatud
+   R.yl.otse(K, v)             kas siht on kaugel ja teekivi, koju minek või nael viib sinna kiiremini kui jalad: vt jaotist „Otsetee"
    R.yl.dialoog(K, npc)        mida tegelane praegu räägib (dialoog koos väljaga id) või null; pooleli jäänud jutt jätkub samast kohast
    R.yl.naidatud(K, id, mang)  dialoog räägiti lõpuni: märgib nähtuks ja täidab eesmärgi „räägi"
    R.yl.tee(K, tegu, mang)     täidab teo { lipp, alusta, lopeta, anna, nimi }; tagastab muutused (ava ja lopp jäävad liidesele)
@@ -255,6 +256,49 @@ Y.teekond = (a, b) => {
   const A = ALAD(), eel = { [a]: null }, jrk = [a]; if (!A[a] || !A[b]) return [];
   while (jrk.length) { const x = jrk.shift(); if (x === b) { const o = [b]; while (eel[o[0]] != null) o.unshift(eel[o[0]]); return o; } for (const n of A[x].naabrid || []) if (!(n in eel) && A[n]) { eel[n] = x; jrk.push(n); } } return [];
 };
+/* ---------- Otsetee: millal on teekivi või koju minek kiirem kui kõndimine ----------
+   Y.otse(K, v) → null, kui kõige mõistlikum on jala minna, muidu { viis, kuhu, teel, kivi, voit }
+     viis   'kivi' mine siinse teekivi juurde ja ränna paika kuhu · 'koju' mine koju (kivi: 1, kui sealt edasi läheb kiiremini teekiviga) · 'nael' külast tagasi naela juurde
+     teel   paigad pärast hüpet kuni sihini · voit: mitu meetrit kõndimist jääb ära
+     v      siin, siht: paigad · jala: tee pikkus (m) õige väljapääsuni · kivi: tee pikkus siinse teekivini (mõlemal null = ei ole või ei pääse) · koju: 1, kui koju saab
+            nael: { ala, teed: { paik: tee pikkus naela juurest sinna viiva väljapääsuni } }, kui nael ootab · praegu: eelmine soovitus
+   Kõik on ühes mõõdus: kõnnitud meetrites, sekundis umbes viis. HIND ütleb, mitu meetrit on väärt laadimine, teekiviga rändamine (kaart, valik, laadimine) ja koju kuulamine; võõras paigas on vaenlased, seega on sealne meeter kallim. kaks: kaks hüpet järjest on tülikam kui üks, seega peab koju ja sealt kiviga minek siinsest kivist selgelt kiirem olema.
+   Soovitus tuleb alles siis, kui võit on selge (voit, osa), ja jääb, kuni temast enam kasu ei ole: piiri peal kõndides ei tohi jälgija kahe tee vahel edasi-tagasi käia. */
+/* TEED: tee pikkus paiga kaupa ühe naabri juurest teise juurde, * teekivi, @ koht, kuhu koju tulles jõutakse. Kümne kaardi keskmine; kaart tehakse iga kord uuesti, aga pikkused kõiguvad vähe. Uue tabeli trükib f6-ylesanded.js teed, õigsust kontrollib osa loogika. */
+const TEED = Y.TEED = {
+  kyla: { 'rand talud': 68, 'rand raba': 68, 'rand *': 32, 'rand @': 42, 'talud raba': 61, 'talud *': 43, 'talud @': 30, 'raba *': 36, 'raba @': 35, '* @': 13 },
+  rand: { 'kyla laev': 67, 'kyla *': 37, 'laev *': 39 },
+  talud: { 'kyla katkumagi': 98, 'kyla mets': 101, 'kyla kelder': 85, 'kyla *': 51, 'katkumagi mets': 110, 'katkumagi kelder': 99, 'katkumagi *': 57, 'mets kelder': 42, 'mets *': 54, 'kelder *': 42 },
+  katkumagi: { 'talud krypt': 82, 'talud *': 79, 'krypt *': 10 },
+  krypt: { 'katkumagi krypt2': 53, 'katkumagi *': 12, 'krypt2 *': 45 },
+  raba: { 'kyla uppunud': 144, 'kyla roosaar': 98, 'kyla *': 65, 'uppunud roosaar': 113, 'uppunud *': 81, 'roosaar *': 71 },
+  uppunud: { 'raba veski': 64, 'raba ussipesa': 116, 'raba *': 12, 'veski ussipesa': 73, 'veski *': 54, 'ussipesa *': 107 },
+  ussipesa: { 'uppunud *': 5 },
+  mets: { 'talud hiis': 97, 'talud park': 111, 'talud hundikoobas': 65, 'talud *': 42, 'hiis park': 81, 'hiis hundikoobas': 76, 'hiis *': 56, 'park hundikoobas': 111, 'park *': 78, 'hundikoobas *': 42 },
+  hiis: { 'mets juured': 79, 'mets kabel': 81, 'mets *': 72, 'juured kabel': 78, 'juured *': 10, 'kabel *': 71 },
+  juured: { 'hiis *': 6 },
+  park: { 'mets rauakoda': 131, 'mets viinakook': 85, 'mets mois': 91, 'mets *': 38, 'rauakoda viinakook': 94, 'rauakoda mois': 53, 'rauakoda *': 95, 'viinakook mois': 59, 'viinakook *': 58, 'mois *': 55 },
+  mois: { 'park rauakoda': 28, 'park *': 11, 'rauakoda *': 32 },
+  rauakoda: { 'mois park': 10, 'mois kaevandus': 80, 'mois *': 10, 'park kaevandus': 80, 'park *': 6, 'kaevandus *': 82 },
+  kaevandus: { 'rauakoda sulg': 117, 'rauakoda saht': 95, 'rauakoda *': 5, 'sulg saht': 80, 'sulg *': 119, 'saht *': 97 },
+  sulg: { 'kaevandus haud': 83, 'kaevandus *': 4, 'haud *': 85 },
+  haud: { 'sulg *': 5 }
+};
+const KODU = 'kyla', HIND = Y.HIND = { laeb: 15, rand: 35, koju: 30, nael: 23, kaks: 20, voor: 1.3, sihini: 45, kylas: 25, voit: 35, osa: .8, pysib: 20 };
+const teeVahe = (a, x, y) => { const T = TEED[a] || {}; return (T[x + ' ' + y] || T[y + ' ' + x] || 75) * ((ALAD()[a] || {}).rahulik ? 1 : HIND.voor); };
+/* kui kallis on jala käia teekond T; algus: teada pikkus esimese väljapääsuni või märk, kust esimeses paigas alustatakse (* või @) */
+const jalaHind = (T, algus) => { if (!T.length) return Infinity; let s = T[T.length - 1] === KODU ? HIND.kylas : HIND.sihini; for (let i = 0; i + 1 < T.length; i++) s += HIND.laeb + (i ? teeVahe(T[i], T[i - 1], T[i + 1]) : typeof algus === 'number' ? algus : teeVahe(T[0], algus, T[1])); return s; };
+Y.otse = (K, v) => {
+  const E = edu(K), A = ALAD(), siin = v.siin, siht = v.siht, W = {}; if (!A[siin] || !A[siht] || siin === siht) return null;
+  let kivi = null; for (const p of E.teekivid || []) if (p !== siin && A[p] && A[p].teekivi) { const T = Y.teekond(p, siht), h = jalaHind(T, '*'); if (h < Infinity && (!kivi || h < kivi.h)) kivi = { p, T, h }; }      // põlev teekivi, mille juurest on sihini kõige lähem
+  if (kivi && v.kivi != null) W.kivi = { h: v.kivi + HIND.rand + kivi.h, kuhu: kivi.p, teel: kivi.T };
+  if (v.koju && siin !== KODU) { const T = Y.teekond(KODU, siht), a = jalaHind(T, '@'), b = kivi && kivi.p !== KODU ? teeVahe(KODU, '@', '*') + HIND.rand + HIND.kaks + kivi.h : Infinity; W.koju = { h: HIND.koju + Math.min(a, b), kuhu: KODU, teel: b < a ? kivi.T : T, kivi: b < a ? 1 : 0 }; }
+  if (v.nael && siin === KODU && A[v.nael.ala]) { const n = v.nael.ala, T = Y.teekond(n, siht), d = T[1] && (v.nael.teed || {})[T[1]]; if (T.length && !T.includes(KODU)) W.nael = { h: HIND.nael + (n === siht ? HIND.sihini * .6 : jalaHind(T, d > 0 ? d : Math.max(75, ...Object.values(TEED[n] || {})) * HIND.voor)), kuhu: n, teel: T }; }      // kui ei tea, kus nael täpselt on, arvestame halvimaga: muidu saadaks küla tagasi ja sealt jälle koju
+  const jala = v.jala == null ? Infinity : jalaHind(Y.teekond(siin, siht), v.jala); let b = null, be = Infinity;
+  for (const k in W) { const q = W[k], sama = k === v.praegu, e = q.h - (sama ? HIND.pysib : 0); if (q.h < jala * (sama ? .95 : HIND.osa) && jala - q.h > (sama ? 0 : HIND.voit) && e < be) { be = e; b = { viis: k, kuhu: q.kuhu, teel: q.teel, kivi: q.kivi || 0, voit: jala - q.h }; } }
+  return b;
+};
+
 /* siin on kõik võidetud: lähim teine paik, kus sama liiki on; tagastab teekonna sinna */
 const mujal = (siin, t) => { const L = (R.maailm && R.maailm.LIIGID) || {}, A = ALAD(); return Object.keys(L).filter(a => a !== siin && A[a] && L[a].some(q => q[1] === t)).map(a => Y.teekond(siin, a)).filter(T => T.length > 1).sort((a, b) => a.length - b.length)[0] || null; };
 Y.sihikoht = (K, S, ala, q) => {

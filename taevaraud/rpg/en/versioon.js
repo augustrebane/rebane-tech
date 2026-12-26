@@ -28,10 +28,15 @@
         Ussikuninga krooni rästikud on uued: suuremad, kuldse sakilise mustriga, looklevad sujuvalt, tõusevad kuldsest udust ja vajuvad sinna tagasi; lendavate noolte sabad on ka kiire ekraaniga õige pikkusega
    1.24 vaenlased liiguvad ja mõtlevad paremini: igaüks läheb hoogu ja pidurdab oma kaalu järgi, pöörab end sujuvalt ega libise küljega; kari piirab su sisse ja lööb kordamööda, laskjad otsivad vaba joone;
         kes su silmist kaotas, tuleb sinna, kus sind viimati nähti, ja läheb siis jala koju; raskus on sätitud samaks mis enne; Ussikuninga krooni rästikud pöörduvad pidevalt; telefonis ei kata bossi lause enam teateid
-   1.25 pikk löögihoiatus on ka kitsas käigus täie heledusega (1.23 ja 1.24 jätsid ta avastamata pimeduse kõrval peaaegu nähtamatuks) ega paista enam seina taga tühjuses */
+   1.25 pikk löögihoiatus on ka kitsas käigus täie heledusega (1.23 ja 1.24 jätsid ta avastamata pimeduse kõrval peaaegu nähtamatuks) ega paista enam seina taga tühjuses
+   1.26 kohalik kaart: mäng maalib iga paiga ise pildiks (majad, puud, teed, vesi, toad), peal on avastatud osa hõõguv serv, väljapääsud, külarahvas, kirstud ja leitud kohad oma looga; sama pilt on ka nurgakaardil;
+        jälgija ütleb, kui teekivi, koju minek või nael viib sihini kiiremini kui jalad, ja teekivi juures on õige paik kaardil juba valitud;
+        vaenlane on alati näha, kui temani on vaba vaatejoon (seina ääres ja nurgal jäi ta mõnikord valgel põrandal nähtamatuks või vilkus), ja tema elu riba ega nimi ei paista enam läbi seina;
+        plahvatused, löögilained, puhangud, kiired ja maas põlevad alad lõpevad seina ees, ka kahju; viimase bossi tume hoiatus on selgelt näha ja tema pöörlev kiir on pildil täpselt seal, kus ta lööb; välgatus on valgus, mitte hall loor
+   1.27 koos mängides ei hakki mäng aeglases seadmes, kui kott või mõni muu aken on lahti: paiga kaarti maalitakse siis ainult kaardi aknas */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.25', aeg: '25.12.2026' };
+R.versioon = { nr: '1.27', aeg: '26.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

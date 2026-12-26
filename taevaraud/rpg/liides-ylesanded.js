@@ -6,8 +6,11 @@
    täppe puudutades või tahvlit libistades tuleb järgmine. Sihikut vajutades jääb alles ainult nool ja kaugus (seade jalgijaTekst). Kõndides ja võideldes seisab jälgija paigal: vt jaotist „Jälgija ekraanil".
    Tee otsib simulatsiooni enda teeotsing (S.ruum.tee), seega läheb nool ümber seinte; kui teed ei ole (kinnine uks), näitab ta otse. Sihi leiab R.yl.sihikoht.
 
+   Kui siht on kaugel ja teekivi või koju minek viib sinna selgelt kiiremini (R.yl.otse), juhib jälgija sinna: nool ja iil lähevad teekivini; koju minekul on sihikul maja ja koju nupp helendab. Seade otseteed lülitab selle välja.
+
    L.ylesanded()            käsil ülesanded: [{ id, nimi, pea, tekst, lyhi, n, vaja, siht }]; lyhi on lühem lause jälgijale ('' = sama mis tekst)
    L.juht                   { q, koht, tee: [{ x, y }], kaugus (m), nurk (ekraanil) | null }: jälgitav ülesanne ja tee selleni
+   L.otse()                 soovitatud otsetee { viis: 'kivi' | 'koju' | 'nael', kuhu, teel, kivi } või null (kaart valib teekivi juures kohe õige paiga, hud paneb koju nupu helendama)
    L.jalgi(id) · L.jalgiJargmist(samm)   vali jälgitav; klahv N võtab järgmise, samm −1 eelmise
    L.ylKoht(q)              { a, nimi, teada, kaugus (paikades), lahim, lahimNimi }: millises paigas siht on ja kas see on juba kaardil
    L.jalgija                { el, uuenda(peidus), naitab(id) }: hud paigutab ja uuendab; naitab ütleb, kas ülesanne on praegu jälgijas näha
@@ -73,9 +76,21 @@ U.osad.ylesanded = L => {
   const pikkus = T => { let s = 0; for (let i = 0; i + 1 < T.length; i++) s += H(T[i + 1].x - T[i].x, T[i + 1].y - T[i].y); return s; };
   /* punkt teel, d meetrit kangelasest edasi */
   const teel = (J, d) => { const T = J.tee; for (let i = 0; i + 1 < T.length; i++) { const l = H(T[i + 1].x - T[i].x, T[i + 1].y - T[i].y); if (d <= l && l > 0) { const u = d / l; return [T[i].x + (T[i + 1].x - T[i].x) * u, T[i].y + (T[i + 1].y - T[i].y) * u]; } d -= l; } const e = T[T.length - 1]; return e ? [e.x, e.y] : null; };
+  /* Otsetee: kas teekivi, koju minek või nael viib sihi poole kiiremini kui jalad. Tee väljapääsu ja teekivini mõõdab simulatsiooni enda teeotsing: uue sihi korral ja siis iga 10 m järel. */
+  const OT = { voti: '', x: 0, y: 0, v: null, nael: null }, KODU = 'kyla', meetrit = (S, me, x, y) => { let t = null; try { t = S.ruum.tee(me.x, me.y, x, y, me.mask, me.rk); } catch (e) { U.viga(e); } const l = t && t[t.length - 1]; return l && H(l.x - x, l.y - y) < 3 ? pikkus([{ x: me.x, y: me.y }, ...t]) : null; };
+  const otsetee = (q, k) => {
+    const S = m.S, me = S.me, E = m.K.edu, siin = m.ala.id, siht = k ? (k.teel ? k.teel[k.teel.length - 1] : null) : (q.siht || {}).ala; if (!siht || siht === siin || !R.yl.otse || !L.seade('otseteed') || (m.koos && m.koos.kylas)) { OT.voti = OT.w = ''; OT.v = null; return k; }
+    const kj = R.koju && m.koju ? R.koju.seis(m) : {}, saab = kj.suund === 'koju' && kj.ok ? 1 : 0, v = [q.id, siin, siht].join('|'), o = (S.obj || []).find(z => z.p === 'teekivi' && !z.peidus), w = v + saab + (kj.suund === 'tagasi') + (E.teekivid || []).length;
+    if (w !== OT.w || H(me.x - OT.x, me.y - OT.y) > 10) { const eelmine = v === OT.voti && OT.v ? OT.v.viis : null; Object.assign(OT, { voti: v, w, x: me.x, y: me.y }); OT.v = R.yl.otse(m.K, { siin, siht, jala: k ? meetrit(S, me, k.x, k.y) : null, kivi: o ? meetrit(S, me, o.x, o.y) : null, koju: saab, nael: kj.suund === 'tagasi' && E.nael ? { ala: E.nael.ala, teed: OT.nael && OT.nael.ala === E.nael.ala ? OT.nael.teed : null } : null, praegu: eelmine }); }
+    return !OT.v ? k : Object.assign({}, OT.v, OT.v.viis === 'kivi' ? { x: o.x, y: o.y, o } : { x: null, y: null });
+  };
+  /* koju minnes jätame meelde, kui kaugel on naela juurest iga väljapääs: külas teab jälgija siis, kas tasub naela juurde tagasi minna */
+  L.on('koju', e => { const S = m.S; if (e.olek !== 'valmis' || e.suund !== 'koju' || !S || !m.ala) return; const t = {}; for (const z of S.valjad || m.ala.valjad || []) { const d = meetrit(S, S.me, z.x, z.y); if (d) t[z.ala] = d; } OT.nael = { ala: m.ala.id, teed: t }; });
+  L.otse = () => (J.koht && J.koht.viis ? J.koht : null);
+
   const juhata = (J, q, dt) => {
-    const S = m.S, me = S.me, k = q && !me.surnud ? koht(q) : null; J.q = q; J.koht = k; if (!k) { J.tee = []; J.kaugus = 0; J.nurk = null; J.voti = ''; return; }
-    const v = q.id + '|' + m.ala.id + '|' + (k.valju || (k.o && k.o.id) || ''); J.arvT -= dt; const eemal = v === J.voti && J.tee.length ? lyhenda(J, me) : 99, sein = !J.teeta && J.arvT < J.harv - .35 && J.tee.length > 1 && !S.ruum.kiir(me.x, me.y, J.tee[1].x, J.tee[1].y, me.mask); if (v !== J.voti || eemal > 2.2 || sein || H(k.x - J.kx, k.y - J.ky) > 1.2 || (J.arvT <= 0 && H(me.x - J.ax, me.y - J.ay) > 4)) { J.voti = v; arvuta(J, S, me, k); }
+    const S = m.S, me = S.me, k0 = q && !me.surnud ? koht(q) : null, k = q && !me.surnud && J === L.juht ? otsetee(q, k0) : k0; J.q = q; J.koht = k; if (!k || k.x === null) { J.tee = []; J.kaugus = 0; J.nurk = null; J.voti = k ? q.id + '|' + m.ala.id + '|' + k.viis : ''; return; }
+    const v = q.id + '|' + m.ala.id + '|' + (k.viis ? k.viis + k.kuhu : k.valju || (k.o && k.o.id) || ''); J.arvT -= dt; const eemal = v === J.voti && J.tee.length ? lyhenda(J, me) : 99, sein = !J.teeta && J.arvT < J.harv - .35 && J.tee.length > 1 && !S.ruum.kiir(me.x, me.y, J.tee[1].x, J.tee[1].y, me.mask); if (v !== J.voti || eemal > 2.2 || sein || H(k.x - J.kx, k.y - J.ky) > 1.2 || (J.arvT <= 0 && H(me.x - J.ax, me.y - J.ay) > 4)) { J.voti = v; arvuta(J, S, me, k); }
     J.kaugus = pikkus(J.tee); const p = teel(J, Math.min(5, J.kaugus)), s = p && J.kaugus > .5 ? R.geo.ekraanil(p[0] - me.x, p[1] - me.y, 0) : null; J.nurk = s ? Math.atan2(s[1], s[0]) : null;
   };
   const juhi = dt => {
@@ -120,19 +135,24 @@ U.osad.ylesanded = L => {
   /* paigad teel; mida kangelane veel ei tea, selle asemel on …, ja pikal teel jäävad alles algus ja lõpp */
   const teeNimed = T => { const A = alad(), v = []; for (const a of T) { const n = !L.alaSeis || L.alaSeis(a) ? (A[a] || {}).nimi || a : '…'; if (n !== '…' || v[v.length - 1] !== '…') v.push(n); } return v.length > 3 ? [v[0], '…', v[v.length - 1]].filter((q, i, w) => q !== w[i - 1]) : v; };
   /* Peatahvli alumine rida on alati olemas, et kõrgus ei muutuks: siinsamas loenduri täpid (või „Siinsamas"), mujal paigad teel */
+  /* otsetee lause: ütleb, mida nüüd teha. Klahv T on kauguse kohal, telefonis on sihikul maja. */
+  const otsetekst = L.otsetekst = k => (k.viis === 'kivi' ? 'Ränna teekiviga: ' + ((alad()[k.kuhu] || {}).nimi || '') : k.viis === 'nael' ? 'Mine tagasi naela juurde' : k.kivi ? 'Mine koju ja sealt teekiviga edasi' : k.teel.length > 1 ? 'Mine koju ja sealt edasi' : 'Mine koju');
+  /* pikk paiganimi kitsas jälgijas: kui lause reale ei mahu, tuleb järgmine, lühem lause (mõõdame ainult siis, kui lause või akna laius muutub) */
+  const mahuta = (r, laused) => { const v = laused[0] + '|' + L.W + L.seade('suurTekst'), l = r.teel.clientWidth; if (r.mv === v) return; if (l) r.mv = v; for (const t of laused) { kirjuta(r.teel.lastChild, t); if (!l || laused.length < 2 || r.teel.scrollWidth <= l + 1) return; } };
   const jalg = r => {
-    const q = r.q, k = J.q && J.q.id === q.id ? J.koht : null, s = k ? null : L.ylKoht(q), siin = k ? !k.teel : !!s.a && !!m.ala && s.a === m.ala.id, loeb = q.vaja > 1, t = k && k.teel ? teeNimed(k.teel).join(' › ') : siin ? 'Siinsamas' : s && s.a ? s.nimi : 'Keegi ei tea, kus';
-    r.tapid.hidden = !(loeb && siin); r.teel.hidden = loeb && siin; kirjuta(r.teel, (loeb ? piira(q.n, 0, q.vaja) + '/' + q.vaja + ' · ' : '') + t);
+    const q = r.q, k = J.q && J.q.id === q.id ? J.koht : null, s = k ? null : L.ylKoht(q), siin = k ? !k.teel : !!s.a && !!m.ala && s.a === m.ala.id, loeb = q.vaja > 1, viis = (k && k.viis) || '', t = viis ? otsetekst(k) : k && k.teel ? teeNimed(k.teel).join(' › ') : siin ? 'Siinsamas' : s && s.a ? s.nimi : 'Keegi ei tea, kus';
+    r.tapid.hidden = !(loeb && siin); r.teel.hidden = loeb && siin; if (r.viis !== viis) r.teel.dataset.viis = viis; const paik = viis === 'kivi' ? (alad()[k.kuhu] || {}).nimi || '' : ''; mahuta(r, viis === 'kivi' ? [t, 'Teekiviga: ' + paik, paik] : viis === 'koju' ? [t, k.kivi ? 'Mine koju, sealt teekiviga' : 'Mine koju', 'Mine koju'] : [(loeb && !viis ? piira(q.n, 0, q.vaja) + '/' + q.vaja + ' · ' : '') + t]); if (r.viis !== viis) { r.viis = viis; r.nupp.setAttribute('aria-label', silt(r)); }
   };
+  const silt = r => (r.pea ? 'Jälgitav ülesanne: ' : 'Jälgi ülesannet: ') + r.q.nimi + '. ' + lause(r.q) + (r.pea && r.viis ? ' ' + otsetekst(J.koht) + '.' : '');
   const taida = (r, q) => {
     if (r.id !== q.id) { r.id = q.id; r.v = r.n = -1; r.m = r.mT = 0; r.kohal = false; } r.q = q; r.el.dataset.id = q.id; r.el.classList.toggle('pea', !!q.pea); r.el.classList.toggle('korval', !q.pea); kirjuta(r.nimi, q.nimi); loendur(r, q); if (r.tekst) { kirjuta(r.tekst, lause(q)); jalg(r); }
-    r.nupp.setAttribute('aria-label', (r.pea ? 'Jälgitav ülesanne: ' : 'Jälgi ülesannet: ') + q.nimi + '. ' + lause(q)); if (!r.pea) r.nupp.title = L.puude ? '' : lause(q);
+    r.nupp.setAttribute('aria-label', silt(r)); if (!r.pea) r.nupp.title = L.puude ? '' : lause(q);
   };
   const voldi = () => { L.heli('klops'); lahtiKuni = 0; L.pane('jalgijaTekst', el.classList.contains('kokku')); jalgija.uuenda(peidus0); };
   const tahvel = pea => {
-    const r = { id: '', pea, q: null, J: pea ? J : uusJuht(2), kuni: 0, valmis: 0, jargmine: null, vahe: 0, a: null, av: 0, at: 0, m: 0, mT: 0, kohal: false, s: '', v: -1, n: -1, nimi: h('h4'), kaug: h('b.kaugus.tr-num'), sihik: h('span.tr-sihik', { 'aria-hidden': 'true' }, h('i.noel', { html: NOEL }), leegiEl(1), leegiEl(0), h('i.linnuke', { html: LINNUKE })) }; r.sihik.children[1].classList.add('kuld'); r.sihik.children[2].classList.add('sini');
+    const r = { id: '', pea, q: null, J: pea ? J : uusJuht(2), kuni: 0, valmis: 0, jargmine: null, vahe: 0, a: null, av: 0, at: 0, m: 0, mT: 0, kohal: false, s: '', v: -1, n: -1, nimi: h('h4'), kaug: h('b.kaugus.tr-num'), sihik: h('span.tr-sihik', { 'aria-hidden': 'true' }, h('i.noel', { html: NOEL }), leegiEl(1), leegiEl(0), h('i.linnuke', { html: LINNUKE }), ...(pea ? [h('i.koju', U.ik('koju')), h('i.nael', U.ik('nael'))] : [])) }; r.sihik.children[1].classList.add('kuld'); r.sihik.children[2].classList.add('sini');
     if (pea) {
-      Object.assign(r, { tekst: h('p', { 'aria-live': 'polite' }), tapid: h('span.tapid', { hidden: true }), teel: h('small.teel') }); r.sisu = h('span.tr-ylsisu', r.nimi, r.tekst, r.tapid, r.teel); r.nupp = h('button.tr-ylaken', { title: L.puude ? null : 'Ava raamatus', onclick: L.klops(() => { if (performance.now() - pyhe < 400) return; if (el.classList.contains('kokku')) voldi(); else L.ava('raamat', { ptk: 'yl', id: r.id }); }) }, r.sisu); libista(r.nupp);
+      Object.assign(r, { tekst: h('p', { 'aria-live': 'polite' }), tapid: h('span.tapid', { hidden: true }), teel: h('small.teel', h('i.kivi'), h('span')), viis: '' }); r.sisu = h('span.tr-ylsisu', r.nimi, r.tekst, r.tapid, r.teel); r.nupp = h('button.tr-ylaken', { title: L.puude ? null : 'Ava raamatus', onclick: L.klops(() => { if (performance.now() - pyhe < 400) return; if (el.classList.contains('kokku')) voldi(); else L.ava('raamat', { ptk: 'yl', id: r.id }); }) }, r.sisu); libista(r.nupp);
       r.el = h('div.tr-yl.jalgitav', r.nupp, r.kaug, h('button.tr-sihikunupp', { 'aria-label': 'Näita või peida ülesande tekst', title: L.puude ? null : 'Näita või peida tekst', onclick: L.klops(voldi) }, r.sihik));
     } else { r.loe = h('b.loe.tr-num', { hidden: true }); r.el = r.nupp = h('button.tr-yl.muu', { onclick: L.klops(() => { L.heli('klops'); L.jalgi(r.id); }) }, h('span.tr-ylrida1', r.nimi, r.loe), r.kaug, r.sihik); } return r;
   };
@@ -165,8 +185,8 @@ U.osad.ylesanded = L => {
   const naita = () => {
     if (!m.K) return; for (const r of koik()) {
       if (r.kuni || r.vahe || !r.q) continue; const Q = r.J, k = Q.q && Q.q.id === r.id ? Q.koht : null; if (r.pea && J.q && (J.q.id !== r.id || lause(J.q) !== lause(r.q))) continue; const d = Q.kaugus, tapa = (r.q.siht || {}).k === 'tapa';
-      r.kohal = !!k && k.valju == null && (Q.nurk === null || d < (r.kohal ? (tapa ? 10 : 4.5) : tapa ? 6 : 2.5)); const s = !k ? 'ei' : r.kohal ? 'kohal' : 'nool'; if (r.s !== s) { if (s === 'nool' && r.s !== 'nool') r.a = null; r.s = s; r.sihik.className = 'tr-sihik ' + s; r.mT = 0; } if (s === 'nool' && Q.nurk !== null) r.at = Q.nurk / TAU * 360;
-      if (s === 'nool') { const samm = d >= 100 ? 10 : d >= 10 ? 5 : 2; if (!(r.m && Math.abs(d - r.m) < samm * .7) && L.t >= r.mT) { r.m = Math.max(2, Math.round(d / samm) * samm); r.mT = L.t + .33; } } kirjuta(r.kaug, s === 'ei' ? '' : s === 'kohal' ? 'kohal' : r.m + ' m'); if (r.pea) jalg(r);
+      const kodu = !!k && k.x === null; r.kohal = !!k && !kodu && k.valju == null && (Q.nurk === null || d < (r.kohal ? (tapa && !k.viis ? 10 : 4.5) : tapa && !k.viis ? 6 : 2.5)); const s = !k ? 'ei' : kodu ? k.viis : r.kohal ? 'kohal' : 'nool'; if (r.s !== s) { if (s === 'nool' && r.s !== 'nool') r.a = null; r.s = s; r.sihik.className = 'tr-sihik ' + s; r.mT = 0; } if (s === 'nool' && Q.nurk !== null) r.at = Q.nurk / TAU * 360;
+      if (s === 'nool') { const samm = d >= 100 ? 10 : d >= 10 ? 5 : 2; if (!(r.m && Math.abs(d - r.m) < samm * .7) && L.t >= r.mT) { r.m = Math.max(2, Math.round(d / samm) * samm); r.mT = L.t + .33; } } kirjuta(r.kaug, s === 'ei' ? '' : kodu ? L.puude ? '' : 'T' : s === 'kohal' ? 'kohal' : r.m + ' m'); if (r.pea) { r.kaug.classList.toggle('klahv', kodu && !L.puude); jalg(r); }
     }
   };
   /* kriitilise summutusega vedru: jõuab kohale umbes kolmandiku sekundiga, ei võngu ega hüppa ka siis, kui suund äkki muutub */

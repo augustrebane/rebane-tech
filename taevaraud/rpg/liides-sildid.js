@@ -108,7 +108,7 @@ U.osad.sildid = L => {
   const HV = new Map(); let hvAeg = -9; const huvi = o => { if (L.t - hvAeg > 1.2) { hvAeg = L.t; HV.clear(); } const n = o.npc || o.t; if (!HV.has(n)) { let v = 0; if (R.yl && R.yl.huvi) try { v = R.yl.huvi(m.K, n) || 0; } catch (e) { U.viga(e); } HV.set(n, v); } return HV.get(n); }; L.huvi = huvi; L.on('yl', () => { hvAeg = -9; });
   const TP = {}, TAHT7 = ['...#...', '.#.#.#.', '..###..', '###.###', '..###..', '.#.#.#.', '...#...']; const tahtP = v => { if (TP[v]) return TP[v]; const q = U.pildid.louend(66, 66), y = q.getContext('2d'); for (const [k, vv] of [[4, '#120a06'], [0, v > 1 ? '#ffc63d' : '#f4ead2']]) { y.fillStyle = vv; TAHT7.forEach((r, b) => { for (let a = 0; a < 7; a++) if (r[a] === '#') y.fillRect(5 + a * 8 - k, 5 + b * 8 - k, 8 + k * 2, 8 + k * 2); }); } return (TP[v] = q); };
   const riba = (x, y, w, h, k, v, jarel) => { x = Math.round(x); y = Math.round(y); c.fillStyle = 'rgba(8,4,3,.85)'; c.fillRect(x - 1, y - 1, w + 2, h + 2); if (jarel > k) { c.fillStyle = '#e9b06a'; c.fillRect(x + w * k, y, w * (jarel - k), h); } c.fillStyle = v; c.fillRect(x, y, w * k, h); c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x, y, w * k, 1); };
-  const jarelk = new Map();
+  const jarelk = new Map(), nimeL = [];
   let puhas = true;
   L.igal(dt => {
     const S = m.S, M = m.M; if (!S || !S.me || !M || !M.ekraanil || !m.K || L.ekraaniNimi || !W) { if (!puhas) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); puhas = true; } alad.length = 0; return; }
@@ -124,10 +124,12 @@ U.osad.sildid = L => {
       if (o.kes === 'npc') { const s = silt(o.nimi || o.t, '#ffe2a8', 0, 'npc'), d = R.kaugus(o.x, o.y, me.x, me.y), x = p[0] > -14 && p[0] < W + 14 ? piira(p[0], s.w / 2 + 4, W - s.w / 2 - 4) : p[0], hv = huvi(o); if (d < 11) { if (!teksti(s, x, p[1] - 12)) pane(s, x, p[1] - 12, piira((11 - d) / 2, 0, 1)); alad.push({ x: x - s.w / 2, y: p[1] - 12 - s.h / 2, w: s.w, h: s.h + 70 * su, t: 'olend', id: o.id, npc: o.npc || o.t }); } if (hv && o !== juhtO) c.drawImage(tahtP(hv), Math.round(x - 12), Math.round(p[1] - (d < 11 ? 51 : 32) + Math.sin(L.t * 2.6 + o.x) * 2.5), 24, 24); continue; }
       if (o.kes === 'sober') { const v = L.sobraVarv ? L.sobraVarv(o.pid) : '#8fdcff', s = silt(o.nimi || 'Sõber', v, 0, 'sober'); pane(s, p[0], p[1] - 10, o.eemal ? .5 : 1); riba(p[0] - 21, p[1], 42, 4, piira(o.elu / o.eluMax, 0, 1), v, 0); continue; }
       if (o.kes === 'sobrake') continue;
-      if (o.kes === 'kaaslane') { if (o.elu < o.eluMax) riba(p[0] - 15, p[1], 30, 3, piira(o.elu / o.eluMax, 0, 1), '#7fbf5a', 0); continue; }
-      if (o.boss || (!o.eliit && o.elu >= o.eluMax)) continue; const k = piira(o.elu / (o.eluMax || 1), 0, 1), w = o.eliit ? 54 : 34; let j = jarelk.get(o.id); j = j == null || j < k ? k : Math.max(k, j - dt * .8); jarelk.set(o.id, j); riba(p[0] - w / 2, p[1], w, o.eliit ? 5 : 4, k, '#c8382a', j);
-      if (o.eliit && o.arkvel) { const s = silt(o.nimi || '', o.eliit > 1 ? '#ffdc6b' : '#9cc6ff', 0, 'e'); if (o.nimi) pane(s, p[0], p[1] - 15); }
+      const na = M.naha ? M.naha(o.id) : 1;                                  // riba ja nimi ilmuvad ja kaovad koos olendiga: läbi seina ega pimedusest nad ei paista
+      if (o.kes === 'kaaslane') { if (o.elu < o.eluMax && na > .03) { c.globalAlpha = na; riba(p[0] - 15, p[1], 30, 3, piira(o.elu / o.eluMax, 0, 1), '#7fbf5a', 0); c.globalAlpha = 1; } continue; }
+      if (o.boss || (!o.eliit && o.elu >= o.eluMax)) continue; const k = piira(o.elu / (o.eluMax || 1), 0, 1), w = o.eliit ? 54 : 34; let j = jarelk.get(o.id); j = j == null || j < k ? k : Math.max(k, j - dt * .8); jarelk.set(o.id, j); if (na < .03) continue; c.globalAlpha = na; riba(p[0] - w / 2, p[1], w, o.eliit ? 5 : 4, k, '#c8382a', j); c.globalAlpha = 1;
+      if (o.eliit && o.arkvel && o.nimi) nimeL.push(silt(o.nimi, o.eliit > 1 ? '#ffdc6b' : '#9cc6ff', 0, 'e'), p[0], p[1] - 15, na);
     }
+    for (let i = 0; i < nimeL.length; i += 4) pane(nimeL[i], nimeL[i + 1], nimeL[i + 2], nimeL[i + 3]); nimeL.length = 0;      // nimed pärast ribasid: kõrval seisja riba ei tohi nime läbi kriipsutada
     if (jarelk.size > 300) jarelk.clear();
     // asjade sildid: lähim ja hiire all olev
     const nai = (q, sees) => { const A = R.ASJAD && R.ASJAD[String(q.p || '').replace(/\d+$/, '')], p = E(q.x, q.y, Math.min(2.6, (A && A.h) || 1) + .3), s = silt(q.silt || { ava: 'Ava', loe: 'Loe', kasuta: 'Kasuta', mine: 'Mine', raagi: 'Räägi' }[q.tegu] || '', '#ffe2a8', 0, 'obj'); if (q.silt || sees) { if (!teksti(s, p[0], p[1] - 10)) pane(s, p[0], p[1] - 10); alad.push({ x: p[0] - s.w / 2, y: p[1] - 10 - s.h / 2, w: s.w, h: s.h, t: 'obj', id: q.id }); } };
