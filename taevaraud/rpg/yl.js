@@ -254,7 +254,7 @@ Y.uuenda = (K, mang) => {
   // uks, mis avaneb loo järgi (Seitsme sulguse viimane uks)
   for (const o of S.obj || []) if (o.avaneb && o.olek === 'kinni' && Y.kehtib(K, o.avaneb)) { o.olek = 'lahti'; o.tegu = ''; o.silt = ''; if (S.avaRuudud) S.avaRuudud(o); n++; if (S.fx) { S.fx({ k: 'raputus', v: .6 }); for (const u of [-1.6, 0, 1.6]) S.fx({ k: 'tolm', x: o.x + u, y: o.y - .8, z: .2, r: 1.1 }); } }
   // väljapääs, mille tingimus nüüd täitus: tuleb loendi lõppu, sest maa väljapääsu taga (ala.taga) loeb järjekorranumbreid
-  for (const v of (A.valjadOotel || []).slice()) if (Y.kehtib(K, v.kui)) { A.valjadOotel.splice(A.valjadOotel.indexOf(v), 1); A.valjad.push(v); n++; if (S.valjad && S.valjad !== A.valjad) { const dx = v.sx === undefined ? 0 : v.x - v.sx, dy = v.sx === undefined ? 0 : v.y - v.sy, l = Math.hypot(dx, dy) || 1; S.valjad.push(Object.assign({ alg: v, nr: S.valjad.length + 1, t: 0, a: dx / l, b: dy / l, sees: !!S.me && Math.hypot(v.x - S.me.x, v.y - S.me.y) < (v.r || 1) + .3 }, v)); } }
+  for (const v of (A.valjadOotel || []).slice()) if (Y.kehtib(K, v.kui)) { A.valjadOotel.splice(A.valjadOotel.indexOf(v), 1); A.valjad.push(v); n++; if (S.valjad && S.valjad !== A.valjad) { const dx = v.sx === undefined ? 0 : v.x - v.sx, dy = v.sx === undefined ? 0 : v.y - v.sy, l = Math.hypot(dx, dy) || 1; const q = Object.assign({ alg: v, nr: S.valjad.length + 1, t: 0, a: dx / l, b: dy / l }, v); S.valjad.push(S._lai ? S._lai(q) : q); } }
   for (const q of A.npc || []) { if (!q.kui) continue; const o = (S.olendid || []).find(z => z.npc === q.id), p = Y.kehtib(K, q.kui) ? 0 : 1; if (!o || !!o.peidus === !!p) continue; o.peidus = p; n++; if (S.fx) S.fx({ k: 'udu', x: o.x, y: o.y, r: 1.3, t: 2.2, varv: '#b9c4cc' }); }
   return n;
 };

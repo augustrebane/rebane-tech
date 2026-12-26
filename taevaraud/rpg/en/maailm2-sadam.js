@@ -19,7 +19,7 @@ X.sadam = (rnd0, o) => {
   V2.sein(E, 0, PANK, W, PANK + 3, 'paesein'); for (let x = 0; x < W;) { const n = rnd.t(4, 7), a = rnd(); if (a < .34) V2.sein(E, x, PANK - 1, Math.min(W, x + n), PANK, 'paesein'); else if (a > .74 && (x + n < LOHE[0] - 1 || x > LOHE[1] + 1)) E.kast(x, PANK, x + n, PANK + 1, i => { E.sein[i] = E.tokk[i] = 0; }); x += n; }      // pank ei ole müür: astangud käivad sisse ja välja
   V2.ava(E, LOHE[0], PANK - 1, LOHE[1], PANK + 3, 'klibu'); for (let x = LOHE[0]; x < LOHE[1]; x++) for (let y = PANK - 1; y < PANK + 3; y++) E.hoitud[E.i(x, y)] = 0;
   const A = E.rada([[30.5, 16], [30.7, 21], [33, 27], [38, 32.4], [45, 38], [50, 45.4], [52.6, 51.6], [53, 58], [54, 65], [56, 74]], Object.assign({ pea: 1 }, TE));
-  E.rada([[33, 27], [28, 27.4], [22, 27.6]], RA); E.rada([[33, 27], [40, 24], [46, 23]], RA); E.rada([[34, 28], [34, 34]], RA); E.rada([[22, 27.6], [16, 33], [13, 37]], RA); E.rada([[45, 38], [54, 36], [60, 34]], RA);
+  E.rada([[33, 27], [28, 27.4], [22, 27.6]], RA); E.rada([[33, 27], [40, 24], [46, 23]], RA); E.rada([[34, 28], [34, 34]], RA); E.rada([[22, 27.6], [16.2, 28.8], [14.4, 32.6], [13, 37]], RA); E.rada([[45, 38], [54, 36], [60, 34]], RA);
   E.varvi(33.4, 26.6, 8.6, 6, 'munakivi', { kare: .16 }); E.varvi(34, 32.6, 5.6, 2.4, 'munakivi', { kare: .16 }); E.varvi(46.6, 23.2, 4.4, 2, 'tee', { kare: .2 });
   // Tee Kadakaväljale: väljapääs on lõhe taga, juba valges
   { const z = A.slice().reverse(), a = z[17], b = z[30], v = E.valja('kadakavali', a[0], a[1], { r: 2.2, teel: 1 }); v.tulek = { x: b[0], y: b[1] }; E.kohad.kadakavali = { x: b[0], y: b[1], r: 2 }; for (const p of z.slice(0, 18)) for (let u = -2; u <= 2; u++) for (let w = -2; w <= 2; w++) { const i = E.i(p[0] + u, p[1] + w); if (i >= 0 && !E.sein[i]) E.tee[i] = 1; } }
@@ -31,17 +31,19 @@ X.sadam = (rnd0, o) => {
   T = E.raam(25, 21, 0); T.asi('silt', -2.6, -1.4); T.kraam(-2.4, 1.4, ['kast', 'tynn', 'kotid'], 1.2); T.asi('kast', 1.6, 1.4); T.asi('tynn', .6, 2.2); E.kohad.reinu_kraam = { x: 25, y: 20, r: 3 };
   T = E.raam(37, 21, 0); T.koht('kirst', -1, -1.4, 3.2); T.asi('kirst_suur', 0, .6, { olek: 'lahti', otsi: 0, sirge: 1 }); T.asi('korv', 1.4, .2); T.asi('korv', 1.8, 1.2); T.asi('pink', -.4, 2.2); T.asi('linad', 3.4, 2.4, { s: 'y', otsi: 0 });
   // Proua kõrts: laud ja pingid on ukse ees, puuriit, mis ei lähe väiksemaks
-  T = E.raam(33, 39, 0); T.asi('korts', 0, 0, { otsi: 0, tapne: 1 }); T.koht('korts', .6, -4.8, 4); T.asi('puuriit', 5.5, -.7, { peegel: 1, tapne: 1 }); T.asi('puuriit', 5.5, 1.8, { peegel: 1, tapne: 1 }); T.asi('laud', -5.6, -3.4); T.asi('pink', -5.6, -2.4); T.asi('pink', -5.6, -4.6); T.asi('tynn', 4.8, -3.2); T.asi('korv', -3.6, -3.4);
+  // Sisse saab minna: uksest paremal lett, selle taga proua Charlotte ja vaadid, vasakul kolle ja pikk laud; akna ees on lina ja lina ees kapp
+  T = E.raam(33, 39, 0); { const M1 = E.maja('korts', 33.5, 39, { kate: 'korts', sees: ['paetuba_taga', 'paetuba_ees'], v: 1, X: 3.5, Y: 2, uks: 1 }), J = { jouga: 1, labi: 1 }; M1.kinni(-3.5, 1, -.5, 2); M1.asi('koldeahi', -1.12, 1.5, J); M1.asi('lett', 1.95, .46); M1.asi('vaadid', 2.55, 1.5); M1.asi('laud', -2.2, -.86); M1.asi('pink', -2.2, -.16, J); M1.asi('pink', -2.2, -1.62, J); M1.laual('kyynal', -2.55, -.86, .80, { v: 2 }); M1.asi('vaip', 1.7, -.95, { v: 1, s: 'x' }); }
+  T.koht('korts', .6, -4.8, 4); T.asi('puuriit', 5.5, -.7, { peegel: 1, tapne: 1 }); T.asi('puuriit', 5.5, 2.3, { peegel: 1, tapne: 1 }); T.asi('laud', -5.6, -3.4); T.asi('pink', -5.6, -2.4); T.asi('pink', -5.6, -4.6); T.asi('tynn', 4.8, -3.2); T.asi('korv', -3.6, -3.4);
   q = T.kasutatav('kirst_suur', 4.4, -5, { id: 'aidakast', tegu: 'kasuta', silt: 'Stash', olek: 'kinni', otsi: 0 }); if (q) { q.andmed = { ava: 'aidakast' }; E.kohad.aidakast = { x: q.x - .4, y: q.y - 1.2, r: 1.5 }; }
   // Oti sepikoda: ümber pööratud laev sammastel, alasi laeva ees pimedas
   T = E.raam(47, 27, 0); T.asi('laevasepp', 0, .5, { otsi: 0, tapne: 1 }); T.koht('sepikoda', -.6, -3.8, 4); T.asi('alasi', 1.6, -3); T.asi('tynn', 4.4, -1.6); T.kraam(4.8, 1, ['kast', 'tynn'], 1); T.asi('ankur', -4.6, -.8); T.asi('ankur', -5.2, 1.4, { m: .8 }); T.asi('ratas', 3.6, -2.6); T.valgus(-.4, -1.6, { r: 5.4, v: [1, .48, .16], h: 1, vir: .3 });
-  // Ingeli maja: seina ääres on linadest tuba, sinna ei paista miski. Truuta ase on lina taga, ees kriidijoon
-  T = E.raam(20, 32, 0); T.asi('paemaja', .5, .25, { v: 1, otsi: 0, tapne: 1 }); T.koht('ravi', 3.6, -4, 4); E.nelinurk(24, 30, 28, 33, { pind: 'laudtee', hoia: 1, teel: 1 }); E.nelinurk(24, 29, 28, 30, { pind: 'paas', hoia: 1, teel: 1 }); T.asi('linad', 6, 1.4, { s: 'x', otsi: 0, tapne: 1 }); T.asi('linad', 3.9, -.3, { s: 'y', otsi: 0, tapne: 1 }); T.asi('linad', 8.2, -.1, { s: 'y', otsi: 0, tapne: 1 }); T.asi('kyynlajalg', 7.5, .5, { otsi: 0, tapne: 1, teel: 1 });
-  T.asi('kuivatus', -5, -1.4); T.asi('korv', -2, -3); T.asi('pink', .8, -2.9); T.asi('tynn', -3.4, -2.4); T.asi('puuriit', -4.4, 1.6);
+  // Ingeli maja: vasakul kolle ja rohulaud, paremal linade taga Truuta voodi akna all (aken on linaga kinni), voodi ees põrandal kriidijoon
+  T = E.raam(20, 32, 0); { const M1 = E.maja('ravimaja', 21.5, 32, { kate: 'ravimaja', sees: ['paetuba_taga', 'paetuba_ees'], v: 2, X: 3.5, Y: 2, uks: 1, teel: 1 }), J = { jouga: 1, labi: 1 }; M1.asi('koldeahi', -2.45, 1.5); M1.asi('laud', -2.3, -.95); M1.asi('pink', -2.3, -1.66, J); M1.laual('kyynal', -2.0, -.95, .80, { v: 2 }); M1.asi('linad', .22, .74, { s: 'y' }); M1.kinni(.5, 1, 1.5, 2); M1.kinni(2.5, 1, 3.5, 2); M1.asi('vaip', 2.05, .30, { v: 2, s: 'x' }); M1.asi('kriidijoon', 2.0, -.42); M1.asi('kyynal', 3.2, .35, { v: 1 }); }
+  T.koht('ravi', 3.6, -4, 4); T.asi('kuivatus', -5, -1.4); T.asi('tynn', -3.9, -2.4); T.asi('puuriit', -5.0, 2.2);
   // Kaev väljaku servas ja teekivi
   T = E.raam(41, 28, 0); T.asi('kaev', 0, 0, { otsi: 0 }); T.asi('korv', 1.6, -.6); T.asi('pink', -.2, -2.2); S.teekivi(E, 25, 25, 0);
   // Teised majad: aknad linaga kinni, nööridel veel linu
-  E.asi('paemaja', 12, 41, { v: 2, tapne: 1 }); E.asi('paemaja', 22, 46, { v: 1, tapne: 1 }); E.asi('paemaja', 63, 39, { v: 2, tapne: 1 }); E.asi('paemaja', 44, 45, { v: 1, tapne: 1 }); for (const [x, y, s] of [[17.4, 38, 'x'], [28, 45.6, 'x'], [58.4, 34.6, 'x'], [66.6, 33.6, 'y'], [8.4, 36.4, 'y'], [38.4, 47.4, 'y']]) E.proovi('linad', x, y, { s }, 1, 6);
+  E.asi('paemaja', 12, 41, { v: 2, tapne: 1 }); E.asi('paemaja', 22, 46, { v: 1, tapne: 1 }); E.asi('paemaja', 63, 39, { v: 2, tapne: 1 }); E.asi('paemaja', 42.6, 45.6, { v: 1, tapne: 1 }); for (const [x, y, s] of [[17.4, 38, 'x'], [28, 45.6, 'x'], [58.4, 34.6, 'x'], [66.6, 33.6, 'y'], [8.4, 34.6, 'y'], [38.4, 47.4, 'y']]) E.proovi('linad', x, y, { s }, 1, 6);
   E.asi('puuriit', 15.6, 43.6); E.asi('puuriit', 47.6, 43.6, { peegel: 1 }); E.asi('laud', 61, 35.4); E.asi('pink', 61, 34.4); E.kraam(65.6, 36, ['tynn', 'korv'], 1); E.kraam(9.6, 38, ['tynn', 'kast'], 1.1); E.kraam(26, 43, ['kotid', 'korv'], 1);
   // Kalurite kallas: paadid on kummuli, võrgud kuivad juba neljandat aastat
   E.asi('paat', 17.5, 19.6, {}); E.asi('paat', 12.6, 21.4, {}); E.asi('paat', 43.5, 15.8, { peegel: 1 }); for (const [x, y] of [[20.4, 21.6], [14.4, 24.6], [48.4, 16.6]]) E.asi('vorgud', x, y, {}); E.asi('kuivatus', 10.6, 27.4); E.asi('puunott', 39.8, 17.4); E.asi('ankur', 22.4, 18.8); E.asi('ankur', 46.4, 13.4);
@@ -54,7 +56,7 @@ X.sadam = (rnd0, o) => {
   E.kohad.koju = { x: 34, y: 30.4, r: 2 };
   // rahvas. Köiemees jääb kail seistes magama; Uku seisab täpselt varju serval ega astu üle
   const npc = (id, x, y, suund, v) => { const b = E.i(x, y); E.npc.push(Object.assign({ id, x, y, suund }, v)); E.omanik[b] = E.omanik[b] || -1; };
-  npc('koiemees', 28.45, 9.4, 7, { kunst: 'unetu' }); npc('uku', 28.5, 12.75, 7); npc('rein', 24.6, 19.6, 7); npc('hilja', 35.4, 20.2, 6); npc('charlotte', 35.6, 34.8, 7); npc('kreet', 32.6, 35.3, 7); npc('ott', 46, 23.6, 7); npc('ingel', 22.6, 28.2, 7); npc('truuta', 26, 31.6, 7);
+  npc('koiemees', 28.45, 9.4, 7, { kunst: 'unetu' }); npc('uku', 28.5, 12.75, 7); npc('rein', 24.6, 19.6, 7); npc('hilja', 35.4, 20.2, 6); npc('charlotte', 34.45, 40.32, 7); npc('kreet', 32.6, 35.3, 7); npc('ott', 46, 23.6, 7); npc('ingel', 20.45, 32.45, 7); npc('truuta', 23.55, 33.28, 7);
   // järjekord kai otsas: seisjad, kellega juttu ei ole
   for (const [k, x, y, s] of [[1, 28.4, 3.6, 7], [2, 29.6, 3.4, 7], [3, 33.4, 3.6, 6]]) npc('ootaja' + k, x, y, s, { nimi: 'Someone waiting', kunst: 'unetu', vait: 1 });
   { const T0 = (R.lugu && R.lugu.tegelased) || {}; for (const z of E.npc) { const kui = T0[z.id] && T0[z.id].kui; if (kui && !z.kui) { z.kui = kui; if (!M.kehtib(kui, o.K)) z.peidus = 1; } } }
@@ -82,20 +84,18 @@ const jaljed = ala => S => {
    Paat seisab maailmas paigal (vöör +y poole, valgusele vastu), mööda ujub kõik muu: nii töötab tavaline võitlus. Ajakava (ala.lavastus) käib simulatsiooni ajast: kui mäng seisab, seisab ka paat.
    0 s öö; 25 s ronivad neli uppunut üle parda; 45 s libiseb päeva serv vöörist üle paadi (ilm.serv), kuue sekundiga on päev ja kangelasest kukub maha vari (ilm.vari); 70 s kai.
    Ütlused ja ajad on loos (R.lugu.ylesoit): { kestus, uppunud, serv, read: [[s, kes, tekst], …], touseb: [kes, tekst] }. */
-const TEKK = { x0: 18, y0: 14, x1: 22, y1: 24 }, KESTUS = 70, UPPUNUD = 25, SERV = 45, PAEVAKS = 6, VOOL = 1.6;
+const TEKK = { x0: 18, y0: 14, x1: 22, y1: 23 }, KESTUS = 70, UPPUNUD = 25, SERV = 45, PAEVAKS = 6, VOOL = 1.6;
 /* Kust uppunud tulevad: koht vees parda taga ja kummale poole hüpe viib */
-const PARDAD = [[17, 21.2, 1], [23, 18.8, -1], [17, 17.2, 1], [23, 22.4, -1]];
-/* Mis mööda ujub: öösel jää, päeval õunaõied ja pulmast üle parda läinud kraam, lõpus sadama kivid. Jäätükki (jaatykk) ja õielaiku vee peal (oielaik) kunstnik veel teinud ei ole: seni karid ja merepuu.
-   Uute asjade pakk peab olema see, mis siin niikuinii laetakse (rand, paev, yhis, kyla) */
-const v = (p, muu) => (R.ASJAD[p] ? p : muu), UJUB = { oo: [v('jaatykk', 'rannakivi'), v('jaatykk', 'puunott'), v('jaatykk', 'rannakivi'), 'puunott'], paev: [v('oielaik', 'korv'), 'pink', v('oielaik', 'tynn'), 'korv'], rand: ['rannakivi', 'rannakivi', 'korkjad', 'puunott'] };
+const PARDAD = [[16.6, 21.2, 1], [23.4, 18.8, -1], [16.6, 17.2, 1], [23.4, 21.8, -1]];
+/* Mis mööda ujub: öösel jää, päeval õunaõied ja pulmast üle parda läinud kraam, lõpus sadama kivid. Asja pakk peab olema see, mis siin niikuinii laetakse (soit, rand, paev, yhis) */
+const UJUB = { oo: ['jaatykk', 'jaatykk', 'jaatykk', 'puunott'], paev: ['oielaik', 'korv', 'oielaik', 'oielaik'], rand: ['rannakivi', 'rannakivi', 'korkjad', 'puunott'] };
 const variant = (p, n) => (R.ASJAD[p].v > 1 ? 1 + n % R.ASJAD[p].v : undefined);      // olematu variandi asemel joonistaks mootor asenduse
 X.ylesoit = (rnd0, o) => {
   const V2 = M._v2, rnd = R.juhus('ylesoit'), W = 40, E = V2.alusta('ylesoit', W, W, rnd, o, 'meri'), D = TEKK, p = E.P('laudtee'), laud = i => { E.vesi[i] = 0; E.lahti[i] = E.hoitud[i] = 1; E.pind[i] = p; };
-  E.vesi.fill(1); E.kast(D.x0, D.y0, D.x1, D.y1, laud); E.kast(D.x0 + 1, D.y1, D.x1 - 1, D.y1 + 1, laud);      // tekk 4 × 10 m, vöör läheb kitsaks
-  // parras on vitstest punutud ja käib ümber kogu teki; ainult pilt, sest teki ümber on niikuinii vesi
-  const parras = (x0, y0, x1, y1) => { const l = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(l / .74)); for (let k = 0; k < n; k++) E.asjad.push({ p: 'aed', x: Math.round((x0 + (x1 - x0) * (k + .5) / n) * 100) / 100, y: Math.round((y0 + (y1 - y0) * (k + .5) / n) * 100) / 100, v: 1 + k % 2, s: x0 === x1 ? 'y' : 'x', m: Math.round(l / n * 100) / 100 }); };
-  for (const q of [[D.x0, D.y1, D.x0 + 1, D.y1], [D.x1 - 1, D.y1, D.x1, D.y1], [D.x0 + 1, D.y1 + 1, D.x1 - 1, D.y1 + 1], [D.x0, D.y0, D.x0, D.y1], [D.x0 + 1, D.y1, D.x0 + 1, D.y1 + 1], [D.x1 - 1, D.y1, D.x1 - 1, D.y1 + 1], [D.x1, D.y0, D.x1, D.y1], [D.x0, D.y0, D.x1, D.y0]]) parras(...q);
-  for (const x of [18.5, 21.5]) E.asi('kaskpost', x, 23.5, { tapne: 1, jouga: 1, m: .8 }); E.asi('tynn', 20, 24.4, { tapne: 1, jouga: 1 }); E.asi('korv', 19.2, 24.3, { tapne: 1, jouga: 1, labi: 1 }); E.asi('latern', 21.6, 14.4, { tapne: 1, jouga: 1 }); E.asi('korv', 18.4, 14.4, { tapne: 1, jouga: 1 });
+  E.vesi.fill(1); E.kast(D.x0, D.y0, D.x1, D.y1, laud); E.kast(D.x0 + 1, D.y1, D.x1 - 1, D.y1 + 1, laud);      // kus saab käia: 4 × 9 m ja vööri pool kaks meetrit laiust; paat ise on suurem
+  // Paat on kaks pilti: terve paat maapinna kihis (tekk on maapinnaga ühetasa, veepind pool meetrit madalamal) ja vaatajapoolne parras, mis katab seisjate jalgu. Vöör on +y pool, keskkoht (20, 19)
+  E.asjad.push({ p: 'soidupaat', x: 20, y: 19, z: -.5 }, { p: 'soidupaat_ees', x: 20, y: 19, z: -.5 }); E.asi('latern', 21.3, 14.4, { tapne: 1, jouga: 1 });
+  E.objekt({ id: 'aer', p: 'tyyriaer', v: 1, x: 20, y: 11.3, z: -.5, olek: '', tegu: '', silt: '', vesi: 1 });
   E.algus = { x: 20, y: 18.4 }; E.kohad.algus = { x: 20, y: 18.4, r: 2 }; E.koht('serv', 20, 22, 2.6); E.kohad.lopp = E.kohad.saladus = { x: 20, y: 22, r: 2 };
   // Sõuab Rein; kui kangelane andis mündi ära, on aerude taga Jaen ja Rein istub kaasas
   const jaen = M.kehtib({ on: ['lopp_anna'] }, o.K) && !!(o.K && o.K.edu && o.K.edu.lipud && o.K.edu.lipud.lopp_anna); if (jaen) E.npc.push({ id: 'jaen', x: 20, y: 14.9, suund: 2, vait: 1 }, { id: 'rein', x: 18.7, y: 16.2, suund: 0, vait: 1 }); else E.npc.push({ id: 'rein', x: 20, y: 14.9, suund: 2, vait: 1 });
@@ -110,12 +110,12 @@ const prits = (S, x, y) => S.teata({ k: 'samm', x, y, pind: 'meri' });
 /* Koos mängides viib edasi võõrustaja; kaaslase seade ainult näitab */
 const kylaline = S => !!(S.koos && S.koos.mina !== undefined && S.koos.mina !== 'v');
 const lavastus = (ala, OO) => (S, dt) => {
-  const L = (R.lugu && R.lugu.ylesoit) || {}, me = S.me, I = ala.ilm, P = M.PAEV2, kestus = L.kestus || KESTUS, tU = L.uppunud || UPPUNUD, tS = L.serv || SERV, t0 = Math.min(kestus, S._soitAlgus || 0), q = S._soit || (S._soit = { t: t0, nr: Math.max(0, (L.read || []).filter(z => z[0] <= t0).length - 1), aer: 0, tulid: 0, touseb: 0, labi: 0, U: S.kurjad.filter(z => z.t === 'uppunu') });
+  const L = (R.lugu && R.lugu.ylesoit) || {}, me = S.me, I = ala.ilm, P = M.PAEV2, kestus = L.kestus || KESTUS, tU = L.uppunud || UPPUNUD, tS = L.serv || SERV, t0 = Math.min(kestus, S._soitAlgus || 0), q = S._soit || (S._soit = { t: t0, nr: Math.max(0, (L.read || []).filter(z => z[0] <= t0).length - 1), tulid: 0, touseb: 0, labi: 0, U: S.kurjad.filter(z => z.t === 'uppunu') });
   M._v2.tegelased(S, ala); if (me.surnud && !(S.teine && S.teine())) return;      // langenu ärkab kail: sõit jääb siia
   const t = q.t += dt, utle = (kes, tekst) => { const n = S.olendid.find(z => z.npc === kes); S.teata({ k: 'utlus', oid: n ? n.id : null, kes, nimi: kes === 'jutustaja' ? '' : ((R.lugu && R.lugu.tegelased && R.lugu.tegelased[kes]) || {}).nimi || '', tekst, laad: 'jutt' }); };
   const read = L.read || []; while (q.nr < read.length && t >= read[q.nr][0]) { const z = read[q.nr++]; utle(z[1], z[2]); }
-  // aerud ja vool: paat seisab, meri läheb mööda
-  if ((q.aer -= dt) <= 0) { q.aer = 2.3; for (const x of [16.9, 23.1]) { prits(S, x, 16.2); S.fx({ k: 'laine', x, y: 16, r: .5, t: .8, varv: t < tS ? '#40587a' : '#b9ae92' }); } }
+  // ahtriaer käib edasi-tagasi (kaheksa asendit, tõmme 2,4 s) ja paneb laba juures vee vahutama; paat seisab, meri läheb mööda
+  { const n = Math.floor(t / .3) % 8, a = S.obj.find(b => b.id === 'aer'); if (a && a.v !== n + 1) { a.v = n + 1; if (n % 4 === 1) { const x = 20 + (n === 1 ? .55 : -.55); prits(S, x, 9.2); S.fx({ k: 'laine', x, y: 9.2, r: .55, t: .8, varv: t < tS ? '#40587a' : '#b9ae92' }); } } }
   const L3 = t > kestus - 14 ? UJUB.rand : t > tS + 1 ? UJUB.paev : UJUB.oo; for (const b of S.obj) if (b.ujub) { b.y -= VOOL * dt; if (b.y < 1) { b.y += 37.5; b.p = L3[(S.samme + b.x * 7 | 0) % L3.length]; b.v = variant(b.p, S.samme); } }
   // uppunud: enne keeb vesi parda taga, siis ronivad nad üle
   PARDAD.forEach((k, nr) => {

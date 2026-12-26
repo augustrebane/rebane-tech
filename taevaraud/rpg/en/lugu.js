@@ -44,7 +44,7 @@ L.tegelased = {
   jaen: { nimi: 'Jaen the Boatman', amet: 'boatman', vanus: 0, ala: 'kyla', koht: 'sild', teenused: [], kui: { ei: ['jaen_laks'] },
     kirjeldus: 'Brings people to the island. Never goes further than the shore. No one remembers him younger.' },
   kylamees: { nimi: 'Mihkel of Koidu', amet: 'farmer', vanus: 47, ala: 'kyla', koht: 'kaev', teenused: [], kirjeldus: 'Says the village is small but whole. Says it every day.' },
-  kylanaine: { nimi: 'Tiiu of Koidu', amet: 'farmwife', vanus: 44, ala: 'kyla', koht: 'aed', teenused: [], kirjeldus: 'A farmwife who came from Allika. Her dowry was a bucket.' },
+  kylanaine: { nimi: 'Tiiu of Koidu', amet: 'farmwife', vanus: 44, ala: 'kyla', koht: 'elli_maja', teenused: [], kirjeldus: 'A farmwife who came from Allika. Her dowry was a bucket.' },
   kylamees2: { nimi: 'Old Siim', amet: 'fisherman', vanus: 66, ala: 'kyla', koht: 'sild', teenused: [], kirjeldus: 'Went to sea every day before the plague. Now he mends nets that are whole.' },
   mina: { nimi: '{nimi}', amet: '', vanus: 0, teenused: [], kirjeldus: '' },
   jutustaja: { nimi: '', amet: '', vanus: 0, teenused: [], kirjeldus: '' },

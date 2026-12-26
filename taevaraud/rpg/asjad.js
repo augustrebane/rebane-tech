@@ -3,8 +3,9 @@
    Väljad: k kirjeldus; v variante (vaikimisi 1; pildi nimi on siis nimi + number: kask1, kask2 …); h kõrgus meetrites;
    r põrkeringi raadius (0 = saab läbi käia); a põrkekast [x-mõõt, y-mõõt] keskpunkti ümber; b varjab vaadet ja valgust;
    l valgus { r raadius m, v [r, g, b], h kõrgus m, vir virvendus 0–1 }; t kõigub tuules; m lebab maas (joonistatakse kõige alla);
-   s käib seina külge: 'x' = seina ees, mis vaatab −y poole, 'y' = +x poole, 'xy' = mõlemas suunas (pildid nimi_x ja nimi_y);
-   o olekud (pildid nimi_olek). Võti = pakk. */
+   kuiv: 1 = m-asja pildi all vett ei ole (paat vee peal); s käib seina külge: 'x' = seina ees, mis vaatab −y poole, 'y' = +x poole, 'xy' = mõlemas suunas (pildid nimi_x ja nimi_y);
+   o olekud (pildid nimi_olek); joon [[dx, dy], …] vaatajapoolne jalg murdjoonena (muidu kasti a serv): selle järgi käib sügavus ja peegeldus;
+   veest: veepind on nii mitu meetrit asja jalast madalamal; taga: 1 = seisab kõige taga (toa kaugemad seinad). Võti = pakk. */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 const tuli = { r: 6, v: [1, .56, .2], h: 1.2, vir: .25 }, kyynal = { r: 4, v: [1, .66, .32], h: 1.3, vir: .15 }, sini = { r: 4, v: [.35, .75, 1], h: .8, vir: .3 }, tr = { r: 4.5, v: [1, .28, .12], h: .6, vir: .1 };
@@ -82,6 +83,24 @@ R.PAKIASJAD = {
   uustalu: {
     rehevarav: { k: 'rehealuse kahe poolega laudvärav, ava 3,1 m; lahti on pooled vaataja poole pööratud', s: 'xy', a: [3.6, .4], h: 2.9, b: 1, o: ['kinni', 'lahti'] }, pulmalaud: { k: 'pikk kaetud pulmalaud: leivad, õllekannud, iga taldriku kõrval müts', v: 2, a: [4, 1.3], h: 1 }, rakend: { k: 'rakkes hobune vankriga, vankris heinad, kirju vaip ja kast või kaks õllevaati', v: 2, a: [4.6, 1.5], h: 2.1 },
     rehekolle: { k: 'suur kividest kolle, tühi ja puhtaks pühitud', a: [1.9, 1.4], h: 1.5 }, tanuvarn: { k: 'post varnaga, varnas valge pruuditanu, nõel sees', r: .15, h: 1.8 }, pillipink: { k: 'pink, millel on torupilli varukott, burdoontoru pingi najal', a: [1.6, .6], h: .95 }
+  },
+  soit: {
+    soidupaat: { k: 'suur pulmapaat, 15 × 5,8 m, vöör +y pool: kere, tekk, vööris õlletünn, leivad ja kaks kaske, kere ümber vaht (maapinna kihis; asja z on -.5, siis on tekk maapinnal)', m: 1, kuiv: 1, h: .05 }, soidupaat_ees: { k: 'sama paadi vaatajapoolne parras: katab teki peal seisjate jalgu', a: [5.6, 14.6], h: 1.6, joon: [[0.41,-7.39], [0.71,-7.12], [1.09,-6.67], [1.48,-6.06], [1.94,-5.15], [2.36,-3.94], [2.66,-2.42], [2.78,-0.76], [2.76,0.91], [2.55,2.42], [2.18,3.79], [1.69,5.0], [1.13,6.06], [0.6,6.89], [0.26,7.35]], veest: .5 },
+    tyyriaer: { k: 'ahtriaer kaheksas asendis, laba vees', v: 8, r: 0, h: 1.8 }, jaatykk: { k: 'ujuv lumine jäätükk', v: 3, r: 0, h: .2 }, oielaik: { k: 'õunaõite kroonlehed vee peal', v: 2, r: 0, h: .05 }
+  },
+  /* Majad, kuhu saab sisse (ehitaja maja()): sama jalgealusega kolm pilti. _taga = kaugemad seinad seest (taga: 1, joon käib seina jalal), _ees = vaatajapoolsed seinad jala kõrguselt, ukse kohal vahe */
+  palkmaja: {
+    elamu: { k: 'Elli maja väljast: palkidest rehielamu, uks lahti ja toas tuli', a: [9, 6], h: 6.5, b: 1, l: { r: 4.5, v: [1, .62, .28], h: 1.1, vir: .18 } },
+    elamu_taga: { k: 'palkmaja tagaseinad seest: aken, kindad nööril, riiul, Miina joonis', a: [9, 6], h: 2.7, taga: 1, joon: [[-4.02, -2.62], [-4.02, 2.42], [4.30, 2.42]] }, elamu_ees: { k: 'palkmaja esiseinad kahe palgi kõrguselt, lävi, pink ja puuriit', a: [9, 6], h: .7, joon: [[-4.36, -2.72], [4.36, -2.72], [4.36, 2.70]] }
+  },
+  paemajad: {
+    ravimaja: { k: 'Ingeli maja väljast: paekivi ja roostik, uks lahti, räästa all rohud', a: [8, 5.5], h: 5.3, b: 1, l: { r: 4, v: [1, .66, .32], h: 1.1, vir: .15 } },
+    paetuba_taga: { k: 'paemaja tagaseinad seest. 1 kõrts: linaga aken, selle ees kapp, kannud riiulil; 2 Ingeli maja: rohud nööril, pudelid', v: 2, a: [8, 5.5], h: 2.5, taga: 1, joon: [[-3.52, -2.32], [-3.52, 2.06], [3.90, 2.06]] }, paetuba_ees: { k: 'paemaja esiseinad jala kõrguselt, lävi ja see, mis seisab maja ees', v: 2, a: [8, 5.5], h: .6, joon: [[-3.92, -2.50], [3.93, -2.50], [3.93, 2.46]] }
+  },
+  kodu: {
+    koldeahi: { k: 'paest kolle: lahtine tuli, pada konksu otsas, ahenev müts', a: [1.9, 1], h: 2.3, l: { r: 8, v: [1.35, .80, .35], h: 1.0, vir: .28 } }, lett: { k: 'kõrtsilett kannude, kausi ja küünlaga', a: [2.7, .62], h: 1.05, l: { r: 3, v: [1, .70, .36], h: 1.5, vir: .15 } }, vaadid: { k: 'kaks õllevaati pukil', a: [1.65, .8], h: 1.1 },
+    talukapp: { k: 'kahe uksega talukapp', a: [1.15, .5], h: 1.8 }, teljed: { k: 'kangasteljed pooleli triibulise kangaga', a: [1.7, 1.7], h: 1.65 }, voodi_tare: { k: 'lihtne puust voodi triibulise tekiga', a: [2.1, 1.1], h: .95 },
+    vaip: { k: 'kaltsuvaip', v: 2, s: 'xy', m: 1, h: 0 }, kyynal: { k: '1: küünlajalg põrandal; 2: küünal laual', v: 2, r: 0, h: .8, l: { r: 3.4, v: [1, .72, .38], h: 1.0, vir: .15 } }, kriidijoon: { k: 'kriidijoon põrandal, 2 m', m: 1, h: 0 }
   }
 };
 R.ASJAD = {};

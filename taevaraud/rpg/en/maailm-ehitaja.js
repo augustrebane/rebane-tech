@@ -98,15 +98,27 @@ class Ehitaja {
   /* Paneb asja. Tagastab kirje või null, kui ei mahu. o: v variant, s 'x'|'y', olek, m suurus, peegel, teel (tohib teel olla), metsa (tohib piiris olla), tapne (ära nihuta ruudustikku), jouga (ära kontrolli) */
   asi(p, x, y, o) {
     o = o || {}; const d = R.ASJAD[p]; if (!d) throw new Error('asja ei ole: ' + p + ' (' + this.id + ')');
+    if (this.toad && !o.toas && !o.jouga && this.toad[this.i(x, y)]) return null;      // tuppa läheb ainult see, mis sinna meelega pannakse
     const lai = d.a || d.r > 0, q = moot(p, o); if (d.a && d.a[0] * d.a[1] > 9 && !this.def.sees && o.metsa === undefined) o = Object.assign({ metsa: 1 }, o);
     if (!o.tapne && lai) { if (q.r !== undefined) { if (q.r <= .6) { const j = Math.min(.16, Math.max(0, .5 - q.r)); x = F(x) + .5 + (this.rnd() - .5) * 2 * j * (o.sirge ? 0 : 1); y = F(y) + .5 + (this.rnd() - .5) * 2 * j * (o.sirge ? 0 : 1); } else { x = raster(x, q.r * 2); y = raster(y, q.r * 2); } } else { x = raster(x, q.hx * 2); y = raster(y, q.hy * 2); } }
     let rr = null;
     if (lai && !d.m) { rr = this.jalg(p, x, y, o); if (!rr.length) return null; if (!o.jouga) for (const i of rr) if (!this.vaba(i, o)) return null; if (o.jouga) rr = rr.filter(i => i >= 0); }
     else { const i = this.i(x, y); if (i < 0) return null; if (!o.jouga && (this.sein[i] || (this.omanik[i] && !d.m && !o.peal) || (this.vesi[i] && !o.vette) || (!this.lahti[i] && !o.metsa && !o.vette))) return null; }
-    const a = { p, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 }; if (d.v > 1) a.v = o.v || this.rnd.t(1, d.v); if (d.s) a.s = o.s || 'x'; if (d.o) a.olek = o.olek || d.o[0]; if (o.m && o.m !== 1) a.m = Math.round(o.m * 100) / 100; if (o.peegel) a.peegel = 1; if (o.tunnus) a._t = o.tunnus;
+    const a = { p, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 }; if (d.v > 1) a.v = o.v || this.rnd.t(1, d.v); if (d.s) a.s = o.s || 'x'; if (d.o) a.olek = o.olek || d.o[0]; if (o.m && o.m !== 1) a.m = Math.round(o.m * 100) / 100; if (o.peegel) a.peegel = 1; if (o.tunnus) a._t = o.tunnus; if (o.toas) a.toas = o.toas; if (o.z) a.z = o.z;
     this.asjad.push(a); this.nr++; a._nr = this.nr;
     if (rr) { a._r = rr; const kinni = !(d.r > 0 && d.r * (o.m || 1) < POLE_BLOKK) && !o.labi; a._k = kinni ? 1 : 0; for (const i of rr) { this.omanik[i] = this.nr; if (kinni) this.tokk[i] = d.b ? 1 : 2; } }
     return a;
+  }
+  /* Maja, kuhu saab sisse. (x, y) on keskpunkt; põrand on 2X × 2Y meetrit ja peab langema tervetele ruutudele (poole pikkus täisarv → keskpunkt täisarvul, muidu poolel), uks on esiseinas (−y) ühe ruudu laiune, selle keskkoht on x + o.uks.
+     o: { kate: pilt väljast (katusega), sees: [tagasein, esisein], v: nende variant, X, Y, uks, pind: põranda pind, lavi: läve pind }. Katus on ees, kuni kangelane on väljas; mootor võtab selle eest, kui ta lävele astub (ala.majad).
+     Tagastab toa raami: R.asi(nimi, u, v, o), R.laual(nimi, u, v, z, o), R.valgus(u, v, o); u ja v on meetrid maja keskpunktist. */
+  maja(id, x, y, o) {
+    const kate = this.asi(o.kate, x, y, { tapne: 1, teel: o.teel }); if (!kate) return null; kate.katus = id; const X = o.X, Y = o.Y, x0 = x - X, y0 = y - Y, x1 = x + X, y1 = y + Y, ux = x + o.uks, P = this.P(o.pind || 'laudtee'), L = this.P(o.lavi || 'paas'), S = .36; if (!this.toad) this.toad = new Uint8Array(this.n);
+    this.kast(x0, y0, x1, y1, i => { this.toad[i] = 1; this.tokk[i] = 0; this.omanik[i] = 0; this.lahti[i] = 1; this.hoitud[i] = 1; this.pind[i] = P; });
+    for (let b = F(y0) - 1; b >= F(y0) - 3; b--) { const i = this.i(ux, b + .5); if (i < 0) continue; if (this.omanik[i] === kate._nr) { this.omanik[i] = 0; this.tokk[i] = 0; } this.lahti[i] = 1; this.hoitud[i] = 1; this.toad[i] = 1; if (b > F(y0) - 3) this.pind[i] = L; }      // ukseava ja lävi: sinna midagi ette ei panda
+    for (const [k, p] of o.sees.entries()) this.asjad.push(Object.assign({ p, x, y, toas: id }, o.v ? { v: o.v } : null, k ? null : { taga: 1 }));
+    const M1 = { id, x0, y0, x1, y1, uks: { x: ux, y: y0 }, seinad: [[x0 - S, y1, x1 + S, y1 + S], [x0 - S, y0, x0, y1], [x1, y0, x1 + S, y1], [x0 - S, y0 - S, ux - .5, y0], [ux + .5, y0 - S, x1 + S, y0]] }; (this.majad = this.majad || []).push(M1);
+    const E = this, toas = id; return { x, y, id, kinni: (u0, v0, u1, v1) => E.kast(x + u0, y + v0, x + u1, y + v1, i => { E.tokk[i] = 2; E.omanik[i] = E.omanik[i] || -1; }), asi: (p, u, v, q) => E.asi(p, x + u, y + v, Object.assign({ toas, tapne: 1, metsa: 1 }, q)), laual: (p, u, v, z, q) => { const t = .7; E.asjad.push(Object.assign({ p, x: x + u + t, y: y + v - t, z: Math.round((z + t * 2 * 16 / 39.1918) * 100) / 100, toas }, q)); }, valgus: (u, v, q) => { E.valgus(x + u, y + v, q); E.valgused[E.valgused.length - 1].toas = toas; } };
   }
   /* Proovib mitut kohta ringis r ümber punkti */
   proovi(p, x, y, o, r, n) { let a = this.asi(p, x, y, o); n = n || 10; for (let k = 0; k < n && !a; k++) { const s = (r || 1.5) * Math.sqrt((k + 1) / n), b = this.rnd() * R.TAU; a = this.asi(p, x + Math.cos(b) * s, y + Math.sin(b) * s, o); } return a; }
@@ -128,7 +140,7 @@ class Ehitaja {
   /* Asi, mida saab kasutada: põrge ruudustikus, kirje loendis obj (mitte asjad). Tagastab obj või null. */
   kasutatav(p, x, y, o) {
     o = o || {}; const a = this.proovi(p, x, y, Object.assign({ teel: 0 }, o), o.otsi || 1.6, o.otsi === 0 ? 1 : 12); if (!a) return null; this.asjad.splice(this.asjad.indexOf(a), 1);
-    const q = this.objekt({ id: o.id || p + '_' + (this.obj.length + 1), p, x: a.x, y: a.y, olek: a.olek || o.olek || '', tegu: o.tegu || 'ava', silt: o.silt || '' }); for (const k of ['v', 's', 'm', 'peegel']) if (a[k]) q[k] = a[k]; if (o.andmed) q.andmed = o.andmed; if (o.lukk) q.lukk = o.lukk; if (o.teade) q.teade = o.teade; if (o.annab) q.annab = o.annab; if (o.kiri) q.kiri = o.kiri; if (o.vesi) q.vesi = 1;
+    const q = this.objekt({ id: o.id || p + '_' + (this.obj.length + 1), p, x: a.x, y: a.y, olek: a.olek || o.olek || '', tegu: o.tegu || 'ava', silt: o.silt || '' }); for (const k of ['v', 's', 'm', 'peegel', 'toas']) if (a[k]) q[k] = a[k]; if (o.andmed) q.andmed = o.andmed; if (o.lukk) q.lukk = o.lukk; if (o.teade) q.teade = o.teade; if (o.annab) q.annab = o.annab; if (o.kiri) q.kiri = o.kiri; if (o.vesi) q.vesi = 1;
     if (a._r && a._k) q.ruudud = a._r.slice(); q._nr = a._nr; return q;
   }
   kirst(x, y, o) { o = o || {}; const suur = o.suur; return this.kasutatav(suur ? 'kirst_suur' : 'kirst', x, y, Object.assign({ silt: suur ? 'Patterned chest' : 'Chest', andmed: { kirst: suur ? 'kirst_suur' : 'kirst' } }, o)); }

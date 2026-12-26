@@ -38,10 +38,13 @@
    1.29 teine saar: kui esimese saare lugu on läbi, tuleb Koidu küla paadisillale võõras paat ja viib Päevasaarele, kus päike ei ole kolm aastat loojunud. Uued on Õhtu sadam, Kadakaväli, Uustalu, Tuletorn ja Õllekelder,
         6. peatükk kolme kõrvallooga, viis vastast ja Pillimees; sinu enda pikk vari paneb langenud magama; kümme nimega eset, Uustalu pulmarong, kullatud esemed; saarel on oma kaart, muusika, pood ja sepikoda;
         link #paevasaar annab valmis kangelase, kellega saab saart kohe proovida; kes andis esimese saare lõpus oma nime ära, jääb nimeta ka pärast lehe avamist; eelmise paiga kohalugu ei tule enam järgmisse paika kaasa;
-        poe kaup läheb keelt vahetades kaasa; vana leht samas seadmes ei viska saare esemeid ära */
+        poe kaup läheb keelt vahetades kaasa; vana leht samas seadmes ei viska saare esemeid ära
+   1.30 esimestesse majadesse saab sisse minna: Elli maja (Koidu küla), Ingeli maja ja Proua kõrts (Õhtu sadam); lävele astudes kaob katus eest, toas on tuli, inimesed ja mööbel, laadimist ei ole;
+        ühest paigast teise viib ainult vajutus (koha nimi, helendav lävi, klahv F või telefoni suur nupp), kõndides ei juhtu midagi; koha nimi hõljub kastita kuldse pealkirjana tee kohal;
+        ülesõidu paat on päris pulmapaat: kere, parras, ahtriaer ja vaht vees; kangelase vari päikese käes on pehmem ja hajub kaugemal; Õhtu sadamas on kõik viis maja (üks jäi 1.29-s vaikselt ära) */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.29', aeg: '26.12.2026' };
+R.versioon = { nr: '1.30', aeg: '26.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -43,7 +43,7 @@ L.tegelased = {
   jaen: { nimi: 'Paadimees Jaen', amet: 'paadimees', vanus: 0, ala: 'kyla', koht: 'sild', teenused: [], kui: { ei: ['jaen_laks'] },
     kirjeldus: 'Toob inimesi saarele. Ei lähe kunagi kaldast kaugemale. Keegi ei mäleta teda nooremana.' },
   kylamees: { nimi: 'Koidu Mihkel', amet: 'peremees', vanus: 47, ala: 'kyla', koht: 'kaev', teenused: [], kirjeldus: 'Ütleb, et küla on väike, aga terve. Ütleb seda iga päev.' },
-  kylanaine: { nimi: 'Koidu Tiiu', amet: 'perenaine', vanus: 44, ala: 'kyla', koht: 'aed', teenused: [], kirjeldus: 'Allikalt tulnud perenaine. Kaasavaraks oli ämber.' },
+  kylanaine: { nimi: 'Koidu Tiiu', amet: 'perenaine', vanus: 44, ala: 'kyla', koht: 'elli_maja', teenused: [], kirjeldus: 'Allikalt tulnud perenaine. Kaasavaraks oli ämber.' },
   kylamees2: { nimi: 'Vana Siim', amet: 'kalur', vanus: 66, ala: 'kyla', koht: 'sild', teenused: [], kirjeldus: 'Käis enne katku iga päev merel. Nüüd parandab terveid võrke.' },
   mina: { nimi: '{nimi}', amet: '', vanus: 0, teenused: [], kirjeldus: '' },
   jutustaja: { nimi: '', amet: '', vanus: 0, teenused: [], kirjeldus: '' },

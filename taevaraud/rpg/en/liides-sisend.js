@@ -43,9 +43,9 @@ U.osad.sisend = L => {
   for (const k of ['touchstart', 'touchmove']) L.kuula(kiht, k, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   L.kuula(L.juur, 'gesturestart', e => e.preventDefault()); L.kuula(L.juur, 'dblclick', e => e.preventDefault());
 
-  /* mis on selle punkti all */
-  const vali = (x, y, varu) => { const a = L.silt(x, y, varu); if (a && a.t !== 'valja') return a; const M = m.M, S = m.S; let b = null; if (M && M.vali) try { b = M.vali(x * L.z, y * L.z, S) || null; } catch (e) { U.viga(e); } return a && !(b && b.t === 'olend') ? a : b; };      // viida ees seisev vastane või inimene on viidast tähtsam
   const maailma = (x, y) => { const M = m.M; if (!M || !M.maailma) return null; const w = M.maailma(x * L.z, y * L.z); return { x: w[0], y: w[1] }; };
+  /* mis on selle punkti all */
+  const vali = (x, y, varu) => { const a = L.silt(x, y, varu); if (a && a.t !== 'valja') return a; const M = m.M, S = m.S; let b = null; if (M && M.vali) try { b = M.vali(x * L.z, y * L.z, S) || null; } catch (e) { U.viga(e); } if (b && b.t === 'olend') return b; if (a || b) return a || b; const w = S && S.lavi && maailma(x, y), v = w && S.lavi(w.x, w.y); return v && v.silt ? { t: 'valja', id: v.id } : null; };      // viida või läve ees seisev vastane, inimene ja asi on tähtsam
   const olend = id => { const S = m.S; return S && S.olendid.find(o => o.id === id); };
   L.tegu = v => { const S = m.S; if (!v || !S) return false; L.heli('klops'); if (v.t === 'maas') return S.korja(v.id); if (v.t === 'valja') return S.valju ? S.valju(v.id) : false; return S.kasuta(v.id); };
   const koputus = (x, y) => { const v = vali(x, y, 18); if (!v) return; if (v.t === 'olend') { const o = olend(v.id); if (!o) return; if (o.kes === 'npc') L.tegu(v); else if (o.kes === 'kuri') { s.lukk = { id: o.id, t: .9 }; L.vaata(o); } return; } L.tegu(v); };
@@ -67,7 +67,7 @@ U.osad.sisend = L => {
   const hiirAlla = (e, x, y) => {
     const S = m.S; if (e.button === 2) { s.parem = true; s.oskV = 6; s.minO = 2; N.parem.el.classList.add('all'); return; } if (e.button !== 0) return; if (e.shiftKey || s.klahv.shift) { s.vasak = { t: 0, laad: 'lyo' }; s.minL = 2; return; }
     const v = vali(x, y, 5); if (v && v.t === 'olend') { const o = olend(v.id); if (o && o.kes === 'kuri') { s.vasak = { t: 0, laad: 'siht', id: o.id }; s.lukk = { id: o.id, t: 4 }; L.vaata(o, 4); return; } if (o && o.kes === 'npc') { L.tegu(v); s.vasak = { t: 0, laad: 'tehtud' }; return; } }
-    if (v && v.t !== 'olend') { s.lukk = null; L.tegu(v); s.vasak = { t: 0, laad: 'tehtud' }; return; } s.lukk = null; const w = maailma(x, y), q = w && (S.valjad || []).find(z => z.sees && Math.hypot(z.x - w.x, z.y - w.y) < (z.r || 1)); if (q) { S.valju(q.id); s.vasak = { t: 0, laad: 'tehtud' }; return; } if (w) S.mine(w.x, w.y); s.vasak = { t: 0, laad: 'mine' };      // kes juba väljapääsu ringis seisab ja sinna klõpsab, see tahab minna
+    if (v && v.t !== 'olend') { s.lukk = null; L.tegu(v); s.vasak = { t: 0, laad: 'tehtud' }; return; } s.lukk = null; const w = maailma(x, y); if (w) S.mine(w.x, w.y); s.vasak = { t: 0, laad: 'mine' };
   };
   const hiirYles = e => { if (e.button === 2 || e.type === 'pointercancel') { s.parem = false; N.parem.el.classList.remove('all'); } if (e.button === 0 || e.type === 'pointercancel') { const v = s.vasak; s.vasak = null; if (v && v.laad === 'mine' && v.juhib && m.S) { m.S.peatu(); } } };
   L.on('lyok', () => { if (s.lukk && !s.vasak) s.lukk = null; });
