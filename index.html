@@ -437,7 +437,7 @@ const REBANE = (() => {
   }
   function liigu(dt) { const q = Math.min(1, dt * 1.1); for (const n in sihis) { const a = olek[n], b = sihis[n]; if (Array.isArray(b)) for (let i = 0; i < b.length; i++) a[i] += (b[i] - a[i]) * q; else olek[n] = n === 'faas' ? b : a + (b - a) * q; } }
   let soojus = null;      // null: ilma ei ole teada, siis on näha ainult kell, päike ja kuu
-  const vota = j => { const o = j && j.current; if (!o || !Number.isFinite(o.weather_code) || !Number.isFinite(o.temperature_2m)) return false; ilm = { kood: o.weather_code, pilv: o.cloud_cover ?? 50, tuul: o.wind_speed_10m ?? 10, lumi: o.snow_depth ?? 0 }; soojus = o.temperature_2m; return true; };
+  const vota = j => { const o = j && j.current; if (!o || !Number.isFinite(o.weather_code) || !Number.isFinite(o.temperature_2m)) return false; const arv = (x, muidu, ulem) => (Number.isFinite(x) ? Math.max(0, Math.min(ulem, x)) : muidu); ilm = { kood: o.weather_code, pilv: arv(o.cloud_cover, 50, 100), tuul: arv(o.wind_speed_10m, 10, 200), lumi: arv(o.snow_depth, 0, 9) }; soojus = o.temperature_2m; return true; };
   const hoid = { loe() { try { return JSON.parse(localStorage.getItem('ilm')); } catch { return null; } }, pane(v) { try { localStorage.setItem('ilm', JSON.stringify(v)); } catch {} } }; let kysitud = 0;
   async function kysi(kordus) {
     if (proov || document.hidden || Date.now() - kysitud < 15 * 6e4) return; const enne = kysitud, stopp = new AbortController(), piir = setTimeout(() => stopp.abort(), 5000); kysitud = Date.now();
@@ -508,10 +508,12 @@ const REBANE = (() => {
       { float u=(gl_FragCoord.x/R.x+.04)/1.08, Y=500.*(1.-y/Mh), dz=((((((((944.71)*u-5566.71)*u+10722.64)*u-8668.39)*u+2857.02)*u-310.88)*u+188.71)-Y)/500.*Mh; c=mix(c,mix(G[0],G[1],clamp((Y-110.)/100.,0.,1.)),(1.-smoothstep(.004,.19,dz))*(1.-.8*pk)); }      // taevas sulab künkaks: sama värv, mis künka serval
       c+=(h2(gl_FragCoord.xy+fract(t))-.5)/200.;
       gl_FragColor=vec4(c,1.); }`;
-  const gl = taevas.getContext('webgl', { antialias:false, alpha:false }); let U = null, taevaP = null, taevaB = null;
-  if (gl) { const s = (t, q) => { const o = gl.createShader(t); gl.shaderSource(o, q); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
+  /* Graafika (WebGL) võib puududa, kaduda keset tööd või tulla tagasi: brauser keelab selle lehel mõneks ajaks, kui videokaart tõrkub. Siis joonistab virmalisi varutaevas ja leht proovib vahepeal uuesti. */
+  const taevaGL = () => taevas.getContext('webgl', { antialias:false, alpha:false }); let gl = taevaGL(), U = null, taevaP = null, taevaB = null;
+  function taevaAlgus() { U = null; if (!gl || gl.isContextLost()) return; const s = (t, q) => { const o = gl.createShader(t); gl.shaderSource(o, q); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
     gl.attachShader(p, s(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }')); gl.attachShader(p, s(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
     if (gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.useProgram(taevaP = p); gl.bindBuffer(gl.ARRAY_BUFFER, taevaB = gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); U = {}; for (const n of ['R', 'S', 'An', 'K', 't', 'V', 'Pa', 'Ku', 'O', 'T', 'P', 'D', 'L', 'B', 'F', 'Pk', 'Kk', 'Fa', 'Tu', 'C', 'G', 'Mh', 'Im', 'Ke', 'Kr', 'Kc', 'Al', 'Z', 'Uk']) U[n] = gl.getUniformLocation(p, n); } }
+  taevaAlgus();
   /* Saba valgusjälg. Saba ots jätab taevasse valgust: iga osake lahkub sabast, tõuseb, kandub ühise tuulega kardina serva poole ja kustub. Osakesed ajalises järjekorras on jälg.
      Midagi ei ole kinni ega arvutata ümber, seepärast ei saa jälg hüpata ega katkeda. Joonistatakse pehmetest valguslaikudest (mitte ribast), nii ei ole tal serva ega volti:
      kuma mööda jälge ja sellest kerkivad kiired, sama muster ja värv mis kardinal. Ühik: ekraani kõrgus, y üles. */
@@ -528,8 +530,9 @@ const REBANE = (() => {
           c=mix(vec3(.16,.95,.62),vec3(.20,.55,.95),smoothstep(.15,.8,e.y)); c=mix(c,vec3(.72,.28,.80),smoothstep(.6,1.5,e.y)); c=mix(vec3(.55,.95,.48),c,smoothstep(.03,.35,u)); }
         float yy=gl_FragCoord.y/R.y; I*=q.y*smoothstep(0.,.3,Al*2.2-u)*max(O,V*mix(.8,.58,L))*(1.+.5*V)*(1.-.62*P*smoothstep(.1,.9,u)*(1.-.6*V))*(1.-Z.a*.8*smoothstep(Uk-.24,Uk+.10,yy))*smoothstep(.20,.32,yy);
         gl_FragColor=vec4(min(c*I,1.)+(fract(sin(dot(gl_FragCoord.xy+u*61.,vec2(12.9898,78.233)))*43758.5453)-.5)/560.,1.); }`;      // müra hoiab nõrgad üleminekud astmeteta
-    if (U) { const s = (t, q) => { const o = gl.createShader(t); gl.shaderSource(o, q); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }; P = gl.createProgram(); gl.attachShader(P, s(gl.VERTEX_SHADER, VS)); gl.attachShader(P, s(gl.FRAGMENT_SHADER, LS)); gl.bindAttribLocation(P, 0, 'a'); gl.bindAttribLocation(P, 1, 'b'); gl.linkProgram(P);
+    function algus() { P = null; laike = 0; if (!U) return; const s = (t, q) => { const o = gl.createShader(t); gl.shaderSource(o, q); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }; P = gl.createProgram(); gl.attachShader(P, s(gl.VERTEX_SHADER, VS)); gl.attachShader(P, s(gl.FRAGMENT_SHADER, LS)); gl.bindAttribLocation(P, 0, 'a'); gl.bindAttribLocation(P, 1, 'b'); gl.linkProgram(P);
       if (gl.getProgramParameter(P, gl.LINK_STATUS)) { B = gl.createBuffer(); E = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, E); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); for (const n of ['R', 'Z', 't', 'V', 'O', 'P', 'L', 'Al', 'Uk']) Q[n] = gl.getUniformLocation(P, n); } else P = null; }
+    algus();
     // sama müra mis varjutajal: kiired on jäljel ja kardinal ühes mustris
     const h1 = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); }, n1 = x => { const i = Math.floor(x), f = x - i, g = f * f * (3 - 2 * f), a = h1(i); return a + (h1(i + 1) - a) * g; }, f1 = x => n1(x) * .55 + n1(x * 2.3 + 7) * .3 + n1(x * 5.1 + 3) * .15;
     const laik = (x, y, a, b, c, d, u, w, liik) => { if (laike >= MAX || w < .002) return; let o = laike++ * 4 * T; for (let g = 0; g < 4; g++) { const ex = g & 1 ? 1 : -1, ey = g & 2 ? d : c; V[o] = x + ex * a; V[o + 1] = y + ey * b; V[o + 2] = ex; V[o + 3] = ey; V[o + 4] = u; V[o + 5] = w; V[o + 6] = liik; o += T; } };
@@ -575,9 +578,28 @@ const REBANE = (() => {
       gl.uniform2f(Q.R, taevas.width, taevas.height); gl.uniform4fv(Q.Z, o.z); for (const [n, x] of [['t', aeg], ['V', tuli], ['O', o.oo], ['P', o.pilv], ['L', o.valge], ['Al', ilmub], ['Uk', infoY]]) gl.uniform1f(Q[n], x); gl.drawElements(gl.TRIANGLES, laike * 6, gl.UNSIGNED_SHORT, 0); gl.disableVertexAttribArray(1); gl.disable(gl.BLEND);
     }
     const koht = u => { const q = Math.max(0, Math.min(kogus - 1.001, u * (N - 1))), i = q | 0, f = q - i, b = Math.min(kogus - 1, i + 1), gx = X[b] - X[i], gy = Y[b] - Y[i], l = Math.hypot(gx, gy) || 1; return [(X[i] + gx * f) * H, (1 - Y[i] - gy * f) * H, gy / l, gx / l, u]; };
-    return { arvuta, joonista, koht };
+    /* Varutaevas ilma WebGL-ita: sama kardin ja sama jälg püstiste valgusribadena väiksel lõuendil, brauser venitab need pehmeks */
+    let varu = null, riba = null, laiguke = null;
+    function varutaevas() {
+      if (U) { if (varu) varu.style.display = 'none'; return; }
+      if (!varu) { varu = document.createElement('canvas'); varu.id = 'varutaevas'; varu.style.height = '100%'; varu.setAttribute('aria-hidden', 'true'); taevas.after(varu); const teha = (w, h, f) => { const e = document.createElement('canvas'); e.width = w; e.height = h; f(e.getContext('2d')); return e; };
+        riba = teha(16, 128, q => { const g = q.createLinearGradient(0, 0, 0, 128), kulg = q.createLinearGradient(0, 0, 16, 0); [[0, '40,60,170,0'], [.35, '45,110,190,.16'], [.72, '30,215,125,.58'], [.90, '60,245,130,.95'], [1, '50,235,125,0']].forEach(([z, k]) => g.addColorStop(z, `rgba(${k})`)); q.fillStyle = g; q.fillRect(0, 0, 16, 128); [[0, 0], [.5, 1], [1, 0]].forEach(([z, k]) => kulg.addColorStop(z, `rgba(0,0,0,${k})`)); q.globalCompositeOperation = 'destination-in'; q.fillStyle = kulg; q.fillRect(0, 0, 16, 128); });
+        laiguke = teha(32, 32, q => { const g = q.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(190,250,190,.9)'); g.addColorStop(.4, 'rgba(110,240,170,.35)'); g.addColorStop(1, 'rgba(60,230,160,0)'); q.fillStyle = g; q.fillRect(0, 0, 32, 32); }); }
+      const h = 270, w = Math.round(h * W / H), q = varu.getContext('2d'); varu.style.display = ''; if (varu.width !== w || varu.height !== h) { varu.width = w; varu.height = h; }
+      const o = olek, g = q.createLinearGradient(0, h, 0, 0), C = n => o.v.slice(n * 3, n * 3 + 3);      // taevas samade värvidega, mis varjutajas
+      for (let i = 0; i <= 10; i++) { const y = .2 + i * .08, m = sega(sega(sega(C(0), C(1), S(.22, .36, y)), C(2), S(.34, .60, y)), C(3), S(.55, 1, y)); g.addColorStop(Math.min(1, y), `rgb(${m.map(z => Math.max(0, Math.min(255, z * 255)) | 0)})`); }
+      q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.fillStyle = g; q.fillRect(0, 0, w, h); const pk = o.pk > -2 && o.pilv < .9 ? o.paike : null; if (pk) { const x = pk[0] * w, y = h - pk[1] * h, e = q.createRadialGradient(x, y, 0, x, y, h * .22); e.addColorStop(0, 'rgba(255,252,235,1)'); e.addColorStop(.14, 'rgba(255,248,222,1)'); e.addColorStop(.19, 'rgba(255,232,190,.5)'); e.addColorStop(1, 'rgba(255,225,180,0)'); q.fillStyle = e; q.fillRect(0, 0, w, h); }
+      const valgus = Math.max(o.oo, tuli * .7) * (.52 + .3 * tuli); if (valgus < .02) return; q.globalCompositeOperation = 'lighter'; const kate = 1 - .72 * o.pilv * (1 - .6 * tuli);
+      for (const [nihe, tugev, korgus] of [[0, 1, .42], [.13, .5, .34]]) for (let x = -3; x < w + 3; x += 3) { const X0 = x / h, d = ankur.x - X0; if (d < -.02 || d > ilmub * 1.6) continue; const y = kardinaY(X0) + nihe, z = f1(X0 * 9 + aeg * .06 + nihe * 40), m = korgus * (.7 + .6 * f1(X0 * 5 - aeg * .08)) * h; q.globalAlpha = Math.min(1, valgus * kate * tugev * S(.02, .30, d) * (.12 + 1.1 * z * z) * (1 + .5 * tuli)); q.drawImage(riba, x - 6, h - y * h - m * .92, 12, m); }
+      for (let i = 1; i < kogus && A[i] < ELU * .84; i += 2) { const v = Math.min(1, A[i] / ELU), x = X[i] * h, y = h - Y[i] * h, m = (.05 + .26 * S(.02, .5, v)) * h, kustub = 1 - S(.42, .84, v), dx = Math.min(1, Math.abs(X[i] - X[Math.max(0, i - 2)]) * h / 2 + .12); q.globalAlpha = Math.min(1, valgus * (1 - .45 * o.pilv) * kustub * S(.0, .15, v) * .20 * dx); q.drawImage(riba, x - 7, y - m * .92, 14, m); const r = (3 + 9 * S(0, .2, v)) * h / 420 * 1.6; q.globalAlpha = valgus * kustub * .10 * (1 - .8 * S(.08, .5, v)); q.drawImage(laiguke, x - r, y - r, 2 * r, 2 * r); }
+      q.globalAlpha = 1; q.globalCompositeOperation = 'source-over';
+    }
+    return { algus, arvuta, joonista, koht, varutaevas };
   })();
-  if (!U) taevas.style.display = 'none';
+  const naitaTaevas = () => { taevas.style.display = U ? '' : 'none'; }; naitaTaevas();
+  taevas.addEventListener('webglcontextlost', e => { e.preventDefault(); U = null; lint.algus(); naitaTaevas(); if (rahulik.matches) joonista(0); });
+  const taevasTagasi = () => { taevaAlgus(); lint.algus(); naitaTaevas(); if (U) taevaSuurus(); if (rahulik.matches) joonista(0); }; taevas.addEventListener('webglcontextrestored', taevasTagasi);
+  if (!gl) { let n = 0; const proovi = setInterval(() => { if (document.hidden) return; gl = taevaGL(); if (gl) { clearInterval(proovi); taevasTagasi(); } else if (++n > 11) clearInterval(proovi); }, 15e3); }      // keeld kestab tavaliselt paar minutit
 
   /* Sädemed saba otsast ja lumehelbed */
   const c = ees.getContext('2d'), sademed = [], j = Math.random, lumi = Array.from({ length: 260 }, (_, i) => { const l = i < 16 ? j() * .35 : j() ** 2.1; return { x: j(), y: j(), l, r: .8 + l * 2.7, v: .012 + l * .030, f: j() * 6 }; }), vihm = Array.from({ length: 230 }, () => { const l = j(); return { x: j(), y: j(), l, v: .72 + l * .62 }; }), udu = Array.from({ length: 7 }, (_, i) => ({ x: j(), y: .50 + i * .035, r: .35 + j() * .3, v: .004 + j() * .006 }));
@@ -1151,6 +1173,7 @@ const REBANE = (() => {
     if (U) { const f = taevas.height / H; gl.useProgram(taevaP); gl.uniform2f(U.R, taevas.width, taevas.height); gl.bindBuffer(gl.ARRAY_BUFFER, taevaB); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform2f(U.S, s.x * f, (H - s.y) * f); gl.uniform2f(U.An, ankur.x, ankur.y); gl.uniform2f(U.K, k.x, 1 - k.y); gl.uniform1f(U.t, aeg); gl.uniform1f(U.V, tuli); const o = olek; gl.uniform3fv(U.C, o.v); gl.uniform3fv(U.G, uduvarv); gl.uniform1f(U.Mh, maaK / H); gl.uniform4fv(U.Z, o.z); infoY += (infoAll - vihjeAll / H - infoY) * (dt ? Math.min(1, dt * 2) : 1); gl.uniform1f(U.Uk, infoY); gl.uniform2fv(U.Pa, o.paike); gl.uniform2fv(U.Ku, o.kuu);
       for (const [n, v] of [['O', o.oo], ['T', o.taht], ['P', o.pilv], ['D', o.tume], ['L', o.valge], ['B', o.kaar], ['F', valk], ['Pk', o.pk], ['Kk', o.kk], ['Fa', o.faas * RAD], ['Tu', .012], ['Ke', keha.ke], ['Kr', nyyd() / 36e5 % 24], ['Kc', keri], ['Al', ilmub]]) gl.uniform1f(U[n], v);
       const [l1, l2] = lained; gl.uniform4f(U.Im, l1 ? l1.a : 0, l1 ? l1.s : 0, l2 ? l2.a : 0, l2 ? l2.s : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); lint.joonista(dt); }
+    lint.varutaevas();
     c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
     jaljed(dt); hunnikud(dt); lendlejad(s, dt); ilmastik(dt);
     if (dt && Math.random() < dt * 5) sade(s.x, s.y, 1);
