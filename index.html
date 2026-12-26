@@ -689,7 +689,7 @@ const REBANE = (() => {
           const kulg = Math.abs(b[0] - a[0]) / Math.max(.001, L[n] - L[n - 1]), kiir = .55 + .45 * Math.sin(x0 * .061 + aeg * .7) * Math.sin(x0 * .023 - aeg * .4), h = H * (.10 + .13 * kiir) * w * PEHME(kinni(t * 2.6 + .12)), sinine = kinni((silm - y) / (H * .62)), s1 = 64 + 22 * t;
           if (nr % 3 === 0) { g.globalAlpha = Math.min(1, A * .27 * (1 - .75 * sinine)); g.drawImage(kuma1, x - s1 / 2, y - s1 / 2, s1, s1); g.globalAlpha = Math.min(1, A * .27 * (.12 + sinine)); g.drawImage(kuma2, x - s1 / 2, y - s1 / 2, s1, s1); }
           const s2 = 22 + 12 * Math.min(1, t); g.globalAlpha = Math.min(1, A * .136 * (.6 + .5 * kiir)); g.drawImage(kuma1, x - s2 / 2, y - s2 / 2, s2, s2);
-          if (nr % 2 === 0) { g.globalAlpha = Math.min(1, A * (.16 + .84 * kulg) * (.32 + .64 * kiir) * .9); g.drawImage(kiirepilt, x - 15, y - h, 30, h * 1.05); }      // laius on kolm vahet: kiirte summa on ühtlane
+          const kk = PEHME(kinni((kulg - .12) / .7)); if (kk > .01) { g.globalAlpha = Math.min(1, A * kk * (.16 + .32 * kiir) * .9); g.drawImage(kiirepilt, x - 15, y - h, 30, h * 1.05); }      // järsul lõigul kiiri ei ole: nende alumised servad jääksid ristitriipudena näha
         }
       }
     }
