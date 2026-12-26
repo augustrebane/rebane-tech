@@ -20,7 +20,8 @@ U.osad.sildid = L => {
     if (taht) { x.fillStyle = varv; x.save(); x.translate(12, hh / 2); for (let i = 0; i < 4; i++) { x.rotate(TAU / 8); x.fillRect(-1, -5, 2, 10); } x.restore(); }
     x.font = f; x.textBaseline = 'middle'; x.fillStyle = 'rgba(0,0,0,.8)'; x.fillText(tekst, 8 + taht, hh / 2 + 2); x.fillStyle = varv; x.fillText(tekst, 8 + taht, hh / 2 + 1); return (puhver[k] = { q, w, h: hh, pad });
   };
-  const pane = (s, x, y, a, k) => { if (a != null && a < 1) c.globalAlpha = a; const w = s.q.width / dpr * (k || 1), h = s.q.height / dpr * (k || 1); c.drawImage(s.q, Math.round((x - w / 2) * dpr) / dpr, Math.round((y - h / 2) * dpr) / dpr, w, h); if (a != null && a < 1) c.globalAlpha = 1; };
+  /* nimi, mis jääks ajutise kirja (teade, pealkiri, bossi sõnad) alla, on seni peaaegu nähtamatu */
+  let kirjad = []; const pane = (s, x, y, a, k) => { if (kirjad.length && kirjad.some(q => x - s.w / 2 < q.right && x + s.w / 2 > q.left && y - s.h / 2 < q.bottom && y + s.h / 2 > q.top)) a = (a == null ? 1 : a) * .08; if (a != null && a < 1) c.globalAlpha = a; const w = s.q.width / dpr * (k || 1), h = s.q.height / dpr * (k || 1); c.drawImage(s.q, Math.round((x - w / 2) * dpr) / dpr, Math.round((y - h / 2) * dpr) / dpr, w, h); if (a != null && a < 1) c.globalAlpha = 1; };
 
   /* ---------- Väljapääsu teeviit: nool näitab, kuhu tee läheb. Viidal saab klõpsata (S.valju) ---------- */
   const viit = (tekst, nurk, on, leek) => {      // leek: 1 põhilugu, 0 kõrvallugu, kui jälgitava ülesande tee läheb siit; muidu null
@@ -91,17 +92,15 @@ U.osad.sildid = L => {
     if (d < bd) { bd = d; b = a; } } return b; };
   const d0 = (a, px, py) => px >= a.x && px <= a.x + a.w && py >= a.y && py <= a.y + a.h;
 
-  /* boss või nimega koletis räägib: rida hõljub tema kohal; kui teda näha ei ole, siis ekraani ülaosas */
-  const ytl = []; L.on('utlus', e => { if (!e.tekst || !L.kihtTeated) return; for (const q of ytl.splice(0)) q.el.remove(); const el = U.h('div.tr-utlus', { klass: 'l-' + (e.laad || ''), role: 'status' }, e.laad === 'nimega' || !(m.S && m.S.boss) ? U.h('b', e.nimi || '') : null, U.h('span', e.tekst)); L.kihtTeated.append(el); ytl.push({ el, oid: e.oid, jutt: e.laad === 'jutt', t: 0, T: piira(2.4 + String(e.tekst).length * .052, 3.4, 7.5), x: null }); });
+  /* boss või nimega koletis räägib: sõnad on all nagu subtiitrid (telefonis kirjade kohas, vt L.kirjakast), seal ei kata need bossi ega kangelast. L.ytlusKast() → kus need praegu on */
+  const ytl = []; L.ytlusOota = () => { for (const q of ytl) q.paus = 1; }; L.ytlusUuesti = () => { for (const q of ytl) q.y = null; }; L.ytlusKast = () => { const q = ytl.find(z => z.y != null && !z.paus && z.el.style.visibility !== 'hidden'); if (!q) return null; const w = q.el.offsetWidth, h = q.el.offsetHeight; return { left: q.x - w / 2, right: q.x + w / 2, top: q.y, bottom: q.y + h }; }; L.on('utlus', e => { if (!e.tekst || !L.kihtTeated) return; for (const q of ytl.splice(0)) q.el.remove(); const el = U.h('div.tr-utlus', { klass: 'l-' + (e.laad || ''), role: 'status' }, e.laad === 'nimega' || !(m.S && m.S.boss) ? U.h('b', e.nimi || '') : null, U.h('span', e.tekst)); L.kihtTeated.append(el); ytl.push({ el, oid: e.oid, jutt: e.laad === 'jutt', t: 0, T: piira(2.4 + String(e.tekst).length * .052, 3.4, 7.5), x: null }); });
   L.igal(dt => {
     let tuhm = false; for (let i = ytl.length - 1; i >= 0; i--) {
       const q = ytl[i], S = m.S, su = L.avatud || !S; q.el.style.visibility = su ? 'hidden' : ''; if (!S || L.ekraaniNimi) { q.el.remove(); ytl.splice(i, 1); continue; } if (su) continue; q.t += dt; if (q.t > q.T) { q.el.remove(); ytl.splice(i, 1); continue; }
-      const o = S.olendid.find(z => z.id === q.oid), w = q.el.offsetWidth, h = q.el.offsetHeight, p = o && m.M && m.M.ekraanil ? L.ekr(o.x, o.y, (o.korgus || 1.75) * (o.m || 1) + .55 + (o.z || 0)) : null, naha = p && p[0] > -40 && p[0] < W + 40 && p[1] > -20 && p[1] < H, yla = L.sihiY ? L.sihiY() : 70; let x = naha ? p[0] : W / 2, y = naha ? p[1] - h : H * .24; const pv = L.puude && L.pysti ? 62 : 6, vv = L.pysti && L.juur.classList.contains('koosriba') && L.juur.classList.contains('koosvasak') ? 60 : 6; x = piira(x, w / 2 + vv, Math.max(w / 2 + vv, W - w / 2 - pv));      // telefonis on paremas servas nupud ja koos mängides vasakus sõbrad
-      // rõhtsas vaates on sõnad all nagu subtiitrid: seal ei kata need bossi
-      if (!L.pysti) { if (!q.all) { q.all = 1; q.el.classList.add('all'); continue; } x = W / 2 + (L.puude && L.kangiKoht ? (L.kangiKoht.x < W / 2 ? -94 : 94) : 0); y = H - h - (L.puude ? 10 : 92); }
-      else if (q.jutt) { x = Math.max(W / 2, w / 2 + vv); y = Math.min(H * .61, (L.puude && L.nupud ? L.nupud.elu.el.offsetTop : H - 92) - 8) - h; }      // koos mängides kuuldud vestlus (koos-lugu.js): kangelase all, jookide kohal; jälgija ja rääkijad jäävad näha
-      else { y = piira(y, yla, Math.max(yla, H * .62 - h)); const ta = L.teateAla ? L.teateAla() : null; if (ta && y + h > ta[0] - 4 && y < ta[1] + 4) { if (ta[1] + 4 + h < H * .7) y = ta[1] + 4; else tuhm = true; } }      // teadete kaartidele lause peale ei lähe
-      if (q.x == null) { q.x = x; q.y = y; } else { const k = Math.min(1, dt * 9); q.x += (x - q.x) * k; q.y += (y - q.y) * k; } q.el.style.transform = 'translate(' + (q.x - w / 2).toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; q.el.style.opacity = Math.min(1, q.t * 4, (q.T - q.t) * 2.2).toFixed(2);
+      if (q.paus) { q.el.style.opacity = 0; if (L.pealkiriEes && L.pealkiriEes()) continue; q.paus = 0; q.T += .4; q.t = 0; } if (q.y == null && L.puude && L.pealkiriEes && L.pealkiriEes()) { q.t = 0; continue; }      // telefonis on suur pealkiri samas kohas: sõnad tulevad kohe pärast seda
+      if (!q.all) { q.all = 1; q.el.classList.add('all'); continue; } if (q.y == null) { const K = L.puude && L.kirjakast ? L.kirjakast() : null; q.k = K; q.el.style.maxWidth = K ? Math.round(K.p - K.v) + 'px' : ''; }
+      const w = q.el.offsetWidth, h = q.el.offsetHeight; if (q.y == null) { const y = !q.k ? H - h - 92 : L.kirjakoht(h, q.el); q.tuhm = y == null; q.y = y == null ? q.k.b - h : y; } tuhm = tuhm || q.tuhm; q.x = q.k ? (q.k.v + q.k.p) / 2 : W / 2;
+      q.el.style.transform = 'translate(' + (q.x - w / 2).toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; q.el.style.opacity = Math.min(1, q.t * 4, (q.T - q.t) * 2.2).toFixed(2);
     } if (L.teatedTuhmiks) L.teatedTuhmiks(tuhm);
   });
   /* kellel on midagi öelda: kootud täht pea kohal (kuldne põhiloo, hele muu jutu jaoks) */
@@ -115,7 +114,7 @@ U.osad.sildid = L => {
     if (L.avatud && L.t % .25 > dt && !puhas) return;                        // paneeli all ei ole vaja iga kaadrit
     puhas = false; const me = S.me, su = ((M.kaamera && M.kaamera.suum) || 1) / L.z, o0 = L.ekr(me.x, me.y, 0), g0 = R.geo.ekraanil(me.x, me.y, 0); nx = o0[0] - g0[0] * su; ny = o0[1] - g0[1] * su; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); alad.length = 0;
     const E = (x, y, z) => { const p = R.geo.ekraanil(x, y, z || 0); return [p[0] * su + nx, p[1] * su + ny]; };
-    lt -= dt; if (lt <= 0) { lt = .12; otsi(S); }
+    lt -= dt; if (lt <= 0) { lt = .12; otsi(S); } kirjad = L.kirjakastid ? L.kirjakastid() : [];
     if (L.teejuht) L.teejuht(c, E, su, dt);
     const juhtO = L.juhtOlend ? L.juhtOlend() : null, juhtV = L.juhtValju ? L.juhtValju() : null;
     // eluribad ja nimed

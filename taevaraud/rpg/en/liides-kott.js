@@ -27,7 +27,7 @@ U.osad.kott = L => {
   };
 
   /* kas ese on parem kui seljas olev (sama nool mis poe kaubal). Vastused jäävad meelde, kuni kangelane ja tema varustus on samad */
-  let pv = '', pm = new Map(); const paremaks = () => { const K = m.K, v = JSON.stringify([K.id, K.tase, K.om, K.osk, K.nupud, K.varustus]); if (v !== pv) { pv = v; pm = new Map(); } return e => { if (e.tundmatu || !L.pesad(e).length) return 0; const k = JSON.stringify(e); if (!pm.has(k)) { const q = L.vordlus(e); pm.set(k, q && q.parem ? 1 : 0); } return pm.get(k); }; };
+  let pv = '', pm = new Map(); const paremaks = () => { const K = m.K, v = JSON.stringify([K.id, K.tase, K.om, K.osk, K.nupud, K.parem, K.suur, K.varustus]); if (v !== pv) { pv = v; pm = new Map(); } return e => { if (e.tundmatu || !L.pesad(e).length) return 0; const k = JSON.stringify(e); if (!pm.has(k)) { const q = L.vordlus(e); pm.set(k, q && q.parem ? 1 : 0); } return pm.get(k); }; };
   /* mida võib veel vaja minna: miks sepa kiirvalik seda eset ei võta (R.loot.sepp.hoia; sama mälu mis noolel) */
   L.onParem = e => !!paremaks()(e);
   L.hoia = e => { paremaks(); const k = 'v' + JSON.stringify(e); if (!pm.has(k)) pm.set(k, R.loot.sepp.hoia(m.K, e)); return pm.get(k); };

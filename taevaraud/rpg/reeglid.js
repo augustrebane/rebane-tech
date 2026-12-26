@@ -201,7 +201,8 @@ Q.paranda = K => {
   let om = (n.tase - 1) * 5; for (const o of OM) { const x = Math.round(R.piira(R.arv(K.om && K.om[o], 0, 999, C.om[o]) - C.om[o], 0, om)); n.om[o] = C.om[o] + x; om -= x; } n.omPunkte = om;
   const lisa = Math.round(R.arv(K.lisaOsk, 0, 20, 0)); let osk = n.tase + lisa; if (lisa) n.lisaOsk = lisa;                      // lisaOsk = ülesannete eest saadud oskuspunktid
   for (const id in (K.osk && typeof K.osk === 'object' ? K.osk : {})) { const o = R.oskused && R.oskused[id]; if (!o || o.klass !== K.klass) continue; const a = Math.round(R.piira(R.arv(K.osk[id], 0, o.max, 0), 0, osk)); if (a > 0) { n.osk[id] = a; osk -= a; } } n.oskPunkte = osk;
-  n.nupud = [0, 1, 2, 3, 4, 5].map(i => { const id = Array.isArray(K.nupud) ? K.nupud[i] : null; return id && n.osk[id] && !R.oskused[id].passiivne ? id : null; });
+  const nupp = id => (typeof id === 'string' && n.osk[id] > 0 && !R.oskused[id].passiivne ? id : null); n.nupud = [0, 1, 2, 3, 4, 5].map(i => nupp(Array.isArray(K.nupud) ? K.nupud[i] : null));
+  if (K.parem === null || nupp(K.parem)) n.parem = K.parem; if (nupp(K.suur)) n.suur = K.suur;      // enne versiooni 1.28 neid ei olnud: parem hiirenupp kasutas esimest nuppu, suur nupp lõi (Q.nupul)
   const ese = e => (e && typeof e === 'object' && typeof e.b === 'string' ? e : null);
   if (K.varustus && typeof K.varustus === 'object') for (const p in n.varustus) n.varustus[p] = ese(K.varustus[p]);
   n.kott = Array.isArray(K.kott) ? K.kott.filter(q => q && ese(q.e) && q.x >= 0 && q.y >= 0) : []; n.taaler = Math.floor(R.arv(K.taaler, 0, 1e9, 0)); n.raskus = Math.round(R.arv(K.raskus, 0, 2, 0)); n.aeg = R.arv(K.aeg, 0, 1e9, 0); if (K.viimati) n.viimati = R.arv(K.viimati, 0, 1e14, 0);
@@ -238,9 +239,22 @@ Q.nulliHind = K => (K.tase <= 5 ? 0 : Math.round(8 * Math.pow(K.tase, 1.5) / 10)
 Q.nulli = (K, mis) => {
   const h = Q.nulliHind(K); if (num(K.taaler) < h) return { ok: false, miks: 'Vaja on ' + h + ' taalrit.', hind: h };
   const C = Q.KLASS[K.klass]; K.taaler -= h;
-  if (mis !== 'om') { for (const id in K.osk) K.oskPunkte += num(K.osk[id]); K.osk = {}; K.nupud = [null, null, null, null, null, null]; }
+  if (mis !== 'om') { for (const id in K.osk) K.oskPunkte += num(K.osk[id]); K.osk = {}; K.nupud = [null, null, null, null, null, null]; delete K.parem; delete K.suur; }
   if (mis !== 'osk') for (const o of OM) { K.omPunkte += Math.max(0, K.om[o] - C.om[o]); K.om[o] = C.om[o]; }
   return { ok: true, hind: h };
+};
+/* Mis oskus on nupul. 0–5: klahvid 1–6 ja telefoni kaar · 6: parem hiirenupp (K.parem) · 7: telefoni suur nupp (K.suur; tühjana tavaline löök).
+   Kuni paremale nupule ei ole midagi pandud, on seal sama oskus mis esimesel. Kuuel nupul on iga oskus ühe korra, paremal ja suurel võib olla sama oskus mis mõnel neist. */
+Q.nupul = (K, i) => (i === 6 ? (K.parem === undefined ? K.nupud[0] : K.parem) : i === 7 ? K.suur : K.nupud[i]) || null;
+/* Paneb oskuse nupule (id = null teeb nupu tühjaks). kust: nupp, millelt ta tuli. Siis vahetavad nad kohad; ainult parema ja suure nupuga nii, et kui vahetuseks midagi ei ole (seal oli tavaline löök või sama oskus on juba mujal), jääb oskus ka vanale nupule.
+   Nupult nupule tõstes ei jää nii ükski oskus nuputa. */
+Q.nupule = (K, i, id, kust) => {
+  id = id || null; if (!(i >= 0 && i < 8) || (id && !(K.osk[id] >= 1 && R.oskused[id] && !R.oskused[id].passiivne))) return false;
+  if (K.parem === undefined && K.nupud[0]) K.parem = K.nupud[0];      // esimese muutuse järel on parem nupp omaette: numbreid ümber tõstes ta enam ei muutu
+  const vana = Q.nupul(K, i), sea = (n, v) => { if (n === 6) K.parem = v; else if (n === 7) K.suur = v; else K.nupud[n] = v; };
+  if (i < 6) { const j = id ? K.nupud.indexOf(id) : -1; if (j >= 0) K.nupud[j] = vana; } sea(i, id);
+  if (id && kust !== i && (kust > 5 || i > 5) && kust >= 0) { if (vana && vana !== id && !K.nupud.includes(vana)) sea(kust, vana); else if (kust === 7) K.suur = null; }
+  return true;
 };
 /* Oskuse tekst liidesele: read järjekorras */
 Q.oskuseTekst = (K, id, A) => {

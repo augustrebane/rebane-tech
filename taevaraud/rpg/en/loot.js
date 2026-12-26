@@ -314,7 +314,7 @@ const TUNDMATU_N = 15, kannaTekst = e => 'it will speak for itself after ' + Mat
 L.tugevus = K => {
   const Q = R.reeglid, A = Q && Q.arvuta ? Q.arvuta(K) : L.lihtArvuta(K), ra = Math.min(75, num(A.vastu && A.vastu.raud)), el = A.vastu ? (['tuli', 'kylm', 'pikne', 'myrk', 'hing'].reduce((s, l) => s + num(A.vastu[l]), 0) / 5) : 0, sisse = (.62 * (1 - ra / 100) + .38 * (1 - el / 100)) * (1 - num(A.vahem) / 100) * (1 - num(A.vaist) / 100) * (1 - .75 * num(A.blokk) / 100);
   let o = 0; if (A.oalus) for (const l in A.oalus) o += (A.oalus[l][0] + A.oalus[l][1]) / 2 * num(A.kord[l]); o *= (1 + num(A.krit) / 100 * (num(A.kritk) - 100) / 100) * (K.klass === 'noid' ? num(A.loits) || 1 : 1 + (num(A.kiirusK) - 1) * .5) * (1 + num(A.taast) / 160);
-  let os = 0, n = 0; for (const id of K.nupud || []) if (id && A.osk && A.osk[id]) { n++; const x = (A.oskm && A.oskm[id]) || {}; os += (1 + num(x.kahju) / 100) * (1 + num(x.lask) * .3) * (1 + num(x.ala) / 250) * (1 + .09 * A.osk[id]); } if (n) o *= os / n;
+  let os = 0, n = 0; for (const id of new Set((K.nupud || []).concat(K.parem, K.suur))) if (id && A.osk && A.osk[id]) { n++; const x = (A.oskm && A.oskm[id]) || {}; os += (1 + num(x.kahju) / 100) * (1 + num(x.lask) * .3) * (1 + num(x.ala) / 250) * (1 + .09 * A.osk[id]); } if (n) o *= os / n;
   return { kahju: num(A.dps), osk: o, vastup: num(A.elu) / Math.max(.05, sisse) * (1 + num(A.eluT) * 6 / Math.max(1, num(A.elu))), elu: num(A.elu), vagi: num(A.vagi), liik: num(A.liik), A };
 };
 /* Varuarvutus, kui reegleid ei ole laaditud */

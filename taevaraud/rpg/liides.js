@@ -18,7 +18,7 @@
    Lisaks simulatsiooni sündmustele kuulab liides: saabus, teekivi, malestus { ese, osa }, yl { liik, … }, utlus { oid, nimi, tekst, laad } (boss räägib), korjas { mark | tooraine | ese | taaler }. */
 (function (G) {
 const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
-U.JRK = ['sildid', 'ylesanded', 'hud', 'sisend', 'ese', 'lava', 'kott', 'kangelane', 'saar', 'kaart', 'paik', 'raamat', 'kyla', 'sepp', 'konto', 'koos', 'ekraanid'];
+U.JRK = ['sildid', 'ylesanded', 'hud', 'sisend', 'nupud', 'ese', 'lava', 'kott', 'kangelane', 'saar', 'kaart', 'paik', 'raamat', 'kyla', 'sepp', 'konto', 'koos', 'ekraanid'];
 U.viga = e => { U.viimaneViga = e; if (typeof console !== 'undefined') console.error('liides:', e && e.stack || e); };
 
 /* ---------- DOM ---------- */
@@ -114,7 +114,7 @@ U.loo = (konteiner, mang) => {
   L.paneel = () => ava;
   L.ava = (nimi, andmed) => {
     const p = L.paneelid[nimi]; if (!p) return false; if (L.ekraaniNimi && !p.ekraanil) return false; if (!p.ekraanil && !mang.K) return false;
-    const vana = ava; if (vana && vana.nimi === nimi && !andmed) return true; const vaikselt = !!vana; if (vana) sulge(true);
+    const vana = ava; if (vana && vana.nimi === nimi && !andmed) return true; const vaikselt = !!vana; if (vana) sulge(true); else if (L.kaardid.some(q => q.kerge)) L.kaardidKinni(true);
     if (L.vabasta) L.vabasta(); L.heli(vaikselt ? 'klops' : 'ava'); L.lukusta(vaikselt ? 90 : 200);
     const taust = h('div.tr-kiht.tr-varjuta', { style: 'pointer-events:auto' + (vaikselt ? ';animation:none' : '') }), O = ava = { nimi, p, andmed: andmed || {}, taust, tyhista: [], el: null };
     taust.addEventListener('click', e => { if (e.target === taust && !p.kindel) L.klops(() => L.sulge())(e); });
@@ -138,7 +138,7 @@ U.loo = (konteiner, mang) => {
   /* ---------- Kaardikiht paneelide kohal (esemekaart, küsimus) ---------- */
   /* kui kaart kaob, on sõrme all kohe see, mis oli tema taga (akna rist, koti ese): telefonis on siis hetk vaikust ja L.samas(L.kaartKinni) tunneb teise koputuse ära */
   L.kaartKinni = -1e9; const kadus = () => { L.kaartKinni = nyyd(); L.lukusta(L.puude ? 450 : 140); };
-  L.kaardile = (el, o) => { o = o || {}; const algus = nyyd(), k = h('div.tr-kiht.tr-kaardikiht', { style: 'pointer-events:auto', onclick: e => { if (e.target === k && !o.kindel && !L.samas(algus)) L.klops(() => L.kaardidKinni())(e); } }, el), z = { k, sulgus: o.sulgus }; L.kaardid.push(z); kiht.kaardid.appendChild(k); L.lukusta(140); return () => { const i = L.kaardid.indexOf(z); if (i >= 0) { L.kaardid.splice(i, 1); k.remove(); kadus(); if (z.sulgus) z.sulgus(); } }; };
+  L.kaardile = (el, o) => { o = o || {}; const algus = nyyd(), k = h('div.tr-kiht.tr-kaardikiht', { style: 'pointer-events:auto', onclick: e => { if (e.target === k && !o.kindel && !L.samas(algus)) L.klops(() => L.kaardidKinni())(e); } }, el), z = { k, sulgus: o.sulgus, kerge: o.kerge }; L.kaardid.push(z); kiht.kaardid.appendChild(k); L.lukusta(140); return () => { const i = L.kaardid.indexOf(z); if (i >= 0) { L.kaardid.splice(i, 1); k.remove(); kadus(); if (z.sulgus) z.sulgus(); } }; };
   L.kaardidKinni = koik => { let oli = false; while (L.kaardid.length) { const z = L.kaardid.pop(); z.k.remove(); oli = true; if (z.sulgus) z.sulgus(); if (!koik) break; } if (oli) kadus(); return oli; };
   /* küsimus kahe nupuga */
   L.kysi = (pealkiri, tekst, jah, fn, o) => { o = o || {}; const algus = nyyd(), kinni = L.kysikast(h('div.tr-kysi', { 'aria-label': pealkiri }, h('h3', pealkiri), h('p', tekst), h('div.tr-nupud', L.nupp(o.ei || 'Ei', () => { if (!L.samas(algus)) kinni(); }, { klass: o.ei ? '' : 'ei' }), L.nupp(jah, () => { if (L.samas(algus)) return; kinni(); fn(); }, Object.assign({ pea: 1, kindel: 1 }, o.nupp))))); return kinni; };

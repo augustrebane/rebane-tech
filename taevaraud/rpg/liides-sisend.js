@@ -12,7 +12,7 @@ U.osad.sisend = L => {
   const suund = (dx, dy) => { const w = R.geo.maailma(dx, dy), l = H(w[0], w[1]) || 1; return [w[0] / l, w[1] / l]; };      // ekraani suund → maailma ühikvektor
   const xy = L.px;
   const mangib = () => !!(m.S && m.S.me && m.K && !L.avatud && !m.S.me.surnud);
-  L.vabasta = () => { s.kang = null; s.vx = s.vy = 0; s.lyo = 0; s.osk.length = 0; s.vasak = null; s.parem = false; s.sihtV = null; s.klahv = {}; s.minO = s.minL = 0; s.lukk = null; L.koikSildid = false; kangKoju(); for (const n of [N.rynne, N.poige, N.elu, N.vagi, ...N.osk]) n.el.classList.remove('all'); const S = m.S; if (S && S.sisend) { S.sisend.vx = S.sisend.vy = 0; S.sisend.lyo = false; S.sisend.osk = -1; S.sisend.siht = null; } };
+  L.vabasta = () => { s.kang = null; s.vx = s.vy = 0; s.lyo = 0; s.osk.length = 0; s.vasak = null; s.parem = false; s.sihtV = null; s.klahv = {}; s.minO = s.minL = 0; s.lukk = null; L.koikSildid = false; kangKoju(); for (const n of [N.rynne, N.poige, N.elu, N.vagi, N.parem, ...N.osk]) n.el.classList.remove('all'); const S = m.S; if (S && S.sisend) { S.sisend.vx = S.sisend.vy = 0; S.sisend.lyo = false; S.sisend.osk = -1; S.sisend.siht = null; } };
   const vaib = v => { if (L.seade('varin') && L.puude) try { navigator.vibrate && navigator.vibrate(v); } catch (e) { /* ei sega */ } };
 
   /* ---------- Juhtkang ---------- */
@@ -57,18 +57,18 @@ U.osad.sisend = L => {
     el.addEventListener('pointerup', e => { if (e.pointerId === id) lahti(false); }); el.addEventListener('pointercancel', e => { if (e.pointerId === id) lahti(true); }); el.addEventListener('lostpointercapture', e => { if (e.pointerId === id) lahti(true); });
     for (const k of ['touchstart', 'touchmove']) el.addEventListener(k, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); L.lahti.push(() => { id = null; }); el._lahti = lahti;
   };
-  hoia(N.rynne, () => { if (L.lahedal) { L.tegu(L.lahedal); s.lyo = 0; } else { s.lyo = 1; s.minL = 2; } }, () => { s.lyo = 0; }, { sihi: 1 });
+  hoia(N.rynne, () => { if (L.lahedal) { L.tegu(L.lahedal); s.lyo = 0; } else { s.lyo = s.suur = 1; s.minL = 2; } }, () => { s.lyo = 0; }, { sihi: 1 });      // suur nupp: kui sinna on pandud oskus, kasutab ta seda, ja tuum lööb tavalise löögi, kui vägi on otsas või oskus taastub
   N.osk.forEach((n, i) => hoia(n, () => { if (!m.K.nupud[i]) return; if (!s.osk.includes(i)) s.osk.push(i); s.oskV = i; s.minO = 2; }, () => { const k = s.osk.indexOf(i); if (k >= 0) s.osk.splice(k, 1); }, { sihi: 1 }));
   hoia(N.poige, () => { m.S.sisend.poige = true; }, () => {}); hoia(N.elu, () => joo('elu'), () => {}); hoia(N.vagi, () => joo('vagi'), () => {});
   const joo = l => { const K = m.K; if (!(K.joogid && K.joogid[l] > 0)) { L.heli('ei'); L.teade(l === 'elu' ? 'Elujooke ei ole.' : 'Väejooke ei ole.', { liik: 'ei', kestus: 1300 }); return; } m.S.sisend.jook = l; };
 
   /* ---------- Hiir ---------- */
   const hiirAlla = (e, x, y) => {
-    const S = m.S; if (e.button === 2) { s.parem = true; s.oskV = 0; s.minO = 2; return; } if (e.button !== 0) return; if (e.shiftKey || s.klahv.shift) { s.vasak = { t: 0, laad: 'lyo' }; s.minL = 2; return; }
+    const S = m.S; if (e.button === 2) { s.parem = true; s.oskV = 6; s.minO = 2; N.parem.el.classList.add('all'); return; } if (e.button !== 0) return; if (e.shiftKey || s.klahv.shift) { s.vasak = { t: 0, laad: 'lyo' }; s.minL = 2; return; }
     const v = vali(x, y, 5); if (v && v.t === 'olend') { const o = olend(v.id); if (o && o.kes === 'kuri') { s.vasak = { t: 0, laad: 'siht', id: o.id }; s.lukk = { id: o.id, t: 4 }; L.vaata(o, 4); return; } if (o && o.kes === 'npc') { L.tegu(v); s.vasak = { t: 0, laad: 'tehtud' }; return; } }
     if (v && v.t !== 'olend') { s.lukk = null; L.tegu(v); s.vasak = { t: 0, laad: 'tehtud' }; return; } s.lukk = null; const w = maailma(x, y); if (w) S.mine(w.x, w.y); s.vasak = { t: 0, laad: 'mine' };
   };
-  const hiirYles = e => { if (e.button === 2 || e.type === 'pointercancel') s.parem = false; if (e.button === 0 || e.type === 'pointercancel') { const v = s.vasak; s.vasak = null; if (v && v.laad === 'mine' && v.juhib && m.S) { m.S.peatu(); } } };
+  const hiirYles = e => { if (e.button === 2 || e.type === 'pointercancel') { s.parem = false; N.parem.el.classList.remove('all'); } if (e.button === 0 || e.type === 'pointercancel') { const v = s.vasak; s.vasak = null; if (v && v.laad === 'mine' && v.juhib && m.S) { m.S.peatu(); } } };
   L.on('lyok', () => { if (s.lukk && !s.vasak) s.lukk = null; });
 
   /* ---------- Klaviatuur (enne lehe enda klahve: Esc ei tohi mängust välja viia) ---------- */
@@ -97,7 +97,7 @@ U.osad.sisend = L => {
     const S = m.S; if (!S || !S.sisend) return; const q = S.sisend; if (L.avatud || !m.K || !S.me || S.me.surnud) { q.vx = q.vy = 0; q.lyo = false; q.osk = -1; q.siht = null; s.minO = s.minL = 0; if (s.kang || s.osk.length || s.lyo || s.vasak) L.vabasta(); return; }
     const me = S.me; let vx = 0, vy = 0, lyo = false, siht = null, osk = -1; if (s.kang) { vx = s.vx; vy = s.vy; }
     let kx = 0, ky = 0; for (const k in s.klahv) if (SUUND[k]) { kx += SUUND[k][0]; ky += SUUND[k][1]; } if (kx || ky) { [vx, vy] = suund(kx, ky); }
-    const on = s.osk.length ? s.osk[s.osk.length - 1] : s.parem && m.K.nupud[0] ? 0 : s.minO > 0 ? s.oskV : -1; if (on >= 0) osk = on; lyo = !!s.lyo || s.minL > 0; if (me.syst && (s.minO > 0 || s.minL > 0) && (s.ootab = (s.ootab || 0) + dt) < .6) { /* põike ajal vajutatud nupp jääb ootama, kuni põige lõpeb */ } else { s.ootab = 0; if (s.minO > 0) s.minO--; if (s.minL > 0) s.minL--; }
+    const on = s.osk.length ? s.osk[s.osk.length - 1] : s.parem && R.reeglid.nupul(m.K, 6) ? 6 : s.minO > 0 ? s.oskV : -1; if (on >= 0) osk = on; lyo = !!s.lyo || s.minL > 0; if (!lyo) s.suur = 0; else if (osk < 0 && s.suur && R.reeglid.nupul(m.K, 7)) osk = 7; if (me.syst && (s.minO > 0 || s.minL > 0) && (s.ootab = (s.ootab || 0) + dt) < .6) { /* põike ajal vajutatud nupp jääb ootama, kuni põige lõpeb */ } else { s.ootab = 0; if (s.minO > 0) s.minO--; if (s.minL > 0) s.minL--; }
     if (s.sihtV) siht = { x: me.x + s.sihtV.a * s.sihtV.l, y: me.y + s.sihtV.b * s.sihtV.l };
     if (!L.puude) {
       const w = s.hiir.on || s.vasak || s.parem ? maailma(s.hiir.x, s.hiir.y) : null; const v = s.vasak;

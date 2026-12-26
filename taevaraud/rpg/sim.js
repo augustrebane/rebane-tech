@@ -3,12 +3,12 @@
    Laadimise järjekord: alus, asjad, reeglid, oskused, koletised, koletised-bossid, sim-ruum, sim-lahing, sim-meel, sim (omavahel suvaline, aga alus ja asjad enne).
 
    S = R.sim.loo({ K, ala, seeme, raskus, algus: { x, y }, needus: { elu, kahju, kiirus } }) · S.samm(dt)
-   SISEND  S.sisend = { vx, vy, siht: {x, y}|null, lyo, osk: -1…5, poige, jook }. lyo ja osk on all hoitavad; poige ja jook on ühekordsed (simulatsioon nullib need ise).
+   SISEND  S.sisend = { vx, vy, siht: {x, y}|null, lyo, osk: -1…7, poige, jook }. lyo ja osk on all hoitavad; poige ja jook on ühekordsed (simulatsioon nullib need ise).
            Keerutamine (Rehering), Eluimu ja Läbinool kestavad nii kaua, kui osk on all.
    TEGU    S.mine(x, y) · S.peatu() · S.kasuta(id) (asi või külaelanik; kõnnib kohale) · S.korja(maasId) (samuti) · S.valju(id) (kõnnib väljapääsu juurde; kohal vahetub maailm) · S.hyya(nimi) → { ok } · S.arka() (pärast surma ala algusesse; vööl on siis vähemalt kolm elujooki) · S.kohal(x, y) (juhtkood tõstis kangelase mujale)
            S.uuenda() pärast varustuse, oskuste või punktide muutust · S.kutsu('jupp', x, y, { kes: 'kaaslane' }) toob krati
    SEIS    S.me { elu, eluMax, vagi, vagiMax, poiked (mitu põiget varuks), taast: { oskus: sekundeid }, muundus, varjus } · S.A näitajad · S.boss (käiv bossivõitlus või null) · S.aeg
-           S.nupud() → 6 × { id, aste, hind, taast, taastMax, valmis, miks } · S.joogid() → { elu: { n, taast, taastMax }, vagi } · S.poige() → { n, max, osa }
+           S.nupud() → 8 × { id, aste, hind, taast, taastMax, valmis, miks } · S.joogid() → { elu: { n, taast, taastMax }, vagi } · S.poige() → { n, max, osa }
            S.puhvrid = [{ id, nimi, n, max, t, kestus, modid }] · S.ohud = [{ kuju, x, y, r, r0, suund, nurk, l, w, t }] (kõik tulemas löögid)
    SÜNDMUSED S.synd = [{ k, … }]. Efekt on { k: 'fx', fx: { k: 'ring', … } }. Lisaks lepingule: 'peatus' { t } (löögipeatus: juhtkood jätab sammud t sekundiks vahele), 'murdus' { id } (boss või eliit kaotas tasakaalu),
            'paastik' { id, lipp }, 'vagiOtsas' {}, 'boss' { id, jark } (1…3 järgud, −1 võidetud), 'korjas' { ese|taaler|jook|mark|tooraine, n } (märgid ja tooraine lisab profiili juhtkood),
@@ -173,7 +173,7 @@ class Sim {
     if (me.poigeSoov > 0 && !kinni) this._poige(vx, vy, l);
     if (me.syst) { me.anim.t += dt; this._syst(me, dt); me.kx = me.ky = 0; return; }
     if (kinni) { if (me.tegu) this._katkesta(me); this._hoogu(me, dt); this._anim(me, 'viga'); return; }
-    const osk = Math.round(num(s.osk)); this._all = osk >= 0 && osk < 6 && s.osk !== null && s.osk !== undefined ? this.K.nupud[osk] : null;
+    const osk = Math.round(num(s.osk)); this._all = osk >= 0 && osk < 8 && s.osk !== null && s.osk !== undefined ? Q.nupul(this.K, osk) : null;
     if (this._all) { if (this._voibAlustada()) { if (!this._oskAlusta(osk)) { if (s.lyo && !me.tegu) this._lyoAlusta(); } } else me.puhverOsk = { i: osk, t: this.aeg + .3 }; }
     else if (me.puhverOsk && this.aeg < me.puhverOsk.t) { if (this._voibAlustada()) { const i = me.puhverOsk.i; me.puhverOsk = null; this._oskAlusta(i); } }
     else if (s.lyo && !me.tegu && !(me.viga > 0)) this._lyoAlusta();
@@ -241,8 +241,8 @@ class Sim {
   _maksab(h) { const me = this.me; if (me.vagi >= h - 1e-6) return true; const p = this.P.hingehind; return !!(p && me.elu > (h - me.vagi) * p.hind * me.eluMax / 100 + 1); }
   _maksa(h) { const me = this.me; if (!(h > 0)) return true; if (!this._maksab(h)) return false; if (me.vagi < h) { const p = this.P.hingehind; me.elu -= (h - me.vagi) * p.hind * me.eluMax / 100; me.vagi = 0; this.fx({ k: 'hing', x: me.x, y: me.y, z: 1, r: .5 }); } else me.vagi -= h; return true; }
   _oskAlusta(i) {
-    const me = this.me, A = this.A, id = this.K.nupud[i], o = id && R.oskused[id]; if (!o || o.passiivne || !(A.osk[id] >= 1)) return false; if (me.taast[id] > 0) return false;
-    const q = Q.oskP(A, id); if (!this._maksab(o.kanal ? q.hind * .3 : q.hind)) { if (!(me.cd.teade > 0)) { me.cd.teade = 1.2; this.teata({ k: 'vagiOtsas', osk: id }); } return false; }
+    const me = this.me, A = this.A, id = Q.nupul(this.K, i), o = id && R.oskused[id]; if (!o || o.passiivne || !(A.osk[id] >= 1)) return false; if (me.taast[id] > 0) return false;
+    const q = Q.oskP(A, id); if (!this._maksab(o.kanal ? q.hind * .3 : q.hind)) { if (i !== 7 && !(me.cd.teade > 0)) {      /* suur nupp lööb siis tavalise löögi: teadet ei ole vaja */ me.cd.teade = 1.2; this.teata({ k: 'vagiOtsas', osk: id }); } return false; }
     const h = this.sihi(o.ulatus || 11), c = { x: h.x, y: h.y, siht: h.o && h.o.def ? h.o : null, obj: h.o && !h.o.def ? h.o : null, suund: h.suund, d: h.d, id, i, korda: 1, vagi: q.hind }; if (o.saab && o.saab(this, q, c) === false) return false;
     if (me.tegu) this._katkesta(me); me.puhverOsk = null; const k = A.loits * this._aegl(me), eel = (o.eel === undefined ? .22 : o.eel) / k, kestus = (o.kestus === undefined ? .5 : o.kestus) / k; me.suund = h.suund; if (me.tee && !me.teeSiht) this.peatu();
     const v = { liigub: o.liigub === undefined ? .35 : o.liigub, osk: id, kindel: o.kindel || 0, q, c };
@@ -262,7 +262,7 @@ class Sim {
   }
   /* Kuhilas: iga tapetu on vihk */
   vihk(n) { if (!this.P.kuhilas) return; this.ravi(this.me.eluMax * this.P.kuhilas.h / 100 * n, 1); if (this.vihud >= 10) return; this.vihud = Math.min(10, this.vihud + n); this.puhver('vihk', 60, [], { max: 10, sea: this.vihud }); if (this.vihud >= 10) this.fx({ k: 'kilp', id: this.me.id, t: .8, varv: '#ffd27a' }); }
-  nupud() { const A = this.A, me = this.me; return this.K.nupud.map(id => { const o = id && R.oskused[id]; if (!o || !(A.osk[id] >= 1)) return null; const q = Q.oskP(A, id), t = me.taast[id] || 0, vagi = this._maksab(o.kanal ? q.hind * .3 : q.hind); return { id, aste: A.osk[id], hind: q.hind, taast: t, taastMax: q.taast, valmis: !t && vagi, miks: t ? 'taastub' : vagi ? null : 'vagi' }; }); }
+  nupud() { const A = this.A, me = this.me; return [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const id = Q.nupul(this.K, i), o = id && R.oskused[id]; if (!o || !(A.osk[id] >= 1)) return null; const q = Q.oskP(A, id), t = me.taast[id] || 0, vagi = this._maksab(o.kanal ? q.hind * .3 : q.hind); return { id, aste: A.osk[id], hind: q.hind, taast: t, taastMax: q.taast, valmis: !t && vagi, miks: t ? 'taastub' : vagi ? null : 'vagi' }; }); }
   joogid() { const j = this.K.joogid || {}, t = this.me.joogiT; return { elu: { n: j.elu || 0, max: Q.JOOKE, taast: Math.max(0, t.elu), taastMax: Q.JOOK.taast }, vagi: { n: j.vagi || 0, max: Q.JOOKE, taast: Math.max(0, t.vagi), taastMax: Q.JOOK.taast } }; }
   poige() { return { n: this.me.poiked, max: this.A.poikeid, osa: this.me.poiked >= this.A.poikeid ? 1 : this.me.poikeA / this.A.poikeT }; }
 

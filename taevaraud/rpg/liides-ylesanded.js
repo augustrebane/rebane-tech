@@ -118,8 +118,8 @@ U.osad.ylesanded = L => {
   /* Kõrgused ja kohad. Tahvli loomulik kõrgus tuleb tekstist, mille laius on kindel (--jl) ka siis, kui tahvel parajasti kitseneb. kohe = ilma üleminekuta (algus, ekraani pööramine). */
   const nimeks = () => { const e = P.nimi, s = P.nimi.textContent + el.clientWidth + L.seade('suurTekst'); if (P.nimeS === s) return; P.nimeS = s; e.style.fontSize = ''; const g = document.createRange(), c = getComputedStyle(e); e.style.whiteSpace = 'nowrap'; g.selectNodeContents(e); const w = g.getBoundingClientRect().width / (L.z || 1), k = (e.clientWidth - parseFloat(c.paddingRight)) / w; e.style.whiteSpace = ''; if (w && k < 1 && k > .83) e.style.fontSize = Math.floor(parseFloat(c.fontSize) * k * 4 - .5) / 4 + 'px'; };      // nimi mahub ühele reale: vajadusel läheb kiri kuni kuuendiku võrra väiksemaks
   const sea = kohe => {
-    if (!P || !el.clientWidth) return; if (kohe) el.classList.add('kohe'); const kokku = el.classList.contains('kokku'); el.style.setProperty('--jl', Math.max(120, el.clientWidth - (L.puude ? 23 : 25)) + 'px'); nimeks();
-    const kp = kokku ? KOKKU : Math.max(KOKKU, P.sisu.offsetHeight); let y = kp; P.el.style.height = kp + 'px'; for (const r of read) { r.el.style.transform = 'translateY(' + (y + 5) + 'px)'; if (!kokku) y += 5 + RIDA; }
+    if (!P) return; if (!el.clientWidth) { moodud = ''; return; } if (kohe) el.classList.add('kohe'); const kokku = el.classList.contains('kokku'); el.style.setProperty('--jl', Math.max(120, el.clientWidth - (L.puude ? 23 : 25)) + 'px'); nimeks();
+    const kp = kokku ? KOKKU : Math.max(KOKKU, P.sisu.offsetHeight); let y = kp; P.el.style.height = kp + 'px'; P.kp = kokku ? 0 : kp; for (const r of read) { r.el.style.transform = 'translateY(' + (y + 5) + 'px)'; if (!kokku) y += 5 + RIDA; }
     const alla = L.puude ? tapirida : jalus; alla.style.transform = 'translateY(' + (L.puude ? y - 4 : y + 4) + 'px)'; if (!kokku && !alla.classList.contains('varjus')) y += L.puude ? 22 : 32; el.style.height = y + 'px'; if (kohe) { void el.offsetWidth; el.classList.remove('kohe'); } moot(y);
   };
   const moot = y => { L.jalgKast = !y || el.hidden || varjus ? null : { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: y }; };
@@ -200,7 +200,7 @@ U.osad.ylesanded = L => {
   L.jalgijaUus = () => { jal = ''; moodud = ''; for (const r of koik()) if (r.q && !r.kuni && !r.vahe) taida(r, r.q); };
   let jt = 0; L.igal(dt => {
     ajad(); if (!el.hidden && !L.avatud) for (const r of koik()) if (!r.kuni) poora(r, dt); jt -= dt; if (jt > 0) return; jt = .12; const enne = J.voti; juhi(.12); if (!m.K) return; if (m.K !== kelle || J.voti !== enne) jalgija.uuenda(peidus0); if (el.hidden || !P) return;
-    naita(); const s = [L.W, L.H, el.clientWidth, L.puude, L.seade('suurTekst')].join(); if (el.clientWidth && s !== moodud) { moodud = s; sea(true); }
+    naita(); const s = [L.W, L.H, el.clientWidth, L.puude, L.seade('suurTekst')].join(); if (el.clientWidth && s !== moodud) { moodud = s; sea(true); } else if (P.kp && !P.vahe && Math.max(KOKKU, P.sisu.offsetHeight) !== P.kp) sea();      // tekst vahetus laadimise ajal, kui jälgijat ei olnud näha: kõrgus käib alati teksti järgi
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { moodud = ''; });
 

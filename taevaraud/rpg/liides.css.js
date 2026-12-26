@@ -106,6 +106,9 @@ U.CSS = `
 .tr-osk.rynne .tr-pilt .tr-i{width:56%;height:56%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.7))}
 .tr-osk.rynne.tegu .tr-pilt .tr-i{transform:translateY(-7px) scale(.84)}
 .tr-osk.rynne.tegu .tr-pilt{background:radial-gradient(circle at 38% 30%,#4c6a92,#1e314c 62%,#0d1623)}
+.tr-osk.rynne.oskusega .tr-pilt{inset:8%}
+.tr-osk .tr-klahv .tr-i{width:15px;height:15px}
+.tr-plaat .tr-osk.parem .tr-klahv{padding:0 1px}
 .tr-osk .tr-osksilt{position:absolute;left:50%;top:50%;transform:translate(-50%,52%);white-space:nowrap;font:800 15px/1 var(--f-sans);text-shadow:0 0 4px #000,0 1px 3px #000,0 0 7px #000;pointer-events:none}
 .tr-osk.jook .tr-pilt{background:#120c09}
 .tr-osk.vajalik{animation:tr-vajalik .8s infinite}
@@ -317,12 +320,15 @@ U.CSS = `
 .tr-teated{z-index:12;pointer-events:none}
 .tr-teated>*{position:absolute}
 .tr-teade,.tr-leid,.tr-vihje{color:var(--linane);background:linear-gradient(rgba(26,21,16,.93),rgba(14,11,9,.96));border:1px solid rgba(226,186,110,.24);border-radius:3px;box-shadow:inset 3px 0 0 var(--c,#c9a55a),0 0 0 1px rgba(0,0,0,.8),0 4px 14px rgba(0,0,0,.45);animation:tr-ilmu .16s}
-.tr-rida{display:flex;flex-direction:column;align-items:flex-start;transition:top .3s cubic-bezier(.3,.75,.25,1),opacity .2s}
-.tr-rida.tuhm{opacity:.08}
-/* arvutis on alumine serv paigal ja teine teade tuleb esimese kohale, telefonis on paigal ülemine serv */
-.tr.hiir .tr-rida{flex-direction:column-reverse}
+.tr-rida{display:flex;flex-direction:column;align-items:flex-start;transition:top .3s cubic-bezier(.3,.75,.25,1),bottom .3s cubic-bezier(.3,.75,.25,1),opacity .2s}
+.tr-teade.tuhm,.tr-leid.tuhm{opacity:0}
+/* kiri, mis jääks kangelase peale, on läbipaistev */
+.tr-teade,.tr-leid,.tr-vihje{transition:opacity .2s}
+.tr-teated .labi{opacity:.13!important}
+/* arvutis ja püstises telefonis on alumine serv paigal ja teine teade tuleb esimese kohale, külili telefonis on paigal ülemine serv */
+.tr.hiir .tr-rida,.tr.pysti .tr-rida:not(.aknas){flex-direction:column-reverse}
 .tr-teatekoht{display:flex;align-items:flex-start}
-.tr.hiir .tr-teatekoht{align-items:flex-end}
+.tr.hiir .tr-teatekoht,.tr.pysti .tr-rida:not(.aknas) .tr-teatekoht{align-items:flex-end}
 .tr-teade{display:flex;align-items:center;gap:10px;max-width:320px;margin:3px 0;padding:9px 15px 10px 16px;font:500 16px/1.24 var(--f-sans);text-shadow:0 1px 1px #000}
 .tr-teade span,.tr-teade i{text-wrap:pretty}
 .tr-teade>.tr-i{width:20px;height:20px;color:var(--c)}
@@ -334,6 +340,15 @@ U.CSS = `
 .tr-teade.koht{display:block;max-width:min(320px,calc(100vw - 84px));padding:11px 18px 12px}
 .tr-teade.koht b{display:block;font:600 20px/1.1 var(--f-pealk);color:#f3dfb4}
 .tr-teade.koht i{display:block;font:italic 400 16.5px/1.34 var(--f-tekst);color:#d9caa8;margin-top:3px}
+/* püstises telefonis on teated väiksemad ja maa paistab läbi; koha lugu on telefonis ilma kastita nagu subtiiter */
+.tr.pysti .tr-rida:not(.aknas) .tr-teatekoht{max-width:100%}
+.tr.pysti.puude .tr-rida:not(.aknas) .tr-teade{max-width:min(310px,100%);gap:9px;padding:6px 12px 7px;font-size:15.5px;background:linear-gradient(rgba(26,21,16,.8),rgba(14,11,9,.86))}
+.tr.pysti.puude .tr-rida:not(.aknas) .tr-teade canvas{width:24px;height:24px}
+.tr.puude .tr-rida:not(.aknas) .tr-teatekoht:has(>.koht){width:100%}
+.tr.puude .tr-rida:not(.aknas) .tr-teade.koht{width:100%;max-width:none;padding:9px 26px 11px;text-align:center;border:0;box-shadow:none;background:radial-gradient(closest-side,rgba(9,6,4,.82),rgba(9,6,4,.56) 60%,rgba(9,6,4,0));text-shadow:0 1px 2px #000,0 0 6px #000,0 0 12px #000}
+.tr.puude .tr-rida:not(.aknas) .tr-teade.koht b{font-size:calc(19px*var(--ts2,1))}
+.tr.puude .tr-rida:not(.aknas) .tr-teade.koht i{font-size:calc(16px*var(--ts2,1));line-height:1.28;text-wrap:balance}
+.tr-rida.kesk{flex-direction:column-reverse}
 /* lahtise akna ajal: arvutis akna alumises servas, telefonis akna pealkirja kohal */
 .tr-rida.aknas{position:absolute;z-index:46;left:50%;bottom:24px;transform:translateX(-50%);flex-direction:column-reverse;align-items:center;pointer-events:none}
 .tr-rida.aknas .tr-teatekoht{align-items:flex-end}
@@ -347,20 +362,43 @@ U.CSS = `
 .tr.pysti.ekraanil .tr-rida.aknas,.tr.madal.ekraanil .tr-rida.aknas{right:6px}
 .tr.jutuaeg .tr-rida:not(.aknas){opacity:0;transition:opacity .16s}
 /* suur pealkiri üle ekraani: uus paik, tase, tehtud ülesanne */
-.tr-loosung{left:0;right:0;top:24%;text-align:center;padding:0 16px;text-shadow:0 2px 5px #000,0 0 22px #000;animation:tr-loosung 3.6s both}
+.tr-loosung{left:0;right:0;top:var(--ty,24%);text-align:center;padding:0 16px;text-shadow:0 2px 5px #000,0 0 22px #000;animation:tr-loosung 3.6s both}
 .ekraanil .tr-loosung{visibility:hidden}
-.tr-loosung h2{font:600 clamp(38px,11vmin,64px)/1 var(--f-pealk);color:#fbeed6}
-.tr-loosung p{font:italic 500 18px/1.3 var(--f-tekst);color:#ddcfae;margin-top:9px}
+.tr-loosung h2{font:600 calc(clamp(38px,11vmin,64px)*var(--ts2,1))/1 var(--f-pealk);color:#fbeed6;text-wrap:balance}
+.tr-loosung p{font:italic 500 calc(18px*var(--ts2,1))/1.3 var(--f-tekst);color:#ddcfae;margin-top:9px;text-wrap:balance}
 .tr-loosung .tr-riba2{height:9px;width:min(230px,60%);margin:12px auto 0;background:var(--p-voo-tume) center/auto 9px;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 .tr-loosung.huum h2{color:#ffd0a6;text-shadow:0 0 18px var(--huum),0 0 46px var(--huum),0 2px 4px #000}
 .tr-loosung.lyhike{animation-duration:2.4s}
+.tr-loosung.lahkub{animation:none;opacity:0;transition:opacity .15s}
 .tr.ekraanil .tr-loosung{display:none}
-.tr.pysti .tr-loosung{top:var(--ty,24%)}
-.tr.pysti .tr-loosung.lyhike{top:43%}
+/* telefonis väiksem ja pehme varju peal: maa selle all võib olla hele */
+.tr.puude .tr-loosung{padding:7px 24px 10px;background:radial-gradient(closest-side,rgba(9,6,4,.6),rgba(9,6,4,.34) 60%,rgba(9,6,4,0))}
+.tr.puude .tr-loosung h2{font-size:calc(clamp(30px,9vmin,38px)*var(--ts2,1))}
+.tr.puude .tr-loosung p{font-size:calc(17px*var(--ts2,1));line-height:1.24;margin-top:6px}
+.tr.puude .tr-loosung .tr-riba2{height:7px;margin-top:8px;background-size:auto 7px}
+.tr.puude .tr-teade:not(.koht) span{overflow-wrap:break-word}
+/* lühike püstine ekraan: kirjad on kitsas nurgas juhtkangi kohal */
+.tr.nurgakirjad .tr-loosung{padding:6px 6px 8px}
+.tr.nurgakirjad .tr-loosung h2{font-size:calc(28px*var(--ts2,1))}
+.tr.nurgakirjad .tr-loosung p{font-size:calc(16px*var(--ts2,1))}
+.tr.pysti.puude.nurgakirjad .tr-rida:not(.aknas) .tr-teade.koht{padding:7px 8px 9px}
+.tr.madal.nurgakirjad .tr-rida:not(.aknas) .tr-teade{max-width:var(--rl,190px);padding:5px 10px 6px;gap:7px;font-size:15px}
+.tr.madal.nurgakirjad .tr-rida.kesk .tr-teade.koht{max-width:none;padding:6px 6px 8px}
+.tr.madal.nurgakirjad .tr-rida.kesk .tr-teade.koht i{font-size:calc(15px*var(--ts2,1));line-height:1.2}
+.tr.madal.nurgakirjad .tr-utlus{padding:6px 8px 8px;font-size:calc(15.5px*var(--ts));line-height:1.2}
+.tr.madal.nurgakirjad .tr-leid{padding:6px 10px 7px}
+.tr.madal.nurgakirjad .tr-leid>canvas{display:none}
+.tr.madal.nurgakirjad .tr-leid h4{font-size:16px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tr.madal.nurgakirjad .tr-leid p{font-size:14px}
+.tr.madal.nurgakirjad .tr-leid .tr-nupp{min-height:40px;margin-top:5px}
+.tr.pysti.puude.nurgakirjad .tr-rida:not(.aknas) .tr-teade.koht i{font-size:calc(15.5px*var(--ts2,1));line-height:1.24}
+.tr.pysti.puude.nurgakirjad .tr-utlus{padding:7px 8px 9px;font-size:calc(16px*var(--ts));line-height:1.22}
+.tr.pysti.puude.nurgakirjad .tr-vihje{padding:8px 11px 9px 13px;font-size:15.5px}
 @keyframes tr-loosung{0%{opacity:0}7%,84%{opacity:1}100%{opacity:0}}
 .tr-utlus{position:absolute;left:0;top:0;z-index:10;width:max-content;max-width:min(330px,calc(100vw - 24px));padding:12px 22px 14px;text-align:center;pointer-events:none;opacity:0;font:italic 500 calc(18px*var(--ts))/1.28 var(--f-tekst);color:#ffe2c0;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 12px #000;background:radial-gradient(closest-side,rgba(9,5,4,.8),rgba(9,5,4,.5) 60%,rgba(9,5,4,0));text-wrap:balance}
 .tr-utlus b{display:block;font:600 22px/1.05 var(--f-pealk);font-style:normal;color:#ff9a6a;margin-bottom:3px}
-.tr.pysti .tr-utlus{max-width:calc(100vw - 76px)}
+.tr.pysti .tr-utlus,.tr.pysti .tr-utlus.all{max-width:calc(100vw - 24px)}
+.tr.pysti.puude .tr-utlus{padding:9px 24px 11px;font-size:calc(17px*var(--ts));line-height:1.25}
 .tr-utlus.l-nimega b{color:#ffdc6b}
 .tr-utlus.all{max-width:min(620px,calc(100vw - 420px))}
 .tr.puude .tr-utlus.l-jutt{padding:6px 16px 9px;font-size:calc(16px*var(--ts));line-height:1.22}
@@ -374,6 +412,18 @@ U.CSS = `
 .tr-leid{display:flex;align-items:center;gap:12px;width:min(268px,calc(100vw - 112px));padding:10px 12px 11px 14px;pointer-events:auto;cursor:pointer}
 .tr-leid>canvas{width:50px;height:62px;object-fit:contain;flex:none;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 60%,transparent))}
 .tr.madal .tr-leid{width:100%}
+/* püstises telefonis üks madal rida: pilt, nimi ja nupp kõrvuti */
+.tr.pysti.puude .tr-leid{width:min(360px,100%);gap:10px;padding:7px 8px 7px 12px}
+.tr.pysti.puude .tr-leiud.paremal .tr-leid{margin-left:auto}
+.tr.pysti.puude .tr-leid>canvas{width:40px;height:50px}
+.tr.pysti.puude .tr-leid div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+.tr.pysti.puude .tr-leid h4{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-self:end}
+.tr.pysti.puude .tr-leid p{grid-row:2;align-self:start;font-size:14.5px}
+.tr.pysti.puude .tr-leiud.napp .tr-leid{padding-block:3px;gap:8px}
+.tr.pysti.puude .tr-leiud.napp .tr-leid>canvas{width:32px;height:40px}
+.tr.pysti.puude .tr-leiud.napp h4{font-size:15.5px;-webkit-line-clamp:1}
+.tr.pysti.puude .tr-leiud.napp p{font-size:14px;line-height:1.15}
+.tr.pysti.puude .tr-leid .tr-nupp{grid-column:2;grid-row:1/3;width:auto;min-width:78px;margin-top:0;padding-inline:12px}
 .tr-leid div{flex:1;min-width:0}
 .tr-leid h4{font:600 19px/1.08 var(--f-pealk);color:var(--c);text-shadow:0 1px 1px #000}
 .tr-leid p{font:600 15px/1.25 var(--f-sans);margin-top:1px}
@@ -804,7 +854,10 @@ U.CSS = `
 .tr.kitsaslai .tr-oskused .haru h3{font-size:20px}
 .tr-oskused .haru>.tr-vaike{height:36px;margin-top:3px;font-size:14.5px;line-height:18px}
 .tr-oskused .haru>.tr-harupuu{margin-top:15px}
-.tr-oskused .all{height:40px;display:flex;align-items:flex-end}
+.tr-oskused .all{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.tr-oskused .all .tr-unusta{flex:none}
+.tr-oskused .all .selgitus{flex:1 1 0;min-width:0;padding-bottom:9px;text-align:right;line-height:1.25;text-wrap:balance}
+.tr-oskused .all .selgitus.nuputa{color:#ffe2a6;font-weight:700}
 .tr-harupuu{position:relative;flex:none}
 .tr-harupuu>svg{position:absolute;inset:0;overflow:visible}
 .tr-harupuu>svg path{fill:none;stroke:rgba(226,186,110,.17);stroke-width:2}
@@ -866,6 +919,10 @@ U.CSS = `
 .tr .jutt .tr-unusta{margin-left:0;padding:0}
 .tr.puude .tr-unusta{min-height:44px}
 .tr-oskuseleht.uus .pea,.tr-oskuseleht.uus .jutt{animation:tr-ilmu .14s}
+/* oskuse nupu number (või hiire märk) puus ja valikus */
+.tr-oskus .nr,.tr-oskvali .nr{position:absolute;z-index:3;left:-4px;top:-3px;display:flex;gap:2px;font-style:normal}
+.tr-oskus .nr>*,.tr-oskvali .nr>*{min-width:19px;height:19px;padding:0 3px;display:grid;place-items:center;border-radius:3px;font:700 14px/1 var(--f-sans);color:#ffe9bd;background:#17120e;box-shadow:inset 0 0 0 1px #8f7443,0 0 0 1px #000}
+.tr-oskus .nr .tr-i,.tr-oskvali .nr .tr-i{width:19px;height:19px;padding:2px}
 .tr-pesad6{display:flex;gap:9px}
 .tr-pesad6 button{position:relative;width:48px;height:48px;flex:none}
 .tr-pesad6 button .in{position:absolute;inset:3px;border-radius:50%;overflow:hidden;background:#17110d}
@@ -873,8 +930,84 @@ U.CSS = `
 .tr-pesad6 button::after{content:'';position:absolute;inset:0;background:var(--p-oskusrong) center/100% 100%}
 .tr-pesad6 button i{position:absolute;z-index:2;right:-3px;bottom:-3px;font:700 14px/1 var(--f-sans);font-style:normal;padding:2px 4px;background:#17120e;border:1px solid #6b5b44;color:var(--linane2)}
 .tr-pesad6 button.on::before{content:'';position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 0 2px var(--kask),0 0 12px rgba(226,180,76,.6)}
-.tr-pesad6.kinni .in,.tr-pesad6.kinni button::after{filter:grayscale(1) brightness(.5)}
-.tr-pesad6.kinni button{cursor:default}
+.tr-pesad6 button{border-radius:50%;touch-action:none}
+.tr-pesad6 button.parem{margin-left:9px}
+.tr-pesad6 button.parem::before{content:'';position:absolute;left:-10px;top:7px;bottom:7px;width:1px;border-radius:0;background:linear-gradient(transparent,#7b6440,transparent);box-shadow:none}
+.tr-pesad6 button.parem.on::before{left:-3px;top:-3px;bottom:-3px;right:-3px;width:auto;border-radius:50%;background:none;box-shadow:0 0 0 2px var(--kask),0 0 12px rgba(226,180,76,.6)}
+.tr-pesad6 button.parem i{padding:1px;line-height:0}
+.tr-pesad6 button.parem i .tr-i{width:17px;height:17px}
+.tr-pesad6 button.tyhi .in{background:#0d0907;box-shadow:inset 0 0 10px #000}
+.tr-pesad6 button.tyhi::after{opacity:.5}
+.tr.hiir .tr-pesad6 button:hover .in{filter:brightness(1.25)}
+/* lohistatav oskus ja koht, kuhu ta läheb */
+.tr-oskveos{position:absolute;left:-29px;top:-29px;z-index:5;width:58px;height:58px;border-radius:50%;overflow:hidden;pointer-events:none;box-shadow:0 0 0 2px #1a120a,0 0 0 4px var(--kask),0 8px 22px 4px rgba(0,0,0,.8)}
+.tr-oskveos canvas{width:100%;height:100%}
+.tr-oskveos.maha{filter:grayscale(.85) brightness(.62);box-shadow:0 0 0 2px #1a120a,0 0 0 3px #8c7a58}
+.tr.oskveos,.tr.oskveos *{cursor:grabbing!important}
+.veab .in,.veab .tr-pilt{opacity:.35}
+.tr.oskveos :is(.tr-pesad6 button,.tr-paigutus .kaar button) .in,.tr.oskveos .tr-paigutus .kaar button .tr-pilt{transition:filter .12s}
+:is(.tr-pesad6 button,.tr-paigutus .kaar button).siht{z-index:4;filter:brightness(1.3)}
+.tr-pesad6 button.siht::before,.tr-pesad6 button.parem.siht::before{content:'';position:absolute;left:-5px;top:-5px;right:-5px;bottom:-5px;width:auto;border-radius:50%;background:none;box-shadow:0 0 0 3px #ffe2a6,0 0 18px 4px rgba(255,206,110,.7)}
+/* telefoni „Paiguta nupud" oskuse lehel: väike pilt näitab, kus selle oskuse nupp kaares on */
+.tr .tr-paiguta{min-height:48px;justify-content:center;gap:10px}
+.tr .tr-paiguta.nuputa{color:#ffe2a6;border-color:#a98a4c}
+.tr-kaarepilt{flex:none;width:39px;height:40px}
+.tr-kaarepilt circle{fill:#0c0806;stroke:#6b5b44;stroke-width:6}
+.tr-kaarepilt .tais{fill:#6b5b44;stroke:#8c7a58}
+.tr-kaarepilt .on{fill:#ffcf6d;stroke:#ffe9bd}
+/* telefoni vaade: üleval õpitud oskused, all nurgas sama kaar mis mängus */
+.tr-paigutus{height:100%;min-height:0;display:grid;grid-template:"juhis juhis" auto "list list" minmax(0,1fr) "info kaar" auto/minmax(0,1fr) auto;gap:6px 14px}
+.tr-paigutus.vasak{grid-template:"juhis juhis" auto "list list" minmax(0,1fr) "kaar info" auto/auto minmax(0,1fr)}
+.tr.madal .tr-paigutus{grid-template:"juhis kaar" auto "list kaar" minmax(0,1fr) "info kaar" auto/minmax(0,1fr) auto}
+.tr.madal .tr-paigutus.vasak{grid-template:"kaar juhis" auto "kaar list" minmax(0,1fr) "kaar info" auto/auto minmax(0,1fr)}
+.tr-paigutus .juhis{grid-area:juhis;font:500 calc(15px*var(--ts))/1.3 var(--f-sans);color:var(--linane2);text-wrap:balance}
+.tr-paigutus .list{grid-area:list;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));grid-auto-rows:min-content;align-content:start;gap:8px 4px;padding:6px 2px 2px}
+.tr.lai .tr-paigutus .list{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 8px}
+.tr-paigutus .info{grid-area:info;align-self:end;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tr-paigutus .info h3{font:600 21px/1.08 var(--f-pealk);color:#fbeed6;text-shadow:0 1px 2px #000;overflow-wrap:break-word}
+.tr-paigutus .info p{font:500 calc(15px*var(--ts))/1.3 var(--f-sans);color:var(--linane2)}
+.tr-paigutus.valitud .info p{color:#ffe2a6}
+.tr-paigutus .info .tr-nupp{min-height:46px}
+.tr.lai .tr-paigutus .info{max-width:300px}
+.tr.madal .tr-paigutus .info{flex-direction:row;align-items:center;gap:12px}
+.tr.madal .tr-paigutus .info>:is(h3,p){flex:0 1 auto}
+.tr.madal .tr-paigutus .info .tr-valmis{margin-left:auto;min-width:112px}
+.tr-paigutus .kaar{grid-area:kaar;position:relative;align-self:end}
+.tr-paigutus .kaar .tr-osk{touch-action:none}
+.tr-paigutus .kaar .vaba .tr-rong{opacity:.5}
+.tr-paigutus .kaar .vaba .tr-pilt{background:#0d0907}
+.tr-paigutus .kaar .poige{opacity:.3;pointer-events:none;color:#eef2d8}
+.tr-paigutus .kaar .poige .tr-pilt{display:grid;place-items:center}
+.tr-paigutus .kaar .poige .tr-i{width:60%;height:60%}
+.tr-paigutus.valitud .kaar button::before{content:'';position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,214,130,.55),0 0 12px rgba(255,206,110,.4)}
+.tr-paigutus .kaar button[aria-pressed=true]::before,.tr-paigutus .kaar button.siht::before{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 3px #ffe2a6,0 0 18px 4px rgba(255,206,110,.7)}
+.tr-oskvali{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:2px;text-align:center;touch-action:none;border-radius:4px}
+.tr-paigutus .list.keriks .tr-oskvali{touch-action:pan-y}
+.tr-oskvali .pilt{position:relative;width:48px;height:48px;flex:none}
+.tr-oskvali .in{position:absolute;inset:7%;border-radius:50%;overflow:hidden;background:#17110d}
+.tr-oskvali .in canvas{width:100%;height:100%}
+.tr-oskvali .pilt::after{content:'';position:absolute;inset:0;background:var(--p-oskusrong) center/100% 100%}
+.tr-oskvali>span{font:500 14.5px/16px var(--f-sans);color:var(--linane);text-shadow:0 1px 2px #000}
+.tr-oskvali[aria-pressed=true] .pilt::before{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--kask),0 0 16px rgba(226,180,76,.6)}
+.tr-oskvali[aria-pressed=true]>span,.tr.hiir .tr-oskvali:hover>span{color:#fff}
+.tr.hiir .tr-oskvali:hover .in{filter:brightness(1.25)}
+.tr-paigutus .tr-oskvali:not(.nupul)>span{color:#ffe2a6;font-weight:700}
+.tr.lai .tr-paigutus .tr-oskvali .pilt{width:60px;height:60px}
+.tr-paigutus.tihe .list{gap:5px 2px;padding-top:4px}
+.tr-paigutus.tihe .tr-oskvali{gap:3px;padding:0}
+.tr-paigutus.tihe .tr-oskvali .pilt{width:44px;height:44px}
+.tr-paigutus.tihe .tr-oskvali>span{font-size:14px;line-height:15px}
+/* väga väike telefon: ainult pildid, et kõik oskused oleksid korraga näha; valitud oskuse nimi on kaare kõrval */
+.tr-paigutus.pisi .list{grid-template-columns:repeat(6,1fr);gap:7px 2px}
+.tr-paigutus.pisi .tr-oskvali>span{display:none}
+.tr-paigutus.pisi .tr-oskvali .pilt{width:44px;height:44px}
+.tr-paigutus.pisi .tr-oskvali:not(.nupul) .in{box-shadow:0 0 0 3px #d9ac4c}
+/* arvuti kiirvalik riba kohal */
+.tr-kaardikiht:has(>.tr-oskvalik){background:none;animation:none}
+.tr-oskvalik{position:absolute;padding:11px 14px 13px;outline:0;background:linear-gradient(rgba(28,21,15,.97),rgba(14,10,7,.98));border:1px solid #6b5636;border-radius:4px;box-shadow:0 0 0 1px #000,0 10px 34px rgba(0,0,0,.8);animation:tr-ilmu .12s}
+.tr-oskvalik h4{display:flex;align-items:center;gap:7px;margin-bottom:10px;font:600 19px/1.1 var(--f-pealk);color:var(--kask);text-shadow:0 1px 2px #000}
+.tr-oskvalik h4 .tr-i{width:19px;height:19px}
+.tr-oskvalik .read{display:grid;grid-template-columns:repeat(4,96px);gap:12px 4px}
 .tr-oskused.madal{column-gap:18px}
 .tr-oskused.sildita .nupule .tr-vaike{display:none}
 .tr-oskused.kitsalt .tr-pesad6 button{width:44px;height:44px}
@@ -888,7 +1021,8 @@ U.CSS = `
 .tr:not(.lai) .tr-oskuseleht .jutt h4{margin:9px 0 5px}
 .tr:not(.lai) .tr-oskuseleht .nupule{margin-top:9px;gap:6px}
 .tr:not(.lai) .tr-oskuseleht .tr-opi{margin-top:10px}
-.tr:not(.lai) .tr-pesad6,.tr.kitsaslai .tr-pesad6{gap:0;justify-content:space-between;max-width:400px}
+.tr:not(.lai) .tr-pesad6{gap:0;justify-content:space-between;max-width:400px}
+.tr.kitsaslai .tr-pesad6{gap:5px}
 .tr-oskused.napp>.tr-harud{margin-bottom:4px}
 .tr-oskused.napp>.tr-oskuseleht{margin-top:4px;padding-top:7px}
 .tr-oskused.pysti .pea>div:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px}
@@ -904,6 +1038,8 @@ U.CSS = `
 .tr-oskused.pisi .tr-opi{margin-top:7px!important}
 .tr.madal .tr-oskused .puud{justify-content:space-between}
 .tr:is(.kitsas,.kitsaslai) .tr-pesad6 button{width:45px;height:45px}
+.tr:not(.lai) .tr-pesad6 button.parem{margin-left:0}
+.tr:not(.lai) .tr-pesad6 button.parem:not(.on):not(.siht)::before{display:none}
 
 /* raamat ei kata kogu ekraani: ülesannete jälgija ei tohi sakkide vahelt paista */
 .tr.avatud .tr-jalgija,.tr.avatud .tr-jalgija *{visibility:hidden}
@@ -1237,6 +1373,7 @@ U.CSS = `
 .tr-koharida .tr-kohatagasi .tr-i{width:17px;height:17px}
 .tr-koharida .tr-kohatagasi~.tr-kohaylal h3{padding-right:34px}
 .tr-kaardiaar{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px rgba(3,5,7,.72)}
+.tr.pysti .tr-kaardioote{place-items:start center;padding-top:28%}
 .tr-kaardioote{position:absolute;inset:0;display:grid;place-items:center;font:600 22px var(--f-pealk);color:#d7a061;background:#11171d;animation:trkuma 1.6s ease-in-out infinite}
 /* arvud kaardi serval ilma kastita: avastatud paigad, põlevad teekivid, võidetud bossid (nimed tulevad hiirega ja märkide seletuses) */
 .tr-kaardiarvud{display:flex;align-items:center;gap:20px;font:600 15.5px/1 var(--f-sans);color:#a99f88;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 3px #000}
@@ -1966,17 +2103,12 @@ U.CSS = `
 .tr-sobrad.nimeta .tr-sober{height:var(--ms)}
 .tr-sobrad.nimeta b{display:none}
 /* püstises telefonis on tulp vasakus servas (vasakukäelisel paremas): teated ja vihjed hõljuvad selle kõrval, mitte peal */
-.tr.koosriba.koosvasak .tr-teated>.tr-rida{left:62px!important}
 .tr.koosriba.koosvasak .tr-teade{max-width:calc(100vw - 72px)}
 .tr.koosriba.koosvasak .tr-utlus{max-width:calc(100vw - 124px)}
-.tr.koosriba.koosvasak .tr-leid{margin-left:54px;width:min(198px,calc(100vw - 166px))}
-.tr.koosriba.koosparem .tr-leid{margin-right:54px;width:min(198px,calc(100vw - 166px))}
-.tr.pysti.koosriba .tr-leid>canvas{width:44px;height:55px}
-.tr.pysti.koosriba .tr-leid .tr-nupp{padding:0 4px}
+.tr.koosriba.koosvasak .tr-leid{margin-left:54px;width:min(340px,calc(100% - 54px))}
+.tr.koosriba.koosparem .tr-leid{margin-right:54px;width:min(340px,calc(100% - 54px))}
 .tr.pysti.kitsas.koosriba .tr-leid>canvas{display:none}
-.tr.koosriba.koosvasak .tr-vihje{left:62px!important;max-width:calc(100vw - 124px)!important}
 .tr.koosriba.koosparem .tr-teade{max-width:calc(100vw - 96px)}
-.tr.koosriba.koosparem .tr-vihje{right:62px!important;max-width:calc(100vw - 124px)!important}
 /* Aken „Mängi koos“. Pooled: kutsu ja liitu kõrvuti (avalehel kangelane ja kood). Kohad: neli mängijat reas. Sõnumi koht (.tr-koosteateala) on igas olekus sama ja selle ruum on ette varutud. */
 .tr.lai .tr-sisu.tr-koossisu{padding-inline:max(var(--veeris),calc(50% - 540px))}
 .tr-koosleht{display:flex;flex-direction:column;gap:16px;min-height:100%}
@@ -2277,7 +2409,7 @@ U.CSS = `
 .tr.madal .tr-sulakysi .tr-sulahoia .pilt{height:36px}
 .tr.madal .tr-sulakysi .tr-sulahoia .pilt canvas{height:33px}
 .tr.madal .tr-sulaka{min-height:44px}
-.tr-kysi:focus{outline:0!important}
+.tr-kysi:focus,.tr-oskvalik:focus{outline:0!important}
 .tr-sepprida .tx small i{font-style:normal;font-weight:700;color:var(--roh)}
 .tr-seppabi .tr-soovid{margin:6px 0 16px}
 .tr-seppabi>.tr-seppjutt{margin:6px 0 14px}

@@ -32,10 +32,12 @@
         jälgija ütleb, kui teekivi, koju minek või nael viib sihini kiiremini kui jalad, ja teekivi juures on õige paik kaardil juba valitud;
         vaenlane on alati näha, kui temani on vaba vaatejoon (seina ääres ja nurgal jäi ta mõnikord valgel põrandal nähtamatuks või vilkus), ja tema elu riba ega nimi ei paista enam läbi seina;
         plahvatused, löögilained, puhangud, kiired ja maas põlevad alad lõpevad seina ees, ka kahju; viimase bossi tume hoiatus on selgelt näha ja tema pöörlev kiir on pildil täpselt seal, kus ta lööb; välgatus on valgus, mitte hall loor
-   1.27 koos mängides ei hakki mäng aeglases seadmes, kui kott või mõni muu aken on lahti: paiga kaarti maalitakse siis ainult kaardi aknas */
+   1.27 koos mängides ei hakki mäng aeglases seadmes, kui kott või mõni muu aken on lahti: paiga kaarti maalitakse siis ainult kaardi aknas
+   1.28 telefonis ei kata ükski kiri enam kangelast: teated, kohtade lood, paiga nimi ja bossi sõnad on tema jalgade all või vabas nurgas, vastus sinu enda vajutusele tuleb kohe; ülesande tahvel ei lõika enam viimast rida pooleks;
+        oskusi saab lohistada nupule ja nupult nupule, parema hiirenupu oskus on eraldi valitav (klõps ribal või paremklõps oskusel), telefonis on nuppude paigutamiseks sama kaar mis mängus ja ka suurele nupule saab panna oskuse */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.27', aeg: '26.12.2026' };
+R.versioon = { nr: '1.28', aeg: '26.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);
