@@ -16,8 +16,8 @@
     /* seaded enne käsku 'js': konto seade „ignoreeri lehe seadistust“ saadab esimese lugemise kohe selle järel */
     const S = { page_location: puhas(location.href), page_referrer: puhas(document.referrer), page_title: PEALKIRI, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 31536000, cookie_flags: 'SameSite=Lax;Secure' };
     gtag('set', S); gtag('js', new Date()); gtag('config', id, S);
-    /* Analyticsi laiendatud mõõtmine saadaks välislingi aadressi, kaardilingis on aga koha koordinaadid: vajutuse ajaks paneme lugemise kinni */
-    for (const e of ['click', 'auxclick']) window.addEventListener(e, x => { const a = x.target.closest && x.target.closest('a[href]'); if (!a || a.host === location.host || loe() !== '1') return; window['ga-disable-' + id] = true; setTimeout(() => { if (loe() === '1') window['ga-disable-' + id] = false; }, 700); }, true);
+    /* Analyticsi laiendatud mõõtmine saadaks välislingi aadressi. Tavalise lingi vajutus loetakse, aga kui lingis on päring või koordinaadid (kaardi juhatus), paneme lugemise selleks ajaks kinni */
+    for (const e of ['click', 'auxclick']) window.addEventListener(e, x => { const a = x.target.closest && x.target.closest('a[href]'); if (!a || a.host === location.host || !(a.search || a.hash || /\d\.\d{3}/.test(a.pathname)) || loe() !== '1') return; window['ga-disable-' + id] = true; setTimeout(() => { if (loe() === '1') window['ga-disable-' + id] = false; }, 700); }, true);
     const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id; document.head.append(s);
   };
   const lopeta = () => {
