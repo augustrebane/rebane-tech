@@ -35,6 +35,7 @@ function umbrus(k) {
   kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.r) { kodu = null; naita(k.r); } else umbrus(k); });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(r => r.i === +b.dataset.i)); };
   const h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); umbrus({ t: h[0], x: +h[1], y: +h[2] }); } else if (h[0]) { const r = D.find(r => r.i === +h[0]); if (r) { kirjuta(r.n); naita(r); } }
+  meenuta(k => { kirjuta(k.t); umbrus(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); umbrus(k); });
   m = await avaKaart({ asukoht: siit }); allikas(m, 'rannad', punktid());
   m.addLayer({ id: 'rannad', type: 'circle', source: 'rannad', layout: { 'circle-sort-key': ['match', ['get', 'o'], 0, 2, 1, 1, 0] }, paint: { 'circle-color': ['match', ['get', 'o'], 0, VARV[0], 1, VARV[1], VARV[-1]], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'o'], -1, 4, 6], 11, ['match', ['get', 'o'], -1, 8, 11]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });

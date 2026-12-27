@@ -16,7 +16,7 @@ async function lahimad(k, n, v = -1) {
   L.sort((a, b) => a[0] - b[0]); const read = await Promise.all(L.slice(0, n).map(async ([, d, i]) => [i, await andmed1(i), d])); return { kokku, lugusid, read: read.sort((a, b) => a[2] - b[2]), veel: L.length > n };
 }
 async function umbrus(k, lend = true) {
-  siin = k; valitud = null; nool?.remove(); nool = null; const nr = ++jrk; $('pealkiri').textContent = k.t; $('valik').hidden = false; $('info').innerHTML = '<p>Laen …</p>'; if (k.x) history.replaceState(null, '', '#' + encodeURIComponent(['', Math.round(k.x), Math.round(k.y), k.t].join('|')));
+  document.querySelector('.umbrus')?.remove(); siin = k; valitud = null; nool?.remove(); nool = null; const nr = ++jrk; $('pealkiri').textContent = k.t; $('valik').hidden = false; $('info').innerHTML = '<p>Laen …</p>'; if (k.x) history.replaceState(null, '', '#' + encodeURIComponent(['', Math.round(k.x), Math.round(k.y), k.t].join('|')));
   if (m) { koduMark?.remove(); koduMark = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, 13); }
   let r; try { r = await lahimad(k, nimekiri); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   $('alapealkiri').textContent = r.kokku ? `3 km sees on ${nf(r.kokku)} ${r.kokku === 1 ? 'koht' : 'kohta'}${r.lugusid ? `, ${nf(r.lugusid)} looga` : ''}.` : '3 km sees sellist kohta ei ole.';
@@ -24,7 +24,7 @@ async function umbrus(k, lend = true) {
   if (nimekiri === 8) document.querySelector('.sisu').scrollTop = 0;
 }
 async function vali(i, { lend = true } = {}) {
-  valitud = i; const nr = ++jrk, k = { x: X[i], y: Y[i] }; leheKoht(1); $('info').innerHTML = '<p>Laen …</p>';
+  document.querySelector('.umbrus')?.remove(); valitud = i; const nr = ++jrk, k = { x: X[i], y: Y[i] }; leheKoht(1); $('info').innerHTML = '<p>Laen …</p>';
   let d, r; try { d = await andmed1(i); if (nr !== jrk) return; history.replaceState(null, '', `#${ruut20(i)[0]}.${d[0]}`); r = await lahimad(k, 5, i); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   $('valik').hidden = true; $('pealkiri').textContent = d[1]; $('alapealkiri').textContent = [liik(i), d[2]].filter(Boolean).join('. '); const [lon, lat] = LEST.ll(k.x, k.y);
   $('info').innerHTML = (siin ? `<button type="button" class="tagasi" data-k="tagasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(siin.t)}</button>` : '')
@@ -64,6 +64,7 @@ async function nimesildid() {
   const h = decodeURIComponent(location.hash.slice(1)), q = h.split('|');
   if (+q[1] && +q[2]) { const k = { t: q[3] || 'Koht kaardil', x: +q[1], y: +q[2] }; kirjuta(k.t); umbrus(k); }
   else if (/^\d+-\d+\.-?\d+$/.test(h)) { const [r, id] = h.split('.'), a = algused.find(x => x[0] === r); if (a) laeRuut(r).then(L => { const j = L.findIndex(d => d[0] === +id); if (j >= 0) vali(a[1] + j); }).catch(e => viga($('info'), e)); }
+  meenuta(k => { kirjuta(k.t); umbrus(k); });
   m = await avaKaart({ asukoht: siit });
   m.addSource('kohad', { type: 'geojson', cluster: true, clusterRadius: 58, clusterMaxZoom: 11, data: punktid() }); allikas(m, 'nimed', FC([]));
   const vaba = ['!', ['has', 'point_count']];

@@ -38,6 +38,7 @@ function otsitud(k, kirjuta) {
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(x => x.i == b.dataset.i)); };
   const algus = decodeURIComponent(location.hash.slice(1)).split('|');
   if (algus[1]) { const k = { t: algus[0], asula: algus[0], kov: algus[1], mk: algus[2] }; valik = asulas(k); if (valik.length) { kirjuta(k.t); naita(valik[0]); } }
+  meenuta(k => otsitud(k, kirjuta));
   const siit = (lon, lat) => kaardilt(lon, lat, k => otsitud(k, kirjuta));
   m = await avaKaart({ asukoht: siit });
   allikas(m, 'vesi', punktid());

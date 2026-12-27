@@ -45,6 +45,7 @@ function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, 
   $('info').innerHTML = `<div class="rohk"><p style="margin:0">Siin on ${nf(D.length)} küla, alevikku, alevit ja linna. ${nf(D.filter(k => k.lugu).length)} kohal on nime lugu.</p></div><div class="kiibid"><button type="button" data-k="juhu">Juhuslik koht</button>${NAITED.map(n => D.find(k => k.n === n && k.lugu)).filter(Boolean).map(k => `<button type="button" data-k="${k.i}">${esc(k.n)}</button>`).join('')}</div>`;
   const h = decodeURIComponent(location.hash.slice(1)).split('|'), algus = id.get(h[0]) || h[1] && D.find(k => k.q === norm(h[0]).replace(/ (kula|küla|alevik|alev|linn)$/, '') && k.ov[0] === h[1]);
   if (algus) vali(algus);
+  meenuta(a => { const k = kylaks(a); return k ? void vali(k) : false; });
   const siit = (lon, lat) => kaardilt(lon, lat, a => { const k = kylaks(a); k ? vali(k) : teade(a.kov === 'Tallinn' ? 'Tallinna selles nimekirjas ei ole.' : 'Selle koha nime lugu siin ei ole.'); });
   m = await avaKaart({ asukoht: siit });
   m.addSource('kulad', { type: 'geojson', cluster: true, clusterRadius: 60, clusterMaxZoom: 9, data: FC(D.map(k => punkt(k.x, k.y, { i: k.i, n: k.n }))) }); allikas(m, 'pyha', FC(PY.map(p => punkt(p[1], p[2], { t: p[0] || 'Nimeta pühapaik' }))));

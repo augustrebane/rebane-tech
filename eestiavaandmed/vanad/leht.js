@@ -65,7 +65,7 @@ async function tekst() {
   try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 50, y - 50, x + 50, y + 50].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = `Selle koha kaardileht on aastast ${a}.`; } catch { /* jääb üldine aeg */ }
 }
 function koht2(k, { suum = 14.6, lend = true } = {}) {
-  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = k.t; $('alapealkiri').textContent = 'Lohista aega ja vaata, mis siin enne oli.'; hash(); tekst(); $('lingid').innerHTML = `<a href="../parand/#${encodeURIComponent(['', k.x, k.y, k.t].join('|'))}">Pärand siin lähedal</a><a href="../koolitee/#${encodeURIComponent([k.t, k.x, k.y].join('|'))}">Koolitee siit</a>`;
+  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'Mis siin enne oli?'; $('alapealkiri').textContent = oma ? 'Lohista aega ja vaata, mis siin enne oli.' : `Näiteks ${k.t}. Lohista aega või kirjuta oma aadress.`; hash(); tekst(); $('lingid').innerHTML = `<a href="../parand/#${encodeURIComponent(['', k.x, k.y, k.t].join('|'))}">Pärand siin lähedal</a><a href="../koolitee/#${encodeURIComponent([k.t, k.x, k.y].join('|'))}">Koolitee siit</a>`;
   if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, Math.max(suum, Math.min(16.5, m.getZoom())));
 }
 const naide = ([t, lon, lat]) => { const [x, y] = LEST.xy(lon, lat); return { t, x, y }; };
@@ -83,12 +83,12 @@ const naide = ([t, lon, lat]) => { const [x, y] = LEST.xy(lon, lat); return { t,
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(0); koht2(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); oma = true; leheKoht(0); koht2(k); });
   const algus = decodeURIComponent(location.hash.slice(1)).split('|'), kindel = +algus[1] && +algus[2]; if (AJAD.some(a => a.a === algus[3])) { aeg = AJAD.findIndex(a => a.a === algus[3]); l.value = liug = aeg; }
-  if (kindel) { oma = true; siin = { t: algus[0] || 'Koht kaardil', x: +algus[1], y: +algus[2] }; if (algus[0]) kirjuta(algus[0]); } else siin = naide(KOHAD[0]);
-  koht2(siin); leheKoht(kindel ? 0 : 1);
-  m = await avaKaart({ asukoht: siit, keskel: LEST.ll(siin.x, siin.y), suum: kindel ? 14.6 : 14 });
+  if (kindel) { oma = true; siin = { t: algus[0] || 'Koht kaardil', x: +algus[1], y: +algus[2] }; if (algus[0]) kirjuta(algus[0]); } else { siin = naide(KOHAD[0]); meenuta(k => { oma = true; siin = k; kirjuta(k.t); }); }
+  koht2(siin); leheKoht(oma ? 0 : 1);
+  m = await avaKaart({ asukoht: siit, keskel: LEST.ll(siin.x, siin.y), suum: oma ? 14.6 : 14 });
   m.addSource('aeg' + VIIMANE, { type: 'raster', scheme: 'tms', tileSize: 256, maxzoom: 18, bounds: [21, 57.4, 28.4, 59.9], tiles: ['https://tiles.maaamet.ee/tm/tms/1.0.0/foto@GMC/{z}/{x}/{y}.jpg'] });
   m.addLayer({ id: 'aeg' + VIIMANE, type: 'raster', source: 'aeg' + VIIMANE, layout: { visibility: 'none' }, paint: { 'raster-opacity-transition': { duration: 0 } } }, nimed()[0]);
-  m.jumpTo({ center: LEST.ll(siin.x, siin.y), zoom: kindel ? 14.6 : 14, padding: varu(20) }); koht2(siin, { lend: false });
+  m.jumpTo({ center: LEST.ll(siin.x, siin.y), zoom: oma ? 14.6 : 14, padding: varu(20) }); koht2(siin, { lend: false });
   let ajasti, hoiatus = false; const uus = () => { vaade = arvutaVaade(); $('suurenda').hidden = !!vaade; if (!vaade && !hoiatus) naitaAega(); hoiatus = !vaade; vali(aeg, true); };
   m.on('moveend', () => { clearTimeout(ajasti); ajasti = setTimeout(uus, 220); }); m.on('click', e => siit(e.lngLat.lng, e.lngLat.lat));
   $('suurenda').onclick = () => m.easeTo({ zoom: 13.5, padding: varu(20), duration: rahulik.matches ? 0 : 700 }); uus();

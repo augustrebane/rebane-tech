@@ -19,6 +19,10 @@ const IN = 'https://inaadress.maaamet.ee/inaadress/gazetteer?';
 const inads = async q => { const r = await fetch(IN + new URLSearchParams({ results: 8, ...q }), { signal: AbortSignal.timeout(8000) }), d = await r.json(); if (!r.ok && d.error !== 'EIEESTI') throw Error(d.error); return d.addresses || []; }; // EIEESTI: koht on väljaspool Eestit
 const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' || a.omavalitsus === a.asustusyksus ? a.omavalitsus : a.asustusyksus) : ''), pikk: a.ipikkaadress, x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond, maja: !!a.aadresstekst, ehr: a.liikVal === 'EHITISHOONE' ? a.tunnus : '' });
 
+/** Valitud koht käib sama vahekaardi piires ühelt kaardilt teisele kaasa, et aadressi ei peaks uuesti kirjutama. */
+const valitudKoht = () => { try { const k = JSON.parse(sessionStorage.getItem('koht')); return k && k.t && +k.x && +k.y ? k : null; } catch { return null; } };
+const jataKoht = k => { try { k ? sessionStorage.setItem('koht', JSON.stringify(k)) : sessionStorage.removeItem('koht'); } catch { /* salvestus keelatud */ } };
+
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
 function otsing(inp, ul, otsi, vali) {
   // Tühja otsingu lõpus on rebane (avalehele), täidetud otsingu lõpus tühjendamise nupp
@@ -30,7 +34,7 @@ function otsing(inp, ul, otsi, vali) {
     ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); if (L.length) inp.setAttribute('aria-activedescendant', `${ul.id}-${k}`);
   };
   const katki = () => { clearTimeout(aeg); ++jrk; kohe = false; };
-  const vota = i => { if (!L[i]) return; katki(); viimane = inp.value = L[i].t; kinni(); inp.blur(); vali(L[i]); };
+  const vota = i => { if (!L[i]) return; katki(); viimane = inp.value = L[i].t; kinni(); inp.blur(); if (L[i].kov && L[i].x) jataKoht(L[i]); vali(L[i]); };
   /** Otsib väljal oleva teksti järgi. Vasted jäävad lahti ka siis, kui telefon klaviatuuri sulgeb ja väli fookuse kaotab. */
   const kysi = async () => {
     clearTimeout(aeg); const q = inp.value.trim(), nr = ++jrk; if (q.length < 2) return kinni();
@@ -47,7 +51,7 @@ function otsing(inp, ul, otsi, vali) {
   });
   ul.addEventListener('mousedown', e => e.preventDefault());
   ul.addEventListener('click', e => { const l = e.target.closest('[data-i]'); if (l) vota(+l.dataset.i); });
-  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); inp.focus(); });
+  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); jataKoht(); if (location.hash) history.replaceState(null, '', location.pathname); inp.focus(); });
   // Loend läheb kinni, kui vajutatakse mujale või liigutakse klaviatuuriga edasi
   document.addEventListener('pointerdown', e => { if (!kast.contains(e.target)) { katki(); kinni(); } });
   kast.addEventListener('focusout', e => { if (e.relatedTarget && !kast.contains(e.relatedTarget)) { katki(); kinni(); } });

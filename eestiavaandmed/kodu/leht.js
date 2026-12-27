@@ -63,7 +63,8 @@ function tabel() {
   const kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); naita(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); naita(k); });
   $('info').innerHTML = `<div class="rohk"><p>Näitame vargusi, liiklusõnnetusi, lähimaid koole, varjumiskohta ja kraanivee proove kõikjal Eestis. Kaht kuni nelja aadressi saad omavahel võrrelda.</p><p style="margin-bottom:6px">Proovi näiteks:</p><div class="kiibid" style="margin:0"><button type="button">Telliskivi tn 35, Tallinn</button><button type="button">Riia 24, Tartu</button><button type="button">Käsmu küla</button></div></div>`;
-  $('info').querySelector('.kiibid').onclick = async e => { if (!e.target.matches('button')) return; try { const k = (await aadressid(e.target.textContent))[0]; kirjuta(k.t); naita(k); } catch { teade('Aadressiotsing praegu ei vasta.'); } };
+  meenuta(k => { kirjuta(k.t); naita(k); });
+  if (!siin) $('info').querySelector('.kiibid').onclick = async e => { if (!e.target.matches('button')) return; try { const k = (await aadressid(e.target.textContent))[0]; kirjuta(k.t); jataKoht(k); naita(k); } catch { teade('Aadressiotsing praegu ei vasta.'); } };
   m = await avaKaart({ asukoht: siit });
   for (const i of ['ruut', 'ring', 'valjas', 'sildid', 'onn']) allikas(m, i, FC([]));
   m.addLayer({ id: 'valjas', type: 'fill', source: 'valjas', paint: { 'fill-color': '#1b2454', 'fill-antialias': false, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 13, .13] } });

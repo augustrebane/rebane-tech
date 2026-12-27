@@ -81,6 +81,7 @@ table { border-collapse: collapse; } th, td { text-align: start; padding: 9px 14
 .kaks > * { margin-inline: 0; }
 @media (min-width: 761px) and (max-width: 1440px) { .tee { gap: 0; padding-inline: 12px; } .tee a:not(.kodumark) { padding-inline: 11px; } .tee .kodumark { margin: 0; } .tee .kodumark b { display: none; } }
 @media (max-width: 760px) { .tee { padding-left: 0; scrollbar-width: none; } .tee .kodumark { position: sticky; left: 0; z-index: 1; padding: 7px 10px 7px 14px; margin: 0; border-radius: 0; background: var(--v); box-shadow: 8px 0 10px -4px var(--v); } .tee .kodumark b { display: none; } }
+#valitud button { min-height: 44px; margin: -12px 0; padding: 0 8px; border: 0; background: none; color: #ffb37e; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } #valitud b { color: #f3f6ff; }
 /* avaleht: rebane.tech-i öötaevas, mille all on lehtede kaardid oma värvides */
 .ava { color-scheme: dark; min-height: 100vh; color: #f3f6ff; background: #151a3f; }
 .oo { position: relative; overflow: hidden; padding: max(18px, env(safe-area-inset-top)) max(6vw, calc(50vw - 600px)) clamp(64px, 7vw, 96px); background: radial-gradient(60% 46% at 74% 62%, rgba(214,120,150,.30), transparent), radial-gradient(48% 60% at 34% 10%, rgba(74,196,170,.20), transparent), linear-gradient(#0b0f2d, #232356 56%, #51407a); }

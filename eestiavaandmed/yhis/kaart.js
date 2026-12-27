@@ -96,6 +96,9 @@ const SIHIK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
 const meeles = { v(k) { try { return localStorage.getItem(k); } catch { return 'keelatud'; } }, sea(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* salvestus keelatud */ } } };
 /** Leiab kasutaja asukoha ja näitab selle ümbrust. `ise`: leht küsis ise, mitte inimene; siis jääb viga ütlemata ja leht ei sega, kui inimene juba midagi teeb. */
 let leiaMind = () => {};
+/** Kui eelmisel kaardil valiti koht, alustab ka see leht sealt. `naita(k)` annab `false`, kui sellel lehel seda kohta ei ole. */
+let meenus = false, minuKoht = false;
+const meenuta = naita => { const k = location.hash.length < 2 && valitudKoht(); if (k && naita(k) !== false) meenus = true; };
 /** Lehe algus: tutvustus esimesel korral ja asukoht ise, kui inimene on selle varem lubanud. Lingiga kindlale kohale tulles kumbagi ei ole. */
 function alusta(asukoht, onKaart) {
   let tegutseb = false, tapp; for (const s of ['pointerdown', 'keydown', 'input', 'wheel']) addEventListener(s, () => { tegutseb = true; }, { once: true, capture: true, passive: true });
@@ -105,11 +108,11 @@ function alusta(asukoht, onKaart) {
     navigator.geolocation.getCurrentPosition(async p => {
       const m = await onKaart; ootel = false; otsib(false); meeles.sea('kaart-asukoht', '1'); if (ise && tegutseb) return;
       const c = [p.coords.longitude, p.coords.latitude]; if (m) { tapp?.remove(); const d = document.createElement('div'); d.className = 'mina'; tapp = new maplibregl.Marker({ element: d }).setLngLat(c).addTo(m); }
-      asukoht(...c); if (p.coords.accuracy > 300) setTimeout(() => teade(`Asukoht on umbkaudne, eksimus kuni ${vm(p.coords.accuracy)}. Täpsema vastuse saad aadressiga.`, 8000), 2500);
+      minuKoht = true; asukoht(...c); if (p.coords.accuracy > 300) setTimeout(() => teade(`Asukoht on umbkaudne, eksimus kuni ${vm(p.coords.accuracy)}. Täpsema vastuse saad aadressiga.`, 8000), 2500);
     }, e => { ootel = false; otsib(false); if (e.code === 1) meeles.sea('kaart-asukoht'); if (!ise) teade(e.code === 1 ? 'Asukoha kasutamine on brauseris keelatud. Kirjuta aadress otsingusse.' : 'Asukohta ei õnnestunud määrata. Kirjuta aadress otsingusse.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   };
-  if (location.hash.length > 1) return;
-  if (navigator.geolocation) { $('info').insertAdjacentHTML('afterbegin', `<button type="button" class="nupp umbrus">${SIHIK}Näita minu ümbrust</button>`); $('info').firstChild.addEventListener('click', e => { e.stopPropagation(); leiaMind(); }); }
+  if (meenus || location.hash.length > 1) return;
+  if (navigator.geolocation) { ($('valik') || $('info')).insertAdjacentHTML($('valik') ? 'beforebegin' : 'afterbegin', `<button type="button" class="nupp umbrus">${SIHIK}Näita minu ümbrust</button>`); document.querySelector('.umbrus').addEventListener('click', e => { e.stopPropagation(); leiaMind(); }); }
   const uus = !meeles.v('kaart-tuttav'); if (uus) tutvustus();
   (navigator.permissions?.query({ name: 'geolocation' }) ?? Promise.reject()).then(l => l.state, () => 'prompt').then(l => { if (l === 'granted' && !uus || l === 'prompt' && meeles.v('kaart-asukoht') === '1') leiaMind(true); });
 }
@@ -148,8 +151,8 @@ async function kohal(lon, lat) {
 let kohaNr = 0;
 /** Kaardile vajutamine ja „Minu asukoht" kõigil kaartidel: ütleb, et otsib, ja annab leitud koha edasi. */
 async function kaardilt(lon, lat, vali) {
-  const nr = ++kohaNr; teade('Otsin aadressi …', 15000); let k; try { k = await kohal(lon, lat); } catch { if (nr === kohaNr) teade('Aadressiotsing praegu ei vasta. Proovi varsti uuesti.'); return; }
-  if (nr !== kohaNr) return; if (!k) return teade('See koht jääb Eestist välja.'); vaikus(); leheKoht(1); vali(k); // enne kõrgus, siis kaart: vaade arvestab lehe uut kõrgust
+  const nr = ++kohaNr, minu = minuKoht; minuKoht = false; teade('Otsin aadressi …', 15000); let k; try { k = await kohal(lon, lat); } catch { if (nr === kohaNr) teade('Aadressiotsing praegu ei vasta. Proovi varsti uuesti.'); return; }
+  if (nr !== kohaNr) return; if (!k) return teade('See koht jääb Eestist välja.'); vaikus(); leheKoht(1); jataKoht(minu ? null : k); vali(k); // enne kõrgus, siis kaart: vaade arvestab lehe uut kõrgust
 }
 /** Vajutatud punkt kaardil; sõrmele jääb rohkem ruumi kui hiirele. */
 const sormega = matchMedia('(pointer: coarse)');

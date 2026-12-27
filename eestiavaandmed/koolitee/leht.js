@@ -70,7 +70,8 @@ function uusKodu(a) {
   const algus = decodeURIComponent(location.hash.slice(1)).split('|');
   if (+algus[1] && +algus[2]) { kirjuta(algus[0]); uusKodu({ t: algus[0], x: +algus[1], y: +algus[2] }); }
   else { $('info').innerHTML = '<div class="rohk"><p>Leiame 15 lähimat kooli kuni 6 km kaugusel ja võrdleme lühimat teed teega, mille ääres on vähem õnnetusi juhtunud.</p><p style="margin-bottom:6px">Proovi näiteks:</p><div class="kiibid" style="margin:0"><button type="button">Videviku tn 34, Tallinn</button><button type="button">Aardla tn 10, Tartu</button><button type="button">Tallinna mnt 20, Rapla</button></div></div>'; }
-  $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) { lenda(m, +b.dataset.x, +b.dataset.y, 17); return leheKoht(1); } try { const a = (await aadressid(b.textContent))[0]; kirjuta(a.t); uusKodu(a); } catch { teade('Aadressiotsing praegu ei vasta.'); } };
+  meenuta(k => { kirjuta(k.t); uusKodu(k); });
+  $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) { lenda(m, +b.dataset.x, +b.dataset.y, 17); return leheKoht(1); } try { const a = (await aadressid(b.textContent))[0]; kirjuta(a.t); jataKoht(a); uusKodu(a); } catch { teade('Aadressiotsing praegu ei vasta.'); } };
   m = await avaKaart({ asukoht: siit });
   allikas(m, 'teed', FC([])); allikas(m, 'onn', FC([])); const kuju = { 'line-cap': 'round', 'line-join': 'round' };
   m.addLayer({ id: 'teed-serv', type: 'line', source: 'teed', layout: kuju, paint: { 'line-color': '#fff', 'line-width': 11 } });
