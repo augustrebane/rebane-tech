@@ -26,7 +26,7 @@
 <style>
   /* Kõik on üks pilt: taevas (lõuend), metsaviir ja maa (SVG), rebane ees. Virmaliste algus on saba otsas. Valgus, ilm ja aastaaeg on Tallinna omad; algväärtused siin on talveöö. */
   @font-face { font-family:"Bricolage"; src:url(font/bricolage.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
-  :root { color-scheme:dark; --oo:#0b1230; --lumi:#dfe6f5; --tint:#1a2148; --rebane:#e0621c; --tech:#c44a10; --serv:max(24px, 6vw); }
+  :root { --kast:rgba(16,22,58,.86); color-scheme:dark; --oo:#0b1230; --lumi:#dfe6f5; --tint:#1a2148; --rebane:#e0621c; --tech:#c44a10; --serv:max(24px, 6vw); }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; background:var(--oo); overscroll-behavior:none; }
   body { overflow:hidden; font-family:"Bricolage", system-ui, sans-serif; }
@@ -65,7 +65,7 @@
   .seis .praegu svg { flex:none; width:28px; height:28px; margin-left:-2px; } .seis .praegu b { font-weight:750; }
   .seis .kehad { display:flex; flex-wrap:wrap; gap:2px 16px; margin-top:3px; font-size:.875rem; line-height:1.5; font-weight:500; font-variant-numeric:tabular-nums; } .kehad > span { display:flex; align-items:center; gap:6px; white-space:nowrap; } .kehad svg { flex:none; width:17px; height:17px; overflow:visible; } .kehad .all svg { opacity:.6; }
   .kaar { display:block; width:100%; height:auto; margin:2px 0 12px; overflow:visible; } .kaar text { fill:currentColor; font-size:13px; font-weight:600; text-anchor:middle; font-variant-numeric:tabular-nums; }
-  .teave { --paike:#ffbe55; --kuu:#fbf3dc; position:absolute; left:-10px; top:calc(100% + 8px); width:min(310px, calc(100vw - 2 * var(--serv) + 20px)); padding:14px 18px 13px; border:1px solid rgba(223,230,245,.16); border-radius:20px; background:rgba(16,22,58,.92); color:#f3f6ff; box-shadow:0 10px 30px rgba(3,6,22,.45); font-size:.9375rem; line-height:1.4; pointer-events:auto; }
+  .teave { --paike:#ffbe55; --kuu:#fbf3dc; position:absolute; left:-10px; top:calc(100% + 8px); width:min(310px, calc(100vw - 2 * var(--serv) + 20px)); padding:14px 18px 13px; border:1px solid rgba(223,230,245,.16); border-radius:20px; background:var(--kast); color:#f3f6ff; box-shadow:0 10px 30px rgba(3,6,22,.45); font-size:.9375rem; line-height:1.4; pointer-events:auto; }
   .teave[hidden], .vihje[hidden] { display:none; } .teave p { margin:0; } .teave .koht { font-weight:700; }
   .teave dl { display:grid; grid-template-columns:auto 1fr; gap:5px 16px; margin:9px 0 10px; } .teave dt { color:#b9c4e4; } .teave dd { margin:0; font-variant-numeric:tabular-nums; }
   .teave .allikas { color:#b9c4e4; font-size:.8125rem; } .teave a { display:inline-block; padding:4px 0; color:inherit; text-underline-offset:.18em; }
@@ -94,10 +94,12 @@
   .pilt.hele .menyy:not(.lahti) button { color:#141b40; } .pilt.hele .menyy:not(.lahti) svg { filter:drop-shadow(0 0 4px rgba(255,255,255,.55)); }
   .menyy path { transform-box:view-box; transform-origin:15px 15px; transition:transform .3s cubic-bezier(.3,.8,.3,1), opacity .15s, stroke .2s; }
   .menyy ul { top:calc(max(14px, env(safe-area-inset-top)) + 58px); margin:0; padding:0; list-style:none; text-align:right; visibility:hidden; opacity:0; transform:translateY(-8px); transition:opacity .2s, transform .3s cubic-bezier(.3,.8,.3,1), visibility 0s .3s; }
-  .menyy a, .minust summary { display:flex; align-items:center; gap:14px; padding:10px 20px 10px 10px; border:1px solid rgba(223,230,245,.16); border-radius:22px; background:rgba(16,22,58,.86); box-shadow:0 10px 30px rgba(3,6,22,.45); pointer-events:auto; -webkit-tap-highlight-color:transparent; transition:border-color .2s, background .2s; }
+  .menyy a, .minust summary { display:flex; align-items:center; gap:14px; padding:10px 20px 10px 10px; border:1px solid rgba(223,230,245,.16); border-radius:22px; background:var(--kast); box-shadow:0 10px 30px rgba(3,6,22,.45); pointer-events:auto; -webkit-tap-highlight-color:transparent; transition:border-color .2s, background .2s; }
   .menyy a img { display:block; } .menyy .mark { width:60px; height:60px; } .menyy .nimi { width:auto; height:27px; margin-top:-2px; }
   .menyy li + li { margin-top:10px; } .menyy a { text-decoration:none; color:#f3f6ff; } .minust { pointer-events:auto; text-align:left; border-radius:22px; } .minust summary { list-style:none; cursor:pointer; } .minust summary::-webkit-details-marker { display:none; } .minust p { margin:12px 0 0; font-size:1rem; line-height:1.5; color:#dfe6f7; } .minust p:first-of-type { margin-top:4px; }
-  .minust[open] { width:min(340px, calc(100vw - 2 * var(--serv))); padding:0 20px 20px; border:1px solid rgba(223,230,245,.16); background:rgba(16,22,58,.985); box-shadow:0 10px 30px rgba(3,6,22,.45); box-sizing:border-box; } .minust[open] summary { margin:0 -20px; border-color:transparent; background:none; box-shadow:none; } .menyy ul:has(.minust[open]) li:not(:has(.minust)) { display:none; } .menyy ul:has(.minust[open]) li { margin-top:0; }
+  .minust[open] { width:min(340px, calc(100vw - 2 * var(--serv))); padding:0 20px 20px; border:1px solid rgba(223,230,245,.16); background:var(--kast); box-shadow:0 10px 30px rgba(3,6,22,.45); box-sizing:border-box; } .minust[open] summary { margin:0 -20px; border-color:transparent; background:none; box-shadow:none; } .menyy ul:has(.minust[open]) li:not(:has(.minust)) { display:none; } .menyy ul:has(.minust[open]) li { margin-top:0; }
+  @media (max-width:360px), (max-height:480px) and (min-aspect-ratio:1/1) { .pilt:has(.menyy.lahti .minust[open]) .tekst p { visibility:hidden; } }      /* kaart ulatub teksti peale: läbi klaasi ei tohi teine tekst paista */
+  @media (max-height:480px) and (min-aspect-ratio:1/1) { .minust[open] { width:400px; padding-bottom:12px; } .minust p { margin-top:8px; line-height:1.4; } }
   .menyy .sisu { display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; } .menyy b { font-size:1.5rem; font-weight:700; letter-spacing:-.02em; line-height:1; } .menyy small { font-size:.9375rem; line-height:1.2; color:#c3cdea; } .menyy li + li .mark { padding:5px; }
   @media (max-width:360px) { .menyy small { font-size:.8125rem; } .menyy a { gap:10px; padding:8px 14px 8px 8px; } .menyy .mark { width:52px; height:52px; } }
   .menyy a:active, .minust:not([open]) summary:active { background:rgba(30,36,84,.92); border-color:#ff7a2e; }
@@ -110,7 +112,7 @@
   @media (hover:hover) { .menyy button:hover { color:#ff9a5c; } .pilt.hele .menyy:not(.lahti) button:hover { color:#8a300a; } .menyy a:hover, .minust:not([open]) summary:hover { background:rgba(30,36,84,.92); border-color:#ff7a2e; } }
   @media (prefers-reduced-motion:reduce) { .vari, .menyy path, .menyy ul, .menyy a { transition:none; } }
   /* Alla tõmmates värskendamine: keerdus rebasesaba laskub taevast, virmaliste ring selle ümber täitub; rebane tõstab saba ja lahti lastes süttivad virmalised */
-  .varske { position:absolute; left:50%; top:env(safe-area-inset-top); width:60px; height:60px; margin-left:-30px; border-radius:50%; background:rgba(16,22,58,.88); box-shadow:0 8px 26px rgba(3,6,22,.5); pointer-events:none; visibility:hidden; transform:translateY(calc(-76px + var(--alla, 0) * 1px)); }
+  .varske { position:absolute; left:50%; top:env(safe-area-inset-top); width:60px; height:60px; margin-left:-30px; border-radius:50%; background:var(--kast); box-shadow:0 8px 26px rgba(3,6,22,.5); pointer-events:none; visibility:hidden; transform:translateY(calc(-76px + var(--alla, 0) * 1px)); }
   .varske svg { display:block; width:100%; height:100%; }
   .varske .ring { fill:none; stroke-width:2; stroke-linecap:round; stroke-dasharray:1 1; stroke-dashoffset:calc(1 - var(--tomme, 0)); transform:rotate(-90deg); transform-origin:24px 24px; }
   .varske .kera { transform:rotate(calc(var(--tomme, 0) * 250deg - 200deg)); transform-origin:24px 24px; }
