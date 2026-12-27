@@ -61,3 +61,5 @@ function otsing(inp, ul, otsi, vali) {
 const viga = (el, e) => { console.error(e); el.innerHTML = '<p>Andmete laadimine ei õnnestunud. Kontrolli ühendust ja laadi leht uuesti.</p>'; };
 // Telefonis kerib ülariba ise avatud leheni, muidu jääks see serva taha
 { const riba = document.querySelector('.tee'), praegu = riba?.querySelector('[aria-current]'); if (praegu) riba.scrollLeft = praegu.offsetLeft + praegu.offsetWidth / 2 - riba.clientWidth / 2; }
+// Teine keel avaneb sama koha juures
+document.addEventListener('click', e => { const a = e.target.closest?.('[data-keel]'); if (a) a.hash = location.hash; });

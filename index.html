@@ -6,6 +6,7 @@
 <title>rebane.tech | mäng ja kaardid</title>
 <meta name="description" content="Rebane istub künkal ja tema sabast süttivad virmalised. Taevas käib päris kellaaja ja ilma järgi. Siit leiad ka mängu Taevaraud, koertepargid ja ühistranspordi äpi.">
 <link rel="canonical" href="https://rebane.tech/">
+<link rel="alternate" hreflang="et" href="https://rebane.tech/"><link rel="alternate" hreflang="en" href="https://rebane.tech/en.html"><link rel="alternate" hreflang="x-default" href="https://rebane.tech/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="rebane.tech">
 <meta property="og:locale" content="et_EE">
@@ -107,6 +108,10 @@
   .menyy.lahti path:nth-child(1) { transform:rotate(45deg) translateY(8px); }
   .menyy.lahti path:nth-child(2) { opacity:0; }
   .menyy.lahti path:nth-child(3) { transform:rotate(-45deg) translateY(-8px); }
+  /* Keele nupp menüü kõrval */
+  .keel { position:absolute; right:calc(max(var(--serv), env(safe-area-inset-right)) + 41px); top:max(14px, env(safe-area-inset-top)); min-width:44px; height:48px; display:grid; place-items:center; border-radius:12px; color:var(--lumi); font-size:1.0625rem; font-weight:700; text-decoration:none; text-shadow:0 0 6px rgba(8,12,40,.6); -webkit-tap-highlight-color:transparent; }
+  .pilt.hele:not(:has(.menyy.lahti)) .keel { color:#141b40; text-shadow:0 0 6px rgba(255,255,255,.6); } .keel:focus-visible { outline:2px solid #7df0c3; }
+  @media (hover:hover) { .keel:hover { color:#ff9a5c; } .pilt.hele:not(:has(.menyy.lahti)) .keel:hover { color:#8a300a; } }
   @media (max-height:480px) and (min-aspect-ratio:1/1) { .menyy ul { top:max(14px, env(safe-area-inset-top)); margin-right:58px; } .menyy .mark { width:44px; height:44px; } .menyy .nimi { height:22px; } .menyy a { padding:7px 16px 7px 7px; border-radius:18px; } .menyy b { font-size:1.2rem; } .menyy small { font-size:.8125rem; } .menyy .sisu { gap:3px; } .menyy li + li { margin-top:7px; } }      /* külili telefonis nupu kõrval, muidu jääks rebase ette */
   .menyy :focus-visible { outline:2px solid #7df0c3; outline-offset:4px; }
   @media (hover:hover) { .menyy button:hover { color:#ff9a5c; } .pilt.hele .menyy:not(.lahti) button:hover { color:#8a300a; } .menyy a:hover, .minust:not([open]) summary:hover { background:rgba(30,36,84,.92); border-color:#ff7a2e; } }
@@ -190,6 +195,7 @@
       </svg><div id="teavesisu"></div></div>
     <div class="vihje" id="vihje" aria-hidden="true"></div>
   </div>
+  <a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>
   <nav class="menyy" id="menyy" aria-label="Menüü">
     <button type="button" aria-label="Menüü" aria-expanded="false" aria-controls="lingid"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 7.4C7 6.2 11 6.4 15 7S23 7.8 28 6.6"/><path d="M2 15.4C7 14.2 11 14.4 15 15S23 15.8 28 14.6"/><path d="M2 23.4C7 22.2 11 22.4 15 23S23 23.8 28 22.6"/></svg></button>
     <ul id="lingid"><li><a href="taevaraud/"><img class="mark" src="taevaraud/favicon.svg" width="60" height="60" alt=""><span class="sisu"><img class="nimi" src="taevaraud/nimi.svg" width="151" height="27" alt="Taevaraud"> <small>Rollimäng brauseris</small></span></a></li>
@@ -1253,7 +1259,7 @@ const REBANE = (() => {
     if (z.liik === 'rebane' || z.liik === 'saba') reageeri(); else if (z.liik === 'maa') { opitud(); naita(''); if (!alusta(z.x, z.y)) puhu(z.x, z.y, 16, 0, 1); } else if (olek.taht > .4 && olek.pilv < .9) taht = { x: z.x, y: z.y, l: Math.min(260, W * .5), e: 0 }; else puhu(z.x, z.y, 14, -60, .35);
   }
   addEventListener('pointerdown', e => {
-    if (zest || !e.isPrimary || e.button > 0 || suumitud() || !e.target.closest || !e.target.closest('.pilt') || e.target.closest('.menyy a, .menyy button, .minust, .seis button, .teave')) return; const o = pilt.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top;
+    if (zest || !e.isPrimary || e.button > 0 || suumitud() || !e.target.closest || !e.target.closest('.pilt') || e.target.closest('.menyy a, .menyy button, .minust, .seis button, .teave, .keel')) return; const o = pilt.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top;
     vaikus = -6; zest = { id: e.pointerId, liik: sabaJuures(e.target, x, y) ? 'saba' : e.target.closest('.rebane') ? 'rebane' : y > maapiir() ? 'maa' : 'taevas', x, y, ex: x, ey: y, keri0: keri, on: false }; if (!rahulik.matches && koorik.kohal(x, y) && (zest.liik === 'taevas' || zest.liik === 'rebane')) {
       const z = zest, algab = z.lumeks = (x, y) => { z.liik = 'lumi'; z.puude = e.pointerType !== 'mouse'; opitud(); naita(''); koorik.kallab(x, y, z.puude); }; if (e.pointerType === 'mouse' && z.liik === 'taevas') algab(x, y); else { z.t0 = e.timeStamp; z.aar = x; z.ootel = setTimeout(() => { if (zest === z && !z.on && !pilt.classList.contains('tombab')) algab(osuti.x, osuti.y); }, z.liik === 'rebane' ? 260 : 150); }      // puutel: kiire libistus kerib aega, hoidmine ja edasi-tagasi raputamine poetab lund
     } osuti.x = x; osuti.y = y; vaata(x, y); vabaks = 0; if (zest.liik === 'taevas') keriV = 0;

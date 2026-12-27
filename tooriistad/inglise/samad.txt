@@ -1,0 +1,28 @@
+Taevaraud
+KäpaKohting
+Open-Meteo
+OpenFreeMap
+OpenMapTiles
+OpenStreetMap
+Fotoladu
+Europe/Tallinn
+FeatureCollection
+Feature
+Point
+LineString
+Polygon
+GetMap
+GetFeature
+GetFeatureInfo
+Noto Sans (Bold|Regular)
+maplibregl-ctrl.*
+tutvustus klaas
+punkt (suur|suurus|vaike|tume)
+hüpe
+ei ole
+[A-Z][a-z]+ [a-z]+us|Vulpes vulpes|Lynx lynx|Castor fiber|Alces alces|Ursus arctos|Ciconia ciconia|Halichoerus grypus
+(Tallinn|Tartu|Pärnu|Narva|Kuressaare|Käsmu|Kihnu|Naissaar|Altja|Koguva|Viinistu|Panga|Kassari|Kuremäe|Taevaskoja|Rõuge|Palamuse|Tõstamaa|Lemsi)
+(Lasnamäe|Õismäe|Annelinn|Sillamäe|Paldiski|Viljandi|Võru|Valga|Jõgeva|Jõhvi|Türi|Kuusiku|Väike-Maarja|Kunda|Lääne-Nigula|Virtsu|Pakri|Heltermaa|Ristna|Vilsandi|Sõrve|Ruhnu|Tiirikoja|Tooma)
+Tartu \(Tõravere\)|Kuressaare \(Roomassaare\)|Tallinn Heli
+(Telliskivi tn 35|Videviku tn 34), Tallinn|Riia 24, Tartu|Aardla tn 10, Tartu|Tallinna mnt 20, Rapla|Käsmu küla
+Koristame kontoreid ja koole|Teeme siseviimistlust ja väiksemaid remonditöid|Arendame veebilehti ja tarkvara|Hooldame haljasalasid ja niidame muru|Projekteerime hooneid|Pakume toitlustust

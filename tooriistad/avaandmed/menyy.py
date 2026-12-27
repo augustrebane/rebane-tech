@@ -1,6 +1,7 @@
 """Kirjutab avaandmete lehtede ühise menüü („Vaata ka" ja ülariba) kõigile lehtedele ühest nimekirjast.
 
 Kasutus: python3 tooriistad/avaandmed/menyy.py   (pärast uue lehe lisamist siia nimekirja)
+Pärast seda: node tooriistad/inglise/tee.mjs     (ingliskeelsed lehed)
 """
 import os, re
 
@@ -25,6 +26,7 @@ LEHED = [
 svg = lambda p: f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
 KOIK = '<a href="../"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></i>Kõik lehed</a>'
 
+KEEL = '<a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>'
 for k, nimi, _ in LEHED:
     tee = os.path.join(SIIN, k, 'index.html')
     if not os.path.exists(tee):
@@ -33,8 +35,9 @@ for k, nimi, _ in LEHED:
     s = vana = open(tee, encoding='utf-8').read()
     teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in LEHED if a != k) + KOIK
     s = re.sub(r'(<nav class="teised"[^>]*><h2>[^<]*</h2><div>).*?(</div>)', lambda m: m[1] + teised + m[2], s, flags=re.S)
-    riba = '<a href="../">Avaandmed</a>' + ''.join(f'<a href="../{a}/"{" aria-current=page" if a == k else ""}>{n}</a>' for a, n, _ in LEHED)
+    riba = '<a href="../">Avaandmed</a>' + ''.join(f'<a href="../{a}/"{" aria-current=page" if a == k else ""}>{n}</a>' for a, n, _ in LEHED) + KEEL
     s = re.sub(r'(<nav class="tee".*?</b></a>).*?(</nav>)', lambda m: m[1] + riba + m[2], s, flags=re.S)
+    s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
     if s != vana:
         open(tee, 'w', encoding='utf-8').write(s)
         print('uuendatud', k)

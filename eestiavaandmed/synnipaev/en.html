@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Selle faili teeb tooriistad/inglise/tee.mjs; muuda faili index.html ja sõnastikku. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What was the weather on your birthday? | rebane.tech</title>
+<meta name="description" content="Pick a date and see how warm it was in Estonia, whether it rained and whether there was snow. Weather station data since 1991.">
+<link rel="canonical" href="https://rebane.tech/eestiavaandmed/synnipaev/en.html">
+<link rel="alternate" hreflang="et" href="https://rebane.tech/eestiavaandmed/synnipaev/"><link rel="alternate" hreflang="en" href="https://rebane.tech/eestiavaandmed/synnipaev/en.html"><link rel="alternate" hreflang="x-default" href="https://rebane.tech/eestiavaandmed/synnipaev/">
+<meta property="og:type" content="website"><meta property="og:locale" content="en_GB"><meta property="og:site_name" content="rebane.tech">
+<meta property="og:title" content="What was the weather on your birthday?"><meta property="og:description" content="Pick a date and see how warm it was in Estonia, whether it rained and whether there was snow. Weather station data since 1991."><meta property="og:url" content="https://rebane.tech/eestiavaandmed/synnipaev/en.html">
+<meta property="og:image" content="https://rebane.tech/eestiavaandmed/synnipaev/jagamine.en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/font/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="../yhis/stiil.css">
+</head>
+<body class="synnipaev">
+<nav class="tee" aria-label="Open data pages"><a class="kodumark" href="/en.html" aria-label="rebane.tech, home page"><img src="/favicon.svg" width="30" height="30" alt=""><b>rebane<i>.tech</i></b></a><a href="../en.html">Open data</a><a href="../kodu/en.html">Around your home</a><a href="../vanad/en.html">Old maps</a><a href="../fotod/en.html">Aerial photos</a><a href="../loomad/en.html">Wildlife</a><a href="../koolitee/en.html">Way to school</a><a href="../vesi/en.html">Tap water</a><a href="../suplus/en.html">Swimming</a><a href="../saared/en.html">Islands</a><a href="../parand/en.html">Heritage</a><a href="../kula/en.html">Place names</a><a href="../synnipaev/en.html" aria-current=page>Birthday weather</a><a href="../elekter/en.html">Electricity</a><a href="../eksam/en.html">Driving test</a><a href="../hanked/en.html">Tenders</a><a class="keel" data-keel href="./" hreflang="et" lang="et" title="Eesti keeles">ET</a></nav>
+<main>
+<header class="vook pais"><h1>What was the weather on your birthday?</h1>
+<form id="valik" class="rida" onsubmit="return false"><label>Day<select id="paev"></select></label><label>Month<select id="kuu"></select></label><label>Year<select id="aasta"></select></label><label class="jaam">Weather station<select id="jaam"></select></label></form><p id="lahim" class="lahim" hidden></p>
+<div id="vastus" role="status"><p>Pick a date.</p></div></header>
+<div class="vook"><section id="lugu" hidden><h2 id="g-pealkiri"></h2><p id="kokkuv"></p><figure id="graafik" class="graafik"></figure><p class="voti"><i></i><span id="g-voti"></span></p><details id="tabel"><summary>Show the table</summary><div class="keri"></div></details></section></div>
+<footer class="vook jalus"><p>Daily station data starts in 1991. If you were born earlier, we show what that day has been like since. Some stations have missing years or indicators.</p><p>Source: Environment Agency, daily weather station data. To get the weather, the page sends the day, month and station to the agency; the year is not sent and we do not store any of it. The chosen address is remembered only in your browser until you close the tab.</p></footer>
+</main>
+<script src="../yhis/alus.en.js"></script><script src="leht.en.js"></script>
+</body>
+</html>
