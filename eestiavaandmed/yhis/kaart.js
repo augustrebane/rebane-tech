@@ -33,9 +33,11 @@ const ring = (x, y, r) => ({ type: 'Feature', properties: {}, geometry: { type: 
 
 const IKOON = {
   kodu: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', kool: '<path d="M12 4 1.5 9.5 12 15l8-4.2V17h2V9.5zM6 13.6V17c0 1.5 3 3 6 3s6-1.5 6-3v-3.4l-6 3.1z"/>',
+  aeg: '<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM10.9 6.5h2.2v5l3.7 2.2-1.1 1.9-4.8-2.9z"/>',
   vari: '<path d="M12 3 22 20H2z"/>',
   lukk: '<path fill-rule="evenodd" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/>',
-  auto: '<path fill-rule="evenodd" d="M4 11l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5a2 2 0 0 1 1 2v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 1-2zm2 0h12l-1-4H7z"/>', tilk: '<path d="M12 2.5s7 7.7 7 12.2a7 7 0 0 1-14 0C5 10.200 12 2.500 12 2.500z"/>', kula: '<path d="M4 20V10l8-6 8 6v10h-6v-6h-4v6z"/>',
+  auto: '<path fill-rule="evenodd" d="M4 11l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5a2 2 0 0 1 1 2v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 1-2zm2 0h12l-1-4H7z"/>', tilk: '<path d="M12 2.5s7 7.7 7 12.2a7 7 0 0 1-14 0C5 10.2 12 2.5 12 2.5z"/>', kula: '<path d="M4 20V10l8-6 8 6v10h-6v-6h-4v6z"/>',
+  parand: '<path d="M4.3 5.7 5.9 4.1 12 10.2l6.1-6.1 1.6 1.6-6 6h-3.4zM9.7 13h4.6l2.2 9h-9z"/>', suplus: '<path d="M2 13.5c2.5 0 2.5-1.5 5-1.5s2.5 1.5 5 1.5 2.5-1.5 5-1.5 2.5 1.5 5 1.5v3c-2.5 0-2.5-1.5-5-1.5s-2.5 1.5-5 1.5S9.5 15 7 15s-2.5 1.5-5 1.5zM2 8c2.5 0 2.5-1.5 5-1.5S9.5 8 12 8s2.5-1.5 5-1.5S19.5 8 22 8v3c-2.5 0-2.5-1.5-5-1.5S14.5 11 12 11 9.5 9.5 7 9.5 4.5 11 2 11z"/>',
 };
 /** Fakt lehel sama märgiga, mis on kaardil. */
 const fakt = (ikoon, varv, arv, tekst, klass = '') => `<div class="fakt ikooniga"><i style="background:${varv}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[ikoon]}</svg></i><div><b class="${klass}">${arv}</b><p>${tekst}</p></div></div>`;
@@ -53,9 +55,9 @@ const leht = $('leht');
 /** Kui palju kaardist on lehe või paneeli all: vaade jääb vabasse ossa. `ka`: arvesta ka lahtist legendi, kui aken on piisavalt lai. */
 const varu = (v = 48, ka = false) => lai.matches ? { top: v, right: v + 40, bottom: v, left: (ka && legendike?.open && innerWidth > 1150 ? legendike.getBoundingClientRect().right : leht.offsetWidth) + v } : { top: 84 + v / 2, right: v, left: v, bottom: Math.min(innerHeight * .55, parseFloat(document.documentElement.style.getPropertyValue('--h')) || leht.offsetHeight) + 34 + v / 2 };
 
-// Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest
+// Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest. Kui päises on rohkem sisu, ütleb madalaima kõrguse data-madal
 {
-  const korgused = () => [118, Math.round(innerHeight * .46), innerHeight - 84]; let koht = 1;
+  const korgused = () => [+leht.dataset.madal || 118, Math.round(innerHeight * .46), innerHeight - 84]; let koht = 1;
   const sea = k => { koht = k; leht.dataset.koht = k; document.documentElement.style.setProperty('--h', korgused()[k] + 'px'); $('kang').setAttribute('aria-expanded', k > 0); };
   window.leheKoht = k => { if (!lai.matches) sea(k); };
   sea(1); addEventListener('resize', () => sea(koht));
@@ -70,7 +72,7 @@ const varu = (v = 48, ka = false) => lai.matches ? { top: v, right: v + 40, bott
   };
   pea.addEventListener('pointerup', lahti); pea.addEventListener('pointercancel', lahti);
   // Vajutus jõuab päisele, sest see hoiab osutit kinni; klaviatuuril tuleb see nupult
-  pea.addEventListener('click', e => { if (!lai.matches && !liikus && !e.target.closest('a')) sea(koht === 2 ? 0 : koht + 1); });
+  pea.addEventListener('click', e => { if (!lai.matches && !liikus && !e.target.closest('a, .ajad')) sea(koht === 2 ? 0 : koht + 1); });
 }
 
 /** Avab kaardi; lubadus täitub, kui stiil on peal. `asukoht(lon, lat)` saab kasutaja asukoha, kui ta seda lubab. */
@@ -115,7 +117,7 @@ function alusta(asukoht, onKaart) {
 function tutvustus() {
   const d = document.createElement('dialog'), rida = (pilt, p, t) => `<li><i>${pilt}</i><span><b>${p}</b>${t}</span></li>`, joonis = s => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
   d.className = 'tutvustus klaas'; d.tabIndex = -1; d.setAttribute('aria-labelledby', 'tutvustus-p');
-  d.innerHTML = `<img src="/favicon.svg" alt="" width="52" height="52"><h2 id="tutvustus-p">Vaatame, mis su ümber on</h2><ul>${navigator.geolocation ? rida(SIHIK, 'Sinu ümbrus', 'Näitame, mis on sinu lähedal.') : ''}${rida(joonis('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/>'), 'Otsing', 'Kirjuta üles aadress või koht.')}${rida(joonis('<path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2"/>'), 'Kaart', 'Vajuta kaardil mõnele kohale.')}</ul>${navigator.geolocation ? '<button type="button" class="nupp" data-t="siin">Näita minu ümbrust</button>' : ''}<button type="button" class="nupp vaikne" data-t="otsi">Kirjutan aadressi</button><p class="mut">Asukohta me ei salvesta. Aadressi leidmiseks küsime selle kohta Maa- ja Ruumiametilt.</p><button type="button" class="sulge" data-t="kinni" aria-label="Sulge" title="Sulge">${joonis('<path d="M6 6l12 12M18 6 6 18"/>')}</button>`;
+  d.innerHTML = `<img src="/favicon.svg" alt="" width="52" height="52"><h2 id="tutvustus-p">Vaatame, mis su ümber on</h2><ul>${navigator.geolocation ? rida(SIHIK, 'Sinu ümbrus', 'Näitame, mis on sinu lähedal.') : ''}${rida(joonis('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.500"/>'), 'Otsing', 'Kirjuta üles aadress või koht.')}${rida(joonis('<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2"/>'), 'Kaart', 'Vajuta kaardil mõnele kohale.')}</ul>${navigator.geolocation ? '<button type="button" class="nupp" data-t="siin">Näita minu ümbrust</button>' : ''}<button type="button" class="nupp vaikne" data-t="otsi">Kirjutan aadressi</button><p class="mut">Asukohta me ei salvesta. Aadressi leidmiseks küsime selle kohta Maa- ja Ruumiametilt.</p><button type="button" class="sulge" data-t="kinni" aria-label="Sulge" title="Sulge">${joonis('<path d="M6 6l12 12M18 6 6 18"/>')}</button>`;
   d.addEventListener('close', () => { meeles.sea('kaart-tuttav', '1'); d.remove(); });
   d.addEventListener('click', e => { const r = d.getBoundingClientRect(), t = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) ? 'kinni' : e.target.closest('[data-t]')?.dataset.t; if (!t) return; d.close(); if (t === 'siin') leiaMind(); if (t === 'otsi') $('otsi').focus(); });
   document.body.append(d); d.showModal(); d.focus({ preventScroll: true });
