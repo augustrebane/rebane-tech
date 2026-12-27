@@ -2,7 +2,7 @@
    ID on Analyticsi mõõtmistunnus (G-…); see ei ole saladus. Tühi ID = midagi ei küsita ega loeta.
    Lehe aadressist saadame ainult tee: aadressi lõpus (#…) võib olla inimese kodu. Mängus ja Pootsmani lehel seda faili ei ole. */
 (() => {
-  const ID = 'G-PW8M88632D', VOTI = 'moot';
+  const ID = 'G-NJND8958W7', VOTI = 'moot';
   const id = location.hostname === 'rebane.tech' ? ID : window.MOOT_ID || ''; if (!id) return;
   const en = document.documentElement.lang === 'en', T = (e, i) => en ? i : e, PRIV = '/privaatsus/' + T('', 'en.html'), PEALKIRI = document.title;
   const loe = () => { try { return localStorage.getItem(VOTI); } catch (e) { return null; } }, sea = v => { try { localStorage.setItem(VOTI, v); } catch (e) { /* salvestus on keelatud: küsime järgmisel korral uuesti */ } };
