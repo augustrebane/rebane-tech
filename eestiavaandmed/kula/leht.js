@@ -5,6 +5,16 @@ const kursiiv = s => esc(s).replace(/&lt;(\/?)i&gt;/g, '<$1i>');
 const lugu = k => (lood[k.o] ??= hangi(`lood/${k.o}.json`).catch(e => { delete lood[k.o]; throw e; })).then(o => o[k.i] || {});
 const NAITED = ['Käsmu', 'Altja', 'Koguva', 'Viinistu', 'Panga', 'Kassari', 'Kuremäe', 'Taevaskoja', 'Rõuge', 'Palamuse', 'Tõstamaa', 'Lemsi'];
 const juhu = () => { const L = D.filter(k => k.lugu); return L[Math.floor(Math.random() * L.length)]; };
+/** Leiab nime järgi, ka ilma täpitähtedeta ja koos valla või liigiga („Koguva küla, Muhu vald"); kui nime ei ole, siis aadressi järgi. */
+async function otsiKyla(q) {
+  const n = lame(q), o = norm(q), sonad = n.split(' '), rida = k => ({ t: k.n, pikk: [liik(k), kus(k)].filter(Boolean).join(', '), k });
+  const hinne = k => k.l === n ? 0 : k.l.startsWith(n) ? 1 : lame(k.muu || '').startsWith(n) ? 2 : k.l.includes(n) ? 3 : sonad.every(s => k.koik.some(w => w.startsWith(s))) ? (k.l.startsWith(sonad[0]) ? 4 : 5) : 9;
+  const L = D.map(k => [hinne(k) + (k.q.includes(o) ? 0 : .5), k]).filter(r => r[0] < 9).sort((p, r) => p[0] - r[0] || p[1].n.localeCompare(r[1].n, 'et')).slice(0, 12).map(([, k]) => rida(k));
+  if (L.length) return L;
+  if (n.startsWith('tallinn')) return Object.assign([], { teade: 'Tallinna selles nimekirjas ei ole.' });
+  const nimi = s => norm(s || '').replace(/ (küla|alevik|alev|linn)$/, ''), A = (await aadressid(q)).map(a => [a, D.find(k => k.ov[0] === a.kov && k.q === nimi(a.asula)) || D.find(k => k.ov[0] === a.kov && k.q === nimi(a.kov))]).filter(r => r[1]);
+  return A.filter((r, i) => A.findIndex(z => z[1] === r[1]) === i).map(([a, k]) => ({ ...rida(k), pikk: 'Aadress: ' + a.pikk }));
+}
 async function vali(k, { kirjutaVali = true, tosta = true } = {}) {
   valitud = k; const nr = ++jrk; history.replaceState(null, '', '#' + k.i); if (kirjutaVali) kirjuta(k.n); if (tosta) leheKoht(1);
   $('pealkiri').textContent = k.n; $('alapealkiri').textContent = [liik(k), k.muu && 'ka ' + k.muu, kus(k)].filter(Boolean).join(', '); $('info').innerHTML = '<p>Laen …</p>'; kaardile(k);
@@ -25,9 +35,9 @@ async function vali(k, { kirjutaVali = true, tosta = true } = {}) {
 function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kula', varv: '#f2701c', nimi: k.n, valitud: true }); m.setFilter('kulad', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'i'], k.i]]); m.setFilter('kulad-nimi', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'i'], k.i]]); lenda(m, k.x, k.y, Math.max(11.5, m.getZoom())); }
 (async () => {
   let a; try { [a, PY] = await Promise.all([hangi('kylad.json'), hangi('pyhad.json')]); } catch (e) { return viga($('info'), e); }
-  OV = a.ov; D = a.read.map(([i, n, l, o, x, y, lugu, muu]) => ({ i, n, liik: l, o, ov: OV[o], x, y, lugu, muu, q: norm(n) }));
+  OV = a.ov; D = a.read.map(([i, n, l, o, x, y, lugu, muu]) => ({ i, n, liik: l, o, ov: OV[o], x, y, lugu, muu, q: norm(n), l: lame(n), koik: lame(`${n} ${muu || ''} ${l} ${OV[o].join(' ')}`).split(' ') }));
   const id = new Map(D.map(k => [k.i, k]));
-  kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = norm(q); return D.map(k => [k.q === n ? 0 : k.q.startsWith(n) ? 1 : norm(k.muu || '').startsWith(n) ? 2 : k.q.includes(n) ? 3 : 9, k]).filter(r => r[0] < 9).sort((p, r) => p[0] - r[0] || p[1].n.localeCompare(r[1].n, 'et')).slice(0, 12).map(([, k]) => ({ t: k.n, pikk: [liik(k), kus(k)].filter(Boolean).join(', '), k })); }, v => vali(v.k, { kirjutaVali: false }));
+  kirjuta = otsing($('otsi'), $('vasted'), otsiKyla, v => vali(v.k, { kirjutaVali: false }));
   $('info').onclick = e => { const k = e.target.dataset?.k; if (k) vali(k === 'juhu' ? juhu() : id.get(k)); };
   $('info').innerHTML = `<div class="rohk"><p style="margin:0">Siin on ${nf(D.length)} küla, alevikku, alevit ja linna. ${nf(D.filter(k => k.lugu).length)} kohal on nime lugu.</p></div><div class="kiibid"><button type="button" data-k="juhu">Juhuslik koht</button>${NAITED.map(n => D.find(k => k.n === n && k.lugu)).filter(Boolean).map(k => `<button type="button" data-k="${k.i}">${esc(k.n)}</button>`).join('')}</div>`;
   const h = decodeURIComponent(location.hash.slice(1)).split('|'), algus = id.get(h[0]) || h[1] && D.find(k => k.q === norm(h[0]).replace(/ (kula|küla|alevik|alev|linn)$/, '') && k.ov[0] === h[1]);
