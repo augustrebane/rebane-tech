@@ -3,10 +3,10 @@ const KOHAD = [
   ['Ilumetsa kraater', 27.4030, 57.9600, 16.2, 'Põrguhaud. Meteoriidi löödud auk, umbes 80 meetrit lai. Fotol on näha ainult mets.'],
   ['Kaali kraater', 22.6694, 58.3728, 16, 'Eesti kuulsaim meteoriidikraater, umbes 110 meetrit lai. Valli on maapinnal näha palju paremini kui fotol.'],
   ['Varbola linnus', 24.5089, 59.0394, 15.6, 'Üks Eesti suurimaid muinaslinnuseid. Ringvall on puude vahelt selgelt näha.'],
-  ['Vastseliina linnus', 27.3615, 57.7290, 15.6, 'Keskaegse piiskopilinnuse varemed jõeoru kohal.'],
+  ['Vastseliina linnus', 27.3608, 57.7304, 16, 'Keskaegse piiskopilinnuse varemed jõeoru kohal.'],
   ['Kütiorg', 27.1550, 57.7830, 14, 'Järskude nõlvadega ürgorg Haanja kõrgustiku serval.'],
   ['Voorepalu künkad', 26.8700, 58.1450, 14.2, 'Künkad ja vallid, mis jäid maha, kui mandrijää sulas.'],
-  ['Järvevälja luited', 27.1660, 58.9840, 14.4, 'Peipsi põhjakalda luited jooksevad kaldaga kõrvuti nagu lained.'],
+  ['Peipsi liivavallid', 27.1560, 58.9775, 15, 'Järve põhjakaldal on metsa all pikad liivavallid, üksteise järel nagu lained.'],
   ['Suur Munamägi', 27.0593, 57.7143, 14.6, 'Eesti kõrgeim mägi ja tema naabrid.'],
   ['Aidu karjäär', 27.1000, 59.3300, 13.6, 'Põlevkivi kaevandamisest jäänud vallid ja kanalid.'],
 ];
@@ -52,8 +52,8 @@ function lohista() {
 }
 
 function koht2(k, { suum = 15.6, lend = true } = {}) {
-  siin = k; $('info').innerHTML = oma ? '' : $('info').innerHTML; $('pealkiri').textContent = oma ? k.t : 'Mis on puude all peidus?'; $('alapealkiri').textContent = oma ? 'Vasakul foto, paremal maapind ilma metsata.' : 'Lohista joont: ühel pool on foto, teisel maapind ilma metsata.';
-  $('lugu').hidden = !k.lugu; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'loomad']);
+  siin = k; $('info').innerHTML = oma ? '' : $('info').innerHTML; $('pealkiri').textContent = oma ? k.t : 'Mis on puude all peidus?'; $('alapealkiri').textContent = oma ? k.lugu || 'Vasakul foto, paremal maapind ilma metsata.' : 'Lohista joont: ühel pool on foto, teisel maapind ilma metsata.';
+  $('lugu').hidden = !k.lugu || oma; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'loomad']);
   if (!m) return; nool?.remove(); nool = k.lugu ? null : mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); // näidiskohas jääks märk just selle ette, mida vaadata
   if (lend) lenda(m, k.x, k.y, k.suum || Math.max(suum, Math.min(17, m.getZoom())));
 }

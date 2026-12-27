@@ -4,10 +4,10 @@ const KOHAD = [
   ['Ilumetsa crater', 27.4030, 57.9600, 16.2, 'Põrguhaud, “Hell’s Grave”. A hole made by a meteorite, about 80 metres wide. The photo shows only forest.'],
   ['Kaali crater', 22.6694, 58.3728, 16, 'Estonia’s best-known meteorite crater, about 110 metres wide. Its rim shows much better on the ground map than on the photo.'],
   ['Varbola hillfort', 24.5089, 59.0394, 15.6, 'One of the largest ancient hillforts in Estonia. The ring wall shows clearly among the trees.'],
-  ['Vastseliina castle', 27.3615, 57.7290, 15.6, 'Ruins of a medieval bishop’s castle above a river valley.'],
+  ['Vastseliina castle', 27.3608, 57.7304, 16, 'Ruins of a medieval bishop’s castle above a river valley.'],
   ['Kütiorg valley', 27.1550, 57.7830, 14, 'A steep ancient valley at the edge of the Haanja hills.'],
   ['Voorepalu hills', 26.8700, 58.1450, 14.2, 'Hills and ridges left behind when the ice sheet melted.'],
-  ['Järvevälja dunes', 27.1660, 58.9840, 14.4, 'Dunes on the northern shore of Lake Peipus run along the shore like waves.'],
+  ['Lake Peipus sand ridges', 27.1560, 58.9775, 15, 'On the northern shore, long sand ridges lie under the forest, one after another like waves.'],
   ['Suur Munamägi', 27.0593, 57.7143, 14.6, 'Estonia’s highest hill and its neighbours.'],
   ['Aidu quarry', 27.1000, 59.3300, 13.6, 'Banks and canals left by oil shale mining.'],
 ];
@@ -53,8 +53,8 @@ function lohista() {
 }
 
 function koht2(k, { suum = 15.6, lend = true } = {}) {
-  siin = k; $('info').innerHTML = oma ? '' : $('info').innerHTML; $('pealkiri').textContent = oma ? k.t : 'What hides under the trees?'; $('alapealkiri').textContent = oma ? 'Photo on the left, ground without the forest on the right.' : 'Drag the line: the photo is on one side, the ground without the forest on the other.';
-  $('lugu').hidden = !k.lugu; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'loomad']);
+  siin = k; $('info').innerHTML = oma ? '' : $('info').innerHTML; $('pealkiri').textContent = oma ? k.t : 'What hides under the trees?'; $('alapealkiri').textContent = oma ? k.lugu || 'Photo on the left, ground without the forest on the right.' : 'Drag the line: the photo is on one side, the ground without the forest on the other.';
+  $('lugu').hidden = !k.lugu || oma; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'loomad']);
   if (!m) return; nool?.remove(); nool = k.lugu ? null : mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); // näidiskohas jääks märk just selle ette, mida vaadata
   if (lend) lenda(m, k.x, k.y, k.suum || Math.max(suum, Math.min(17, m.getZoom())));
 }
