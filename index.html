@@ -94,18 +94,20 @@
   .pilt.hele .menyy:not(.lahti) button { color:#141b40; } .pilt.hele .menyy:not(.lahti) svg { filter:drop-shadow(0 0 4px rgba(255,255,255,.55)); }
   .menyy path { transform-box:view-box; transform-origin:15px 15px; transition:transform .3s cubic-bezier(.3,.8,.3,1), opacity .15s, stroke .2s; }
   .menyy ul { top:calc(max(14px, env(safe-area-inset-top)) + 58px); margin:0; padding:0; list-style:none; text-align:right; visibility:hidden; opacity:0; transform:translateY(-8px); transition:opacity .2s, transform .3s cubic-bezier(.3,.8,.3,1), visibility 0s .3s; }
-  .menyy a { display:flex; align-items:center; gap:14px; padding:10px 20px 10px 10px; border:1px solid rgba(223,230,245,.16); border-radius:22px; background:rgba(16,22,58,.86); box-shadow:0 10px 30px rgba(3,6,22,.45); pointer-events:auto; -webkit-tap-highlight-color:transparent; transition:border-color .2s, background .2s; }
+  .menyy a, .minust summary { display:flex; align-items:center; gap:14px; padding:10px 20px 10px 10px; border:1px solid rgba(223,230,245,.16); border-radius:22px; background:rgba(16,22,58,.86); box-shadow:0 10px 30px rgba(3,6,22,.45); pointer-events:auto; -webkit-tap-highlight-color:transparent; transition:border-color .2s, background .2s; }
   .menyy a img { display:block; } .menyy .mark { width:60px; height:60px; } .menyy .nimi { width:auto; height:27px; margin-top:-2px; }
-  .menyy li + li { margin-top:10px; } .menyy a { text-decoration:none; color:#f3f6ff; } .menyy .sisu { display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; } .menyy b { font-size:1.5rem; font-weight:700; letter-spacing:-.02em; line-height:1; } .menyy small { font-size:.9375rem; line-height:1.2; color:#c3cdea; } .menyy li + li .mark { padding:5px; }
+  .menyy li + li { margin-top:10px; } .menyy a { text-decoration:none; color:#f3f6ff; } .minust { pointer-events:auto; text-align:left; border-radius:22px; } .minust summary { list-style:none; cursor:pointer; } .minust summary::-webkit-details-marker { display:none; } .minust p { margin:12px 0 0; font-size:1rem; line-height:1.5; color:#dfe6f7; } .minust p:first-of-type { margin-top:4px; }
+  .minust[open] { width:min(340px, calc(100vw - 2 * var(--serv))); padding:0 20px 20px; border:1px solid rgba(223,230,245,.16); background:rgba(16,22,58,.985); box-shadow:0 10px 30px rgba(3,6,22,.45); box-sizing:border-box; } .minust[open] summary { margin:0 -20px; border-color:transparent; background:none; box-shadow:none; } .menyy ul:has(.minust[open]) li:not(:has(.minust)) { display:none; } .menyy ul:has(.minust[open]) li { margin-top:0; }
+  .menyy .sisu { display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; } .menyy b { font-size:1.5rem; font-weight:700; letter-spacing:-.02em; line-height:1; } .menyy small { font-size:.9375rem; line-height:1.2; color:#c3cdea; } .menyy li + li .mark { padding:5px; }
   @media (max-width:360px) { .menyy small { font-size:.8125rem; } .menyy a { gap:10px; padding:8px 14px 8px 8px; } .menyy .mark { width:52px; height:52px; } }
-  .menyy a:active { background:rgba(30,36,84,.92); border-color:#ff7a2e; }
+  .menyy a:active, .minust:not([open]) summary:active { background:rgba(30,36,84,.92); border-color:#ff7a2e; }
   .menyy.lahti ul { visibility:visible; opacity:1; transform:none; transition-delay:0s; }
   .menyy.lahti path:nth-child(1) { transform:rotate(45deg) translateY(8px); }
   .menyy.lahti path:nth-child(2) { opacity:0; }
   .menyy.lahti path:nth-child(3) { transform:rotate(-45deg) translateY(-8px); }
   @media (max-height:480px) and (min-aspect-ratio:1/1) { .menyy ul { top:max(14px, env(safe-area-inset-top)); margin-right:58px; } .menyy .mark { width:44px; height:44px; } .menyy .nimi { height:22px; } .menyy a { padding:7px 16px 7px 7px; border-radius:18px; } .menyy b { font-size:1.2rem; } .menyy small { font-size:.8125rem; } .menyy .sisu { gap:3px; } .menyy li + li { margin-top:7px; } }      /* külili telefonis nupu kõrval, muidu jääks rebase ette */
   .menyy :focus-visible { outline:2px solid #7df0c3; outline-offset:4px; }
-  @media (hover:hover) { .menyy button:hover { color:#ff9a5c; } .pilt.hele .menyy:not(.lahti) button:hover { color:#8a300a; } .menyy a:hover { background:rgba(30,36,84,.92); border-color:#ff7a2e; } }
+  @media (hover:hover) { .menyy button:hover { color:#ff9a5c; } .pilt.hele .menyy:not(.lahti) button:hover { color:#8a300a; } .menyy a:hover, .minust:not([open]) summary:hover { background:rgba(30,36,84,.92); border-color:#ff7a2e; } }
   @media (prefers-reduced-motion:reduce) { .vari, .menyy path, .menyy ul, .menyy a { transition:none; } }
   /* Alla tõmmates värskendamine: keerdus rebasesaba laskub taevast, virmaliste ring selle ümber täitub; rebane tõstab saba ja lahti lastes süttivad virmalised */
   .varske { position:absolute; left:50%; top:env(safe-area-inset-top); width:60px; height:60px; margin-left:-30px; border-radius:50%; background:rgba(16,22,58,.88); box-shadow:0 8px 26px rgba(3,6,22,.5); pointer-events:none; visibility:hidden; transform:translateY(calc(-76px + var(--alla, 0) * 1px)); }
@@ -190,7 +192,11 @@
     <button type="button" aria-label="Menüü" aria-expanded="false" aria-controls="lingid"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 7.4C7 6.2 11 6.4 15 7S23 7.8 28 6.6"/><path d="M2 15.4C7 14.2 11 14.4 15 15S23 15.8 28 14.6"/><path d="M2 23.4C7 22.2 11 22.4 15 23S23 23.8 28 22.6"/></svg></button>
     <ul id="lingid"><li><a href="taevaraud/"><img class="mark" src="taevaraud/favicon.svg" width="60" height="60" alt=""><span class="sisu"><img class="nimi" src="taevaraud/nimi.svg" width="151" height="27" alt="Taevaraud"> <small>Rollimäng brauseris</small></span></a></li>
       <li><a href="https://dogdates.app/"><img class="mark" src="logod/kapakohting.svg" width="60" height="60" alt=""><span class="sisu"><b>KäpaKohting</b> <small>Koerte väljakud ja kaaslased</small></span></a></li>
-      <li><a href="https://bestway.web.app/"><img class="mark" src="logod/bestway.svg" width="60" height="60" alt=""><span class="sisu"><b>bESTway</b> <small>Bussid ja trammid reaalajas</small></span></a></li></ul>
+      <li><a href="https://bestway.web.app/"><img class="mark" src="logod/bestway.svg" width="60" height="60" alt=""><span class="sisu"><b>bESTway</b> <small>Bussid ja trammid reaalajas</small></span></a></li>
+      <li><details class="minust"><summary><img class="mark" src="favicon.svg" width="60" height="60" alt=""><span class="sisu"><b>Minust</b> <small>Kes on selle lehe taga</small></span></summary>
+        <p>Olen August Rebane, tervishoiu IT-juht. Haiglate ja kliinikute IT-ga olen tegelenud üle 20 aasta.</p>
+        <p>Juurutan haiglate infosüsteeme ja hoolitsen, et taristu ja andmed oleksid kaitstud. Kõige rohkem loeb mulle, et arstide ja õdede töö läheks lihtsamaks.</p>
+        <p>Siin lehel on minu enda projektid.</p></details></li></ul>
   </nav>
   <div class="varske" id="varske" aria-hidden="true"><svg viewBox="0 0 48 48">
     <defs><linearGradient id="tuled" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e"/><stop offset=".4" stop-color="#7df0c3"/><stop offset="1" stop-color="#35e6a0"/></linearGradient></defs>
@@ -200,9 +206,9 @@
 </main>
 <script>
 (() => {
-  const m = document.getElementById('menyy'), b = m.querySelector('button'), sea = on => { m.classList.toggle('lahti', on); b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Sulge menüü' : 'Menüü'); };
+  const m = document.getElementById('menyy'), b = m.querySelector('button'), sea = on => { m.classList.toggle('lahti', on); if (on) m.querySelector('details').open = false; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Sulge menüü' : 'Menüü'); };
   b.addEventListener('click', () => sea(!m.classList.contains('lahti')));
-  addEventListener('pointerdown', e => { if (!e.target.closest('.menyy button, .menyy a')) sea(false); });
+  addEventListener('pointerdown', e => { if (!e.target.closest('.menyy button, .menyy a, .minust')) sea(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('lahti')) { sea(false); b.focus(); } });
   addEventListener('pageshow', e => { if (e.persisted) sea(false); });      // mängust tagasi tulles on menüü kinni
 })();
@@ -1234,7 +1240,7 @@ const REBANE = (() => {
     if (z.liik === 'rebane' || z.liik === 'saba') reageeri(); else if (z.liik === 'maa') { opitud(); naita(''); if (!alusta(z.x, z.y)) puhu(z.x, z.y, 16, 0, 1); } else if (olek.taht > .4 && olek.pilv < .9) taht = { x: z.x, y: z.y, l: Math.min(260, W * .5), e: 0 }; else puhu(z.x, z.y, 14, -60, .35);
   }
   addEventListener('pointerdown', e => {
-    if (zest || !e.isPrimary || e.button > 0 || suumitud() || !e.target.closest || !e.target.closest('.pilt') || e.target.closest('.menyy a, .menyy button, .seis button, .teave')) return; const o = pilt.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top;
+    if (zest || !e.isPrimary || e.button > 0 || suumitud() || !e.target.closest || !e.target.closest('.pilt') || e.target.closest('.menyy a, .menyy button, .minust, .seis button, .teave')) return; const o = pilt.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top;
     vaikus = -6; zest = { id: e.pointerId, liik: sabaJuures(e.target, x, y) ? 'saba' : e.target.closest('.rebane') ? 'rebane' : y > maapiir() ? 'maa' : 'taevas', x, y, ex: x, ey: y, keri0: keri, on: false }; if (!rahulik.matches && koorik.kohal(x, y) && (zest.liik === 'taevas' || zest.liik === 'rebane')) {
       const z = zest, algab = z.lumeks = (x, y) => { z.liik = 'lumi'; z.puude = e.pointerType !== 'mouse'; opitud(); naita(''); koorik.kallab(x, y, z.puude); }; if (e.pointerType === 'mouse' && z.liik === 'taevas') algab(x, y); else { z.t0 = e.timeStamp; z.aar = x; z.ootel = setTimeout(() => { if (zest === z && !z.on && !pilt.classList.contains('tombab')) algab(osuti.x, osuti.y); }, z.liik === 'rebane' ? 260 : 150); }      // puutel: kiire libistus kerib aega, hoidmine ja edasi-tagasi raputamine poetab lund
     } osuti.x = x; osuti.y = y; vaata(x, y); vabaks = 0; if (zest.liik === 'taevas') keriV = 0;
@@ -1373,7 +1379,7 @@ const REBANE = (() => {
   const V = $('varske'), LAVI = 120; let algus = null, tomme = 0, toob = false;
   const sea = (p, alla) => { tommeP = p; V.style.setProperty('--tomme', p); V.style.setProperty('--alla', alla); if (!rahulik.matches) tuleSiht = p * .6; };
   const lase = () => { pilt.classList.remove('tombab', 'toob'); V.classList.remove('valmis'); pilt.classList.add('lahkub'); sea(0, 0); tomme = 0; toob = false; };
-  addEventListener('touchstart', e => { algus = !toob && e.touches.length === 1 && !e.target.closest('.menyy button, .menyy a, .teave') && e.touches[0].clientY < maapiir() && !sabaJuures(e.target, e.touches[0].clientX, e.touches[0].clientY) && !(window.visualViewport && visualViewport.scale > 1.01) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null; if (!algus && tomme && !toob) lase(); }, { passive: true });
+  addEventListener('touchstart', e => { algus = !toob && e.touches.length === 1 && !e.target.closest('.menyy button, .menyy a, .minust, .teave') && e.touches[0].clientY < maapiir() && !sabaJuures(e.target, e.touches[0].clientX, e.touches[0].clientY) && !(window.visualViewport && visualViewport.scale > 1.01) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null; if (!algus && tomme && !toob) lase(); }, { passive: true });
   addEventListener('touchmove', e => {
     if (toob) { if (e.cancelable) e.preventDefault(); return; } if (!algus) return;
     const dx = e.touches[0].clientX - algus.x, dy = e.touches[0].clientY - algus.y;
