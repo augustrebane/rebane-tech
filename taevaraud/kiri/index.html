@@ -38,39 +38,43 @@
 <script>
 (() => {
   const S = window.KONTO_SEADED, q = new URLSearchParams(location.search), viis = q.get('mode'), kood = q.get('oobCode'), sisu = document.getElementById('sisu');
+  /* Firebase paneb lingile kaasa keele, milles mängija kirja tellis (lang=et või lang=en) */
+  const EN = /^en/i.test(q.get('lang') || ''), T = (et, en) => EN ? en : et; if (EN) { document.documentElement.lang = 'en'; document.title = 'Taevaraud: account'; sisu.textContent = 'One moment…'; }
   const el = (t, o, ...l) => { const e = document.createElement(t); for (const k in o || {}) k.startsWith('on') ? e.addEventListener(k.slice(2), o[k]) : e.setAttribute(k, o[k]); e.append(...l); return e; };
-  const naita = (...l) => { sisu.replaceChildren(...l); }, mangu = t => el('a', { class:'nupp', href:'../' }, t || 'Ava Taevaraud');
+  const naita = (...l) => { sisu.replaceChildren(...l); }, mangu = t => el('a', { class:'nupp', href:EN ? '../#en' : '../' }, t || T('Ava Taevaraud', 'Open Taevaraud'));
   const API = (S && S.emulaator ? 'http://localhost:' + S.emulaator.auth + '/' : 'https://') + 'identitytoolkit.googleapis.com/v1/accounts:';
   const kysi = async (mis, keha) => {
     let r, v; try { r = await fetch(API + mis + '?key=' + encodeURIComponent(S.apiKey), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(keha) }); v = await r.json(); } catch (e) { throw 'VORK'; }
     if (!r.ok) throw String((v.error && v.error.message) || 'VIGA').split(' ')[0]; return v;
   };
   const LINK = { INVALID_OOB_CODE:1, EXPIRED_OOB_CODE:1, MISSING_OOB_CODE:1 };
-  const LAUSED = { VORK:'Internetiga ei saa ühendust. Proovi uuesti.', WEAK_PASSWORD:'Parool on liiga lihtne. Vali vähemalt 8 tähemärki.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Parool on liiga lihtne. Vali pikem ja lisa numbreid.', TOO_MANY_ATTEMPTS_TRY_LATER:'Liiga palju katseid. Oota mõni minut ja proovi uuesti.', USER_DISABLED:'See konto on suletud.', USER_NOT_FOUND:'Seda kontot enam ei ole.', EMAIL_NOT_FOUND:'Seda kontot enam ei ole.' };
-  const lause = k => LAUSED[k] || 'Midagi läks valesti. Proovi uuesti. (' + k + ')';
-  const aegunud = () => naita(el('h1', {}, 'See link enam ei kehti'), el('p', {}, viis === 'resetPassword' ? 'Link kehtib lühikest aega ja ainult üks kord. Uue kirja saad mängust: vali „Logi sisse või tee konto“ ja siis „Unustasin parooli“.' : 'Link kehtib ainult üks kord. Kui sa juba vajutasid seda, on kõik korras. Uue kirja saad mängust: ava „Minu konto“.'), mangu());
-  const viga = (k, uuesti) => (LINK[k] ? aegunud() : naita(el('h1', {}, 'Ei õnnestunud'), el('p', {}, lause(k)), el('button', { class:'nupp', type:'button', onclick:uuesti }, 'Proovi uuesti')));
+  const LAUSED = EN
+    ? { VORK:'Cannot reach the internet. Try again.', WEAK_PASSWORD:'The password is too simple. Choose at least 8 characters.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'The password is too simple. Choose a longer one and add numbers.', TOO_MANY_ATTEMPTS_TRY_LATER:'Too many attempts. Wait a few minutes and try again.', USER_DISABLED:'This account has been closed.', USER_NOT_FOUND:'This account no longer exists.', EMAIL_NOT_FOUND:'This account no longer exists.' }
+    : { VORK:'Internetiga ei saa ühendust. Proovi uuesti.', WEAK_PASSWORD:'Parool on liiga lihtne. Vali vähemalt 8 tähemärki.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Parool on liiga lihtne. Vali pikem ja lisa numbreid.', TOO_MANY_ATTEMPTS_TRY_LATER:'Liiga palju katseid. Oota mõni minut ja proovi uuesti.', USER_DISABLED:'See konto on suletud.', USER_NOT_FOUND:'Seda kontot enam ei ole.', EMAIL_NOT_FOUND:'Seda kontot enam ei ole.' };
+  const lause = k => LAUSED[k] || T('Midagi läks valesti. Proovi uuesti.', 'Something went wrong. Try again.') + ' (' + k + ')';
+  const aegunud = () => naita(el('h1', {}, T('See link enam ei kehti', 'This link no longer works')), el('p', {}, viis === 'resetPassword' ? T('Link kehtib lühikest aega ja ainult üks kord. Uue kirja saad mängust: vali „Logi sisse või tee konto“ ja siis „Unustasin parooli“.', 'The link works for a short time and only once. You can get a new email from the game: choose “Sign in or create an account”, then “I forgot my password”.') : T('Link kehtib ainult üks kord. Kui sa juba vajutasid seda, on kõik korras. Uue kirja saad mängust: ava „Minu konto“.', 'The link works only once. If you have already used it, everything is fine. You can get a new email from the game: open “My account”.')), mangu());
+  const viga = (k, uuesti) => (LINK[k] ? aegunud() : naita(el('h1', {}, T('Ei õnnestunud', 'That did not work')), el('p', {}, lause(k)), el('button', { class:'nupp', type:'button', onclick:uuesti }, T('Proovi uuesti', 'Try again'))));
 
   async function parool() {
     let v; try { v = await kysi('resetPassword', { oobCode:kood }); } catch (k) { return viga(k, parool); }
-    const i = el('input', { id:'parool', type:'password', name:'password', autocomplete:'new-password', minlength:8, required:'', 'aria-describedby':'teade' }), t = el('p', { class:'teade', id:'teade', role:'alert' }), n = el('button', { class:'nupp' }, 'Salvesta parool');
-    const s = el('button', { class:'naita', type:'button', 'aria-controls':'parool', onclick() { const on = i.type === 'password'; i.type = on ? 'text' : 'password'; s.textContent = on ? 'Peida' : 'Näita'; } }, 'Näita');
+    const i = el('input', { id:'parool', type:'password', name:'password', autocomplete:'new-password', minlength:8, required:'', 'aria-describedby':'teade' }), t = el('p', { class:'teade', id:'teade', role:'alert' }), n = el('button', { class:'nupp' }, T('Salvesta parool', 'Save password'));
+    const s = el('button', { class:'naita', type:'button', 'aria-controls':'parool', onclick() { const on = i.type === 'password'; i.type = on ? 'text' : 'password'; s.textContent = on ? T('Peida', 'Hide') : T('Näita', 'Show'); } }, T('Näita', 'Show'));
     const saada = async e => {
-      e.preventDefault(); if (i.value.length < 8) { t.textContent = 'Parool peab olema vähemalt 8 tähemärki pikk.'; i.focus(); return; } t.textContent = ''; n.setAttribute('aria-busy', 'true');
-      try { await kysi('resetPassword', { oobCode:kood, newPassword:i.value }); naita(el('h1', {}, 'Parool on vahetatud'), el('p', {}, 'Logi mängus sisse uue parooliga. Kangelased on alles.'), mangu()); }
+      e.preventDefault(); if (i.value.length < 8) { t.textContent = T('Parool peab olema vähemalt 8 tähemärki pikk.', 'The password must be at least 8 characters long.'); i.focus(); return; } t.textContent = ''; n.setAttribute('aria-busy', 'true');
+      try { await kysi('resetPassword', { oobCode:kood, newPassword:i.value }); naita(el('h1', {}, T('Parool on vahetatud', 'Your password has been changed')), el('p', {}, T('Logi mängus sisse uue parooliga. Kangelased on alles.', 'Sign in to the game with your new password. Your heroes are still there.')), mangu()); }
       catch (k) { if (LINK[k]) aegunud(); else { t.textContent = lause(k); n.removeAttribute('aria-busy'); } }
     };
-    naita(el('h1', {}, 'Vali uus parool'), el('p', {}, 'Konto: ', el('b', {}, v.email)), el('form', { novalidate:'', onsubmit:saada }, el('input', { type:'email', name:'email', autocomplete:'username', value:v.email, hidden:'' }), el('label', { for:'parool' }, 'Uus parool (vähemalt 8 tähemärki)'), el('div', { class:'valjak' }, i, s), t, n)); i.focus();
+    naita(el('h1', {}, T('Vali uus parool', 'Choose a new password')), el('p', {}, T('Konto: ', 'Account: '), el('b', {}, v.email)), el('form', { novalidate:'', onsubmit:saada }, el('input', { type:'email', name:'email', autocomplete:'username', value:v.email, hidden:'' }), el('label', { for:'parool' }, T('Uus parool (vähemalt 8 tähemärki)', 'New password (at least 8 characters)')), el('div', { class:'valjak' }, i, s), t, n)); i.focus();
   }
   async function rakenda(pealk, tekst) {
     try { const v = await kysi('update', { oobCode:kood }); naita(el('h1', {}, pealk), el('p', {}, ...tekst(v.email || '')), mangu()); } catch (k) { viga(k, () => rakenda(pealk, tekst)); }
   }
-  if (!S || !kood) return naita(el('h1', {}, 'Siin ei ole midagi avada'), el('p', {}, 'See leht avaneb kirjas oleva lingiga.'), mangu());
+  if (!S || !kood) return naita(el('h1', {}, T('Siin ei ole midagi avada', 'There is nothing to open here')), el('p', {}, T('See leht avaneb kirjas oleva lingiga.', 'This page opens from the link in the email.')), mangu());
   if (viis === 'resetPassword') parool();
-  else if (viis === 'verifyEmail') rakenda('E-post on kinnitatud', m => ['Aitäh! Kui unustad parooli, saad selle nüüd taastada aadressiga ', el('b', {}, m), '.']);
-  else if (viis === 'verifyAndChangeEmail') rakenda('E-post on vahetatud', m => ['Sinu konto uus aadress on ', el('b', {}, m), '. Logi mängus sellega sisse.']);
-  else if (viis === 'recoverEmail') rakenda('Vana aadress on tagasi', m => ['Konto aadress on jälle ', el('b', {}, m), '. Kui sina seda ei vahetanud, vaheta ka parool: vali mängus „Unustasin parooli“.']);
-  else naita(el('h1', {}, 'Seda linki ma ei tunne'), el('p', {}, 'Küsi mängust uus kiri.'), mangu());
+  else if (viis === 'verifyEmail') rakenda(T('E-post on kinnitatud', 'Your email is confirmed'), m => [T('Aitäh! Kui unustad parooli, saad selle nüüd taastada aadressiga ', 'Thank you! If you forget your password, you can now reset it with '), el('b', {}, m), '.']);
+  else if (viis === 'verifyAndChangeEmail') rakenda(T('E-post on vahetatud', 'Your email has been changed'), m => [T('Sinu konto uus aadress on ', 'The new address of your account is '), el('b', {}, m), T('. Logi mängus sellega sisse.', '. Use it to sign in to the game.')]);
+  else if (viis === 'recoverEmail') rakenda(T('Vana aadress on tagasi', 'Your old address is back'), m => [T('Konto aadress on jälle ', 'The address of your account is '), el('b', {}, m), T('. Kui sina seda ei vahetanud, vaheta ka parool: vali mängus „Unustasin parooli“.', ' again. If you did not change it, change your password too: choose “I forgot my password” in the game.')]);
+  else naita(el('h1', {}, T('Seda linki ma ei tunne', 'This link is not recognised')), el('p', {}, T('Küsi mängust uus kiri.', 'Request a new email from the game.')), mangu());
 })();
 </script>
 </body>
