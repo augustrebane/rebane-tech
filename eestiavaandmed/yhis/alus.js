@@ -17,7 +17,8 @@ const andmed = n => malu[n] ??= (location.hostname === 'rebane.tech' ? hangi(`${
 // Aadressid: Maa- ja Ruumiameti In-ADS
 const IN = 'https://inaadress.maaamet.ee/inaadress/gazetteer?';
 const inads = async q => { const r = await fetch(IN + new URLSearchParams({ results: 8, ...q }), { signal: AbortSignal.timeout(8000) }), d = await r.json(); if (!r.ok && d.error !== 'EIEESTI') throw Error(d.error); return d.addresses || []; }; // EIEESTI: koht on väljaspool Eestit
-const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' || a.omavalitsus === a.asustusyksus ? a.omavalitsus : a.asustusyksus) : ''), pikk: a.ipikkaadress, x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond, maja: !!a.aadresstekst, ehr: a.liikVal === 'EHITISHOONE' ? a.tunnus : '' });
+const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' ? a.omavalitsus : a.asustusyksus || a.omavalitsus) : ''), pikk: a.ipikkaadress, x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond, maja: !!a.aadresstekst, ehr: a.liikVal === 'EHITISHOONE' ? a.tunnus : '' });
+const aadressid = async q => (await inads({ address: q })).map(koht).filter(k => k.x);
 
 /** Valitud koht käib sama vahekaardi piires ühelt kaardilt teisele kaasa, et aadressi ei peaks uuesti kirjutama. */
 const valitudKoht = () => { try { const k = JSON.parse(sessionStorage.getItem('koht')); return k && k.t && +k.x && +k.y ? k : null; } catch { return null; } };
@@ -25,7 +26,7 @@ const jataKoht = k => { try { k ? sessionStorage.setItem('koht', JSON.stringify(
 
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
 function otsing(inp, ul, otsi, vali) {
-  // Tühja otsingu lõpus on rebane (avalehele), täidetud otsingu lõpus tühjendamise nupp
+  // Otsingu lõpus on alati rebane (avalehele); täidetud otsingus on selle ees tühjendamise nupp
   inp.insertAdjacentHTML('afterend', '<a class="reb" href="/" aria-label="rebane.tech" title="rebane.tech"><img src="/favicon.svg" alt="" width="30" height="30"></a><button type="button" class="tyhjaks" aria-label="Tühjenda otsing" title="Tühjenda otsing"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>');
   let L = [], k = 0, viimane = inp.value, jrk = 0, aeg, leitud = '', kohe = false;
   const kast = inp.parentNode, lahti = () => !ul.hidden, kinni = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };

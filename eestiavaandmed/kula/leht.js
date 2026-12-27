@@ -31,7 +31,7 @@ async function vali(k, { kirjutaVali = true, tosta = true } = {}) {
     + (d.l ? `<h2>Mida siin lauldi</h2><p class="laul">${esc(d.l.join('\n'))}</p><p class="mut">${esc(d.koht)}. Viide: ERAB, ${esc(d.ref)}.</p>` : '')
     + (d.arv ? `${d.l ? '' : '<h2>Regilaulud</h2>'}<p>${esc(d.kh)} kihelkonnast on kirja pandud ${nf(d.arv)} regilaulu. <a href="https://www.folklore.ee/regilaul/andmebaas/?ln=ee">Otsi laule andmebaasist</a></p>` : '')
     + `<h2>Pühapaigad lähedal</h2>` + (P.length ? `<p>15 km raadiuses on kirjas ${nf(P.length)} ${P.length === 1 ? 'looduslik pühapaik' : 'looduslikku pühapaika'}.${P.length > 6 ? ' Lähimad:' : ''}</p><ul>${P.slice(0, 6).map(p => `<li>${esc(p[1])}, ${nf(p[0], 1)} km</li>`).join('')}</ul>` : '<p>15 km raadiuses ei ole ühtegi looduslikku pühapaika kirjas.</p>')
-    + `<div class="lingid"><a href="../vanad/#${encodeURIComponent([k.n, k.x, k.y, '1935'].join('|'))}">${esc(k.n)} vanal kaardil</a><a href="../parand/#${encodeURIComponent(['', k.x, k.y, k.n].join('|'))}">Pärand lähedal</a></div>`
+    + `<div class="lingid">${siia({ t: k.n, x: k.x, y: k.y }, ['vanad:1935', 'parand', 'fotod', 'loomad'])}</div>`
     + `<h2>Naaberkohad</h2><div class="kiibid">${L.map(([, z]) => `<button type="button" data-k="${z.i}">${esc(z.n)}</button>`).join('')}<button type="button" data-k="juhu">Juhuslik koht</button></div>`;
   document.querySelector('.sisu').scrollTop = 0;
 }

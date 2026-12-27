@@ -20,7 +20,7 @@ async function umbrus(k, lend = true) {
   if (m) { koduMark?.remove(); koduMark = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, 13); }
   let r; try { r = await lahimad(k, nimekiri); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   $('alapealkiri').textContent = r.kokku ? `3 km sees on ${nf(r.kokku)} ${r.kokku === 1 ? 'koht' : 'kohta'}${r.lugusid ? `, ${nf(r.lugusid)} looga` : ''}.` : '3 km sees sellist kohta ei ole.';
-  $('info').innerHTML = (r.read.length ? `<h2>Lähedal</h2>${kohad(r.read)}` : '<p>30 km sees sellist kohta ei ole.</p>') + `<div class="lingid">${r.veel ? '<button type="button" class="nupp vaikne" data-k="veel">Näita veel</button>' : ''}<a href="../vanad/#${encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y), '1935'].join('|'))}">Sama koht vanal kaardil</a></div>`;
+  $('info').innerHTML = (r.read.length ? `<h2>Lähedal</h2>${kohad(r.read)}` : '<p>30 km sees sellist kohta ei ole.</p>') + `${r.veel ? '<button type="button" class="nupp vaikne veelnupp" data-k="veel">Näita veel</button>' : ''}<div class="lingid">${siia(k, ['vanad:1935', 'fotod'])}</div>`;
   if (nimekiri === 8) document.querySelector('.sisu').scrollTop = 0;
 }
 async function vali(i, { lend = true } = {}) {
@@ -29,7 +29,7 @@ async function vali(i, { lend = true } = {}) {
   $('valik').hidden = true; $('pealkiri').textContent = d[1]; $('alapealkiri').textContent = [liik(i), d[2]].filter(Boolean).join('. '); const [lon, lat] = LEST.ll(k.x, k.y);
   $('info').innerHTML = (siin ? `<button type="button" class="tagasi" data-k="tagasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(siin.t)}</button>` : '')
     + (d[4] ? `<p class="lugu">${esc(d[4])}</p>` : '') + (d[5] ? `<div class="rohk"><p style="margin:0">${d[4] ? '<strong>Kohapeal:</strong> ' : ''}${esc(d[5])}</p></div>` : '') + (!d[4] && !d[5] ? `<p>${loodus(i) ? 'See on riikliku kaitse all.' : 'Selle koha lugu ei ole kirja pandud.'}</p>` : '')
-    + (d[3] ? `<p>${SEIS[d[3]]}.</p>` : '') + `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Juhata kohale</a><a href="../vanad/#${encodeURIComponent([d[1], k.x, k.y, '1935'].join('|'))}">Vanal kaardil</a></div>`
+    + (d[3] ? `<p>${SEIS[d[3]]}.</p>` : '') + `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">${NOOL}Juhata kohale</a>${siia({ t: d[1], x: k.x, y: k.y }, ['vanad:1935'])}</div>`
     + `<h2>Lähedal</h2>${kohad(r.read)}<div class="kiibid"><button type="button" data-k="juhu">Juhuslik lugu</button></div>`;
   document.querySelector('.sisu').scrollTop = 0; margi(d[1], lend);
 }
