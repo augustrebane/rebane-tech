@@ -76,6 +76,7 @@ Vähenda => Zoom out
 Kaart => Map
 See seade ei näita kaarti. Otsing ja andmed töötavad ka ilma kaardita. => This device cannot show the map. Search and data work without it.
 Minu asukoht => My location
+Värskendada ei saanud. Kontrolli ühendust. => Could not refresh. Check your connection.
 See seade ei jaga asukohta. => This device does not share its location.
 Asukoht on umbkaudne, eksimus kuni => The location is approximate, off by up to
 Asukoha kasutamine on brauseris keelatud. Kirjuta aadress otsingusse. => Location is blocked in the browser. Type an address in the search box.

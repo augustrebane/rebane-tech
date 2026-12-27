@@ -63,3 +63,32 @@ const viga = (el, e) => { console.error(e); el.innerHTML = '<p>Andmete laadimine
 { const riba = document.querySelector('.tee'), praegu = riba?.querySelector('[aria-current]'); if (praegu) riba.scrollLeft = praegu.offsetLeft + praegu.offsetWidth / 2 - riba.clientWidth / 2; }
 // Teine keel avaneb sama koha juures
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-keel]'); if (a) a.hash = location.hash; });
+/* Alla tõmmates värskendamine puuteekraanil, sama keerdus rebasesaba mis avalehel. Kaardil algab tõmme otsinguribalt või lehe sisust, kui see on üleval; kaarti ennast saab ikka lohistada. */
+{
+  const LAVI = 120, kaardil = () => !!$('kaart'); let V, algus = null, tomme = 0, toob = false, aeg;
+  const kera = () => { if (V) return; V = document.createElement('div'); V.className = 'varske'; V.setAttribute('aria-hidden', 'true'); V.innerHTML = '<svg viewBox="0 0 48 48"><defs><linearGradient id="tombatuled" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e"/><stop offset=".4" stop-color="#7df0c3"/><stop offset="1" stop-color="#35e6a0"/></linearGradient></defs><circle class="ring" cx="24" cy="24" r="22" pathLength="1" stroke="url(#tombatuled)"/><g class="kera"><path fill="#c94f12" d="M27.2 11.9L29.3 12.6L31.4 13.5L33.3 14.7L35.1 16.2L36.8 18.1L38.1 20.2L39.0 22.7L39.5 25.4L39.5 28.1L38.9 30.9L37.7 33.6L36.0 36.0L33.9 38.1L31.3 39.7L28.5 40.7L25.5 41.0L22.5 40.7L19.7 40.0L17.1 38.8L14.8 37.1L12.9 35.1L11.4 32.8L10.4 30.3L9.9 27.8L9.9 27.8L12.2 29.5L14.6 30.6L16.8 31.2L18.9 31.3L20.7 31.2L22.2 30.8L23.5 30.3L24.5 29.8L25.4 29.4L26.3 29.0L27.2 28.6L28.1 28.1L28.9 27.5L29.8 26.7L30.6 25.8L31.2 24.6L31.7 23.3L32.0 21.9L31.9 20.3L31.5 18.7L30.8 17.2L29.7 15.9L28.3 14.8L26.7 14.1z"/><path fill="#e8732a" d="M27.2 11.9L29.3 12.6L31.4 13.5L33.3 14.7L35.1 16.2L36.8 18.1L38.1 20.2L39.0 22.7L39.5 25.4L39.5 28.1L38.9 30.9L37.7 33.6L36.0 36.0L33.9 38.1L31.3 39.7L28.5 40.7L25.5 41.0L22.5 40.7L19.7 40.0L17.1 38.8L14.8 37.1L12.9 35.1L11.4 32.8L10.4 30.3L9.9 27.8L9.9 27.8L11.3 29.9L13.0 31.7L14.9 33.1L16.8 34.2L18.9 35.0L21.0 35.4L23.0 35.5L25.0 35.4L27.0 35.0L28.8 34.3L30.5 33.3L32.1 32.1L33.3 30.5L34.3 28.8L35.0 27.0L35.4 25.0L35.4 23.0L35.0 21.0L34.3 19.2L33.3 17.5L32.1 15.9L30.5 14.7L28.8 13.7L27.0 13.0z"/><path fill="#fff3e2" d="M26.0 41.0L23.5 40.9L21.2 40.5L18.9 39.7L16.9 38.6L15.0 37.3L13.4 35.7L12.0 33.9L11.0 31.9L10.3 29.9L9.9 27.8L9.9 27.8L11.8 29.2L13.7 30.3L15.6 30.9L17.4 31.3L19.0 31.3L20.5 31.2L21.8 30.9L22.9 30.5L23.8 30.1L24.7 29.7L21.3 32.6L26.0 33.8L19.8 35.6L26.8 37.7L20.0 38.8z"/></g></svg>'; document.body.append(V); V.getBoundingClientRect(); };
+  const sea = (p, alla) => { V.style.setProperty('--tomme', p); V.style.setProperty('--alla', alla); };
+  const lase = () => { if (!V) return; clearTimeout(aeg); V.classList.remove('tombab', 'toob', 'valmis'); V.classList.add('lahkub'); sea(0, 0); tomme = 0; toob = false; };
+  /** Kas siit võib tõmme alata: miski ei ole lahti ega alla keritud. */
+  const sobib = t => {
+    if (document.querySelector('dialog[open]') || t.closest('input[type=range], .vasted, #kaart') || visualViewport?.scale > 1.01) return false;
+    if (kaardil() ? !t.closest('.sisu, .otsi') : scrollY > 0) return false;
+    for (let e = t; e && e !== document.body; e = e.parentElement) if (e.scrollTop > 0) return false; return true;
+  };
+  addEventListener('touchstart', e => { algus = !toob && e.touches.length === 1 && e.target.closest && sobib(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null; if (!algus && tomme && !toob) lase(); }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (toob) { if (e.cancelable) e.preventDefault(); return; } if (!algus) return;
+    const dx = e.touches[0].clientX - algus.x, dy = e.touches[0].clientY - algus.y;
+    if (!algus.on) { if (Math.hypot(dx, dy) < 7) { if (dy > Math.abs(dx) && e.cancelable) e.preventDefault(); return; } if (dy < Math.abs(dx) * 1.2 || !e.cancelable) { algus = null; return; } algus.on = true; kera(); V.classList.remove('lahkub'); V.classList.add('tombab'); }
+    if (e.cancelable) e.preventDefault(); const d = Math.max(0, dy); tomme = Math.min(1, d / LAVI); sea(tomme, 175 * (1 - Math.exp(-d / 150))); V.classList.toggle('valmis', tomme === 1);
+  }, { passive: false });
+  addEventListener('touchcancel', () => { if (algus?.on) lase(); algus = null; });
+  addEventListener('touchend', async () => {
+    if (!algus?.on || toob) { algus = null; return; } algus = null; if (tomme < 1) return lase();
+    toob = true; V.classList.replace('tombab', 'toob'); sea(1, kaardil() ? 156 : 100); const oota = ms => new Promise(r => setTimeout(r, ms));
+    // Enne laadimist kontrollime, et võrk on olemas: muidu jääks lehe asemele brauseri vealeht
+    const [ok] = await Promise.all([Promise.race([fetch(location.href, { cache: 'reload' }).then(r => r.ok, () => false), oota(9000).then(() => false)]), oota(600)]);
+    if (ok) { aeg = setTimeout(lase, 12000); location.reload(); } else { lase(); if (typeof teade === 'function') teade('Värskendada ei saanud. Kontrolli ühendust.'); }
+  });
+  addEventListener('pageshow', e => { if (e.persisted) lase(); });
+}
