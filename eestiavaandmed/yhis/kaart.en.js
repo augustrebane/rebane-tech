@@ -59,7 +59,7 @@ const leht = $('leht');
 const varu = (v = 48, ka = false) => lai.matches ? { top: v, right: v + 40, bottom: v, left: (ka && legendike?.open && innerWidth > 1150 ? legendike.getBoundingClientRect().right : leht.offsetWidth) + v } : { top: 84 + v / 2, right: v, left: v, bottom: Math.min(innerHeight * .55, parseFloat(document.documentElement.style.getPropertyValue('--h')) || leht.offsetHeight) + 34 + v / 2 };
 
 // Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest. Kui päises on rohkem sisu, ütleb madalaima kõrguse data-madal
-{
+if ($('leht')) { // avaandmete loendil kaarti ei ole, sealt võetakse siit ainult aadressi leidmine
   const korgused = () => [+leht.dataset.madal || 118, Math.round(innerHeight * .46), innerHeight - 84]; let koht = 1;
   const sea = k => { koht = k; leht.dataset.koht = k; document.documentElement.style.setProperty('--h', korgused()[k] + 'px'); $('kang').setAttribute('aria-expanded', k > 0); };
   window.leheKoht = k => { if (!lai.matches) sea(k); };
