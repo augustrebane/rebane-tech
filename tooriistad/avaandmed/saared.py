@@ -19,12 +19,12 @@ def hangi(s):
 def lugu(t):
     """Registri lühendid lahti, viited paberkaardile maha."""
     t = re.sub(r'\s*Kaardil:\s*[IVX]+[a-z]?(?:,\s*[IVX]+[a-z]?)*\.?', '', t or '')
-    t = re.sub(r'\b([NS][EW]?|[EW])\s*-{1,2}\s*([NS][EW]?|[EW])\b', lambda m: f'{SUUND[m[1]]}-{SUUND[m[2]]}', t)
+    t = re.sub(r'\b([NS][EW]?|[EW])\s*-{1,2}\s*([NS][EW]?|[EW])\b', lambda m: f'\x01{SUUND[m[1]]}-{SUUND[m[2]]}', t)  # \x01: siin asendasime suuna, lause alguses läheb see suure tähega
     t = re.sub(r'\bNr\.\s*', 'nr ', t.replace('km2', 'km²').replace('m3', 'm³').replace('--', '–'))
     t = re.sub(r';?\s*\(?\bLK\b\)?', lambda m: ')' if m[0].endswith(')') and '(' not in m[0] else '', t)
     t = re.sub(r'^Uus saar 2009\. aasta põhikaardilt.*', '', t)
     t = re.sub(r'(?<=\.)[a-z]$', '', re.sub(r'\s+', ' ', t).strip())
-    return re.sub(r'(^|[a-zõäöü]{4,}\)?\. )([a-zõäöü])', lambda m: m[1] + m[2].upper(), t).replace('end. ', 'endise ')
+    return re.sub(r'(^\x01?|\. \x01)(\w)', lambda m: m[1] + m[2].upper(), t).replace('\x01', '').replace('end. ', 'endise ')
 
 
 R = []
