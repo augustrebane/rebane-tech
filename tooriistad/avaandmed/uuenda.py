@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """rebane.tech/eestiavaandmed andmete uuendaja (ainult Pythoni oma teegid).
 
-  python3 uuenda.py hanked|nadal|koik <väljundkaust> [vahemälu kaust]
+  python3 uuenda.py paev|nadal|koik|<ühe osa nimi> <väljundkaust> [vahemälu kaust]
 
 Iga allikas on eraldi: kui üks ei vasta või annab kahtlaselt vähe ridu, jääb selle vana fail alles
 ja teised uuenevad ikka. Väljundis ei ole eksami sooritajate, eksamineerijate ega proovivõtjate andmeid.
 """
-import csv, collections, datetime, io, json, math, os, re, sys, time, urllib.parse, urllib.request, zipfile
+import csv, collections, datetime, html, io, json, math, os, re, sys, time, urllib.parse, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
 
 csv.field_size_limit(10**9)
 SIIN = os.path.dirname(os.path.abspath(__file__))
@@ -291,7 +292,7 @@ def hanked():
             eur = raha is not None and raha.get('currencyID', 'EUR') == 'EUR' and raha.text
             kirjeldus = re.split(r'\s*/\s*Kõrvaldamise alused', re.sub(r'\s+', ' ', tekst(pr, 'Description')))[0]
             koht = tekst(pr, 'RealizedLocation', 'Address', 'CityName')
-            q = dict(id=viide, n=tekst(pr, 'Name'), d=kirjeldus[:420], o=org.get(tekst(e, 'ContractingParty', 'Party', 'PartyIdentification', 'ID'), ''), y=tekst(pr, 'ProcurementTypeCode'),
+            q = dict(id=viide, n=tekst(pr, 'Name'), d=re.sub(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+', '(e-post hanke lehel)', kirjeldus)[:420], o=org.get(tekst(e, 'ContractingParty', 'Party', 'PartyIdentification', 'ID'), ''), y=tekst(pr, 'ProcurementTypeCode'),
                      c=[tekst(c, 'ItemClassificationCode') for c in pr if silt(c) in ('MainCommodityClassification', 'AdditionalCommodityClassification')][:6],
                      e=round(float(raha.text)) if eur else None, t=tahtaeg.strip(), g='' if re.match(r'(täpsustamata|eesti)$', koht, re.I) else koht)
             jrk, kaust = (tekst(e, 'IssueDate')[:10], int(tekst(e, 'VersionID') or 0)), tekst(e, 'ContractFolderID')
@@ -303,13 +304,75 @@ def hanked():
     kirjuta('hanked', L, max(j[0] for j, _ in H.values()))
 
 
+# ---------- supluskohad ----------
+def suplus():
+    P, viimane = collections.defaultdict(dict), ''
+    for a in (TANA.year - 1, TANA.year):
+        try:
+            puu = ET.fromstring(lae(f'{VTIAV}supluskoha_veeproovid_{a}.xml', f'suplusproovid_{a}.xml'))
+        except Exception as e:      # aasta alguses ei ole uue aasta faili veel olemas
+            print('suplus', a, e)
+            continue
+        for p in puu.iter('proovivott'):
+            m = re.match(r'(\d\d)\.(\d\d)\.(\d{4})', p.findtext('proovivotu_aeg') or '')
+            if not m or (d := f'{m[3]}-{m[2]}-{m[1]}') > TANA.isoformat():
+                continue
+            r = None
+            for q in p.iter('naitaja'):
+                n = SAMA.get(q.findtext('nimetus'), q.findtext('nimetus'))
+                v = re.sub(r'\s', '', html.unescape(q.findtext('sisaldus') or ''))
+                if n not in ('Escherichia coli', 'Soole enterokokid') or not v:
+                    continue
+                # samal päeval mitu proovi: alles jääb suurim tulemus; viga jääb alles igal juhul
+                r = P[p.findtext('supluskoht_id')].setdefault(d, ['', '', 1])
+                k, arv = int(n[0] == 'S'), lambda s: float(re.sub('[^0-9.]', '', s.replace(',', '.')) or 0)
+                if not r[k] or arv(v) > arv(r[k]):
+                    r[k] = v
+                if q.findtext('hinnang') == 'ei vasta nõuetele':
+                    r[2] = 0
+            if r:
+                viimane = max(viimane, d)
+    L = []
+    for s in ET.fromstring(lae(VTIAV + 'supluskohad.xml', 'supluskohad.xml')).findall('supluskoht'):
+        t = lambda k: (s.findtext(k) or '').strip()
+        c, xy = s.find('koordinaadid/koordinaat'), None
+        if c is not None and c.findtext('x'):
+            xy = round(float(c.findtext('y'))), round(float(c.findtext('x')))
+        r = dict(i=int(t('id')), n=t('nimetus'), v=t('veekogu_nimi'), l=t('veekogu_tyyp'), a=asula(t('aadress')), r=int(t('tyyp') == 'supluskoht'), k=t('suplusvee_kvaliteediklass'),
+                 xy=xy if xy and eestis(*xy) else None, p=[[d, *v] for d, v in sorted(P[t('id')].items(), reverse=True)][:14])
+        if not r['xy']:
+            r['xy'], r['u'] = geokoodi(r['a'], 'EHAK'), 1      # u: asukoht on asula keskpunkt
+        L.append(r)
+    kirjuta('suplus', sorted(L, key=lambda r: r['n']), viimane)
+
+
+# ---------- elektri börsihind ----------
+def elekter():
+    """Viimased 31 päeva ja homne päev, 15 minuti hinnad (€/MWh) Eesti päevade kaupa."""
+    Z = ZoneInfo('Europe/Tallinn')
+    algus = datetime.datetime.combine(TANA - datetime.timedelta(days=31), datetime.time(), Z).astimezone(datetime.timezone.utc)
+    f = lambda a: a.strftime('%Y-%m-%dT%H:%M:%SZ')
+    b = json.loads(lae(f'https://dashboard.elering.ee/api/nps/price?start={f(algus)}&end={f(algus + datetime.timedelta(days=34))}', 'elekter.json', 60))
+    paevad = collections.defaultdict(dict)
+    for r in b['data']['ee']:
+        paevad[datetime.datetime.fromtimestamp(r['timestamp'], Z).date().isoformat()][r['timestamp']] = r['price']
+    L = []
+    for d, h in sorted(paevad.items()):
+        t0 = int(datetime.datetime.combine(datetime.date.fromisoformat(d), datetime.time(), Z).timestamp())
+        t1 = int(datetime.datetime.combine(datetime.date.fromisoformat(d) + datetime.timedelta(days=1), datetime.time(), Z).timestamp())
+        v = [h.get(t) for t in range(t0, t1, 900)]      # kellakeeramise päeval on 92 või 100 veerandtundi
+        if None not in v:
+            L.append([d, t0, v])
+    kirjuta('elekter', L, L[-1][0] if L else '')
+
+
 if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal = [eksam, vesi, vargus, onnetus, varju, kool]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool], [hanked, elekter, suplus]
     vead = 0
-    for f in {'hanked': [hanked], 'nadal': nadal, 'koik': nadal + [hanked]}.get(mis) or [globals()[mis]]:
+    for f in {'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
         try:
             f()
         except Exception as e:
@@ -321,7 +384,7 @@ if __name__ == '__main__':
         for r in D('eksam')['read']:
             b[r['b']][0] += r['ok']; b[r['b']][1] += r['n']
         o = sorted((round(100 * x / n), k) for k, (x, n) in b.items() if n >= 300)
-        json.dump(dict(eksam=[*o[-1], *o[0]], vesi=len(D('vesi')['read']), hanked=len(D('hanked')['read'])), open(os.path.join(VALJA, 'kokku.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+        json.dump(dict(eksam=[*o[-1], *o[0]], vesi=len(D('vesi')['read']), hanked=len(D('hanked')['read']), suplus=len(D('suplus')['read'])), open(os.path.join(VALJA, 'kokku.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     except Exception as e:
         print('kokkuvõte', e)
     sys.exit(1 if vead else 0)

@@ -1,0 +1,36 @@
+"""Kirjutab avaandmete lehtede ühise menüü („Vaata ka" ja ülariba) kõigile lehtedele ühest nimekirjast.
+
+Kasutus: python3 tooriistad/avaandmed/menyy.py   (pärast uue lehe lisamist siia nimekirja)
+"""
+import os, re
+
+SIIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed')
+# kaardid ees, muud lehed järel
+LEHED = [
+    ('kodu', 'Kodu ümbrus', '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+    ('vanad', 'Vanad kaardid', '<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM10.9 6.5h2.2v5l3.7 2.2-1.1 1.9-4.8-2.9z"/>'),
+    ('koolitee', 'Koolitee', '<path d="M12 4 1.5 9.5 12 15l8-4.2V17h2V9.5zM6 13.6V17c0 1.5 3 3 6 3s6-1.5 6-3v-3.4l-6 3.1z"/>'),
+    ('vesi', 'Kraanivesi', '<path d="M12 2.5s7 7.7 7 12.2a7 7 0 0 1-14 0C5 10.2 12 2.5 12 2.5z"/>'),
+    ('suplus', 'Supluskohad', '<path d="M2 15.5c2.5 0 2.5-1.5 5-1.5s2.5 1.5 5 1.5 2.5-1.5 5-1.5 2.5 1.5 5 1.5V18c-2.5 0-2.5-1.5-5-1.5S14.5 18 12 18s-2.5-1.5-5-1.5S4.5 18 2 18zM2 20c2.5 0 2.5-1.5 5-1.5S9.5 20 12 20s2.5-1.5 5-1.5 2.5 1.5 5 1.5v2.3c-2.5 0-2.5-1.5-5-1.5s-2.5 1.5-5 1.5-2.5-1.5-5-1.5-2.5 1.5-5 1.5zM4.5 12.6l5-3.6-2.4-2.3 5-3 1.2 2-2.4 1.4 5.3 5.3c-1.7 0-2.3 1-4.2 1-2.2 0-2.6-1.5-5-1.5-1.1 0-1.8.3-2.5.7z"/><circle cx="17.5" cy="7.8" r="2.4"/>'),
+    ('parand', 'Pärand', '<path d="M4.3 5.7 5.9 4.1 12 10.2l6.1-6.1 1.6 1.6-6 6h-3.4zM9.7 13h4.6l2.2 9h-9z"/>'),
+    ('kula', 'Küla lugu', '<path d="M11 6C9 4.5 6 4 2.5 4v14c3.5 0 6.5.5 8.5 2zm2 0c2-1.5 5-2 8.5-2v14c-3.5 0-6.5.5-8.5 2z"/>'),
+    ('elekter', 'Elektri hind', '<path d="M13.5 2 4 13.8h6.2L9 22l10-12.3h-6.7z"/>'),
+    ('eksam', 'Sõidueksam', '<path fill-rule="evenodd" d="M4 11l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5a2 2 0 0 1 1 2v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 1-2zm2 0h12l-1-4H7z"/>'),
+    ('hanked', 'Hankeradar', '<path fill-rule="evenodd" d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h4a1 1 0 0 1 1 1v4H3V8a1 1 0 0 1 1-1zm2 0h4V5h-4zM3 14h7v2h4v-2h7v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
+]
+svg = lambda p: f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
+KOIK = '<a href="../"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></i>Kõik lehed</a>'
+
+for k, nimi, _ in LEHED:
+    tee = os.path.join(SIIN, k, 'index.html')
+    if not os.path.exists(tee):
+        print('puudub', k)
+        continue
+    s = vana = open(tee, encoding='utf-8').read()
+    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in LEHED if a != k) + KOIK
+    s = re.sub(r'(<nav class="teised"[^>]*><h2>[^<]*</h2><div>).*?(</div>)', lambda m: m[1] + teised + m[2], s, flags=re.S)
+    riba = '<a href="../">Avaandmed</a>' + ''.join(f'<a href="../{a}/"{" aria-current=page" if a == k else ""}>{n}</a>' for a, n, _ in LEHED)
+    s = re.sub(r'(<nav class="tee".*?</b></a>).*?(</nav>)', lambda m: m[1] + riba + m[2], s, flags=re.S)
+    if s != vana:
+        open(tee, 'w', encoding='utf-8').write(s)
+        print('uuendatud', k)

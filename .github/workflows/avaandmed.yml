@@ -1,10 +1,13 @@
-# Uuendab lehtede rebane.tech/eestiavaandmed andmeid: hanked iga päev, muu kord nädalas.
+# Uuendab lehtede rebane.tech/eestiavaandmed andmeid: hanked, supluskohad ja elektri hind iga päev, muu kord nädalas.
+# Homne elektri hind tuleb börsilt pärast lõunat, seepärast küsitakse seda siis kaks korda uuesti.
 # Failid lähevad harule „avaandmed", kust lehed neid loevad. Haru main ei muutu.
 name: Avaandmed
 on:
   schedule:
     - cron: '17 3 * * 0,2-6'
     - cron: '17 3 * * 1'
+    - cron: '20 12 * * *'
+    - cron: '50 13 * * *'
   workflow_dispatch:
   push:            # proov harul arendus: laeb andmed, aga ei avalda midagi
     branches: [arendus]
@@ -26,7 +29,7 @@ jobs:
       - name: Uuenda
         id: uuenda
         continue-on-error: true
-        run: python3 tooriistad/avaandmed/uuenda.py ${{ (github.event_name != 'schedule' || github.event.schedule == '17 3 * * 1') && 'koik' || 'hanked' }} "$RUNNER_TEMP/uus"
+        run: python3 tooriistad/avaandmed/uuenda.py ${{ (github.event_name != 'schedule' || github.event.schedule == '17 3 * * 1') && 'koik' || github.event.schedule == '17 3 * * 0,2-6' && 'paev' || 'elekter' }} "$RUNNER_TEMP/uus"
       - name: Avalda andmed
         if: github.ref == 'refs/heads/main'
         run: |
