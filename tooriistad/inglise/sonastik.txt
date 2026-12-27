@@ -750,7 +750,7 @@ Eesti saarte seas suuruselt => Rank by size among Estonian islands:
 " target="_blank" rel="noopener">Ava Fotolaos => " target="_blank" rel="noopener">Open in Fotoladu
 Rebane istub künkal ja vaatab taevasse; virmalised algavad tema saba otsast => A fox sits on a hill and looks at the sky; the aurora starts from the tip of its tail
 # avaleht
-rebane.tech | mäng ja kaardid => rebane.tech | game and maps
+rebane.tech | mäng ja Eesti kaardid => rebane.tech | a game and maps of Estonia
 Rebane istub künkal ja tema sabast süttivad virmalised. Taevas käib päris kellaaja ja ilma järgi. Siit leiad ka mängu Taevaraud, koertepargid ja ühistranspordi äpi. => A fox sits on a hill and lights the aurora with its tail. The sky follows the real time and weather. You will also find the game Taevaraud, dog parks and a public transport app.
 Rebane istub talveöös künkal ja tema saba otsast algavad virmalised => A fox sits on a hill on a winter night and the aurora starts from the tip of its tail
 Soome keeles on virmalised rebasetuled. Vana jutu järgi süttivad need siis, kui rebane sabaga üle lume tõmbab. => In Finnish, the northern lights are called fox fires. An old tale says they light up when a fox sweeps its tail over the snow.
