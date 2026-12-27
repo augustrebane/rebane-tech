@@ -393,7 +393,7 @@ const REBANE = (() => {
 
   const par = new URLSearchParams(location.search), proov = par.has('ilm') || par.has('aeg'), nihe = par.has('aeg') ? (Date.parse(par.get('aeg')) || Date.now()) - Date.now() : 0;
   const NIMED = { selge: 0, vahelduv: 2, pilves: 3, udu: 45, vihm: 63, hoovihm: 80, lumi: 73, aike: 95 }, PILV = { 0: 0, 1: 20, 2: 50, 80: 60, 81: 70, 85: 75 };
-  const SONAD = { 0: 'selge', 1: 'vähene pilvisus', 2: 'vahelduv pilvisus', 3: 'pilves', 45: 'udu', 48: 'udu ja härmatis', 51: 'nõrk uduvihm', 53: 'uduvihm', 55: 'tihe uduvihm', 56: 'jäätuv uduvihm', 57: 'jäätuv uduvihm', 61: 'nõrk vihm', 63: 'vihm', 65: 'tugev vihm', 66: 'jäävihm', 67: 'jäävihm', 71: 'nõrk lumesadu', 73: 'lumesadu', 75: 'tihe lumesadu', 77: 'teralumi', 80: 'hoogvihm', 81: 'hoogvihm', 82: 'tugev hoogvihm', 85: 'hooglumi', 86: 'tugev hooglumi', 95: 'äike', 96: 'äike ja rahe', 99: 'äike ja rahe' };
+  const SONAD = { 0: 'selge', 1: 'vähene pilvisus', 2: 'vahelduv pilvisus', 3: 'pilves', 45: 'udu', 48: 'udu', 51: 'nõrk uduvihm', 53: 'uduvihm', 55: 'tihe uduvihm', 56: 'jäätuv uduvihm', 57: 'jäätuv uduvihm', 61: 'nõrk vihm', 63: 'vihm', 65: 'tugev vihm', 66: 'jäävihm', 67: 'jäävihm', 71: 'nõrk lumesadu', 73: 'lumesadu', 75: 'tihe lumesadu', 77: 'teralumi', 80: 'hoogvihm', 81: 'hoogvihm', 82: 'tugev hoogvihm', 85: 'hooglumi', 86: 'tugev hooglumi', 95: 'äike', 96: 'äike ja rahe', 99: 'äike ja rahe' };
   /* ilm: viimane teadaolev (siht), olek: see, mis parajasti ekraanil on; olek liigub sihi poole */
   let ilm = { kood: 1, pilv: 25, tuul: 10, lumi: 0 }, olek = null, siis = null, kuup = 0, valge = 0;
   let taevaLagi = .56;      // kui kõrgele päike ja kuu tõusevad (osa ekraani kõrgusest silmapiirist); kitsal ekraanil madalamale, et ketas ei jääks kellaaja taha
