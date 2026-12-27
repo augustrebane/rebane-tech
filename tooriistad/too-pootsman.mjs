@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const KORDI = 1000000, kust = process.argv[2], parool = (process.env.POOTSMAN_PAROOL || '').trim().toLowerCase().replace(/[\s-]+/g, '-');
 if (!kust || parool.length < 16) { console.error('Vaja on lehe kausta ja muutujat POOTSMAN_PAROOL (vähemalt 16 märki, sest krüptitud fail on avalik)'); process.exit(1); }
-let html = readFileSync(kust + '/index.html', 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, '');
+let html = readFileSync(kust + '/index.html', 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/g, '');
 if (!/<meta name="robots" content="noindex">/.test(html)) html = html.replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"');
 const enne = html.split("t.src='14/'+t.f").length - 1; if (enne !== 1) throw new Error('Piltide laadimise koht lehel on muutunud: ' + enne);
 html = html.replace("t.src='14/'+t.f", 't.src=window.PILDID[t.f]').replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
