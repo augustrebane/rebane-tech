@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>rebane.tech: rebane, virmalised ja mäng Taevaraud</title>
-<meta name="description" content="Rebane istub künkal ja tema sabast süttivad virmalised. Taevas käib päris kellaaja, ilma ja aastaaja järgi. Siit leiad ka rollimängu Taevaraud.">
+<meta name="description" content="Rebane istub künkal ja tema sabast süttivad virmalised. Taevas käib päris kellaaja ja ilma järgi. Siit leiad ka mängu Taevaraud, koertepargid ja ühistranspordi äpi.">
 <link rel="canonical" href="https://rebane.tech/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="rebane.tech">
 <meta property="og:locale" content="et_EE">
 <meta property="og:title" content="rebane.tech">
-<meta property="og:description" content="Rebane istub künkal ja tema sabast süttivad virmalised. Taevas käib päris kellaaja, ilma ja aastaaja järgi. Siit leiad ka rollimängu Taevaraud.">
+<meta property="og:description" content="Rebane istub künkal ja tema sabast süttivad virmalised. Taevas käib päris kellaaja ja ilma järgi. Siit leiad ka mängu Taevaraud, koertepargid ja ühistranspordi äpi.">
 <meta property="og:url" content="https://rebane.tech/">
 <meta property="og:image" content="https://rebane.tech/jagamine.jpg">
 <meta property="og:image:width" content="1200">
@@ -193,7 +193,7 @@
   <nav class="menyy" id="menyy" aria-label="Menüü">
     <button type="button" aria-label="Menüü" aria-expanded="false" aria-controls="lingid"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 7.4C7 6.2 11 6.4 15 7S23 7.8 28 6.6"/><path d="M2 15.4C7 14.2 11 14.4 15 15S23 15.8 28 14.6"/><path d="M2 23.4C7 22.2 11 22.4 15 23S23 23.8 28 22.6"/></svg></button>
     <ul id="lingid"><li><a href="taevaraud/"><img class="mark" src="taevaraud/favicon.svg" width="60" height="60" alt=""><span class="sisu"><img class="nimi" src="taevaraud/nimi.svg" width="151" height="27" alt="Taevaraud"> <small>Rollimäng brauseris</small></span></a></li>
-      <li><a href="https://dogdates.app/"><img class="mark" src="logod/kapakohting.svg" width="60" height="60" alt=""><span class="sisu"><b>KäpaKohting</b> <small>Koertepargid</small></span></a></li>
+      <li><a href="https://dogdates.app/"><img class="mark" src="logod/kapakohting.svg" width="60" height="60" alt=""><span class="sisu"><b>KäpaKohting</b> <small>Eesti koertepargid kaardil</small></span></a></li>
       <li><a href="https://bestway.web.app/"><img class="mark" src="logod/bestway.svg" width="60" height="60" alt=""><span class="sisu"><b>bESTway</b> <small>Eesti ühistranspordi äpp</small></span></a></li>
       <li><details class="minust"><summary><img class="mark" src="favicon.svg" width="60" height="60" alt=""><span class="sisu"><b>Minust</b> <small>Kes on selle lehe taga</small></span></summary>
         <p>Olen August Rebane, tervishoiu IT-juht. Haiglate ja kliinikute IT-ga olen tegelenud üle 20 aasta.</p>
@@ -393,7 +393,7 @@ const REBANE = (() => {
 
   const par = new URLSearchParams(location.search), proov = par.has('ilm') || par.has('aeg'), nihe = par.has('aeg') ? (Date.parse(par.get('aeg')) || Date.now()) - Date.now() : 0;
   const NIMED = { selge: 0, vahelduv: 2, pilves: 3, udu: 45, vihm: 63, hoovihm: 80, lumi: 73, aike: 95 }, PILV = { 0: 0, 1: 20, 2: 50, 80: 60, 81: 70, 85: 75 };
-  const SONAD = { 0: 'selge', 1: 'peamiselt selge', 2: 'vahelduv pilvisus', 3: 'pilves', 45: 'udu', 48: 'härmatav udu', 51: 'nõrk uduvihm', 53: 'uduvihm', 55: 'tihe uduvihm', 56: 'jäätuv uduvihm', 57: 'jäätuv uduvihm', 61: 'nõrk vihm', 63: 'vihm', 65: 'tugev vihm', 66: 'jäävihm', 67: 'jäävihm', 71: 'nõrk lumesadu', 73: 'lumesadu', 75: 'tihe lumesadu', 77: 'teralumi', 80: 'hoovihm', 81: 'hoovihm', 82: 'tugev hoovihm', 85: 'hooglumi', 86: 'tugev hooglumi', 95: 'äike', 96: 'äike ja rahe', 99: 'äike ja rahe' };
+  const SONAD = { 0: 'selge', 1: 'vähene pilvisus', 2: 'vahelduv pilvisus', 3: 'pilves', 45: 'udu', 48: 'udu ja härmatis', 51: 'nõrk uduvihm', 53: 'uduvihm', 55: 'tihe uduvihm', 56: 'jäätuv uduvihm', 57: 'jäätuv uduvihm', 61: 'nõrk vihm', 63: 'vihm', 65: 'tugev vihm', 66: 'jäävihm', 67: 'jäävihm', 71: 'nõrk lumesadu', 73: 'lumesadu', 75: 'tihe lumesadu', 77: 'teralumi', 80: 'hoogvihm', 81: 'hoogvihm', 82: 'tugev hoogvihm', 85: 'hooglumi', 86: 'tugev hooglumi', 95: 'äike', 96: 'äike ja rahe', 99: 'äike ja rahe' };
   /* ilm: viimane teadaolev (siht), olek: see, mis parajasti ekraanil on; olek liigub sihi poole */
   let ilm = { kood: 1, pilv: 25, tuul: 10, lumi: 0 }, olek = null, siis = null, kuup = 0, valge = 0;
   let taevaLagi = .56;      // kui kõrgele päike ja kuu tõusevad (osa ekraani kõrgusest silmapiirist); kitsal ekraanil madalamale, et ketas ei jääks kellaaja taha
@@ -1262,7 +1262,7 @@ const REBANE = (() => {
   });
   addEventListener('pointerup', lopeta); addEventListener('pointercancel', lopeta);
   addEventListener('keydown', e => { const n = { ArrowLeft: -.5, ArrowRight: .5 }[e.key]; if (!n || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.menyy.lahti')) return; opitud(); keriSiht = Math.max(-24, Math.min(24, keriSiht + n)); hoiab = 3.5; pilt.classList.add('kerib'); if (rahulik.matches) { keri = keriSiht; keriKohale(); joonista(0); clearTimeout(lopeta.t); lopeta.t = setTimeout(() => { keriLopp(); joonista(0); }, 3500); } });
-  { if (uustulnuk) setTimeout(() => { if (!zest && !pilt.classList.contains('kerib') && !vihje.classList.contains('nahtav') && $('teave').hidden) naita(`Lohista taevast ja aeg liigub.\nMürgelda ${siis.lumine ? 'lumes' : 'rohus'} ja rebane tuleb jahile.${siis.lumine ? '\nHoia rebase pea kohal ja lund hakkab sadama.' : ''}`); }, 2600); }
+  { if (uustulnuk) setTimeout(() => { if (!zest && !pilt.classList.contains('kerib') && !vihje.classList.contains('nahtav') && $('teave').hidden) naita(`Lohista üle taeva ja aeg liigub.\nSahista ${siis.lumine ? 'lumes' : 'rohus'} ja rebane tuleb jahile.${siis.lumine ? `\nHoia ${matchMedia('(pointer:coarse)').matches ? 'sõrme' : 'kursorit'} rebase pea kohal ja lund hakkab sadama.` : ''}`); }, 2600); }
 
   /* Kell, ilm, päike ja kuu (vasakul üleval). Kõik ajad on Tallinna omad. Kaar: tänane ööpäev vasakult paremale, y = kõrgus silmapiirist (madal talvepäike on suurendatud). */
   const osad = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Tallinn' }), kuupaev = new Intl.DateTimeFormat('et-EE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Tallinn' });
