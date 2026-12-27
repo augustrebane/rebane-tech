@@ -4,7 +4,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const nf = (n, d = 0) => Number(n).toLocaleString('et-EE', { maximumFractionDigits: d });
 const pct = x => Math.round(x * 100) + '%';
 const kp = d => { const [y, m, k] = d.split('-'); return k ? `${+k}.${+m}.${y}` : `${+m}.${y}`; };
-const vm = d => d < 1000 ? Math.round(d / 10) * 10 + ' m' : nf(d / 1000, 1) + ' km';
+const vm = d => d < 1000 ? Math.round(d / 10) * 10 + '\u00a0m' : nf(d / 1000, 1) + '\u00a0km';
 /** Täpitähtedeta kuju: „Kasmu" leiab ka Käsmu. */
 const lame = s => norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const norm = s => s.toLocaleLowerCase('et').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -57,6 +57,8 @@ function otsing(inp, ul, otsi, vali) {
   // Loend läheb kinni, kui vajutatakse mujale või liigutakse klaviatuuriga edasi
   document.addEventListener('pointerdown', e => { if (!kast.contains(e.target)) { katki(); kinni(); } });
   kast.addEventListener('focusout', e => { if (e.relatedTarget && !kast.contains(e.relatedTarget)) { katki(); kinni(); } });
+  // Keegi jõudis kirjutada enne, kui andmed kohal olid: otsime selle kohe üles ega kirjuta meelde jäetud kohaga üle
+  inp.kiire = document.activeElement === inp && inp.value.trim().length > 1; if (inp.kiire) { viimane = ''; aeg = setTimeout(kysi, 0); }
   return t => { katki(); viimane = inp.value = t; kinni(); };
 }
 const viga = (el, e) => { console.error(e); el.innerHTML = '<p>Andmete laadimine ei õnnestunud. Kontrolli ühendust ja laadi leht uuesti.</p>'; };
@@ -92,4 +94,13 @@ document.addEventListener('click', e => { const a = e.target.closest?.('[data-ke
     if (ok) { aeg = setTimeout(lase, 12000); location.reload(); } else { lase(); if (typeof teade === 'function') teade('Värskendada ei saanud. Kontrolli ühendust.'); }
   });
   addEventListener('pageshow', e => { if (e.persisted) lase(); });
+}
+
+/** Laadija võimsus kilovattides. Pistik ilma võimsuseta: tavaline Type 2 annab kuni 22 kW, teiste kohta ei tea. */
+const kwOn = r => r.kw || (r.p.length && r.p.every(p => p[0] === 'Type 2') ? 22 : 0);
+/** Hind selles laadijas: { a: odavaim, b: kalleim, k: registreerimata kasutajale } eurot kWh kohta. Kui võimsust ei tea, siis kogu hinnakirja vahemik. */
+function laadijaHind(hinnad, r, kw = kwOn(r)) {
+  if (r.h && (r.v === 'Tesla' || !kw || kw > 50)) return { a: r.h[0], b: r.h[1] };
+  const H = hinnad[r.v]; if (!H) return null; const R = kw ? [H.r.find(x => kw <= x[0])] : H.r;
+  return { a: Math.min(...R.map(x => x[1])), b: Math.max(...R.map(x => x[2])), k: Math.max(...R.map(x => x[3])) };
 }

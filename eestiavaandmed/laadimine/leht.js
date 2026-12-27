@@ -1,15 +1,9 @@
 // Elektriauto laadijad: OpenStreetMap ja Tesla ametlikud andmed, hinnad võrkude avalikest hinnakirjadest
 const VARV = ['#6b757b', '#9dbd36', '#5b8010', '#263b02'], TASE = ['Võimsus ei ole teada', 'Tavaline, kuni 22 kW', 'Kiire, 23–149 kW', 'Ülikiire, 150 kW ja rohkem'], KAUGE = 15000;
 let D, A, B, m, valitud, kodu, koduMark, nool, kirjuta = () => {}, kiirus = 0, vork = '', kogus = 30;
-/** Pistik ilma võimsuseta: tavaline Type 2 annab kuni 22 kW, teiste kohta ei tea. */
-const kwOn = r => r.kw || (r.p.length && r.p.every(p => p[0] === 'Type 2') ? 22 : 0), taseOn = w => w ? w < 23 ? 1 : w < 150 ? 2 : 3 : 0, tase = r => taseOn(kwOn(r));
+const taseOn = w => w ? w < 23 ? 1 : w < 150 ? 2 : 3 : 0, tase = r => taseOn(kwOn(r));
 const nimi = r => r.v || 'Võrk ei ole teada', sent = x => nf(x * 100, 1), eur = x => x.toLocaleString('et-EE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-/** Hind selles jaamas: { a: odavaim, b: kalleim, k: registreerimata kasutajale } eurot kWh kohta. Kui võimsust ei tea, siis kogu hinnakirja vahemik. */
-function hind(r, kw = kwOn(r)) {
-  if (r.h && (r.v === 'Tesla' || !kw || kw > 50)) return { a: r.h[0], b: r.h[1] };
-  const H = A.hinnad[r.v]; if (!H) return null; const R = kw ? [H.r.find(x => kw <= x[0])] : H.r;
-  return { a: Math.min(...R.map(x => x[1])), b: Math.max(...R.map(x => x[2])), k: Math.max(...R.map(x => x[3])) };
-}
+const hind = (r, kw) => laadijaHind(A.hinnad, r, kw);
 /** Kalleim hind on 0, kui võrk ütleb avalikult ainult öise hinna. */
 const vahemik = (h, f) => !h.b ? `öösel ${f(h.a)}` : h.a === h.b ? f(h.a) : `${f(h.a)}–${f(h.b)}`;
 const hinnaTekst = h => h ? `${vahemik(h, sent)} senti` : 'Hinda vaata äpist', summa = h => `${vahemik(h, x => eur(x * kogus))} €`;

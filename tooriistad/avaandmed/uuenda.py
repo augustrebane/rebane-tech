@@ -552,11 +552,25 @@ def laadimine():
         raise RuntimeError('hinnakiri jäi vanaks: ' + ', '.join(katki))
 
 
+def hind():
+    import hind as H
+    d = H.hinnad()
+    json.dump(d, open(os.path.join(VALJA, 'hind.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('hind', len(d['koht']) + len(d['asum']))
+
+
+def kant():
+    import kant as K
+    d = K.kant(MALU)
+    json.dump(d, open(os.path.join(VALJA, 'kant.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('kant', len(d['peatused']) // 6)
+
+
 if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine], [hanked, elekter, suplus, rannailm]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kant], [hanked, elekter, suplus, rannailm]
     vead = 0
     for f in {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
         try:
