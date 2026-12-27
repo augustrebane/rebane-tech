@@ -94,6 +94,12 @@
   .menyy svg { display:block; width:30px; height:30px; margin:auto; overflow:visible; fill:none; stroke:currentColor; filter:drop-shadow(0 0 4px rgba(8,12,40,.5)); stroke-width:2.4; stroke-linecap:round; }
   .pilt.hele .menyy:not(.lahti) button { color:#141b40; } .pilt.hele .menyy:not(.lahti) svg { filter:drop-shadow(0 0 4px rgba(255,255,255,.55)); }
   .menyy path { transform-box:view-box; transform-origin:15px 15px; transition:transform .3s cubic-bezier(.3,.8,.3,1), opacity .15s, stroke .2s; }
+  /* kuni menüüd pole avatud, käib kriipsudest aeg-ajalt läbi rebaseoranž kuma */
+  .menyy button { --kuma:#ff9a5c; } .pilt.hele .menyy button { --kuma:#c44a10; }
+  .menyy button::before { content:""; position:absolute; inset:-14px; border-radius:50%; background:radial-gradient(closest-side, rgba(255,122,46,.62), rgba(255,122,46,.22) 52%, transparent); opacity:0; pointer-events:none; } .menyy button svg { position:relative; }
+  .menyy:not(.leitud) button::before { animation:kuma 8s ease-in-out 2s infinite; } .menyy:not(.leitud) path { animation:kumakriips 8s ease-in-out 2s infinite; } .menyy:not(.leitud) path:nth-child(2) { animation-delay:2.14s; } .menyy:not(.leitud) path:nth-child(3) { animation-delay:2.28s; }
+  @keyframes kuma { 0%, 34%, 100% { opacity:0; transform:scale(.7); } 13% { opacity:1; transform:none; } 20% { opacity:.85; transform:none; } }
+  @keyframes kumakriips { 0%, 34%, 100% { stroke:currentColor; } 11%, 22% { stroke:var(--kuma); } }
   .menyy ul { top:calc(max(14px, env(safe-area-inset-top)) + 58px); margin:0; padding:0; list-style:none; text-align:right; visibility:hidden; opacity:0; transform:translateY(-8px); transition:opacity .2s, transform .3s cubic-bezier(.3,.8,.3,1), visibility 0s .3s; }
   .menyy a, .minust summary { display:flex; align-items:center; gap:14px; padding:10px 20px 10px 10px; border:1px solid rgba(223,230,245,.16); border-radius:22px; background:var(--kast); box-shadow:0 10px 30px rgba(3,6,22,.45); pointer-events:auto; -webkit-tap-highlight-color:transparent; transition:border-color .2s, background .2s; }
   .menyy a img { display:block; } .menyy .mark { width:60px; height:60px; } .menyy .nimi { width:auto; height:27px; margin-top:-2px; }
@@ -115,7 +121,7 @@
   @media (max-height:480px) and (min-aspect-ratio:1/1) { .menyy ul { top:max(14px, env(safe-area-inset-top)); margin-right:58px; } .menyy .mark { width:44px; height:44px; } .menyy .nimi { height:22px; } .menyy a { padding:7px 16px 7px 7px; border-radius:18px; } .menyy b { font-size:1.2rem; } .menyy small { font-size:.8125rem; } .menyy .sisu { gap:3px; } .menyy li + li { margin-top:7px; } }      /* külili telefonis nupu kõrval, muidu jääks rebase ette */
   .menyy :focus-visible { outline:2px solid #7df0c3; outline-offset:4px; }
   @media (hover:hover) { .menyy button:hover { color:#ff9a5c; } .pilt.hele .menyy:not(.lahti) button:hover { color:#8a300a; } .menyy a:hover, .minust:not([open]) summary:hover { background:rgba(30,36,84,.92); border-color:#ff7a2e; } }
-  @media (prefers-reduced-motion:reduce) { .vari, .menyy path, .menyy ul, .menyy a { transition:none; } }
+  @media (prefers-reduced-motion:reduce) { .vari, .menyy path, .menyy ul, .menyy a { transition:none; } .menyy:not(.leitud) button::before, .menyy:not(.leitud) path { animation:none; } }
   /* Alla tõmmates värskendamine: keerdus rebasesaba laskub taevast, virmaliste ring selle ümber täitub; rebane tõstab saba ja lahti lastes süttivad virmalised */
   .varske { position:absolute; left:50%; top:env(safe-area-inset-top); width:60px; height:60px; margin-left:-30px; border-radius:50%; background:var(--kast); box-shadow:0 8px 26px rgba(3,6,22,.5); pointer-events:none; visibility:hidden; transform:translateY(calc(-76px + var(--alla, 0) * 1px)); }
   .varske svg { display:block; width:100%; height:100%; }
@@ -216,7 +222,7 @@
 </main>
 <script>
 (() => {
-  const m = document.getElementById('menyy'), b = m.querySelector('button'), sea = on => { m.classList.toggle('lahti', on); if (on) m.querySelector('details').open = false; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Sulge menüü' : 'Menüü'); };
+  const m = document.getElementById('menyy'), b = m.querySelector('button'), sea = on => { m.classList.toggle('lahti', on); if (on) m.classList.add('leitud'); if (on) m.querySelector('details').open = false; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Sulge menüü' : 'Menüü'); };
   b.addEventListener('click', () => sea(!m.classList.contains('lahti')));
   addEventListener('pointerdown', e => { if (!e.target.closest('.menyy button, .menyy a, .minust')) sea(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('lahti')) { sea(false); b.focus(); } });
