@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koolitee: lühim ja rahulikum tee kooli | rebane.tech</title>
+<meta name="description" content="Võrdle lühimat kooliteed teega, mille ääres on jalakäijate ja ratturitega vähem õnnetusi juhtunud. Kogu Eesti.">
+<link rel="canonical" href="https://rebane.tech/eestiavaandmed/koolitee/">
+<meta property="og:type" content="website"><meta property="og:locale" content="et_EE"><meta property="og:site_name" content="rebane.tech">
+<meta property="og:title" content="Koolitee: lühim ja rahulikum tee kooli"><meta property="og:description" content="Võrdle lühimat kooliteed teega, mille ääres on jalakäijate ja ratturitega vähem õnnetusi juhtunud. Kogu Eesti."><meta property="og:url" content="https://rebane.tech/eestiavaandmed/koolitee/">
+<meta property="og:image" content="https://rebane.tech/eestiavaandmed/yhis/jagamine.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/font/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="../yhis/maplibre-gl.css">
+<link rel="stylesheet" href="../yhis/stiil.css">
+</head>
+<body class="kaardil koolitee">
+<div id="kaart"></div>
+<p id="kaarditeade" class="kaarditeade" role="status" hidden></p>
+<p class="viited"><a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
+<div class="otsi klaas" role="search"><a href="../" aria-label="Kõik avaandmete lehed" title="Kõik avaandmete lehed"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<input id="otsi" type="text" placeholder="Kirjuta kodu aadress" aria-label="Kodu aadress" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vasted"><ul id="vasted" class="vasted" role="listbox" aria-label="Vasted" hidden></ul></div>
+<main id="leht" class="leht klaas">
+<div id="lehepea" class="lehepea"><button id="kang" type="button" aria-label="Lehe kõrgus" aria-expanded="true"></button><h1 id="pealkiri">Milline koolitee on rahulikum?</h1><p id="alapealkiri">Kirjuta kodu aadress või vajuta kaardil majale.</p></div>
+<div class="sisu"><div id="valikud" hidden><label>Kool<select id="kool"></select></label><label style="display:flex;align-items:center;gap:10px;min-height:48px;margin-top:6px"><input type="checkbox" id="kell" style="width:22px;height:22px;accent-color:#17181a"> Ainult õnnetused kell 7–17</label></div><div id="info"></div>
+<div class="fakt mut"><p id="seis"></p><p>Loeme õnnetusi kuni 25 m kaugusel teest, kui osales jalakäija või rattur. Rahulikum tee väldib ka maanteid. See ei ole tingimata ohutu: tiheda liiklusega kohas käib rohkem inimesi, ja vahepeal on tänavaid ümber ehitatud. Kõnni tee lapsega koos läbi.</p><p>Allikad: Transpordiamet, EHIS, Maa- ja Ruumiamet (teed, 27.12.2026).</p><p>Aadressiotsing küsib vasteid Maa- ja Ruumiametilt ja kaardipilt tuleb OpenFreeMapist. Meie sinu aadressi ega asukohta ei salvesta.</p></div><nav class="teised" aria-label="Teised lehed"><a href="../eksam/">Sõidueksam</a><a href="../vesi/">Kraanivesi</a><a href="../kodu/">Kodu ümbrus</a><a href="../hanked/">Hankeradar</a><a href="../kula/">Küla lugu</a><a href="../">Kõik lehed</a></nav></div>
+</main>
+<script src="../yhis/maplibre-gl.js"></script><script src="../yhis/alus.js"></script><script src="../yhis/kaart.js"></script><script src="leht.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+const VEAD={LIIKLUSOHUTUS:'Liiklusohutus',FOORID_MARGID:'Foorid ja märgid',LIIKLUSREEGLID:'Liiklusreeglid',PAIKNEMINE:'Paiknemine teel',EESOIGUS:'Eesõigus',ISESEISVUS:'Iseseisvus',SOIDUKIIRUS:'Sõidukiirus',PARKIMINE_MANOOVRIGA:'Parkimine manöövriga',TAGUR_OTSE:'Otse tagurdamine',JUHTIMISSEADMETE_KASUT:'Juhtimisseadmete kasutamine',TAHELEPANELIKKUS:'Tähelepanelikkus',PARKIMINE_ROOPSELT:'Rööpselt parkimine',SOIDUKI_VALITSEMINE:'Sõiduki valitsemine',SOIDUVOTTED:'Sõiduvõtted',TEELPUSIMINE:'Teel püsimine',KOOSTOO_TEISTEGA:'Koostöö teistega',PIIR_TAGASI:'Piiratud ruumis tagasipööre',RISKID:'Riskide märkamine',JALGIMINE:'Jälgimine'};
+const car='<svg viewBox="0 0 42 22" aria-hidden="true"><path d="M2 15q0-5 6-6l5-6q1-1 3-1h11q2 0 3 1l5 6q5 1 5 5v2H2z" fill="#ffd23f"/><path d="M15 4h5v5h-9zM22 4h5l4 5h-9z" fill="#0a2d5c"/><circle cx="11" cy="17" r="4" fill="#fff"/><circle cx="31" cy="17" r="4" fill="#fff"/></svg>';
+let D, buroo = 'Tallinn Heli', kool = '';
+const summa = f => { const r = { n: 0, ok: 0, v: {} }; for (const x of D) if (f(x)) { r.n += x.n; r.ok += x.ok; for (const k in x.v) r.v[k] = (r.v[k] || 0) + x.v[k]; } return r; };
+function joonista() {
+  const B = [...new Set(D.map(x => x.b))].map(b => ({ b, ...summa(x => x.b === b && (!kool || x.k === kool)) })).filter(x => x.n >= (kool ? 1 : 100)).sort((a, b) => b.ok / b.n - a.ok / a.n);
+  if (!B.some(x => x.b === buroo)) buroo = [...B].sort((a, b) => b.n - a.n)[0].b;
+  $('teed').innerHTML = B.map(x => { const p = x.ok / x.n * 78; return `<button type="button" data-b="${esc(x.b)}" aria-pressed="${x.b === buroo}"><em>${esc(x.b)}</em><span class="soit ${x.n < 20 ? 'vahe' : ''}"><s style="width:${p}%"></s>${p > 14 ? `<span style="position:absolute;left:${p}%;top:0">${car}</span>` : ''}<u style="left:${p}%">${pct(x.ok / x.n)} <small>${nf(x.n)}</small></u></span></button>`; }).join('');
+  const koik = summa(x => x.b === buroo), me = summa(x => x.b === buroo && (!kool || x.k === kool)), f = me.n - me.ok;
+  $('vigadeh').textContent = buroo + ': mille taha eksam jääb';
+  $('kokkuv').textContent = (kool ? kool + ': ' : '') + `${nf(me.n)} eksamit, läbi sai ${pct(me.ok / me.n)}.` + (kool ? ` Büroo keskmine on ${pct(koik.ok / koik.n)}.` : '') + (me.n < 20 ? ' Eksameid on vähe, protsent võib olla juhuslik.' : '');
+  const rida = (n, v, w, i) => `<div class="lahter"><p class="pea"><span>${esc(n)}</span><span>${v}</span></p><div class="riba"><s style="width:${w}%"></s>${i ? `<i style="left:${i}%"></i>` : ''}</div></div>`;
+  $('vead').innerHTML = f ? Object.entries(me.v).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, n]) => rida(VEAD[k] || k, `<b>${pct(n / f)}</b>`, n / f * 100)).join('') + '<p class="mut">Osakaal läbikukkunud eksamitest. Ühel eksamil võib olla mitu põhjust.</p>' : '<p>Läbikukkunud eksameid siin ei ole.</p>';
+  $('koolid').innerHTML = D.filter(x => x.b === buroo && x.k && x.n >= 20).sort((a, b) => b.n - a.n).slice(0, 14).map(x => rida(x.k, `<b>${pct(x.ok / x.n)}</b> (${nf(x.n)})`, x.ok / x.n * 100, koik.ok / koik.n * 100)).join('') || '<p>Ühelgi autokoolil ei ole siin 20 eksamit.</p>';
+}
+const kuu = s => new Date(s + '-15').toLocaleDateString('et-EE', { month: 'long', year: 'numeric' });
+andmed('eksam').then(a => {
+  D = a.read; $('periood').textContent = `B-kategooria sõidueksamid, ${kuu(a.alates)} kuni ${kuu(a.kuni)}. Arvud on eksamite, mitte inimeste kohta: sama inimene võib olla kirjas mitu korda. Väike arv protsendi järel on eksamite arv.`; $('seis').textContent = `Uuendatud ${kp(a.seis)}.`;
+  $('kool').innerHTML = '<option value="">Kõik autokoolid</option>' + [...new Set(D.map(x => x.k).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'et')).map(k => `<option>${esc(k)}</option>`).join('');
+  $('kool').onchange = e => { kool = e.target.value; joonista(); };
+  $('teed').onclick = e => { const b = e.target.closest('button'); if (b) { buroo = b.dataset.b; joonista(); [...$('teed').children].find(x => x.dataset.b === buroo)?.focus({ preventScroll: true }); } };
+  joonista();
+}).catch(e => viga($('teed'), e));

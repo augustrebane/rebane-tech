@@ -1,0 +1,50 @@
+// Kõik Eesti külad, alevikud, alevid ja linnad. Lood laetakse omavalitsuse kaupa alles siis, kui neid vaja on.
+let D, OV, PY, m, valitud, nool, jrk = 0, kirjuta = () => {}; const lood = {};
+const kus = k => `${k.ov[0]}, ${k.ov[1]}`, liik = k => k.n.toLocaleLowerCase('et').endsWith(k.liik) ? '' : k.liik;
+const kursiiv = s => esc(s).replace(/&lt;(\/?)i&gt;/g, '<$1i>');
+const lugu = k => (lood[k.o] ??= hangi(`lood/${k.o}.json`).catch(e => { delete lood[k.o]; throw e; })).then(o => o[k.i] || {});
+const NAITED = ['Käsmu', 'Altja', 'Koguva', 'Viinistu', 'Panga', 'Kassari', 'Kuremäe', 'Taevaskoja', 'Rõuge', 'Palamuse', 'Tõstamaa', 'Lemsi'];
+const juhu = () => { const L = D.filter(k => k.lugu); return L[Math.floor(Math.random() * L.length)]; };
+async function vali(k, { kirjutaVali = true, tosta = true } = {}) {
+  valitud = k; const nr = ++jrk; history.replaceState(null, '', '#' + k.i); if (kirjutaVali) kirjuta(k.n); if (tosta) leheKoht(1);
+  $('pealkiri').textContent = k.n; $('alapealkiri').textContent = [liik(k), k.muu && 'ka ' + k.muu, kus(k)].filter(Boolean).join(', '); $('info').innerHTML = '<p>Laen …</p>'; kaardile(k);
+  let d; try { d = await lugu(k); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
+  const P = PY.map(p => [Math.hypot(p[1] - k.x, p[2] - k.y) / 1000, p[0] || 'Nimeta pühapaik']).filter(p => p[0] < 15).sort((a, b) => a[0] - b[0]);
+  const L = D.filter(z => z !== k).map(z => [Math.hypot(z.x - k.x, z.y - k.y), z]).sort((a, b) => a[0] - b[0]).slice(0, 6);
+  const seletus = (d.t || []).map(t => `<p>${kursiiv(t)}</p>`).join('');
+  $('info').innerHTML = (d.nm?.length ? `<ol class="nimed">${[...d.nm, ['täna', k.n]].map(([a, b]) => `<li><small>${esc(a)}</small>${esc(b)}</li>`).join('')}</ol>` : '')
+    + `<h2>Kust nimi tuli?</h2>` + (d.m ? '<p class="mut">Samas omavalitsuses on mitu sellenimelist kohta. Siin on nende kõigi kirjeldused.</p>' : '')
+    + (d.s ? `<p>${esc(d.s)}</p><details><summary>Kohanimeraamatu täielik tekst</summary>${seletus}</details>` : seletus || '<p>Kohanimeraamatust me selle koha kirjeldust ei leidnud.</p>')
+    + (d.a ? `<p class="mut"><a href="https://arhiiv.eki.ee/dict/knr/index.cgi?Q=${encodeURIComponent(d.a)}&F=M">Loe kohanimeraamatust</a></p>` : '')
+    + (d.l ? `<h2>Mida siin lauldi</h2><p class="laul">${esc(d.l.join('\n'))}</p><p class="mut">${esc(d.koht)}. Viide: ERAB, ${esc(d.ref)}.</p>` : '')
+    + (d.arv ? `${d.l ? '' : '<h2>Regilaulud</h2>'}<p>${esc(d.kh)} kihelkonnast on kirja pandud ${nf(d.arv)} regilaulu. <a href="https://www.folklore.ee/regilaul/andmebaas/?ln=ee">Otsi laule andmebaasist</a></p>` : '')
+    + `<h2>Pühapaigad lähedal</h2>` + (P.length ? `<p>15 km raadiuses on kirjas ${nf(P.length)} ${P.length === 1 ? 'looduslik pühapaik' : 'looduslikku pühapaika'}.${P.length > 6 ? ' Lähimad:' : ''}</p><ul>${P.slice(0, 6).map(p => `<li>${esc(p[1])}, ${nf(p[0], 1)} km</li>`).join('')}</ul>` : '<p>15 km raadiuses ei ole ühtegi looduslikku pühapaika kirjas.</p>')
+    + `<h2>Naaberkohad</h2><div class="kiibid">${L.map(([, z]) => `<button type="button" data-k="${z.i}">${esc(z.n)}</button>`).join('')}<button type="button" data-k="juhu">Juhuslik koht</button></div>`;
+  document.querySelector('.sisu').scrollTop = 0;
+}
+function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kula', varv: '#f2701c', nimi: k.n, valitud: true }); m.setFilter('kulad', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'i'], k.i]]); m.setFilter('kulad-nimi', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'i'], k.i]]); lenda(m, k.x, k.y, Math.max(11.5, m.getZoom())); }
+(async () => {
+  let a; try { [a, PY] = await Promise.all([hangi('kylad.json'), hangi('pyhad.json')]); } catch (e) { return viga($('info'), e); }
+  OV = a.ov; D = a.read.map(([i, n, l, o, x, y, lugu, muu]) => ({ i, n, liik: l, o, ov: OV[o], x, y, lugu, muu, q: norm(n) }));
+  const id = new Map(D.map(k => [k.i, k]));
+  kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = norm(q); return D.map(k => [k.q === n ? 0 : k.q.startsWith(n) ? 1 : norm(k.muu || '').startsWith(n) ? 2 : k.q.includes(n) ? 3 : 9, k]).filter(r => r[0] < 9).sort((p, r) => p[0] - r[0] || p[1].n.localeCompare(r[1].n, 'et')).slice(0, 12).map(([, k]) => ({ t: k.n, pikk: [liik(k), kus(k)].filter(Boolean).join(', '), k })); }, v => vali(v.k, { kirjutaVali: false }));
+  $('info').onclick = e => { const k = e.target.dataset?.k; if (k) vali(k === 'juhu' ? juhu() : id.get(k)); };
+  $('info').innerHTML = `<div class="rohk"><p style="margin:0">Siin on ${nf(D.length)} küla, alevikku, alevit ja linna. ${nf(D.filter(k => k.lugu).length)} kohal on nime lugu.</p></div><div class="kiibid"><button type="button" data-k="juhu">Juhuslik koht</button>${NAITED.map(n => D.find(k => k.n === n && k.lugu)).filter(Boolean).map(k => `<button type="button" data-k="${k.i}">${esc(k.n)}</button>`).join('')}</div>`;
+  const h = decodeURIComponent(location.hash.slice(1)).split('|'), algus = id.get(h[0]) || h[1] && D.find(k => k.q === norm(h[0]).replace(/ (kula|küla|alevik|alev|linn)$/, '') && k.ov[0] === h[1]);
+  if (algus) vali(algus);
+  m = await avaKaart({});
+  m.addSource('kulad', { type: 'geojson', cluster: true, clusterRadius: 52, clusterMaxZoom: 9, data: FC(D.map(k => punkt(k.x, k.y, { i: k.i, n: k.n }))) }); allikas(m, 'pyha', FC(PY.map(p => punkt(p[1], p[2], { t: p[0] || 'Nimeta pühapaik' }))));
+  m.addLayer({ id: 'pyha', type: 'circle', source: 'pyha', minzoom: 10, paint: { 'circle-radius': 6, 'circle-color': '#f2c14e', 'circle-stroke-color': '#17181a', 'circle-stroke-width': 1.5 } });
+  m.addLayer({ id: 'pyha-nimi', type: 'symbol', source: 'pyha', minzoom: 12.5, layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, .8], 'text-anchor': 'top' }, paint: { 'text-color': '#13232b', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+  m.addLayer({ id: 'hulk', type: 'circle', source: 'kulad', filter: ['has', 'point_count'], paint: { 'circle-color': '#2c5a3f', 'circle-radius': ['step', ['get', 'point_count'], 18, 40, 22, 120, 27], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+  m.addLayer({ id: 'hulk-arv', type: 'symbol', source: 'kulad', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count'], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+  m.addLayer({ id: 'kulad', type: 'circle', source: 'kulad', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': '#2c5a3f', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 7, 13, 11], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } });
+  m.addLayer({ id: 'kulad-nimi', type: 'symbol', source: 'kulad', minzoom: 9.5, filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top' }, paint: { 'text-color': '#1f432e', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  osutab(m, 'kulad'); osutab(m, 'hulk'); osutab(m, 'pyha');
+  m.on('click', async e => {
+    const f = m.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['kulad', 'hulk', 'pyha'] })[0]; if (!f) return;
+    if (f.layer.id === 'pyha') hypikaken(m, f.geometry.coordinates, f.properties.t); else if (f.layer.id === 'kulad') vali(id.get(f.properties.i));
+    else m.easeTo({ center: f.geometry.coordinates, zoom: await m.getSource('kulad').getClusterExpansionZoom(f.properties.cluster_id) + .3, padding: varu(), duration: rahulik.matches ? 0 : 500 });
+  });
+  if (valitud) kaardile(valitud); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
+})();
