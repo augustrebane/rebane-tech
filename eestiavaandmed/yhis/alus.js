@@ -19,6 +19,9 @@ const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.a
 
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
 function otsing(inp, ul, otsi, vali) {
+  // Tühja otsingu lõpus on rebane (avalehele), täidetud otsingu lõpus tühjendamise nupp
+  inp.insertAdjacentHTML('afterend', '<a class="reb" href="/" aria-label="rebane.tech" title="rebane.tech"><img src="/favicon.svg" alt="" width="30" height="30"></a><button type="button" class="tyhjaks" aria-label="Tühjenda otsing" title="Tühjenda otsing"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>');
+  inp.parentNode.querySelector('.tyhjaks').addEventListener('click', () => { inp.value = ''; inp.focus(); });
   let L = [], k = 0, viimane = inp.value, jrk = 0, aeg;
   const kinni = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
   const joonista = teade => {

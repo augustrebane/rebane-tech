@@ -6,8 +6,10 @@ function vargused(x, y) {
   const km = V.k.get(`1000,${Math.floor(x / 1000)},${Math.floor(y / 1000)}`), k = km ? 1000 : 500, r = km || V.k.get(`500,${Math.floor(x / 500)},${Math.floor(y / 500)}`) || [0, 0, 0];
   return { k, x: Math.floor(x / k) * k, y: Math.floor(y / k) * k, ratas: r[0], kodu: r[1], muu: r[2], kokku: r[0] + r[1] + r[2] };
 }
+/** „Tartu maakond, Tartu linn, Tartu linn, Vanemuise tn 35" -> „Vanemuise tn 35, Tartu linn". */
+const aadress = s => [...new Set(s.split(', '))].filter(o => !o.endsWith(' maakond')).reverse().join(', ');
 const lahimad = (L, a, xi) => L.map(z => ({ n: z[0], a: z[1], x: z[xi], y: z[xi + 1], d: Math.hypot(z[xi] - a.x, z[xi + 1] - a.y) })).sort((p, q) => p.d - q.d);
-function veed(a) { const n = [norm(a.asula || ''), norm(a.kov || '')]; return W.filter(x => x.p.some(p => { const q = p.split(',').map(norm); return q[0] === n[0] && (!q[1] || q[1] === n[1]) || q[0] === n[1]; })).sort((x, y) => y.t - x.t); }
+function veed(a) { const n = [norm(a.asula || ''), norm(a.kov || '')]; return W.filter(x => x.p.some(p => { const q = p.split(',').map(norm); return q[0] === n[0] && (!q[1] || q[1] === n[1]) || q[0] === n[1] || !n[0] && q[1] === n[1]; })).sort((x, y) => y.t - x.t); }
 function kokku(a) {
   const o = O.read.filter(p => p[2] > O.aasta - 5 && Math.hypot(p[0] - a.x, p[1] - a.y) <= 500);
   return { v: vargused(a.x, a.y), o, oj: o.filter(p => p[4] & 3).length, h: lahimad(H, a, 2)[0], k: lahimad(K, a, 3).slice(0, 3), w: veed(a) };
@@ -16,13 +18,13 @@ function naita(a, lend = true) {
   siin = a; const r = kokku(a), v = r.v, tav = V.tavaline[a.kov]?.[v.k === 500 ? 0 : 2], nr = ++jrk;
   $('pealkiri').textContent = a.t; $('alapealkiri').textContent = [a.kov !== a.asula && a.t.includes(a.asula) ? a.kov : '', a.mk].filter(Boolean).join(', ');
   const paha = r.w.filter(x => Object.values(x.a).some(q => !q[3])), arvud = `Kodust, keldrist või trepikojast ${nf(v.kodu)}, jalgrattaid ja mopeede ${nf(v.ratas)}, mujalt ${nf(v.muu)}.`;
-  $('info').innerHTML = `<button type="button" id="lisa" class="nupp" style="margin-bottom:12px">${vordlus.some(z => z.t === a.t) ? 'Võrdluses' : 'Lisa võrdlusse'}</button><div id="vordlus"></div>
-  <div class="fakt"><b class="${tav != null && v.kokku > Math.max(3, tav * 1.5) ? 'palju' : ''}">${nf(v.kokku)}</b><p>${v.kokku === 1 ? 'vargus' : 'vargust'} selles ${v.k === 500 ? '500 × 500 m' : '1 × 1 km'} ruudus kahe aastaga.${tav != null ? ` ${esc(a.kov)}: elamutega ruudus on neid tavaliselt ${nf(tav)}.` : ''}${v.kokku ? ' ' + arvud : ''}</p></div>
-  <div class="fakt"><b>${nf(r.o.length)}</b><p>${r.o.length === 1 ? 'inimkannatanuga liiklusõnnetus' : 'inimkannatanuga liiklusõnnetust'} 500 m raadiuses viie aastaga${r.o.length ? `. Neist ${nf(r.oj)} jalakäija või ratturiga (punased punktid)` : ''}.</p></div>
-  <div class="fakt"><b>${vm(r.k[0].d)}</b><p>lähima koolini. ${r.k.map(k => `${esc(k.n)} ${vm(k.d)}`).join(', ')}. <a href="../koolitee/#${encodeURIComponent([a.t, a.x, a.y].join('|'))}">Vaata kooliteed</a></p></div>
-  <div class="fakt"><b>${vm(r.h.d)}</b><p>lähima avaliku varjumiskohani: ${esc(r.h.n)}, ${esc(r.h.a)}.</p></div>
-  <div class="fakt"><b>${!r.w.length ? 'Oma kaev?' : paha.length ? 'Vees oli viga' : 'Vesi korras'}</b><p>${r.w.length ? `${esc((paha[0] || r.w[0]).n)}: ${paha.length ? 'mõne näitaja viimane proov ei vastanud nõuetele' : 'viimased proovid vastasid nõuetele'}. <a href="../vesi/#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">Vaata proove</a>` : 'Selle asula ühisveevärgi proove andmetes ei ole.'}</p></div>`;
-  if (a.asula && !a.asula.endsWith('linnaosa')) $('info').insertAdjacentHTML('beforeend', `<div class="fakt"><b>${esc(a.asula)}</b><p><a href="../kula/#${encodeURIComponent(a.asula + '|' + a.kov)}">Kust see nimi tuli?</a></p></div>`);
+  $('info').innerHTML = `<button type="button" id="lisa" class="nupp vaikne vordle">${vordlus.some(z => z.t === a.t) ? 'Võrdluses' : 'Lisa võrdlusse'}</button><div id="vordlus"></div>
+  ${fakt('lukk', '#a63a2b', nf(v.kokku), `${v.kokku === 1 ? 'vargus' : 'vargust'} selles ${v.k === 500 ? '500 × 500 m' : '1 × 1 km'} ruudus kahe aastaga.${tav != null ? ` ${esc(a.kov)}: elamutega ruudus on neid tavaliselt ${nf(tav)}.` : ''}${v.kokku ? ' ' + arvud : ''}`, tav != null && v.kokku > Math.max(3, tav * 1.5) ? 'palju' : '')}
+  ${fakt('auto', '#c8102e', nf(r.o.length), `${r.o.length === 1 ? 'inimkannatanuga liiklusõnnetus' : 'inimkannatanuga liiklusõnnetust'} 500 m raadiuses viie aastaga${r.o.length ? `. Neist ${nf(r.oj)} jalakäija või ratturiga (punased punktid)` : ''}.`)}
+  ${fakt('kool', '#0a4fa8', vm(r.k[0].d), `lähima koolini. ${r.k.map(k => `${esc(k.n)} ${vm(k.d)}`).join(', ')}. <a href="../koolitee/#${encodeURIComponent([a.t, a.x, a.y].join('|'))}">Vaata kooliteed</a>`)}
+  ${fakt('vari', '#3c5c46', vm(r.h.d), `lähima avaliku varjumiskohani: ${esc(r.h.n)}, ${esc(aadress(r.h.a))}.`)}
+  ${fakt('tilk', '#0b6e84', !r.w.length ? 'Oma kaev?' : paha.length ? 'Vees oli viga' : 'Vesi korras', r.w.length ? `${esc((paha[0] || r.w[0]).n)}: ${paha.length ? 'mõne näitaja viimane proov ei vastanud nõuetele' : 'viimased proovid vastasid nõuetele'}. <a href="../vesi/#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">Vaata proove</a>` : 'Selle asula ühisveevärgi proove andmetes ei ole.')}`;
+  if (a.asula && !a.asula.endsWith('linnaosa')) $('info').insertAdjacentHTML('beforeend', fakt('kula', '#2c5a3f', esc(a.asula), `<a href="../kula/#${encodeURIComponent(a.asula + '|' + a.kov)}">Kust see nimi tuli?</a>`));
   $('lisa').onclick = () => { if (!vordlus.some(z => z.t === a.t)) vordlus = [...vordlus, { t: a.t, v: v.kokku, k: v.k, o: r.o.length, kool: r.k[0].d, h: r.h.d }].slice(-4); jata(); $('lisa').textContent = 'Võrdluses'; tabel(); leheKoht(2); };
   tabel(); if (!m || nr !== jrk) return;
   allikas(m, 'ruut', ruut(v.x, v.y, v.k)); allikas(m, 'ring', ring(a.x, a.y, 500)); allikas(m, 'onn', FC([...r.o].sort((p, q) => (p[4] & 3 ? 1 : 0) - (q[4] & 3 ? 1 : 0)).map(p => punkt(p[0], p[1], { j: p[4] & 3 ? 1 : 0, t: `${p[4] & 3 ? 'Jalakäija või ratturiga õnnetus' : 'Liiklusõnnetus'}, ${p[2]}${p[5] ? ', hukkunuga' : ''}` }))));
@@ -32,7 +34,7 @@ function naita(a, lend = true) {
 function tabel() {
   if (!vordlus.length) { $('vordlus').innerHTML = ''; return; }
   const rida = (n, f) => `<tr><th scope="row">${n}</th>${vordlus.map(z => `<td>${f(z)}</td>`).join('')}</tr>`;
-  $('vordlus').innerHTML = `<div class="rohk keri"><table><tr><td></td>${vordlus.map((z, i) => `<th scope="col">${esc(z.t)}<br><button type="button" class="nupp vaikne" style="min-height:44px;padding:0 12px;margin-top:4px" data-e="${i}">Eemalda</button></th>`).join('')}</tr>${rida('Vargusi', z => `${nf(z.v)} (${z.k === 500 ? '500 m' : '1 km'} ruut)`)}${rida('Õnnetusi', z => nf(z.o))}${rida('Koolini', z => vm(z.kool))}${rida('Varjumiskohani', z => vm(z.h))}</table></div>`;
+  $('vordlus').innerHTML = `<div class="rohk keri"><table><tr><td></td>${vordlus.map((z, i) => `<th scope="col">${esc(z.t)}<br><button type="button" class="eemalda" data-e="${i}">Eemalda</button></th>`).join('')}</tr>${rida('Vargusi', z => `${nf(z.v)}<small>${z.k === 500 ? '500 m' : '1 km'} ruut</small>`)}${rida('Õnnetusi', z => nf(z.o))}${rida('Koolini', z => vm(z.kool))}${rida('Varjumis&shy;kohani', z => vm(z.h))}</table></div>`;
   $('vordlus').onclick = e => { const i = e.target.dataset.e; if (i !== undefined) { vordlus.splice(i, 1); jata(); $('lisa').textContent = vordlus.some(z => z.t === siin.t) ? 'Võrdluses' : 'Lisa võrdlusse'; tabel(); } };
 }
 (async () => {

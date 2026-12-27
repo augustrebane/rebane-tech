@@ -6,7 +6,7 @@ const VALJA = /^(landuse_residential|airport|highway-shield.*|road_shield.*)$/;
 function eestiStiil(s) {
   const K = s.layers.filter(l => !VALJA.test(l.id)), by = new Map(K.map(l => [l.id, l]));
   for (const [ids, p, v] of VARVID) for (const id of ids.split(' ')) if (by.has(id)) (by.get(id).paint ||= {})[p] = v;
-  for (const l of K) if (l.type === 'symbol' && l.layout?.['text-field']) l.layout['text-field'] = ['get', 'name'];
+  for (const l of K) if (l.type === 'symbol' && l.layout?.['text-field']) l.layout['text-field'] = ['coalesce', ['get', 'name:et'], ['get', 'name:latin'], ['get', 'name']];
   return { ...s, layers: K };
 }
 
@@ -19,6 +19,8 @@ const LEST = (() => {
     xy(lon, lat) { const r = a * F * t(lat * R) ** n, o = n * (lon - 24) * R; return [500000 + r * Math.sin(o), 6375000 + r0 - r * Math.cos(o)]; },
   };
 })();
+/** Kohanimed jäävad andmepunktide peale, muidu ei saa tihedal kaardil aru, kus mis on. */
+const nimedeAlla = m => m.getStyle().layers.find(l => /^label_/.test(l.id))?.id;
 const FC = features => ({ type: 'FeatureCollection', features });
 const punkt = (x, y, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: LEST.ll(x, y) } });
 const joon = (p, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates: p.map(q => LEST.ll(...q)) } });
@@ -27,8 +29,12 @@ const ring = (x, y, r) => ({ type: 'Feature', properties: {}, geometry: { type: 
 
 const IKOON = {
   kodu: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', kool: '<path d="M12 4 1.5 9.5 12 15l8-4.2V17h2V9.5zM6 13.6V17c0 1.5 3 3 6 3s6-1.5 6-3v-3.4l-6 3.1z"/>',
-  vari: '<path d="M12 3 22 20H2z"/>', tilk: '<path d="M12 2.5s7 7.7 7 12.2a7 7 0 0 1-14 0C5 10.200 12 2.500 12 2.500z"/>', kula: '<path d="M4 20V10l8-6 8 6v10h-6v-6h-4v6z"/>',
+  vari: '<path d="M12 3 22 20H2z"/>',
+  lukk: '<path fill-rule="evenodd" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/>',
+  auto: '<path fill-rule="evenodd" d="M4 11l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5a2 2 0 0 1 1 2v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 1-2zm2 0h12l-1-4H7z"/>', tilk: '<path d="M12 2.5s7 7.7 7 12.2a7 7 0 0 1-14 0C5 10.200 12 2.500 12 2.500z"/>', kula: '<path d="M4 20V10l8-6 8 6v10h-6v-6h-4v6z"/>',
 };
+/** Fakt lehel sama märgiga, mis on kaardil. */
+const fakt = (ikoon, varv, arv, tekst, klass = '') => `<div class="fakt ikooniga"><i style="background:${varv}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[ikoon]}</svg></i><div><b class="${klass}">${arv}</b><p>${tekst}</p></div></div>`;
 /** Tilgakujuline märk nagu KäpaKohtingus. */
 function mark(m, x, y, { ikoon, varv, nimi, valitud, vajuta }) {
   const el = document.createElement(vajuta ? 'button' : 'div'); el.className = 'mark' + (valitud ? ' valitud' : ''); el.style.setProperty('--v', varv);
@@ -46,13 +52,13 @@ const varu = (v = 48) => lai.matches ? { top: v, right: v + 40, bottom: v, left:
 // Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest
 {
   const korgused = () => [118, Math.round(innerHeight * .46), innerHeight - 84]; let koht = 1;
-  const sea = k => { koht = k; leht.dataset.koht = k; leht.style.setProperty('--h', korgused()[k] + 'px'); $('kang').setAttribute('aria-expanded', k > 0); };
+  const sea = k => { koht = k; leht.dataset.koht = k; document.documentElement.style.setProperty('--h', korgused()[k] + 'px'); $('kang').setAttribute('aria-expanded', k > 0); };
   window.leheKoht = k => { if (!lai.matches) sea(k); };
   sea(1); addEventListener('resize', () => sea(koht));
   let y0 = null, h0, vana, kiirus = 0, liikus = false;
   const pea = $('lehepea');
   pea.addEventListener('pointerdown', e => { if (lai.matches || e.target.closest('a,select,input,button:not(#kang)')) return; y0 = vana = e.clientY; h0 = leht.offsetHeight; kiirus = 0; liikus = false; pea.setPointerCapture(e.pointerId); });
-  pea.addEventListener('pointermove', e => { if (y0 === null) return; if (Math.abs(e.clientY - y0) > 5) { liikus = true; leht.classList.add('lohistab'); } kiirus = .7 * (e.clientY - vana) + .3 * kiirus; vana = e.clientY; if (liikus) leht.style.setProperty('--h', Math.max(96, Math.min(innerHeight - 70, h0 + y0 - e.clientY)) + 'px'); });
+  pea.addEventListener('pointermove', e => { if (y0 === null) return; if (Math.abs(e.clientY - y0) > 5) { liikus = true; leht.classList.add('lohistab'); } kiirus = .7 * (e.clientY - vana) + .3 * kiirus; vana = e.clientY; if (liikus) document.documentElement.style.setProperty('--h', Math.max(96, Math.min(innerHeight - 70, h0 + y0 - e.clientY)) + 'px'); });
   const lahti = () => {
     if (y0 === null) return; y0 = null; leht.classList.remove('lohistab'); const H = korgused();
     if (!liikus) return; setTimeout(() => { liikus = false; }); const h = leht.offsetHeight;
