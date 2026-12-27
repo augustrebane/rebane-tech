@@ -1,17 +1,17 @@
 // Fotod õhust: loendid on lehe enda failides, pildid tulevad otse Fotolaost
 const F = 'https://fotoladu.maaruum.ee/', VANA = '#8a5a2b', UUS = '#1f6feb', NAITED = [['Tartu', 659300, 6474800], ['Tallinn', 542200, 6588700], ['Pärnu', 529700, 6471800], ['Narva', 737600, 6588300], ['Kuressaare', 411400, 6457600], ['Käsmu', 608900, 6608400]];
-let V, m, kodu, koduMark, loetelu = [], vaade = [], nr = 0, jrk = 0, kirjuta = () => {};
+let V, m, suum, kodu, koduMark, loetelu = [], vaade = [], nr = 0, jrk = 0, kirjuta = () => {};
 const kuupaev = f => f.d ? kp(f.d) : String(f.a), kohanimi = t => t.replace(/^Koht kaardil, /, '');
 const vanad = () => FC(V.map((f, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } })));
 /** Värvilised kaldfotod, umbes üks ruutkilomeetri kohta. Loend on suurem ja laetakse alles siis, kui leht on ees. */
-let U; const uued = () => U ??= hangi('uued.json').then(D => D.f.map(([id, lon, lat, d, k, f]) => { const [x, y] = LEST.xy(lon, lat), kaust = D.k[k], tee = kaust.endsWith('/') ? `${kaust}${d.slice(0, 7)}/${d.slice(8)}` : `${kaust}/${d.slice(0, 7)}`; return { id, a: +d.slice(0, 4), d, lon, lat, x, y, u: 1, t: `${F}data/${tee}/thumbs/${d}-${f}.jpg`, p: `${F}data/${tee}/hd/${d}-${f}.jpg` }; })).catch(e => { U = null; throw e; });
+let U; const uued = () => U ??= hangi('uued.json').then(D => D.f.map(([id, lon, lat, d, k, f]) => { const [x, y] = LEST.xy(lon, lat), kaust = D.k[k], tee = kaust.endsWith('/') ? `${kaust}${d.slice(0, 7)}/${d.slice(8)}` : `${kaust}/${d.slice(0, 7)}`; return { id, a: +d.slice(0, 4), d, lon, lat, x, y, u: 1, z: kaust === 'img/own' ? '' : `${F}read_tiles.php?${d}-${f}`, t: `${F}data/${tee}/thumbs/${d}-${f}.jpg`, p: `${F}data/${tee}/hd/${d}-${f}.jpg` }; })).catch(e => { U = null; throw e; });
 const kaugus = k => f => ({ ...f, k: Math.hypot(f.x - k.x, f.y - k.y) });
 /** Igast aastast kõige lähem foto. */
 const aastati = L => Object.values(L.reduce((o, f) => { if (!o[f.a] || f.k < o[f.a].k) o[f.a] = f; return o; }, {})).sort((a, b) => a.a - b.a);
 const pildid = (L, algus) => `<ul class="pildid">${L.map((f, i) => `<li${f.u ? ' class="varviline"' : ''}><button type="button" data-f="${algus + i}"><img src="${f.t}" alt="" loading="lazy" width="100" height="100"><b>${f.a}</b><small>${vm(f.k)}</small></button></li>`).join('')}</ul>`;
 async function vali(k) {
   const mitu = ++jrk; kodu = k; if (!k.naide) history.replaceState(null, '', '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); margi(true);
-  $('pealkiri').textContent = k.naide ? 'Kuidas su kodu õhust paistab?' : k.t; $('alapealkiri').textContent = k.naide ? `Näiteks ${k.t}. Kirjuta oma aadress.` : 'Vajuta fotole, et seda suurelt näha.';
+  $('pealkiri').textContent = k.naide ? 'Kuidas su kodu õhust paistab?' : k.t; $('alapealkiri').textContent = k.naide ? `Näiteks ${k.t}. Kirjuta oma aadress.` : 'Vajuta fotole, et seda suurelt näha ja suumida.';
   const O = V.map(kaugus(k)).sort((a, b) => a.k - b.k), lahi = aastati(O.filter(f => f.k < 1800)).slice(-12), L = lahi.length ? lahi : aastati(O.slice(0, 3));
   const plokk = T => { loetelu = [...L, ...T]; $('info').innerHTML = (k.naide ? `<div class="kiibid" id="naited">${NAITED.map(([t], i) => `<button type="button" data-n="${i}" aria-pressed="${t === k.t}">${t}</button>`).join('')}</div>` : '') + `<h2>Enne 1993. aastat</h2>${lahi.length ? '' : `<p>Sinu koha kohal vana fotot kaardile pandud ei ole. Lähim on ${vm(O[0].k)} kaugusel.</p>`}${pildid(L, 0)}<h2>Värvilised fotod</h2>` + (T.length ? pildid(T, L.length) : '<p id="uusi">Otsin uuemaid fotosid …</p>') + `<div class="lingid"><a class="peamine" href="${F}?zlevel=16,${LEST.ll(k.x, k.y).map(v => v.toFixed(5)).join(',')}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON.foto}</svg></i>Kõik selle koha fotod Fotolaos</a>${siia(k, ['vanad'])}</div>`; umbruseNupp(); };
   plokk([]); document.querySelector('.sisu').scrollTop = 0;
@@ -22,19 +22,19 @@ async function vali(k) {
 /** Loend joonistatakse uuesti, aga ühine „Näita minu ümbrust" nupp jääb alles. */
 let nupp; const umbruseNupp = () => { if (kodu.naide) { if (nupp) $('info').prepend(nupp); } else nupp?.remove(); };
 function margi(lend) { if (!m || !kodu) return; koduMark?.remove(); koduMark = mark(m, kodu.x, kodu.y, { ikoon: 'kodu', varv: '#f2701c', nimi: kodu.t, valitud: true }); if (lend) lenda(m, kodu.x, kodu.y, 14); }
-/** Foto suurelt: nooled liiguvad ajas edasi, sõrmega saab lükata. */
+/** Foto suurelt: nooled liiguvad ajas edasi, sõrmega saab lükata, lähemale saab suumida (suum.js). */
 function ava(L, i) {
-  vaade = L; nr = i; const f = L[i], d = $('vaade'), p = $('v-pilt'); p.removeAttribute('src'); $('v-laeb').hidden = false; $('v-laeb').textContent = 'Laen fotot …'; p.onload = () => { $('v-laeb').hidden = true; }; p.onerror = () => { $('v-laeb').textContent = 'Seda fotot ei saanud laadida.'; }; p.src = f.p; p.alt = `Aerofoto, ${kuupaev(f)}`;
+  vaade = L; nr = i; const f = L[i], d = $('vaade'), p = $('v-pilt'); p.removeAttribute('src'); $('v-laeb').hidden = false; $('v-laeb').textContent = 'Laen fotot …'; suum.uus(f.z); p.onload = () => { $('v-laeb').hidden = true; suum.valmis(); }; p.onerror = () => { $('v-laeb').textContent = 'Seda fotot ei saanud laadida.'; }; p.src = f.p; p.alt = `Aerofoto, ${kuupaev(f)}`;
   $('v-pealkiri').textContent = kuupaev(f); $('v-info').innerHTML = `${f.k === undefined ? '' : `${f.u ? 'Pildistatud' : 'Foto keskkoht on'} ${vm(f.k)} kaugusel. `}${esc(f.al || 'Maa- ja Ruumiamet')}. <a href="${F}${f.u ? 'foto' : 'arhiiv'}=${f.id}" target="_blank" rel="noopener">Ava Fotolaos</a>`;
   for (const b of d.querySelectorAll('[data-v="-1"], [data-v="1"]')) { b.hidden = L.length < 2; b.disabled = !L[i + +b.dataset.v]; } if (!d.open) d.showModal();
 }
 (async () => {
   let D; try { D = await hangi('vanad.json'); } catch (e) { return viga($('info'), e); }
-  V = D.f.map(([id, lon, lat, a, k, f, al]) => { const [x, y] = LEST.xy(lon, lat), tee = `${F}data/archive/arhiiv/${D.k[k]}/`; return { id, lon, lat, x, y, a, al: D.a[al], t: `${tee}thumbs/${f}`, p: `${tee}hd/${f}` }; }); $('seis').textContent = 'detsembris 2026';
+  V = D.f.map(([id, lon, lat, a, k, f, al]) => { const [x, y] = LEST.xy(lon, lat), tee = `${F}data/archive/arhiiv/${D.k[k]}/`; return { id, lon, lat, x, y, a, al: D.a[al], z: `${F}read_tiles_arhiiv.php?${D.k[k]}/tile/${f.replace(/\.jpg$/, '')}`, t: `${tee}thumbs/${f}`, p: `${tee}hd/${f}` }; }); $('seis').textContent = 'detsembris 2026';
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }); const naide = i => ({ t: NAITED[i][0], x: NAITED[i][1], y: NAITED[i][2], naide: true });
   $('info').onclick = e => { const b = e.target.closest('[data-f], [data-n]'); if (!b) return; if (b.dataset.n) vali(naide(+b.dataset.n)); else ava(loetelu, +b.dataset.f); };
-  const d = $('vaade'), samm = s => { if (vaade[nr + s]) ava(vaade, nr + s); }; d.addEventListener('click', e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v === '0' || e.target === d) d.close(); else if (v) samm(+v); }); d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') samm(-1); if (e.key === 'ArrowRight') samm(1); });
-  let x0 = null; d.addEventListener('pointerdown', e => { x0 = e.isPrimary && !e.target.closest('button, a') && (visualViewport?.scale || 1) < 1.05 ? e.clientX : null; }); d.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) samm(e.clientX < x0 ? 1 : -1); x0 = null; });
+  const d = $('vaade'), samm = s => { if (vaade[nr + s]) ava(vaade, nr + s); }; d.addEventListener('click', e => { const v = e.target.closest('[data-v]')?.dataset.v, z = e.target.closest('[data-s]')?.dataset.s; if (z) return suum.juurde(z > 0 ? 1.8 : 1 / 1.8); if (v === '0' || e.target === d) d.close(); else if (v) samm(+v); }); addEventListener('keydown', e => { if (!d.open || e.ctrlKey || e.metaKey || e.altKey) return; const n = { ArrowLeft: [90, 0], ArrowRight: [-90, 0], ArrowUp: [0, 90], ArrowDown: [0, -90] }[e.key]; if (n) { e.preventDefault(); if (!suum.nihuta(...n) && n[0]) samm(n[0] < 0 ? 1 : -1); } else if (e.key === '+' || e.key === '=') suum.juurde(1.5); else if (e.key === '-') suum.juurde(1 / 1.5); else if (e.key === '0') suum.tervik(); });
+  suum = suumija(d, $('v-pilt'), $('v-laud'), samm, z => { d.querySelector('[data-s="1"]').disabled = z.s >= z.max * .995; d.querySelector('[data-s="-1"]').disabled = z.s <= 1.001; });
   const h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); vali({ t: h[0], x: +h[1], y: +h[2] }); } meenuta(k => { kirjuta(k.t); vali(k); }); if (!kodu) vali(naide(0));
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), L = avaKaart({ asukoht: siit }); nupp = document.querySelector('.umbrus'); umbruseNupp();
   m = await L; allikas(m, 'vanad', vanad()); allikas(m, 'uued', FC([]));
