@@ -366,11 +366,167 @@ def elekter():
     kirjuta('elekter', L, L[-1][0] if L else '')
 
 
+# ---------- elektriauto laadijad ----------
+LAADIJAD = 'data=' + urllib.parse.quote('[out:json][timeout:90];area["ISO3166-1"="EE"]["admin_level"="2"]->.a;nwr["amenity"="charging_station"](area.a);out center tags;')
+TESLA = 'https://charging-roaming-data.tesla.com/reporting/datex/ee/locations'      # riigi andmeportaalis (AFIR), koos hinnaga
+VORGUD = [('Enefit', r'en[er]*fit|eesti energia|^volt$|^elmo\b'), ('Alexela', 'alexela'), ('Elektrum Drive', 'elektrum'), ('Eleport', 'eleport'), ('Ignitis ON', 'ignitis'), ('eTerminal', 'terminal'), ('VOOL', '^vool'), ('Circle K', 'circle'),
+          ('Liff', '^liff'), ('Neste', 'neste'), ('Tesla', 'tesla'), ('Lidl', 'lidl'), ('Ionity', 'ionity'), ('Olerex', 'olerex'), ('Europark', 'europark'), ('HUBCORE', 'hubcore'), ('Virta', '^virta'), ('Bolt', '^bolt'), ('Elinta', 'elinta')]
+HINNAKIRI = {'Enefit': 'https://www.enefit.ee/et/era/avalik-laadimine', 'Eleport': 'https://eleport.com/et/laadimine/', 'Alexela': 'https://www.alexela.ee/et/node/541', 'Ignitis ON': 'https://ignitison.ee/hind', 'Neste': 'https://www.neste.ee/eraklient/jaamad/kiirlaadija'}
+
+
+def hinnakiri(vork):
+    """Võrgu avalik hinnakiri: [[laadija võimsus kuni kW, odavaim €/kWh, kalleim, registreerimata kasutaja], ...]."""
+    t = re.sub(r'<s>.*?</s>', '', lae(HINNAKIRI[vork], 'hind-' + lame_nimi(vork), 40).decode('utf-8', 'ignore'), flags=re.S)      # läbikriipsutatud vana hind välja
+    t = html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)\b.*?</\1>', '', t, flags=re.S)))
+    t = re.sub(r'\s+', ' ', t).replace('–', '-')
+    n, vahe = r'(0[.,]\d+)', r'(0[.,]\d+) ?- ?(0[.,]\d+)'
+    otsi = lambda m: re.search(m, t).groups()
+    if vork == 'Enefit':
+        r = r'Registreeritud kasutajale: Päeval \([^)]*\): ' + n + r' €/kWh Öösel \([^)]*\): ' + n + ' €/kWh Registreerimata kasutajale: ' + n
+        a, b = otsi('kuni 100 kW ' + r), otsi('üle 100 kW ' + r)
+        L = [[100, a[1], a[0], a[2]], [999, b[1], b[0], b[2]]]
+    elif vork == 'Eleport':
+        a, b, c = otsi(f'AC kuni 22 kW {n} €/kWh DC kuni 50 kW {n} €/kWh DC\\+ kuni 400 kW {n}')      # esimene riik lehel on Eesti
+        L = [[22, a, a, 0], [50, b, b, 0], [999, c, c, 0]]
+    elif vork == 'Alexela':
+        g = otsi(f'Tariif \\(€/kWh\\) {vahe} {vahe} {vahe}')
+        L = [[22, *g[:2], 0], [50, *g[2:4], 0], [999, *g[4:], 0]]
+    elif vork == 'Ignitis ON':
+        L = [[k, *otsi(m + '[^€]{0,60}alates-kuni ' + vahe), 0] for k, m in ((22, 'kuni 22 kW'), (149, '23-149 kW'), (999, 'alates 150 kW'))]
+    else:      # Neste ütleb lehel ainult öise hinna
+        L = [[999, *otsi(f'Öine laadimine {n}'), 0, 0]]
+    L = [[k, *(float(str(x).replace(',', '.')) for x in v)] for k, *v in L]
+    if not all(.1 <= x <= 1.2 for _, a, b, c in L for x in (a, b, c) if x) or any(b and a > b for _, a, b, _ in L):
+        raise ValueError(f'{vork}: kahtlane hind {L}')
+    return L
+
+
+lame_nimi = lambda s: re.sub(r'\W+', '-', s.lower())
+
+
+def lest(lon, lat):
+    """WGS84 -> L-EST97 (sama valem mis lehel kaart.js)."""
+    a, f = 6378137, 1 / 298.257222101
+    e, R = math.sqrt(2 * f - f * f), math.pi / 180
+    m = lambda p: math.cos(p) / math.sqrt(1 - (e * math.sin(p))**2)
+    t = lambda p: math.tan(math.pi / 4 - p / 2) / ((1 - e * math.sin(p)) / (1 + e * math.sin(p)))**(e / 2)
+    p1, p2, p0 = 58 * R, (59 + 1 / 3) * R, 57.51755393055556 * R
+    n = math.log(m(p1) / m(p2)) / math.log(t(p1) / t(p2))
+    F = m(p1) / (n * t(p1)**n)
+    r0, r, o = a * F * t(p0)**n, a * F * t(lat * R)**n, n * (lon - 24) * R
+    return round(500000 + r * math.sin(o)), round(6375000 + r0 - r * math.cos(o))
+
+
+def laadimine():
+    vana = {}
+    try:
+        vana = json.load(open(os.path.join(VALJA, 'laadimine.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        pass
+    osm = None
+    for server in ('https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'):
+        try:
+            osm = json.loads(lae(server + '?' + LAADIJAD, 'laadijad.json', 100))['elements']
+            break
+        except Exception as e:
+            print('laadijad:', server, type(e).__name__)
+    if not osm:
+        raise RuntimeError('OpenStreetMap ei vastanud')
+
+    # iga laadija -> võrk, pistikud ja võimsus
+    U = []
+    for o in osm:
+        t = o['tags']
+        if t.get('access') in ('private', 'permit', 'no') or t.get('motorcar') == 'no' or t.get('bicycle') == 'designated':
+            continue
+        vork = next((v for k in ('network', 'operator', 'brand', 'name') for v, m in VORGUD if re.search(m, t.get(k, '').strip().lower())), '')
+        kw = lambda s: max([float(x) for x in re.findall(r'\d+(?:\.\d+)?', s.replace(',', '.')) if 2 <= float(x) <= 1000] or [0])
+        P = collections.defaultdict(float)
+        for k, v in t.items():
+            m = re.fullmatch(r'socket:(type2_combo|type2|type2_cable|chademo)(:output)?', k)
+            if m and v != 'no' and v != '0':
+                n = {'type2_combo': 'CCS', 'chademo': 'CHAdeMO'}.get(m[1], 'Type 2')
+                P[n] = max(P[n], kw(v) if m[2] else 0)
+        c = o.get('center', o)
+        U.append(dict(xy=lest(c['lon'], c['lat']), v=vork, p=P, kw=max([kw(t.get('charging_station:output', '')), *P.values()]), n=int(t['capacity']) if t.get('capacity', '').isdigit() else 0,
+                      k=int(t.get('access') == 'customers'), d=t.get('check_date', '')))
+
+    # sama võrgu laadijad ühes parklas on üks jaam
+    L = []
+    for u in sorted(U, key=lambda u: (u['v'], u['xy'])):
+        j = next((j for j in L if j['v'] == u['v'] and math.dist(j['xy'], u['xy']) < 70), None)
+        if not j:
+            L.append(dict(u, p=dict(u['p']), m=1))
+            continue
+        for n, w in u['p'].items():
+            j['p'][n] = max(j['p'].get(n, 0), w)
+        j['kw'], j['n'], j['k'], j['d'], j['m'] = max(j['kw'], u['kw']), j['n'] + u['n'] if j['n'] and u['n'] else 0, j['k'] and u['k'], max(j['d'], u['d']), j['m'] + 1
+
+    # Tesla ametlikud andmed koos kellaaja hindadega asendavad kaardi omi
+    N = {k: '{http://datex2.eu/schema/3/%s}' % v for k, v in dict(e='energyInfrastructure', f='facilities', l='locationReferencing').items()}
+    T = []
+    try:
+        for s in ET.fromstring(lae(TESLA, 'tesla.xml', 40)).iter(N['e'] + 'energyInfrastructureSite'):
+            hinnad = [float(v.text) for v in s.iter(N['f'] + 'value') if re.fullmatch(r'0\.\d+', v.text or '')]
+            q = [int(v.text) // 1000 for v in s.iter(N['e'] + 'maxPowerAtSocket')]
+            xy = lest(float(next(s.iter(N['l'] + 'longitude')).text), float(next(s.iter(N['l'] + 'latitude')).text))
+            T.append(dict(xy=xy, v='Tesla', p={'CCS': max(q)}, kw=max(q), n=len(list(s.iter(N['e'] + 'refillPoint'))), k=0, d=TANA.isoformat(), h=[min(hinnad), max(hinnad)]))
+    except Exception as e:
+        print('tesla', type(e).__name__, e)
+    if T:
+        L = [j for j in L if not (j['v'] in ('Tesla', '') and any(math.dist(j['xy'], t['xy']) < (400 if j['v'] else 60) for t in T))] + T
+
+    # hinnakirjad: kui mõni leht ei vasta või on muutunud, jääb selle vana hind koos vana kuupäevaga
+    H, katki = {}, []
+    for v in HINNAKIRI:
+        try:
+            H[v] = dict(seis=TANA.isoformat(), url=HINNAKIRI[v], r=hinnakiri(v))
+        except Exception as e:
+            katki.append(f'{v} ({type(e).__name__})')
+            if v in vana.get('hinnad', {}):
+                H[v] = vana['hinnad'][v]
+    # Eleporti kolm kallimat kohta Tallinnas
+    try:
+        t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', lae(HINNAKIRI['Eleport'], 'hind-eleport', 40).decode('utf-8', 'ignore'))))
+        for nimi, aadress in (('Rocca al Mare', 'Paldiski mnt 102, Tallinn'), ('Sikupilli', 'Tartu mnt 87, Tallinn'), ('Kristiine', 'Endla tn 45, Tallinn')):
+            m, c = re.search(nimi + r', Tallinn (0,\d+) €/kWh', t), geokoodi(aadress)
+            for j in L:
+                if m and c and j['v'] == 'Eleport' and (j['kw'] > 50 or not j['kw']) and math.dist(j['xy'], c) < 450:
+                    j['h'] = [float(m[1].replace(',', '.'))] * 2
+    except Exception as e:
+        katki.append(f'Eleporti erihinnad ({type(e).__name__})')
+
+    # lähim aadress; varem leitud aadresse uuesti ei küsita
+    teada = {tuple(r['xy']): r['a'] for r in vana.get('read', []) if r.get('a')}
+
+    def aadress(xy):
+        if tuple(xy) in teada:
+            return teada[tuple(xy)]
+        try:
+            q = urllib.parse.urlencode(dict(x=xy[0], y=xy[1], results=5, nearest=1, features='EHITISHOONE'))
+            R = json.loads(lae('https://inaadress.maaamet.ee/inaadress/gazetteer?' + q, f'laad-{xy[0]}-{xy[1]}', 30)).get('addresses') or []
+            R = [a for a in R if a.get('aadresstekst') and float(a['kaugus']) < 250]
+            a = min(R, key=lambda a: float(a['kaugus']))
+            return a['aadresstekst'] + ', ' + ('Tallinn' if a['omavalitsus'] == 'Tallinn' else a['asustusyksus'] or a['omavalitsus'])
+        except Exception:
+            return ''
+    with ThreadPoolExecutor(4) as t:
+        A = list(t.map(aadress, [j['xy'] for j in L]))
+    R = []
+    for j, a in zip(L, A):
+        r = dict(xy=list(j['xy']), v=j['v'], kw=round(j['kw']), a=a, p=[[n, round(w)] for n, w in sorted(j['p'].items(), key=lambda q: -q[1])])
+        r.update({k: x for k, x in dict(n=j['n'], k=j['k'], d=j['d'], h=j.get('h')).items() if x})
+        R.append(r)
+    kirjuta('laadimine', sorted(R, key=lambda r: r['xy']), TANA.isoformat(), hinnad=H)
+    if katki:
+        raise RuntimeError('hinnakiri jäi vanaks: ' + ', '.join(katki))
+
+
 if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool], [hanked, elekter, suplus]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine], [hanked, elekter, suplus]
     vead = 0
     for f in {'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
         try:
@@ -384,7 +540,7 @@ if __name__ == '__main__':
         for r in D('eksam')['read']:
             b[r['b']][0] += r['ok']; b[r['b']][1] += r['n']
         o = sorted((round(100 * x / n), k) for k, (x, n) in b.items() if n >= 300)
-        json.dump(dict(eksam=[*o[-1], *o[0]], vesi=len(D('vesi')['read']), hanked=len(D('hanked')['read']), suplus=len(D('suplus')['read'])), open(os.path.join(VALJA, 'kokku.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+        json.dump(dict(eksam=[*o[-1], *o[0]], vesi=len(D('vesi')['read']), hanked=len(D('hanked')['read']), suplus=len(D('suplus')['read']), laadimine=len(D('laadimine')['read'])), open(os.path.join(VALJA, 'kokku.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     except Exception as e:
         print('kokkuvõte', e)
     sys.exit(1 if vead else 0)

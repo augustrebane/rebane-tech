@@ -33,6 +33,7 @@ const ring = (x, y, r) => ({ type: 'Feature', properties: {}, geometry: { type: 
 
 const IKOON = {
   kodu: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', kool: '<path d="M12 4 1.5 9.5 12 15l8-4.2V17h2V9.5zM6 13.6V17c0 1.5 3 3 6 3s6-1.5 6-3v-3.4l-6 3.1z"/>',
+  laadija: '<path fill-rule="evenodd" d="M5 3h8a2 2 0 0 1 2 2v7h1a2 2 0 0 1 2 2v3.5a1 1 0 0 0 2 0V10.300l-2.700-2.700 1.300-1.300 2.900 2.900A1.700 1.700 0 0 1 22 10.400v7.100a3 3 0 0 1-6 0V14h-1v7H3V5a2 2 0 0 1 2-2zm5.300 3L5.700 12.300h2.700L7.600 17l4.700-6.300H9.600z"/>',
   aeg: '<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM10.9 6.5h2.2v5l3.7 2.2-1.1 1.9-4.8-2.9z"/>',
   vari: '<path d="M12 3 22 20H2z"/>',
   lukk: '<path fill-rule="evenodd" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/>',
@@ -128,7 +129,7 @@ function tutvustus() {
 }
 /** Sama koht teistel kaartidel. Märk ja värv tulevad lehe enda loendist „Vaata ka". */
 const NOOL = '<i class="juhata"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3 10.8l7.2 3L13.2 21z"/></svg></i>';
-const SIIA = { vanad: 'Vanal kaardil', fotod: 'Fotod õhust', loomad: 'Kes siin elab?', parand: 'Pärand lähedal', suplus: 'Supluskohad', saared: 'Lähimad saared', koolitee: 'Koolitee siit' };
+const SIIA = { vanad: 'Vanal kaardil', fotod: 'Fotod õhust', loomad: 'Kes siin elab?', parand: 'Pärand lähedal', suplus: 'Supluskohad', saared: 'Lähimad saared', koolitee: 'Koolitee siit', laadimine: 'Laadijad lähedal' };
 const siia = (k, L) => { const x = Math.round(k.x), y = Math.round(k.y); return L.map(l => { const [s, aeg] = l.split(':'); return `<a href="../${s}/#${encodeURIComponent((s === 'parand' ? ['', x, y, k.t] : [k.t, x, y, ...(aeg ? [aeg] : [])]).join('|'))}" class="${s}">${document.querySelector(`.teised a.${s} i`)?.outerHTML || ''}${SIIA[s]}</a>`; }).join(''); };
 let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').hidden = true; }, teade = (t, ms = 5000) => { const e = $('kaarditeade'); e.textContent = t; e.hidden = false; clearTimeout(teateAeg); teateAeg = setTimeout(vaikus, ms); };
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };

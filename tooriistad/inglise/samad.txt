@@ -26,3 +26,4 @@ ei ole
 Tartu \(Tõravere\)|Kuressaare \(Roomassaare\)|Tallinn Heli
 (Telliskivi tn 35|Videviku tn 34), Tallinn|Riia 24, Tartu|Aardla tn 10, Tartu|Tallinna mnt 20, Rapla|Käsmu küla
 Koristame kontoreid ja koole|Teeme siseviimistlust ja väiksemaid remonditöid|Arendame veebilehti ja tarkvara|Hooldame haljasalasid ja niidame muru|Projekteerime hooneid|Pakume toitlustust
+Tesla

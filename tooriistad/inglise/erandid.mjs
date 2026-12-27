@@ -23,6 +23,9 @@ const MAJA = { 'Üksikelamu': 'Detached house', 'Kahe korteriga elamu': 'House w
     ["`${om} ${om === 1 ? 'õnnetus' : 'õnnetust'} vähem`", "`${om} fewer ${om === 1 ? 'accident' : 'accidents'}`"],
     ["`${vm(mm)} vähem maanteed`", "`${vm(mm)} less on highways`"],
   ],
+  [AVA + 'laadimine/leht.js']: [
+    ['">hinnakirjast</a>, vaatasime ', '">price list</a>, checked '],
+  ],
   [AVA + 'suplus/leht.js']: [
     ["${esc(s)}.</strong>", "${{ 'väga hea': 'excellent', 'hea': 'good', 'piisav': 'sufficient', 'halb': 'poor' }[s] || esc(s)}.</strong>"],
   ],
