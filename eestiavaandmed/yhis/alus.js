@@ -16,8 +16,8 @@ const andmed = n => malu[n] ??= (location.hostname === 'rebane.tech' ? hangi(`${
 
 // Aadressid: Maa- ja Ruumiameti In-ADS
 const IN = 'https://inaadress.maaamet.ee/inaadress/gazetteer?';
-const inads = async q => (await hangi(IN + new URLSearchParams({ results: 8, ...q }), 8000)).addresses || [];
-const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' || a.omavalitsus === a.asustusyksus ? a.omavalitsus : a.asustusyksus) : ''), pikk: a.ipikkaadress, x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond });
+const inads = async q => { const r = await fetch(IN + new URLSearchParams({ results: 8, ...q }), { signal: AbortSignal.timeout(8000) }), d = await r.json(); if (!r.ok && d.error !== 'EIEESTI') throw Error(d.error); return d.addresses || []; }; // EIEESTI: koht on väljaspool Eestit
+const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' || a.omavalitsus === a.asustusyksus ? a.omavalitsus : a.asustusyksus) : ''), pikk: a.ipikkaadress, x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond, maja: !!a.aadresstekst });
 
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
 function otsing(inp, ul, otsi, vali) {

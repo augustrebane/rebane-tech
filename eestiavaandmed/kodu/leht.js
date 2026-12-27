@@ -1,5 +1,6 @@
 let V, O, H, K, W, T, m, siin, margid = [], jrk = 0;
 let vordlus = []; try { vordlus = JSON.parse(sessionStorage.getItem('vordlus')) || []; } catch { /* salvestus keelatud */ }
+const sama = a => z => z.t === a.t && (z.x === undefined || z.x === a.x);
 const jata = () => { try { sessionStorage.setItem('vordlus', JSON.stringify(vordlus)); } catch { /* salvestus keelatud */ } };
 /** Politsei ruut, kuhu koht jääb: 500 m, hõredamas kohas 1 km. */
 function vargused(x, y) {
@@ -18,14 +19,14 @@ function naita(a, lend = true) {
   siin = a; const r = kokku(a), v = r.v, tav = V.tavaline[a.kov]?.[v.k === 500 ? 0 : 2], nr = ++jrk;
   $('pealkiri').textContent = a.t; $('alapealkiri').textContent = [a.kov !== a.asula && a.t.includes(a.asula) ? a.kov : '', a.mk].filter(Boolean).join(', ');
   const paha = r.w.filter(x => Object.values(x.a).some(q => !q[3])), arvud = `Kodust, keldrist või trepikojast ${nf(v.kodu)}, jalgrattaid ja mopeede ${nf(v.ratas)}, mujalt ${nf(v.muu)}.`;
-  $('info').innerHTML = `<button type="button" id="lisa" class="nupp vaikne vordle">${vordlus.some(z => z.t === a.t) ? 'Võrdluses' : 'Lisa võrdlusse'}</button><div id="vordlus"></div>
+  $('info').innerHTML = `<button type="button" id="lisa" class="nupp vaikne vordle">${vordlus.some(sama(a)) ? 'Võrdluses' : 'Lisa võrdlusse'}</button><div id="vordlus"></div>
   ${fakt('lukk', '#a63a2b', nf(v.kokku), `${v.kokku === 1 ? 'vargus' : 'vargust'} selles ${v.k === 500 ? '500 × 500 m' : '1 × 1 km'} ruudus kahe aastaga.${tav != null ? ` ${esc(a.kov)}: elamutega ruudus on neid tavaliselt ${nf(tav)}.` : ''}${v.kokku ? ' ' + arvud : ''}`, tav != null && v.kokku > Math.max(3, tav * 1.5) ? 'palju' : '')}
-  ${fakt('auto', '#c8102e', nf(r.o.length), `${r.o.length === 1 ? 'inimkannatanuga liiklusõnnetus' : 'inimkannatanuga liiklusõnnetust'} 500 m raadiuses viie aastaga${r.o.length ? `. Neist ${nf(r.oj)} jalakäija või ratturiga (punased punktid)` : ''}.`)}
+  ${fakt('auto', '#c8102e', nf(r.o.length), `${r.o.length === 1 ? 'inimkannatanuga liiklusõnnetus' : 'inimkannatanuga liiklusõnnetust'} 500 m raadiuses viie aastaga${r.o.length ? `. Neist ${nf(r.oj)} jalakäija või ratturiga (punased punktid), ülejäänud on hallid` : ''}.`)}
   ${fakt('kool', '#0a4fa8', vm(r.k[0].d), `lähima koolini. ${r.k.map(k => `${esc(k.n)} ${vm(k.d)}`).join(', ')}. <a href="../koolitee/#${encodeURIComponent([a.t, a.x, a.y].join('|'))}">Vaata kooliteed</a>`)}
   ${fakt('vari', '#3c5c46', vm(r.h.d), `lähima avaliku varjumiskohani: ${esc(r.h.n)}, ${esc(aadress(r.h.a))}.`)}
   ${fakt('tilk', '#0b6e84', !r.w.length ? 'Oma kaev?' : paha.length ? 'Vees oli viga' : 'Vesi korras', r.w.length ? `${esc((paha[0] || r.w[0]).n)}: ${paha.length ? 'mõne näitaja viimane proov ei vastanud nõuetele' : 'viimased proovid vastasid nõuetele'}. <a href="../vesi/#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">Vaata proove</a>` : 'Selle asula ühisveevärgi proove andmetes ei ole.')}`;
   if (a.asula && !a.asula.endsWith('linnaosa')) $('info').insertAdjacentHTML('beforeend', fakt('kula', '#2c5a3f', esc(a.asula), `<a href="../kula/#${encodeURIComponent(a.asula + '|' + a.kov)}">Kust see nimi tuli?</a>`));
-  $('lisa').onclick = () => { if (!vordlus.some(z => z.t === a.t)) vordlus = [...vordlus, { t: a.t, v: v.kokku, k: v.k, o: r.o.length, kool: r.k[0].d, h: r.h.d }].slice(-4); jata(); $('lisa').textContent = 'Võrdluses'; tabel(); leheKoht(2); };
+  $('lisa').onclick = () => { if (!vordlus.some(sama(a))) vordlus = [...vordlus, { t: a.t, x: a.x, v: v.kokku, k: v.k, o: r.o.length, kool: r.k[0].d, h: r.h.d }].slice(-4); jata(); $('lisa').textContent = 'Võrdluses'; tabel(); leheKoht(2); };
   tabel(); if (!m || nr !== jrk) return;
   allikas(m, 'ruut', ruut(v.x, v.y, v.k)); allikas(m, 'ring', ring(a.x, a.y, 500)); allikas(m, 'onn', FC([...r.o].sort((p, q) => (p[4] & 3 ? 1 : 0) - (q[4] & 3 ? 1 : 0)).map(p => punkt(p[0], p[1], { j: p[4] & 3 ? 1 : 0, t: `${p[4] & 3 ? 'Jalakäija või ratturiga õnnetus' : 'Liiklusõnnetus'}, ${p[2]}${p[5] ? ', hukkunuga' : ''}` }))));
   margid.forEach(z => z.remove()); margid = [...r.k.slice(0, 2).map(k => mark(m, k.x, k.y, { ikoon: 'kool', varv: '#0a4fa8', nimi: k.n, vajuta: () => hypikaken(m, LEST.ll(k.x, k.y), k.n) })), mark(m, r.h.x, r.h.y, { ikoon: 'vari', varv: '#3c5c46', nimi: 'Varjumiskoht: ' + r.h.n, vajuta: () => hypikaken(m, LEST.ll(r.h.x, r.h.y), 'Varjumiskoht: ' + r.h.n) }), mark(m, a.x, a.y, { ikoon: 'kodu', varv: '#f2701c', nimi: a.t, valitud: true })];
@@ -35,22 +36,22 @@ function tabel() {
   if (!vordlus.length) { $('vordlus').innerHTML = ''; return; }
   const rida = (n, f) => `<tr><th scope="row">${n}</th>${vordlus.map(z => `<td>${f(z)}</td>`).join('')}</tr>`;
   $('vordlus').innerHTML = `<div class="rohk keri"><table><tr><td></td>${vordlus.map((z, i) => `<th scope="col">${esc(z.t)}<br><button type="button" class="eemalda" data-e="${i}">Eemalda</button></th>`).join('')}</tr>${rida('Vargusi', z => `${nf(z.v)}<small>${z.k === 500 ? '500 m' : '1 km'} ruut</small>`)}${rida('Õnnetusi', z => nf(z.o))}${rida('Koolini', z => vm(z.kool))}${rida('Varjumis&shy;kohani', z => vm(z.h))}</table></div>`;
-  $('vordlus').onclick = e => { const i = e.target.dataset.e; if (i !== undefined) { vordlus.splice(i, 1); jata(); $('lisa').textContent = vordlus.some(z => z.t === siin.t) ? 'Võrdluses' : 'Lisa võrdlusse'; tabel(); } };
+  $('vordlus').onclick = e => { const i = e.target.dataset.e; if (i !== undefined) { vordlus.splice(i, 1); jata(); $('lisa').textContent = vordlus.some(sama(siin)) ? 'Võrdluses' : 'Lisa võrdlusse'; tabel(); } };
 }
 (async () => {
   $('info').innerHTML = '<p>Laen andmeid …</p>'; let vesi, varju, kool;
   try { [V, O, varju, kool, vesi] = await Promise.all(['vargus', 'onnetus', 'varju', 'kool', 'vesi'].map(andmed)); } catch (e) { return viga($('info'), e); }
   H = varju.read; K = kool.read; W = vesi.read; V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4);
   $('seis').textContent = `Vargused ${kp(V.alates)}–${kp(V.kuni)}, õnnetused kuni ${kp(O.kuni)}, vesi kuni ${kp(vesi.kuni)}. ${nf(V.ruuduta, 1)}% vargustest on andmetes ilma kohata ja neid siin ei ole.`;
-  const kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { naita(k); leheKoht(1); });
-  const kaardilt = async (lon, lat) => { let k; try { k = await hoone(lon, lat); } catch { return teade('Aadressiotsing praegu ei vasta.'); } if (!k) return teade('Siin lähedal hoonet ei ole.'); kirjuta(k.t); naita(k); };
+  const kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); naita(k); });
+  const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); naita(k); });
   $('info').innerHTML = `<div class="rohk"><p>Näitame vargusi, liiklusõnnetusi, lähimaid koole, varjumiskohta ja kraanivee proove kõikjal Eestis. Kaht kuni nelja aadressi saad omavahel võrrelda.</p><p style="margin-bottom:6px">Proovi näiteks:</p><div class="kiibid" style="margin:0"><button type="button">Telliskivi tn 35, Tallinn</button><button type="button">Riia 24, Tartu</button><button type="button">Käsmu küla</button></div></div>`;
   $('info').querySelector('.kiibid').onclick = async e => { if (!e.target.matches('button')) return; try { const k = (await aadressid(e.target.textContent))[0]; kirjuta(k.t); naita(k); } catch { teade('Aadressiotsing praegu ei vasta.'); } };
-  m = await avaKaart({ asukoht: kaardilt });
+  m = await avaKaart({ asukoht: siit });
   for (const i of ['ruut', 'ring', 'onn']) allikas(m, i, FC([]));
   m.addLayer({ id: 'ruut', type: 'fill', source: 'ruut', paint: { 'fill-color': '#a63a2b', 'fill-opacity': .12 } }); m.addLayer({ id: 'ruut-serv', type: 'line', source: 'ruut', paint: { 'line-color': '#a63a2b', 'line-width': 2.5 } });
   m.addLayer({ id: 'ring', type: 'line', source: 'ring', paint: { 'line-color': '#17181a', 'line-width': 2, 'line-dasharray': [2, 2] } });
   m.addLayer({ id: 'onn', type: 'circle', source: 'onn', paint: { 'circle-radius': ['case', ['==', ['get', 'j'], 1], 7, 5.5], 'circle-color': ['case', ['==', ['get', 'j'], 1], '#c8102e', '#5f676d'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-  osutab(m, 'onn'); m.on('click', e => { const f = m.queryRenderedFeatures(e.point, { layers: ['onn'] })[0]; if (f) hypikaken(m, f.geometry.coordinates, f.properties.t); else kaardilt(e.lngLat.lng, e.lngLat.lat); });
+  osutab(m, 'onn'); m.on('click', e => { const f = vajutatud(m, e.point, ['onn']); if (f) hypikaken(m, f.geometry.coordinates, f.properties.t); else siit(e.lngLat.lng, e.lngLat.lat); });
   if (siin) naita(siin); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();

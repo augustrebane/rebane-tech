@@ -52,7 +52,10 @@ table { border-collapse: collapse; } th, td { text-align: start; padding: 9px 14
 .teised .kodumark { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-height: 44px; margin: 14px auto 0; font-size: 1.125rem; letter-spacing: -.035em; text-decoration: none; } .teised .kodumark i { color: light-dark(#b8480f, #ff9a5c); }
 .allikad { margin: 8px 0 0; } .allikad summary { list-style: none; gap: 8px; font-weight: 600; text-decoration: none; } .allikad summary::-webkit-details-marker { display: none; } .allikad summary::after { content: ""; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .25s, margin .25s; } .allikad[open] summary::after { rotate: 225deg; margin-top: 4px; }
 .kiibid [data-k=juhu] { background: var(--v); color: var(--peal); font-weight: 600; }
+/* kitsas ja vaikne kerimisriba, mis paneeli kujundust ei lõhu */
+.sisu, .vasted, .keri { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 32%, transparent) transparent; }
 @media (min-width: 900px) {
+  .kaarditeade { left: calc(50% + 216px); max-width: calc(100vw - 480px); }
   .otsi { left: 24px; right: auto; width: 396px; top: 20px; } .leht { left: 12px; right: auto; top: 12px; bottom: 12px; width: 420px; height: auto; max-height: none; border-radius: 28px; padding-top: 74px; } #kang { display: none; } .lehepea { padding-top: 10px; cursor: default; touch-action: auto; } .viited { bottom: 12px; } .maplibregl-ctrl-top-right { top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }

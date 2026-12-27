@@ -1,7 +1,9 @@
 // Piirnorm ja selgitus; 0 tähendab, et ainet ei tohi vees olla
 const NORM = {'Escherichia coli':[0,'Näitab, et vette võib olla sattunud roojareostust. Peab olema 0.'],'Soole enterokokid':[0,'Samuti roojareostuse märk. Peab olema 0.'],'Coli-laadsed bakterid':[0,'Hoiatusmärk: kontrollitakse, kas torustikku on midagi sattunud. Peab olema 0.'],Raud:[200,'Annab veele roosteka värvi ja maitse ning jätab plekke.'],Mangaan:[50,'Võib jätta musta sette ja plekid.'],Nitraat:[50,'Tuleb enamasti väetistest. Eriti oluline imikute puhul.'],Nitrit:[.5,'Eriti oluline imikute puhul.'],Ammoonium:[.5,'Näitab, kas vesi vajab lisapuhastust.'],Fluoriid:[1.5,'Parajal hulgal hammastele hea, liiga suur hulk võib hambaid kahjustada.'],Kloriid:[250,'Suur hulk annab soolase maitse.'],Sulfaat:[250,'Suur hulk annab mõrkja maitse.'],Naatrium:[200,'Suur hulk annab soolase maitse.'],Plii:[10,'Tuleb enamasti vanadest torudest.']};
 const arv = s => parseFloat(String(s).replace(/[<>≤ ]/g, '').replace(',', '.')), halb = x => Object.values(x.a).some(a => !a[3]), koma = s => esc(String(s).replace('.', ','));
-let D, m, valitud, valik = [];
+let D, m, valitud, valik = [], kodu, koduMark;
+/** Otsitud või kaardilt valitud maja, et oleks näha, kus see veevärgi suhtes on. */
+const majaMark = k => { kodu = k?.maja && k.x ? k : null; koduMark?.remove(); koduMark = kodu && m ? mark(m, kodu.x, kodu.y, { ikoon: 'kodu', varv: '#f2701c', nimi: kodu.t, valitud: true }) : null; };
 const punktid = () => FC(D.filter(x => x.xy).map(x => punkt(...x.xy, { i: x.i, t: x.t, halb: +halb(x) })));
 function naita(x, lend = true) {
   valitud = x; const pahad = Object.entries(x.a).filter(([, a]) => !a[3]), asula = x.p[0].split(',')[0];
@@ -11,7 +13,7 @@ function naita(x, lend = true) {
     + `<div class="rohk">${pahad.length ? `<p><strong>Nõuetele ei vastanud: ${esc(pahad.map(b => b[0].toLocaleLowerCase('et')).join(', '))}.</strong></p>` : ''}<p style="margin:0">Vett annab ${esc(x.k)}, tarbijaid on umbes ${nf(x.t)}. Kahe viimase aasta jooksul on proove võetud ${nf(x.c)}, viimane ${kp(x.l)}. Kui näitaja juures on kuupäev, on selle viimane proov varasem.</p></div>`
     + Object.keys(NORM).filter(k => x.a[k]).map(k => { const [d, v, u, ok] = x.a[k], [piir, t] = NORM[k], q = arv(v), w = piir ? Math.min(100, q / piir * 100) : q > 0 ? 100 : 0; return `<div class="lahter ${ok ? 'korras' : 'halb'}"><p class="pea"><b>${k}</b><span>${koma(v)} ${esc(piir ? u : '')}</span></p>${piir ? `<div class="riba"><s style="width:${w}%"></s></div>` : ''}<p class="mut">${piir ? `Lubatud kuni ${nf(piir, 1)} ${esc(u)}. ` : ''}${t}${d === x.l ? '' : ` Proov ${kp(d)}.`}</p></div>`; }).join('')
     + (x.b.length ? `<h2>Varasemad vead</h2><ul>${x.b.map(b => `<li>${kp(b[0])}: ${esc(b[1])} ${koma(b[2])} ${esc(b[3])}${b[4] > 1 ? `, kokku ${b[4]} proovi` : ''}</li>`).join('')}</ul><p class="mut">Kui samal päeval oli mitu viga, on kirjas halvim tulemus. Kui sama näitaja on ülal korras, siis oli hilisem proov puhas.</p>` : '<p>Kahe viimase aasta proovides ei ole ühtegi viga.</p>');
-  if (m) { m.setFilter('valitud', ['==', ['get', 'i'], x.i]); if (x.xy && lend) lenda(m, ...x.xy, Math.max(10.5, m.getZoom())); }
+  if (m) { m.setFilter('valitud', ['==', ['get', 'i'], x.i]); if (x.xy && lend) kodu ? m.fitBounds([[Math.min(kodu.x, x.xy[0]), Math.min(kodu.y, x.xy[1])], [Math.max(kodu.x, x.xy[0]), Math.max(kodu.y, x.xy[1])]].map(p => LEST.ll(...p)), { padding: varu(80), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 }) : lenda(m, ...x.xy, Math.max(10.5, m.getZoom())); }
 }
 /** Veevärgid, mis annavad vett selles asulas; kui otsiti tervet linna või valda, siis kõik sealsed. */
 function asulas(k) {
@@ -20,7 +22,7 @@ function asulas(k) {
   return [...new Set([...taps, ...terve])].sort((x, y) => y.t - x.t).slice(0, 8);
 }
 function otsitud(k, kirjuta) {
-  if (k.v) { valik = [k.v]; return naita(k.v); }
+  majaMark(k.v ? null : k); if (k.v) { valik = [k.v]; return naita(k.v); }
   valik = asulas(k); if (kirjuta) kirjuta(k.t);
   if (valik.length) return naita(valik[0]);
   delete $('leht').dataset.olek; $('pealkiri').textContent = 'Selle koha kohta proove ei ole'; $('alapealkiri').textContent = k.t;
@@ -32,15 +34,16 @@ function otsitud(k, kirjuta) {
   D = a.read; const v = D.filter(halb).length;
   $('seis').textContent = `Viimane proov failis: ${kp(a.kuni)}. Uuendatud ${kp(a.seis)}.`;
   $('info').innerHTML = `<div class="rohk"><p>Kaardil on ${nf(D.length)} veevärki. Suurem punkt tähendab rohkem tarbijaid.</p><ul class="selgitus"><li><i style="background:#0b6e84"></i>viimased proovid korras</li><li><i style="background:#d9481f"></i>mõne näitaja viimane proov ei vastanud nõuetele (${nf(v)})</li></ul></div>`;
-  const kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = norm(q), O = D.filter(x => norm(x.n).includes(n)).slice(0, 2).map(x => ({ t: x.n, pikk: 'Veevärk', v: x })); return [...await aadressid(q).catch(e => { if (!O.length) throw e; return []; }), ...O].slice(0, 9); }, k => { otsitud(k); leheKoht(1); });
+  const kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = norm(q), O = D.filter(x => norm(x.n).includes(n)).slice(0, 2).map(x => ({ t: x.n, pikk: 'Veevärk', v: x })); return [...await aadressid(q).catch(e => { if (!O.length) throw e; return []; }), ...O].slice(0, 9); }, k => { leheKoht(1); otsitud(k); });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(x => x.i == b.dataset.i)); };
   const algus = decodeURIComponent(location.hash.slice(1)).split('|');
   if (algus[1]) { const k = { t: algus[0], asula: algus[0], kov: algus[1], mk: algus[2] }; valik = asulas(k); if (valik.length) { kirjuta(k.t); naita(valik[0]); } }
-  m = await avaKaart({ asukoht: async (lon, lat) => { const k = await hoone(lon, lat).catch(() => null); k ? otsitud(k, kirjuta) : teade('Siin lähedal aadressi ei ole.'); } });
+  const siit = (lon, lat) => kaardilt(lon, lat, k => otsitud(k, kirjuta));
+  m = await avaKaart({ asukoht: siit });
   allikas(m, 'vesi', punktid());
   // Kaugelt on linnanimed punktide peal, lähemal on punktid nimede peal
   for (const [id, muu, all] of [['vesi', { maxzoom: 8.5 }, nimedeAlla(m)], ['vesi-lahi', { minzoom: 8.5 }]]) m.addLayer({ id, ...muu, type: 'circle', source: 'vesi', layout: { 'circle-sort-key': ['get', 'halb'] }, paint: { 'circle-color': ['case', ['==', ['get', 'halb'], 1], '#d9481f', '#0b6e84'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['max', 3, ['min', 16, ['/', ['sqrt', ['get', 't']], 26]]], 11, ['max', 9, ['min', 26, ['/', ['sqrt', ['get', 't']], 14]]]], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, .8, 10, 2.5] } }, all);
   m.addLayer({ id: 'valitud', type: 'circle', source: 'vesi', filter: ['==', ['get', 'i'], -1], paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 20, 11, 32], 'circle-stroke-color': '#f2701c', 'circle-stroke-width': 4 } });
-  osutab(m, 'vesi'); osutab(m, 'vesi-lahi'); m.on('click', e => { const f = m.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['vesi', 'vesi-lahi'] })[0]; if (f) { const x = D.find(x => x.i === f.properties.i); valik = [x]; kirjuta(x.p[0].split(',')[0]); naita(x); leheKoht(1); } });
-  if (valitud) naita(valitud); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
+  osutab(m, 'vesi'); osutab(m, 'vesi-lahi'); m.on('click', e => { const f = vajutatud(m, e.point, ['vesi', 'vesi-lahi']); if (!f) return siit(e.lngLat.lng, e.lngLat.lat); { majaMark(); const x = D.find(x => x.i === f.properties.i); valik = [x]; kirjuta(x.p[0].split(',')[0]); leheKoht(1); naita(x); } });
+  if (kodu) majaMark(kodu); if (valitud) naita(valitud); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();

@@ -6,6 +6,7 @@ const VALJA = /^(landuse_residential|airport|highway-shield.*|road_shield.*)$/;
 function eestiStiil(s) {
   const K = s.layers.filter(l => !VALJA.test(l.id)), by = new Map(K.map(l => [l.id, l]));
   for (const [ids, p, v] of VARVID) for (const id of ids.split(' ')) if (by.has(id)) (by.get(id).paint ||= {})[p] = v;
+  for (const l of K) if (/^label_country/.test(l.id)) l.filter = ['all', l.filter || true, ['!=', ['get', 'name'], 'Eesti']]; // riigi nimi jääks punktide alla
   for (const l of K) if (l.type === 'symbol' && l.layout?.['text-field']) l.layout['text-field'] = ['coalesce', ['get', 'name:et'], ['get', 'name:latin'], ['get', 'name']];
   return { ...s, layers: K };
 }
@@ -47,7 +48,7 @@ function mark(m, x, y, { ikoon, varv, nimi, valitud, vajuta }) {
 const lai = matchMedia('(min-width: 900px)');
 const leht = $('leht');
 /** Kui palju kaardist on lehe või paneeli all: vaade jääb vabasse ossa. */
-const varu = (v = 48) => lai.matches ? { top: v, right: v + 40, bottom: v, left: leht.offsetWidth + v } : { top: 84 + v / 2, right: v, left: v, bottom: Math.min(innerHeight * .55, leht.offsetHeight) + 34 + v / 2 };
+const varu = (v = 48) => lai.matches ? { top: v, right: v + 40, bottom: v, left: leht.offsetWidth + v } : { top: 84 + v / 2, right: v, left: v, bottom: Math.min(innerHeight * .55, parseFloat(document.documentElement.style.getPropertyValue('--h')) || leht.offsetHeight) + 34 + v / 2 };
 
 // Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest
 {
@@ -78,17 +79,31 @@ async function avaKaart({ keskel = [25.3, 58.7], suum = 6.4, asukoht }) {
   if (asukoht) {
     const k = document.createElement('div'); k.className = 'maplibregl-ctrl maplibregl-ctrl-group'; k.innerHTML = '<button type="button" class="siin" aria-label="Minu asukoht" title="Minu asukoht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>';
     const n = k.firstChild; let tapp;
-    n.addEventListener('click', () => { if (!navigator.geolocation) return teade('See seade ei jaga asukohta.'); n.classList.add('otsib'); navigator.geolocation.getCurrentPosition(p => { n.classList.remove('otsib'); const c = [p.coords.longitude, p.coords.latitude]; tapp?.remove(); const d = document.createElement('div'); d.className = 'mina'; tapp = new maplibregl.Marker({ element: d }).setLngLat(c).addTo(m); asukoht(...c); }, e => { n.classList.remove('otsib'); teade(e.code === 1 ? 'Asukoha kasutamine on brauseris keelatud. Kirjuta aadress otsingusse.' : 'Asukohta ei õnnestunud määrata. Kirjuta aadress otsingusse.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); });
+    n.addEventListener('click', () => { if (!navigator.geolocation) return teade('See seade ei jaga asukohta.'); n.classList.add('otsib'); navigator.geolocation.getCurrentPosition(p => { n.classList.remove('otsib'); const c = [p.coords.longitude, p.coords.latitude]; tapp?.remove(); const d = document.createElement('div'); d.className = 'mina'; tapp = new maplibregl.Marker({ element: d }).setLngLat(c).addTo(m); asukoht(...c); if (p.coords.accuracy > 300) setTimeout(() => teade(`Asukoht on umbkaudne, eksimus kuni ${vm(p.coords.accuracy)}. Täpsema vastuse saad aadressiga.`, 8000), 2500); }, e => { n.classList.remove('otsib'); teade(e.code === 1 ? 'Asukoha kasutamine on brauseris keelatud. Kirjuta aadress otsingusse.' : 'Asukohta ei õnnestunud määrata. Kirjuta aadress otsingusse.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); });
     m.addControl({ onAdd: () => k, onRemove: () => k.remove() }, 'top-right');
   }
   await new Promise(r => m.once('style.load', r)); return m;
 }
-let teateAeg; const teade = t => { const e = $('kaarditeade'); e.textContent = t; e.hidden = false; clearTimeout(teateAeg); teateAeg = setTimeout(() => { e.hidden = true; }, 5000); };
+let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').hidden = true; }, teade = (t, ms = 5000) => { const e = $('kaarditeade'); e.textContent = t; e.hidden = false; clearTimeout(teateAeg); teateAeg = setTimeout(vaikus, ms); };
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };
 const osutab = (m, kiht) => { m.on('mouseenter', kiht, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', kiht, () => { m.getCanvas().style.cursor = ''; }); };
 const rahulik = matchMedia('(prefers-reduced-motion: reduce)');
 const lenda = (m, x, y, zoom) => m.easeTo({ center: LEST.ll(x, y), zoom, padding: varu(20), duration: rahulik.matches ? 0 : 700 });
 let hypik; const hypikaken = (m, ll, tekst) => { hypik?.remove(); hypik = new maplibregl.Popup({ closeButton: false, offset: 12, maxWidth: '260px' }).setLngLat(ll).setText(tekst).addTo(m); };
-/** Lähim hoone kaardil vajutatud kohale. */
-const hoone = async (lon, lat) => { const [x, y] = LEST.xy(lon, lat), a = (await inads({ x: Math.round(x), y: Math.round(y), results: 1, features: 'EHITISHOONE' }))[0]; const k = a && koht(a); return k && Math.hypot(k.x - x, k.y - y) < 400 ? k : null; };
+/** Mis on kaardil selles kohas: kuni 80 m kaugusel hoone, muidu koht ise koos asula nimega. Väljaspool Eestit null. */
+async function kohal(lon, lat) {
+  const [x, y] = LEST.xy(lon, lat).map(Math.round), [H, P] = await Promise.all([inads({ x, y, results: 5, nearest: 1, features: 'EHITISHOONE' }), inads({ x, y, results: 5 })]);
+  const h = H.map(a => [+a.kaugus, a]).filter(r => r[0] <= 80).sort((p, q) => p[0] - q[0])[0]; if (h) return koht(h[1]);
+  const p = P.find(a => a.asustusyksus) || P.find(a => a.omavalitsus); if (!p) return null; const asula = p.asustusyksus || p.omavalitsus;
+  return { t: 'Koht kaardil, ' + (p.omavalitsus === 'Tallinn' ? 'Tallinn' : asula), pikk: '', x, y, lon, lat, asula: p.asustusyksus, kov: p.omavalitsus, mk: p.maakond, maja: true };
+}
+let kohaNr = 0;
+/** Kaardile vajutamine ja „Minu asukoht" kõigil kaartidel: ütleb, et otsib, ja annab leitud koha edasi. */
+async function kaardilt(lon, lat, vali) {
+  const nr = ++kohaNr; teade('Otsin aadressi …', 15000); let k; try { k = await kohal(lon, lat); } catch { if (nr === kohaNr) teade('Aadressiotsing praegu ei vasta. Proovi varsti uuesti.'); return; }
+  if (nr !== kohaNr) return; if (!k) return teade('See koht jääb Eestist välja.'); vaikus(); leheKoht(1); vali(k); // enne kõrgus, siis kaart: vaade arvestab lehe uut kõrgust
+}
+/** Vajutatud punkt kaardil; sõrmele jääb rohkem ruumi kui hiirele. */
+const sormega = matchMedia('(pointer: coarse)');
+const vajutatud = (m, p, layers) => { const r = sormega.matches ? 14 : 6, L = m.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers }), d = f => { const q = m.project(f.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y); }; return L.sort((a, b) => d(a) - d(b))[0]; };
 const aadressid = async q => (await inads({ address: q })).map(koht).filter(k => k.x);

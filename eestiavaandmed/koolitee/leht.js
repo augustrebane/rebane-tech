@@ -63,20 +63,20 @@ function uusKodu(a) {
 (async () => {
   let o, k, l; try { [o, k, l] = await Promise.all([andmed('onnetus'), andmed('kool'), hangi('teed/loend.json')]); } catch (e) { return viga($('info'), e); }
   O = o.read; K = k.read; loend = new Set(l); $('seis').textContent = `Õnnetused ${o.alates}. aastast kuni ${kp(o.kuni)}.`;
-  const kirjuta = otsing($('otsi'), $('vasted'), aadressid, a => { uusKodu(a); leheKoht(1); });
-  const kaardilt = async (lon, lat) => { let a; try { a = await hoone(lon, lat); } catch { return teade('Aadressiotsing praegu ei vasta.'); } if (!a) return teade('Siin lähedal hoonet ei ole.'); kirjuta(a.t); uusKodu(a); };
+  const kirjuta = otsing($('otsi'), $('vasted'), aadressid, a => { leheKoht(1); uusKodu(a); });
+  const siit = (lon, lat) => kaardilt(lon, lat, a => { kirjuta(a.t); uusKodu(a); });
   $('kool').onchange = () => arvuta(); $('kell').onchange = () => { if (kodu) arvuta(false); };
   const algus = decodeURIComponent(location.hash.slice(1)).split('|');
   if (+algus[1] && +algus[2]) { kirjuta(algus[0]); uusKodu({ t: algus[0], x: +algus[1], y: +algus[2] }); }
   else { $('info').innerHTML = '<div class="rohk"><p>Leiame 15 lähimat kooli kuni 6 km kaugusel ja võrdleme lühimat teed teega, mille ääres on vähem õnnetusi juhtunud.</p><p style="margin-bottom:6px">Proovi näiteks:</p><div class="kiibid" style="margin:0"><button type="button">Videviku tn 34, Tallinn</button><button type="button">Aardla tn 10, Tartu</button><button type="button">Tallinna mnt 20, Rapla</button></div></div>'; }
   $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) { lenda(m, +b.dataset.x, +b.dataset.y, 17); return leheKoht(1); } try { const a = (await aadressid(b.textContent))[0]; kirjuta(a.t); uusKodu(a); } catch { teade('Aadressiotsing praegu ei vasta.'); } };
-  m = await avaKaart({ asukoht: kaardilt });
+  m = await avaKaart({ asukoht: siit });
   allikas(m, 'teed', FC([])); allikas(m, 'onn', FC([])); const kuju = { 'line-cap': 'round', 'line-join': 'round' };
   m.addLayer({ id: 'teed-serv', type: 'line', source: 'teed', layout: kuju, paint: { 'line-color': '#fff', 'line-width': 11 } });
   m.addLayer({ id: 'rahulik', type: 'line', source: 'teed', filter: ['==', ['get', 'r'], 1], layout: kuju, paint: { 'line-color': '#0a7d5a', 'line-width': 6 } });
   m.addLayer({ id: 'lyhim', type: 'line', source: 'teed', filter: ['all', ['==', ['get', 'r'], 0], ['==', ['get', 'yksi'], 0]], layout: kuju, paint: { 'line-color': '#17181a', 'line-width': 5, 'line-dasharray': [.1, 1.800] } });
   m.addLayer({ id: 'ainus', type: 'line', source: 'teed', filter: ['==', ['get', 'yksi'], 1], layout: kuju, paint: { 'line-color': '#17181a', 'line-width': 6 } });
   m.addLayer({ id: 'onn', type: 'circle', source: 'onn', paint: { 'circle-radius': ['case', ['==', ['get', 's'], 1], 7.5, 4], 'circle-color': '#c8102e', 'circle-opacity': ['case', ['==', ['get', 's'], 1], 1, .45], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 's'], 1], 2, 1] } });
-  osutab(m, 'onn'); m.on('click', e => { const f = m.queryRenderedFeatures(e.point, { layers: ['onn'] })[0]; if (f) hypikaken(m, f.geometry.coordinates, f.properties.t); else kaardilt(e.lngLat.lng, e.lngLat.lat); });
+  osutab(m, 'onn'); m.on('click', e => { const f = vajutatud(m, e.point, ['onn']); if (f) hypikaken(m, f.geometry.coordinates, f.properties.t); else siit(e.lngLat.lng, e.lngLat.lat); });
   if (G) kaardile(...G, true); else if (!kodu) m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();
