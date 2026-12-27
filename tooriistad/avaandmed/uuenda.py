@@ -241,9 +241,10 @@ def varju():
 
 
 # ---------- koolid ----------
+# Teenus vastab ainult http peal, https annab 404
 def kool():
     K = []
-    for o in ET.fromstring(lae('https://enda.ehis.ee/avaandmed/rest/oppeasutused/-/-/-/-/-/-/-/-/-/-/0/0/XML', 'koolid.xml', 300)).iter('oppeasutus'):
+    for o in ET.fromstring(lae('http://enda.ehis.ee/avaandmed/rest/oppeasutused/-/-/-/-/-/-/-/-/-/-/0/0/XML', 'koolid.xml', 300)).iter('oppeasutus'):
         if o.findtext('staatus') == 'Registreeritud' and o.findtext('tyyp') == 'põhikool või gümnaasium':
             a = o.find('juriidilineAadress'); g = lambda k: a.findtext(k) or ''
             K.append([o.findtext('nimetus'), g('aadress'), g('kov'), g('maakond'), g('koordinaatY'), g('koordinaatX')])
