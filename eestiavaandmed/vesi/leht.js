@@ -33,7 +33,7 @@ function otsitud(k, kirjuta) {
   let a; try { a = await andmed('vesi'); } catch (e) { return viga($('info'), e); }
   D = a.read; const v = D.filter(halb).length;
   $('seis').textContent = `Viimane proov failis: ${kp(a.kuni)}. Uuendatud ${kp(a.seis)}.`;
-  $('info').innerHTML = `<div class="rohk"><p>Kaardil on ${nf(D.length)} veevärki. Suurem punkt tähendab rohkem tarbijaid.</p><ul class="selgitus"><li><i style="background:#0b6e84"></i>viimased proovid korras</li><li><i style="background:#d9481f"></i>mõne näitaja viimane proov ei vastanud nõuetele (${nf(v)})</li></ul></div>`;
+  $('info').innerHTML = `<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} veevärki. Neist ${nf(v)} puhul ei vastanud mõne näitaja viimane proov nõuetele.</p></div>`;
   const kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = norm(q), O = D.filter(x => norm(x.n).includes(n)).slice(0, 2).map(x => ({ t: x.n, pikk: 'Veevärk', v: x })); return [...await aadressid(q).catch(e => { if (!O.length) throw e; return []; }), ...O].slice(0, 9); }, k => { leheKoht(1); otsitud(k); });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(x => x.i == b.dataset.i)); };
   const algus = decodeURIComponent(location.hash.slice(1)).split('|');
@@ -44,6 +44,7 @@ function otsitud(k, kirjuta) {
   // Kaugelt on linnanimed punktide peal, lähemal on punktid nimede peal
   for (const [id, muu, all] of [['vesi', { maxzoom: 8.5 }, nimedeAlla(m)], ['vesi-lahi', { minzoom: 8.5 }]]) m.addLayer({ id, ...muu, type: 'circle', source: 'vesi', layout: { 'circle-sort-key': ['get', 'halb'] }, paint: { 'circle-color': ['case', ['==', ['get', 'halb'], 1], '#d9481f', '#0b6e84'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['max', 3, ['min', 16, ['/', ['sqrt', ['get', 't']], 26]]], 11, ['max', 9, ['min', 26, ['/', ['sqrt', ['get', 't']], 14]]]], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, .8, 10, 2.5] } }, all);
   m.addLayer({ id: 'valitud', type: 'circle', source: 'vesi', filter: ['==', ['get', 'i'], -1], paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 20, 11, 32], 'circle-stroke-color': '#f2701c', 'circle-stroke-width': 4 } });
+  legend(m, [['punkt', '#0b6e84', 'Viimased proovid korras'], ['punkt', '#d9481f', 'Mõni näitaja ei vastanud nõuetele'], ['punkt suurus', '#0b6e84', 'Suurem punkt: rohkem tarbijaid'], ['voru', '#f2701c', 'Valitud veevärk'], ['kodu', '#f2701c', 'Valitud koht']]);
   osutab(m, 'vesi'); osutab(m, 'vesi-lahi'); m.on('click', e => { const f = vajutatud(m, e.point, ['vesi', 'vesi-lahi']); if (!f) return siit(e.lngLat.lng, e.lngLat.lat); { majaMark(); const x = D.find(x => x.i === f.properties.i); valik = [x]; kirjuta(x.p[0].split(',')[0]); leheKoht(1); naita(x); } });
   if (kodu) majaMark(kodu); if (valitud) naita(valitud); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();

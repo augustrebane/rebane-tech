@@ -53,6 +53,7 @@ function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, 
   m.addLayer({ id: 'hulk-arv', type: 'symbol', source: 'kulad', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count'], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
   m.addLayer({ id: 'kulad', type: 'circle', source: 'kulad', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': '#2c5a3f', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 7, 13, 11], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } });
   m.addLayer({ id: 'kulad-nimi', type: 'symbol', source: 'kulad', minzoom: 9.5, filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top' }, paint: { 'text-color': '#1f432e', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  legend(m, [['punkt suur', '#2c5a3f', 'Mitu küla koos, vajuta ja vaata lähemalt'], ['punkt', '#2c5a3f', 'Küla, alevik või linn'], ['kula', '#f2701c', 'Valitud koht'], PY.length && ['punkt tume', '#f2c14e', 'Pühapaik, näha lähemal']]);
   osutab(m, 'kulad'); osutab(m, 'hulk'); osutab(m, 'pyha');
   m.on('click', async e => {
     const f = vajutatud(m, e.point, ['kulad', 'hulk', 'pyha'].filter(l => m.getLayer(l))); if (!f) return siit(e.lngLat.lng, e.lngLat.lat);

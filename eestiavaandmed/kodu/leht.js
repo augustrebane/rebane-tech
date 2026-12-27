@@ -28,9 +28,12 @@ function naita(a, lend = true) {
   if (a.asula && !a.asula.endsWith('linnaosa')) $('info').insertAdjacentHTML('beforeend', fakt('kula', '#2c5a3f', esc(a.asula), `<a href="../kula/#${encodeURIComponent(a.asula + '|' + a.kov)}">Kust see nimi tuli?</a>`));
   $('lisa').onclick = () => { if (!vordlus.some(sama(a))) vordlus = [...vordlus, { t: a.t, x: a.x, v: v.kokku, k: v.k, o: r.o.length, kool: r.k[0].d, h: r.h.d }].slice(-4); jata(); $('lisa').textContent = 'Võrdluses'; tabel(); leheKoht(2); };
   tabel(); if (!m || nr !== jrk) return;
-  allikas(m, 'ruut', ruut(v.x, v.y, v.k)); allikas(m, 'ring', ring(a.x, a.y, 500)); allikas(m, 'onn', FC([...r.o].sort((p, q) => (p[4] & 3 ? 1 : 0) - (q[4] & 3 ? 1 : 0)).map(p => punkt(p[0], p[1], { j: p[4] & 3 ? 1 : 0, t: `${p[4] & 3 ? 'Jalakäija või ratturiga õnnetus' : 'Liiklusõnnetus'}, ${p[2]}${p[5] ? ', hukkunuga' : ''}` }))));
+  allikas(m, 'ruut', ruut(v.x, v.y, v.k)); allikas(m, 'ring', ring(a.x, a.y, 500)); allikas(m, 'valjas', valjas(a.x, a.y, 500));
+  const ylal = a.y - v.y < v.k / 2; // silt ruudu sellel serval, kust kodu on kaugemal; ringi silt vastasküljel
+  allikas(m, 'sildid', FC([punkt(v.x + v.k / 2, v.y + (ylal ? v.k : 0), { t: `${nf(v.kokku)} ${v.kokku === 1 ? 'vargus' : 'vargust'}`, v: '#8f2f22' }), punkt(a.x, a.y + (ylal ? -500 : 500), { t: '500 m', v: '#2b3566' })]));
+  legend(m, [['kodu', '#f2701c', 'Valitud koht'], ['ruut', '#a63a2b', `Varguste ruut, ${v.k === 500 ? '500 × 500 m' : '1 × 1 km'}`], ['ring', '#2b3566', '500 m ring, siit loeme õnnetused'], r.oj && ['punkt', '#c8102e', 'Õnnetus jalakäija või ratturiga'], r.o.length > r.oj && ['punkt', '#5f676d', 'Muu liiklusõnnetus'], ['kool', '#0a4fa8', 'Lähimad koolid'], ['vari', '#3c5c46', 'Varjumiskoht']]); allikas(m, 'onn', FC([...r.o].sort((p, q) => (p[4] & 3 ? 1 : 0) - (q[4] & 3 ? 1 : 0)).map(p => punkt(p[0], p[1], { j: p[4] & 3 ? 1 : 0, t: `${p[4] & 3 ? 'Jalakäija või ratturiga õnnetus' : 'Liiklusõnnetus'}, ${p[2]}${p[5] ? ', hukkunuga' : ''}` }))));
   margid.forEach(z => z.remove()); margid = [...r.k.slice(0, 2).map(k => mark(m, k.x, k.y, { ikoon: 'kool', varv: '#0a4fa8', nimi: k.n, vajuta: () => hypikaken(m, LEST.ll(k.x, k.y), k.n) })), mark(m, r.h.x, r.h.y, { ikoon: 'vari', varv: '#3c5c46', nimi: 'Varjumiskoht: ' + r.h.n, vajuta: () => hypikaken(m, LEST.ll(r.h.x, r.h.y), 'Varjumiskoht: ' + r.h.n) }), mark(m, a.x, a.y, { ikoon: 'kodu', varv: '#f2701c', nimi: a.t, valitud: true })];
-  if (lend) lenda(m, a.x, a.y, v.k === 500 ? 14.2 : 13.4);
+  if (lend) { const R = 520; m.fitBounds([LEST.ll(a.x - R, a.y - R), LEST.ll(a.x + R, a.y + R)], { padding: varu(lai.matches ? 20 : 6, true), maxZoom: v.k === 500 ? 14.2 : 13.4, duration: rahulik.matches ? 0 : 700 }); }
 }
 function tabel() {
   if (!vordlus.length) { $('vordlus').innerHTML = ''; return; }
@@ -48,10 +51,12 @@ function tabel() {
   $('info').innerHTML = `<div class="rohk"><p>Näitame vargusi, liiklusõnnetusi, lähimaid koole, varjumiskohta ja kraanivee proove kõikjal Eestis. Kaht kuni nelja aadressi saad omavahel võrrelda.</p><p style="margin-bottom:6px">Proovi näiteks:</p><div class="kiibid" style="margin:0"><button type="button">Telliskivi tn 35, Tallinn</button><button type="button">Riia 24, Tartu</button><button type="button">Käsmu küla</button></div></div>`;
   $('info').querySelector('.kiibid').onclick = async e => { if (!e.target.matches('button')) return; try { const k = (await aadressid(e.target.textContent))[0]; kirjuta(k.t); naita(k); } catch { teade('Aadressiotsing praegu ei vasta.'); } };
   m = await avaKaart({ asukoht: siit });
-  for (const i of ['ruut', 'ring', 'onn']) allikas(m, i, FC([]));
-  m.addLayer({ id: 'ruut', type: 'fill', source: 'ruut', paint: { 'fill-color': '#a63a2b', 'fill-opacity': .12 } }); m.addLayer({ id: 'ruut-serv', type: 'line', source: 'ruut', paint: { 'line-color': '#a63a2b', 'line-width': 2.5 } });
-  m.addLayer({ id: 'ring', type: 'line', source: 'ring', paint: { 'line-color': '#17181a', 'line-width': 2, 'line-dasharray': [2, 2] } });
+  for (const i of ['ruut', 'ring', 'valjas', 'sildid', 'onn']) allikas(m, i, FC([]));
+  m.addLayer({ id: 'valjas', type: 'fill', source: 'valjas', paint: { 'fill-color': '#1b2454', 'fill-antialias': false, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 13, .13] } });
+  m.addLayer({ id: 'ruut', type: 'fill', source: 'ruut', paint: { 'fill-color': '#c2452f', 'fill-antialias': false, 'fill-opacity': .13 } }); m.addLayer({ id: 'ruut-serv', type: 'line', source: 'ruut', paint: { 'line-color': '#a63a2b', 'line-width': 1.5, 'line-opacity': .5 } });
+  m.addLayer({ id: 'ring', type: 'line', source: 'ring', paint: { 'line-color': '#fff', 'line-width': 3, 'line-opacity': .95 } });
   m.addLayer({ id: 'onn', type: 'circle', source: 'onn', paint: { 'circle-radius': ['case', ['==', ['get', 'j'], 1], 7, 5.5], 'circle-color': ['case', ['==', ['get', 'j'], 1], '#c8102e', '#5f676d'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+  m.addLayer({ id: 'sildid', type: 'symbol', source: 'sildid', minzoom: 12.5, layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': ['get', 'v'], 'text-halo-color': '#fff', 'text-halo-width': 3 } });
   osutab(m, 'onn'); m.on('click', e => { const f = vajutatud(m, e.point, ['onn']); if (f) hypikaken(m, f.geometry.coordinates, f.properties.t); else siit(e.lngLat.lng, e.lngLat.lat); });
   if (siin) naita(siin); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();
