@@ -41,7 +41,7 @@ function mark(m, x, y, { ikoon, varv, nimi, valitud, vajuta }) {
 const lai = matchMedia('(min-width: 900px)');
 const leht = $('leht');
 /** Kui palju kaardist on lehe või paneeli all: vaade jääb vabasse ossa. */
-const varu = (v = 48) => lai.matches ? { top: v, right: v + 40, bottom: v, left: leht.offsetWidth + v } : { top: 84 + v / 2, right: v, left: v, bottom: Math.min(innerHeight * .55, leht.offsetHeight) + v / 2 };
+const varu = (v = 48) => lai.matches ? { top: v, right: v + 40, bottom: v, left: leht.offsetWidth + v } : { top: 84 + v / 2, right: v, left: v, bottom: Math.min(innerHeight * .55, leht.offsetHeight) + 34 + v / 2 };
 
 // Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest
 {
