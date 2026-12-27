@@ -902,3 +902,6 @@ kuni => to
 Kõige soojem on => The warmest is
 , kõige külmem => , the coldest is
 Vesi praegu => Water now
+Hind on ühe kilovatt-tunni eest. => Prices are for one kilowatt-hour.
+senti öösel => cents at night
+hind äpis => price in the app

@@ -14,9 +14,10 @@ function hind(r, kw = kwOn(r)) {
 const vahemik = (h, f) => !h.b ? `öösel ${f(h.a)}` : h.a === h.b ? f(h.a) : `${f(h.a)}–${f(h.b)}`;
 const hinnaTekst = h => h ? `${vahemik(h, sent)} senti` : 'Hinda vaata äpist', summa = h => `${vahemik(h, x => eur(x * kogus))} €`;
 const sobib = r => (!kiirus || tase(r) >= kiirus) && (!vork || r.v === vork), kaugus = (k, r) => Math.hypot(r.xy[0] - k.x, r.xy[1] - k.y);
-const punktid = () => FC(D.map((r, i) => sobib(r) && punkt(...r.xy, { i, o: tase(r), n: r.v })).filter(Boolean));
-const kirje = (d, r) => `<li><button type="button" data-i="${D.indexOf(r)}"><b>${esc(nimi(r))}</b><small>${kwOn(r) ? `${kwOn(r)} kW, ` : ''}${hinnaTekst(hind(r)).toLocaleLowerCase('et')}${r.a ? `<br>${esc(r.a)}` : ''}</small><u>${vm(d)}</u></button></li>`;
-const kohad = L => `<ul class="kohad">${L.map(q => kirje(...q)).join('')}</ul>`, lahimad = (k, n, v) => D.filter(r => r !== v && sobib(r)).map(r => [kaugus(k, r), r]).sort((a, b) => a[0] - b[0]).slice(0, n);
+const punktid = () => FC(D.map((r, i) => sobib(r) && punkt(...r.xy, { i, o: tase(r), n: r.v, h: hind(r) ? hinnaTekst(hind(r)) : '' })).filter(Boolean));
+/** Loendi rida: paremal hind, all kaugus, võimsus ja aadress. */
+const kirje = (d, r) => { const h = hind(r); return `<li><button type="button" data-i="${D.indexOf(r)}"><b>${esc(nimi(r))}</b><small>${vm(d)}${kwOn(r) ? `, ${kwOn(r)} kW` : ''}${r.a ? `<br>${esc(r.a)}` : ''}</small><u>${h ? `<strong>${h.b ? vahemik(h, sent) : sent(h.a)}</strong>${h.b ? 'senti' : 'senti öösel'}` : 'hind äpis'}</u></button></li>`; };
+const kohad = (L, selgita = true) => `<ul class="kohad">${L.map(q => kirje(...q)).join('')}</ul>${selgita ? '<p class="mut">Hind on ühe kilovatt-tunni eest.</p>' : ''}`, lahimad = (k, n, v) => D.filter(r => r !== v && sobib(r)).map(r => [kaugus(k, r), r]).sort((a, b) => a[0] - b[0]).slice(0, n);
 const kogused = () => `<div class="kiibid" id="kogused" role="group" aria-label="Kui palju laed">${[15, 30, 50].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === kogus}">${n} kWh</button>`).join('')}</div><p class="mut">${kogus} kWh viib auto umbes ${nf(Math.round(kogus / .2 / 10) * 10)} km kaugusele, kui see võtab 20 kWh saja kilomeetri kohta.</p>`;
 
 /** Odavaim järjestikune aeg börsil, kui kodus laeb 11 kW laadija. */
@@ -50,7 +51,7 @@ function margi(lend) {
 function umbrus(k, vaade = true) {
   kodu = k; valitud = null; history.replaceState(null, '', '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); const L = lahimad(k, 6), O = D.filter(r => sobib(r) && hind(r)?.b && kwOn(r) && kaugus(k, r) < KAUGE).map(r => [kaugus(k, r), r]).sort((a, b) => hind(a[1]).b - hind(b[1]).b || a[0] - b[0])[0];
   $('pealkiri').textContent = k.t; $('alapealkiri').textContent = L.length ? `Lähim laadija on ${vm(L[0][0])} kaugusel.` : 'Sellise valikuga laadijaid ei ole.'; $('valik').hidden = false;
-  $('info').innerHTML = (L.length ? `<h2>Lähimad laadijad</h2>${kohad(L)}` : '') + (O && O[1] !== L[0][1] ? `<h2>Odavaim kuni 15 km kaugusel</h2>${kohad([O])}` : '') + kodus() + vordlus(); document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m || !vaade) return;
+  $('info').innerHTML = (L.length ? `<h2>Lähimad laadijad</h2>${kohad(L)}` : '') + (O && O[1] !== L[0][1] ? `<h2>Odavaim kuni 15 km kaugusel</h2>${kohad([O], false)}` : '') + kodus() + vordlus(); document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m || !vaade) return;
   const P = [[k.x, k.y], ...L.slice(0, 4).map(([, r]) => r.xy)], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 14.5, duration: rahulik.matches ? 0 : 700 });
 }
 function algus() {
@@ -78,7 +79,7 @@ function valikud() {
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); umbrus(k); });
   m = await avaKaart({ asukoht: siit }); allikas(m, 'laadijad', punktid());
   m.addLayer({ id: 'laadijad', type: 'circle', source: 'laadijad', layout: { 'circle-sort-key': ['get', 'o'] }, paint: { 'circle-color': ['match', ['get', 'o'], 1, VARV[1], 2, VARV[2], 3, VARV[3], VARV[0]], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['+', 3.5, ['*', .9, ['get', 'o']]], 12, ['+', 7, ['*', 1.6, ['get', 'o']]]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.8 } });
-  m.addLayer({ id: 'laadijad-nimi', type: 'symbol', source: 'laadijad', minzoom: 11, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#33480a', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  m.addLayer({ id: 'laadijad-nimi', type: 'symbol', source: 'laadijad', minzoom: 11, layout: { 'text-field': ['case', ['==', ['get', 'h'], ''], ['get', 'n'], ['format', ['get', 'n'], { 'font-scale': .92 }, '\n', {}, ['get', 'h'], { 'font-scale': 1.08 }]], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#33480a', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
   legend(m, [['punkt', VARV[3], TASE[3]], ['punkt', VARV[2], TASE[2]], ['punkt', VARV[1], TASE[1]], ['punkt vaike', VARV[0], TASE[0]], ['laadija', '#f2701c', 'Valitud laadija'], ['kodu', '#f2701c', 'Sinu valitud koht']]);
   osutab(m, 'laadijad'); m.on('click', e => { const f = vajutatud(m, e.point, ['laadijad']); if (!f) return siit(e.lngLat.lng, e.lngLat.lat); leheKoht(1); naita(D[f.properties.i]); });
   if (valitud) margi(true); else if (kodu) umbrus(kodu); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
