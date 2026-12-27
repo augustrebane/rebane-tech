@@ -146,7 +146,7 @@ function tutvustus() {
 }
 /** Sama koht teistel kaartidel. Märk ja värv tulevad lehe enda loendist „Vaata ka". */
 const NOOL = '<i class="juhata"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3 10.8l7.2 3L13.2 21z"/></svg></i>';
-const SIIA = { vanad: 'On an old map', fotod: 'Aerial photos', loomad: 'Who lives here?', parand: 'Heritage nearby', suplus: 'Swimming', saared: 'Nearest islands', koolitee: 'Way to school', laadimine: 'Chargers nearby' };
+const SIIA = { vanad: 'On an old map', fotod: 'Aerial photos', maapind: 'Ground without trees', loomad: 'Who lives here?', parand: 'Heritage nearby', suplus: 'Swimming', saared: 'Nearest islands', koolitee: 'Way to school', laadimine: 'Chargers nearby' };
 const siia = (k, L) => { const x = Math.round(k.x), y = Math.round(k.y); return L.map(l => { const [s, aeg] = l.split(':'); return `<a href="../${s}/en.html#${encodeURIComponent((s === 'parand' ? ['', x, y, k.t] : [k.t, x, y, ...(aeg ? [aeg] : [])]).join('|'))}" class="${s}">${document.querySelector(`.teised a.${s} i`)?.outerHTML || ''}${SIIA[s]}</a>`; }).join(''); };
 let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').hidden = true; }, teade = (t, ms = 5000) => { const e = $('kaarditeade'); e.textContent = t; e.hidden = false; clearTimeout(teateAeg); teateAeg = setTimeout(vaikus, ms); };
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };

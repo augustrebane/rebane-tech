@@ -66,7 +66,7 @@ async function tekst() {
   try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 50, y - 50, x + 50, y + 50].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = `The map sheet of this place is from ${a}.`; } catch { /* jääb üldine aeg */ }
 }
 function koht2(k, { suum = 14.6, lend = true } = {}) {
-  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'What was here before?'; $('alapealkiri').textContent = oma ? 'Drag the time to see what was here before.' : `For example ${k.t}. Drag the time or type your address.`; hash(); tekst(); $('lingid').innerHTML = siia(k, ['fotod', 'parand', 'loomad', 'koolitee']);
+  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'What was here before?'; $('alapealkiri').textContent = oma ? 'Drag the time to see what was here before.' : `For example ${k.t}. Drag the time or type your address.`; hash(); tekst(); $('lingid').innerHTML = siia(k, ['maapind', 'fotod', 'parand', 'loomad']);
   if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, Math.max(suum, Math.min(16.5, m.getZoom())));
 }
 const naide = ([t, lon, lat]) => { const [x, y] = LEST.xy(lon, lat); return { t, x, y }; };

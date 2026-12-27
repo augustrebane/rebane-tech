@@ -26,7 +26,7 @@ function naita(a, lend = true) {
   ${fakt('vari', '#3c5c46', vm(r.h.d), `lähima avaliku varjumiskohani: ${esc(r.h.n)}, ${esc(aadress(r.h.a))}.`)}
   ${fakt('tilk', '#0b6e84', !r.w.length ? 'Oma kaev?' : paha.length ? 'Vees oli viga' : 'Vesi korras', r.w.length ? `${esc((paha[0] || r.w[0]).n)}: ${paha.length ? 'mõne näitaja viimane proov ei vastanud nõuetele' : 'viimased proovid vastasid nõuetele'}. <a href="../vesi/#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">Vaata proove</a>` : 'Selle asula ühisveevärgi proove andmetes ei ole.')}`;
   if (a.asula && !a.asula.endsWith('linnaosa')) $('info').insertAdjacentHTML('beforeend', fakt('kula', '#2c5a3f', esc(a.asula), `<a href="../kula/#${encodeURIComponent(a.asula + '|' + a.kov)}">Kust see nimi tuli?</a>`));
-  $('info').insertAdjacentHTML('beforeend', `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(a, ['vanad', 'fotod', 'loomad', 'parand', 'suplus', 'saared', 'laadimine'])}</div>`); maja(a, nr);
+  $('info').insertAdjacentHTML('beforeend', `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(a, ['vanad', 'fotod', 'maapind', 'loomad', 'parand', 'suplus', 'saared', 'laadimine'])}</div>`); maja(a, nr);
   $('lisa').onclick = () => { if (!vordlus.some(sama(a))) vordlus = [...vordlus, { t: a.t, x: a.x, v: v.kokku, k: v.k, o: r.o.length, kool: r.k[0].d, h: r.h.d }].slice(-4); jata(); $('lisa').textContent = 'Võrdluses'; tabel(); leheKoht(2); };
   tabel(); if (!m || nr !== jrk) return;
   allikas(m, 'ruut', ruut(v.x, v.y, v.k)); allikas(m, 'ring', ring(a.x, a.y, 500)); allikas(m, 'valjas', valjas(a.x, a.y, 500));
