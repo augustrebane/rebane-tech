@@ -20,9 +20,10 @@ const inads = async q => { const r = await fetch(IN + new URLSearchParams({ resu
 const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' ? a.omavalitsus : a.asustusyksus || a.omavalitsus) : ''), pikk: a.ipikkaadress, x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond, maja: !!a.aadresstekst, ehr: a.liikVal === 'EHITISHOONE' ? a.tunnus : '' });
 const aadressid = async q => (await inads({ address: q })).map(koht).filter(k => k.x);
 
-/** Valitud koht käib sama vahekaardi piires ühelt kaardilt teisele kaasa, et aadressi ei peaks uuesti kirjutama. */
-const valitudKoht = () => { try { const k = JSON.parse(sessionStorage.getItem('koht')); return k && k.t && +k.x && +k.y ? k : null; } catch { return null; } };
-const jataKoht = k => { try { k ? sessionStorage.setItem('koht', JSON.stringify(k)) : sessionStorage.removeItem('koht'); } catch { /* salvestus keelatud */ } };
+/** Koht, mida praegu vaadatakse, käib sama vahekaardi piires ühelt kaardilt teisele kaasa. Oma aadress jääb brauserisse ka järgmiseks korraks: see on avaandmete lehel valitud koht või esimene otsitud aadress. */
+const loeKoht = s => { try { const k = JSON.parse(window[s].getItem('koht')); return k && k.t && +k.x && +k.y ? k : null; } catch { return null; } };
+const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = !!$('r-kaardid');
+const jataKoht = (k, oma) => { for (const s of oma ? ['sessionStorage', 'localStorage'] : ['sessionStorage']) try { k ? window[s].setItem('koht', JSON.stringify(k)) : window[s].removeItem('koht'); } catch { /* salvestus keelatud */ } };
 
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
 function otsing(inp, ul, otsi, vali) {
@@ -35,7 +36,7 @@ function otsing(inp, ul, otsi, vali) {
     ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); if (L.length) inp.setAttribute('aria-activedescendant', `${ul.id}-${k}`);
   };
   const katki = () => { clearTimeout(aeg); ++jrk; kohe = false; };
-  const vota = i => { if (!L[i]) return; katki(); viimane = inp.value = L[i].t; kinni(); inp.blur(); if (L[i].kov && L[i].x) jataKoht(L[i]); vali(L[i]); };
+  const vota = i => { if (!L[i]) return; katki(); viimane = inp.value = L[i].t; kinni(); inp.blur(); if (L[i].kov && L[i].x) jataKoht(L[i], loendil || !omaKoht()); vali(L[i]); };
   /** Otsib väljal oleva teksti järgi. Vasted jäävad lahti ka siis, kui telefon klaviatuuri sulgeb ja väli fookuse kaotab. */
   const kysi = async () => {
     clearTimeout(aeg); const q = inp.value.trim(), nr = ++jrk; if (q.length < 2) return kinni();
@@ -52,7 +53,7 @@ function otsing(inp, ul, otsi, vali) {
   });
   ul.addEventListener('mousedown', e => e.preventDefault());
   ul.addEventListener('click', e => { const l = e.target.closest('[data-i]'); if (l) vota(+l.dataset.i); });
-  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); jataKoht(); if (location.hash) history.replaceState(null, '', location.pathname); inp.focus(); });
+  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); jataKoht(null, loendil); if (location.hash) history.replaceState(null, '', location.pathname); inp.focus(); });
   // Loend läheb kinni, kui vajutatakse mujale või liigutakse klaviatuuriga edasi
   document.addEventListener('pointerdown', e => { if (!kast.contains(e.target)) { katki(); kinni(); } });
   kast.addEventListener('focusout', e => { if (e.relatedTarget && !kast.contains(e.relatedTarget)) { katki(); kinni(); } });
