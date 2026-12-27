@@ -49,7 +49,23 @@ function mark(m, x, y, { ikoon, varv, nimi, valitud, vajuta }) {
   if (vajuta) { el.type = 'button'; el.addEventListener('click', e => { e.stopPropagation(); vajuta(); }); }
   el.setAttribute('aria-label', nimi); el.title = nimi; if (!vajuta) el.setAttribute('role', 'img');
   el.innerHTML = `<i></i><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[ikoon]}</svg>`;
-  return new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(LEST.ll(x, y)).addTo(m);
+  const M = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(LEST.ll(x, y)).addTo(m); if (valitud) tagasi(m, M, nimi, el.innerHTML); return M;
+}
+/** Kui valitud koht läheb suumides või lohistades otsinguriba, paneeli või ekraani serva taha, näitab väike nupp serval, kus see on, ja viib tagasi. */
+let tagasiM, tagasiNupp;
+function tagasi(m, M, nimi, pilt) {
+  tagasiM = M; if (!tagasiNupp) {
+    tagasiNupp = document.createElement('button'); tagasiNupp.type = 'button'; tagasiNupp.className = 'kohasilm'; tagasiNupp.hidden = true; document.body.append(tagasiNupp);
+    const sea = () => {
+      const b = tagasiNupp; if (!tagasiM._map || !tagasiM.getElement().isConnected) { b.hidden = true; return; }
+      const p = m.project(tagasiM.getLngLat()), W = innerWidth, l = lai.matches ? leht.getBoundingClientRect().right : 0, yl = lai.matches ? 0 : document.querySelector('.otsi').getBoundingClientRect().bottom, al = lai.matches ? innerHeight : leht.getBoundingClientRect().top;
+      const peidus = p.x < l + 6 || p.x > W - 6 || p.y - 24 < yl || p.y - 24 > al; if (!peidus || al - yl < 170) { b.hidden = true; return; }
+      const x = Math.max(l + 34, Math.min(W - 90, p.x)), L = lai.matches && legendike?.getBoundingClientRect(), y = Math.max(yl + 36, Math.min(L && x - 34 < L.right ? L.top - 36 : al - 74, p.y - 24)); b.hidden = false; b.style.translate = `${x - 24}px ${y - 24}px`; b.style.setProperty('--suund', Math.atan2(p.y - 24 - y, p.x - x) + 'rad');
+    };
+    let ootel = 0; const varsti = () => { ootel ||= requestAnimationFrame(() => { ootel = 0; sea(); }); }; m.on('move', varsti); m.on('moveend', varsti); addEventListener('resize', varsti); new ResizeObserver(varsti).observe(leht);
+    tagasiNupp.addEventListener('click', e => { e.stopPropagation(); m.easeTo({ center: tagasiM.getLngLat(), padding: varu(20), duration: rahulik.matches ? 0 : 600 }); });
+  }
+  tagasiNupp.innerHTML = `<u></u>${pilt}`; tagasiNupp.setAttribute('aria-label', 'Tagasi valitud koha juurde: ' + nimi); tagasiNupp.title = 'Tagasi valitud koha juurde'; tagasiNupp.hidden = true;
 }
 
 const lai = matchMedia('(min-width: 900px)');
