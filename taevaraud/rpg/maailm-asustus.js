@@ -252,7 +252,7 @@ M.pakid = (id, ala) => {
   const v = []; const pane = p => { if (p && !v.includes(p)) v.push(p); }; pane('yhis'); for (const p of ['pinnad1', 'pinnad2', 'seinad1', 'seinad2'].concat(M.saar(id) > 1 ? ['pinnad3', 'seinad3'] : [])) pane(p);      // teise saare maa ja sein ainult seal, kus neid vaja on
   if (ala) { for (const L of [ala.asjad, ala.obj]) for (const a of L) pane((R.ASJAD[a.p] || {}).pakk); } else for (const p of M.PAKID[id] || []) pane(p);
   const boss = (M.alad[id] || {}).boss, liigid = new Set(ala ? ala.olendid.map(e => e.t) : []); if (!ala || boss) { for (const q of M.LIIGID[id] || []) liigid.add(q[1]); if (boss) liigid.add(boss); } if (ala) for (const q of ala.obj) for (const t of (q.andmed && q.andmed.valja) || []) liigid.add(t);
-  for (const t of liigid) { const k = M.koletis(t); pane(k.kunst || t); for (const l of k.lisakunst || []) pane(l); } if (ala) for (const n of ala.npc) pane(M.npcPakk(n)); return v;
+  for (const t of liigid) { const k = M.koletis(t); pane(k.kunst || t); for (const l of k.lisakunst || []) pane(l); } if (ala) for (const n of ala.npc) { pane(M.npcPakk(n)); if (n.kunst2) pane(n.kunst2); } return v;
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;

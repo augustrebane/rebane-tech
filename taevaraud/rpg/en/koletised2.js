@@ -1,6 +1,7 @@
 /* Tehtud skriptiga rpg/inglise/tolge.js failist demo/rpg/koletised2.js. Ära muuda käsitsi. */
 'use strict';
 /* Taevaraud, teise saare koletised: unetu, pulmaline, tuhahoidja, kuldkägu ja peremeheta vari ning nende nimega sugulased (andrus, isamees, evert, pesatu, kolmkymmendyks; o.nid).
+   7. peatükk: linnuparv, kirstuvalvaja, kasukakoi ja uneskondija; nimega eeslendaja, kustas, kasukaema ja uppunu Kapten Kohe (jaotis faili lõpus).
    Paariline on koletised.js (väljade seletus on seal): see fail ainult lisab kirjeid tema tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md). Varju reegel on failis sim-vari.js.
    Uued väljad: saar 2; varjus(S, o, dt) kutsutakse igal sammul seal, kus kehtib varju reegel (ka magavale); tantsib 1: käib tantsuringis (S.tantsuring); hanerida 1: rännakul käiakse üksteise järel mööda rada.
    R.koletised2: tabelite read teistele failidele (KAMBAD → maailm-asustus.js, HOLJUB → mootor.js, LIIGIOS → loot.js, INIMESED → lugu.js). */
@@ -19,9 +20,10 @@ const arkabVarjus = (S, o) => { if (o.arkvel) return true; const h = V.kelle(S, 
 R.koletised2 = {
   KAMBAD: {
     unetu: { n: [4, 7], meel: ['seisab', 'seisab', 'rändab'] }, pulmaline: { n: [5, 7], meel: ['seisab', 'rändab'] }, tuhahoidja: { n: [1, 1], kaasa: [['unetu', .5, [2, 3]]], meel: ['magab'] },
-    kuldkagu: { n: [1, 1], kaasa: [['unetu', 1, [3, 5]]], meel: ['seisab'] }, peremeheta: { n: [2, 4], meel: ['varitseb'] }
+    kuldkagu: { n: [1, 1], kaasa: [['unetu', 1, [3, 5]]], meel: ['seisab'] }, peremeheta: { n: [2, 4], meel: ['varitseb'] },
+    linnuparv: { n: [2, 3], meel: ['seisab', 'rändab'] }, kirstuvalvaja: { n: [2, 3], meel: ['valvab'] }, kasukakoi: { n: [3, 5], meel: ['seisab'] }, uneskondija: { n: [2, 3], meel: ['rändab', 'seisab'] }
   },
-  HOLJUB: { kuldkagu: 2 }, LIIGIOS: { unetu: 'unetut' }, INIMESED: ['unetu', 'pulmaline', 'tuhahoidja']
+  HOLJUB: { kuldkagu: 2, linnuparv: 2, kasukakoi: 2 }, LIIGIOS: { unetu: 'unetut' }, INIMESED: ['unetu', 'pulmaline', 'tuhahoidja', 'kirstuvalvaja', 'uneskondija']
 };
 
 /* ==================== UNETU: tahab su varju ==================== */
@@ -202,6 +204,124 @@ kol('peremeheta', { n: 'Masterless shadow', kunst: 'unetu', liik: 'olend', elu: 
   surm(S, o) { if (o.nid === 'kolmkymmendyks') for (const k of S.kurjad) if (k.koopia === o) S.hiljem(.1, () => S.kaob(k)); } });
 /* Kolmekümne esimene ei taha, et teda loetakse: iga kord, kui ta maha läheb, libiseb temaga kaks varju, kes ei ole keegi. Sinu varjus kaovad need kohe. */
 const teised = (S, o) => { let n = 0; for (const k of S.kurjad) if (k.koopia === o && !k.surnud) n++; for (; n < 2; n++) { const a = S.rnd() * TAU, k = S.loo('peremeheta', o.x + Math.cos(a) * 1.2, o.y + Math.sin(a) * 1.2, { arkvel: true, grupp: o.grupp, tase: o.tase }); if (!k) return; k.kutsutud = 1; k.koopia = o; k.elu = k.eluMax = Math.max(1, o.eluMax * .04); k.kahju = o.kahju * .4; k.ootab = .1; k.lisa = []; k.vapMax = 0; } };
+
+/* ==================== 7. PEATÜKK ==================== */
+const seis = (S, o, t, v) => { S.alusta(o, 'eri', .1, t, null, Object.assign({ kindel: 1, zet: 0, omaAnim: 1 }, v)); o.anim.kestus = t; };
+/* Laseb ennast kindlalt sihi kohale või tule juurde: kuni v m/s */
+const lenda = (S, o, x, y, z, v, dt) => { const dx = x - o.x, dy = y - o.y, d = H(dx, dy), k = d > 1e-3 ? Math.min(d, v * dt) / d : 0; o.z += (z - o.z) * Math.min(1, dt * 7); if (!(o.st.kinni > 0)) S.ruum.liiguta(o, dx * k, dy * k); };
+
+/* ==================== LINNUPARV: tahab maha istuda ==================== */
+/* Üks olend on kümme lindu. Kes seisab üle sekundi (S.paigal, sama loend mis unetutel), selle peale laskub parv. Kui ta eest ära astus, istuvad linnud 2 s maas ja iga löök tabab kõiki. */
+const LAIRELV = 100, LAIOSK = new Set(['rehering', 'viljapeks', 'tuulamine', 'karjatus', 'verevihm', 'harjahype', 'noolevihm', 'torvapada', 'pyssirohi', 'tulering', 'halla', 'udukate', 'needmine', 'kuhilas']);
+/* Kas löök on lai: tavaline löök relva nurga järgi, oskus loendi järgi, maas põlev või torkiv ala alati. Lask ja kaaslase löök tabavad ühte lindu. */
+const lai = (S, kes, i) => !!(i.dot || i.ala || (i.osk ? LAIOSK.has(i.osk) : i.lyok && !i.lask && kes === S.me && R.RELVAD[S.A.relv].nurk >= LAIRELV));
+const istub = o => !!(o.tegu && o.tegu.maas), istu = (S, o, t) => { S._katkesta(o); o.vigaT = S.aeg + t + .1; seis(S, o, t, { maas: 1, samm(S, o, t, dt) { o.z += (0 - o.z) * Math.min(1, dt * 9); } }); };
+const RAPUTA = 2;
+kol('linnuparv', { n: 'Bird flock', liik: 'loom', elu: 1.3, kahju: 2, kiirus: 4.2, r: .6, lend: 1.2, kaal: .6, kindel: 1.4, kaitse: 0, xp: 1.3, vaade: 11, vihje: 'Wants to settle. It comes down on whoever stands still. Step out of its way and strike wide: a single blow hits one bird.',
+  lyogid: {
+    riiv: { eel: .55, kestus: .6, lukk: .4, poore: 9, cd: 3.4, f(S, o, t) { const p = S.ennusta(t.siht, .3); R.rynnak(S, o, { suund: suund(o, p), kiirus: 10, t: Math.min(.95, (S.d(o, t.siht) + 3) / 10), r: .95, kahju: .5 }); } },
+    laskub: { eel: .9, kestus: .95, kuju: 'ring', r: 1.7, sihil: 1, hoiatus: 1, kindel: 1, kahju: .5, zet: 0, cd: 2.4, fx: { k: 'parv' }, alg(S, o, t) { t.x = t.oht.x; t.y = t.oht.y; }, samm(S, o, t, dt) { lenda(S, o, t.x, t.y, t.t < .55 ? 1.6 : .2, S.d(o, t) / Math.max(.05, t.eel - t.t), dt); },
+      parast(S, o, t) { if (!t.tabas.includes(S.me)) { istu(S, o, 2); return; } o.vigaT = S.aeg + .8; seis(S, o, 2, { peal: 1, x: S.me.x, y: S.me.y, n: .5, samm: nokib }); } }
+  },
+  kaitseb: (S, o, kes, k, i) => (istub(o) ? 2 : (o.tegu && o.tegu.L === o.def.lyogid.laskub) || lai(S, kes, i) ? 1 : .6),      // laskudes on linnud koos
+  loo(S, o) { o.cd.riiv = 1 + S.rnd() * 2; o.cd.laskub = .6; },
+  mote(S, o, dt, s) {
+    o.z += (1.2 - o.z) * Math.min(1, dt * 3); const a = o.ai, d = D(S, o, s), T = S.aeg; if (d < 11 && S.naeb(o, s) && (a.kasib > T || (s === S.me && S.paigal > 1 && !o.cd.laskub && !(s.varjus > 0)))) {
+      a.kasib = 0; if (o.nid === 'eeslendaja') for (const k of S.kurjad) if (k !== o && k.t === 'linnuparv' && k.arkvel && !k.nukk && k.siht === s && S.d(k, o) < 16) k.ai.kasib = T + .8;      // tema järel laskuvad kõik
+      let n = 0; for (const k of S.kurjad) if (k !== o && k.tegu && k.tegu.L === o.def.lyogid.laskub) n++; const u = n * 2.4 + o.id; S.lyok(o, 'laskub', { x: s.x + (n ? Math.cos(u) * .8 : 0), y: s.y + (n ? Math.sin(u) * .8 : 0) }); return;      // teine ja kolmas parv laskuvad esimese kõrvale
+    }
+    if (d < 6.5 && !o.cd.riiv && S.rnd() < dt * 2.2 && S.naeb(o, s) && S.kord(o)) { S.lyok(o, 'riiv'); return; } if (d > 7) S.astu(o, s.x, s.y); else S.oota(o, s, 4.6, .8, .5);
+  },
+  surm(S, o) { if (o.nid === 'eeslendaja') for (const k of S.kurjad) if (k.t === 'linnuparv' && k !== o && k.arkvel && !k.nukk && S.d(k, o) < 16) istu(S, k, 3.5); } });      // kui tema maha istub, istuvad kõik
+/* Parv istub kangelase peal ja nokib. Jookse 2 m, siis pudeneb ta maha. */
+const nokib = (S, o, t, dt) => {
+  const me = S.me; if (me.surnud) return false; if (H(me.x - t.x, me.y - t.y) > RAPUTA || me.syst) { S.fx({ k: 'parv', x: me.x, y: me.y, r: 1 }); istu(S, o, 1.4); return; } lenda(S, o, me.x + Math.cos(o.id * 2.1) * .55, me.y + Math.sin(o.id * 2.1) * .55, .9, 9, dt);
+  if ((t.n -= dt) <= 0) { t.n = .5; S.kahjusta(o, me, S.kolKahju(o, .22), {}); S.staatus(me, 'aegl', .7, .3, o); }
+};
+
+/* ==================== KIRSTUVALVAJA: hoiab end sinu ja oma kirstu vahel ==================== */
+const KIRST = /^(puusark|mytsikirst)\d*$/, KIRSTUST = 7, KAANE = 1.15, MARU = 8;
+kol('kirstuvalvaja', { n: 'Coffin watcher', liik: 'unetu', elu: 2.2, kahju: 2.5, kiirus: 2, r: .44, kaal: 5, kindel: 3, kaitse: .8, hingeline: 1, xp: 2.2, vaade: 8, valgus: { r: 2.2, v: [1, .66, .32], h: 1.3 }, vastu: { hing: 20 }, vihje: 'He uses a coffin lid as a shield and turns slowly. Go round the side and lure him away from the coffin. Do not go near the coffin.',
+  lyogid: { kaas: { eel: 1, kestus: 2.2, kuju: 'ring', r: 1.9, nihe: 1.3, hoiatus: 1, kindel: 1, kahju: 1.35, touge: 5, keskelt: 1, cd: 2, parast(S, o, t) { t.omaAnim = 1; S._anim(o, 'eri', 0, 1.2); } } },
+  loo(S, o) { let b = null, bd = KIRSTUST; for (const L of [S.kaart.asjad, S.obj]) for (const q of L || []) if (KIRST.test(String(q.p || ''))) { const d = H(q.x - o.kodu.x, q.y - o.kodu.y); if (d < bd) { bd = d; b = q; } } o.kirst = b ? { x: b.x, y: b.y } : { x: o.kodu.x, y: o.kodu.y }; },
+  /* Eest peab kaas löögi kinni, küljelt ja tagant on ta paljas. Kui kaas on maas kinni, on ta igalt poolt pehme. */
+  kaitseb(S, o, kes, k, i) {
+    if (o.tegu && o.tegu.tehtud && o.tegu.L === o.def.lyogid.kaas) return 1.4; if (!kes || i.dot || o.st.uim > 0 || o.st.jaat > 0 || o.murtud > 0) return 1; if (Math.abs(vahe(o.suund, suund(o, kes))) >= KAANE) return 1.5;
+    if (S.aeg > (o._kt || 0)) { o._kt = S.aeg + .25; S.teata({ k: 'torje', x: o.x, y: o.y, z: 1.3, id: o.id }); S.fx({ k: 'sade', x: o.x + Math.cos(o.suund) * .6, y: o.y + Math.sin(o.suund) * .6, z: 1.2, n: 4, v: 2 }); } return .25;
+  },
+  sai(S, o) { if (o.nid === 'valvaja_kustas' && o.elu < o.eluMax * .5 && !o.ai.vihane) { o.ai.vihane = 1; marru(S, o); } },
+  mote(S, o, dt, s) {
+    const a = o.ai, q = o.kirst, x0 = o.suund; if (H(s.x - q.x, s.y - q.y) < 1.5 && !(a.maru > S.aeg + MARU - 1)) marru(S, o); const maru = a.maru > S.aeg; o.hoog = maru ? 1.5 : 1; o.lyokHoog = maru ? 1.3 : 1; if (!maru && a.maru) { a.maru = 0; o.kuma = null; }
+    const d = D(S, o, s), n = S.vaata(o, s.x, s.y, maru ? 1.7 : 1.15); if (d < 2.6 && n < .5 && !o.cd.kaas && S.kord(o)) { S.lyok(o, 'kaas', { suund: o.suund }); return; }
+    const dx = s.x - q.x, dy = s.y - q.y, dk = H(dx, dy) || 1, u = Math.min(KIRSTUST - .4, Math.max(.9, dk - 1.7)); S.astu(o, q.x + dx / dk * u, q.y + dy / dk * u); o.suund = x0; S.vaata(o, s.x, s.y, maru ? 1.7 : 1.15);
+  } });
+/* Kirstule astuti liiga ligi: kõik valvajad 12 m sees on 8 s marus. Kui Kustas marru läheb, lähevad kõik. */
+const marru = (S, o) => { for (const k of S.kurjad) if (k.t === 'kirstuvalvaja' && !k.nukk && (k === o || o.nid === 'valvaja_kustas' || S.d(k, o) < 12)) { S.arata(k); k.ai.maru = S.aeg + MARU; k.kuma = [.8, .4, .12]; } S.fx({ k: 'laine', x: o.x, y: o.y, r: o.nid === 'valvaja_kustas' ? 9 : 4, t: .5, varv: '#ffb45a' }); };
+
+/* ==================== KASUKAKOI: lendab kõige heledama poole ==================== */
+const LATERN = /^koopalatern/, HELE = 12;
+OSAD.koi = {
+  /* Koopalatern põlema. sim.js kutsub seda, kui kangelane laternat kasutab; koos mängides süttib see kõigil. */
+  syytaLatern(b, vork) { if (!b || !LATERN.test(String(b.p || '')) || b.olek === 'sees') return false; b.olek = 'sees'; this.fx({ k: 'sade', x: b.x, y: b.y, z: 1.4, n: 8, v: 2 }); this.teata({ k: 'objekt', id: b.id, tegu: 'syttis', olek: 'sees', p: b.p, silt: b.silt }); if (!vork) V.saada(this, 'y', b.id); return true; },
+  /* Heledaim asi 12 m sees: põlev koopalatern, siis tuleoskuse jälg või leek maas. Kui midagi ei põle, siis null. */
+  _heledaim(o) {
+    let b = null, bd = HELE; for (const q of this.obj) if (q.olek === 'sees' && LATERN.test(q.p)) { const d = H(q.x - o.x, q.y - o.y); if (d < bd && this.naeb(o, q)) { bd = d; b = q; } } if (b) return b;
+    const h = this._kuula(), j = h.tuli; if (this.aeg < j.t && H(j.x - o.x, j.y - o.y) < HELE && this.naeb(o, j)) return j; for (const q of this.alad) if (q.k === 'tuli' && !q.otsas) { const d = H(q.x - o.x, q.y - o.y); if (d < bd && this.naeb(o, q)) { bd = d; b = q; } } return b;
+  }
+};
+kol('kasukakoi', { n: 'Fur moth', liik: 'loom', elu: .8, kahju: 1.9, kiirus: 4.2, r: .34, lend: 1.1, kaal: .5, kindel: .6, kaitse: 0, xp: .8, vaade: 9, vastu: { tuli: -30 }, vihje: 'Flies towards whatever is brightest. Light a lantern and step aside. Its dust makes you drowsy.',
+  lyogid: {
+    tolm: { eel: 1, kestus: 1.35, kuju: 'ring', r: 1.5, sihil: 1, hoiatus: 1, kahju: .5, kaugelt: 1, cd: 4.5, varv: '#d8d2c0', staatus: [['aegl', 2, .25], ['nork', 2, .25]], fx: { k: 'koitolm', t: 2 } },
+    tiib: { eel: .5, kestus: .9, kuju: 'koonus', r: 1.6, nurk: 90, kahju: .7, lukk: .4, cd: 1.6 }
+  },
+  loo(S, o) { o.cd.tolm = .6 + S.rnd() * 2.4; if (o.nid === 'kasukaema') { o.m = 1.8; o.r = .6; o.cd.kleep = 1.5; } },
+  kaitseb: (S, o) => (o.tegu && o.tegu.valge ? 1.5 : 1),      // tule ümber ei näe ta midagi muud
+  mote(S, o, dt, s) {
+    o.z += (1.1 - o.z) * Math.min(1, dt * 3); const a = o.ai, T = S.aeg; if (!(a.vt > T)) { a.vt = T + .25 + S.rnd() * .1; const b = a.kyll > T ? null : S._heledaim(o); if (b) { S.alusta(o, 'eri', 999, 999, null, { kindel: 1, zet: 0, omaAnim: 1, valge: b, a: Math.atan2(o.y - b.y, o.x - b.x), kuni: o.nid ? T + 6 : 1e9, vt: T + .5, samm: tiirleb }); o.anim.kestus = 1.1; return; } }
+    const d = D(S, o, s); if (o.nid === 'kasukaema' && s === S.me && !o.cd.kleep) { if (d < 1.3 && !(s.puutumatu > 0) && S.naeb(o, s)) { S.alusta(o, 'seis', 99, 99, null, { kindel: 1, zet: 0, omaAnim: 1, kleep: 1, elu: o.elu, n: .7, m: 1.6, vt: 0, samm: kuues }); return; } S.astu(o, s.x, s.y, 1.45); return; }
+    if (d < 6 && !o.cd.tolm && S.naeb(o, s) && S.kord(o, 1)) { S.lyok(o, 'tolm'); return; } if (S.kallale(o, s, 1.35, !o.cd.tiib, 3, .85, .5)) S.lyok(o, 'tiib');
+  } });
+const tiirleb = (S, o, t, dt) => { const b = t.valge, T = S.aeg; if (o.anim.t > o.anim.kestus) o.anim.t = 0; if (T > t.kuni) { o.ai.kyll = T + 7; return false; } if (T > t.vt) { t.vt = T + .4; const q = S._heledaim(o); if (!q) return false; t.valge = q; } t.a += 2.4 * dt; const r = .9 + (o.id % 4) * .16, x = b.x + Math.cos(t.a) * r, y = b.y + Math.sin(t.a) * r; S._dt = dt; S.vaata(o, x, y, 8); lenda(S, o, x, y, .9, o.kiirus * 1.15, dt); };
+/* Kasukaema poeb kuue sisse: on kangelase küljes, närib ja muneb, kuni ta tule poole meelitatakse. Kes tuld ei leia, saab temast lahti hoopidega (viiendik elust) või kümne sekundi pärast. */
+const kuues = (S, o, t, dt) => {
+  const me = S.me, T = S.aeg, lahti = () => { o.cd.kleep = 6; o.cd.tolm = 1; return false; }; if (me.surnud || o.siht !== me || t.t > 10 || o.elu < t.elu - o.eluMax * .2) return lahti(); if (T > t.vt) { t.vt = T + .25; if (S._heledaim(o)) { o.ai.vt = o.ai.kyll = 0; return lahti(); } }
+  if (o.anim.t > 1) o.anim.t = 0; lenda(S, o, me.x - Math.cos(me.suund) * .25, me.y - Math.sin(me.suund) * .25, .7, 14, dt); o.suund = me.suund; if ((t.n -= dt) <= 0) { t.n = .8; S.kahjusta(o, me, S.kolKahju(o, .16), {}); }
+  if ((t.m -= dt) > 0) return; t.m = 2.4; let n = 0; for (const k of S.kurjad) if (k.muna === o.id && !k.surnud) n++; if (n > 4) return; const k = S.loo('kasukakoi', o.x, o.y, { arkvel: true, grupp: o.grupp, tase: o.tase }); if (!k) return; k.kutsutud = 1; k.muna = o.id; k.elu = k.eluMax *= .15; k.kahju *= .5; k.m = .6; k.lisa = [];
+};
+
+/* ==================== UNESKÕNDIJA: ei näe, aga kuuleb ==================== */
+const VAIKUS = 3, KORVAL = 4, KUULEB = 16;
+OSAD.uneskondija = {
+  /* Viimane heli { x, y, t } ja viimane tuleoskus (.tuli). Heli teeb kangelase (ka sõbra) löök, oskus, põige ja jooks, mis kestab üle 0,6 s. Arvutab kord sammus ja ainult siis, kui keegi küsib. */
+  _kuula() {
+    const K = this._heli || (this._heli = { x: 0, y: 0, t: -99, nr: -1, a: this.aeg, tegu: null, j: 0, tuli: { x: 0, y: 0, t: -1 } }); if (K.nr === this.samme) return K; const me = this.me, T = this.aeg, dt = Math.min(.1, T - K.a); K.nr = this.samme; K.a = T;
+    const kostab = q => { K.x = q.x; K.y = q.y; K.t = T; }, jookseb = (q, j) => { j = !q.surnud && q.kx * q.kx + q.ky * q.ky > 4 ? (j || 0) + dt : 0; if (j > .6) kostab(q); return j; }; K.j = jookseb(me, K.j);
+    const g = me.tegu; if (me.syst || (g && (g !== K.tegu || g.omaAnim))) kostab(me); K.tegu = g; for (const s of this.teised) if (!s.eemal) { s._jooks = jookseb(s, s._jooks); if (!s.surnud && /^(lyo|loits|poige)/.test(s.anim.n)) kostab(s); }
+    if (g && g.osk && g.c && g.tehtud && R.oskused[g.osk].liik === 'tuli') { K.tuli.x = g.c.x; K.tuli.y = g.c.y; K.tuli.t = T + 2.5; } return K;
+  }
+};
+kol('uneskondija', { n: 'Sleepwalker', liik: 'unetu', elu: 1.6, kahju: 3.1, kiirus: 1.8, r: .36, kaal: 1.3, kindel: 1.1, kaitse: .3, hingeline: 1, xp: 1.4, vaade: 8, vastu: { hing: 20 }, vihje: 'Cannot see, but hears: goes to where someone last struck or ran. Stand quietly beside him for three seconds and he lies down by himself.',
+  lyogid: { vehib: { eel: .8, kestus: 1.6, kuju: 'ring', r: 1.9, hoiatus: 1, kahju: 1.2, touge: 3, keskelt: 1, cd: .7, parast(S, o) { for (const k of S.lahedal(o.x, o.y, 1.9, 'kuri')) if (k !== o && !k.nukk && !k.peidus && !k.boss) S.kahjusta(o, k, { hing: k.eluMax * (k.eliit ? .05 : .16) }, { vap: 1 }); } } },
+  arkas(S, o) { o.ai.ht = S._kuula().t; o.ai.x = S.me.x; o.ai.y = S.me.y; o.ai.n = 1; },
+  mote(S, o, dt, s) {
+    const a = o.ai, h = S._kuula(), T = S.aeg; if (h.t > (a.ht || 0) && H(h.x - o.x, h.y - o.y) < KUULEB) { a.ht = h.t; a.x = h.x; a.y = h.y; a.n = 2; }
+    a.uni = S.d(o, s) < KORVAL ? Math.min((a.uni || 0) + dt, T - h.t) : 0; if (a.uni > VAIKUS - .8) { seis(S, o, .8, { samm(S, o, t) { if (S._kuula().t > T) { o.ai.uni = 0; return false; } }, lopp(S, o, t) { if (t.t >= .8) heidab(S, o); } }); return; }
+    if (a.x === undefined) return; if (a.n > 0 && H(a.x - o.x, a.y - o.y) < 1.2) { if (!o.cd.vehib && S.kord(o)) { a.n--; S.lyok(o, 'vehib'); } return; } if (a.n > 0) { if (S._konni(o, a.x, a.y, 1) && H(a.x - o.x, a.y - o.y) > 1.2) a.n = 0; } else if (S.d(o, s) > KORVAL - .8) S._konni(o, s.x, s.y, .3);      // ilma helita tuigub ta aeglaselt edasi
+  } });
+/* Heidab pikali: saak ja kogemus tulevad nagu varjus magama jäänud unetult. Pealik jääb ainult tukkuma ja kaotab tüki elust. */
+const heidab = (S, o) => { const osa = PEALIK[o.eliit] || 1; o.ai.uni = 0; if (osa < 1 && o.elu > o.eluMax * osa) { o.elu -= o.eluMax * osa; o.saiT = S.aeg; o.viga = 1.6; S._anim(o, 'viga', 0, 1.6); return; } o.elu = 0; o.eiTouse = 1; S._sure(o, S.me, null); if (!o.magab) S._uinub(o); };
+
+/* ==================== KAPTEN KOHE (uppunu) ==================== */
+/* Hõikab kaks korda „Kohe" ja lööb alles teise hõike järel, siis suurelt. Pärast seda on ta pehme. Ligidalt haarab ta nagu teised uppunud. */
+const UPP = KO.uppunu, KOHE = UPP && Object.assign({}, UPP, {
+  lyogid: Object.assign({}, UPP.lyogid, {
+    hoik: { n: 'eri', eel: .3, kestus: 1.05, zet: 0, kindel: 1, f(S, o) { S.teata({ k: 'utlus', oid: o.id, kes: o.t, nimi: '', tekst: '“Presently.”', laad: 'natuke' }); }, lopp(S, o) { o.ai.hoiked = (o.ai.hoiked || 0) + 1; } },
+    kohe: { eel: 1.15, kestus: 1.9, kuju: 'ring', r: 3.7, hoiatus: 1, kindel: 1, kahju: 1.9, touge: 8, keskelt: 1, liik: { raud: .6, kylm: .4 }, parast(S, o) { o.ai.puhkab = 1.8; } }
+  }),
+  kaitseb: (S, o) => (o.ai.puhkab > 0 ? 1.35 : 1),
+  mote(S, o, dt, s) { const a = o.ai; if (a.puhkab > 0) { a.puhkab -= dt; o.cd.kohe = 2.4; return; } if (a.hoiked > 1) { a.hoiked = 0; S.lyok(o, 'kohe'); return; } if (a.hoiked || (!o.cd.kohe && D(S, o, s) < 3.4 && S.naeb(o, s))) { S.lyok(o, 'hoik'); return; } UPP.mote(S, o, dt, s); }
+});
+if (UPP && !UPP.loo) UPP.loo = (S, o) => { if (o.nid === 'kohe') o.def = KOHE; };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

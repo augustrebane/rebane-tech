@@ -357,10 +357,10 @@ void main() {
 }`;
 
 /* ---------- Osakesed: asukoht arvutatakse vanusest, protsessor ainult sünnitab ---------- */
-V.osake = PEA + VS + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; layout(location = 2) in vec4 a2; layout(location = 3) in vec4 a3; layout(location = 4) in vec4 a4; layout(location = 5) in vec4 a5;   // a0: x, y, z, sünd; a1: kiirus, eluiga; a2: raskus, takistus, suurus alul, lõpul (m); a3: värv, alfa; a4: lõppvärv, maapinnal peatub; a5: lahter + 16 × valgustatud + 32 × liidetav, pööre, pöörlemine, venitus
+V.osake = PEA + VS + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; layout(location = 2) in vec4 a2; layout(location = 3) in vec4 a3; layout(location = 4) in vec4 a4; layout(location = 5) in vec4 a5;   // a0: x, y, z, sünd; a1: kiirus, eluiga; a2: raskus, takistus, suurus alul, lõpul (m); a3: värv, alfa; a4: lõppvärv, maapinnal 1 peatub, 2 kaob (piisk vees); a5: lahter + 16 × valgustatud + 32 × liidetav, pööre, pöörlemine, venitus
 uniform sampler2D uL0, uL1, uL2, uNah, uMyra; out vec2 vUv; out vec4 vC; flat out vec4 vP; out vec2 vK;
 void main() {
-  float a = uSyg.z - a0.w, l = a1.w; if (a < 0. || a >= l) { gl_Position = vec4(3., 3., 3., 1.); return; } float t = a / l, k = max(a2.y, .001), e = (1. - exp(-k * a)) / k; vec3 p = a0.xyz + a1.xyz * e; p.z -= .5 * a2.x * a * a; float lp = p.z; if (a4.w > .5) p.z = max(p.z, .03); bool maas = lp < .03 && a4.w > .5;
+  float a = uSyg.z - a0.w, l = a1.w; if (a < 0. || a >= l) { gl_Position = vec4(3., 3., 3., 1.); return; } float t = a / l, k = max(a2.y, .001), e = (1. - exp(-k * a)) / k; vec3 p = a0.xyz + a1.xyz * e; p.z -= .5 * a2.x * a * a; float lp = p.z; if (a4.w > 1.5 && lp < 0.) { gl_Position = vec4(3., 3., 3., 1.); return; } if (a4.w > .5) p.z = max(p.z, .03); bool maas = lp < .03 && a4.w > .5;
   int c = int(a5.x + .5); int lh = c & 15; bool valg = (c & 16) != 0, lis = (c & 32) != 0; vec2 iso = isoks(p); float s = mix(a2.z, a2.w, t) * 45.25; vec2 q = nurk() * 2. - 1.; vUv = (vec2(float(lh & 3), float(lh >> 2)) + vec2(q.x * .5 + .5, .5 - q.y * .5)) / 4.;
   if (a5.w > 0.) { vec3 v = a1.xyz * exp(-k * a); v.z -= a2.x * a; vec2 vi = maas ? vec2(1., 0.) : isoks(v); float L = length(vi); vec2 n = vi / max(L, .001); float pik = s + (maas ? 0. : L * a5.w); iso += n * q.x * pik + vec2(-n.y, n.x) * q.y * s; }
   else { float w = a5.y + a5.z * a, C = cos(w), S = sin(w); iso += mat2(C, S, -S, C) * vec2(q.x, -q.y) * s; }
@@ -385,11 +385,12 @@ uniform sampler2D uKuuvari;
 #endif
 out vec2 vUv; out vec4 vC; flat out vec4 vP;   // uIlm: liik, arv, tugevus, –; uKoht: kaamera x, y, ulatus s ja d ühikutes
 void main() {
-  int k = int(uIlm.x + .5); float n = float(gl_InstanceID), T = uSyg.z; vec4 h = h4(n + 1.), g = h4(n * 1.7 + 91.); vec2 q = nurk() * 2. - 1.; float L = k == 1 ? 5.5 : 4.5, v = k == 6 ? .30 + g.x * .22 : k == 1 ? .85 + g.x * .5 : k == 2 ? .35 + g.x * .25 : k == 3 ? .8 + g.x * .4 : k == 4 ? -(.5 + g.x * .8) : .04 + g.x * .05;
+  int k = int(uIlm.x + .5); float n = float(gl_InstanceID), T = uSyg.z; vec4 h = h4(n + 1.), g = h4(n * 1.7 + 91.); vec2 q = nurk() * 2. - 1.; float L = k == 1 ? 5.5 : 4.5, v = k == 6 ? .30 + g.x * .22 : k == 7 ? .26 + g.x * .12 : k == 1 ? .85 + g.x * .5 : k == 2 ? .35 + g.x * .25 : k == 3 ? .8 + g.x * .4 : k == 4 ? -(.5 + g.x * .8) : .04 + g.x * .05;
   float per = L / abs(v) * 1.25, f = fract(T / per + h.z), nr = floor(T / per + h.z); vec4 j = h4(n * 3.1 + nr * 17.3 + 7.); float z = v > 0. ? L - f * per * v : f * L * .8; if (k == 5) z = .15 + h.z * 2.6 + sin(T * .3 + h.x * 20.) * .2;
   vec2 sd = vec2(j.x, j.y); if (k == 5) sd = h.xy; vec2 U = uKoht.zw, kk = vec2(uKoht.x + uKoht.y, uKoht.x - uKoht.y); vec2 tr = vec2(k == 5 ? T * .05 * (g.z - .3) : 0., k == 5 ? T * .03 * (g.w - .5) : 0.); sd = (fract(sd + (k == 5 ? tr : vec2(0.)) - kk / U + .5) - .5) * U + kk; vec3 p = vec3((sd.x + sd.y) * .5, (sd.x - sd.y) * .5, max(z, .02)); bool maas = z <= .02;
   float tu = uMuu.y; if (!maas) { float a = T * (.9 + g.y) + h.w * 20.; p.xy += vec2(sin(a), cos(a * .8 + 1.)) * (k == 1 ? .42 : k == 4 ? .30 : .22) + vec2(.35, .15) * tu * f * per * (k == 1 ? .5 : .25); }
   if (k == 6 && !maas) { float a = T * (.55 + g.y * .5) + h.w * 20., r = .34 + .40 * g.z; p.xy += vec2(cos(a), sin(a * 1.07)) * r; p.z += sin(a * 1.9 + h.x * 9.) * .10; }      // õieleht keerleb laias kaares ja jääb hetkeks õhku rippuma
+  float fa = T * (.42 + g.y * .30) + h.w * 20.; if (k == 7) { float r = .45 + .55 * g.z; p.xy += vec2(cos(fa * .7 + h.x * 9.), sin(fa * .8)) * r; p.z = 1.15 + 2.3 * j.z + .80 * (1. + sin(fa + .60 * sin(fa))); }      // sulg vajub pikalt ja tõuseb siis järsemalt jälle: madalamale kui meeter ei jõua ta kunagi
   vec2 iso = isoks(p); float d = p.x - p.y; vec2 lu = vec2(p.x + p.y, d) * uLraam.xy + uLraam.zw; vec2 nh = textureLod(uNah, lu, 0.).rg; vec3 l0 = vec3(textureLod(uL0, lu, 0.).r, textureLod(uL1, lu, 0.).r, textureLod(uL2, lu, 0.).r), W = uTaust.rgb * 1.4 + uKuuV.rgb * .8 + l0 * .55; float al = 1., lis = 0.; int lh = 0; vec2 s = vec2(4.);
   if (k == 1) { lh = g.z < .5 ? 8 : 9; float w = T * (1.6 + g.y * 2.) + h.x * 9., b = maas ? .75 : cos(w * 1.3); float a = maas ? h.w * 6.28 : sin(w) * 1.2 + h.w * 6.28; vec2 e = vec2(q.x * (abs(b) * .85 + .15), q.y) * (2.6 + g.w * 2.2); iso += mat2(cos(a), sin(a), -sin(a), cos(a)) * e * vec2(1., maas ? .6 : 1.); vec3 c = mix(vec3(.62, .36, .06), vec3(.42, .16, .04), g.x); c = mix(c, vec3(.30, .20, .08), step(.75, g.y)); vC = vec4(c * W * (.75 + .45 * b), 1.); al = smoothstep(0., .05, f) * smoothstep(1., .82, f); }
   else if (k == 2) { lh = 13; float a = T * (g.y - .5) * 2. + h.w * 6.28; iso += mat2(cos(a), sin(a), -sin(a), cos(a)) * q * (1.6 + g.w * 2.2); float hq = step(.88, g.z); vC = vec4(mix(vec3(.34, .32, .31) * W, vec3(1.6, .5, .1), hq), 1.); al = .85 * smoothstep(0., .05, f) * smoothstep(1., .8, f); }
@@ -400,10 +401,62 @@ void main() {
     vec2 kv = textureLod(uKuuvari, p.xy * uKuuM.xy, 0.).rg; vC.rgb *= 1. - .45 * kv.r * smoothstep(1.6, .2, p.z); al *= 1. - .96 * kv.g;      // õieleht paistab päikese käes; suures varjus (panga all ja rehe katuse all) neid ei ole
 #endif
   }
+  else if (k == 7) { float w = T * (.9 + g.y * .8) + h.x * 9., b = cos(w * .8), a = sin(w) * .75 + fa * .5 * (g.x - .5) + h.w * 6.28; vec2 e = vec2(q.x, q.y * (abs(b) * .65 + .35)) * (4.6 + g.w * 2.6); iso += mat2(cos(a), sin(a), -sin(a), cos(a)) * e; vC = vec4(mix(vec3(.98, .97, .94), vec3(.80, .81, .84), g.x * g.x) * W * (.66 + .40 * (.5 + .5 * b)), 1.); al = .80 * smoothstep(0., .10, f) * smoothstep(1., .88, f) * mix(.12, 1., smoothstep(46., 150., length((iso - uKang.xy) * vec2(1., .8))));      // kangelase ümber on taevas peaaegu tühi
+#ifdef PAEV
+    vC.rgb *= mix(vec3(1.), vec3(.50, .60, .78), textureLod(uKuuvari, p.xy * uKuuM.xy, 0.).g);
+#endif
+  }
   else { lh = 0; iso += q * (1.0 + g.w * 1.5); float y = .5 + .5 * sin(T * (.5 + g.x) + h.x * 30.); vC = vec4((l0 * .50 + uTaust.rgb * .5) * (.25 + .75 * y), 1.); al = .55; lis = 1.; }
-  vC.a *= al * nh.g * mix(.1, 1., nh.r) * uIlm.z; vP = vec4(lis, 0., 0., 0.); vUv = (vec2(float(lh & 3), float(lh >> 2)) + vec2(q.x, -q.y) * .49 + .5) / 4.; gl_Position = klipp(iso, d + .5);
+  vC.a *= al * nh.g * mix(.1, 1., nh.r) * uIlm.z; vP = vec4(lis, k == 7 ? 1. : 0., 0., 0.); vUv = (vec2(float(lh & 3), float(lh >> 2)) + vec2(q.x, -q.y) * .49 + .5) / 4.; gl_Position = klipp(iso, d + .5);
 }`;
-F.ilm = PEA + `in vec2 vUv; in vec4 vC; flat in vec4 vP; uniform sampler2D uAtlas; out vec4 o; void main() { vec4 m = textureLod(uAtlas, vUv, 0.); float a = m.r * vC.a; if (a < .004) discard; o = vec4(vC.rgb * mix(1., m.g, .8) * a, vP.x > .5 ? 0. : a); }`;
+F.ilm = PEA + `in vec2 vUv; in vec4 vC; flat in vec4 vP; uniform sampler2D uAtlas; out vec4 o; void main() {
+  vec4 m = textureLod(uAtlas, vUv, 0.);
+  if (vP.y > .5) {      // sulg: kaardus roots, ühel pool lai ja teisel kitsam lipp, tipp ümar, roo algus paljas
+    vec2 p = vUv * 8. - 1.; float f = (fwidth(p.x) + fwidth(p.y)) * .55, y = p.y - .16 * (1. - p.x * p.x) + .08, u = clamp(p.x * .5 + .5, 0., 1.), l = (y > 0. ? .36 : .24) * smoothstep(.06, .50, u) * sqrt(max(1. - u * u * u * u, 0.)), roog = smoothstep(.06 + f, .02, abs(y)) * smoothstep(.02, .12, u) * smoothstep(.62, .40, u); m = vec4(max(smoothstep(f, -f, abs(y) - l) * smoothstep(.08, .24, u) * smoothstep(.985, .90, u), roog * .8), .74 + .26 * smoothstep(-.25, .20, y) - .22 * roog, 0., 0.); }
+  float a = m.r * vC.a; if (a < .004) discard; o = vec4(vC.rgb * mix(1., m.g, .8) * a, vP.x > .5 ? 0. : a); }`;
+
+/* ---------- Tähejärv (ala.tahed): must sile vesi (uLiik 0), tähed selle peal (1) ja liblikad vee kohal (2). Täht ongi liblika peegeldus: mõlemad käivad ekraanil ühes veerus, liblikas veest z meetrit kõrgemal ja täht sama palju madalamal.
+   Kõik arvutatakse eksemplari numbrist ja ajast; uued tähed tulevad lõppu juurde ega liiguta vanu. Tõlgitakse alles siis, kui avatakse ala, millel on järv. ---------- */
+V.tahed = PEA + VS + H4 + `uniform vec4 uJarv, uTahed; uniform sampler2D uNah, uVesiS; out vec2 vK; out vec2 vW; out vec4 vC; flat out vec4 vP;   // uJarv: keskkoht x, y, pooltelg rx, ry; uTahed: liik, tähti (sujuv), 1 = vee pind on maas olemas, –
+void main() {
+  int k = int(uTahed.x + .5); float n = float(gl_InstanceID), T = uSyg.z; vec2 q = nurk() * 2. - 1.; vK = q; vC = vec4(0.); vP = vec4(uTahed.x, 0., 0., 0.);
+  if (k == 0) { vK = q * 1.12; vW = uJarv.xy + vK * uJarv.zw; gl_Position = klipp(isoks(vec3(vW, 0.)), 0.); return; }
+  float i = k == 2 ? n * 4. : n; vec4 h = h4(i + 1.), g = h4(i * 1.7 + 31.); float a = h.x * 6.2832 + T * (.012 + .030 * g.x) * (g.y < .5 ? -1. : 1.), r = sqrt(h.y) * .74; vec2 e = vec2(cos(a), sin(a)) * r + vec2(sin(T * (.11 + .13 * g.z) + h.z * 20.), cos(T * (.09 + .12 * g.w) + h.w * 20.)) * .13;
+  vW = uJarv.xy + e * uJarv.zw; vec2 lu = vec2(vW.x + vW.y, vW.x - vW.y) * uLraam.xy + uLraam.zw, nh = textureLod(uNah, lu, 0.).rg; float al = clamp(uTahed.y - i, 0., 1.) * nh.g * mix(.35, 1., nh.r), z = .30 + .95 * h.z + .10 * sin(T * (1.1 + g.x) + h.w * 9.), s, d = vW.x - vW.y;
+  if (uTahed.z > .5) al *= smoothstep(.10, .45, textureLod(uVesiS, vW * uAla.xy, 0.).r);
+  vec2 iso = isoks(vec3(vW, 0.)); vec3 C = mix(vec3(1., .66, .30), vec3(1., .86, .62), g.y);
+  if (k == 1) { float v = .72 + .28 * sin(T * (.9 + 1.6 * g.w) + h.z * 40.) * sin(T * (.5 + g.z) + h.x * 30.); s = 4.2 + 4.0 * g.z * g.z; al *= .45 + .55 * g.x * g.x; iso.x += sin(T * 1.3 + vW.x * 2.1 + vW.y * 1.7) * .8; al *= v; }
+  else { iso.y -= 2. * z * PZ; d -= z * PZ / PY; s = 7. + 2. * g.z; float w = T * (6. + 3. * g.x) + h.w * 30.; vP.y = .25 + .75 * abs(cos(w)); vP.z = (g.w - .5) * 1.2 + .35 * sin(T * .8 + h.x * 9.); }
+  iso += q * s; vC = vec4(C, al); vP.w = h.z * 9.; gl_Position = al < .01 ? vec4(3., 3., 3., 1.) : klipp(iso, d + .3);
+}`;
+F.tahed = PEA + (KALLAS || '') + `in vec2 vK; in vec2 vW; in vec4 vC; flat in vec4 vP; uniform vec4 uTahed; uniform sampler2D uNah, uMyra; out vec4 o;
+void main() {
+  float d = length(vK);
+  if (vP.x < .5) {      // vee kile: must ja rahulik, laine ja vaht jäävad selle alla. Kaldajoon tuleb veest endast, kui maas on vesi, muidu ebaühtlasest ellipsist
+    vec4 m1 = textureLod(uMyra, vW * .21, 0.), m2 = textureLod(uMyra, vW * .83 + .31, 0.); float a, l = textureLod(uMyra, vW * .09 + vec2(uSyg.z * .006, -uSyg.z * .004), 0.).g; vec2 nh = textureLod(uNah, vec2(vW.x + vW.y, vW.x - vW.y) * uLraam.xy + uLraam.zw, 0.).rg;
+    if (uTahed.z > .5) { vec2 kv = kaldal(vW, m1, m2); a = smoothstep(.02, .42, kv.x) * (kv.y > .5 ? 0. : 1.) * smoothstep(1.12, .98, d); } else { float e = d + (m1.g - .5) * .20 + (m2.g - .5) * .07; a = smoothstep(1., .90, e); }
+    a *= nh.y; if (a < .01) discard; vec3 c = vec3(.0012, .0020, .0050) + uTaust.rgb * vec3(.022, .027, .036) * smoothstep(.42, .72, l) * smoothstep(.2, .9, d); o = vec4(c * a, a * (uTahed.z > .5 ? .88 : .965)); return; }
+  if (vP.x < 1.5) { float w = sin(vK.y * 5. + uSyg.z * 2.1 + vP.w) * .16; vec2 p = vec2(vK.x + w * (1. - abs(vK.y)), vK.y * 1.12); float r = dot(p, p), g = exp(-r * 20.) * 1.25 + exp(-r * 4.5) * .24 * smoothstep(1., .55, d); o = vec4(vC.rgb * g * vC.a, 0.); }
+  else { float S = sin(vP.z), C = cos(vP.z); vec2 p = vec2(vK.x * C - vK.y * S, vK.x * S + vK.y * C) * 2.2, w = vec2((abs(p.x) / vP.y - .46) / .44, (p.y - .10 - .20 * abs(p.x)) / .60); float m = exp(-dot(w, w) * 2.2); o = vec4(mix(vC.rgb, vec3(1., .90, .76), .40) * (m * .80 + exp(-d * d * 5.) * .16 * smoothstep(1., .6, d)) * vC.a, m * .35 * vC.a); }      // liblikas: kaks pehmet tiiba, mis avanevad ja sulguvad
+  if (max(o.r, o.a) < .003) discard;
+}`;
+
+/* ---------- Valged linnud tiirlevad kalju kohal (ala.linnud): üks joonistuskutse, kummalgi tiival oma nelinurk, mis liigub üles ja alla. Varju neil ei ole: selle teeb ala.suurvari, mis seisab paigal ---------- */
+V.linnud = PEA + VS + H4 + `uniform vec4 uParv; uniform sampler2D uNah; out vec2 vK; out vec3 vC; out float vA;   // uParv: keskkoht x, y, raadius, –
+void main() {
+  float n = float(gl_InstanceID), T = uSyg.z; vec4 h = h4(n + 3.), g = h4(n * 1.7 + 47.); int v = gl_VertexID % 6; float pool = gl_VertexID < 6 ? -1. : 1.; vec2 c = vec2(v == 1 || v == 2 || v == 4 ? 1. : 0., v == 2 || v == 4 || v == 5 ? 1. : 0.);      // c.x: 0 keha, 1 tiiva ots; c.y: 0 saba, 1 pea
+  float R = uParv.z * (.30 + .75 * sqrt(h.x)), s = (h.w < .80 ? 1. : -1.) * (3.6 + 2.2 * g.x) / max(R, 1.), a = h.y * 6.2832 + T * s, b = T * (.21 + .17 * g.y) + h.z * 20.; vec2 e = vec2(cos(a), sin(a)); vec3 p = vec3(uParv.xy + e * R * (1. + .14 * sin(b)), 4.4 + 7. * h.z + .55 * sin(b * 1.7));
+  vec2 ed = normalize(vec2(-e.y, e.x) * sign(s) + e * .14 * cos(b)), ri = vec2(-ed.y, ed.x); float liug = smoothstep(-.35, .30, sin(T * (.33 + .25 * g.z) + h.x * 30.)), lk = mix(.22, sin(T * (8. + 3. * g.w) + h.y * 40.) * .62 + .10, liug), kalle = -sign(s) * .30;
+  float r = c.x * .42 * (.9 + .25 * g.y), u = (c.y - .5) * .58; float z = r * sin(lk) + pool * r * kalle; p += vec3(ed * u + ri * pool * r * cos(lk), z);
+  vec2 iso = isoks(p), iso0 = isoks(vec3(p.xy, 0.)), nh = textureLod(uNah, vec2(p.x + p.y, p.x - p.y) * uLraam.xy + uLraam.zw, 0.).rg; vA = mix(.55, 1., nh.g) * mix(.30, 1., smoothstep(40., 110., length(iso - uKang.xy)));      // kangelase ees on lind poolläbipaistev
+  vK = vec2(c.x * .46, u); vC = (uTaust.rgb * 1.10 + uKuuV.rgb * (.33 + .22 * sin(lk) * pool)) * vec3(.93, .95, .98); gl_Position = klipp(iso, p.x - p.y + 9.);
+}`;
+F.linnud = PEA + `in vec2 vK; in vec3 vC; in float vA; out vec4 o;   // vK: x kaugus kehast, y piki keha (m, pea pool +)
+void main() {
+  float x = vK.x, f = fwidth(vK.x) + fwidth(vK.y), t = x / .46, ees = .105 + .10 * smoothstep(0., .42, t) - .30 * max(t - .40, 0.), taga = ees - .155 * pow(max(1. - t, 0.), .60) - .012, tiib = smoothstep(-f, f * .4, ees - vK.y) * smoothstep(-f, f * .4, vK.y - taga) * smoothstep(1., .94, t);
+  float y = vK.y, kw = .050 * sqrt(max(1. - (y - .06) * (y - .06) / .050, 0.)), saba = step(y, -.08) * smoothstep(f, 0., abs(x - (-.08 - y) * .16) - .016) * smoothstep(-.31, -.27, y), keha = max(smoothstep(f, 0., x - kw) * step(.001, kw), saba), a = max(tiib, keha); if (a < .02) discard;
+  vec3 c = vC * mix(1., .60, smoothstep(.62, .95, t)) * mix(1., .16, smoothstep(.18, .21, y) * smoothstep(.06, .04, x)); a *= vA; o = vec4(c * a, a);      // pea on must, tiivaotsad hallid
+}`;
 
 /* ---------- Vihm: peen piisk langeb tuule suunas ja lõpeb seal, kus ta maad tabab; üksik tilk ei tohi silma hakata. Jutt helendab ainult lampide valguses. Vihma kannab märg maa: lombid ja piiskade ringid neis joonistab maapinna šeider (uLomp),
    siin on ainult jutid ja kõval märjal maal paar tillukest pritset; murul kaob piisk ära. ---------- */
@@ -441,11 +494,13 @@ const NAEL = [.42, -.20], KADU = .5;      // koju: naela koht jalgade juures (ek
 function loo(api) {
   const T = R.mootorTekstuurid, N = api.kv.osakesi, OS = 24, os = new Float32Array(N * OS), fx = {}; let gl, vo = {}, tx = {}, oi = 0, on0 = 0, onN = 0, viimS = null;
   const M = api.M, MF = 260, mf = new Float32Array(MF * 16), KF = 260, kf = new Float32Array(KF * 16), LF = 3600, lf = new Float32Array(LF * 12); let mn = 0, kn = 0, ln = 0, kPeeg = 0;
-  function gls() { gl = api.gl; const V0 = api.osa(V, false); delete V0.voru; api.programmid(V0, F); vo = { maafx: api.massiiv([4, 4, 4, 4]), kuma: api.massiiv([4, 4, 4, 4]), lint: api.massiiv([4, 4, 4]), osake: api.massiiv([4, 4, 4, 4, 4, 4]), rada: api.massiiv([4, 4]) }; gl.bindVertexArray(vo.lint.v); for (let i = 0; i < 3; i++) gl.vertexAttribDivisor(i, 0); gl.bindVertexArray(vo.rada.v); for (let i = 0; i < 2; i++) gl.vertexAttribDivisor(i, 0); gl.bindVertexArray(null); for (let i = 0; i < N; i++) os[i * OS + 3] = -1e6; gl.bindBuffer(gl.ARRAY_BUFFER, vo.osake.b); gl.bufferData(gl.ARRAY_BUFFER, os, gl.DYNAMIC_DRAW); onN = 0; const a = T.osakesed(); tx.leht = api.baidid(a.N, a.N, a.o); }
+  function gls() { gl = api.gl; const V0 = api.osa(V, false); delete V0.voru; delete V0.tahed; delete V0.linnud; api.programmid(V0, F); vo = { maafx: api.massiiv([4, 4, 4, 4]), kuma: api.massiiv([4, 4, 4, 4]), lint: api.massiiv([4, 4, 4]), osake: api.massiiv([4, 4, 4, 4, 4, 4]), rada: api.massiiv([4, 4]) }; gl.bindVertexArray(vo.lint.v); for (let i = 0; i < 3; i++) gl.vertexAttribDivisor(i, 0); gl.bindVertexArray(vo.rada.v); for (let i = 0; i < 2; i++) gl.vertexAttribDivisor(i, 0); gl.bindVertexArray(null); for (let i = 0; i < N; i++) os[i * OS + 3] = -1e6; gl.bindBuffer(gl.ARRAY_BUFFER, vo.osake.b); gl.bufferData(gl.ARRAY_BUFFER, os, gl.DYNAMIC_DRAW); onN = 0; const a = T.osakesed(); tx.leht = api.baidid(a.N, a.N, a.o); }
   let maaB = null; const maaValgus = () => { maaB = api.massiiv([4, 4, 4, 4]); };      // šeideri maavalgus puhver
   gls(); maaValgus(); fx.taasta = () => { gls(); maaValgus(); };
   /* Võrude šeider tõlgitakse alles siis, kui seda vaja läheb: Loojasaarel ei lähe. Päevastel aladel on see päevase komplekti sees; teise saare tubades kutsub mootor seda ala avades */
   fx.voruks = () => { if (!api.P.voru && !gl.isContextLost()) api.programmid({ voru: V.voru }, { voru: F.voru }); };
+  /* Tähejärv ja linnuparv: šeider tõlgitakse alles ala avades (või esimesel kaadril, kui väli tekib hiljem) */
+  fx.alaks = ala => { for (const n of ['tahed', 'linnud']) if (ala && ala[n] && !api.P[n] && !gl.isContextLost()) api.programmid({ [n]: V[n] }, { [n]: F[n] }); return api.P; };
   const L = T.LAHTER, VA = 16, LI = 32, aeg = () => api.aeg % 7200;
 
   /* ---------- Osakese sünd. f = lahter + VA (valgustatud) või LI (liidetav) ---------- */
@@ -469,6 +524,20 @@ function loo(api) {
   /* Võrud maas (šeider voru): 1 langenu ring, 2 tantsuring, 3 sõna ring; ku kustub, la lahvatab (−1 = ei). Liblikad: langenu uni. Kuldvõrud (traat keha ümber) on omaette, sest need kestavad kaua */
   const voruV = varu(26, () => ({ on: 0, liik: 1, id: 0, x: 0, y: 0, r: .85, siht: .85, suund: 0, t: 0, kestus: 9, p: 0, ku: -1, la: -1, e: 0, c: [1, 1, 1], seeme: 0, faas: 0, vaba: 0, kaua: 3, os: 0 })), libV = varu(12, () => ({ on: 0, x: 0, y: 0, z: .2, t: 0, kestus: 3.6, seeme: 0, suund: 0, c: [1, 1, 1], os: 0 })), kuldV = varu(16, () => ({ on: 0, id: 0, x: 0, y: 0, z: 0, r: .5, h: 1, t: 0, kuni: 0, e: 0, tuleb: 0, m: 1, seeme: 0, kestus: 1 }));
   const imebV = [];
+  /* Kohad, kus vesi keeb (uppunu tuleb, aer lööb): vaht on osa veest (maapinna šeider, uKeeb), nii katavad paat, kai ja kallas selle ise. Kohad on seal, kus asi veepinnal paistab, nagu ujuvatel asjadel (z = 0) */
+  const KEEB = 6, keebV = varu(KEEB, () => ({ on: 0, x: 0, y: 0, r: 1, t: 0, kestus: 1, tous: .3, saba: 0, tug: 1, seeme: 0, suund: 0, piiska: 0, piisk: 0 })), keebA = new Float32Array(KEEB * 4), keebB = new Float32Array(KEEB * 4), VAHT = [.52, .64, .76], RABA = [.17, .145, .10]; let keebN = 0;
+  const veeVarv = (x, y) => { const a = api.A && api.A.ala, i = a && a.pind ? Math.floor(y) * a.w + Math.floor(x) : -1; return i >= 0 && a.pinnad[a.pind[i]] === 'rabavesi' ? RABA : VAHT; };
+  function keema(x, y, r, kestus, tous, saba, tug, piiska, suund) { const q = vota(keebV); q.on = 1; q.x = x; q.y = y; q.r = r; q.t = 0; q.kestus = kestus; q.tous = tous; q.saba = saba; q.tug = tug; q.seeme = juh(); q.piiska = piiska; q.piisk = 0; q.suund = suund === undefined ? null : suund; return q; }
+  /* n piiska veepinnalt: suund = kuhu poole (null: igale poole), v = hoog üles */
+  function piisad(x, y, r, n, v, suund, viiv) { const C = veeVarv(x, y); for (let i = 0; i < n; i++) { const a = juh() * TAU, d = Math.sqrt(juh()) * r, b = suund === null ? juh() * TAU : suund + (juh() - .5) * 2.4, k = v * vah(.10, .42), s = vah(.014, .040); osa(x + Math.cos(a) * d, y + Math.sin(a) * d, .01, Math.cos(b) * k, Math.sin(b) * k, v * vah(.45, 1.05), 1.1, 9.8, .35, s, s * .7, C, .85, C, L.tilk + VA, 0, 0, .012, 2, (viiv || 0) * juh()); } }
+  function keebSamm(dt) {
+    keebN = 0; for (const q of keebV) {
+      if (!q.on) continue; q.t += dt; if (q.t >= q.kestus) { q.on = 0; continue; } const e = q.tug * pehme(q.t / q.tous) * pehme((q.kestus - q.t) / Math.min(.9, q.kestus * .5)), k = keebN++ * 4;
+      keebA[k] = q.x; keebA[k + 1] = q.y; keebA[k + 2] = q.r; keebA[k + 3] = e; keebB[k] = q.t; keebB[k + 1] = q.saba; keebB[k + 2] = q.seeme; keebB[k + 3] = 0;
+      if (q.piiska) { q.piisk += dt * q.piiska * e * hulk(100) / 100; const n = Math.floor(q.piisk); if (n) { q.piisk -= n; piisad(q.x, q.y, q.r * .55, n, 2.1, q.suund); } }
+    }
+  }
+  fx.keeb = u => { if (!u.uKeebN) return; gl.uniform1i(u.uKeebN, keebN); if (keebN) { gl.uniform4fv(u.uKeeb, keebA); gl.uniform4fv(u.uKeebT, keebB); } };
   const vota = a => { let b = a[0], v = -1; for (let i = 0; i < a.length; i++) { const q = a[i]; if (!q.on) return q; const k = q.t / q.kestus; if (k > v) { v = k; b = q; } } return b; };
   const pc = (o, c) => { o.c[0] = c[0]; o.c[1] = c[1]; o.c[2] = c[2]; };
   function maha(liik, x, y, rx, ry, suund, kestus, c, tug, a, b, g) { const q = vota(maaV); q.on = 1; q.liik = liik; q.x = x; q.y = y; q.rx = rx; q.ry = ry; q.suund = suund || 0; q.t = 0; q.kestus = kestus; pc(q, c); q.tug = tug; q.a = a || 0; q.b = b || 0; q.g = g || 0; q.seeme = juh(); q.id = 0; q.kasv = 0; q.hoiatus = q.stopp = 0; return q; }
@@ -483,7 +552,7 @@ function loo(api) {
   /* Mitu meetrit saab punktist (x, y) suunas (C, S) enne seina või tühjust, kuni max: tulelaine, puhang, kiir, okkad ja leegid jäävad tuppa nagu löök ise. Kui koht ise on seinas, ei piira me midagi */
   const seinakoht = (x, y) => { const A = api.A; if (!A || !A.blokk || !A.ala.tokk) return false; const X = Math.floor(x), Y = Math.floor(y), i = Y * A.w + X; return X < 0 || Y < 0 || X >= A.w || Y >= A.h || A.blokk[i] || A.ala.tokk[i] === 4; };
   function seinani(x, y, C, S, max) {      // ruut-ruudult: tulelaine küsib seda igas kaadris iga tipu kohta
-    if (seinakoht(x, y)) return max; const dx = Math.abs(C) > 1e-6 ? Math.abs(1 / C) : 1e9, dy = Math.abs(S) > 1e-6 ? Math.abs(1 / S) : 1e9, sx = C > 0 ? 1 : -1, sy = S > 0 ? 1 : -1; let X = Math.floor(x), Y = Math.floor(y), a = dx < 1e9 ? (C > 0 ? X + 1 - x : x - X) * dx : 1e9, b = dy < 1e9 ? (S > 0 ? Y + 1 - y : y - Y) * dy : 1e9;
+    if (x !== x || y !== y) return 0; if (seinakoht(x, y)) return max; const dx = Math.abs(C) > 1e-6 ? Math.abs(1 / C) : 1e9, dy = Math.abs(S) > 1e-6 ? Math.abs(1 / S) : 1e9, sx = C > 0 ? 1 : -1, sy = S > 0 ? 1 : -1; let X = Math.floor(x), Y = Math.floor(y), a = dx < 1e9 ? (C > 0 ? X + 1 - x : x - X) * dx : 1e9, b = dy < 1e9 ? (S > 0 ? Y + 1 - y : y - Y) * dy : 1e9;
     for (;;) { let l; if (a < b) { l = a; a += dx; X += sx; } else { l = b; b += dy; Y += sy; } if (l >= max) return max; if (seinakoht(X + .5, Y + .5)) return Math.max(0, l - .05); }
   }
   fx.seinani = seinani; fx.seinakoht = seinakoht;
@@ -493,6 +562,7 @@ function loo(api) {
 
   /* ================= Efektide tabel (leping, jaotis 8) ================= */
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+  const PAASP = [.058, .043, .028], PAASO = [.34, .31, .27], paas = () => (api.paevane ? PAASP : PAASO), SULEV = [.92, .92, .90], KOIV = [.84, .79, .68];      // paetolm, valged suled, koitiiva tolm
   const TOLMV = [.26, .23, .19];      // kui veri on seadetes välja lülitatud, jääb tabamusest tolm
   const JALG = { veri: [1, [.055, .006, .005], .95, .55, .35, .55, 45], polenud: [2, [.018, .014, .012], 1, .5, .55, .12, 40], jaa: [3, [.30, .50, .62], .80, .35, .25, .85, 9], muda: [4, [.060, .042, .028], .85, .5, .4, .35, 25] };
   function jalg(l, x, y, r, t) {
@@ -510,14 +580,18 @@ function loo(api) {
   function hoiatus(liik, f, x, y, rx, ry, suund, r0, nurk) { const q = vota(ohuV); q.on = 1; q.liik = liik; q.x = x; q.y = y; q.rx = rx + AAR; q.ry = ry + AAR; q.suund = suund; q.t = q.kulg = q.hele = q.stopp = 0; q.loogini = Math.max(.05, num(f.t, .8)); q.kestus = q.loogini + JARG; pc(q, varv(f.varv, PUNA)); q.r0 = r0; q.nurk = nurk; q.id = f.id || 0; q.seeme = juh(); }
   /* Keeris: n valguslinti tõuseb ümber olendi o; r0 → r1 raadius, h kõrgus, w laius pikslites */
   function keeris(o, c, n, r0, r1, h, kestus, w, tug) { const a = juh() * TAU; for (let i = 0; i < n; i++) { const q = vota(keerV); q.on = 1; q.id = o.id; q.x = o.x; q.y = o.y; q.z = 0; q.t = -i * .07; q.kestus = kestus * (1 + i * .07); pc(q, c); q.tug = tug; q.r0 = r0; q.r1 = r1; q.h = h * (1 - i * .08); q.poordeid = 1.25; q.faas = a + i / n * TAU; q.w = w; q.seeme = juh() * 9; } }
+  /* Madal tolm, mis veereb ringi äärest välja ja jääb tuppa: n pahvakut, al = tihedus, m = suurus lõpus */
+  function tolmuring(x, y, r, n, al, m) { n = hulk(n); const P0 = paas(); if (api.paevane) al = Math.min(.8, al * 1.35); for (let i = 0; i < n; i++) { const a = (i + juh() * .8) / n * TAU, C = Math.cos(a), D = Math.sin(a), d = tuppa(x, y, a, r * vah(.35, .60), .25), v = Math.min(r * .9, Math.max(0, seinani(x, y, C, D, r) - d) * 1.6) * vah(.7, 1.1); osa(x + C * d, y + D * d, .05, C * v, D * v, vah(.10, .45), vah(.45, .80), .5, 2.4, .12, m * vah(1, 1.5), P0, al, P0, 1 + ((juh() * 3) | 0) + VA, juh() * TAU, vah(-.8, .8), 0, 0); } }
+  /* Efekti koht: sündmuse x ja y või olend id; kui kumbagi ei ole, jääb efekt ära */
+  const kohal = f => { const o = api.vis.get(f.id), x = num(f.x, o ? o.x : NaN), y = num(f.y, o ? o.y : NaN); return x === x && y === y ? Object.assign({}, f, { x, y }) : null; };
   const FX = {
     kaar(f) {
       const c = varv(f.varv, HELE), r = num(f.r, 1.8), n = piira(num(f.nurk, 1.9), .3, TAU), s = num(f.suund, 0), hoog = r >= 4.2 && n < 1.8, t = num(f.t, .30), q = lint(hoog ? 10 : 0, hoog ? t * 1.7 : t * 1.25, c, 1);      // pikk kitsas kaar ei ole tera, vaid puhang: jutid lendavad lööjast eemale
       q.x = f.x; q.y = f.y; q.z = num(f.z, .95); q.r = r; q.suund = s; q.nurk = n; q.w = f.vastu ? -1 : 1; if (!api.naebKoht(f.x, f.y, viimS && viimS.me)) q.tug = .12; if (r > 1.2) valgus(f.x + Math.cos(s) * r * .6, f.y + Math.sin(s) * r * .6, 1, r * 1.5, c, .35, .22);
       if (hoog) for (let i = 0, m = hulk(10 + r * 3); i < m; i++) { const a = s + vah(-.5, .5) * n * .94, d = vah(.3, .3 + r * .35), v = (r - d) * vah(2.6, 4.2), k = vah(-.12, .12), z = vah(.1, 1.5), e = vah(.30, .62); osa(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, z, Math.cos(a + k) * v, Math.sin(a + k) * v, vah(-.2, .5), e, 0, 2.7, vah(.03, .05), .016, kor(c, .8, cA), .20, kor(c, .5, cB), L.tapp + VA, 0, 0, .045, 0, juh() * .12); if (i % 4 === 0) osa(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, .08, Math.cos(a) * v * .72, Math.sin(a) * v * .72, vah(.1, .5), vah(.5, .9), .3, 2.6, .12, vah(.32, .50), [c[0] * .42, c[1] * .42, c[2] * .42], .24, [c[0] * .36, c[1] * .36, c[2] * .36], 1 + ((juh() * 3) | 0) + VA, juh() * TAU, vah(-1, 1), 0, 0); }
     },
-    laine(f) {      // löögi laine on valgus, mis jookseb üle maa (valguslaine); maas liigub kaasas ainult see, mida ta kannab: tolm, leek, härm, säde või loor
-      const c = varv(f.varv, KULD), r = num(f.r, 2), t = num(f.t, .45), l = laad(f.varv, c), k = piira(r / 2.4, .55, 1.25), kest = Math.max(.44, t * 1.45); valguslaine(f.x, f.y, r * 1.04, c, (l === 1 ? 2.6 : 2.1) * k, kest).kiir = 1; maha(10, f.x, f.y, r * 1.08, r * 1.08, 0, kest, c, 1, piira(r / 3, .55, 1.2), l); if (r <= .8) return;
+    laine(f) {      // löögi laine on valgus, mis jookseb üle maa (valguslaine); maas liigub kaasas ainult see, mida ta kannab: tolm, leek, härm, säde või loor. valgus: 1 = ainult valgus, midagi kaasa ei lenda (pidulik hetk)
+      const c = varv(f.varv, KULD), r = num(f.r, 2), t = num(f.t, .45), l = laad(f.varv, c), k = piira(r / 2.4, .55, 1.25), kest = Math.max(.44, t * 1.45); valguslaine(f.x, f.y, r * 1.04, c, (l === 1 ? 2.6 : 2.1) * k, kest).kiir = 1; if (f.valgus) return; maha(10, f.x, f.y, r * 1.08, r * 1.08, 0, kest, c, 1, piira(r / 3, .55, 1.2), l); if (r <= .8) return;
       const n = hulk(l ? 4 + r * 3 : 6 + r * 5), v = r * .80 * (l ? 2 : 2.4); for (let i = 0; i < n; i++) { const a = (i + juh() * .8) / n * TAU, C = Math.cos(a), S = Math.sin(a), x = f.x + C * r * .25, y = f.y + S * r * .25, h = vah(.75, 1.1) * v;
         if (l === 1) osa(x, y, .08, C * h, S * h, vah(.4, 1.4), vah(.3, .6), -.3, 1.9, .026, .007, kor(c, 3.4, cA), 1, kor(c, 1, cB), L.tapp + LI, 0, 0, .010, 0, juh() * .05); else if (l === 3) osa(x, y, .10, C * h * 1.3, S * h * 1.3, vah(.3, 1.6), vah(.16, .34), 6, 2, .022, .006, kor(c, 4, cA), 1, kor(c, 1.6, cB), L.sade + LI, 0, 0, .022, 1);
         else if (l === 2 || l === 4) { osa(x, y, .10, C * h, S * h, vah(.1, .5), vah(.45, .85), 0, 2.2, .10, .30, l === 2 ? [.52, .62, .70] : [c[0] * .3, c[1] * .3, c[2] * .3], .20, l === 2 ? [.45, .55, .62] : [c[0] * .2, c[1] * .2, c[2] * .2], 1 + ((juh() * 3) | 0) + VA, juh() * TAU, vah(-.8, .8), 0, 0); if (i & 1) osa(x, y, .15, C * h * .9, S * h * .9, vah(.2, .9), vah(.4, .8), 0, 1.8, .024, .006, kor(c, 2.4, cA), .9, kor(c, 1, cB), L.tapp + LI, 0, 0, 0, 0); }
@@ -531,6 +605,12 @@ function loo(api) {
       sademed(f.x, f.y, z + .1, 7 + r * 6, 3 + r * 1.1, c); motid(f.x, f.y, z, r * .7, 7 + r * 6, c, 1.1, 1.8); if (r > .7) suitsu(f.x, f.y, z + .4 + r * .2, r * .6, 2 + r * 2.4, [.10, .090, .084], 1.5, 1.1, .36, 2.4); valgus(f.x, f.y, z + .6, 2.5 + r * 2.2, c, 1.9, .55);
     },
     suits(f) { const r = num(f.r, .5); suitsu(f.x, f.y, num(f.z, .4), r, 6 + r * 6, varv(f.varv, [.20, .19, .18]), 1.5, .8, .62, 2.5); },
+    /* Vesi keeb parda taga: uppunu tuleb. r raadius, t kestus, l kui pikalt veab vool vahtu −y poole (paat sõidab), suund = kuhu piisad lendavad */
+    keeb(f) { keema(num(f.x, 0), num(f.y, 0), num(f.r, .9), num(f.t, 1.6), .45, num(f.l, 0), 1, 26 * num(f.r, .9), f.suund); },
+    /* Aerulaba jälg: väike keeris ja paar tilka */
+    aerujalg(f) { keema(num(f.x, 0), num(f.y, 0), num(f.r, .45), num(f.t, 1.3), .14, num(f.l, 0), .72, 0); piisad(num(f.x, 0), num(f.y, 0), .12, hulk(5), 1.3, null); },
+    /* Keegi tuleb veest välja: piiskade kroon, veetolm ja vahulaik */
+    sulps(f) { const x = num(f.x, 0), y = num(f.y, 0), r = num(f.r, .8), s = f.suund === undefined ? null : f.suund; keema(x, y, r * 1.15, 1.7, .10, num(f.l, 0), 1, 0); piisad(x, y, r * .30, hulk(16 + 22 * r), 4.1, s, .10); piisad(x, y, r * .55, hulk(10 + 12 * r), 2.4, s, .22); suitsu(x + (s === null ? 0 : Math.cos(s) * r * .3), y + (s === null ? 0 : Math.sin(s) * r * .3), .1, r * .42, 5, veeVarv(x, y), .5, 1.0, .15, 2.0); },
     tolm(f) { const r = num(f.r, .5), c = varv(f.varv, [.30, .25, .19]); suitsu(f.x, f.y, num(f.z, .1), r, 5 + r * 7, c, .85, .45, .5, 2.6); },
     hing(f) {      // vaimud tõusevad rahulikult: üks suurem loor keskel, laiemas ringis veel mõni; nende vahel ainult üksikud kübemed
       const r = num(f.r, .5), c = varv(f.varv, HINGV), z = num(f.z, .3), n = r > .9 ? Math.min(6, 2 + Math.round(r * 1.6)) : 1, a0 = juh() * TAU; for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU, d = n > 1 ? tuppa(f.x, f.y, a, r * vah(.45, .8), .3) : 0, k = n > 1 ? vah(.78, 1.05) : .85 + r * .35, q = kuju(7, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, z - .35, .46 * k, 1.75 * k, vah(1.3, 1.7), c, n > 1 ? .72 : .95); q.vz = vah(.45, .65); q.pysib = .2; if (i) q.t = -i * .05; }
@@ -577,6 +657,19 @@ function loo(api) {
     },
     /* Pillimehe kott tõmbab hinge: kuldne tolm tuleb ümberringi koti poole kokku, lähedal kiiremini */
     hingab(f) { imebV.push({ id: f.id, x: num(f.x, 0), y: num(f.y, 0), z: num(f.z, 1.15), t: num(f.t, 3.5), n: 0 }); if (imebV.length > 4) imebV.shift(); },
+    /* 7. peatükk. Kõik on madalad, pehmed ja alla sekundi: järgmise sammu hoiatus peab olema näha */
+    kolmsammu(f) { if (!(f = kohal(f))) return; const r = num(f.r, 2.2); maha(10, f.x, f.y, r * 1.02, r * 1.02, 0, .52, PAASO, 1, 1, 0); tolmuring(f.x, f.y, r, 9 + r * 4, .46, .30); killud(f.x, f.y, .04, r * .4, 4, api.paevane ? [.20, .17, .13] : [.42, .39, .33], 1.2, 9); },
+    kirstmaha(f) {      // raske asi pandi maha, mitte ei visatud: tolm tuleb külgedelt välja ja vajub
+      if (!(f = kohal(f))) return; const x = f.x, y = f.y; maha(10, x, y, 1.9, 1.9, 0, .66, PAASO, 1, 1.1, 0); tolmuring(x, y, 1.7, 18, .52, .36); api.raputa(.16);
+      for (let i = 0, n = hulk(9); i < n; i++) { const a = juh() * TAU, d = vah(.3, 1.1); osa(x + Math.cos(a) * d, y + Math.sin(a) * d, vah(.3, .9), vah(-.10, .10), vah(-.10, .10), vah(-.12, .02), vah(1.2, 2.2), 0, .3, vah(.012, .020), .008, [.70, .64, .52], .55, [.6, .55, .45], L.tapp + VA, 0, 0, 0, 0, juh() * .4); }
+    },
+    parv(f) {      // parv laskub: suled lendavad üles, pöörlevad ja kaovad õhku, enne kui maani jõuavad
+      if (!(f = kohal(f))) return; const r = num(f.r, 1.7); tolmuring(f.x, f.y, r, 6 + r * 3, .34, .26); for (let i = 0, n = hulk(16); i < n; i++) { const a = (i + juh()) / n * TAU, C = Math.cos(a), D = Math.sin(a), d = tuppa(f.x, f.y, a, r * vah(.15, .75), .2), v = vah(.4, 1.5); osa(f.x + C * d, f.y + D * d, vah(.3, 1.2), C * v - D * .5, D * v + C * .5, vah(.6, 1.8), vah(.8, 1.35), .9, 1.7, vah(.10, .15), vah(.09, .12), SULEV, .95, SULEV, L.leht2 + VA, juh() * TAU, vah(-4.5, 4.5), 0, 0, juh() * .10); }
+    },
+    koitolm(f) {      // kahvatu tiivatolm hõljub nii kaua, kui ta mõjub (t), ja vajub siis
+      if (!(f = kohal(f))) return; const r = num(f.r, 1.5), t = piira(num(f.t, 1), .3, 4), n = hulk(6 + r * 5 * Math.min(t, 2)); for (let i = 0; i < n; i++) { const a = juh() * TAU, d = tuppa(f.x, f.y, a, Math.sqrt(juh()) * r * .85, .2), C = Math.cos(a), D = Math.sin(a); osa(f.x + C * d, f.y + D * d, vah(.15, .9), -D * .22, C * .22, vah(-.05, .10), vah(.8, 1.25), 0, .5, vah(.22, .32), vah(.46, .66), KOIV, api.paevane ? .46 : .26, KOIV, 1 + ((juh() * 3) | 0) + VA, juh() * TAU, vah(-.35, .35), 0, 0, Math.max(0, i / n - .4) / .6 * Math.max(0, t - .6)); }
+      for (let i = 0, m = hulk(14 * Math.min(t, 2)); i < m; i++) { const a = juh() * TAU, d = tuppa(f.x, f.y, a, Math.sqrt(juh()) * r, .1); osa(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, vah(.3, 1.5), vah(-.15, .15), vah(-.15, .15), vah(-.30, -.08), vah(.8, 1.5), 0, .3, vah(.014, .024), .008, [1.5, 1.36, 1.05], .60, [.9, .8, .6], L.tapp + LI, 0, 0, 0, 0, i / m * Math.max(0, t - .5)); }
+    },
     kuldvoru(f) { const q = kuldne(f.id); if (q) { q.kuni = Math.max(q.kuni, q.t + num(f.t, 4)); if (q.e < .2) q.tuleb = 0; } },
     tantsuring(f) {      // sama ringi uus sündmus (raadius kahaneb) ei tee teist ringi: olemasolev läheb sujuvalt uude mõõtu
       let q = null; for (const o of voruV) if (o.on && o.liik === 2 && o.ku < 0 && Math.hypot(o.x - f.x, o.y - f.y) < Math.max(1.5, o.r * .6)) q = o; const r = Math.max(.6, num(f.r, 3)), t = num(f.t, .6); if (!q) { q = voru(2, f.x, f.y, r, KULLAV, num(f.id, 0)); q.r = r; } q.siht = r; q.sx = f.x; q.sy = f.y; q.kestus = q.t + t; if (f.varv) pc(q, varv(f.varv));
@@ -638,7 +731,7 @@ function loo(api) {
       else if (l === 'kylm') for (let i = 0, n = hulk(6); i < n; i++) osa(x + vah(-.1, .1), y + vah(-.1, .1), 1.15 + vah(-.12, .12), vah(-.8, .8), vah(-.8, .8), vah(-.4, .7), vah(.28, .5), 0, 2.4, .05, .014, kor(c, 2.2, cA), .9, kor(c, 1, cB), L.taht + LI, juh() * TAU, vah(-3, 3), 0, 0);
       motid(x, y, 1, .2, 6, c, .5, .8); valgus(x, y, 1.2, 3.4, c, 1.3, .3);
     },
-    samm(e) { const p = e.pind; if (!p) return; if (p === 'rabavesi' || p === 'meri' || p === 'muda' || p === 'turvas' || p === 'adru') pritsmed(e.x, e.y, .05, 3, 1.1, [.09, .08, .07], null, .6); else if (p !== 'vaip' && p !== 'parkett' && p !== 'muru' && p !== 'sammal') suitsu(e.x, e.y, .03, .07, 1, [.28, .24, .19], .60, .10, .16, 3); },
+    samm(e) { const p = e.pind; if (!p) return; if (p === 'meri') piisad(e.x, e.y, .10, hulk(4), 1.5, null); else if (p === 'rabavesi' || p === 'muda' || p === 'turvas' || p === 'adru') pritsmed(e.x, e.y, .05, 3, 1.1, [.09, .08, .07], null, .6); else if (p !== 'vaip' && p !== 'parkett' && p !== 'muru' && p !== 'sammal') suitsu(e.x, e.y, .03, .07, 1, [.28, .24, .19], .60, .10, .16, 3); },
     murdus(e) { killud(e.x, e.y, .8, .4, 14, [.7, .68, .6], 3, 8); sademed(e.x, e.y, 1, 12, 4.2, VALGE); const q = kuju(2, e.x, e.y, 1.05, 1.15, 1.15, .34, VALGE, .62, .45); q.nihe = 1.4; valguslaine(e.x, e.y, 2.6, [1, .92, .78], 2.2, .55); api.valgusta(.10); },
     hyyti(e) { const m = viimS && viimS.me; if (!m) return; for (let i = 0; i < 3; i++) valguslaine(m.x, m.y, 5 + i * 3, e.ok ? KULD : HELE, (e.ok ? 3 : 1.3) - i * .5, 1 + i * .3, i * .16); if (e.ok) { kuju(3, m.x, m.y, 0, 1.3, 8, 1.35, KULD, 1).nihe = -.6; keeris(m, KULD, 3, .85, .40, 3, 1.4, 18, 1); valgus(m.x, m.y, 1.5, 9, KULD, 2.4, 1.3); api.valgusta(.12); api.raputa(.5); } },
     /* Koju ja tagasi (koju.js): jalge ees maas hõõgub nael, iga hüüd jookseb valguslainena üle maa, minek ja tulek on valguse sambas. Maha ei joonistata midagi: maapind ainult lööb helendama (omanik 25.12: endised ringid katsid maa kinni) */
@@ -660,7 +753,7 @@ function loo(api) {
   let soe = 0;         // esimesed kaadrid pärast ala vahetust joonistavad iga šeideriga midagi nähtamatut, et esimene löök ei hakiks
   fx.puhasta = () => { for (const o of iilV) o.on = o.jn = 0; soe = 3; for (const a of [maaV, kujuV, lintV, valV, sabaV]) for (const q of a) q.on = 0; for (let i = 0; i < N; i++) os[i * OS + 3] = -1e6; on0 = 0; onN = N; oi = 0; lasuS.clear(); };
 
-  { const p = fx.puhasta; fx.puhasta = () => { p(); for (const q of ohuV) q.on = 0; for (const q of keerV) q.on = 0; for (const a of [voruV, libV, kuldV]) for (const q of a) q.on = 0; sonaR.q = null; imebV.length = 0; }; }
+  { const p = fx.puhasta; fx.puhasta = () => { p(); keebN = 0; for (const q of keebV) q.on = 0; for (const q of ohuV) q.on = 0; for (const q of keerV) q.on = 0; for (const a of [voruV, libV, kuldV]) for (const q of a) q.on = 0; sonaR.q = null; imebV.length = 0; }; }
 
   /* ================= Kaader ================= */
   const lasuS = new Map(); let leegiAeg = 0, tempel = 0;
@@ -738,9 +831,14 @@ function loo(api) {
   }
   /* ---------- Lasud ---------- */
   const LASK = { tulekera: { r: .34, c: LEEKV, v: 5.2, liik: 5 }, pikne: { r: .34, c: LIIK.pikne, v: 4, liik: 6 }, myrk: { r: .20, c: MYRKV, v: 2.2, liik: 5 }, hing: { r: .26, c: HINGV, kuriC: [.84, .38, .95], v: 3, liik: 7 }, jaanool: { c: [.55, .82, 1], v: 3 } };
+  /* Lask, mis on asi (l.asi: mööda maad libisev kirst): pildi paneb mootor.js (kogu), siin on vari ja tolm, mida ta kannab */
+  function libiseb(o, q, l, vx, vy) {
+    const C = l > .01 ? vx / l : 1, D = l > .01 ? vy / l : 0; mpane(0, o.x, o.y, 1.05, .55, Math.atan2(D, C), 0, HELE, .55, 0, 0, 0, 0); if (l < .5 || q.os < .06) return; q.os = 0; const w = vah(-.42, .42), b = -vah(.6, 1.0);
+    osa(o.x + C * b - D * w, o.y + D * b + C * w, .06, C * l * .12 - D * w * .8, D * l * .12 + C * w * .8, vah(.10, .40), vah(.40, .75), .3, 1.8, .10, vah(.30, .46), paas(), .42, paas(), 1 + ((juh() * 3) | 0) + VA, juh() * TAU, vah(-.8, .8), 0, 0);
+  }
   function lasud(S, dt) {
     const A = S && S.lasud; tempel++; if (A) for (let i = 0; i < A.length; i++) {
-      const o = A[i]; let q = lasuS.get(o.id); if (!q) { q = { x: o.x, y: o.y, z: o.z, vana: 0, os: 0, tempel: 0, saba: 0 }; lasuS.set(o.id, q); } q.x = o.x; q.y = o.y; q.z = o.z == null ? 1 : o.z; q.tempel = tempel; q.vana += dt; q.os += dt; const k = o.k, D = LASK[k], c = o.varv ? varv(o.varv) : D ? o.kuri && D.kuriC || D.c : KULD; let vx = o.vx || 0, vy = o.vy || 0, vz = o.vz || 0; const l = Math.hypot(vx, vy, vz); if (l < .01) { vx = Math.cos(o.suund || 0); vy = Math.sin(o.suund || 0); vz = 0; } else { vx /= l; vy /= l; vz /= l; } const x = q.x, y = q.y, z = q.z; mpane(0, x, y, .22, .22, 0, 0, c, .35, 0, 0, 0, 0);
+      const o = A[i]; let q = lasuS.get(o.id); if (!q) { q = { x: o.x, y: o.y, z: o.z, vana: 0, os: 0, tempel: 0, saba: 0 }; lasuS.set(o.id, q); } q.x = o.x; q.y = o.y; q.z = o.z == null ? 1 : o.z; q.tempel = tempel; q.vana += dt; q.os += dt; const k = o.k, D = LASK[k], c = o.varv ? varv(o.varv) : D ? o.kuri && D.kuriC || D.c : KULD; let vx = o.vx || 0, vy = o.vy || 0, vz = o.vz || 0; const l = Math.hypot(vx, vy, vz); if (o.asi) { libiseb(o, q, l, vx, vy); continue; } if (l < .01) { vx = Math.cos(o.suund || 0); vy = Math.sin(o.suund || 0); vz = 0; } else { vx /= l; vy /= l; vz /= l; } const x = q.x, y = q.y, z = q.z; mpane(0, x, y, .22, .22, 0, 0, c, .35, 0, 0, 0, 0);
       if (k === 'nool' || k === 'polt' || k === 'okas') { const p = k === 'nool' ? .48 : k === 'polt' ? .30 : .22; pt(0, x - vx * p, y - vy * p, z - vz * p); pt(1, x + vx * p, y + vy * p, z + vz * p); lindiks(k === 'okas' ? 5 : 4, 2, k === 'okas' ? 6 : 11, k === 'okas' ? 0 : 11, 0, k === 'okas' ? [.30, .22, .10] : c, 1, i, 0); if (k !== 'okas') { pt(0, x - vx * .3, y - vy * .3, z - vz * .3); pt(1, x - vx * 1.25, y - vy * 1.25, z - vz * 1.25); lindiks(1, 2, 5, 0, 0, o.kuri ? [1, .45, .3] : [.8, .78, .7], .28, i, 0); } }
       else if (k === 'kuul') { pt(0, x + vx * .12, y + vy * .12, z); pt(1, x - vx * 1.5, y - vy * 1.5, z); lindiks(1, 2, 7, 0, 0, KULD, .9, i, 0); kpane(2, x, y, z, .16, .16, 0, KULD, 1.4, 2, .9, 0, 1); }
       else if (k === 'jaanool') { for (let m = 0; m < 9; m++) { const u = -.55 + m * .125; pt(m, x + vx * u, y + vy * u, z + vz * u); } lindiks(6, 9, 1, 0, 9, c, 1, o.id % 7, 0); kpane(2, x, y, z, .55, .55, 0, c, .42, .1, .7, 0, 1); if (q.os > .032) { q.os = 0; if (juh() < .6) osa(x - vx * .3, y - vy * .3, z, vah(-.25, .25), vah(-.25, .25), vah(-.2, .2), vah(.35, .7), .4, 1, .05, .20, [.50, .64, .76], .30, [.45, .56, .66], 1 + ((juh() * 3) | 0) + VA, juh() * TAU, vah(-1, 1), 0, 0); else osa(x - vx * .3, y - vy * .3, z, vah(-.5, .5), vah(-.5, .5), vah(-.1, .6), vah(.3, .6), 4, .8, .022, .006, [c[0] * 3, c[1] * 3, c[2] * 3], 1, c, L.taht + LI, 0, 2, 0, 1); } }
@@ -931,7 +1029,7 @@ function loo(api) {
     vn = 0; ohud(dt); keerised(dt);
     for (const q of maaV) { if (!q.on) continue; q.t += dt; if (q.t >= q.kestus) { q.on = 0; continue; } if (q.t < 0) continue; const t = q.t / q.kestus, e = q.liik < 10 || q.liik === 17 || q.liik === 19 ? Math.min(1, (q.kestus - q.t) / Math.min(q.liik < 10 ? 3 : .35, q.kestus * .4)) : 1, g = q.kasv ? .35 + .65 * Math.min(1, q.t / q.kasv) : 1; mpane(q.liik, q.x, q.y, q.rx, q.ry, q.suund, q.liik < 10 || q.liik === 17 || q.liik === 19 ? g : t, q.c, q.tug * e, q.a, q.b, q.liik === 2 ? kuum(q.t) : q.g, q.seeme); if (q.liik === 2 && q.t < 6) soed(q, dt); }
     olendid(S, dt); leiud(S, dt); alad(S, dt); lindid(dt); lasud(S, dt); sabad(dt, S); vorud(S, dt); lavid(S, dt);
-    iilid(dt);
+    iilid(dt); keebSamm(dt);
     for (const q of kujuV) { if (!q.on) continue; q.t += dt; if (q.t >= q.kestus) { q.on = 0; q.vz = 0; continue; } if (q.t < 0) continue; const t = q.t / q.kestus; if (q.liik === 4) { const o = api.vis.get(q.id); if (o) { q.x = o.x; q.y = o.y; q.z = o.z; } kpane(4, q.x, q.y, q.z - .12, q.w, q.h, Math.min(1, q.t / .42), q.c, q.tug * (o && !o.peidus ? o.alfa : 0) * piira((q.kestus - q.t) / .35, 0, 1), 0, 1, q.seeme, 0); continue; } if (q.vz) q.z += q.vz * dt; const kesk = q.liik === 5 || q.liik === 6 || q.liik === 8 || q.liik === 2 || q.liik === 14 || q.liik === 15; kpane(q.liik, q.x, q.y, q.z, q.w * (q.liik === 5 ? .6 + t * .7 : 1), q.h * (q.liik === 5 ? .6 + t * .7 : 1), t, q.c, q.tug * (q.pysib ? piira(q.t / .15, 0, 1) * piira((q.kestus - q.t) / .3, 0, 1) * (.45 + .55 * Math.min(1, q.t / q.pysib)) : q.liik === 8 || q.liik === 3 ? 1 : 1 - t * t), q.a, q.nihe, q.seeme, kesk ? 1 : 0); }
     // põlevad tõrvikud, lõkked ja kumad
     const me = S && S.me; for (let i = 0; i < A.leegid.length; i++) { const q = A.leegid[i], tk = q.toas ? B.majaK(q.toas) : 1; if (tk < .02 || me && !B.teadaKoht(q.x, q.y)) continue; const f = B.virve(q.seeme, .25), m = q.m; if (q.liik === 13) { const k = (q.sein >= 0 ? piira((A.seinH[q.sein] - 1.2) / .9, 0, 1) : 1) * tk; if (k > 0) { kpane(13, q.x, q.y, q.z, m * .42, m * (.92 + .12 * f), 0, LEEKV, k, 0, 1.1 + (q.d - q.x + q.y), q.seeme, 0); kpane(2, q.x, q.y, q.z + m * .4, m * 2.4, m * 2.4, 0, q.v, .34 * f * k, .12, 1.3, 0, 1); } continue; } if (q.liik) { kpane(21, q.x, q.y, q.z - m * .12, m * .60, m * 1.80 * (.88 + .12 * f), 0, LEEKV, .95 * tk, 1, q.nihe || .55, q.seeme * 7, 0); kpane(21, q.x, q.y, q.z - m * .11, m * .50, m * 1.10, 0, LEEKV, .80 * tk, .45, q.nihe ? q.nihe + .2 : .8, q.seeme * 7 + 3.3, 0); } else kpane(0, q.x, q.y, q.z - m * .08, m * .44, m * 1.5 * (.85 + .15 * f), 0, LEEKV, .68 + .28 * f, 0, .75, q.seeme, 0); kpane(2, q.x, q.y, q.z + m * .35, m * 2.6, m * 2.6, 0, LEEKV, .42 * f * tk, 0, q.nihe ? q.nihe + .3 : 1.2, 0, 1); if (q.nihe) continue; if (juh() < dt * (q.liik ? 7 : 2.4)) osa(q.x + vah(-.1, .1) * m, q.y + vah(-.1, .1) * m, q.z + m * .3, vah(-.25, .25), vah(-.25, .25), vah(.7, 1.7), vah(.6, 1.4), -.2, .5, .020, .006, [3, 1.1, .25], 1, [1.4, .25, .05], L.tapp + LI, 0, 0, 0, 0); if (q.liik && juh() < dt * 2.2) osa(q.x, q.y, q.z + m, vah(-.1, .1), vah(-.1, .1), .8, 2, 0, .3, .16, .6, [.07, .065, .06], .28, [.07, .065, .06], L.suits3 + VA, juh() * TAU, .3, 0, 0); }
@@ -945,6 +1043,7 @@ function loo(api) {
       paku(q.x, q.y, Math.max(.35, q.z), q.r, q.c[0] * e, q.c[1] * e, q.c[2] * e, .1, 0, .3);
     }
     for (const q of lintV) if (q.on && q.liik === 3 && q.e > .02) { const e = q.e * api.TUG * .5, X = sega(q.x, q.x2, q.ots), Y = sega(q.y, q.y2, q.ots); paku(X, Y, Math.max(.4, sega(q.z, q.z2, q.ots)), 3, q.c[0] * e, q.c[1] * e, q.c[2] * e, .1, 0, .3); paku((q.x + X) / 2, (q.y + Y) / 2, 1, 2.8, q.c[0] * e * .7, q.c[1] * e * .7, q.c[2] * e * .7, .1, 0, .3); }      // kiir valgustab nii kaua, kui ta kestab
+    if (jarvA && jarvN >= 1) { const t = jarvA, e = api.TUG * .22 * Math.sqrt(jarvN / 300), r = Math.max(num(t.rx, 5), num(t.ry, 5)); paku(t.x, t.y, 1.1, r * 1.55, e, e * .74, e * .42, r * .5, 0, .8); }      // liblikate kuma kallastel
     if (!S) return; const T2 = api.TUG; if (S.lasud) for (let i = 0; i < S.lasud.length; i++) { const o = S.lasud[i], D = LASK[o.k], v = o.valgus; if (v && v.r) { const c = v.v || KULD; paku(o.x, o.y, v.h || o.z || 1, v.r, c[0] * T2 * .7, c[1] * T2 * .7, c[2] * T2 * .7, .05, 0, .2); } else if (D) { const e = T2 * .62 * api.virve(o.id, .3); paku(o.x, o.y, o.z || 1, D.v, D.c[0] * e, D.c[1] * e, D.c[2] * e, .05, 0, .2); } }
     if (S.alad) for (let i = 0; i < S.alad.length; i++) { const o = S.alad[i], poleb = o.k === 'tuli' || o.olek === 'poleb', t = o.t || 0, e = pehme(t / .22) * pehme(((o.kestus || 1e9) - t) / .5) * T2; if (poleb) { const f = e * .75 * api.virve(o.id || i, .3); paku(o.x, o.y, .7, o.r * 1.4 + 2.2, f, f * .42, f * .12, .05, 0, .4); } else if (o.k === 'pyha') paku(o.x, o.y, .5, o.r + 1.6, e * .32, e * .22, e * .10, .05, 0, .4); else if (o.k === 'myrk') paku(o.x, o.y, .4, o.r + 1, e * .07, e * .16, e * .03, .05, 0, .4); else if (o.k === 'jaa') paku(o.x, o.y, .4, o.r + 1, e * .05, e * .11, e * .16, .05, 0, .4); else if (o.k === 'needus') { const c = o.varv ? varv(o.varv) : NEEDV; paku(o.x, o.y, .5, o.r + 1, c[0] * e * .14, c[1] * e * .14, c[2] * e * .14, .05, 0, .4); } }
     if (S.maas) for (let i = 0; i < S.maas.length; i++) { const o = S.maas[i], h = o.ese ? o.h || o.ese.h || 0 : 0; if (h >= 3) { const c = HV[h], e = T2 * (.20 + (h - 3) * .07) * pehme((o.t == null ? 9 : o.t) / .5); paku(o.x, o.y, .5, 2.2 + (h - 3) * .8, c[0] * e, c[1] * e, c[2] * e, .05, 0, .3); } }
@@ -1019,10 +1118,25 @@ function loo(api) {
   };
   const joonistaIilid = () => { if (jn < 3 && !soe) return; const P = api.P.iil; gl.useProgram(P.p); gl.bindVertexArray(vo.rada.v); if (jn < 3) { jf.fill(0, 0, 32); jn = 4; } api.laadi(vo.rada, jf, jn); for (const o of iilV) { const n = o.jn || (soe ? 4 : 0); if (n < 3) continue; gl.uniform4f(P.u.uIil, o.c[0], o.c[1], o.c[2], 0); gl.drawArrays(gl.TRIANGLE_STRIP, o.jn ? o.j0 : 0, n); M.info.joonistusi++; } };
 
+  /* ---------- Tähejärv ja linnud ---------- */
+  let jarvA = null, jarvN = 0, jarvVesi = 0, jarvAeg = 0; const jarvArv = t => piira(Math.round(num(t.n, 0)), 0, 300);
+  function jarv() {      // mitu tähte praegu on: kohale jõudes kõik kohe, hiljem süttivad uued ühekaupa
+    const A = api.A, t = A && A.ala.tahed; if (!t) { jarvA = null; return null; } const n = jarvArv(t); if (jarvA !== t) { jarvA = t; jarvN = n; jarvVesi = A.vesi >= 0 && api.kaldaAt(t.x, t.y) > .3 ? 1 : 0; } else if (jarvAeg !== api.aeg) { const v = piira(api.aeg - jarvAeg, 0, .1) * 1.4; jarvN = n > jarvN ? Math.min(n, jarvN + v * Math.max(1, (n - jarvN) * .25)) : Math.max(n, jarvN - v * 8); } jarvAeg = api.aeg; return t;
+  }
+  const jarvNaha = (t, z) => { const X = (t.x + t.y) * PX, Y = (t.x - t.y) * PY, r = Math.hypot(num(t.rx, 5), num(t.ry, num(t.rx, 5))) * 1.15; return !(X + r * PX < api.ix0 || X - r * PX > api.ix1 || Y + r * PY < api.iy0 || Y - r * PY - z * PZ > api.iy1); };
+  function joonistaJarv(liik) {
+    const t = jarvA; if (!t || !jarvNaha(t, liik === 2 ? 3 : 0)) return; const n = liik === 0 ? 1 : liik === 1 ? Math.ceil(jarvN) : Math.ceil(jarvN / 4 / (api.kv.osakesi < 2000 ? 2 : 1)); if (!n) return; const p = fx.alaks(api.A.ala).tahed; if (!p) return;
+    gl.useProgram(p.p); gl.bindVertexArray(api.tyhi); api.seo(3, api.A.tVesi); gl.uniform4f(p.u.uJarv, t.x, t.y, num(t.rx, 5), num(t.ry, num(t.rx, 5))); gl.uniform4f(p.u.uTahed, liik, jarvN, jarvVesi, 0); if (p.u.uVNihe) gl.uniform1f(p.u.uVNihe, api.A.ala.uputus ? .25 : .62); api.kopeeri(n);
+  }
+  function joonistaLinnud() {
+    const l = api.A.ala.linnud; if (!l || !(l.n > 0)) return; const r = num(l.r, 8) * 1.3, X = (l.x + l.y) * PX, Y = (l.x - l.y) * PY; if (X + r * 45.3 < api.ix0 || X - r * 45.3 > api.ix1 || Y + r * 22.7 - 4 * PZ < api.iy0 || Y - r * 22.7 - 13 * PZ > api.iy1) return; const p = fx.alaks(api.A.ala).linnud; if (!p) return;
+    gl.useProgram(p.p); gl.bindVertexArray(api.tyhi); gl.uniform4f(p.u.uParv, l.x, l.y, num(l.r, 8), 0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 12, Math.min(80, Math.round(l.n))); M.info.joonistusi++;
+  }
+
   /* ================= Joonistamine ================= */
   const korgem = (m, a, n) => { gl.bindVertexArray(m.v); api.laadi(m, a, n); };
   fx.maas = () => {
-    const P = api.P, A = api.A;
+    const P = api.P, A = api.A; if (jarv()) { joonistaJarv(0); joonistaJarv(1); }
     if (mn) { gl.useProgram(P.maafx.p); api.seo(2, A.tPind); api.seo(3, A.tVesi); gl.uniform1f(P.maafx.u.uVNihe, A.ala.uputus ? .25 : .62); korgem(vo.maafx, mf, mn); api.kopeeri(mn); }
     if (soe > 0 && !vn) { vf.fill(0, 0, 16); vn = 1; } if (vn) { gl.useProgram(P.maavalgus.p); api.seo(2, A.tPind); gl.bindVertexArray(maaB.v); api.laadi(maaB, vf, vn); gl.blendFunc(gl.DST_COLOR, api.paevane ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); gl.uniform1f(P.maavalgus.u.uKorda, 1); api.kopeeri(vn); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(P.maavalgus.u.uKorda, 0); api.kopeeri(vn); }      // enne valgustab maad, siis liidab helenduse
     if (rn) { fx.voruks(); const p = api.P.voru; if (p) { gl.useProgram(p.p); api.seo(2, A.tPind); gl.bindVertexArray(maaB.v); api.laadi(maaB, rf, rn); api.kopeeri(rn); } }
@@ -1030,10 +1144,10 @@ function loo(api) {
   fx.peegeldus = () => { if (!kn) return; const P = api.P; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.useProgram(P.kuma.p); gl.uniform1f(P.kuma.u.uPeegelda, 1); korgem(vo.kuma, kf, kn); api.kopeeri(kn); gl.depthMask(true); };
   /* Kui kergesti hüppab piisk maast tagasi: 0 = muru ja vesi, mis piisa ära neelavad */
   const MARG = { muda: .62, tee: .5, munakivi: .55, laudtee: .5, kruus: .3, adru: .3, turvas: .25, liiv: .2, muld: .2, pold: .15, kiriku: .5, krypt: .5, ruudud: .6, raudplaat: .6, parkett: .4, tellis: .4, klaas: .7, taevapind: .5 }, marg = new Float32Array(8); let margA = null;
-  const ILM = { vihm: [0, 1250, 1], lehed: [1, 46, 1], tuhk: [2, 150, 1], lumi: [3, 260, 1], sademed: [4, 90, 1], tolm: [5, 130, 1], oied: [6, 120, 1] };
+  const ILM = { vihm: [0, 1250, 1], lehed: [1, 46, 1], tuhk: [2, 150, 1], lumi: [3, 260, 1], sademed: [4, 90, 1], tolm: [5, 130, 1], oied: [6, 120, 1], suled: [7, 34, 1] };
   fx.peal = () => {
     const P = api.P; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); api.seo(15, tx.leht); if (soe > 0) { soe--; if (ln < 3) { lf.fill(0, 0, 48); ln = 4; } if (!kn) { kf.fill(0, 0, 16); kn = 1; } }
-    joonistaIilid();
+    joonistaIilid(); if (jarvA) joonistaJarv(2); if (api.A.ala.linnud) joonistaLinnud();
     if (ln > 2) { gl.useProgram(P.lint.p); gl.bindVertexArray(vo.lint.v); api.laadi(vo.lint, lf, ln); gl.drawArrays(gl.TRIANGLE_STRIP, 0, ln); M.info.joonistusi++; }
     if (kn) { gl.useProgram(P.kuma.p); gl.uniform1f(P.kuma.u.uPeegelda, 0); korgem(vo.kuma, kf, kn); api.kopeeri(kn); }
     // osakesed: saadame ainult uued

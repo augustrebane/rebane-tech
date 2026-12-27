@@ -722,6 +722,40 @@ ef2('x_pillimees', 4.2, -17, r => { r.pillist('roog', 55, { d: 2.9, g: 0, lp: 13
 /* Viimane sõna. sona_ring: kaks sekundit hinge kinni, dominant kasvab (2, 5 ja 7); sona: viisile kogu aeg puudunud 3–1, teine noot jääb pooleks ja edasi on vaikus (H vaigistab ka tausta) */
 ef2('sona_ring', 2.1, -25, r => { for (const [m, g] of [[57, 0], [62, -1], [66, -4], [69, -5]]) r.pillist('ohh', m, { g, d: 2.05, lp: 1800, e: [[0, 0], [.7, .22], [1.6, .7], [2, 1], [2.05, 0]] }); r.salv('t_ohe#1', { k: 6, g: -6, d: 2, tagur: 1, e: [[0, 0], [1.9, 1], [2, 0]] }); }, { vaheldus: 0, kaja: 2 });
 ef2('sona', 1.3, -18, r => { pillilt(r, [[71, 0, .36]]); r.pillist('sormiline', 67, { t: .36, d: .19, a: .004, v: .004 }).pillist('roog', 55, { d: .55, g: -7, lp: 1500, a: .03, v: .004 }).salv('riie#0', { t: .8, k: -8, g: -16, lp: 1100 }); }, { vaheldus: 0, kaja: 3 });
+/* ---------- 7. peatükk ----------
+   Linnuparv: palju tiibu korraga, üks lind ei kosta. parv: laskub või lendab lahti */
+const tiivad = (r, t, d, n, g, k) => { for (let i = 0; i < n; i++) r.salv(yks(r, 't_nahkhiir', 2), { t: t + d * (i + r.rnd() * .8) / n, k: k + r.rnd.v(-3, 2), g: g - r.rnd() * 5, lp: 2100, d: .5, a: .02, v: .15 }); return r; };
+ef2('parv', 1.5, -27, r => { tiivad(r, 0, .8, 9, 0, -7); r.salv('t_lint#1', { t: .05, k: -8, g: -1, lp: 3000, d: 1.3, a: .15, v: .5 }).salv(yks(r, 'riie', 3), { t: .1, k: -9, g: -4, lp: 1500, a: .08, v: .3 }).salv(yks(r, 'mooda', 3), { k: -8, g: -6, lp: 1200 }); }, { v: 3, vaheldus: .06 });
+ef2('h_linnuparv', 1.6, -28, r => { tiivad(r, .1, 1, 7, -2, -5); r.salv('t_kajakas#0', { t: .2, k: -2, g: -8, lp: 2400, d: 1.2, a: .1, v: .4 }); }, { v: 2, kaja: 2 });
+ef2('r_linnuparv', .8, -27, r => { tiivad(r, 0, .5, 6, 0, -4); }, { v: 3 });
+ef2('v_linnuparv', .5, -28, r => { tiivad(r, 0, .2, 3, 0, -2); r.salv('t_lint#0', { k: -4, g: -5, lp: 4000, d: .35, v: .2 }); }, { v: 3 });
+ef2('x_linnuparv', 2, -25, r => { tiivad(r, 0, 1, 8, 0, -7); for (let i = 0; i < 5; i++) r.salv(yks(r, 's_muru', 4), { t: .7 + i * .16 + r.rnd() * .06, k: -4, g: -5 - i, lp: 2200 }); r.salv('t_lint#2', { t: .5, k: -9, g: -4, lp: 2600, d: 1.4, a: .2, v: .7 }); }, { v: 2 });
+/* Kirstuvalvaja: villane kuub, puust kaas ja vana väsimus */
+const puumats = (r, t, g, k) => r.salv(yks(r, 'm_puu', 3), { t, k: k - 6, g, lp: 1500 }).salv('maandus#0', { t: t + .004, k: k + 2, g: g - 2, lp: 800, d: .5, v: .3 }).salv(yks(r, 's_puit', 4), { t: t + .01, k: k - 6, g: g - 1, lp: 1000 });
+ef2('h_kirstuvalvaja', 1.8, -25, r => { ohkab(r, 0, 1.1, -4, [[0, 0], [.4, 1], [1.1, 0]], [[0, 'o'], [1.1, 'm']]); r.salv('t_kriiks#1', { t: .5, k: -8, g: -6, lp: 1300, d: .9, v: .3 }); puumats(r, 1.15, -5, 0); }, { v: 2, kaja: 2 });
+ef2('r_kirstuvalvaja', 1, -24, r => { ohkab(r, 0, .7, -3, [[0, 0], [.4, 1], [.7, 0]], [[0, 'u'], [.7, 'O']]); r.salv('riie#1', { t: .1, k: -6, g: -3, lp: 1700 }).salv('t_kriiks#2', { t: .3, k: -5, g: -9, lp: 1500, d: .5, v: .2 }); }, { v: 2 });
+ef2('kaas_maha', 1.6, -18, r => { puumats(r, 0, 1, -1); r.salv('s_kivi#1', { t: .01, k: -7, g: -1, lp: 900 }).salv('s_kruus#0', { t: .06, k: -3, g: -9 }); for (const [t, g] of [[.55, -9], [1, -11]]) r.salv('t_kriiks#0', { t, k: -9, g, lp: 1300, d: .4, a: .05, v: .15 }); }, { v: 2 });
+ef2('v_kirstuvalvaja', .5, -26, r => { ohkab(r, .01, .42, -3, [[0, 0], [.02, 1], [.42, 0]], [[0, 'O'], [.42, 'u']]); r.salv(yks(r, 'riie', 3), { k: -5, g: -6, lp: 1700 }); }, { v: 3 });
+ef2('x_kirstuvalvaja', 2.1, -22, r => { ohkab(r, 0, 1.4, -4, [[0, 0], [.05, 1], [.5, .7], [1.4, 0]], [[0, 'o'], [.8, 'u'], [1.4, 'm']], 1); vajub(r, .4, 1); puumats(r, .75, -2, -2); vajub(r, .95, 2); }, { v: 2 });
+/* Kasukakoi: pehme karvane tiib. koitolm: kahvatu tolm, mis teeb uniseks (langev heli, ohk kaob ära) */
+ef2('koitolm', 1.8, -32, r => { r.salv('o_udukate#0', { k: -3, g: -2, lp: 1700, d: 1.6, a: .1, v: .6 }).salv('riie#2', { k: -8, g: -4, lp: 1400, a: .05, v: .3 }); for (const [m, t, g] of [[81, .06, -7], [76, .26, -8], [74, .5, -10]]) r.pillist('flaz', m, { t, g, lp: 2200, a: .05, d: 1, v: .7, viip: [[0, 0], [1, -.7]] }); }, { v: 2, kaja: 2, vaheldus: .03 });
+ef2('h_kasukakoi', 1, -32, r => { r.salv(yks(r, 't_nahkhiir', 2), { k: -10, g: 0, lp: 1200, a: .04, v: .3 }).salv(yks(r, 'riie', 3), { t: .1, k: -10, g: -3, lp: 1200, a: .08, v: .3 }); }, { v: 3 });
+ef2('v_kasukakoi', .45, -29, r => { r.salv(yks(r, 'riie', 3), { k: -3, g: 0, lp: 2000 }).salv(yks(r, 't_nahkhiir', 2), { k: -5, g: -4, lp: 1800, d: .35, v: .2 }); }, { v: 3 });
+ef2('x_kasukakoi', 1.2, -27, r => { r.salv(yks(r, 't_nahkhiir', 2), { k: -9, g: 0, lp: 1500 }).salv('o_udukate#0', { t: .08, k: -5, g: -4, lp: 1200, d: 1, a: .1, v: .5 }).salv(yks(r, 'riie', 3), { t: .35, k: -8, g: -3, lp: 1400 }); }, { v: 2 });
+/* Uneskõndija: hingab magaja kombel, tekk lohiseb järel */
+ef2('h_uneskondija', 2.4, -28, r => { ohkab(r, 0, 1, -1, [[0, 0], [.7, 1], [1, 0]], [[0, 'm'], [1, 'O']], -3); ohkab(r, 1.1, 1.2, -3, [[0, 0], [.2, 1], [1.2, 0]], [[0, 'O'], [1.2, 'u']]); r.salv('riie#0', { t: .6, k: -11, g: -3, lp: 1100, a: .2, v: .5 }); }, { v: 2, kaja: 2 });
+ef2('v_uneskondija', .6, -29, r => { ohkab(r, .01, .5, 0, [[0, 0], [.05, 1], [.5, 0]], [[0, 'm'], [.5, 'O']]); r.salv(yks(r, 'riie', 3), { k: -4, g: -5, lp: 2000 }); }, { v: 3 });
+ef2('x_uneskondija', 2.2, -26, r => { vajub(r, .15, 0); r.salv('riie#1', { t: .35, k: -10, g: 1, lp: 1300, a: .05, v: .4 }); ohkab(r, .7, 1.4, -2, [[0, 0], [.3, 1], [1.4, 0]], [[0, 'a'], [.6, 'o'], [1.4, 'm']], 1); }, { v: 2, kaja: 2 });
+/* Kirstukandja. kolmsammu: üks raske samm paeplaadil, kirst nagiseb; kirstmaha: kirst pannakse maha, mitte ei kuku, ja vanamees hingab välja */
+ef2('kolmsammu', 1, -21, r => { r.salv(yks(r, 's_kivi', 4), { k: -9, g: 2, lp: 900 }).salv(yks(r, 's_tee', 4), { t: .012, k: -10, g: 1, lp: 600 }).salv('maandus#0', { k: -2, g: -2, lp: 600, d: .5, v: .3 }).salv('t_kriiks#' + (r.rnd() < .5 ? 0 : 2), { t: .08, k: -9, g: -10, lp: 1200, d: .5, a: .05, v: .2 }); }, { v: 3, vaheldus: .03 });
+ef2('kirstmaha', 2.8, -20, r => { r.salv('t_kriiks#1', { k: -10, g: -5, lp: 1200, d: .7, a: .1, v: .2 }); puumats(r, .42, 0, -4); puumats(r, .66, -5, -2); r.salv('s_kruus#1', { t: .46, k: -5, g: -9, lp: 2200 }); ohkab(r, .95, 1.6, -5, [[0, 0], [.35, 1], [1.6, 0]], [[0, 'a'], [.7, 'o'], [1.6, 'm']], -2); }, { kaja: 2, vaheldus: .02 });
+ef2('h_kandja', 2.6, -18, r => { for (const [t, g] of [[0, 0], [.7, 0], [1.4, 2]]) r.salv('s_kivi#1', { t, k: -10, g, lp: 800 }).salv('maandus#0', { t, k: -4, g: g - 1, lp: 500, d: .6, v: .4 }); r.pillist('tsello', 43, { t: 1.4, d: 1.1, g: -5, lp: 800, a: .15, v: .5 }).salv('t_kriiks#1', { t: .9, k: -11, g: -8, lp: 1100, d: .8, a: .1, v: .3 }); }, { kaja: 3, vaheldus: 0 });
+ef2('d_kandja', 2.6, -15, r => { for (const [t, g] of [[0, 0], [.35, 1], [.7, 3]]) r.salv('maandus#1', { t, k: -4, g, lp: 700 }).salv('s_kivi#0', { t, k: -9, g, lp: 900 }); r.pillist('tsello', 43, { t: .7, d: 1.7, g: -2, lp: 1000, a: .05, v: .7 }).pillist('tsello', 50, { t: .72, d: 1.5, g: -6, lp: 1200, a: .1, v: .7 }); ohkab(r, .75, 1.2, -6, [[0, 0], [.1, 1], [1.2, 0]], [[0, 'O'], [1.2, 'u']], -4); }, { kaja: 3, vaheldus: 0 });
+ef2('r_kandja', 1, -23, r => { ohkab(r, 0, .8, -6, [[0, 0], [.5, 1], [.8, 0]], [[0, 'u'], [.8, 'o']]); r.salv('t_kriiks#2', { t: .2, k: -9, g: -5, lp: 1200, d: .7, a: .06, v: .2 }); }, { v: 3 });
+ef2('v_kandja', .6, -25, r => { ohkab(r, .01, .5, -6, [[0, 0], [.03, 1], [.5, 0]], [[0, 'o'], [.5, 'u']]); r.salv(yks(r, 'riie', 3), { k: -7, g: -6, lp: 1500 }); }, { v: 3 });
+ef2('x_kandja', 4, -19, r => { puumats(r, .1, 0, -4); vajub(r, .7, 1); vajub(r, 1.1, 2); ohkab(r, 1.3, 2.2, -6, [[0, 0], [.3, 1], [1, .6], [2.2, 0]], [[0, 'a'], [1, 'o'], [2.2, 'm']], 1); r.pillist('tsello', 50, { t: 1, d: 2.6, g: -6, lp: 900, a: .4, v: 1.2 }); }, { kaja: 3, vaheldus: 0 });
+/* Kirstukandja viimane sõna: samad puuduvad kaks nooti (3–1), aga tšellol, ja teine jääb kestma: seda kannavad nüüd kaks meest */
+ef2('sona_kandja', 3.2, -19, r => { r.pillist('tsello', 59, { d: .75, g: -1, lp: 1700, a: .06, v: .2 }).pillist('tsello', 55, { t: .7, d: 2.3, g: 0, lp: 1500, a: .08, v: 1 }).pillist('tsello', 43, { t: .74, d: 2.2, g: -5, lp: 800, a: .2, v: 1 }); }, { vaheldus: 0, kaja: 3 });
 /* Pillimehe münt (sõrmus): iga kolme sekundi järel kõlab lahingus üks lühike pillinoot, et sinna sisse lüüa. Terav algus, vaikne ja soe; 5. või 2. aste */
 ef2('takt', .5, -27, r => { const m = nihkes(r).vali([62, 69]); pillilt(r, [[m, 0, .16]]); r.pillist('kannel', m - 12, { g: -2, lp: 1500, d: .45, v: .3 }).salv(yks(r, 's_tee', 4), { k: -4, g: -5, lp: 900 }); }, { v: 3, kaja: 1, vaheldus: 0 });
 /* Nimi ei murra siin midagi: „Jah, kohe.“ */
@@ -734,6 +768,7 @@ ef2('varav_suur', 2.6, -19, r => { r.salv('kirst_suur_ava#0', { k: -3, g: 0, lp:
 /* ---------- Teise saare taust. Kaugus tuleb juurde mängimisel ---------- */
 RYHM = 'taust2';
 ef2('t_kagu', 1.6, -34, r => { r.pillist('kagu', 76, { g: 0, lp: 1500 }).kaja([[.31, .16, 900], [.62, .07, 700]]).haju(.45, .5, 1200); }, { kaja: 3, vaheldus: 0 });
+ef2('t_uni', 4.6, -37, r => { const k = r.rnd.v(-4, 3); ohkab(r, 0, 1.7, k + 2, [[0, 0], [1.2, 1], [1.7, 0]], [[0, 'm'], [1.7, 'O']], -4); ohkab(r, 2, 2.3, k - 1, [[0, 0], [.4, 1], [1.1, .5], [2.3, 0]], [[0, 'O'], [2.3, 'm']]); r.filter('lp', 1500, .7); }, { v: 3, kaja: 3, vaheldus: .05 });      // magaja Öökoopas
 ef2('t_kois', 2.2, -36, r => { const a = r.rnd(); r.salv(yks(r, 't_kriiks', 3), { k: -8 - a * 3, g: 0, lp: 1700, a: .08, v: .2 }).salv(yks(r, 't_kriiks', 3), { t: 1.05, k: -10 + a * 2, g: -4, lp: 1500, a: .1, v: .2 }).salv(yks(r, 's_puit', 4), { t: .72, k: -5, g: -3, lp: 900 }).salv(yks(r, 't_mull', 3), { t: .5, k: -5, g: -7, lp: 1200 }); }, { v: 3, kaja: 1, vaheldus: .1 });
 ef2('t_lina', 1.7, -36, r => { for (const [t, g] of [[0, 0], [.34 + r.rnd() * .1, -3], [.95 + r.rnd() * .2, -5]]) r.salv(yks(r, 'riie', 3), { t, k: r.rnd.v(-12, -8), g, lp: 1500, a: .03, v: .1 }).salv(yks(r, 'mooda', 3), { t, k: -9, g: g - 6, lp: 900 }); }, { v: 3, kaja: 1, vaheldus: .12 });
 ef2('t_rohi', 2.6, -37, r => { r.salv(yks(r, 't_lint', 3), { k: -5, g: 0, d: 1.2, lp: 4200, a: .4, v: .5 }).salv(yks(r, 't_lint', 3), { t: .8, k: -7, g: -1, d: 1.5, lp: 3600, a: .5, v: .6 }).salv('t_korkjad#0', { t: .3, g: -9, k: -1, d: 1.7, a: .4, v: .5 }); }, { v: 3, kaja: 0, vaheldus: .12 });
@@ -756,6 +791,10 @@ ef2('jutt_ingel', .9, -31, r => { ohkab(r, 0, .4, 6, [[0, 0], [.08, 1], [.4, 0]]
 ef2('jutt_truuta', 1.2, -26, r => { r.salv('t_kriiks#2', { k: -4, g: -7, lp: 1300 }).pillist('ohh', 57, { t: .08, d: .5, g: 0, lp: 1300, a: .1, v: .2 }).pillist('ohh', 54, { t: .5, d: .65, g: -1, lp: 1200, a: .1, v: .35 }); });
 ef2('jutt_uku', .7, -25, r => { r.pillist('flaz', 84, { g: 0, lp: 4000, d: .3, v: .12 }).pillist('flaz', 81, { t: .26, g: -1, lp: 4000, d: .42, v: .2 }); });
 ef2('jutt_koiemees', 1.1, -26, r => { r.salv('t_kriiks#0', { k: -7, g: -2, lp: 1500, d: .8, v: .3 }).pillist('tsello', 43, { t: .1, d: .9, g: 0, lp: 900, viip: [[0, 0], [.9, -3]], a: .15, v: .4 }); });
+ef2('jutt_aadam', 1.2, -26, r => { r.pillist('tsello', 41, { d: .55, g: 0, lp: 800, a: .1, v: .2 }).pillist('tsello', 38, { t: .5, d: .65, g: -2, lp: 700, a: .1, v: .3 }).salv('t_kriiks#1', { t: .1, k: -11, g: -12, lp: 1000, d: .7, v: .3 }); });
+/* Pärast võitlust: kirst on maas, hääl on kõrgemal ja hingamist on kuulda */
+ef2('jutt_kandja', 1.5, -26, r => { ohkab(r, 0, .8, -5, [[0, 0], [.3, 1], [.8, 0]], [[0, 'a'], [.8, 'o']], 0); r.salv(yks(r, 's_puit', 4), { t: .55, k: -6, g: -3, lp: 1000 }).pillist('tsello', 50, { t: .6, d: .8, g: -1, lp: 1300, a: .1, v: .3 }); });
+ef2('jutt_ebba', .9, -27, r => { r.salv(yks(r, 's_puit', 4), { k: -1, g: -5, lp: 1800 }).salv(yks(r, 's_puit', 4), { t: .16, k: 0, g: -7, lp: 1800 }).pillist('kannel', 62, { t: .3, d: .5, g: 0, lp: 2000, v: .3 }).pillist('kannel', 57, { t: .52, d: .5, g: -2, lp: 1800, v: .3 }); });
 ef2('jutt_koolmeister', .8, -25, r => { r.salv('m_puu#1', { k: 9, g: 0, lp: 3600 }).salv('m_puu#1', { t: .15, k: 9, g: -1, lp: 3600 }).pillist('orel', 60, { t: .3, d: .4, g: -3, lp: 2200, v: .15 }); });
 ef2('jutt_tanel', .9, -25, r => { r.salv('s_tee#3', { k: -2, g: 0 }).pillist('viiul', 64, { t: .05, d: .32, g: 0, lp: 2400, a: .05, v: .12 }).pillist('viiul', 69, { t: .36, d: .46, g: -1, lp: 2400, a: .05, v: .25 }); });
 
@@ -870,7 +909,11 @@ Object.assign(TAUST, {
   paev: { p: [['sumin', 0, 2600, [.7, .5, 4]], ['mets', -8, 1500, [.8, .8, 5]], ['tuul_ohuke', -10, 1100, [4, .7, 6]]], h: [['t_rohi', 8, .4], ['t_mesilane', 15, .3], ['t_kagu', 25, .95, 'paev'], ['t_lambakell', 47, .9]], ruum: 'valjas', hyyd: 0 },
   pulm: { p: [['mets', -6, 1000, [.8, .8, 5]], ['sumin', -5, 2200, [.7, .5, 4]]], h: [['t_koma', 5.2, .75], ['t_jalad', 6, .7, 'pulm'], ['t_kruus', 13, .7], ['t_mesilane', 26, .4], ['t_rohi', 17, .5], ['t_kagu', 70, .97]], ruum: 'valjas', hyyd: 0 },
   tuletorn: { p: [['meri', -3, 800, [.6, .6, 3]], ['tuul', -9, 500, [2.4, .9, 5]], ['sumin', -9, 2200]], h: [['t_laine', 8, .4], ['t_kajakas', 33, .85], ['t_rohi', 13, .5], ['t_kagu', 31, .95, 'paev']], ruum: 'valjas', hyyd: 0 },
-  olu: { p: [['ruum', 0, 420], ['koobas', -7, 300]], h: [['t_kruus', 10, .4], ['t_koma', 7, .6], ['t_jalad', 6.5, .95, 'pulm'], ['t_kriiks', 21, .5], ['t_tilk', 14, .6]], ruum: 'koobas', hyyd: 0 }
+  olu: { p: [['ruum', 0, 420], ['koobas', -7, 300]], h: [['t_kruus', 10, .4], ['t_koma', 7, .6], ['t_jalad', 6.5, .95, 'pulm'], ['t_kriiks', 21, .5], ['t_tilk', 14, .6]], ruum: 'koobas', hyyd: 0 },
+  /* 7. peatükk. pank: paekallas, meri all ja linnud kõrgel · valve: Valvemägi, kõrge tuul ja kirstupuu, mis päikese käes praksub · ookoobas: magajad hingavad, vesi tilgub, ei ühtegi sõna */
+  pank: { p: [['meri', -7, 650, [.6, .6, 3]], ['sumin', -5, 2300, [.7, .5, 4]], ['tuul_ohuke', -10, 1000, [3, .7, 5]]], h: [['t_kajakas', 17, .85], ['t_lint', 13, .6], ['t_rohi', 14, .5], ['t_laine', 15, .8], ['t_kagu', 34, .95, 'paev']], ruum: 'valjas', hyyd: 0 },
+  valve: { p: [['tuul_ohuke', -4, 1000, [2.6, .8, 5]], ['sumin', -6, 2200, [.7, .5, 4]]], h: [['t_rohi', 10, .5], ['t_kriiks', 26, .7], ['t_vares', 41, .95], ['t_kagu', 52, .97]], ruum: 'valjas', hyyd: 0 },
+  ookoobas: { p: [['koobas', -3, 300]], h: [['t_uni', 4.5, .4], ['t_tilk', 8, .6], ['t_uni', 9, .75], ['t_hallilaul', 74, .95]], ruum: 'krypt', hyyd: 0 }
 });
 TAUST.tuul_ohuke = TAUST.paev;                                          // ajutine: nii nimetab seda praegu ala kirje (M.HELI, haru „alad“)
 /* Mis asi lähedal kuidas kostab: loop = PO silmus, muidu [hetk, vahe s, mitu sekundit enne sama heli teisest samasugusest asjast (muidu .3)] */
@@ -922,7 +965,7 @@ const koostisosad = v => { const q = segatud(v), A = new Set(); if (!q) return [
    x nihe astmetes, hk parmupilli kõrgus, p2/o2/g2 pill igal teisel ringil, vale kõrguse kõikumine sentides, kaob: iga ringiga vähem noote
    Teise saare lisad: hoid s: noodid sulavad üksteisesse (lõputu heli), lp Hz, eel: 1 torupilli eelnoodid, jaab: 1 kõlab ka siis, kui muusika puhkab, vajub [dB, kuni, ridu]: vaibub tasapisi, laine [dB, s]: vajub ja tõuseb aeglaselt, poorsal: 1 burdoon (saatehääl, mitte viis), kagu: 1 kägu (m.kukub), varu: pill, kui salvestust ei ole
    Vaip: [nimi, [astmed], dB, [lo, hi], [järgud]]. Teema: t toonika (MIDI, 0 = eelmise teema oma), l laad, lyok löögi pikkus s, takt lööke reas, v rahuliku osa (bossil kogu teema) tugevus dB.
-   Teise saare lisad: saar 2, vorde 1 võrdtempereeritud, kiirem: kui palju pinge kiirendab (muidu .1), taga: kui palju rahulik osa lahingus taandub (muidu .7), sisse s, hingab 1: muusika järgib Pillimehe pilli (Z.pill); kihil pill: 1 tähendab, et see tuleb tema pillist ja jääb koos sellega vait */
+   Teise saare lisad: saar 2, vorde 1 võrdtempereeritud, kiirem: kui palju pinge kiirendab (muidu .1), taga: kui palju rahulik osa lahingus taandub (muidu .7), sisse s, hingab 1: muusika järgib Pillimehe pilli (Z.pill); kihil pill: 1 tähendab, et see tuleb tema pillist ja jääb koos sellega vait; kirst 1: muusika järgib Kirstukandja kirstu (Z.kirst), kihil yksi: 1 kõlab ainult siis, kui kirst on maas */
 const LAAD = { d: [0, 2, 3, 5, 7, 9, 10], e: [0, 2, 3, 5, 7, 8, 10], f: [0, 1, 3, 5, 7, 8, 10], m: [0, 2, 4, 5, 7, 9, 10], j: [0, 2, 4, 5, 7, 9, 11], l: [0, 1, 3, 5, 6, 8, 10], h: [0, 2, 3, 5, 7, 8, 11] };
 /* Puhas häälestus: püsiva põhihelina kohal kõlavad intervallid rahulikult */
 const PUHAS = [1, 16 / 15, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 45 / 32, 3 / 2, 8 / 5, 5 / 3, 9 / 5, 15 / 8];
@@ -1061,7 +1104,17 @@ Object.assign(TEEMA, {
   /* Pillimees: sama tants mollis. Kui pill hingab, on kõik vait (Z.pill); viimane sõna annab viisile puuduvad kaks nooti, teise ainult poolikult (efekt „sona“, X.sonaTuli) */
   boss_pillimees: { saar: 2, hingab: 1, v: -3, t: 43, l: 'h', lyok: .245, takt: 6, boss: 1, ak: ['6,', '4', '3 5,', '5,', '6,', '4 5,', '4', '5,', '6, 3', '4', '3', '5,', '6, 3', '4', '3 5,', '5,'], vaibad: [['burdoon', [1], -9], ['burdoon', [5], -14]], kihid: [
     ...bossialus({ tk: 6, g: 1.5 }).filter((k, i) => i !== 4), { p: 'sormiline', eel: 1, pill: 1, r: ['5! 3 5 6 5 3', '4! 2 4 5 4 2', '3! 5 3 2 7, 2', '5, 7, 2 2 _ _', '5! 3 5 6 5 3', '4! 2 4 5 7 6', '5! 6 5 4 3 2', '3 2 7, 2 _ _', '5! 6 7 6 5 3', '4! 5 6 5 4 2', '3! 4 5 4 3 7,', '2 5 3 2 _ _', '5! 6 7 6 5 3', '4! 5 6 5 4 2', '3! 5 3 2 7, 5,', '7, 2 5, 2 _ _'], o: 2, g: -2.5, n: -.1 },
-    { p: 'roog', poorsal: 1, pill: 1, r: ['1 _ _ _ _ _'], o: 1, g: -13, hoid: .3, lp: 2200, n: .15 }, { p: '*', r: ['x . z y . z', 'x . y z . .'], hk: 43, g: -10, n: .3 }, { p: '*', r: ['J . . J . .', 'J . i J . i'], g: -9, j: [2, 3], n: -.25 }, { p: '*', r: ['. . l . . l'], g: -11, j: [2], n: .35 }] }
+    { p: 'roog', poorsal: 1, pill: 1, r: ['1 _ _ _ _ _'], o: 1, g: -13, hoid: .3, lp: 2200, n: .15 }, { p: '*', r: ['x . z y . z', 'x . y z . .'], hk: 43, g: -10, n: .3 }, { p: '*', r: ['J . . J . .', 'J . i J . i'], g: -9, j: [2, 3], n: -.25 }, { p: '*', r: ['. . l . . l'], g: -11, j: [2], n: .35 }] },
+  /* Öökoobas: hällilaul. Ainus viis saarel, mis jõuab koju: 5–3, 4–2 ja siis lõpuks ka 3–1. Siin on öö ja lapsed magavad. Kiigub kolme kaupa, laulab ümisev hääl, siis kannel; võitluses jääb laul kestma ja selle alla tuleb madal poogen */
+  ookoobas: { saar: 2, vorde: 1, v: -1.5, sisse: 4, taga: .35, t: 53, l: 'j', lyok: .56, takt: 6, ak: ['1', '5,', '4 5,', '1', '4', '1', '2 5,', '1'], vaibad: [['udu', [1, 5], -11], ['kooruu', [1], -18]], kihid: [
+    { p: 'ohh', r: ['5 _ _ 3 _ _', '4 _ _ 2 _ _', '3 _ 4 3 _ 2', '1 _ _ _ _ .', '6 _ 5 4 _ 6', '5 _ 4 3 _ _', '2 _ 4 3 _ 2', '1 _ _ _ _ _'], o: 1, g: -5, n: -.08, fr: 8, p2: 'kannel', o2: 1, g2: 3 },
+    { p: 'kannel', r: ['a . c d . c', 'a . c b . c', 'a . c a . c', 'a . c d . .'], o: 0, g: -14, n: .22 }, padi('tsello', -19, { kesk: 2, n: -.2 }), { p: 'flaz', r: [O6, O6, O6, '. . . 5 _ 3', O6, O6, O6, "1' _ _ . . ."], o: 2, g: -19, n: .4, a: 8 }, ...lahing({ tk: 6, j: 2, g: -3 }).filter((k, i) => ![3, 4, 7, 8].includes(i))] },
+  /* Kirstukandja: kolm trummilööki ja paus, ta käib ega jookse. yksi: 1 kõlab ainult siis, kui kirst on maas (Z.kirst): trumm jääb vait ja mängib üks tšello. Viis astub samuti kolm sammu ja peatub, kunagi põhinoodil */
+  boss_kandja: { saar: 2, vorde: 1, kirst: 1, v: -5, t: 43, l: 'e', lyok: .35, boss: 1, ak: ['1 4', '5, 3', '6, 3', '5,', '4 1', '4 7,', '3 6,', '5,'], vaibad: [['koor', [1], -12], ['raud', [1], -17], ['kooruu', [5], -18, null, [2, 3]]], kihid: [
+    { p: '*', r: ['T! . T! . T! . . .', 'T! . T! . T! . . .', 'T! . T! . T! . . .', 'T! . T! . T! . . D?'], g: -3 }, { p: '*', r: ['D . D . D . . .'], g: -10 }, { p: '*', r: ['. . . . . . r r', '. . . . . . . r'], g: -13, j: [2, 3], n: .2 }, { p: '*', r: ['k . . . k . . .'], g: -12, j: [3], n: -.3 },
+    { p: 'tsello', r: ['5 _ 3 _ 4 _ . .', '4 _ 2 _ 3 _ . .', '3 _ 4 _ 5 _ 3 _', '2 _ _ _ 7, _ . .', '6 _ 5 _ 3 _ . .', '4 _ 3 _ 2 _ . .', '3 _ 2 _ 7, _ 2 _', '5, _ _ _ _ _ . .'], o: 1, g: -1, n: -.12 }, { p: 'tsello', m: 'bass', o: 0, g: -5 }, { p: 'tromboon', m: 'bass', o: 0, g: -8, j: [2, 3], n: .1 },
+    { p: 'poognal', r: ['a . a . a . . .', 'a . a . b . . c'], o: 1, g: -6, j: [2], n: -.3 }, { p: 'poognal', r: ['a! a c a! a c b c', 'a! a c a! a d c b'], o: 1, g: -6, j: [3], n: -.3 }, padi('koor', -8, { j: [3], kesk: 8 }), { p: 'timpan', r: ['a! . a . a . . .'], o: 0, g: -10, j: [3], n: -.12 },
+    { p: 'tsello', yksi: 1, r: ['5 _ _ _ 3 _ _ _', '4 _ _ _ 2 _ _ .', '3 _ _ _ 4 _ 3 _', '2 _ _ _ _ _ _ .'], o: 1, g: -3.5 }] }
 });
 /* Keerutatud tagurpidi kannel (Sinu vari) */
 pill('tagur', rida(52, 76, 4), -21, () => 1.1, (r, m) => { kast(kannel(r, m, { T: 1.6, d: 1.05 })); r.tagurpidi(); });
@@ -1258,9 +1311,9 @@ const looMuusika = m => {
   const lahti = J => { try { J.g.disconnect(); for (const q of J.kihid) { q.g.disconnect(); if (q.ots !== q.g) q.ots.disconnect(); } for (const v of J.vaibad) for (const h of v.h) { try { h.s.stop(); } catch (e) { /* */ } h.s.disconnect(); h.g.disconnect(); if (h.p) h.p.disconnect(); } } catch (e) { m.viga(e); } };
   /* Kihtide ja vaipade tugevus pinge järgi */
   const tasemed = J => {
-    const t = m.ctx.currentTime, boss = J.T.boss, js = boss ? Z.jark : 1; for (const q of J.kihid) { const k = q.q.k, on = (!k.j || k.j.includes(js)) && !(k.a > J.rida) && !(k.kuni <= J.rida) && !(k.pill && J.ilma && !k.p2), g = on ? (J.ilma && boss ? .4 : 1) * dB((k.g || 0) - (k.vajub ? Math.min(k.vajub[1], Math.floor(J.rida / k.vajub[2]) * k.vajub[0]) : 0) - (k.laine ? k.laine[0] * (.5 - .5 * Math.cos((t - J.alg) * TAU / k.laine[1])) : 0)) * (boss ? dB(J.T.v || 0) : k.w ? kaal(k.w, Z.pinge) : dB(J.T.v || 0) * (1 - (J.T.taga === undefined ? .7 : J.T.taga) * nool(piira((Z.pinge - .4) / .4, 0, 1)))) : 0; if (Math.abs(g - q.tase) > .01) { q.g.gain.setTargetAtTime(g, t, g > q.tase ? .35 : .8); q.tase = g; } }
+    const t = m.ctx.currentTime, boss = J.T.boss, js = boss ? Z.jark : 1; for (const q of J.kihid) { const k = q.q.k, on = (!k.j || k.j.includes(js)) && !(k.a > J.rida) && !(k.kuni <= J.rida) && !(k.pill && J.ilma && !k.p2) && (!J.T.kirst || !!k.yksi === !!J.maas), g = on ? (J.ilma && boss ? .4 : 1) * dB((k.g || 0) - (k.vajub ? Math.min(k.vajub[1], Math.floor(J.rida / k.vajub[2]) * k.vajub[0]) : 0) - (k.laine ? k.laine[0] * (.5 - .5 * Math.cos((t - J.alg) * TAU / k.laine[1])) : 0)) * (boss ? dB(J.T.v || 0) : k.w ? kaal(k.w, Z.pinge) : dB(J.T.v || 0) * (1 - (J.T.taga === undefined ? .7 : J.T.taga) * nool(piira((Z.pinge - .4) / .4, 0, 1)))) : 0; if (Math.abs(g - q.tase) > .01) { q.g.gain.setTargetAtTime(g, t, g > q.tase ? .35 : .8); q.tase = g; } }
     for (const v of J.vaibad) {
-      const w = v.v, on = (!w[4] || w[4].includes(js)) && !(J.ilma && w[0] === 'burdoon'), g = on ? dB(w[2] - 2.5 + (J.T.v || 0)) * kaal(w[3], Z.pinge) * (Z.puhkus ? .3 : 1) * (1 + .32 * Math.sin((t - J.alg) * TAU / (13 + v.i * 4.7) + v.i * 2)) : 0;
+      const w = v.v, on = (!w[4] || w[4].includes(js)) && !(J.ilma && w[0] === 'burdoon') && !J.maas, g = on ? dB(w[2] - 2.5 + (J.T.v || 0)) * kaal(w[3], Z.pinge) * (Z.puhkus ? .3 : 1) * (1 + .32 * Math.sin((t - J.alg) * TAU / (13 + v.i * 4.7) + v.i * 2)) : 0;
       if (g > .002 && !v.h.length) {
         const osad = vaibaHaaled(J, w).map(q => ({ b: m.ab(q.v), k: q.k, paar: q.paar })); if (osad.every(q => q.b)) osad.forEach((q, i) => { for (const kylg of q.paar && m.ctx.createStereoPanner ? [-.65, .65] : [0]) { const s = m.ctx.createBufferSource(), gn = m.ctx.createGain(), z = q.b.tr; s.buffer = q.b; s.loop = true; if (z) { s.loopStart = z.la; s.loopEnd = z.la + z.ll; } s.playbackRate.value = q.k * (1 + kylg * .0011); gn.gain.value = 0; s.connect(gn); let p = null; if (kylg) { p = m.ctx.createStereoPanner(); p.pan.value = kylg; gn.connect(p); p.connect(J.g); } else gn.connect(J.g); s.start(t, z ? z.la + Math.random() * z.ll : Math.random() * q.b.duration * .9); v.h.push({ s, g: gn, p, k: (i ? .72 : 1) * (z ? z.g : 1) * (kylg ? .8 : 1) }); } }); v.tase = 0;
       }
@@ -1296,6 +1349,11 @@ const looMuusika = m => {
     const vaip = (k, a, tau) => { for (const v of J.vaibad) for (const h of v.h) { const r = h.s.playbackRate; if (h.r0 === undefined) h.r0 = r.value; r.cancelScheduledValues(t); r.setValueAtTime(h.r0 * a, t); r.setTargetAtTime(h.r0 * k, t, tau); } }; p.cancelScheduledValues(t);
     if (hingab) { for (const h of m.haaled) { if (!h.noot || h.varas) continue; if (h.t > t) { try { h.s.stop(t); } catch (e) { /* ei alanudki */ } h.lopp = Math.min(h.lopp, t); } else { const r = h.s.playbackRate; r.setTargetAtTime(r.value * .8, t, .18); m.katkesta(h, .42); } } vaip(.78, 1, .22); p.setValueAtTime(p.value, t); p.setTargetAtTime(0, t + .12, .1); taust(.4); }
     else { vaip(1, .92, .09); p.setValueAtTime(0, t); p.setValueAtTime(0, vaikus); p.linearRampToValueAtTime(1, vaikus + (vaikus > t ? 1.6 : .09)); taust(1); uuesti(); }
+  };
+  /* Kirstukandja. maas: kirst on maha pandud, trumm ja kõik muu jääb kohe vait ja üks tšello alustab oma fraasi. Kui ta kirstu jälle selga võtab, algavad kolm lööki uue rea algusest */
+  Z.kirst = maas => {
+    const J = Z.J; if (!J || !m.ctx || !J.T.kirst || !!J.maas === !!maas) return; const t = m.ctx.currentTime; J.maas = maas ? 1 : 0; for (const q of J.kihid) if (!!q.q.k.yksi !== !!maas) { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, maas ? .05 : .16); q.tase = 0; q.ev = null; }
+    for (const v of J.vaibad) if (maas) { for (const h of v.h) h.g.gain.setTargetAtTime(0, t, .25); v.tase = 0; } J.i = 0; J.rida = Math.ceil(J.rida / 8) * 8; J.t = t + (maas ? .45 : .12);
   };
   Z.samm = dt => {
     const t = m.ctx.currentTime; for (let i = Z.vanad.length - 1; i >= 0; i--) if (Z.vanad[i].lopp < t) { lahti(Z.vanad[i]); Z.vanad.splice(i, 1); } Z.pinge += (Z.siht - Z.pinge) * (1 - Math.exp(-dt * (Z.siht > Z.pinge ? 3 : 1.1)));
@@ -1345,20 +1403,22 @@ const KATKI = { nimetahvel: 'raud_puruneb', haud: 'kivi_puruneb', vaik: 'jaa_pur
 const KASUTA = { teekivi: 'teekivi', suleuks: 'kiviuks', raudmees: 'raud', nimetahvel: 'raud', kell: 't_vesikell', vaikell: 't_kellvees', klavessiin: 't_klahv', kapikell: 't_tiks', kiik: 't_kiik', kaev: 't_kaevukook' };
 /* ---------- Teine saar: millest vastased tehtud on, mis nad löövad ja kuidas nad pihta saamise peale ohkavad ----------
    Pulmaliste ring, varju reegel ja Pillimehe pill tulevad efektidest (FX), sõna sündmusest „sona“ ja väljast S.sona */
-Object.assign(MATER, { unetu: 'villane', pulmaline: 'villane', tuhahoidja: 'villane', pillimees: 'villane', kuldkagu: 'kuld', peremeheta: 'vaim' });
-Object.assign(LAKS, { tuhahoidja: 'kirves_kinni', unetu: 'maandus', pillimees: 'jalatamp' });
+Object.assign(MATER, { unetu: 'villane', pulmaline: 'villane', tuhahoidja: 'villane', pillimees: 'villane', kuldkagu: 'kuld', peremeheta: 'vaim', linnuparv: 'villane', kirstuvalvaja: 'villane', kasukakoi: 'villane', uneskondija: 'villane', kandja: 'villane' });
+Object.assign(LAKS, { tuhahoidja: 'kirves_kinni', unetu: 'maandus', pillimees: 'jalatamp', kirstuvalvaja: 'kaas_maha', kandja: 'kolmsammu' });
 Object.assign(RYN, {
   unetu: { kaar: [{ n: 'r_unetu', vahe: .8 }, 'lyok_vikat'], veel: ['h_unetu', 'lyok_vikat'], '*': [{ n: 'r_unetu', vahe: .8 }, 'lyok_kasi'] }, pulmaline: { kone: ['kone'], '*': [{ n: 'r_pulmaline', vahe: .7 }] },
   tuhahoidja: { kirves: [{ n: 'r_tuhahoidja', tipp: 1.02 }], tukk: ['v_tuhahoidja', 'r_virvatuli'], tuleraud: ['sytib'], '*': ['r_tuhahoidja'] }, kuldkagu: { '*': [null, 'r_kuldkagu'] }, peremeheta: { tous: [{ n: 'tous_vari', tipp: .78 }], '*': ['r_peremeheta'] },
-  pillimees: { jalg: [{ n: 'r_pulmaline', tipp: .1 }], soost: ['pill_vingub'], kutsub: ['r_pillimees'], '*': ['r_pillimees'] }
+  pillimees: { jalg: [{ n: 'r_pulmaline', tipp: .1 }], soost: ['pill_vingub'], kutsub: ['r_pillimees'], '*': ['r_pillimees'] },
+  linnuparv: { '*': ['r_linnuparv'] }, kirstuvalvaja: { kaas: [{ n: 'r_kirstuvalvaja', tipp: .5 }, 'kaas_maha'], '*': ['r_kirstuvalvaja'] }, kasukakoi: { '*': ['h_kasukakoi'] }, uneskondija: { '*': [{ n: 'r_unetu', vahe: .8 }, 'lyok_kasi'] },
+  kandja: { samm: [null], maha: ['r_kandja', 'kirstmaha'], '*': ['r_kandja'] }      // sammu ja mahapaneku heli tuleb efektidest kolmsammu ja kirstmaha
 });
-const HAAV = { unetu: 'v_unetu', pulmaline: 'v_pulmaline', tuhahoidja: 'v_tuhahoidja', kuldkagu: 'v_kuldkagu', pillimees: 'v_pillimees' };
+const HAAV = { unetu: 'v_unetu', pulmaline: 'v_pulmaline', tuhahoidja: 'v_tuhahoidja', kuldkagu: 'v_kuldkagu', pillimees: 'v_pillimees', linnuparv: 'v_linnuparv', kirstuvalvaja: 'v_kirstuvalvaja', kasukakoi: 'v_kasukakoi', uneskondija: 'v_uneskondija', kandja: 'v_kandja' };
 /* Värvi järgi arvab ära, mis liiki lööklaine see on */
 const LAINEVARV = { '#ff8b3d': 'tuli', '#6ac8ff': 'tuli', '#ff7a2a': 'tuli', '#8fd2ff': 'kylm', '#bfe6ff': 'kylm', '#ffe66e': 'pikne', '#a5d95c': 'myrk', '#caa4ff': 'hing' };
 const LAINEHELI = { tuli: 'plahv_tuli', kylm: 'jaa_puruneb', pikne: 'valk', myrk: 'muda_laks', hing: 'tab_hing' };
 const alusnimi = p => String(p || '').replace(/\d+$/, '').replace(/_[xy]$/, '');
 /* Sündmused, millele teadlikult ise häält ei anta (heli teeb liides või mõni teine sündmus) */
-const VAIKSED = { peatus: 1, teekivi: 1, malestus: 1, yl: 1, koht: 1, utlus: 1, objektiSeis: 1, uus: 1, valmis: 1, etapp: 1, nimi: 1 };
+const VAIKSED = { peatus: 1, teekivi: 1, malestus: 1, yl: 1, koht: 1, utlus: 1, opetus: 1, objektiSeis: 1, uus: 1, valmis: 1, etapp: 1, nimi: 1 };
 /* Efektid (fx), mille heli tuleb mujalt või mida ei ole vaja kuulda */
 const VAIKSED_FX = { sade: 1, veri: 1, suits: 1, tolm: 1, hing: 1, sammas: 1, ring: 1, koonus: 1, riba: 1, kilp: 1, jalg: 1, udu: 1, plekk: 1, raputus: 1, valge: 1, stopp: 1 };
 
@@ -1406,7 +1466,7 @@ const looSyndmused = (m, Z, X) => {
     ala(e, S) { const A = (R.maailm && R.maailm.alad) || {}, siin = S && S.kaart && S.kaart.sees, v = e.ala || (e.valja && e.valja.ala); if (siin || (A[v] && A[v].sees)) mangi('uks_ava', { pri: 3, g: -2, vahe: 1 }); else mangi('o_udukate', { pri: 2, g: -8, vahe: 1 }); },
     boss(e, S) { const h = 'h_' + e.id; if (e.jark === -1 || e.lopp) { X.bossOtsas(e.id); return; } if (E['d_' + e.id]) { m.vaikus(-14, .6, 1.4); mangi(e.jark > 1 ? 'd_' + e.id : h, { pri: 6, kiirus: X.lahedal(55) }); return; } if (e.jark > 1) { m.vaikus(-10, .5, 1.5); mangi('boss_jark', { pri: 6 }); if (E[h]) mangi(h, { pri: 5, t: .35 }); } else { m.vaikus(-14, .8, 1.6); if (E[h]) mangi(h, Q(e, S, { kaugus: 0, pri: 6 })); mangi('eliit_surm', { pri: 4, g: -4, t: .1, kiirus: .7 }); } },
     /* Teisel saarel ei murra nimi midagi: pill vastab „Jah, kohe“ ja mängib edasi */
-    hyyti(e, S) { if (!e.ok && S && S.boss && E['d_' + S.boss.t]) { mangi('jah_kohe', { pri: 5, kiirus: X.lahedal(55) }); return; } if (e.ok) { m.vaikus(-22, 2.2, 4); mangi('nimi_oige', { pri: 6, kiirus: X.lahedal(57) }); } else { m.vaikus(-12, .7, 1.6); mangi('nimi_vale', { pri: 5 }); } },
+    hyyti(e, S) { if (!e.ok && S && S.boss && E['d_' + S.boss.t]) { mangi(S.boss.t === 'kandja' ? 'v_kandja' : 'jah_kohe', { pri: 5, kiirus: X.lahedal(55) }); return; } if (e.ok) { m.vaikus(-22, 2.2, 4); mangi('nimi_oige', { pri: 6, kiirus: X.lahedal(57) }); } else { m.vaikus(-12, .7, 1.6); mangi('nimi_vale', { pri: 5 }); } },
     murdus(e, S) { mangi('murdus', Q(e, S, { pri: 4, vahe: .2 })); },
     teade(e) { if (e.hyyd) { m.vaikus(-14, 2, 3); mangi('hyyd_suur', { pri: 6 }); } }, paastik(e) { if (String(e.id).indexOf('koht_') === 0 && rnd() < .22) X.hyyaVarsti(1.5); },
     vagiOtsas() { mangi('vagiOtsas', { pri: 2, vahe: .35 }); }, poige() { mangi('poige', { pri: 2, vahe: .12 }); X.katkes = 1; }, jook(e) { mangi(e.liik === 'vagi' ? 'jook_vagi' : 'jook_elu', { pri: 3 }); }, erivagi() { mangi('erivagi', { pri: 2, vahe: .8, g: -2 }); }, maksis() { mangi('korjas_taaler', { g: -5, vahe: .3, pri: 1 }); },
@@ -1417,7 +1477,7 @@ const looSyndmused = (m, Z, X) => {
       else if (e.olek === 'hyyd') { if (koju && (hyyd === 'koju_hyyd' || e.nr === 1)) mangi(hyyd, { pri: 4, g: e.nr > 1 ? 1.5 : -2.5, vahe: .4 }); } else if (e.olek === 'saabus') mangi(koju ? 'koju_saabus' : 'koju_nael', { pri: 4 });
     },
     /* Viimane sõna on öeldud: viis saab puuduvad kaks nooti, teise ainult poolikult, siis on vaikus */
-    sona(e, S) { X.sonaTuli(S); }, takt() { mangi('takt', { pri: 2, vahe: 1, kiirus: X.lahedal(55) }); },
+    sona(e, S) { X.sonaTuli(S, e.id); }, takt() { mangi('takt', { pri: 2, vahe: 1, kiirus: X.lahedal(55) }); },
     fx(e, S) { const f = e.fx; if (!f || !f.k) return; const h = FX[f.k]; if (h) h(f, S); else if (VAIKSED_FX[f.k] === undefined) m.puudu.add('fx:' + f.k); }
   };
   /* argeb: hõõgumise heli katkeb, kui langenu uinub või tõuseb */
@@ -1435,6 +1495,11 @@ const looSyndmused = (m, Z, X) => {
     kuldvoru(f, S) { mangi('kuldvoru', Q(olend(S, f.id) || {}, S, { pri: 2, vahe: .3, kiirus: X.lahedal(55) })); },
     tantsuring(f, S) { const r = num(f.r, 5); if (!(num(f.t) > 0)) { mangi('ring_lahti', Q(f, S, { pri: 2, vahe: .5 })); return; } mangi('tantsuring', Q(f, S, { kaugus: 2, pri: 2, vahe: .22, g: piira((3 - r) * 1.6, -5, 2), kiirus: piira(1.16 - r * .045, .9, 1.1) })); },
     hingab(f, S) { mangi('pill_hing', Q(f, S, { kaugus: 0, pri: 5, kiirus: piira(3.9 / num(f.t, 3.9), .7, 1.25) })); },
+    /* 7. peatükk: parv laskub või tõuseb, kasukakoi tolm, Kirstukandja samm ja kirst */
+    parv(f, S) { mangi('parv', Q(f, S, { pri: 2, vahe: .4, g: piira((num(f.r, 1.7) - 1.7) * 2, -4, 2) })); }, koitolm(f, S) { mangi('koitolm', Q(f, S, { pri: 1, vahe: .5, kiirus: X.lahedal(55) })); },
+    /* Vesi: keeb parda taga, keegi tuleb välja, aer lööb */
+    keeb(f, S) { mangi('s_vesi', Q(f, S, { pri: 1, g: -1, kiirus: .72, vahe: .25 })); }, sulps(f, S) { mangi('s_vesi', Q(f, S, { pri: 2, g: 4, kiirus: .86, vahe: .08 })); }, aerujalg(f, S) { mangi('s_vesi', Q(f, S, { pri: 0, g: -4, vahe: .3, kiirus: .9 })); },
+    kolmsammu(f, S) { mangi('kolmsammu', Q(f, S, { pri: 3, vahe: .2, g: piira((num(f.r, 2.2) - 2.2) * 1.5, -3, 3) })); }, kirstmaha(f, S) { mangi('kirstmaha', Q(f, S, { pri: 5, vahe: .8 })); },
     leek(f, S) { const r = num(f.r, .5); if (r < 1) return; mangi('plahv_tuli', Q(f, S, { pri: 1, g: piira((r - 2) * 1.5 - 2, -6, 0), kiirus: piira(1.25 - r * .1, .8, 1.15), vahe: .09 })); },
     valk(f, S) { if (num(f.w, .1) < .09 || (viimLoits === 'piksenool' && nyyd() - loitsA < .3)) return; mangi('valk', Q({ x: f.x2, y: f.y2 }, S, { pri: 2, vahe: .08 })); }, jaa(f, S) { mangi(num(f.n) >= 12 ? 'jaa_puruneb' : 'k_kylm', Q(f, S, { pri: 1, g: -3, vahe: .1 })); },
     juured(f, S) { if (viimLoits === 'okastara' && nyyd() - loitsA < .3) return; mangi('juured_maast', Q(f, S, { pri: 2, vahe: .12, g: -2 })); }, kiir(f, S) { if (num(f.w) >= .25 && num(f.t) >= .3) mangi('kiir', Q(f, S, { pri: 2, vahe: .12 })); }
@@ -1454,9 +1519,9 @@ const looSyndmused = (m, Z, X) => {
 const ALGUL = ['klops', 'ava', 'sulge', 'ei', 'leid1', 'riie', 'raud', 'taaler', 'ehe', 'leid2', 'leid3', 'leid4', 'leid5'];
 const TIHTI = ['mina_tabas', 'm_liha', 'm_luu', 'mooda', 'poige', 'krit', 'kukkus_0', 'kukkus_taaler', 'korjas_taaler', 'kukkus_jook', 'korjas_jook', 'kukkus_1', 'kukkus_2', 'jook_elu', 'jook_vagi', 'torje', 'kivi_laks', 'mina_raske', 'vagiOtsas', 'ravi', 'st_uim', 'st_veri', 'puu_puruneb', 'kirst_ava', 'kasuta', 'paber', 'kukkus_3', 'kukkus_4', 'kukkus_5', 'kukkus_mark', 'kukkus_tooraine', 'korjas_mark', 'korjas_tooraine', 'syda', 'tase', 'teekivi', 'uks_ava', 'erivagi', 'mooda_tapne', 'eliit_surm', 'minusurm', 'hyyd1', 'hyyd2', 'murdus', 'kott_puruneb', 'savi_puruneb', 'kirst_suur_ava'];
 /* Teine saar: mida läheb vaja, kui see vastane on paigas; vari: igal alal, kus kehtib varju reegel */
-const SAARHELI = { vari: ['argeb', 'liblikas', 'natukeveel'], kuldkagu: ['kuldvoru', 'r_kuldkagu'], pulmaline: ['tantsuring', 'ring_lahti'], peremeheta: ['libiseb'], pillimees: ['pill_hing', 'pill_noot', 'sona_ring', 'sona', 'd_pillimees', 'x_pillimees', 'jah_kohe', 'tantsuring', 'ring_lahti'] };
+const SAARHELI = { vari: ['argeb', 'liblikas', 'natukeveel'], kuldkagu: ['kuldvoru', 'r_kuldkagu'], pulmaline: ['tantsuring', 'ring_lahti'], peremeheta: ['libiseb'], pillimees: ['pill_hing', 'pill_noot', 'sona_ring', 'sona', 'd_pillimees', 'x_pillimees', 'jah_kohe', 'tantsuring', 'ring_lahti'], linnuparv: ['parv'], kasukakoi: ['koitolm'], kandja: ['kolmsammu', 'kirstmaha', 'sona_ring', 'sona_kandja', 'd_kandja', 'x_kandja'] };
 /* Teise saare alade taust. Ajutine: kehtib ka siis, kui ala kirjes (M.HELI) on veel mõni vana nimi */
-const TAUST2 = { sadam: 'sadam', kadakavali: 'paev', tuletorn: 'tuletorn', uustalu: 'pulm', ollekelder: 'olu' };
+const TAUST2 = { sadam: 'sadam', kadakavali: 'paev', tuletorn: 'tuletorn', uustalu: 'pulm', ollekelder: 'olu', linnupank: 'pank', valvemagi: 'valve', lubadus: 'paat', ookoobas: 'ookoobas' };
 /* Ülesõit algab ööga (teema rand, taust meri). Päev on käes, kui selle serv jõuab paadini: ilm.leitse hakkab nullist kasvama, lõpus on toon „paev“ */
 const paevas = S => { const K = S.kaart, I = K && K.id === 'ylesoit' && K.ilm; return !!(I && (num(I.leitse) > .02 || I.toon === 'paev')); };
 const HARUHELI = { vibu: ['tab_nool'], pyynised: ['raud_kinni', 'plahv_suur', 'sytib'], tulepikne: ['k_tuli', 'k_pikne', 'plahv_tuli', 'valk'], vesiudu: ['k_kylm', 'jaa_puruneb', 'st_jaat'], hinged: ['k_hing', 'm_vaim'], jalitus: ['r_marukoer'], raev: ['maandus'], kivimyyr: ['m_kivi'], rehepeks: ['maa_koot'] };
@@ -1468,7 +1533,7 @@ R.heli.loo = o => {
     /* Kägu: n = 't_kagu' (kauge, 76) või 'r_kuldkagu' (72). Kõrgus on käivas helilaadis selline väike terts allapoole, mis ei lõpe põhinoodil: 5–3 duuris, 4–2 mollis, muidu 7–5 */
     kukub(n, q) { const d = q && num(q.kaugus) > 26 ? null : m.kukub(m.ctx.currentTime); if (d === null) return null; const a = n === 't_kagu' ? 76 : 72, L = LAAD[(Z.J && Z.J.T.l) || 'j'], p = [[4, 2], [3, 1], [6, 4]].find(z => L[z[0]] - L[z[1]] === 3) || [4, 2]; let s = Z.toon + L[p[0]]; while (s < a - 6) s += 12; while (s > a + 5) s -= 12; return m.mangi(n, Object.assign({}, q, { g: num(q.g) + d, kiirus: Math.pow(2, (s - a) / 12), vahe: 1 })); },
     /* Viimane sõna: ring katkeb, viis saab oma kaks nooti ja siis on kõik vait */
-    sonaTuli() { if (X.sonaH && X.sonaH.s) m.katkesta(X.sonaH, .02); X.sonaH = null; m.vaikus(-70, 2.8, 3); m.mangi('sona', { pri: 6, kiirus: X.lahedal(55) }); }, bossOtsas(id) { Z.boss = ''; if (id === 'vanapaike') { lopud.ootel = 1; lopud.enne = loppNr(); m.vaikus(-30, 3, 5); } }, saabus(e, S) { X.surnud = 0; lopud.ootel = 0; Z.boss = ''; Z.jark = 1; if (e.esimene) X.hyyaVarsti(7); } };
+    sonaTuli(S, id) { if (X.sonaH && X.sonaH.s) m.katkesta(X.sonaH, .02); X.sonaH = null; m.vaikus(-70, 2.8, 3); m.mangi(id === 'kandja' || (S && S.boss && S.boss.t === 'kandja') ? 'sona_kandja' : 'sona', { pri: 6, kiirus: X.lahedal(55) }); }, bossOtsas(id) { Z.boss = ''; if (id === 'vanapaike') { lopud.ootel = 1; lopud.enne = loppNr(); m.vaikus(-30, 3, 5); } }, saabus(e, S) { X.surnud = 0; lopud.ootel = 0; Z.boss = ''; Z.jark = 1; if (e.esimene) X.hyyaVarsti(7); } };
   const SY = looSyndmused(m, Z, X), ohutu = m.ohutu, loppNr = () => { const K = viimS && viimS.K; return (K && K.edu && K.edu.lipud && K.edu.lipud.lopp) || ''; };
 
   /* ---------- Uus paik: mis helisid siin vaja läheb ---------- */
@@ -1518,6 +1583,7 @@ R.heli.loo = o => {
   const pillimees = (dt, S) => {
     const b = S.boss, J = Z.J, T = J && J.T; if (b) X.pillB = 1; if (T && T.hingab) { const q = b && !b.surnud ? (b.ai && b.ai.pill) || (b.tegu && b.tegu.hingab ? 'hingab' : 'mangib') : X.pillB ? 'hingab' : ''; if (q) Z.pill(q === 'hingab', q === 'vait'); }      // langedes vajub kott kokku ja jääb vait
     else if (J && J.n === 'pulm' && (J.ilma === undefined || (X.pillA = num(X.pillA) - dt) <= 0)) { X.pillA = 1; const B = S.K && S.K.edu && S.K.edu.bossid; Z.pill(false, num(B && B.pillimees) > 0 && !S.olendid.some(o => o.t === 'pillimees' && !o.surnud)); }      // pulma pill on tema oma: kui ta on võidetud ja teda siin ei ole, siis on see vait
+    if (T && T.kirst) Z.kirst(b ? !!b.surnud || (b.ai && b.ai.kirst === 'maas') || (!b.ai && b.anim && b.anim.n === 'eri') : !!X.pillB);
     const z = S.sona; if (z && z.osa > .02 && !X.sonaH) X.sonaH = m.mangi('sona_ring', { pri: 5, kiirus: X.lahedal(55), vahe: .3 }) || { ootab: 1 }; else if (!z && X.sonaH) { if (X.sonaH.s) m.katkesta(X.sonaH, .2); X.sonaH = null; }
   };
   /* Bossi ribalöögid ja pidevad kiired */

@@ -65,15 +65,22 @@ boss('pillimees', { n: 'Piper', liik: 'unetu', hingeline: 1, elu: 22, kahju: 2.7
   hyya(S, o) { if (!o.kutsutud1) { this.vastab(S, o); V.saada(S, 'h', o.vid); } return false; },
   vastab(S, o) { o.kutsutud1 = 1; utleb(S, o, LG(o.t).tekstHyyd || VASTUS, 'hyyd'); },
   surm(S, o) { if (S.bossiring) S._ringLahti(S.bossiring); } });
-/* Kas sõna saab tulla: loo tabel ütleb tingimuse (R.lugu.sona), ilma selleta lipp hilja_teab */
-const lubatud = (S, o) => { const L = R.lugu, K = S.K; if (L && L.sona && LG(o.t).sona) return !!L.sona(K, o.t); return !!(K.edu && K.edu.lipud && K.edu.lipud.hilja_teab); };
-/* Hilja jõuab rehe uksele alles siis, kui sõna tuleb */
-const hilja = (S, o) => {
-  const oli = S.olendid.find(n => n.npc === 'hilja' && !n.peidus); if (oli) return oli; const q = S.kaart.riba; let x, y; if (q) { const c = Math.cos(q.suund), n = Math.sin(q.suund), v = Math.min(2.8, q.w / 2 - 1); x = q.x + c - n * v; y = q.y + n + c * v; } else { const a = V.suund(S) + PI, l = Math.max(1, S.ruum.pikkus(o.x, o.y, a, 13, KAIB) - 1); x = o.x + Math.cos(a) * l; y = o.y + Math.sin(a) * l; }
-  const p = S.ruum.lahivaba(x, y, KAIB, 6) || { x, y }, n = S._olend({ kes: 'npc', t: 'hilja', kunst: R.maailm && R.maailm.npcPakk ? R.maailm.npcPakk('hilja') : 'n_hilja', x: p.x, y: p.y, r: .35, nimi: ((R.lugu && R.lugu.tegelased) || {}).hilja ? R.lugu.tegelased.hilja.nimi : 'Hilja', suund: Math.atan2(o.y - p.y, o.x - p.x) }); n.npc = 'hilja'; S.fx({ k: 'udu', x: p.x, y: p.y, r: 1.3, t: 2.2, varv: '#ffe9c8' }); return n;
+/* Kas sõna saab tulla: loo tabel ütleb tingimuse (R.lugu.sona), ilma selleta lipp def.sonaLipp (Pillimehel hilja_teab) */
+const lubatud = (S, o) => { const L = R.lugu, K = S.K; if (L && L.sona && LG(o.t).sona) return !!L.sona(K, o.t); return !!(K.edu && K.edu.lipud && K.edu.lipud[o.def.sonaLipp || 'hilja_teab']); };
+/* Tegelane, kes ütleb viimase sõna, ilmub alles siis. kus() → { x, y }; kui ta on juba siin (alal), siis see sama. */
+const ilmub = (S, o, id, nimi, kus) => {
+  const oli = S.olendid.find(n => n.npc === id && !n.peidus); if (oli) return oli; const { x, y } = kus(), T = ((R.lugu && R.lugu.tegelased) || {})[id];
+  const p = S.ruum.lahivaba(x, y, KAIB, 6) || { x, y }, n = S._olend({ kes: 'npc', t: id, kunst: R.maailm && R.maailm.npcPakk ? R.maailm.npcPakk(id) : 'n_' + id, x: p.x, y: p.y, r: .35, nimi: T ? T.nimi : nimi, suund: Math.atan2(o.y - p.y, o.x - p.x) }); n.npc = id; n.ilmus = o.id; S.fx({ k: 'udu', x: p.x, y: p.y, r: 1.3, t: 2.2, varv: '#ffe9c8' }); return n;
 };
+/* Hilja jõuab rehe uksele */
+const hilja = (S, o) => ilmub(S, o, 'hilja', 'Hilja', () => {
+  const q = S.kaart.riba; let x, y; if (q) { const c = Math.cos(q.suund), n = Math.sin(q.suund), v = Math.min(2.8, q.w / 2 - 1); x = q.x + c - n * v; y = q.y + n + c * v; } else { const a = V.suund(S) + PI, l = Math.max(1, S.ruum.pikkus(o.x, o.y, a, 13, KAIB) - 1); x = o.x + Math.cos(a) * l; y = o.y + Math.sin(a) * l; }
+  return { x, y };
+});
 /* Kuhu söösta: kangelase poole; kui valgus lõpeb sealpool kohe otsa, siis kõige pikem suund tema lähedalt */
 const soostuks = (S, o, s) => { const p = S.ennusta(s, .3), a0 = Math.atan2(p.y - o.y, p.x - o.x); let b = null, bp = -1e9; for (let i = 0; i < 13; i++) { const a = a0 + (i & 1 ? 1 : -1) * ((i + 1) >> 1) * .26, l = valguses(S, o, a, 7.5), v = Math.min(l, 6) - ((i + 1) >> 1) * .62; if (l > 1.6 && v > bp) { bp = v; b = { a, l }; } if (!i && l > 5) break; } return b; };
+/* Ühised abid teistele selle saare bossidele (koletised2-kandja.js); S._kaugel (allpool) on samuti ühine */
+R.koletised2.bossiabi = { boss, vali, loob, utleb, LG, lubatud, ilmub, D, suund };
 
 OSAD.pillimees = {
   /* Pilli kell: tiksub iga sammuga, ka löögi ajal. Vaikus algab alles siis, kui käsil olev löök on lõpuni tehtud. */

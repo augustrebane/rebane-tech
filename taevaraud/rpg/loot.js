@@ -525,7 +525,7 @@ L.langetus = o => {
   const f = F.tavaline; if (rnd() < f.ese * L.TASEKASV(t)) v.push(yksEse(q, f.h, allikas)); if (rnd() < f.taaler) v.push({ taaler: Math.max(1, Math.round(L.TAALER(t) * rnd.v(.6, 1.4))) }); { const l = rnd() < .68 ? 'elu' : 'vagi'; if (rnd() < f.jook * jookVaja(K, l)) v.push({ jook: l }); } if (rnd() < f.mark) v.push({ mark: valiMark(rnd, t, K) }); if (rnd() < f.too) v.push({ tooraine: rnd() < .55 ? 'raud' : 'kiri', n: 1 }); return v.filter(Boolean);
 };
 /* Nimega koletise saak: tema enda nimekiri, lisakoha nimekiri või (tundmatu nime puhul) alati sama koha oma */
-const nimegaKoht = (o, ala) => { if (o.nid && L.NIMEGA_KOHT[o.nid]) return L.NIMEGA_KOHT[o.nid]; if (o.nid && L.nimegaSaak[o.nid]) return o.nid; if (ala && L.lisakohad[ala]) return ala; const k = L.nimegaVanad || Object.keys(L.nimegaSaak), s = o.nid || o.nimi || o.t; return s ? k[R.rasi(String(s)) % k.length] : null; };
+const nimegaKoht = (o, ala) => { if (o.nid && o.t === 'kirstuvalvaja') return L.VALVAJA_KUSTAS; if (o.nid && L.NIMEGA_KOHT[o.nid]) return L.NIMEGA_KOHT[o.nid]; if (o.nid && L.nimegaSaak[o.nid]) return o.nid; if (ala && L.lisakohad[ala]) return ala; const k = L.nimegaVanad || Object.keys(L.nimegaSaak), s = o.nid || o.nimi || o.t; return s ? k[R.rasi(String(s)) % k.length] : null; };
 L.nimegaKoht = nimegaKoht;
 L.kirst = o => {
   const v = [], rnd = o.rnd || juhuRnd(), K = o.K || null, t = P2(Math.round(num(o.tase) || 1), 1, 99), suur = o.liik === 'kirst_suur', h = suur ? L.SAGEDUS.suur.h : L.SAGEDUS.kirst.h, q = { rnd, K, tase: Math.min(t, L.T_MAX), leid: o.leid !== undefined ? o.leid : 0, raskus: o.raskus };
@@ -576,14 +576,15 @@ L.kontrolliP = P => {
 };
 /* ---------- Varu vana lehe vastu ----------
    Vana leht (kuni 1.28) viskab lugedes ära esemed ja märgid, mida ta ei tunne. Sellepärast on Päevasaare asjad salvestuses ka väljal seaded.varu: seadeid hoiab vana leht muutmata alles (kontole need ei lähe).
-   L.varu(P) → välja sisu; L.varust(P, v) paneb puuduvad asjad oma kohale tagasi (enne kontrolli) ja tagastab nende arvu. */
-const saar2 = (T, id) => !!id && (T[id] || {}).saar > 1, vooras = e => !!e && (saar2(L.baasid, e.b) || saar2(L.nimega, e.u) || saar2(L.tykid, e.tk));
-L.varu = P => { const k = {}, m = {}; for (const K of P.kangelased) { const s = {}; for (const p in K.varustus) if (vooras(K.varustus[p])) s[p] = K.varustus[p]; k[K.id] = { s, kott: K.kott.filter(q => vooras(q.e)), hoiul: ((K.edu || {}).hoiul || []).filter(vooras) }; } for (const id in P.marked) if (saar2(L.margid, id)) m[id] = P.marked[id]; return { k, kast: P.aidakast.filter(q => vooras(q.e)), ootel: P.ootel.filter(vooras), m }; };
-L.varust = (P, v) => {
-  if (!v || typeof v !== 'object') return 0; const on2 = new Set(), arr = a => (Array.isArray(a) ? a : []), E = K => arr((K.edu || {}).hoiul); for (const K of P.kangelased) for (const e of Object.values(K.varustus || {}).concat(arr(K.kott).map(q => q && q.e), E(K))) if (e) on2.add(e.id); for (const e of arr(P.aidakast).map(q => q && q.e).concat(arr(P.ootel))) if (e) on2.add(e.id);
+   L.varu(P) → välja sisu; L.varust(P, v) paneb puuduvad asjad oma kohale tagasi (enne kontrolli) ja tagastab nende arvu.
+   Leht 1.29 (salvestuse kood 2) kirjutab välja varu ise uuesti, ilma 7. peatüki asjadeta. Need (kirje väli kood: 3) on sellepärast ka väljal seaded.varu3: L.varu(P, 2) ja L.varust(P, v, 2) puudutavad ainult asju, mida kood 2 ei tunne. */
+const saar2 = (T, id, kood) => !!id && (T[id] || {}).saar > 1 && ((T[id].kood || 2) > (kood || 0)), voorad = kood => e => !!e && (saar2(L.baasid, e.b, kood) || saar2(L.nimega, e.u, kood) || saar2(L.tykid, e.tk, kood));
+L.varu = (P, kood) => { const k = {}, m = {}, vooras = voorad(kood); for (const K of P.kangelased) { const s = {}; for (const p in K.varustus) if (vooras(K.varustus[p])) s[p] = K.varustus[p]; k[K.id] = { s, kott: K.kott.filter(q => vooras(q.e)), hoiul: ((K.edu || {}).hoiul || []).filter(vooras) }; } for (const id in P.marked) if (saar2(L.margid, id, kood)) m[id] = P.marked[id]; return { k, kast: P.aidakast.filter(q => vooras(q.e)), ootel: P.ootel.filter(vooras), m }; };
+L.varust = (P, v, kood) => {
+  if (!v || typeof v !== 'object') return 0; const vooras = voorad(kood), on2 = new Set(), arr = a => (Array.isArray(a) ? a : []), E = K => arr((K.edu || {}).hoiul); for (const K of P.kangelased) for (const e of Object.values(K.varustus || {}).concat(arr(K.kott).map(q => q && q.e), E(K))) if (e) on2.add(e.id); for (const e of arr(P.aidakast).map(q => q && q.e).concat(arr(P.ootel))) if (e) on2.add(e.id);
   let n = 0; const uus = e => (vooras(e) && !on2.has(e.id) ? (on2.add(e.id), ++n) : 0);
   for (const K of P.kangelased) { const x = (v.k || {})[K.id]; if (!x) continue; for (const p in x.s) if (uus(x.s[p])) { if (K.varustus && !K.varustus[p]) K.varustus[p] = x.s[p]; else P.ootel.push(x.s[p]); } for (const q of arr(x.kott)) if (uus(q.e)) K.kott.push(q); for (const e of arr(x.hoiul)) if (uus(e)) P.ootel.push(e); }
-  for (const q of arr(v.kast)) if (uus(q.e)) P.aidakast.push(q); for (const e of arr(v.ootel)) if (uus(e)) P.ootel.push(e); for (const id in v.m) if (saar2(L.margid, id) && !(P.marked[id] > 0)) { P.marked[id] = v.m[id]; n++; } return n;
+  for (const q of arr(v.kast)) if (uus(q.e)) P.aidakast.push(q); for (const e of arr(v.ootel)) if (uus(e)) P.ootel.push(e); for (const id in v.m) if (saar2(L.margid, id, kood) && !(P.marked[id] > 0)) { P.marked[id] = v.m[id]; n++; } return n;
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

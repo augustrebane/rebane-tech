@@ -11,7 +11,7 @@
    S.paigal: mitu sekundit on kangelane järjest paigal seisnud (loeb ainult juhtimist: kiskumine ja tõuge ei sega) · S.rahus: sama, aga pihta saamine alustab otsast
    S.sona = { id, osa 0…1 }: bossi viimane sõna. Tingimus on koletise def.sonaAeg(S, o), täitudes kutsutakse def.sona(S, o, h).
    Kui reegel hakkab kehtima keset mängu (ülesõidul läheb päeva serv üle paadi), hõõguvad ja tõusevad ka need, kes enne seda langesid.
-   KOOS MÄNGIDES otsustab see seade, mis koletist juhib, kõigi kangelaste varjude järgi. Surm ja tõus lähevad teistele nagu vanasti; uinumine, võru, rist ja bossi põlvitamine sõnumiga „vari" (_variSonum). */
+   KOOS MÄNGIDES otsustab see seade, mis koletist juhib, kõigi kangelaste varjude järgi. Surm ja tõus lähevad teistele nagu vanasti; uinumine, võru, rist, koopalatern ja bossi põlvitamine sõnumiga „vari" (_variSonum). */
 (function (G) {
 const R = G.RPG = G.RPG || {}, OSAD = R.simOsad = R.simOsad || {}, V = R.vari = R.vari || {};
 const H = Math.hypot, num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
@@ -65,7 +65,8 @@ OSAD.vari = {
   },
   /* Vastane langes (sim.js, _sure): kas ta hõõgub ja tõuseb */
   _langes(o) {
-    if (o.kutsutud || o.kaob || o.boss || o.langenud || !V.kehtib(this)) return; o.langenud = 1; o.magab = 0; if (o.t === 'kodukaija') this.hilised = this.hilised.filter(h => h.kes !== o || h.silt !== 'jaab');      // tema oma tõus (koletised.js) siin ei kehti: muidu tõuseks ta ka varjust
+    if (o.kutsutud || o.kaob || o.boss || o.langenud || !V.kehtib(this)) { const L = this._langenud, i = L ? L.indexOf(o) : -1; if (i >= 0) { L.splice(i, 1); o.argeb = 0; } return; }      // võrgus võivad tõus ja teine surm tulla ühe pakiga: siis oli ta veel esimese langemise järjekorras ja jäi siin ekslikult magama
+    o.langenud = 1; o.magab = 0; if (o.t === 'kodukaija') this.hilised = this.hilised.filter(h => h.kes !== o || h.silt !== 'jaab');      // tema oma tõus (koletised.js) siin ei kehti: muidu tõuseks ta ka varjust
     if (o.eiTouse) { this._uinub(o); return; } o.argeb = V.TOUS; o._kaetud = o._ootab = 0; if (o.voruT < this.aeg) o.voru = 0; (this._langenud || (this._langenud = [])).push(o);
     if (o.voru || !V.katab(this, o)) this.fx({ k: 'argeb', id: o.id, x: o.x, y: o.y, t: V.TOUS });
   },
@@ -99,7 +100,7 @@ OSAD.vari = {
   /* Sõnum teisest seadmest. a: [mis, koletise number, …]. Kõik arvud on võõrad: piiratakse. */
   _variSonum(E, s, a) {
     const [mis, vid, x, y, z, w, u] = a, v = (q, p, d) => Math.max(p, Math.min(d, num(q))); if (mis === 'l') { if (!((s._lisaN = Math.min(6, num(s._lisaN) + (this.aeg - num(s._lisaT)) * 2)) >= 1)) return; s._lisaN--; s._lisaT = this.aeg; V.lisa(this, { x: v(vid, 0, 999), y: v(x, 0, 999), suund: v(y, -7, 7), l: v(z, .5, 12), w: v(w, .5, 4), kestus: v(u, .1, 6), vork: 1 }); return; }
-    if (mis === 'r') { this._tantsuring(v(vid, 0, 999), v(x, 0, 999), v(y, 0, 9), v(z, 0, 9)); return; } const o = E.leia(vid); if (!o || o.kes !== 'kuri') return; const omanik = o.nukk && o.om === s.pid;
+    if (mis === 'r') { this._tantsuring(v(vid, 0, 999), v(x, 0, 999), v(y, 0, 9), v(z, 0, 9)); return; } if (mis === 'y') { if (this.syytaLatern) this.syytaLatern(this.obj.find(b => b.id === vid), 1); return; } const o = E.leia(vid); if (!o || o.kes !== 'kuri') return; const omanik = o.nukk && o.om === s.pid;
     if (mis === 'q') { if (!o.nukk && o.boss && o.def.sona && !o.surnud && !o.eiTouse && !(o.polvili > 0) && o.def.sonaAeg && this.aeg - num(o._sonaT) < .9 && this.d(o, s) < V.L + 2) o.def.sona(this, o, s); } else if (mis === 'x') { if (!o.boss) o.eiTouse = 1; } else if (mis === 'v') this.voru(o, v(x, 0, 30), 1);
     else if (!omanik) return; else if (mis === 'u') { if (o.surnud) this._uinub(o); else if (o.boss) { o.polvili = o.argeb = 0; this.fx({ k: 'uinub', id: o.id, x: o.x, y: o.y }); } } else if (mis === 'p') { o.polvili = o.argeb = v(x, 0, 5); polvitab(this, o); } else if (mis === 't') { o.polvili = o.argeb = 0; this.fx({ k: 'touseb', id: o.id, x: o.x, y: o.y }); if (o.def.tousis) o.def.tousis(this, o); } else if (mis === 's' && o.def.oeldud) { o.eiTouse = 1; o.def.oeldud(this, o); } else if (mis === 'h' && o.def.vastab) o.def.vastab(this, o);
   },

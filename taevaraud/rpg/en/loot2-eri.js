@@ -1,13 +1,13 @@
 /* Tehtud skriptiga rpg/inglise/tolge.js failist demo/rpg/loot2-eri.js. Ära muuda käsitsi. */
 'use strict';
-/* Taevaraud, teise saare esemete eriväed: 10 nimega eset (loot2.js) ja Uustalu pulmarong. Abid tulevad ühe reana failist loot-eri.js (L.eriabi), konksud on kirjas faili sim.js alguses.
+/* Taevaraud, teise saare esemete eriväed: 16 nimega eset (loot2.js) ja Uustalu pulmarong. Abid tulevad ühe reana failist loot-eri.js (L.eriabi), konksud on kirjas faili sim.js alguses.
    Paariline on loot-eri.js: see fail ainult lisab kirjeid tabelisse R.eri ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
    Iga vägi teeb täpselt seda, mida tema lause kaardil ütleb; lause iga poolt kontrollib f6-loot.js, osa „vaed2“. Vari ja langenu tõusmine on failis sim-vari.js (R.vari, S.rist). */
 (function (G) {
 const R = G.RPG = G.RPG || {}, L = R.loot = R.loot || {}, E = R.eri = R.eri || {}; if (!L.eriabi) return;
-const { F, jrk, sek, kord, m, rk, oma, boom, otse, vagi, iga, lahimad } = L.eriabi, H = Math.hypot, num = v => (typeof v === 'number' && isFinite(v) ? v : 0), KULD = '#ffd27a', VANAD = new Set(Object.keys(E));
+const { F, jrk, sona, sek, kord, m, rk, oma, boom, otse, vagi, iga, paigal, lahimad } = L.eriabi, H = Math.hypot, num = v => (typeof v === 'number' && isFinite(v) ? v : 0), KULD = '#ffd27a', VANAD = new Set(Object.keys(E));
 /* Olendite nimed osastavas (L.teguTekst: „Tapa 6 kuldkägu“) */
-if (L.OSASTAV) Object.assign(L.OSASTAV, { unetu: 'sleepless', pulmaline: 'wedding guests', tuhahoidja: 'ash keepers', kuldkagu: 'golden cuckoos', peremeheta: 'masterless shadows' });
+if (L.OSASTAV) Object.assign(L.OSASTAV, { unetu: 'sleepless', pulmaline: 'wedding guests', tuhahoidja: 'ash keepers', kuldkagu: 'golden cuckoos', peremeheta: 'masterless shadows', linnuparv: 'bird flocks', kirstuvalvaja: 'coffin watchers', kasukakoi: 'fur moths', uneskondija: 'sleepwalkers' });
 
 /* ================= Relvad ================= */
 /* Rist: kõik, kes seda vastast löövad, teevad rohkem kahju (tema kirjeldus saab uue kaitseb-kordaja, muu jääb samaks) ja langedes ta ei tõuse. Bossi rist maha ei pane: tema viimane sõna peab tulema kelleltki, kes seda seni ei julgenud. */
@@ -66,6 +66,70 @@ E.pillimehemynt = { kirjeldus: p => 'Every ' + p[0] + ' seconds the pipes sound.
   samm(S, dt, p) { const q = m(S, 'pillimehemynt'), me = S.me, e = Math.floor(num(q.t) / p[0]); q.t = num(q.t) + dt; if (Math.floor(q.t / p[0]) === e || me.surnud || !S.kurjad.some(o => o.arkvel && !o.surnud && S.d(o, me) < 16)) return; S.teata({ k: 'takt', t: p[0] }); S.fx({ k: 'laine', x: me.x, y: me.y, r: 1.5, varv: KULD, t: .4 }); },
   lyok(S, p, c) { if (taktis(S, m(S, 'pillimehemynt'), p)) c.korda *= 1 + p[1] / 100; },
   loits(S, osk, p, c) { if (!c || !taktis(S, m(S, 'pillimehemynt'), p)) return; const k = 1 + p[1] / 100, o = R.oskused && R.oskused[osk]; c.korda = num(c.korda || 1) * k; if (o && o.kanal) S.hiljem(.5, () => { const t = S.me.tegu; if (t && t === c.tegu && t.q) t.q.kk /= k; }); } };      // kestev oskus on taktis ainult kõla ajal
+/* ================= 7. peatükk ================= */
+/* Tuluke, mis käib ainult selle mängija pildil: ei taba kedagi ega lähe võrku */
+const tuluke = (S, v, varv) => { const K = S.koos; S.koos = null; const l = S.lase(Object.assign({ k: 'hing', suund: 0, kiirus: .01, elu: 1e9, lab: 1, eiTaba: 1, osk: 'eri' }, v)); S.koos = K; if (l) { l.varv = varv; l.valgus = null; } return l; };
+/* Kaar loeb pausi kahe löögi vahel: aega eelmise löögi lõpust järgmise alguseni */
+E.lopetamatakaar = { kirjeldus: p => 'A blow within ' + F(p[0]) + ' s of the last one is wider, longer and ' + p[1] + '% stronger than it, up to ' + sona(p[2]) + ' times.',
+  lyok(S, p, c) {
+    const q = m(S, 'lopetamatakaar'), n = q.n = S.aeg <= num(q.kuni) ? Math.min(p[2], num(q.n) + 1) : 0; q.kuni = S.aeg + 1 / Math.max(.2, S.A.kiirus * S._aegl(S.me)) + p[0]; if (!n) return; c.nurk *= 1 + .07 * n; c.r *= 1 + .03 * n; c.korda *= 1 + p[1] * n / 100;
+    S.puhver('lopetamatakaar', q.kuni - S.aeg, [], { max: p[2], sea: n, nimi: 'One More Swath' }); if (n === p[2]) vagi(S, 'lopetamatakaar');
+  }, lopp(S) { S.puhver('lopetamatakaar', 0); m(S, 'lopetamatakaar').kuni = 0; } };
+/* Köis seob korraga ühe paari ja peab vastu p[0] sekundit; kolmas tabatu seda ära ei võta. Köies liigub edasi iga hoop ja oskus, aga mitte väe enda kahju ega põlemine: muidu käiks sama hoop köit mööda edasi-tagasi */
+const koies = (S, q) => { if (q.a && (q.a.surnud || q.b.surnud || S.aeg >= q.kuni)) q.a = q.b = null; return q.a; };
+E.koiemeheamb = { kirjeldus: p => 'Two enemies hit one after the other are tied to one rope for ' + sek(p[0]) + ': ' + p[1] + '% of the damage to one is also dealt to the other.',
+  tabas(S, o, info, p) {
+    if (oma(info)) return; const q = m(S, 'koiemeheamb'), x = q.viim; q.viim = o; if (koies(S, q)) { const z = o === q.a ? q.b : o === q.b ? q.a : null; if (z) { q.hele = S.aeg + .15; otse(S, z, info.n * p[1] / 100, info.liik); } return; }
+    if (!x || x === o || x.surnud || x.kaob || o.surnud || !(o.elu > 0) || H(x.x - o.x, x.y - o.y) > 16) return; q.a = x; q.b = o; q.kuni = S.aeg + p[0]; q.t = 1; vagi(S, 'koiemeheamb');
+  },
+  samm(S, dt) { const q = m(S, 'koiemeheamb'); if (!koies(S, q) || !iga(S, q, dt, .1)) return; const a = q.a, b = q.b; S.fx({ k: 'kiir', x: a.x, y: a.y, z: .8 * (a.m || 1), x2: b.x, y2: b.y, z2: .8 * (b.m || 1), w: .09, t: .2, varv: q.hele > S.aeg ? '#e8c98c' : '#8a6d45' }); },
+  lopp(S) { const q = m(S, 'koiemeheamb'); q.a = q.b = q.viim = null; } };
+/* Liblikad tiirlevad ümber pea (aeglaselt: kiirema hinge järel venib mootoris lai loor, mis kataks kangelase) ja lendavad ise ette, kui kellegi lask on kohe pihta minemas */
+const liblikad = (S, q) => { q.l = (q.l || []).filter(l => !l.surnud && S.lasud.includes(l)); while (q.l.length > q.n) q.l.pop().surnud = 1; while (q.l.length < q.n) { const l = tuluke(S, { x: S.me.x, y: S.me.y, z: 1.5, r: .08, andmed: { a: q.l.length * 2.4 }, samm: (T, z) => { const a = z.andmed.a + T.aeg * .45, w = .95 + .08 * Math.sin(T.aeg * 1.7 + z.andmed.a * 3); z.x = T.me.x + Math.cos(a) * w; z.y = T.me.y + Math.sin(a) * w; z.z = 1.45 + .22 * Math.sin(T.aeg * 5 + z.andmed.a * 2); } }, '#cfe0ff'); if (!l) break; q.l.push(l); } };
+const uni = (S, q, p) => { if (q.n) S.puhver('unesirp', 1e9, [['kahjup', p[1]]], { max: p[0], sea: q.n, nimi: 'Butterflies of Sleep' }); else S.puhver('unesirp', 0); liblikad(S, q); };
+E.unesirp = { kirjeldus: p => 'When a slowed, held or frozen enemy dies, it releases a butterfly, up to ' + sona(p[0]) + '. Each butterfly gives +' + F(p[1]) + '% damage and catches one shot that would have hit you.',
+  tappis(S, o, info, p) { const q = m(S, 'unesirp'), s = o.st || {}; if (!(s.aegl > 0 || s.kinni > 0 || s.jaat > 0)) return; S.fx({ k: 'uinub', x: o.x, y: o.y }); if (num(q.n) >= p[0]) return; q.n = num(q.n) + 1; uni(S, q, p); },
+  samm(S, dt, p) {
+    const q = m(S, 'unesirp'), me = S.me; if (!q.n) return; if (me.surnud) { q.n = 0; uni(S, q, p); return; }
+    for (const l of S.lasud) { if (!l.kuri || l.surnud || l.eiTaba || l.tabatud.includes(me.id)) continue; const dx = me.x - l.x, dy = me.y - l.y, d = H(dx, dy), e = Math.cos(l.suund) * dx + Math.sin(l.suund) * dy; if (d > Math.max(1.3, l.kiirus * .12) || e < 0 || Math.abs(Math.cos(l.suund) * dy - Math.sin(l.suund) * dx) > me.r + l.r + .1) continue; l.surnud = 1; l.tabatud.push(me.id); q.n--; S.fx({ k: 'uinub', x: l.x, y: l.y }); vagi(S, 'unesirp'); uni(S, q, p); if (!q.n) break; }
+    if (q.n && iga(S, q, dt, .5)) liblikad(S, q);
+  }, lopp(S) { const q = m(S, 'unesirp'); q.n = 0; S.puhver('unesirp', 0); for (const l of q.l || []) l.surnud = 1; q.l = []; } };
+/* Kestev oskus ei saa rusika jõudu kuni lõpuni hoida: pärast esimest sekundit jätkub ta tavalise jõuga. Ainult kaitsvad oskused (ryndab: 0) rusikat lahti ei tee */
+E.rusikas = { kirjeldus: p => 'Hits you take gather in the fist, up to ' + sona(p[0]) + '. For each hit your next attacking skill deals ' + F(p[1]) + '% more damage (a lasting skill for its first second) and gives back ' + F(p[2]) + '% of your life.',
+  sai(S, kes, info, p) { if (info.dot || !(info.n > 0)) return; const q = m(S, 'rusikas'); q.n = Math.min(p[0], num(q.n) + 1); S.puhver('rusikas', 1e9, [], { max: p[0], sea: q.n, nimi: 'Fist' }); },
+  loits(S, osk, p, c) {
+    const q = m(S, 'rusikas'), n = num(q.n), o = R.oskused && R.oskused[osk], me = S.me; if (!n || !c || (o && o.ryndab === 0)) return; q.n = 0; S.puhver('rusikas', 0); const k = 1 + n * p[1] / 100; c.korda = num(c.korda || 1) * k; S.ravi(me.eluMax * n * p[2] / 100);
+    if (o && o.kanal) S.hiljem(1, () => { const t = S.me.tegu; if (t && t === c.tegu && t.q) t.q.kk /= k; }); S.fx({ k: 'tolm', x: me.x + Math.cos(me.suund) * .5, y: me.y + Math.sin(me.suund) * .5, z: 1, r: .25 + n * .05 }); S.fx({ k: 'sade', x: me.x, y: me.y, z: 1.2, n: 3 + n, v: 2.4, suund: me.suund, varv: '#c8a070' }); vagi(S, 'rusikas');
+  }, lopp(S) { m(S, 'rusikas').n = 0; S.puhver('rusikas', 0); } };
+/* Lõng on kangelase teekond viimase 6 sekundi jooksul (punkt iga .35 m järel). Kui uus lõik ristub vanaga, on ring koos: sees olijad jäävad kinni ja lõng algab ristumiskohast otsast. Tühi ring ei tee midagi ja lõng jookseb edasi. */
+const LONG = 6, SAMM = .35, ristub = (a, b, c, d) => { const x = b.x - a.x, y = b.y - a.y, X = d.x - c.x, Y = d.y - c.y, D = x * Y - y * X; if (Math.abs(D) < 1e-6) return null; const t = ((c.x - a.x) * Y - (c.y - a.y) * X) / D, u = ((c.x - a.x) * y - (c.y - a.y) * x) / D; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { x: a.x + x * t, y: a.y + y * t } : null; };
+const sees = (P, o) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a.y > o.y) !== (b.y > o.y) && o.x < (b.x - a.x) * (o.y - a.y) / (b.y - a.y) + a.x) on = !on; } return on; };
+const longas = (S, o, p) => {
+  o.longT = S.aeg + p[0]; o.longK = 1 + p[1] / 100; S.staatus(o, 'kinni', p[0], 1, S.me); if (o.nukk || o.longaga) return; o.longaga = 1; const d = o.def; o.def = Object.create(d, { kaitseb: { value: (...a) => (d.kaitseb ? d.kaitseb(...a) : 1) * (o.longT > S.aeg ? o.longK : 1) } });
+};
+/* Lõng maas: õhukesed kiire jupid, iga nelja punkti kohta üks. w on igal jupil natuke erinev, sest sama laiusega lähedased jupid sulataks mootor üheks kiireks. Joon on ainult selle mängija pildil (otse S.synd): sõbra võrku ta ei koorma */
+const joonista = (S, q) => { const P = q.p; for (let i = 0; i < P.length - 1; i++) { const a = P[i]; if (a.nr % 4 && i) continue; const b = P[Math.min(P.length - 1, i + 4 - a.nr % 4)]; S.synd.push({ k: 'fx', fx: { k: 'kiir', x: a.x, y: a.y, z: .07, x2: b.x, y2: b.y, z2: .07, w: .081 + (Math.floor(a.nr / 4) % 40) * .0007, t: .5, varv: '#6f5f4a' } }); } };
+E.lopmatulong = { kirjeldus: p => 'A thread runs behind you along the last six seconds of your path. When it closes in a ring with enemies inside, they are held for ' + sek(p[0]) + ' and take ' + p[1] + '% more damage.',
+  samm(S, dt, p) {
+    const q = m(S, 'lopmatulong'), me = S.me, P = q.p || (q.p = []); if (me.surnud || S.kaart.rahulik) { P.length = 0; return; } while (P.length && S.aeg - P[0].t > LONG) P.shift();
+    const v = P[P.length - 1], d = v ? H(me.x - v.x, me.y - v.y) : 1; if (d > 3) P.length = 0; if (d >= SAMM) {
+      const u = { x: me.x, y: me.y, t: S.aeg, nr: q.nr = num(q.nr) + 1 }; if (v && d <= 3) for (let i = P.length - 5; i > 0; i--) {
+        const r = ristub(v, u, P[i - 1], P[i]); if (!r) continue; const ring = [r].concat(P.slice(i)), vang = S.kurjad.filter(o => !o.surnud && !o.peidus && !(o.puutumatu > 0) && sees(ring, o)); if (!vang.length) break; for (const o of vang) { longas(S, o, p); if (!o.arkvel) S.arata(o, me); S.fx({ k: 'juured', x: o.x, y: o.y, r: .55, t: .9 }); }
+        const n = Math.min(9, ring.length), K = [...Array(n).keys()].map(j => ring[Math.floor(j * ring.length / n)]); K.forEach((a, j) => { const b = K[(j + 1) % n]; S.fx({ k: 'kiir', x: a.x, y: a.y, z: .25, x2: b.x, y2: b.y, z2: .25, w: .09 + j * .002, t: .55, varv: '#e8c98c' }); }); vagi(S, 'lopmatulong'); P.length = 0; break;
+      } P.push(u);
+    }
+    if (P.length > 5 && iga(S, q, dt, .3)) joonista(S, q);
+  },
+  tabas(S, o, info, p) { if (o.nukk && !oma(info) && o.longT > S.aeg) otse(S, o, info.n * p[1] / 100, info.liik); },      // teise mängija seadme koletis: kaitseb-kordajat arvutab ainult omanik
+  lopp(S) { m(S, 'lopmatulong').p = []; } };
+/* Matab korraga ühe. Arv elab ainult selle ala simulatsioonis: uues alas algab see nullist. Maetu ei tõuse enam (vari ei jõudnud, muld jõudis) */
+E.kirstunael = { kirjeldus: p => 'Stand still beside a slain enemy for ' + (p[0] === 1 ? 'a second' : sek(p[0])) + ' and you bury it: it never rises again, and your damage in that place is +' + p[1] + '%, up to ' + sona(p[2]) + ' times. When you go elsewhere, the count starts from zero.',
+  tappis(S, o) { const q = m(S, 'kirstunael'); (q.l || (q.l = [])).push(o); if (q.l.length > 40) q.l.shift(); },
+  samm(S, dt, p) {
+    const q = m(S, 'kirstunael'), me = S.me; if (me.surnud) { q.paus = 0; return; } const t = paigal(S, q, dt); if (!(t > 0) || !q.l || !q.l.length || num(q.n) >= p[2]) { q.kes = null; return; }
+    let o = q.kes; if (!o || !o.surnud || o.maetud) { o = null; let d = 1.9; q.l = q.l.filter(z => z.surnud && !z.kaob && !z.maetud && z.surnud < 28); for (const z of q.l) { const e = H(z.x - me.x, z.y - me.y); if (e < d) { d = e; o = z; } } q.kes = o; q.paus = 0; return; }
+    if (q.paus < p[0]) return; q.paus = 0; q.kes = null; o.maetud = 1; if (S.rist) S.rist(o); q.n = num(q.n) + 1; S.puhver('kirstunael', 1e9, [['kahjup', p[1]]], { max: p[2], sea: q.n, nimi: 'Buried Here' }); S.fx({ k: 'tolm', x: o.x, y: o.y, z: .1, r: .7 }); S.fx({ k: 'laine', x: o.x, y: o.y, r: 1.1, varv: '#8d6a3c', t: .5 }); vagi(S, 'kirstunael');
+  }, lopp(S) { S.puhver('kirstunael', 0); m(S, 'kirstunael').n = 0; } };
 /* ================= Pärand ================= */
 E.par_tants = { kirjeldus: p => 'As long as you do not stand still, every second gives +' + p[0] + '% damage and +' + p[1] + '% movement speed, up to twelve times.',
   samm(S, dt, p) {

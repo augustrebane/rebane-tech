@@ -218,17 +218,19 @@ Y.lahkub = (K, v, mang) => {
    { k: 'utlus', oid: olendi id simulatsioonis, kes, nimi, tekst, laad: 'algus'|'voitlus'|'hyyd'|'tahvel'|'parast'|'nimega'|'sona'|'opetus' }; kui liides seda ei kuula, siis tavaline teade. */
 const oeldud = new WeakSet(); Y.juhus = Math.random;
 const utle = (K, mang, V, oid, kes, nimi, t, laad) => { if (!t) return; const T = tekst(K, t); V.push(mang.L && mang.L.kuulajad && mang.L.kuulajad.utlus ? { k: 'utlus', oid, kes, nimi, tekst: T, laad } : { k: 'teade', tekst: laad === 'nimega' ? nimi + '. ' + T : T }); };
+/* Kordusvõitlus: kui bossil on väli kordus (lipp) ja see on pandud, siis tulevad tekstid tekstEnne2, voitluses2 ja tekstParast2 */
+const veel = (K, z, v) => (z.kordus && z[v + '2'] && edu(K).lipud[z.kordus] ? z[v + '2'] : z[v]);
 const kone = (K, e, mang, V) => {
   const S = mang.S, B = LG().bossid || {}, b = S.boss, q = b && B[b.t];
   if (e.k === 'boss') {
-    const z = B[e.id], oid = b ? b.id : null; if (!z) return; if (e.jark === -1 || e.lopp) { utle(K, mang, V, oid, e.id, z.nimi, z.tekstParast, 'parast'); return; }
-    if (e.jark === 1) utle(K, mang, V, oid, e.id, z.nimi, z.tekstEnne, 'algus'); if (z.jargud && z.jargud[e.jark - 1]) utle(K, mang, V, oid, e.id, z.nimi, z.jargud[e.jark - 1].tekst, 'algus'); S._ylUtlus = S.aeg + 11; return;
+    const z = B[e.id], oid = b ? b.id : null; if (!z) return; if (e.jark === -1 || e.lopp) { utle(K, mang, V, oid, e.id, z.nimi, veel(K, z, 'tekstParast'), 'parast'); return; }
+    if (e.jark === 1) utle(K, mang, V, oid, e.id, z.nimi, veel(K, z, 'tekstEnne'), 'algus'); if (z.jargud && z.jargud[e.jark - 1]) utle(K, mang, V, oid, e.id, z.nimi, z.jargud[e.jark - 1].tekst, 'algus'); S._ylUtlus = S.aeg + 11; return;
   }
   if (e.k === 'sona') { const s = LG().sona ? LG().sona(K, e.id || (b && b.t)) : null, kes = s && s.kes; if (s) { utle(K, mang, V, ((S.olendid || []).find(z => z.npc && z.npc === kes) || {}).id || null, kes || 'jutustaja', ((LG().tegelased || {})[kes] || {}).nimi || '', s.tekst, 'sona'); for (const l of loend(s.lipp)) edu(K).lipud[l] = edu(K).lipud[l] || 1; S._ylUtlus = S.aeg + 12; } return; }
   if (e.k === 'opetus') { const s = ((LG().bossid || {})[e.id] || {}).opetus; if (s) { utle(K, mang, V, null, s.kes, ((LG().tegelased || {})[s.kes] || {}).nimi || '', s.tekst, 'opetus'); S._ylUtlus = S.aeg + 12; } return; }
   if (e.k === 'hyyti') { if (q && (e.ok || e.jah) && !oeldud.has(b)) { oeldud.add(b); utle(K, mang, V, b.id, b.t, q.nimi, q.tekstHyyd, 'hyyd'); S._ylUtlus = S.aeg + 12; } return; }
   if (e.k === 'objekt' && e.tegu === 'purunes' && e.p === 'nimetahvel' && q && q.tahvlid) { const n = (S.obj || []).filter(o => o.p === 'nimetahvel' && o.olek === 'katki').length; utle(K, mang, V, b.id, b.t, q.nimi, q.tahvlid[Math.min(n, q.tahvlid.length) - 1], 'tahvel'); S._ylUtlus = S.aeg + 12; return; }
-  if (q && !b.surnud && S.aeg > (S._ylUtlus || (S._ylUtlus = S.aeg + 8))) { const L = q.voitluses || []; if (L.length) { let i = Math.floor(Y.juhus() * L.length) % L.length; if (i === S._ylRida) i = (i + 1) % L.length; S._ylRida = i; utle(K, mang, V, b.id, b.t, q.nimi, L[i], 'voitlus'); } S._ylUtlus = S.aeg + 10 + Y.juhus() * 5; }
+  if (q && !b.surnud && S.aeg > (S._ylUtlus || (S._ylUtlus = S.aeg + 8))) { const L = veel(K, q, 'voitluses') || []; if (L.length) { let i = Math.floor(Y.juhus() * L.length) % L.length; if (i === S._ylRida) i = (i + 1) % L.length; S._ylRida = i; utle(K, mang, V, b.id, b.t, q.nimi, L[i], 'voitlus'); } S._ylUtlus = S.aeg + 10 + Y.juhus() * 5; }
   if (e.k === 'samm' || e.k === 'lyok') { const N = LG().nimegaKoletised || {}; for (const o of S.kurjad || []) if (o.nid && o.arkvel && !o.surnud && N[o.nid] && !oeldud.has(o)) { oeldud.add(o); utle(K, mang, V, o.id, o.nid, N[o.nid].nimi, N[o.nid].lause, 'nimega'); } }
 };
 
@@ -255,7 +257,7 @@ Y.uuenda = (K, mang) => {
   for (const o of S.obj || []) if (o.avaneb && o.olek === 'kinni' && Y.kehtib(K, o.avaneb)) { o.olek = 'lahti'; o.tegu = ''; o.silt = ''; if (S.avaRuudud) S.avaRuudud(o); n++; if (S.fx) { S.fx({ k: 'raputus', v: .6 }); for (const u of [-1.6, 0, 1.6]) S.fx({ k: 'tolm', x: o.x + u, y: o.y - .8, z: .2, r: 1.1 }); } }
   // väljapääs, mille tingimus nüüd täitus: tuleb loendi lõppu, sest maa väljapääsu taga (ala.taga) loeb järjekorranumbreid
   for (const v of (A.valjadOotel || []).slice()) if (Y.kehtib(K, v.kui)) { A.valjadOotel.splice(A.valjadOotel.indexOf(v), 1); A.valjad.push(v); n++; if (S.valjad && S.valjad !== A.valjad) { const dx = v.sx === undefined ? 0 : v.x - v.sx, dy = v.sx === undefined ? 0 : v.y - v.sy, l = Math.hypot(dx, dy) || 1; const q = Object.assign({ alg: v, nr: S.valjad.length + 1, t: 0, a: dx / l, b: dy / l }, v); S.valjad.push(S._lai ? S._lai(q) : q); } }
-  for (const q of A.npc || []) { if (!q.kui) continue; const o = (S.olendid || []).find(z => z.npc === q.id), p = Y.kehtib(K, q.kui) ? 0 : 1; if (!o || !!o.peidus === !!p) continue; o.peidus = p; n++; if (S.fx) S.fx({ k: 'udu', x: o.x, y: o.y, r: 1.3, t: 2.2, varv: '#b9c4cc' }); }
+  for (const q of A.npc || []) { if (!q.kui) continue; const o = (S.olendid || []).find(z => z.npc === q.id), p = Y.kehtib(K, q.kui) && !(q.ootab && q.ootab(S)) ? 0 : 1; if (!o || !!o.peidus === !!p) continue; o.peidus = p; n++; if (S.fx) S.fx({ k: 'udu', x: o.x, y: o.y, r: 1.3, t: 2.2, varv: '#b9c4cc' }); }
   return n;
 };
 

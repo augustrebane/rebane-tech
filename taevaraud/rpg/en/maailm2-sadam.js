@@ -56,7 +56,9 @@ X.sadam = (rnd0, o) => {
   E.kohad.koju = { x: 34, y: 30.4, r: 2 };
   // rahvas. Köiemees jääb kail seistes magama; Uku seisab täpselt varju serval ega astu üle
   const npc = (id, x, y, suund, v) => { const b = E.i(x, y); E.npc.push(Object.assign({ id, x, y, suund }, v)); E.omanik[b] = E.omanik[b] || -1; };
-  npc('koiemees', 28.45, 9.4, 7, { kunst: 'unetu' }); npc('uku', 28.5, 12.75, 7); npc('rein', 24.6, 19.6, 7); npc('hilja', 35.4, 20.2, 6); npc('charlotte', 34.45, 40.32, 7); npc('kreet', 32.6, 35.3, 7); npc('ott', 46, 23.6, 7); npc('ingel', 20.45, 32.45, 7); npc('truuta', 23.55, 33.28, 7);
+  npc('koiemees', 28.45, 9.4, 7, { kunst: 'unetu' }); npc('uku', 28.5, 12.75, 7); npc('rein', 24.6, 19.6, 7); npc('hilja', 35.4, 20.2, 6); npc('charlotte', 34.45, 40.32, 7); npc('kreet', 32.6, 35.3, 7); npc('ott', 46, 23.6, 7); npc('ingel', 20.45, 32.45, 7); npc('truuta', 23.55, 33.28, 7); V2.tegelane(E, 'jupp', 20.4, 26.4, 7);      // Jupp Ingeli maja ees, lävest eemal, et teised uksest läbi pääseksid
+  // Peielaud (7. peatükk): kuni proua Charlotte'iga on rääkimata, seisavad kõik, kelle uksele koputati, tema kõrtsis laua ümber
+  if (M.kehtib({ yl: 'muld', etapp: 'peied' }, o.K)) for (const [id, x, y, s] of [['kreet', 30.6, 39.3, 6], ['ott', 31.5, 39.35, 6], ['ingel', 32.4, 39.3, 6], ['hilja', 32.95, 38.1, 4], ['uku', 31.8, 37.42, 2]]) { const n = E.npc.find(q => q.id === id); if (n) { n.x = x; n.y = y; n.suund = s; } }
   // järjekord kai otsas: seisjad, kellega juttu ei ole
   for (const [k, x, y, s] of [[1, 28.4, 3.6, 7], [2, 29.6, 3.4, 7], [3, 33.4, 3.6, 6]]) npc('ootaja' + k, x, y, s, { nimi: 'Someone waiting', kunst: 'unetu', vait: 1 });
   { const T0 = (R.lugu && R.lugu.tegelased) || {}; for (const z of E.npc) { const kui = T0[z.id] && T0[z.id].kui; if (kui && !z.kui) { z.kui = kui; if (!M.kehtib(kui, o.K)) z.peidus = 1; } } }
@@ -85,8 +87,8 @@ const jaljed = ala => S => {
    0 s öö; 25 s ronivad neli uppunut üle parda; 45 s libiseb päeva serv vöörist üle paadi (ilm.serv), kuue sekundiga on päev ja kangelasest kukub maha vari (ilm.vari); 70 s kai.
    Ütlused ja ajad on loos (R.lugu.ylesoit): { kestus, uppunud, serv, read: [[s, kes, tekst], …], touseb: [kes, tekst] }. */
 const TEKK = { x0: 18, y0: 14, x1: 22, y1: 23 }, KESTUS = 70, UPPUNUD = 25, SERV = 45, PAEVAKS = 6, VOOL = 1.6;
-/* Kust uppunud tulevad: koht vees parda taga ja kummale poole hüpe viib */
-const PARDAD = [[16.6, 21.2, 1], [23.4, 18.8, -1], [16.6, 17.2, 1], [23.4, 21.8, -1]];
+/* Kust uppunud tulevad: koht parda ääres, kummale poole hüpe viib ja kus vesi parda taga keeb (x). Kaugema parda taga peab see koht kaugemal olema: parras ise katab sealt meetri jagu vett */
+const PARDAD = [[16.6, 21.2, 1, 15.8], [23.4, 18.8, -1, 23.7], [16.6, 17.2, 1, 15.8], [23.4, 21.8, -1, 23.5]];
 /* Mis mööda ujub: öösel jää, päeval õunaõied ja pulmast üle parda läinud kraam, lõpus sadama kivid. Asja pakk peab olema see, mis siin niikuinii laetakse (soit, rand, paev, yhis) */
 const UJUB = { oo: ['jaatykk', 'jaatykk', 'jaatykk', 'puunott'], paev: ['oielaik', 'korv', 'oielaik', 'oielaik'], rand: ['rannakivi', 'rannakivi', 'korkjad', 'puunott'] };
 const variant = (p, n) => (R.ASJAD[p].v > 1 ? 1 + n % R.ASJAD[p].v : undefined);      // olematu variandi asemel joonistaks mootor asenduse
@@ -105,8 +107,8 @@ X.ylesoit = (rnd0, o) => {
   ala.lavastus = lavastus(ala, { taust: I.taust.slice(), udu: { v: I.udu.v.slice(), tihedus: I.udu.tihedus } }); return ala;
 };
 const sega = (a, b, k) => (Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k), sile = k => { k = k < 0 ? 0 : k > 1 ? 1 : k; return k * k * (3 - 2 * k); };
-/* Veepritsmed ja sulpsatus: samm merevees (mootor ja heli tunnevad seda juba) */
-const prits = (S, x, y) => S.teata({ k: 'samm', x, y, pind: 'meri' });
+/* Vesi keeb, sulpsatab ja aer lööb ainult vees (efektid keeb, sulps ja aerujalg): vaht on osa veest, nii et paat katab selle ise. l = kui pikalt vool vahtu ahtri poole veab */
+const VEDU = 1.1, valja = k => (k[2] > 0 ? Math.PI : 0);
 /* Koos mängides viib edasi võõrustaja; kaaslase seade ainult näitab */
 const kylaline = S => !!(S.koos && S.koos.mina !== undefined && S.koos.mina !== 'v');
 const lavastus = (ala, OO) => (S, dt) => {
@@ -115,18 +117,19 @@ const lavastus = (ala, OO) => (S, dt) => {
   const t = q.t += dt, utle = (kes, tekst) => { const n = S.olendid.find(z => z.npc === kes); S.teata({ k: 'utlus', oid: n ? n.id : null, kes, nimi: kes === 'jutustaja' ? '' : ((R.lugu && R.lugu.tegelased && R.lugu.tegelased[kes]) || {}).nimi || '', tekst, laad: 'jutt' }); };
   const read = L.read || []; while (q.nr < read.length && t >= read[q.nr][0]) { const z = read[q.nr++]; utle(z[1], z[2]); }
   // ahtriaer käib edasi-tagasi (kaheksa asendit, tõmme 2,4 s) ja paneb laba juures vee vahutama; paat seisab, meri läheb mööda
-  { const n = Math.floor(t / .3) % 8, a = S.obj.find(b => b.id === 'aer'); if (a && a.v !== n + 1) { a.v = n + 1; if (n % 4 === 1) { const x = 20 + (n === 1 ? .55 : -.55); prits(S, x, 9.2); S.fx({ k: 'laine', x, y: 9.2, r: .55, t: .8, varv: t < tS ? '#40587a' : '#b9ae92' }); } } }
+  { const n = Math.floor(t / .3) % 8, a = S.obj.find(b => b.id === 'aer'); if (a && a.v !== n + 1) { a.v = n + 1; if (n % 4 === 1) S.fx({ k: 'aerujalg', x: 20 + (n === 1 ? .55 : -.55), y: 9.2, r: .5, t: 1.4, l: VEDU }); } }
   const L3 = t > kestus - 14 ? UJUB.rand : t > tS + 1 ? UJUB.paev : UJUB.oo; for (const b of S.obj) if (b.ujub) { b.y -= VOOL * dt; if (b.y < 1) { b.y += 37.5; b.p = L3[(S.samme + b.x * 7 | 0) % L3.length]; b.v = variant(b.p, S.samme); } }
   // uppunud: enne keeb vesi parda taga, siis ronivad nad üle
   PARDAD.forEach((k, nr) => {
     const o = q.U[nr], tuleb = tU + nr * .7, bitt = 1 << nr;
-    if (t > tuleb - 1.3 && !(q.tulid & (16 << nr))) { q.tulid |= 16 << nr; S.fx({ k: 'laine', x: k[0], y: k[1], r: 1.5, t: 1.2, varv: '#7fa6c9' }); for (let z = 0; z < 4; z++) prits(S, k[0] + S.rnd() - .5, k[1] + S.rnd() - .5); }
-    if (t < tuleb || q.tulid & bitt) return; q.tulid |= bitt; if (!o || o.surnud || o.nukk) return; o.x = k[0]; o.y = k[1]; o.kodu = { x: k[0] + k[2] * 2, y: k[1] }; o.suund = k[2] > 0 ? 0 : Math.PI; o.vx = o.vy = 0; o.tegu = null; S.syst(o, { suund: o.suund, kiirus: 3.6, t: .56, z: .8, labi: 1, lend: 1 }); S.arata(o); for (let z = 0; z < 4; z++) prits(S, k[0] + S.rnd() - .5, k[1] + S.rnd() - .5);
+    if (t > tuleb - 1.3 && !(q.tulid & (16 << nr))) { q.tulid |= 16 << nr; S.fx({ k: 'keeb', x: k[3], y: k[1], r: .95, t: 1.9, l: VEDU, suund: valja(k) }); }
+    if (t < tuleb || q.tulid & bitt) return; q.tulid |= bitt; if (!o || o.surnud) return; S.fx({ k: 'sulps', x: k[3], y: k[1], r: .85, l: VEDU, suund: valja(k) }); if (o.nukk) return; o.x = k[0]; o.y = k[1]; o.kodu = { x: k[0] + k[2] * 2, y: k[1] }; o.suund = k[2] > 0 ? 0 : Math.PI; o.vx = o.vy = 0; o.tegu = null; o.labip = .3; S.syst(o, { suund: o.suund, kiirus: 3.6, t: .56, z: .8, labi: 1, lend: 1 }); S.arata(o);
   });
   // päeva serv: ootab ees, 45. sekundil libiseb üle vööri, Reinu ja sinu; siis läheb see ahtri taha
   const k = sile((t - tS) / PAEVAKS), y = t < tS ? 31 - t / tS * 6.6 : 24.4 - 30 * Math.pow((t - tS) / 7.5, 1.45); if (I.serv) { I.serv.y = y; if (y < -2) delete I.serv; }
   if (t < tS + PAEVAKS + .5) { I.taust = sega(OO.taust, P.taust, k); I.udu.v = sega(OO.udu.v, P.udu.v, k); I.udu.tihedus = sega(OO.udu.tihedus, P.udu.tihedus, k); I.leitse = k; I.toon = ['oo', 'paev', k]; } else if (I.leitse !== undefined) { delete I.leitse; I.toon = P.toon; }
-  if (t >= tS && !I.sadu) I.sadu = P.sadu; if (!I.vari && t >= tS && y < me.y) { I.vari = 1; S.fx({ k: 'laine', x: me.x, y: me.y, r: 3.2, t: .8, varv: '#ffe2a6' }); }
+  if (t >= tS && !I.sadu) I.sadu = P.sadu; if (!I.vari && t >= tS && y < me.y) { I.vari = 1; S.fx({ k: 'laine', x: me.x, y: me.y, r: 3.2, t: .8, varv: '#ffe2a6', valgus: 1 });      // vari kukub maha
+  }
   // esimene, kes päevas uuesti tõusis
   if (!q.touseb && I.vari && L.touseb && S.kurjad.some(z => z.langenud && !z.surnud)) { q.touseb = t + .9; } if (q.touseb > 0 && t > q.touseb) { q.touseb = -1; utle(L.touseb[0], L.touseb[1]); }
   if (t >= kestus && t > q.labi && !me.surnud) { q.labi = t + 5; if (!kylaline(S)) S.teata({ k: 'ala', valja: { ala: 'sadam', koht: 'kai' } }); }

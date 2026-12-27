@@ -1,5 +1,5 @@
 'use strict';
-/* Taevaraud, teise saare (Päevasaar) leiud: viies rida eseme baase, 10 nimega eset, pärand „Uustalu pulmarong“, peremärgid Uustalu ja Lepa, side „Pooleli kihlus“,
+/* Taevaraud, teise saare (Päevasaar) leiud: viies rida eseme baase, 16 nimega eset (10 + 6), pärand „Uustalu pulmarong“, peremärgid Uustalu, Lepa ja Panga, sidemed „Pooleli kihlus“ ja „Andeks antud süü“,
    omadus vsUnetu ja see, mis kus kukub. Laetakse enne faili loot.js. Eriväed on failis loot2-eri.js, lood failis lugu2-esemed.js (R.lugu.esemed).
    Paariline on loot-nimega.js: see fail ainult lisab kirjeid tema ja faili loot-andmed.js tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
    Väljad on samad mis seal, juures on:
@@ -19,6 +19,8 @@ L.paevasaarel = K => { const M = R.maailm; return !!(K && K.edu && M && M.saar) 
 /* ================= Omadus vsUnetu =================
    Liik „unetu“ on ainult Päevasaarel, seega kukub ka omadus ainult seal (tekst on failis alus.js, R.MOD). */
 L.SKAALA.vsUnetu = [12, 38, 1];
+/* 7. peatüki valvaja Kustas: id „kustas“ on Loojasaarel juba Kubjas Kustase oma (viinaköök), seega on tema id teine. Saagi nimekiri leitakse ka liigi järgi (nimegaKoht, loot.js) */
+const KUSTAS = L.VALVAJA_KUSTAS = 'valvaja_kustas';
 const RELV = 'koot vikat kirves mook vibu amb pyss nuga sau sirp';
 lisa(L.kirjad, { unetutevastu: { j: 'unetute vastu', m: [['vsUnetu', 1]], l: RELV.split(' ').concat('latern', 'solg', 'sormus'), w: 5, al: 36, r: 'vs' } });
 
@@ -82,15 +84,35 @@ lisa(L.nimega, {
     omanik: 'Tanel tantsis selles, käsi ümber tühja koha. Kuub hoiab seda kohta edasi.', pilt: 'sinine pidulik villane kuub hõbenööpidega, rinnas kaseoks, üks varrukas kõverdunud nagu kellegi ümber' },
   pillimehemynt: { n: 'Pillimehe münt', b: 'sormus5', al: 40, kuld: 1, valik: 1, m: [['kiirus', .6], ['loitsuk', .6], ['raha', 1]], p: [[3, 60], [3, 60], [3, 60]],
     teod: [], osad: [], kust: ['pillimees'],
-    omanik: 'Maksti ette, et ta mängiks, kuni pruut lõpetab. Kes võtab mündi, võtab ka töö.', pilt: 'pehme kuldmünt, mis on ise sõrme ümber paindunud, peal torupill' }
+    omanik: 'Maksti ette, et ta mängiks, kuni pruut lõpetab. Kes võtab mündi, võtab ka töö.', pilt: 'pehme kuldmünt, mis on ise sõrme ümber paindunud, peal torupill' },
+  /* 7. peatükk */
+  lopetamatakaar: { n: 'Lõpetamata kaar', b: 'vikat5', al: 42, m: [['kahjup', .6], ['joud', .9], ['veri', .8]], p: [[1.2, 4, 8], [1.2, 5, 8], [1.2, 6, 8]],
+    teod: [{ k: 'tapa', liik: 'unetu', n: 60, tekst: 'Uinuta 60 unetut' }, { k: 'boss', id: 'kandja', n: 1 }], osad: [[['eluTap', 1]], [['ala', .9]]], kust: ['kandja', KUSTAS],
+    omanik: 'Heinamees lubas niita õhtuni. Neljandat aastat läheb tal kaar ainult laiemaks.', pilt: 'väga pika heleda varrega vikat, tera on kõverdunud peaaegu täisringiks, tera küljes üks värske rohukõrs' },
+  koiemeheamb: { n: 'Köiemehe amb', b: 'amb4', al: 42, m: [['kahjup', .5], ['osav', .9], ['kritk', .5]], p: [[5, 27], [5, 36], [5, 45]],
+    teod: [{ k: 'kaugel', m: 9, n: 80 }, { k: 'tapa', t: ['uppunu'], n: 30 }], osad: [[['krit', .9]], [['kahjup', .5]]], kust: ['lubadus'],
+    omanik: 'Esimene nool viis köie üle vee, teine tegi sõlme. Laevu ei ole ammu käinud, köit on veel.', pilt: 'raske laevaamb, millel on peal nool, noole küljest jookseb jäme kanepiköis, köis on korralikult kokku keeratud ja rippub amba küljes kerana' },
+  unesirp: { n: 'Unesirp', b: 'sirp4', al: 42, m: [['kahjup', .8], ['aegl', 1.3], ['loitsuk', .8]], p: [[5, 2], [5, 2.5], [5, 3]],
+    teod: [{ k: 'st', st: 'aegl', n: 120 }, { k: 'tapa', t: ['uneskondija'], n: 12, tekst: 'Uinuta 12 uneskõndijat' }], osad: [[['kylmp', 1]], [['vagiT', .9]]], kust: ['uni', 'ookoobas'],
+    omanik: 'Sellega lõigati unerohtu. Kolm aastat on seda keedetud ja keegi ei ole haigutanud.', pilt: 'kitsas hõbedane sirp, tera küljes kuivanud unerohu vars tupedega, käepidemel istub kahvatu liblikas, tiivad kinni' },
+  rusikas: { n: 'Kinnine rusikas', b: 'kindad5', al: 42, m: [['elu', 1], ['kaitse', .8], ['loitsuk', .6]], p: [[8, 5.5, .6], [8, 7, .8], [8, 9, 1]],
+    teod: [{ k: 'pihta', n: 150 }, { k: 'tapa', t: ['kirstuvalvaja'], n: 15, tekst: 'Uinuta 15 kirstuvalvajat' }], osad: [[['vahem', .8]], [['elup', .8]]], kust: ['muld', 'kandja'],
+    omanik: 'Kinnas ei lähe enam sirgeks. Keegi on hoidnud selles kolm aastat midagi kinni.', pilt: 'hall kootud naisterahva kinnas, mis on tugevasti rusikas, sõrmede vahelt pudeneb musta mulda, randmel sinine kiri' },
+  lopmatulong: { n: 'Lõppematu lõng', b: 'voo5', al: 42, m: [['liik', .6], ['elu', 1], ['vahem', .8]], p: [[2.5, 18], [2.5, 24], [2.5, 30]],
+    teod: [{ k: 'samm', n: 6000 }, { k: 'tapa', t: ['linnuparv'], n: 30 }], osad: [[['vaist', .8]], [['kiirus', .6]]], kust: ['lubadus', 'linnuparv'],
+    omanik: 'Kampsun, mida harutatakse neljandat aastat. Lõnga on ikka veel.', pilt: 'lai kootud vöö poolikust kampsunist, punase ja halli kirjaga, üks ots hargneb lahti ja lõng jookseb pildilt välja' },
+  kirstunael: { n: 'Kirstunael', b: 'sormus5', al: 42, kuld: 1, valik: 1, m: [['kahjup', .3], ['elu', .8], ['visa', 1]], p: [[1, 4, 10], [1, 4, 10], [1, 4, 10]],
+    teod: [], osad: [], kust: ['kandja'],
+    omanik: 'Löödi sisse, tõmmati välja ja löödi jälle sisse. Auk on nüüd naelast suurem.', pilt: 'jäme sepistatud kirstunael, kullatud ja sõrmuseks painutatud, lapik pea on kivi asemel' }
 });
 
-/* Kes mida sagedamini pillab: boss, kaks lisapaika koos oma nimega koletisega ja kolm nimega koletist, kellel on oma nimekiri.
+/* Kes mida sagedamini pillab: bossid, lisapaigad koos oma nimega koletisega ja need nimega koletised, kellel on oma nimekiri.
    L.nimegaVanad: esimese saare nimega koletised. Tundmatu nimega koletise saak valitakse nende seast räsiga, seega ei tohi see nimekiri kasvada. */
 L.nimegaVanad = Object.keys(L.nimegaSaak);
 L.bossid.pillimees = 'Pillimees'; L.lisakohad.tuletorn = 'Tuletorn'; L.lisakohad.ollekelder = 'Õllekelder'; L.NIMEGA_KOHT.evert = 'tuletorn'; L.NIMEGA_KOHT.isamees = 'ollekelder';
-const SAAK = { andrus: ['tuhakirves', 'sirvilaud'], kolmkymmendyks: ['varjunuga'], pesatu: ['kaosolg', 'randlind'] };
-L.paevaKohad = { pillimees: 1, tuletorn: 1, ollekelder: 1, andrus: 1, kolmkymmendyks: 1, pesatu: 1 };                  // Mäletusraamat näitab neid alles siis, kui saarel on käidud
+L.bossid.kandja = 'Kirstukandja'; L.lisakohad.lubadus = 'Lubadus'; L.lisakohad.ookoobas = 'Öökoobas'; L.NIMEGA_KOHT.kohe = 'lubadus'; L.NIMEGA_KOHT.kasukaema = 'ookoobas';
+const SAAK = { andrus: ['tuhakirves', 'sirvilaud'], kolmkymmendyks: ['varjunuga'], pesatu: ['kaosolg', 'randlind'], eeslendaja: ['lopmatulong', 'randlind'], [KUSTAS]: ['lopetamatakaar'] };
+L.paevaKohad = { pillimees: 1, tuletorn: 1, ollekelder: 1, andrus: 1, kolmkymmendyks: 1, pesatu: 1, kandja: 1, lubadus: 1, ookoobas: 1, eeslendaja: 1, [KUSTAS]: 1 };                  // Mäletusraamat näitab neid alles siis, kui saarel on käidud
 for (const id in SAAK) { L.nimegaSaak[id] = SAAK[id]; for (const u of SAAK[id]) if (!L.nimega[u].kust.includes(id)) L.nimega[u].kust.push(id); }
 
 /* ================= Pärand ================= */
@@ -104,10 +126,15 @@ for (const k of ['pulmarong']) { const q = L.komplektid[k]; for (const id in q.t
 /* ================= Peremärgid ja side ================= */
 lisa(L.margid, {
   uustalu: { n: 'Uustalu', mark: 'uks ilma läveta', w: 9, relv: [['vsUnetu', .8]], ryy: [['elup', .8]], ehe: [['liik', .4]] },
-  lepa: { n: 'Lepa', mark: 'kolm täppi', w: 9, relv: [['veri', .7]], ryy: [['kiirus', .5]], ehe: [['loitsuk', .6]] }
+  lepa: { n: 'Lepa', mark: 'kolm täppi', w: 9, relv: [['veri', .7]], ryy: [['kiirus', .5]], ehe: [['loitsuk', .6]] },
+  panga: { n: 'Panga', mark: 'kolm trepiastet', w: 9, relv: [['aegl', .7]], ryy: [['visa', .8]], ehe: [['vahem', .6]] }
 });
-for (const id of ['uustalu', 'lepa']) { const m = L.margid[id]; m.talu = m.n + ' talu'; m.pilt = 'väike kasetohust ketas, millesse on põletatud peremärk: ' + m.mark; }
-lisa(L.sidemed, { kihlus: { n: 'Pooleli kihlus', liik: 'abielu', talud: ['uustalu', 'lepa'], m: [['kiirus', .9], ['elu', 1.2]], miks: 'Lepa Hilja ja Uustalu Taneli pulmas on tantsitud kolm ja pool aastat. Kihlus on ikka pooleli.' } });
+for (const id of ['uustalu', 'lepa', 'panga']) { const m = L.margid[id]; m.talu = m.n + ' talu'; m.pilt = 'väike kasetohust ketas, millesse on põletatud peremärk: ' + m.mark; }
+lisa(L.sidemed, { kihlus: { n: 'Pooleli kihlus', liik: 'abielu', talud: ['uustalu', 'lepa'], m: [['kiirus', .9], ['elu', 1.2]], miks: 'Lepa Hilja ja Uustalu Taneli pulmas on tantsitud kolm ja pool aastat. Kihlus on ikka pooleli.' },
+  andeksantud: { n: 'Andeks antud süü', liik: 'soprus', talud: ['panga', 'sepa'], m: [['vahem', 1], ['eluT', 1.1], ['kaaslE', 1]], miks: 'Panga Villu ja Sepa Ott naersid kailt alla vaadates koos. Surnu andis andeks kohe, elavatel läks kolm aastat.' } });
+
+/* 7. peatüki (järk 2) esemed: leht 1.29 ja 1.30 (salvestuse kood 2) ei tunne neid, nende varu on väljal seaded.varu3 (loot.js, L.varu) */
+for (const id of ['lopetamatakaar', 'koiemeheamb', 'unesirp', 'rusikas', 'lopmatulong', 'kirstunael']) L.nimega[id].kood = 3; L.margid.panga.kood = 3;
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

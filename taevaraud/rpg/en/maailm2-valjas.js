@@ -9,7 +9,7 @@ const R = G.RPG = G.RPG || {}, M = R.maailm = R.maailm || {}, X = M.EHITA = M.EH
 
 /* ===================================================================== Kadakaväli =====================================================================
    Lage loopealne. Alt vasakult tuleb tee panga lõhest ja jõuab varjust valgesse; teeristilt läheb üks haru Uustallu (paremale alla), teine Tuletorni juurde (vasakule üles),
-   kolmas pangale (üles paremale). Pangatee on esimesel peatükil kinni: kirst on tee peal maas. Kooli ümber on rahu. */
+   kolmas pangale (üles paremale). Pangatee on 6. peatüki ajal kinni: kirst on tee peal maas. Lipuga peatykk6_labi on kirst ja kandjad läinud (nad seisavad nüüd Linnupangal). Kooli ümber on rahu. */
 X.kadakavali = (rnd, o) => {
   const S = M.S, V2 = M._v2, W = 112, HH = 116, E = V2.alusta('kadakavali', W, HH, rnd, o, 'valgerohi', [['kulu', .07, .58, 2], ['paas', .10, .67, 5]]), j = E.j, VALGE = 17; let T, k, p;
   // teed: peatee ristini ja sealt kolm haru; kaks ringi, et keegi ei peaks sama teed tagasi tulema
@@ -18,7 +18,8 @@ X.kadakavali = (rnd, o) => {
   const ring1 = E.rada([[37, 27], j(52, 23), j(68, 23), j(83, 31), j(91, 43), j(92, 55)], Object.assign({ nimi: 'karjatee' }, RA)), ring2 = E.rada([d1, j(23, 80, 1), [30, 86], [41, 88], j(51, 86, 1), c1], Object.assign({ nimi: 'koolitee' }, RA)); E.rada([a1, j(27, 40, 1), j(17, 54), d1], Object.assign({ nimi: 'karjarada' }, RA));
   // väli ise on lage: siit näeb kaugele ja kõik varjud lamavad ühtepidi
   E.lagend(50, 45, 21, 15, { kare: .22 }); E.lagend(74, 42, 17, 13, { kare: .25 }); E.lagend(30, 58, 15, 12, { kare: .25 }); E.lagend(76, 66, 15, 11, { kare: .25 }); E.lagend(48, 70, 14, 11, { kare: .25 });
-  M._v.varav(E, 'sadam', A, 1); M._v.varav(E, 'uustalu', B, 0); M._v.varav(E, 'tuletorn', D, 0); M._v.varav(E, 'linnupank', C, 0, 5, { silt: 'Bird Cliff', lukus: 'A coffin is lying in the road. Each bearer thinks he is waiting for the others.' }); delete E.kohad.linnupank;
+  const lahti = !!(o && o.K && M.nahtav(o.K, 'linnupank'));      // pärast 6. peatükki on kirst ja neli kandjat läinud ja pangatee lahti
+  M._v.varav(E, 'sadam', A, 1); M._v.varav(E, 'uustalu', B, 0); M._v.varav(E, 'tuletorn', D, 0); M._v.varav(E, 'linnupank', C, 0, 5, lahti ? null : { silt: 'Bird Cliff', lukus: 'A coffin is lying in the road. Each bearer thinks he is waiting for the others.' }); const pank = E.kohad.linnupank; delete E.kohad.linnupank;
   E.algus = { x: E.kohad.sadam.x, y: E.kohad.sadam.y };
   // Panga lõhe: tee tuleb kahe paeseina vahelt. Varju serv on sirge ja jookseb üle terve välja
   for (const [x0, x1, y1] of [[20, 30, 11], [26, 30, 13], [40, 50, 11], [40, 43, 13]]) V2.sein(E, x0, 0, x1, y1, 'paesein'); for (const [x, y] of [[28.4, 14.6], [30.6, 13.6], [41.6, 14.4], [44.6, 12.4], [24, 12.6]]) E.asi(rnd() < .5 ? 'kivi' : 'paevirn', x, y, { metsa: 1 });
@@ -52,7 +53,7 @@ X.kadakavali = (rnd, o) => {
   k = [Math.round(rnd.v(74, 77)), Math.round(rnd.v(70, 72))]; E.lagend(k[0], k[1], 9, 7.5, { hoia: 1 }); T = E.raam(k[0], k[1], 0); T.aed(0, -7, 0, 7, { lagu: .1, metsa: 1 }); T.asi('paevirn', -2.6, 1.8); T.asi('paevirn', -2.8, -1.2); T.asi('paevirn', 3.4, 2.4); T.asi('paevirn', 3.2, -1); T.asi('kivi', -4.4, .4); T.asi('kivi', 4.8, 1); T.asi('korv', -4.8, 3.4); T.asi('korv', 5, 4); T.kamp(-3.6, -3.4, { liik: 'unetu', meel: 'seisab', n: [4, 6], kaal: 2.8 }); T.kraam(6.6, -3.4, ['kotid', 'tynn'], 1); T.kirst(6.4, 4.4, { otsi: 2 });
   E.rada([b1, [k[0] - 1, k[1] - 6]], { laius: 0, lahti: 6, pind: null, serv: null, pehme: 1 });
   // Matuserong pangateel: kirst on maas, kandjad ootavad üksteise järel. Esimesel peatükil siit edasi ei saa
-  p = C[Math.round(C.length * .70)]; k = p.map(Math.round); E.lagend(k[0], k[1], 7, 6, { hoia: 1 }); T = E.raam(k[0], k[1], 0); T.asi('puusark', .4, .6, { teel: 1, tapne: 1, otsi: 0, olek: 'kinni' }); T.asi('surnukaru', -3.4, 3.4); T.asi('kivi', 5, 4); T.asi('paevirn', 5.4, .6); for (const [q, u, v, s] of [[1, -1.6, 1.8, 7], [2, 2.4, 2.1, 5], [3, -1.7, -.9, 1], [4, 2.5, -.8, 3]]) npc('kandja' + q, k[0] + u, k[1] + v, s, { nimi: 'Coffin bearer', kunst: 'unetu', vait: 1 });
+  p = C[Math.round(C.length * .70)]; k = p.map(Math.round); E.lagend(k[0], k[1], 7, 6, { hoia: 1 }); T = E.raam(k[0], k[1], 0); const kirst = T.asi('puusark', .4, .6, { teel: 1, tapne: 1, otsi: 0, olek: 'kinni' }); T.asi('surnukaru', -3.4, 3.4); T.asi('kivi', 5, 4); T.asi('paevirn', 5.4, .6); for (const [q, u, v, s] of [[1, -1.6, 1.8, 7], [2, 2.4, 2.1, 5], [3, -1.7, -.9, 1], [4, 2.5, -.8, 3]]) npc('kandja' + q, k[0] + u, k[1] + v, s, { nimi: 'Coffin bearer', kunst: 'unetu', vait: 1 });
   // Rästikud peesitavad pael; karjakoerad ei maga
   k = [Math.round((rist[0] + d1[0]) / 2 - 1), Math.round((rist[1] + d1[1]) / 2 - 8)]; E.lagend(k[0], k[1], 6.5, 5.5); E.varvi(k[0], k[1], 4.6, 3.8, 'paas', { kare: .25 }); T = E.raam(k[0], k[1], 0); T.asi('paeplaat', -1.6, .8); T.asi('paeplaat', 1.8, -.4); T.asi('paeplaat', .4, 2.6, { m: .9 }); T.asi('rahn', -4, 3, { m: .9 }); T.kamp(0, 0, { liik: 'rastik', meel: 'magab', r: 3, kaal: 3 }); T.kirst(-5.4, 1, { otsi: 2 });
   E.kambakoht(ring1[Math.round(ring1.length * .62)][0] - 4, ring1[Math.round(ring1.length * .62)][1] + 5, { liik: 'marukoer', kaal: 2.8 }); { const q = B[Math.round(B.length * .3)]; T = E.raam(Math.round(q[0]), Math.round(q[1]), 0); T.asi('kadakas', -1.4, 5.6, { m: 1.3 }); T.asi('kadakas', 2.2, 6.6, { m: 1.1 }); T.kamp(0, 4, { liik: 'kuldkagu', kaal: 3 }); }
@@ -67,6 +68,7 @@ X.kadakavali = (rnd, o) => {
   { const z = E.kohad.varjud; for (const a of E.asjad.slice()) if (a.p === 'kadakas' && a._t !== 'loetud' && Math.pow((a.x - z.x) / 13.4, 2) + Math.pow((a.y - z.y) / 12.6, 2) < 1) E.eemalda(a);      // siin peab neid olema täpselt kakskümmend
     V2.varjudeta(E, 46, { kast: { x0: 8, y0: VALGE + 3, x1: 104, y1: 76 }, vahe: 4, peale: (x, y) => H(x - z.x, y - z.y) < 14.5 }); }
   for (const n of E.npc) { const b = E.i(n.x, n.y); if (E.omanik[b] === -1) E.omanik[b] = 0; }
+  if (lahti) { if (kirst) E.eemalda(kirst); E.npc = E.npc.filter(n => !/^kandja\d$/.test(n.id)); E.kohad.linnupank = pank; }      // maastik jääb samaks, sest eemaldatakse alles siin
   E.asusta(); const ala = V2.valmis(E, E.lopeta({ kambad: { arv: [14, 17] }, rahu: E.rahu2, seinaH: 3 })); ala.lavastus = tund(ala); return ala;
 };
 /* Ülesanne „Tund ei ole veel läbi“ (R.lugu: tund). Kell loeb varju, mitte puudutust: kui tund ootab kella (asjal on tegu) ja kangelase vari langeb kella peale, tuleb sama sündmus mis puudutusest.

@@ -604,13 +604,16 @@ L.nimeSeis = (K, boss) => {
 /* Viimane küsimus: kas mängija kirjutas õige nime. Suur- ja väiketähed, tühikud ja kirjavahemärgid ei loe */
 L.nimeKontroll = s => L.lopud.ytle.oige.includes(String(s == null ? '' : s).toLowerCase().replace(/[^\p{L}]/gu, ''));
 /* Lühike ütlus, kui muud rääkida ei ole (peatüki ja lõpu järgi). n: juhuarv 0–1. Peatüki jutud on suurima numbri alt, mis käsiloleval ega varasemal peatükil olemas on.
-   Kes seisab mõlemal saarel (Rein), räägib teisel saarel ainult neid, mis on loendis L.jutudSaarel[2][npc]; kui seda ei ole, siis samu mis kodus. */
-L.jutudSaarel = L.jutudSaarel || {};
+   Kes seisab mõlemal saarel (Rein, Jupp), räägib teisel saarel ainult neid, mis on loendis L.jutudSaarel[2][npc], ja teise saare peatükkide omi (7 ja edasi); kui seda loendit ei ole, siis samu mis kodus.
+   L.jutudAsemel[npc][number] asendab alates sellest peatükist kõik vanad jutud, ka üldised (sepp Ott ei räägi enam rippumisest); number 8 loeb juba siis, kui Villu on maetud, sest peielauani on veel tükk teed. */
+L.jutudSaarel = L.jutudSaarel || {}; L.jutudAsemel = L.jutudAsemel || {};
 L.jutt = (K, npc, n) => {
-  const p = L.peatykk(K), v = (q, k) => (q && q[k]) || [], l = K && K.edu && K.edu.lipud && K.edu.lipud.lopp, oma = v(L.jutudSaarel[saar(K)], npc), P = (L.jutudPeatykis && L.jutudPeatykis[npc]) || {};
-  if (oma.length) { const u = p > 6 ? v(P, 7) : [], m = u.concat(u, oma); return m[Math.min(m.length - 1, Math.floor((n == null ? Math.random() : n) * m.length))]; }
-  const a = v(L.jutud, npc).filter(q => l !== 'anna' || !/\{nimi\}|your name/.test(q)), b = v(P, Math.max(0, ...Object.keys(P).map(Number).filter(k => k <= p))).concat(l ? v(v(L.jutudLopp, l), npc) : []);
-  const m = l === 'ytle' && npc === 'miina' ? v(v(L.jutudLopp, l), npc) : b.concat(b, a); return m.length ? m[Math.min(m.length - 1, Math.floor((n == null ? Math.random() : n) * m.length))] : '';
+  const p = L.peatykk(K), v = (q, k) => (q && q[k]) || [], lipud = (K && K.edu && K.edu.lipud) || {}, l = lipud.lopp, oma = v(L.jutudSaarel[saar(K)], npc), P = (L.jutudPeatykis && L.jutudPeatykis[npc]) || {}, A = L.jutudAsemel[npc] || {};
+  const suurim = (q, kuni) => Math.max(0, ...Object.keys(q).map(Number).filter(k => k <= kuni)), vali = m => (m.length ? m[Math.min(m.length - 1, Math.floor((n == null ? Math.random() : n) * m.length))] : ''), nr = suurim(P, p), uus = suurim(A, lipud.villu_maetud ? Math.max(p, 8) : p);
+  if (oma.length) { const u = nr > 6 ? v(P, nr) : []; return vali(u.concat(u, oma)); }
+  if (uus) { const u = nr > uus ? v(P, nr) : []; return vali(u.concat(u, v(A, uus))); }
+  const a = v(L.jutud, npc).filter(q => l !== 'anna' || !/\{nimi\}|your name/.test(q)), b = v(P, nr).concat(l ? v(v(L.jutudLopp, l), npc) : []);
+  return vali(l === 'ytle' && npc === 'miina' ? v(v(L.jutudLopp, l), npc) : b.concat(b, a));
 };
 /* Eliidi hüüdnimi: hyydnimi('kondine', rnd) → „Mats Luukõht", hyydnimi('rott', rnd) → „Tuhahammas". rnd annab juhuarvu 0–1 */
 L.hyydnimi = (t, rnd) => {

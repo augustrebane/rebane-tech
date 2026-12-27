@@ -13,8 +13,8 @@ const d = (id, npc, o, read, valikud) => {
   const q = D[id] = Object.assign({ npc }, o, { read }); if (valikud) q.valikud = valikud;
   if (q.alam && !q.kui) q.kui = { on: ['_alam'] };                       // seda lippu ei panda kunagi: alamdialoog ei tule ise ette
 };
-/* Rein on mõlemal saarel. Tema vanadel juttudel saart ei ole ja need tuleksid ette ka Päevasaare kail (kõrvallugu lõpeks Viiu sauna kõrval), seega käivad need siit alates ainult Loojasaarel. */
-for (const id in D) if (D[id].npc === 'rein' && !D[id].alam && !(D[id].kui && D[id].kui.saar)) D[id].kui = Object.assign({ saar: 1 }, D[id].kui);
+/* Rein ja Jupp on mõlemal saarel. Nende vanadel juttudel saart ei ole ja need tuleksid ette ka Päevasaarel (kõrvallugu lõpeks Viiu sauna kõrval), seega käivad need siit alates ainult Loojasaarel. */
+for (const id in D) if ((D[id].npc === 'rein' || D[id].npc === 'jupp') && !D[id].alam && !(D[id].kui && D[id].kui.saar)) D[id].kui = Object.assign({ saar: 1 }, D[id].kui);
 const EI_VEEL = [{ t: 'Time to row.', tegu: { mine: 'ylesoit' } }, { t: 'I’m not ready yet.' }];
 
 /* ================= Koidu küla paadisild: esimene minek (paigutus paadi_jutt) ================= */
@@ -223,9 +223,178 @@ d('charlotte_nimi_lopp', 'charlotte', { kui: { yl: 'seespool', etapp: 'charlotte
   ['jutustaja', 'From her neck she takes a spoon with Reinhold’s name on it and puts it in the drawer with the other spoons.'],
   ['charlotte', 'I do not want the iron. I already have the name.'] ]);
 
+/* ################# 7. peatükk: Peotäis mulda #################
+   Ott ja Kreet räägivad oma loo alles siis, kui nad on tuttavad: muidu tuleks esimene kohtumine („Käe kohta ära küsi.“) pärast seda, kui käsi on juba seletatud. */
+d('ott_sark', 'ott', { kui: { yl: 'muld', etapp: 'ott', on: ['ott_tuttav'] }, tahtsus: 100 }, [
+  ['mina', 'Why have you got a clean shirt on?'],
+  ['ott', 'They’ll hang me in the evening. The court decided it, and I agreed. You don’t go there in a dirty shirt.'],
+  ['mina', 'What for?'],
+  ['ott', 'For Villu of Panga. We’d been pushing each other off the quay since we were boys, turn and turn about. This time there was a boat below.'],
+  ['jutustaja', 'He picks up the hammer and puts it back in exactly the same place.'],
+  ['ott', 'Kreet is his widow. Ask her what she’s got in her fist. I haven’t dared.'] ]);
+d('kreet_rusikas', 'kreet', { kui: { yl: 'muld', etapp: 'kreet', on: ['kreet_tuttav'] }, tahtsus: 100 }, [
+  ['mina', 'What’s in your fist?'],
+  ['jutustaja', 'Kreet looks at the fist as if it belonged to someone else.'],
+  ['kreet', 'Earth. A handful. The widow throws it into the grave when the sun sets. Then he’s buried.'],
+  ['mina', 'The sun didn’t set.'],
+  ['kreet', 'No. The old man carries him about on Wake Hill, on his back. Won’t set him down. Says he will when Ott hangs.'],
+  ['kreet', 'Go and see if he’s eaten.'] ]);
+d('aadam_tere', 'aadam', { kui: { yl: 'muld', etapp: 'aadam' }, tahtsus: 100 }, [
+  ['jutustaja', 'An old man walks round an open grave with a coffin on his back. Three steps, then he rests. Three steps, then he rests.'],
+  ['mina', 'Kreet asks if you’ve eaten.'],
+  ['aadam', 'Tell her Villu hasn’t either.'],
+  ['mina', 'Why don’t you set him down?'],
+  ['aadam', 'I will when Ott hangs. The rope man was holding the rope and saw it all. The court didn’t ask him.'],
+  ['aadam', 'Now he’s asleep in Night Cave, under Bird Cliff. Follow the shoes.'] ]);
+d('koiemees_unes', 'koiemees', { kui: { yl: 'muld', etapp: 'koobas' }, tahtsus: 100 }, [
+  ['jutustaja', 'The rope man sleeps standing up, the rope in his hand. When you stay beside him, he begins to talk. He does not open his eyes.'],
+  ['koiemees', '… Ott pushed him. For a laugh. Next time it would have been Villu’s turn …'],
+  ['koiemees', '… there was a boat below. They looked at the water, nobody looked at the boat …'],
+  ['koiemees', '… Villu was still laughing. “Tell Kreet I slipped,” he said to Ott. Then he wasn’t laughing any more …'],
+  ['mina', 'Why didn’t you say so in court?'],
+  ['koiemees', '… nobody asked …'] ]);
+const villu = kui => [{ t: 'Villu asked Ott to say that he slipped.', viib: 'kreet_teab', kui }, { t: 'Villu slipped by himself.', viib: 'kreet_ei_usu', kui }];
+d('kreet_sonad', 'kreet', { kui: { yl: 'muld', etapp: 'sonad' }, tahtsus: 100 }, [
+  ['mina', 'The rope man talks in his sleep. He was on the quay that day.'],
+  ['jutustaja', 'Kreet does not raise her head. The thread runs on.'],
+  ['kreet', 'And what does he say?'] ], villu({ yl: 'muld', etapp: 'sonad' }));
+d('kreet_teab', 'kreet', { alam: 1, tegu: { lipp: ['kreet_teab', 'villu_sonad'] } }, [
+  ['jutustaja', 'The thread stops.'],
+  ['kreet', 'Villu never slipped in his life.'],
+  ['jutustaja', 'She says it over her shoulder, towards the smithy. The hammer is silent.'],
+  ['kreet', 'Ott. Go to Father.'],
+  ['ott', 'He won’t set the coffin down in the light. In your shadow he might. Stand still then, and I’ll come.'] ]);
+/* Kes nii vastas, selle võitluses Ott ei tule: Kreet küsib uuesti (kreet_kysib), kuni Kirstukandja on võitmata */
+d('kreet_ei_usu', 'kreet', { alam: 1, tegu: { lipp: ['kreet_ei_usu', 'villu_sonad'] } }, [
+  ['kreet', 'Villu never slipped in his life.'],
+  ['jutustaja', 'The fist closes tighter. She goes on unravelling, with one hand.'],
+  ['kreet', 'Go, then. See that the old man doesn’t fall.'] ]);
+d('kreet_kysib', 'kreet', { kui: { yl: 'muld', etapp: 'kandja', on: ['kreet_ei_usu'], ei: ['kreet_teab'] }, tahtsus: 61, teine: 1 }, [
+  ['kreet', 'Who told you he slipped?'] ], villu({ yl: 'muld', etapp: 'kandja' }));
+
+/* ---------- Kirstukandja pärast võitu. „Ma aitan“ ütleb Ott võitluse ajal; kui ta jäi hiljaks, siis siin ---------- */
+const NAEL = [{ t: 'Throw the nail into the sea.', viib: 'kandja_merre' }, { t: 'Keep the nail.', viib: 'kandja_endale' }];
+const LASE = [
+  ['kandja', 'Let go. He won’t fall any more.'],
+  ['ott', 'He asked me to say he slipped. I never told anyone.'],
+  ['kandja', 'The iron nails all came out of the lid. Iron understands when someone wants to go. So I drove in a gold one.'],
+  ['jutustaja', 'Aadam pulls the nail out of the lid and hands it to you. The nail is warm.'] ];
+d('kandja_teab', 'kandja', { kui: { on: ['kreet_teab'], ei: ['nael_merre', 'nael_endale'] }, tahtsus: 100 }, [
+  ['jutustaja', 'The coffin is down. Ott still holds the other end, as if he did not know whether he was allowed to stop.'],
+  ...LASE ], NAEL);
+d('kandja_hiljem', 'kandja', { kui: { on: ['kreet_teab'], ei: ['ott_tuli', 'nael_merre', 'nael_endale'] }, tahtsus: 101 }, [
+  ['jutustaja', 'The coffin is already down when Ott reaches the hill. “Let me,” he says all the same, and takes hold of the other end.'],
+  ...LASE ], NAEL);
+d('kandja_eitea', 'kandja', { kui: { ei: ['kreet_teab', 'nael_merre', 'nael_endale'] }, tahtsus: 90 }, [
+  ['jutustaja', 'The old man sits beside the coffin and looks at his feet.'],
+  ['kandja', 'I set him down. Nobody said anything. My legs said it themselves.'],
+  ['kandja', 'The iron nails all came out of the lid. Iron understands when someone wants to go. So I drove in a gold one.'],
+  ['jutustaja', 'He pulls the nail out of the lid and hands it to you. The nail is warm.'] ], NAEL);
+d('kandja_merre', 'kandja', { alam: 1, tegu: { lipp: 'nael_merre', anna: { mark: 'panga' } } }, [
+  ['jutustaja', 'You throw the nail over the edge of the hill. Down below there is one small splash.'],
+  ['kandja', 'Now nothing holds him any more. Only me, a little.'],
+  ['jutustaja', 'He gives you a birch-bark mark that shows three steps. “That’s Panga’s,” he says. “Villu promised to cut the fourth in spring.”'] ]);
+d('kandja_endale', 'kandja', { alam: 1, tegu: { lipp: 'nael_endale', anna: { ese: 'u:kirstunael' } } }, [
+  ['jutustaja', 'You bend the nail round your finger. It goes easily, as if it had been waiting.'],
+  ['kandja', 'Then you hold it. Someone has to have something in their hand.'],
+  ['jutustaja', 'When you stand still, the nail pulls a little towards the ground.'] ]);
+
+/* ---------- Matus ja peielaud. Teod on viimasel lehel: kes akna enne kinni paneb, saab jutu uuesti ---------- */
+d('matus', 'jutustaja', { kui: { yl: 'muld', etapp: 'haud' }, tahtsus: 100 }, [
+  ['jutustaja', 'The grave is in your shadow. There is no other evening on the island.'] ],
+  [{ t: 'Stand still.', viib: 'matus_teab', kui: { on: ['kreet_teab'] } }, { t: 'Stand still.', viib: 'matus_eitea', kui: { ei: ['kreet_teab'] } }]);
+d('matus_teab', 'jutustaja', { alam: 1, tegu: { lipp: 'villu_maetud' } }, [
+  ['jutustaja', 'Ott takes one end of the coffin and Aadam the other. Six bearers were never needed.'],
+  ['jutustaja', 'Kreet opens her fist. The earth is still damp.'],
+  ['ott', 'It’s evening now. Here’s the rope.'],
+  ['jutustaja', 'Kreet takes the rope in her lap, finds the end and starts to unravel it. With both hands.'],
+  ['kreet', 'Tow always comes in handy.'] ]);
+d('matus_eitea', 'jutustaja', { alam: 1, tegu: { lipp: 'villu_maetud' } }, [
+  ['jutustaja', 'On one side of the grave stands Kreet, her fist closed, on the other Ott, the rope in his hands.'],
+  ['ott', 'I pushed him. He asked me to tell you he slipped.'],
+  ['kreet', 'Villu never slipped in his life. … Three years I’ve waited to see who would say it.'],
+  ['jutustaja', 'She opens her fist. The earth is still damp.'],
+  ['ott', 'It’s evening now. Here’s the rope.'],
+  ['jutustaja', 'Kreet takes the rope in her lap and starts to unravel it. With both hands. “Tow always comes in handy,” she says.'] ]);
+d('peied', 'charlotte', { kui: { yl: 'muld', etapp: 'peied' }, tahtsus: 100 }, [
+  ['charlotte', 'Do sit. There is no queue today.'],
+  ['kreet', 'Take this glove. I can’t get it straight any more.'],
+  ['ott', 'Villu is buried and it’s still light. So it wasn’t because of me.'],
+  ['ingel', 'It’s because of me. Someone knocked and asked if the light was a bother. I said it wasn’t.'],
+  ['ott', 'Someone knocked at my door too.'],
+  ['hilja', 'I was asked through the barn wall.'] ],
+  [{ t: 'Who else?', viib: 'peied_veel' }]);
+d('peied_veel', 'charlotte', { alam: 1, tegu: { lipp: 'peatykk7_labi' } }, [
+  ['kreet', 'Three times. Very politely.'],
+  ['uku', 'Me too. He’s waiting for someone. I said then there has to be a light on.'],
+  ['jutustaja', 'Nobody looks at anybody. For three years each of them thought they were the only one who was asked.'],
+  ['mina', 'Who is he waiting for?'],
+  ['uku', 'He didn’t say. He only said it’s a long way.'],
+  ['jutustaja', 'You know of one who has not reached home yet. You look into your bowl and say nothing.'] ]);
+
+/* ---------- Muud jutud, üks kord ---------- */
+d('truuta_7', 'truuta', { kui: { on: ['peatykk6_labi', 'truuta_tuttav'] }, tahtsus: 40, yks: 1 }, [
+  ['truuta', 'Where were we? The sun had a home. Every evening the fire there was buried under the ash, so that there’d be something to blow on in the morning.'],
+  ['mina', 'Who buried it?'],
+  ['truuta', 'Whoever went to bed last. It’s the same in every house.'],
+  ['ingel', 'Mother. Don’t tell it to the end.'],
+  ['truuta', 'You see. He thinks that when the story runs out, so will I.'] ]);
+d('uku_7', 'uku', { kui: { on: ['peatykk6_labi', 'uku_tuttav'], ei: ['peatykk7_labi'] }, tahtsus: 40, yks: 1 }, [
+  ['uku', 'The rope man has gone. I asked where to. He said, to the evening.'],
+  ['mina', 'But there is no evening.'],
+  ['uku', 'There is, under the ground. They keep it there so the light won’t get at it.'] ]);
+d('ott_parast', 'ott', { kui: { on: ['peatykk7_labi'] }, tahtsus: 40, yks: 1 }, [
+  ['ott', 'I took the hook down. The lady hung a soup pot on it. Said it’s proper work.'],
+  ['mina', 'And the shirt?'],
+  ['ott', 'The shirt stayed on. I got used to it.'] ]);
+d('kreet_parast', 'kreet', { kui: { on: ['peatykk7_labi'] }, tahtsus: 40, yks: 1 }, [
+  ['kreet', 'I’m not unravelling the jumper any more. I’m knitting. There’s still thread left.'],
+  ['mina', 'Who for?'],
+  ['kreet', 'For Ott. He’s only got the one clean shirt.'] ]);
+
+/* ---------- Kõrvallood ---------- */
+d('jupp_saarel', 'jupp', { kui: { saar: 2, on: ['jupp_kaasas', 'peatykk6_labi'] }, tahtsus: 42, yks: 1, tegu: { alusta: 'kott' } }, [
+  ['jutustaja', 'Jupp is standing outside Ingel’s house. Seawater drips from the pot, and there is seaweed on the broom.'],
+  ['jupp', 'Jupp came along the bottom. Boat takes money. Bottom does not.'],
+  ['jupp', 'Too much light in the house. Jupp carries the light out in a sack. Sack full, out of the door, back again. Work!'],
+  ['mina', 'Is it darker inside now?'],
+  ['jupp', 'No! A hundred and eighty sacks and still light. Good work. Does not end.'],
+  ['jupp', 'But where to empty the sacks? Not by the door, light goes back in. Ask Ingel.'] ]);
+d('ingel_kott', 'ingel', { kui: { yl: 'kott', etapp: 'ingel' }, tahtsus: 60 }, [
+  ['ingel', 'He goes back and forth here with a sack. At least he does it quietly.'],
+  ['mina', 'Where can he put the light?'],
+  ['ingel', 'Off Bird Cliff, into the sea. Three sacks are standing at the edge already. He doesn’t dare to empty them. The edge is high, and a wheel rolls.'] ]);
+d('jupp_kott_lopp', 'jupp', { kui: { saar: 2, yl: 'kott', etapp: 'jupp' }, tahtsus: 60 }, [
+  ['jupp', 'Empty? Good. Still light in the house. Work that does not end! Jupp found it!'],
+  ['jutustaja', 'He picks up the sack, puts it down and stays there looking at it.'],
+  ['jupp', 'Jupp wants to sit.'],
+  ['mina', 'Who told you to?'],
+  ['jupp', 'Nobody told. Jupp wants to.'],
+  ['jupp', 'Iron is from the bottom. Three pieces. Must not be alone in the water. Take.'] ]);
+d('ebba_tere', 'ebba', { kui: { on: ['peatykk6_labi'] }, tahtsus: 42, yks: 1, tegu: { alusta: 'uni' } }, [
+  ['jutustaja', 'A woman sits at the mouth of the cave, setting shoes in a row. The toes point outwards.'],
+  ['ebba', 'There’s real night down there. Whoever goes down falls asleep and doesn’t wake, because there is no morning. Someone has to look after the shoes.'],
+  ['mina', 'Who have you got down there?'],
+  ['ebba', 'My husband. He talks in his sleep. I can hear the voice from here, but not the words.'],
+  ['ebba', 'Three years he’s been talking. And laughing. At home he’d stopped laughing.'],
+  ['ebba', 'Go and listen who with.'] ]);
+d('ebba_mees', 'jutustaja', { kui: { yl: 'uni', etapp: 'kuula' }, tahtsus: 60 }, [
+  ['jutustaja', 'The man sleeps on his side. One arm is stretched out, as if he were leading someone by the hand.'],
+  ['jutustaja', '“Don’t walk on the edge there,” he says through his sleep. “Give me your hand.”'],
+  ['jutustaja', 'He listens to someone you cannot hear. Then he laughs.'],
+  ['jutustaja', '“Mother is coming too. She’s just putting the shoes in a row first.”'],
+  ['jutustaja', 'It is quiet for a while. “I don’t know either why it’s taking her so long.”'] ]);
+d('ebba_lopp', 'ebba', { kui: { yl: 'uni', etapp: 'ebba' }, tahtsus: 60 }, [
+  ['ebba', 'Well? Who with?'],
+  ['mina', 'With a child. They’re walking hand in hand.'],
+  ['jutustaja', 'Ebba is silent for a while. Then she turns one pair of shoes with the toes towards the cave.'],
+  ['ebba', 'We had a daughter. Before all this light.'],
+  ['mina', 'They ask why you’re taking so long.'],
+  ['jutustaja', 'Ebba puts her own shoes beside the others. “I don’t need the sickle any more,” she says. “I’ll fall asleep without it now.”'] ]);
+
 /* ================= Lühikesed ütlused =================
-   jutud: sobivad igal ajal. jutudPeatykis: 6 on 6. peatükk, 7 pärast seda; kellel on number 6, sellel peab olema ka 7. Pilli vaikimise ja Uku jutu vahel on ikka 6: ükski ütlus (ka loendis jutud) ei tohi väita, et pill praegu mängib või keegi praegu tantsib.
-   jutudSaarel[2]: kes seisab mõlemal saarel (Rein). Valib R.lugu.jutt(K, npc). „Homme“ ütlevad ainult Rein ja Uku. */
+   jutud: sobivad igal ajal. jutudPeatykis: 6 on 6. peatükk, 7 pärast seda, 8 pärast 7. peatükki; kellel on number 6, sellel peab olema ka 7, ja kellel 7, sellel ka 8 (kas siin või loendis jutudAsemel, mis asendab kõik vanad jutud). Pilli vaikimise ja Uku jutu vahel on ikka 6: ükski ütlus (ka loendis jutud) ei tohi väita, et pill praegu mängib või keegi praegu tantsib.
+   jutudSaarel[2]: kes seisab mõlemal saarel (Rein, Jupp). Valib R.lugu.jutt(K, npc). „Homme“ ütlevad ainult Rein ja Uku. */
 const juurde = (t, q) => { const T = L[t] = L[t] || {}; for (const id in q) T[id] = t === 'jutudPeatykis' ? Object.assign(T[id] || {}, q[id]) : q[id]; };
 juurde('jutud', {
   charlotte: ['The forest ended and the sea began. The fishermen did not ask whose lady I was.', 'Today I gutted fish with a knife that has no one’s name on it. You cannot imagine how good that is.', 'Nothing is forgotten here. I remember even the things I should like to forget.',
@@ -241,29 +410,41 @@ juurde('jutud', {
   truuta: ['I have been dying for three years. On the first day they came to say goodbye. Now they come to borrow salt.', 'Ingel thinks I can’t hear. I can. She whispers very loudly.', 'My burial shirt is ready, three years in the cupboard. I expect it’s out of fashion by now.',
     'A bedtime story is a simple thing. You talk until the child is asleep. No one ever said what to do if it isn’t.', 'Ingel says the sheet is over the window because there’s a draught. Three years of draught, and the sheet has not moved once.', 'In the old days the child would fall asleep at the part where the sun gets home. I never get that far any more.'],
   uku: ['The cuckoo keeps calling my name. It just puts one letter too many in front.', 'Tomorrow I’ll be seven. Today I’ve already said that lots of times.', 'Your shadow is longer than you. So you’re that long too, only lying down.', 'The mouse behind the stove is waiting for my tooth. I keep going to tell it: not yet.',
-    'Father promised to make me a willow whistle. That’s easier than shutting a door.', 'The rope man sleeps with his eyes shut. I looked from close up. That’s how it’s done.', 'I counted the waves. There were a hundred. I don’t know any more numbers, so I started again.'],
+    'Father promised to make me a willow whistle. That’s easier than shutting a door.', 'I counted the waves. There were a hundred. I don’t know any more numbers, so I started again.'],
   koiemees: ['…hold the end… hold…', '…do I pull… or slacken…', '…tell Kreet…', 'The rope man sleeps standing up. The rope is in his hand, and it holds.', 'The rope man is snoring. People stand on the quay and listen to it as if it were a song.', 'The rope man smiles in his sleep. In the queue they argue about what he sees there.',
     'The butterfly is sitting on the rope man’s cap. When he draws a breath, it lifts its wings.'],
   koolmeister: ['Questions are to be asked standing up. Answers likewise.', 'The chalk never runs out. At first I was glad.', 'They know their times tables. Up to three hundred times three hundred.', 'I worked out how many hours there are in this lesson. I did not tell the children the answer.',
     'One does not begin a new chapter just before going home. That is how they came to know this one so well.', 'The fifteenth stone is for a latecomer. There is no latecomer in the timetable, but there is a stone.'],
   tanel: ['My shoes are whole. I looked. I don’t look at my feet.', 'I spent two weeks learning to dance. Mother said there was no need to be so thorough for one evening.', 'My step goes one, two, three, four. Hers went one, two, three, door.',
-    'She said: for a moment. I thought I knew how long a moment was.', 'She is half a head shorter than me. I know it by my arm.']
+    'She said: for a moment. I thought I knew how long a moment was.', 'She is half a head shorter than me. I know it by my arm.'],
+  aadam: ['Hush. This is a wake.', 'Kreet knitted him a jumper. Villu told me it itches. Wore it all the same.', 'He rests more than I do. It was the same at home.'],
+  ebba: ['The small shoes are right at the front. That way the children will find them at once.', 'The quarryman’s shoes are up here, the quarryman is down there. The other way round would be worse.', 'I’m not asleep. I only shut my eyes now and then, to go over the shoes from memory.']
 });
 juurde('jutudPeatykis', {
   charlotte: { 6: ['People say the wedding is to blame. I keep the queue and note who says it loudest.', 'I know the Uustalu tune by heart. I even know the place where the pipes draw breath.'],
-    7: ['The pipes fell silent, and the queue grew twice as long. Now they believe that something can end.', 'Today someone asked me what time it was. For the first time. I did not know what to say.'] },
+    7: ['The pipes fell silent, and the queue grew twice as long. Now they believe that something can end.', 'Today someone asked me what time it was. For the first time. I did not know what to say.'],
+    8: ['I keep two queues now. The other is on Wake Hill, and there nobody pushes in.', 'The hook is good. So is the pot. One does not tell the guests the history of the hook.'] },
   ott: { 7: ['The shirt’s clean and there’s no evening. I stand a bit further from the forge now.', 'Everyone’s very kind to me now. They were before, too, but then they looked me in the eye.'] },
   hilja: { 6: ['When the pipes play, my foot taps by itself. Don’t look then.', 'You can hear the pipes even with your fingers in your ears. I tried.', 'If you see Tanel, don’t say I asked. Say I was selling. … Don’t say anything at all.'],
-    7: ['You can buy a belt just for the belt now. Before, everyone bought them out of pity, I could see that.', 'It’s gone so quiet. I talk slower now, so the words last longer.'] },
+    7: ['You can buy a belt just for the belt now. Before, everyone bought them out of pity, I could see that.', 'It’s gone so quiet. I talk slower now, so the words last longer.'],
+    8: ['Kreet gave me some tow. A whole rope’s worth. For lighting a fire, she said, if I ever need to.'] },
   kreet: { 6: ['There’s a hammer going under the ship. I’m not listening.'], 7: ['The pipes stopped. Now you hear the hammer more.'] },
-  ingel: { 7: ['Everyone talks about evening now. In my house we don’t.'] },
-  truuta: { 7: ['The pipes have stopped, have they? I heard it. Old people hear silence best of all.'] },
-  uku: { 7: ['Now they all say door. But no one asks whose.'] },
-  tanel: { 7: ['My arm hangs at my side now. It’s odd. It doesn’t know what to do there.', 'I don’t know which foot you start with in silence.', 'I sat down for the first time. The bench had been right there all along.'] },
-  rein: { 7: ['Don’t look down. I know.', 'It’s lighter walking without a shadow. I liked it heavier.'] }
+  ingel: { 7: ['Everyone talks about evening now. In my house we don’t.'], 8: ['For three years I thought I was the only one who was asked. Now I’m cross that I wasn’t.'] },
+  truuta: { 7: ['The pipes have stopped, have they? I heard it. Old people hear silence best of all.'], 8: ['They buried Villu, did they? You see. It can be done.'] },
+  uku: { 6: ['The rope man sleeps with his eyes shut. I looked from close up. That’s how it’s done.'], 7: ['Now they all say door. But no one asks whose.'], 8: ['Now they don’t correct me any more. I waited a bit and then said myself that I must have got it wrong.'] },
+  tanel: { 7: ['My arm hangs at my side now. It’s odd. It doesn’t know what to do there.', 'I don’t know which foot you start with in silence.', 'I sat down for the first time. The bench had been right there all along.'], 8: ['Yesterday I carried the bread up Wake Hill. Here yesterday is today too, but the bread was heavy.'] },
+  rein: { 7: ['Don’t look down. I know.', 'It’s lighter walking without a shadow. I liked it heavier.'], 8: ['Nobody asked me. I would have asked for money.', 'Don’t look down. I know.', 'It’s lighter walking without a shadow. I liked it heavier.'] }      // tema vari seisab ikka kail
+});
+/* Kelle vanad jutud (rippumine, rusikas, harutamine, magamine kail) ühel hetkel enam ei kehti: number asendab alates sellest peatükist kõik eelmised. Valib L.jutt */
+juurde('jutudAsemel', {
+  aadam: { 8: ['My hands are empty. I put the hat between them, so they don’t go looking.', 'My back is straightening up by itself. I never asked it to.'] },
+  ott: { 8: ['I’m forging nails. Iron ones.', 'A ship makes a good roof. When evening comes I’ll go to bed now, not up that hill.', 'Aadam came by. Sat for an hour without a word and then said that the fourth step is waiting.', 'Laas always struck one blow more. I struck one less. Now I strike it right.'] },
+  kreet: { 8: ['I’ve got two hands now. The other one is still stiff.', 'With two hands a curse comes undone faster. I charge the same.', 'Ott has a broad back. It takes a lot of thread.', 'Somewhere the thread has another end. I’m not in a hurry.'] },
+  koiemees: { 7: ['…hold the end… hold…', 'The rope man sleeps standing up. There’s plenty of room to lie down here, but then the rope would go slack.', '… is anyone coming … someone will …'] }
 });
 { const S = L.jutudSaarel = L.jutudSaarel || {}; S[2] = Object.assign(S[2] || {}, {
   rein: ['Everyone here wants to buy night. I’ve carried goods from three kingdoms, but there was never any night in the barrels.', 'I sold a man a pillow. He brought it back and said it doesn’t work.', 'They haggle for a long time here. No one’s in a hurry to get home to bed.', 'I’m going home tomorrow. See how they all went quiet? Works every time.',
-    'Evening Harbour has no evening, and Päevasaar, Day Island, has exactly one day. It must have been a man from Hiiumaa who named them.', 'I don’t count the cuckoo any more. Only a little. Nine hundred and twelve.', 'The pig in a poke sells well here. At least it’s dark in the poke.'] }); }
+    'Evening Harbour has no evening, and Päevasaar, Day Island, has exactly one day. It must have been a man from Hiiumaa who named them.', 'I don’t count the cuckoo any more. Only a little. Nine hundred and twelve.', 'The pig in a poke sells well here. At least it’s dark in the poke.'],
+  jupp: ['Light weighs nothing. Jupp still carries it with both hands.', 'There is order on the seabed. Anchors in a row. Jupp did it.', 'The drowned asked if it was evening yet. Jupp said: work.', 'Shadows are stuck here. Jupp’s is not. Jupp’s shadow has work.'] }); }
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

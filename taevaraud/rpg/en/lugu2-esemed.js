@@ -3,7 +3,7 @@
 /* Taevaraud, teise saare nimega esemete lood, pärandi ja talude lood.
    Paariline on lugu-esemed.js: see fail ainult lisab kirjeid tema tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
    Iga nimega ese räägib kolmes osas. Esimese osa saab leides, 2. ja 3. osa avab tegu (väli teod failis loot2.js; numbreid võrdleb kavandiga f6-lugu.js).
-   Pillimehe münt on alati kullatud: raud mäletab, kuld mitte. */
+   Pillimehe münt ja Kirstunael on alati kullatud: raud mäletab, kuld mitte. */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 const L = R.lugu = R.lugu || {};
@@ -46,6 +46,28 @@ e('peiukuub',
   'From the empty space the bridegroom could tell how tall the bride is, where her hand is and when she laughs.',
   'When the pipes fell silent, the bridegroom bowed to the empty space, as one does after a dance. His arm stayed up a little longer.');
 e('pillimehemynt', 'Gold remembers no one.');
+/* 7. peatükk */
+e('lopetamatakaar',
+  'His wife put the soup on when he went off to mow. The soup is still on.',
+  'With every swath he went a little further. He can still see home, but no longer smell the soup.',
+  'In the end his wife came herself, bowl in hand. They ate standing up. Then she said: give it here, I’ll mow now.');
+e('koiemeheamb',
+  'The rope was shot from quay to ship on the end of an arrow. That way nobody had to jump.',
+  'The last ship took the rope and then dropped it. The rope man is still holding his end.',
+  'In his sleep he pulls the rope towards him. At the other end someone pulls back. Neither gives way, and both are smiling.');
+e('unesirp',
+  'Sleeping herbs are cut at night, or they do not work. There was no night. They were cut anyway.',
+  'In three years the herbs did make one person yawn. It turned out he was bored.',
+  'The last bunch hangs at the mouth of the cave. People who pass it speak more quietly and do not know why.');
+e('rusikas',
+  'The glove was knitted as one of a pair. The other is still straight and as good as new.',
+  'For three years this hand went everywhere and did nothing. Nothing tires a hand more.',
+  'When the fist opened, the glove stayed closed. Leave it, said Kreet, someone has to go on holding.');
+e('lopmatulong',
+  'Kreet knitted the jumper for Villu over three winters. It was meant to come undone in one evening.',
+  'More thread came out than there was in the jumper. Kreet was not surprised. There was always more to Villu than met the eye, too.',
+  'There is a knot at the other end of the thread. Kreet knows that, and unravels slowly, just in case.');
+e('kirstunael', 'Gold remembers no one.');
 
 /* ================= Pärand ================= */
 L.komplektid = Object.assign(L.komplektid || {}, {
@@ -57,7 +79,9 @@ L.talud = Object.assign(L.talud || {}, {
   uustalu: { lugu: 'The first master built the house and forgot the threshold. By the time anyone noticed, the family was already inside, and no one wanted to go out again because of it. So the mark became a door without a threshold. Getting in there has always been easy.',
     vihje: 'Hilja of Lepa was to marry into this farm, and a place was left above the door for the mark of hers. The place is still empty.' },
   lepa: { lugu: 'The mark has three dots. Grandfather said they are the three alders by the stream that gave the farm its name. Grandmother said that is how its people end their sentences: they talk fast, and the last word never comes.',
-    vihje: 'Lepa is tied to Uustalu by a wedding that began in May 1708. Yes has been said. The rest has not.' }
+    vihje: 'Lepa is tied to Uustalu by a wedding that began in May 1708. Yes has been said. The rest has not.' },
+  panga: { lugu: 'The farm stands on the edge of a limestone cliff, with steps leading down. Grandfather cut the first, Father the second, Aadam the third. Each of them left one step for the next.',
+    vihje: 'What ties Panga to the smith’s farm is the end of the quay, where two boys pushed each other into the water. Turn and turn about, for thirty years.' }
 });
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

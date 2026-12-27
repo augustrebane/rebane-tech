@@ -9,12 +9,16 @@
      { …, tegu: 'kasuta', vari: 'lause' }           asi loeb ainult siis, kui kangelase vari on selle peal; muidu ütleb see lause
      { …, tegu: 'kasuta', tekst: 'lause' }          jutu asemel lühike teade
      { …, tegu: 'kasuta', lipp: 'lapsed_koju' }     kasutamine paneb lipu: õpilased (failis maailm2-valjas.js) on koolis ainult kuni selleni
+     { …, asi: 'valguskott' }                       üks mitmest: loeb sihti { k: 'leia', asi, n }
      { …, hiljem: 1 }                               kuni tingimus ei kehti, ei panda asja kaardile üldse (Loojasaare paigad jäävad enne lõppu täpselt samaks ja teise saare pilte ei laeta)
-   Selle saare keel: „homme“ ütlevad ainult Rein ja Uku; nime {nimi} ei kasutata; sõna, mille ütleb Hilja rehe uksel, on ainult bossi kirjes. */
+   Selle saare keel: „homme“ ütlevad ainult Rein ja Uku; nime {nimi} ei kasutata; sõna, mille ütleb Hilja rehe uksel, on ainult bossi kirjes ja Oti oma ainult Kirstukandja kirjes ning jutus kandja_hiljem. */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 const L = R.lugu = R.lugu || {};
 const lisa = (t, q) => Object.assign(L[t] = L[t] || {}, q);
+
+/* Aadam on Valvemäel inimene kuni Kreeda vastuseni (lipp villu_sonad tuleb sammu sonad lõpus) ja jälle siis, kui kirst on maas; sammu kandja ajal on ta boss */
+const HAUAL = ['haud', 'peied'], AADAM = ['ott', 'kreet', 'aadam', 'koobas', 'sonad'].concat(HAUAL);
 
 /* ---------- Tegelased. kunst: kunstipakk, kui see ei ole n_<id> ---------- */
 lisa('tegelased', {
@@ -32,23 +36,32 @@ lisa('tegelased', {
     kirjeldus: 'Lies in bed and tells a bedtime story whose ending no one has heard.' },
   uku: { nimi: 'Uku', amet: 'child', vanus: 6, ala: 'sadam', koht: 'kai', teenused: [],
     kirjeldus: 'Takes everything word for word. Everyone corrects him.' },
-  koiemees: { nimi: 'Rope Man', amet: 'rope man', vanus: 58, ala: 'sadam', koht: 'kai', teenused: [], kunst: 'unetu',
+  koiemees: { nimi: 'Rope Man', amet: 'rope man', vanus: 58, ala: 'sadam', koht: 'kai', teenused: [], kunst: 'unetu', kui: { ei: ['peatykk6_labi'] },
     kirjeldus: 'Takes the ropes of the ships that come in. There are no ships, but the rope is in his hand.' },
   koolmeister: { nimi: 'Schoolmaster', amet: 'schoolmaster', vanus: 61, ala: 'kadakavali', koht: 'kool', teenused: [], kunst: 'unetu',
     kirjeldus: 'Under the open sky he gives a lesson that began on 12 May 1708 at eight o’clock.' },
   tanel: { nimi: 'Tanel the Bridegroom', amet: 'bridegroom', vanus: 24, ala: 'uustalu', koht: 'plats', teenused: [], kunst: 'pulmaline',
     kirjeldus: 'Dances alone, his arm around an empty space.' },
-  pillimees: { nimi: 'Piper', amet: '', vanus: 0, teenused: [], kirjeldus: '' }
+  pillimees: { nimi: 'Piper', amet: '', vanus: 0, teenused: [], kirjeldus: '' },
+  /* 7. peatükk. Aadam: enne võitlust ja matuse ajal inimene, vahepeal boss (tingimus on paigutuses, sest boss räägib pärast võitu nimega kandja) */
+  aadam: { nimi: 'Old Aadam', amet: 'Villu’s father', vanus: 71, ala: 'valvemagi', koht: 'haud', teenused: [], kunst: 'kandja', kui: { yl: 'muld', etapp: AADAM },
+    kirjeldus: 'Carries his son on his back round an open grave. Speaks low, so as not to wake him.' },
+  ebba: { nimi: 'Ebba', amet: 'shoe keeper', vanus: 36, ala: 'linnupank', koht: 'kingad', teenused: [], kui: { ei: ['uni_labi'] },
+    kirjeldus: 'Sits at the mouth of the cave and keeps the sleepers’ shoes in a row. She does not go down.' },
+  kandja: { nimi: 'Old Aadam', amet: '', vanus: 0, teenused: [], kirjeldus: '', byst: 'aadam' }
 });
 
 /* ---------- Tiitelkaart. kaart: 'sadam' = tuleb sinna jõudes, mitte kohe pärast esimese saare lõppu ---------- */
 (L.peatykid = L.peatykid || []).push(
   { nr: 6, yl: 'pulm', nimi: 'A Little Longer', kaart: 'sadam',
     tekst: 'In May 1708 a wedding was held on Päevasaar, the Day Island. Everyone agreed to dance until evening. Evening has not come since.',
-    kokkuvote: 'The pipes are silent. Evening still did not come. But now you can see that the light has corners.' });
+    kokkuvote: 'The pipes are silent. Evening still did not come. But now you can see that the light has corners.' },
+  { nr: 7, yl: 'muld', nimi: 'A Handful of Earth',
+    tekst: 'The dead go down with the setting sun, so on Päevasaar they bury in the evening. The coffins stand in rows on the hill, in their fourth year of waiting.',
+    kokkuvote: 'Villu is buried and the rope is unravelled. At the funeral table it came out that there was a knock on every door that evening, and a voice asked if the light was a bother. Everyone gave the same answer.' });
 
 /* ---------- Ülesanded ---------- */
-const PEA6 = (L.PEA || [])[6] || 30000, KORV6 = (L.KORV || [])[6] || 10000;
+const PEA6 = (L.PEA || [])[6] || 30000, KORV6 = (L.KORV || [])[6] || 10000, PEA7 = (L.PEA || [])[7] || 41000, KORV7 = (L.KORV || [])[7] || 14000;
 lisa('ylesanded', {
   pulm: { nimi: 'A Little Longer', peatykk: 6, pea: 1, etapid: [
     { id: 'kutse', tekst: 'Read the letter from the east at the jetty in Koidu village.', siht: { k: 'loe', kiri: 'pulmakutse' } },
@@ -72,7 +85,27 @@ lisa('ylesanded', {
   seespool: { nimi: 'On the Inside', peatykk: 6, andja: 'charlotte', etapid: [
     { id: 'plaat', tekst: 'In the Ironworks, read the inside of the baron’s breastplate.', siht: { k: 'loe', kiri: 'rinnaplaat' } },
     { id: 'charlotte', tekst: 'Tell Charlotte what was written there.', siht: { k: 'raagi', npc: 'charlotte' } } ],
-    tasu: { xp: KORV6, tooraine: { taevas: 3 } } }
+    tasu: { xp: KORV6, tooraine: { taevas: 3 } } },
+  /* 7. peatükk */
+  muld: { nimi: 'A Handful of Earth', peatykk: 7, pea: 1, etapid: [
+    { id: 'ott', tekst: 'Ask Ott the smith why he has a clean shirt on.', siht: { k: 'raagi', npc: 'ott' } },
+    { id: 'kreet', tekst: 'Ask Kreet the unraveller what she is holding in her fist.', siht: { k: 'raagi', npc: 'kreet' } },
+    { id: 'aadam', tekst: 'Go through Bird Cliff to Wake Hill and talk to the old man who carries a coffin.', lyhi: 'On Wake Hill, talk to the old man who carries a coffin.', siht: { k: 'raagi', npc: 'aadam' } },
+    { id: 'koobas', tekst: 'Find the rope man in Night Cave and listen to what he says in his sleep.', siht: { k: 'raagi', npc: 'koiemees' } },
+    { id: 'sonad', tekst: 'Take the rope man’s story to Kreet in the harbour.', siht: { k: 'raagi', npc: 'kreet' } },
+    { id: 'kandja', tekst: 'Defeat the Coffin Bearer on Wake Hill. When he sets the coffin down, keep him in your shadow and stand still.', lyhi: 'Defeat the Coffin Bearer on Wake Hill.', siht: { k: 'tapa', t: 'kandja', n: 1 } },
+    { id: 'haud', tekst: 'Stand by Villu’s grave so that your shadow covers it.', siht: { k: 'kasuta', obj: 'villu_haud' } },
+    { id: 'peied', tekst: 'Sit down to the funeral meal in Lady Charlotte’s tavern.', siht: { k: 'raagi', npc: 'charlotte' } } ],
+    tasu: { xp: PEA7, taaler: 5000, ese: 'u:rusikas' } },
+  kott: { nimi: 'A Sack of Light', peatykk: 7, andja: 'jupp', etapid: [
+    { id: 'ingel', tekst: 'Ask Ingel where Jupp can put the light.', siht: { k: 'raagi', npc: 'ingel' } },
+    { id: 'kotid', tekst: 'At the edge of Bird Cliff, empty three sacks of light into the sea.', siht: { k: 'leia', asi: 'valguskott', n: 3 } },
+    { id: 'jupp', tekst: 'Talk to Jupp in the harbour.', siht: { k: 'raagi', npc: 'jupp' } } ],
+    tasu: { xp: KORV7, tooraine: { taevas: 3 } } },
+  uni: { nimi: 'What He Dreams', peatykk: 7, andja: 'ebba', etapid: [
+    { id: 'kuula', tekst: 'In Night Cave, listen to what Ebba’s husband says in his sleep.', siht: { k: 'kasuta', obj: 'ebba_mees' } },
+    { id: 'ebba', tekst: 'Talk to Ebba at the mouth of the cave.', siht: { k: 'raagi', npc: 'ebba' } } ],
+    tasu: { xp: KORV7, ese: 'u:unesirp' } }
 });
 
 /* ---------- Boss. Nimi (kutsutakse) on kõigile teada ega murra midagi. sona: viimane sõna, kes selle ütleb ja millal see tulla saab; opetus: hüüe iga teise hingamise alguses, kuni sõna on võimalik ---------- */
@@ -87,7 +120,22 @@ lisa('bossid', {
       { nimi: 'One More Tune', tekst: '“It’s a short one.”' },
       { nimi: 'The Guests', tekst: '“Everyone into the ring! No one stands still!”' },
       { nimi: 'The Pipes Play Themselves', tekst: '“The bag breathes by itself. I’m only holding on.”' } ],
-    voitluses: ['“They paid in advance. In gold.”', '“Whoever stands still spoils the beat.”', '“My hands fell asleep long ago. My fingers don’t sleep.”', '“The bride said: play until I say the word. She hasn’t said it.”'] }
+    voitluses: ['“They paid in advance. In gold.”', '“Whoever stands still spoils the beat.”', '“My hands fell asleep long ago. My fingers don’t sleep.”', '“The bride said: play until I say the word. She hasn’t said it.”'] },
+  /* Kordusvõitluses, kui Villu on maetud (lipp villu_maetud), on kirst tühi: väli kordus on lipp, mille järel R.yl võtab tekstid tekstEnne2, voitluses2 ja tekstParast2. Mäletusraamat näitab alati esimesi */
+  kandja: { nimi: 'The Coffin Bearer', kutsutakse: 'Aadam', toeline: null, vihjed: [], lippVaba: 'nael_merre', lippRaud: 'nael_endale', kordus: 'villu_maetud',
+    tekstEnne: '“I carried him when he couldn’t walk. I can carry him now.”',
+    tekstHyyd: '“Yes, in a moment,” says the Coffin Bearer and walks on.',
+    tekstParast: 'The coffin is down. Aadam keeps a hand on the lid, the way you hold a child who wants to get up too early.',
+    opetus: { kes: 'ott', tekst: '“Now! Keep him in your shadow and stand still,” Ott shouts from among the coffins.' },
+    sona: { kes: 'ott', kui: { on: ['kreet_teab'] }, lipp: 'ott_tuli', tekst: 'Ott gets his shoulder under the other end of the coffin. “Let me,” he says. The old man does not look round. He feels it grow lighter.' },
+    jargud: [
+      { nimi: 'Three Steps', tekst: '“Three steps. Three steps I can always manage.”' },
+      { nimi: 'The Watchers', tekst: '“Keep watch! Someone wants to take him from me.”' },
+      { nimi: 'The Rope', tekst: '“This rope is not for you. Get out of the way.”' } ],
+    voitluses: ['“No one is buried before evening.”', '“Speak low. He wakes easily.”', '“There should have been six bearers. Five went off to wait for evening.”', '“My back doesn’t hurt. My back is the only place where he is.”'],
+    tekstEnne2: '“The coffin is empty. The hands don’t know it yet.”',
+    voitluses2: ['“Three steps. Still three steps.”', '“The back won’t believe it until it has tried.”', '“It’s light. That’s the hardest part.”'],
+    tekstParast2: 'The coffin is down. Aadam sits on the lid and rests his legs.' }
 });
 
 /* ---------- Nimega koletised. lause: kohtudes; tekst: Mäletusraamatusse pärast võitu. kaasa: kes temaga koos seisab (muidu sama liik); kägu ja tuhahoidja on omasuguste seas alati üksi ---------- */
@@ -96,9 +144,14 @@ lisa('nimegaKoletised', {
   kolmkymmendyks: { nimi: 'The Thirty-First', t: 'peremeheta', ala: 'kadakavali', koht: 'varjud', lause: 'You counted the shadows. This one did not want to be counted.', tekst: 'In the harbour they know whose the other shadows are. About this one no one said a thing. They all just checked that their own was still attached.' },
   pesatu: { nimi: 'Nestless', t: 'kuldkagu', kaasa: 'unetu', kaaslased: [3, 6], ala: 'kadakavali', koht: 'pesa', lause: 'One egg in the nest is bigger than the others. Its owner sits beside it and counts out your years.', tekst: 'A cuckoo lays in someone else’s nest and flies on. This one stayed to see who would bring up its child.' },
   evert: { nimi: 'Evert the Lightkeeper', t: 'tuhahoidja', kaasa: 'unetu', kaaslased: [2, 4], ala: 'tuletorn', koht: 'torn', lause: '“I’ll light it as soon as it gets dark,” he says. The fire steel is already in his hand.', tekst: 'Evert lit the lamp in the tower for thirty years and was never once late. Now he is three years early.' },
-  isamees: { nimi: 'Wedding Master', t: 'pulmaline', ala: 'ollekelder', koht: 'laud', lause: '“And in closing…” he says. Fourteen mugs rise again.', tekst: 'Fourteen men know this speech by heart. When the wedding master fell asleep, they said the ending themselves: “Good health.” Then they drank and put down their mugs.' }
+  isamees: { nimi: 'Wedding Master', t: 'pulmaline', ala: 'ollekelder', koht: 'laud', lause: '“And in closing…” he says. Fourteen mugs rise again.', tekst: 'Fourteen men know this speech by heart. When the wedding master fell asleep, they said the ending themselves: “Good health.” Then they drank and put down their mugs.' },
+  /* 7. peatükk */
+  eeslendaja: { nimi: 'The Lead Bird', t: 'linnuparv', ala: 'linnupank', koht: 'pesad', lause: 'The others fly after it. It flies because the others keep following.', tekst: 'When it settled, they all settled. The cliff went so quiet that you could hear the feathers not falling.' },
+  valvaja_kustas: { nimi: 'Kustas the Watcher', t: 'kirstuvalvaja', ala: 'valvemagi', koht: 'pingid', lause: '“I only came for an hour,” he says. The candle on the lid has burned no shorter since.', tekst: 'He promised to sit with a neighbour for one hour. No one came to relieve him, and to leave would have been rude. The neighbour would have done the same. The neighbour was in the coffin.' },
+  kohe: { nimi: 'Captain Presently', t: 'uppunu', ala: 'lubadus', koht: 'kajut', lause: '“We sail presently. Presently,” he says. The sails are up. The anchor is down.', tekst: 'The order to sail was given on 12 May 1708 and has not been taken back. The ship is quiet now. The sails are still up, just in case.' },
+  kasukaema: { nimi: 'The Coat Mother', t: 'kasukakoi', ala: 'ookoobas', koht: 'kasukad', lause: 'All the fur coats are eaten. The one on your back is still there.', tekst: 'On the first night she laid her eggs in a coat pocket and settled down to wait for spring. Spring stayed above, night stayed below. She never touched the buttons. Those were laid out in a row for the children.' }
 });
-{ const H = L.hyydnimed; if (H && H.inimesemoodi) for (const t of ['unetu', 'pulmaline', 'tuhahoidja']) if (!H.inimesemoodi.includes(t)) H.inimesemoodi.push(t); }
+{ const H = L.hyydnimed; if (H && H.inimesemoodi) for (const t of ['unetu', 'pulmaline', 'tuhahoidja', 'kirstuvalvaja', 'uneskondija']) if (!H.inimesemoodi.includes(t)) H.inimesemoodi.push(t); }
 
 /* ---------- Ülesõit (ala ylesoit), ütlused ilma aknata. read: [sekund, kes, tekst]; touseb: siis, kui päevas langenu esimest korda uuesti tõuseb ---------- */
 L.ylesoit = { kestus: 70, uppunud: 25, serv: 45,
@@ -152,6 +205,30 @@ kiri('tunniplaan', 'The timetable', { ala: 'kadakavali', koht: 'kool', p: 'tahve
   'THE LESSON ENDS WHEN THE SHADOW IS ON SIX.',
   'IN BETWEEN, NO ONE ASKS HOW MUCH LONGER.']);
 
+/* 7. peatükk */
+kiri('kohtuotsus', 'The Verdict', { ala: 'valvemagi', koht: 'kohtupuu', p: 'silt', silt: 'Notice under the court tree' }, [
+  'COURT IN THE MATTER OF THE DEATH OF VILLU OF PANGA. HELD IN THE TAVERN, BECAUSE THE BENCHES ARE THERE.',
+  'OTT SAID: I PUSHED HIM. NO WITNESSES WERE HEARD, BECAUSE OTT AGREED.',
+  'TO BE HANGED THIS EVENING.',
+  'THE COURT PROVIDES THE ROPE. THE SMITH MAKES THE HOOK, BECAUSE THERE IS NO OTHER SMITH.']);
+kiri('valvaja', 'Rules for Watchers', { ala: 'valvemagi', koht: 'pingid', p: 'silt', silt: 'Sign by the benches' }, [
+  'A COFFIN IS NOT LEFT ALONE. WHOEVER TIRES CALLS ANOTHER.',
+  'BY THE COFFIN THERE IS NO LAUGHING, NO FIGHTING AND NO SAYING THAT LIFE GOES ON.',
+  'DO NOT SAY OF THE DEAD THAT THEY ARE SLEEPING. THE WATCHER HEARS IT TOO.']);
+kiri('laevapaevik', 'Logbook of the Promise', { ala: 'lubadus', koht: 'kajut', p: 'kaptenilaud', silt: 'Logbook' }, [
+  '12 MAY 1708. ON BOARD FOURTEEN MEN, SALT AND ONE CHURCH BELL. WE SAIL WITH THE EVENING WIND.',
+  'NO WIND. WE WAIT FOR EVENING.',
+  'THE MEN ASKED HOW MANY EVENINGS. I SAID: ONE.',
+  'THE MEN WENT SWIMMING AND WERE GONE LONG. CAME BACK WET. FIT FOR WORK.']);
+kiri('seinapilt', 'Picture on the Wall', { ala: 'ookoobas', koht: 'pilt', p: 'seinapilt', silt: 'Picture on the Wall' }, [
+  'Drawn on the wall in charcoal: a door, and two figures on the threshold. One is going in, the other is coming out.',
+  'In the story people tell, one of them is a bride. Neither wears a wreath here.',
+  'Written below: IT WAS LIKE THIS EVERY EVENING. I SAW.']);
+kiri('naeris', 'Letter to Rein', { ala: 'linnupank', koht: 'auk', p: 'tynn', silt: 'Note on the barrel' }, [
+  'FOR REIN. NO NIGHT TO BE HAD. I ASKED EVERYWHERE.',
+  'AM SENDING PILLOWS. IF THEY ARE BROUGHT BACK, SAY THERE IS NO MONEY.',
+  'THE FOURTH STAMP IS TURNIP. DON’T EAT IT LIKE THE LAST ONE.']);
+
 /* ---------- Asjad, jutud kohtades ja tegelased ---------- */
 P.push(
   { ala: 'kyla', id: 'paadi_jutt', valja: 'sadam', ise: 1, dialoog: 'paat_1', kui: { on: ['lopp'], ei: ['kai_tuttav'] } },
@@ -160,9 +237,19 @@ P.push(
   { ala: 'kadakavali', id: 'paikesekell', koht: 'kell', p: 'paikesekell', tegu: 'kasuta', silt: 'Sundial', dialoog: 'paikesekell', lipp: 'lapsed_koju', vari: 'Your shadow misses the clock. Step towards the light.', kui: { yl: 'tund', etapp: ['plaan', 'kell'] } },
   { ala: 'kadakavali', id: 'tyhi_kivi', koht: 'kool', p: 'kivi', tegu: 'kasuta', silt: 'The fifteenth stone', tekst: 'You sit down. The stone is just the right size. Fourteen children look at the blackboard so as not to look at you.', kordub: 1, kui: { ei: ['lapsed_koju'] } },
   /* Kus tegelased seisavad. Rein on alati samal saarel kui kangelane: Koidu külas oma koha peal, siin kail. Kreet istub kõrtsi trepil, köiemees magab püsti kai otsas. */
-  { ala: 'sadam', npc: 'koiemees', koht: 'kai' }, { ala: 'sadam', npc: 'uku', koht: 'kai' }, { ala: 'sadam', npc: 'rein', koht: 'kai' }, { ala: 'sadam', npc: 'hilja', koht: 'kirst' },
+  { ala: 'sadam', npc: 'koiemees', koht: 'kai', kui: { ei: ['peatykk6_labi'] } }, { ala: 'sadam', npc: 'uku', koht: 'kai' }, { ala: 'sadam', npc: 'rein', koht: 'kai' }, { ala: 'sadam', npc: 'hilja', koht: 'kirst' },
   { ala: 'sadam', npc: 'charlotte', koht: 'korts' }, { ala: 'sadam', npc: 'kreet', koht: 'korts' }, { ala: 'sadam', npc: 'ott', koht: 'sepikoda' }, { ala: 'sadam', npc: 'ingel', koht: 'ravi' }, { ala: 'sadam', npc: 'truuta', koht: 'ravi' },
-  { ala: 'kadakavali', npc: 'koolmeister', koht: 'kool' }, { ala: 'uustalu', npc: 'tanel', koht: 'plats' }
+  { ala: 'kadakavali', npc: 'koolmeister', koht: 'kool' }, { ala: 'uustalu', npc: 'tanel', koht: 'plats' },
+  /* 7. peatükk. Haud loeb ainult varjus nagu päikesekell; kumb matus tuleb, otsustab valik jutu matus lõpus. Kotti saab tühjendada alles siis, kui Ingel on öelnud, kuhu */
+  { ala: 'valvemagi', id: 'villu_haud', koht: 'haud', p: 'villuhaud', tegu: 'kasuta', silt: 'Villu’s grave', dialoog: 'matus', vari: 'The grave is in the light. Step to the bright side, and your shadow will fall on it.', kui: { yl: 'muld', etapp: 'haud' } },
+  { ala: 'ookoobas', id: 'ebba_mees', koht: 'read', p: 'magaja', v: 1, tegu: 'kasuta', silt: 'Ebba’s husband', dialoog: 'ebba_mees', kui: { yl: 'uni', etapp: 'kuula' } },
+  { ala: 'ookoobas', id: 'ebba_magab', koht: 'read', p: 'magaja', v: 2, tegu: 'kasuta', silt: 'Ebba and her husband', tekst: 'Ebba sleeps beside her husband. The gap between them is wide enough for someone small.', kordub: 1, kui: { on: ['uni_labi'] }, hiljem: 1 },
+  ...['You open the sack and shake it out over the edge. Nothing falls. The sack is lighter.', 'A bird looks into the sack, blinks and flies on.', 'The sea grows brighter for a moment. Or so it seemed.'].map((tekst, i) => (
+    { ala: 'linnupank', id: 'valguskott' + (i + 1), koht: 'kott' + (i + 1), p: 'valguskott', asi: 'valguskott', tegu: 'kasuta', silt: 'Sack of light', tekst, kui: { yl: 'kott', etapp: 'kotid' } })),
+  /* Köiemees kõndis pärast 6. peatükki maa alla. Kreet ja Ott on matuse ajal korraga haua ääres ja sadamas, sest nende teenused peavad töötama. Jupp on Ingeli juures, Koidu külas jääb ta ka alles */
+  { ala: 'ookoobas', npc: 'koiemees', koht: 'koiemees', kui: { on: ['peatykk6_labi'] } }, { ala: 'sadam', npc: 'jupp', koht: 'ravi', kui: { on: ['jupp_kaasas', 'peatykk6_labi'] } },
+  { ala: 'linnupank', npc: 'ebba', koht: 'kingad', kui: { ei: ['uni_labi'] } }, { ala: 'valvemagi', npc: 'aadam', koht: 'haud', kui: { yl: 'muld', etapp: AADAM } },
+  { ala: 'valvemagi', npc: 'kreet', koht: 'haud', kui: { yl: 'muld', etapp: HAUAL } }, { ala: 'valvemagi', npc: 'ott', koht: 'haud', kui: { yl: 'muld', etapp: HAUAL } }
 );
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

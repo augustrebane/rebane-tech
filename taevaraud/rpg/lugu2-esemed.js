@@ -2,7 +2,7 @@
 /* Taevaraud, teise saare nimega esemete lood, pärandi ja talude lood.
    Paariline on lugu-esemed.js: see fail ainult lisab kirjeid tema tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
    Iga nimega ese räägib kolmes osas. Esimese osa saab leides, 2. ja 3. osa avab tegu (väli teod failis loot2.js; numbreid võrdleb kavandiga f6-lugu.js).
-   Pillimehe münt on alati kullatud: raud mäletab, kuld mitte. */
+   Pillimehe münt ja Kirstunael on alati kullatud: raud mäletab, kuld mitte. */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 const L = R.lugu = R.lugu || {};
@@ -45,6 +45,28 @@ e('peiukuub',
   'Peigmees tundis tühja koha järgi ära, kui pikk pruut on, kus on ta käsi ja millal ta naerab.',
   'Kui pill vait jäi, kummardas peigmees tühjale kohale, nagu pärast tantsu ikka. Käsi jäi veel natukeseks üles.');
 e('pillimehemynt', 'Kuld ei mäleta kedagi.');
+/* 7. peatükk */
+e('lopetamatakaar',
+  'Naine pani supi tulele, kui mees niitma läks. Supp on ikka tulel.',
+  'Iga kaarega läks ta natuke kaugemale. Kodu paistab kätte, supi lõhn enam mitte.',
+  'Viimaks tuli naine ise, kauss käes. Nad sõid püsti. Siis ütles naine: anna siia, nüüd niidan mina.');
+e('koiemeheamb',
+  'Köis lasti kailt laevale noole otsas. Nii ei pidanud keegi hüppama.',
+  'Viimane laev võttis köie vastu ja lasi siis lahti. Köiemees hoiab oma otsa edasi.',
+  'Unes tõmbab ta köit enda poole. Teises otsas tõmbab keegi vastu. Kumbki ei lase lahti ja mõlemad naeratavad.');
+e('unesirp',
+  'Unerohtu lõigatakse öösel, muidu see ei mõju. Ööd ei olnud. Lõigati ikka.',
+  'Kolme aasta jooksul haigutas unerohu peale siiski üks inimene. Selgus, et tal oli igav.',
+  'Viimane kimp ripub koopa suul. Kes sealt mööda läheb, räägib vaiksemalt ega tea ise, miks.');
+e('rusikas',
+  'Kinnas kooti paarina. Teine on alles sirge ja päris nagu uus.',
+  'Kolm aastat käis see käsi kõikjal kaasas ega teinud midagi. Nii väsib käsi kõige rohkem.',
+  'Kui rusikas lahti läks, jäi kinnas kinni. Las olla, ütles Kreet, keegi peab ju edasi hoidma.');
+e('lopmatulong',
+  'Kampsuni kudus Kreet Villule kolme talvega. Lahti pidi see tulema ühe õhtuga.',
+  'Lõnga tuli rohkem, kui kampsunis oli. Kreet ei imestanud. Villut oli ka alati rohkem, kui paistis.',
+  'Lõnga teises otsas on sõlm. Kreet teab seda ja harutab igaks juhuks aeglaselt.');
+e('kirstunael', 'Kuld ei mäleta kedagi.');
 
 /* ================= Pärand ================= */
 L.komplektid = Object.assign(L.komplektid || {}, {
@@ -56,7 +78,9 @@ L.talud = Object.assign(L.talud || {}, {
   uustalu: { lugu: 'Esimene peremees ehitas maja ja unustas lävepaku. Kui seda märgati, oli pere juba sees ja keegi ei tahtnud selle pärast välja minna. Nii sai märgiks uks ilma läveta. Sisse on sealt alati hästi saadud.',
     vihje: 'Lepa Hilja pidi siia mehele tulema ja tema talu märgile jäeti ukse kohale koht. Koht on ikka tühi.' },
   lepa: { lugu: 'Märgis on kolm täppi. Vanaisa ütles, et need on kolm leppa oja ääres. Vanaema ütles, et nii lõpevad selle talu rahval laused: räägivad kiiresti ja viimane sõna jääb tulemata.',
-    vihje: 'Uustaluga seob Lepat pulm, mis algas mais 1708. Jah on öeldud. Muu on ütlemata.' }
+    vihje: 'Uustaluga seob Lepat pulm, mis algas mais 1708. Jah on öeldud. Muu on ütlemata.' },
+  panga: { lugu: 'Talu seisab paekalda serval ja alla viib trepp. Esimese astme raius vanaisa, teise isa, kolmanda Aadam. Igaüks jättis ühe astme järgmisele.',
+    vihje: 'Sepa taluga seob Pangat kai ots, kus kaks poissi teineteist vette lükkasid. Kordamööda, kolmkümmend aastat.' }
 });
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,7 +3,7 @@
 /* Taevaraud, teise saare koodeks: olendid, paigad, sündmused, inimesed ja laadimisvihjed.
    Paariline on lugu-koodeks.js: see fail ainult lisab kirjeid tema tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
    Olendil on kolm jagu: rahvajutt, mis temast sai, nõks võitluseks. Iga kirje ütleb midagi, mida mujal (dialoogis, kohas, esemel) ei öelda.
-   alates: 5 = pärast esimese saare lõppu, 6 = pärast 6. peatükki; kui = lisatingimus: inimese kirje avaneb, kui temaga on räägitud. */
+   alates: 5 = pärast esimese saare lõppu, 6 = pärast 6. peatükki, 7 = pärast 7. peatükki; kui = lisatingimus: inimese kirje avaneb, kui temaga on räägitud. */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 const L = R.lugu = R.lugu || {};
@@ -37,6 +37,28 @@ o('pillimees', 'Piper', B,
   'Taavet played at weddings for thirty years and always ended the dance himself, because he could tell when feet were getting tired. Just once he promised to wait until someone else said it was time.',
   'While the pipes play, don’t stand still, or you will dance. When they breathe, it is time to strike. Get between him and the gate, and your shadow falls on him. Then stand still for two seconds: the word is heard only in silence.');
 
+/* 7. peatükk */
+o('linnuparv', 'Bird flock', T,
+  'Birds of passage were not to be counted. It was said that some soul always flies along with the flock, and then the number would have come out wrong.',
+  'The flock reached the island on 12 May 1708 and stayed up there to wait for dark. A bird comes down to roost only once the sun has gone. Their wings are tired, but rules are rules.',
+  'They come down on whoever stands still. Keep moving and strike wide: a single blow hits only one bird. If they are already clinging to you, run a few steps and they take wing again.');
+o('kirstuvalvaja', 'Coffin watcher', T2,
+  'The dead were not left alone at night. People ate, sang and told stories beside them, so that evil would not come near and the dead would not be bored.',
+  'You watch by night and bury by day. Here the night was left out. The watchers do not know whether their work is over or has not begun yet, and they are too embarrassed to ask.',
+  'The coffin lid is his shield and he turns slowly: go round the side. When he slams the lid down, it sticks for a moment, so strike then. Do not step close to his coffin. That angers all the watchers at once.');
+o('kasukakoi', 'Fur moth', T,
+  'A moth does not touch clothes that are worn. That is why fur coats and old men were given an airing at least once a year.',
+  'Under the ground there is night and warm wool, and a moth asks no more of life. The coats ran out in the second year. Now it sits beside the sleepers and waits for one of them to dream of something warm.',
+  'It flies to wherever it is brightest. Light a cave lantern and step aside: then it circles there and takes no notice of you. Do not stand in the dust from its wings. It makes you drowsy.');
+o('uneskondija', 'Sleepwalker', T2,
+  'A sleepwalker was not to be called by name. The soul was elsewhere just then, and in its fright it might have taken the wrong way home.',
+  'They fell asleep in Night Cave, but their work was left unfinished. One is looking for a scythe. Another is milking. A third keeps going in at the door, the door being one particular stone.',
+  'He does not see, he hears. Do not strike and do not run. Stand quietly beside him, and after three seconds he lies down by himself. The loot is the same.');
+o('kandja', 'The Coffin Bearer', B,
+  'In the harbour they say that whoever meets a coffin bearer must take hold of the other end. That is why no one goes to meet him.',
+  'Aadam is seventy-one and quarried limestone all his life. He knows exactly how much one back can carry. The coffin is a little heavier than that. That is why there are three steps and not four.',
+  'The coffin covers his back, so strike from the front when he rests after the third step. Get between him and the light: in your shadow he sets the coffin down. Then stand still for two seconds. The other end is taken by the one who knows what Villu asked for.');
+
 /* ================= Paigad ================= */
 Object.assign(PG, {
   ylesoit: { nimi: 'Between Night and Day', tekst: 'Fish swim through this line and notice nothing. People turn the boat round once and look again.' },
@@ -44,7 +66,11 @@ Object.assign(PG, {
   kadakavali: { nimi: 'Juniper Field', tekst: 'People used to say there was no point in counting the sheep here, because half of them were junipers. Now there is no point in counting the junipers either.' },
   uustalu: { nimi: 'Uustalu', tekst: 'Uustalu means new farm. It is a hundred and fifty years old. The name stuck, because no one on the island has built a newer one since.' },
   tuletorn: { nimi: 'Lighthouse', tekst: 'The tower was built after three ships had run onto the same rock. The rock was left where it was, so that the keeper would not begin to doubt his work.' },
-  ollekelder: { nimi: 'Ale Cellar', tekst: 'Fourteen men were sent down to fetch one barrel. The wedding master went along so that they would not stay long.' }
+  ollekelder: { nimi: 'Ale Cellar', tekst: 'Fourteen men were sent down to fetch one barrel. The wedding master went along so that they would not stay long.' },
+  linnupank: { nimi: 'Bird Cliff', tekst: 'The cliff has an echo, but it answers only birds. People it leaves waiting. The fishermen call out all the same, out of politeness.' },
+  ookoobas: { nimi: 'Night Cave', tekst: 'Turnips used to be kept here in winter. They were carried out to make room for people. Now the turnips stand in the daylight and do not complain.' },
+  valvemagi: { nimi: 'Wake Hill', tekst: 'The dead were brought here because this is the best place to see where the sun goes. Now it is the best place to see that it doesn’t.' },
+  lubadus: { nimi: 'The Promise', tekst: 'The captain promised his wife that this was the last voyage. She asked him to put the promise in writing. He wrote it on the stern, in big letters.' }
 });
 
 /* ================= Sündmused ================= */
@@ -53,7 +79,12 @@ Object.assign(SU, {
   idas_valgeks: { nimi: 'It Grows Light in the East', aeg: '12 May 1708, six in the evening', alates: 5, kui: { on: ['kai_tuttav'] }, tekst: 'In the first week people said it was beautiful. In the second week they hung sheets over the windows. In the third week someone hung a sheet over a sheep.' },
   pulmapaat: { nimi: 'The Wedding Boat Arrives', aeg: 'November 1711', alates: 5, kui: { on: ['kai_tuttav'] }, tekst: 'The boat was sent across the sea for the Kadaka daughters, a journey of one day. It arrived three and a half years later. The ale was still there, and still foaming.' },
   koiemees_magab: { nimi: 'The Rope Man Falls Asleep', aeg: 'November 1711', alates: 5, kui: { on: ['kai_tuttav'] }, tekst: 'He was the first since May 1708. The whole harbour came to look. Everyone remembered how to sleep, but no one had noticed before how beautiful it is from the outside.' },
-  pill_vait: { nimi: 'The Pipes Fall Silent', aeg: 'November 1711', alates: 6, tekst: 'Half the guests went home, shoes in hand. The rest stayed at the dancing ground, because their way home leads towards the light. On every threshold people waited for evening. Evening did not come.' }
+  pill_vait: { nimi: 'The Pipes Fall Silent', aeg: 'November 1711', alates: 6, tekst: 'Half the guests went home, shoes in hand. The rest stayed at the dancing ground, because their way home leads towards the light. On every threshold people waited for evening. Evening did not come.' },
+  /* 7. peatükk */
+  kohus: { nimi: 'The Court in the Tavern', aeg: '12 May 1708, in the afternoon', alates: 6, kui: { on: ['villu_sonad'] }, tekst: 'The oldest man who had his spectacles with him sat down as judge. Ott answered before the question was finished. The rope man waited outside the door to be asked as well. Then a ship came in, and he had to go to the quay.' },
+  koputus: { nimi: 'Three Knocks', aeg: '12 May 1708, in the evening', alates: 7, tekst: 'There was a knock at every house at the same moment. The dogs did not bark. Afterwards everyone looked round their porch and said it must have been the door banging in the wind. There was no wind.' },
+  koobas: { nimi: 'The Children Are Taken Underground', aeg: 'Mai 1708', alates: 6, kui: { on: ['villu_sonad'] }, tekst: 'When night failed to come for the third time, the children were taken into the cave. The parents promised to stay only until the child was asleep. The children fell asleep at once. A little later, so did the parents.' },
+  matus: { nimi: 'Villu Is Buried', aeg: 'November 1711', alates: 7, tekst: 'The island’s first burial since May 1708. No bell was rung, because the church bell is aboard the ship and the ship is waiting for wind. One verse was sung. There was no room for more in a single shadow.' }
 });
 
 /* ================= Inimesed. Charlotte ja Rein on raamatus juba olemas, siin tuleb nende loole jätk ================= */
@@ -65,22 +96,27 @@ isik('rein', 'Hiiu Rein', [
   { alates: 5, kui: { on: ['rein_saarel'] }, tekst: 'He says he crossed the sea for the trade. He took along three sacks of salt and one chair. He has not sold any salt. He sits on the chair himself and talks to passers-by.' },
   { alates: 6, tekst: 'His shadow stayed behind on the quay of Päevasaar and does not step aside even when asked to. Rein walks round it and says “excuse me” every time.' }]);
 isik('ott', 'Ott the Smith', [
-  { alates: 5, kui: { on: ['ott_tuttav'] }, tekst: 'Laas’s younger brother. His trial was held in the tavern, and they were one bench short. Ott fetched the bench himself.' }]);
+  { alates: 5, kui: { on: ['ott_tuttav'] }, tekst: 'Laas’s younger brother. His trial was held in the tavern, and they were one bench short. Ott fetched the bench himself.' },
+  { alates: 7, tekst: 'For three and a half years he took on no work that needed more than a day to finish. Now he wants to learn to make a clock. That takes a year. He asked twice whether he was allowed to.' }]);
 isik('hilja', 'Hilja of Lepa', [
   { alates: 5, kui: { on: ['charlotte_tuttav'] }, tekst: 'Nineteen years old. As a child she talked so fast that her mother made her say everything twice. The second time a completely different story came out.' },
   { alates: 6, kui: { on: ['hilja_teab'] }, tekst: 'For three and a half years she had practised saying it, into the bottom of the chest, under the belts. At the barn door it came out more quietly than in the chest.' },
   { alates: 6, kui: { on: ['hilja_ootab'], ei: ['hilja_teab'] }, tekst: 'When someone asks whether the wedding is over, she starts counting belts. She always gets to thirty. Then she starts again.' }]);
 isik('kreet', 'Kreet the Unraveller', [
-  { alates: 5, kui: { on: ['kreet_tuttav'] }, tekst: 'A widow. With her right hand she unravels, eats, knocks and turns the key. If something needs two hands, she does it with her teeth or leaves it undone.' }]);
+  { alates: 5, kui: { on: ['kreet_tuttav'] }, tekst: 'A widow. With her right hand she unravels, eats, knocks and turns the key. If something needs two hands, she does it with her teeth or leaves it undone.' },
+  { alates: 7, tekst: 'The left hand is open and learning everything over again. It can manage a door by now, but still drops the spoon. Doing up a button took a whole day, but the days are long here.' }]);
 isik('ingel', 'Ingel the Healer', [
-  { alates: 5, kui: { on: ['ingel_tuttav'] }, tekst: 'The chalk line on the floor does not wear away. Ingel draws it over again and again, always from the same end, and then looks whether her mother is breathing.' }]);
+  { alates: 5, kui: { on: ['ingel_tuttav'] }, tekst: 'The chalk line on the floor does not wear away. Ingel draws it over again and again, always from the same end, and then looks whether her mother is breathing.' },
+  { alates: 7, tekst: 'At the funeral table he ate sitting down for the first time in three years. Twice he went home in between to listen whether his mother was breathing. The soup was still warm.' }]);
 isik('truuta', 'Old Truuta', [
   { alates: 5, kui: { on: ['truuta_tuttav'] }, tekst: 'She told the same bedtime story to her daughter, then to her grandson and now to the ceiling. She knows the ending by heart. The only trouble is that someone has to fall asleep first.' }]);
 isik('uku', 'Uku', [
   { alates: 5, kui: { on: ['uku_tuttav'] }, tekst: 'Six years old, for the fourth year running. He tells the truth and is corrected. For the harder things, two people correct him at once.' },
-  { alates: 6, tekst: 'One word of his has been corrected more than any other. That word is “door”. No one has come to tell him they are sorry. He does not know he could expect it.' }]);
+  { alates: 6, tekst: 'One word of his has been corrected more than any other. That word is “door”. No one has come to tell him they are sorry. He does not know he could expect it.' },
+  { alates: 7, tekst: 'He answered the one who knocked through the keyhole. It was so bright outside the door that he saw only knees. They were tired knees, says Uku, like his father’s after haymaking.' }]);
 isik('koiemees', 'Rope Man', [
-  { alates: 5, kui: { on: ['kai_tuttav'] }, tekst: 'Three years ago he cast off the last ship and stayed to take the rope of the next one. From the end of the quay you can see everything. At the trial no one asked him anything.' }]);
+  { alates: 5, kui: { on: ['kai_tuttav'] }, tekst: 'Three years ago he cast off the last ship and stayed to take the rope of the next one. From the end of the quay you can see everything. At the trial no one asked him anything.' },
+  { alates: 6, kui: { on: ['villu_sonad'] }, tekst: 'He walked to Night Cave by himself, eyes shut, the rope trailing behind him. People stepped off the path and lifted the rope over the stones. At the mouth of the cave he took off his shoes. He did that in his sleep too.' }]);
 isik('koolmeister', 'Schoolmaster', [
   { alates: 5, kui: { on: ['tund_labi'] }, tekst: 'When the last child had gone, he sat down on the fifteenth stone himself and looked at the blackboard. Then he raised his hand. No one gave him leave to speak.' }]);
 isik('tanel', 'Tanel of Uustalu', [
@@ -88,6 +124,13 @@ isik('tanel', 'Tanel of Uustalu', [
 isik('taavet', 'Taavet the Piper', [
   { alates: 6, kui: { on: ['myndi_merre'] }, tekst: 'He walked out of the barn with the pipes under his arm and asked the first person he met what that rushing sound was. “The sea,” he was told. It had been there under the pipes all along.' },
   { alates: 6, kui: { on: ['myndi_endale'] }, tekst: 'He sits on the threshold of the barn and does not know where to put his hands. Somewhere far away someone is playing the same tune. Now and then Taavet corrects a mistake with his fingers in the air.' }]);
+isik('aadam', 'Old Aadam', [
+  { alates: 6, kui: { on: ['villu_sonad'] }, tekst: 'The master of Panga. When people asked how his son was doing, he always answered: “Laughing.” He said no more than that. Everyone understood it was praise.' },
+  { alates: 7, tekst: 'His back is free, but he still walks bent over and rests after every three steps. The stone for the fourth step has been chosen. He goes and lays a hand on it and says: in spring.' }]);
+isik('ebba', 'Ebba the Shoe Keeper', [
+  { alates: 6, kui: { on: ['uni_labi'] }, tekst: 'She knew the whole island by its shoes. Those who left the laces tied had promised to be back soon. Those who wiped their shoes clean first knew. Now the shoes are watched by whoever happens to be passing. All of them are still there.' }]);
+isik('jupp', 'Jupp', [
+  { alates: 6, kui: { on: ['kott_labi'] }, tekst: 'He practised sitting three times. The first time the pot fell over, the second time the wheel rolled away. The third time he stayed sitting and asked Ingel whether this was rest now or whether it was work too.' }]);
 
 /* ================= Laadimisvihjed: näha ainult siis, kui sõit läheb teisele saarele ================= */
 (L.laadimisvihjed2 = L.laadimisvihjed2 || []).push(
@@ -110,6 +153,15 @@ isik('taavet', 'Taavet the Piper', [
   'No one says hello or shakes hands across a threshold. First you step inside.',
   'At a wedding, don’t sit where there is a hat.',
   'When the cuckoo calls, don’t count. If you already have, don’t say how far you got.',
-  'Iron remembers what is past. Gold lets nothing pass.');
+  'Iron remembers what is past. Gold lets nothing pass.',
+  /* 7. peatükk */
+  'The bird flock comes down on whoever stands still. Keep moving and strike wide.',
+  'The coffin watcher’s lid is a shield. Go round the side and lure him away from his coffin.',
+  'The fur moth flies to wherever it is brightest. Light a lantern and step aside.',
+  'A sleepwalker does not see, he hears. Stand quietly beside him.',
+  'There is no point in striking the Coffin Bearer from behind. That is where the coffin is.',
+  'Ott comes to Wake Hill only if Kreet sends him. Tell Kreet everything the rope man said in his sleep.',
+  'By a coffin there is no laughing and no fighting. The first is easier to keep to.',
+  'Shoes are left with the toes pointing outwards. That way you can see who meant to come back.');
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -41,10 +41,15 @@
         poe kaup läheb keelt vahetades kaasa; vana leht samas seadmes ei viska saare esemeid ära
    1.30 esimestesse majadesse saab sisse minna: Elli maja (Koidu küla), Ingeli maja ja Proua kõrts (Õhtu sadam); lävele astudes kaob katus eest, toas on tuli, inimesed ja mööbel, laadimist ei ole;
         ühest paigast teise viib ainult vajutus (koha nimi, helendav lävi, klahv F või telefoni suur nupp), kõndides ei juhtu midagi; koha nimi hõljub kastita kuldse pealkirjana tee kohal;
-        ülesõidu paat on päris pulmapaat: kere, parras, ahtriaer ja vaht vees; kangelase vari päikese käes on pehmem ja hajub kaugemal; Õhtu sadamas on kõik viis maja (üks jäi 1.29-s vaikselt ära) */
+        ülesõidu paat on päris pulmapaat: kere, parras, ahtriaer ja vaht vees; kangelase vari päikese käes on pehmem ja hajub kaugemal; Õhtu sadamas on kõik viis maja (üks jäi 1.29-s vaikselt ära)
+   1.31 Päevasaare 7. peatükk „Peotäis mulda“: paigad Linnupank, Öökoobas, Valvemägi ja laev Lubadus, neli uut vastast ja boss Kirstukandja (tema paneb kirstu maha varjus), kaks kõrvallugu, uued nimega leiud, matus haua ääres ja peielaud kõrtsis;
+        klõps vaiksel tegelasel (järjekord kail, õpilased) ei ava enam tühja jutuakent; madalad müürid on päeval heledad ka suures varjus; teises aknas lahti olev vana leht ei kaota 7. peatüki leide ega peremärki
+   1.32 ülesõidul ja laeval Lubadus keeb vesi ainult vees: vaht ja ringid on osa veest, nii et paat ja parras katavad need ise, tekil ei ole enam rõngaid ega tolmu;
+        uppunu on haarates täielikult näha (varem jäi ta löögi ajal peaaegu läbipaistvaks) ja tuleb madalast veest välja pritsmetega; laeva ninas ronib ta veest, mitte laudadest;
+        koos mängides ei jää kord tõusnud ja siis langenud vastane sõbra ekraanil magajaks */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.30', aeg: '26.12.2026' };
+R.versioon = { nr: '1.32', aeg: '27.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

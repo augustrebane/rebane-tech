@@ -30,7 +30,8 @@ const KAIK = {
   labidamees: { hoog: .24, pidur: .16, poore: 6 }, ussikuningas: { hoog: .24, pidur: .2, poore: 6, lT: 1.3, lA: .25 }, tuhaparun: { hoog: .16, pidur: .11, poore: 10 }, vanapaike: { hoog: .4, pidur: .25, poore: 4 }, vari: { hoog: .09, pidur: .07, poore: 14 },
   koer: { hoog: .16, pidur: .13, poore: 12, nagu: .4 },
   // teine saar (koletised2.js): unetu tuigub, pulmaline astub tantsusammu, tuhahoidja on raske, peremeheta vari looklevalt
-  unetu: { hoog: .3, pidur: .2, poore: 6.5, kaar: 1.1, rT: 1.25, rA: .3, rK: 2, lT: 2.9, lA: .15 }, pulmaline: { hoog: .2, pidur: .15, poore: 9, rT: .62, rA: .16, rK: 1 }, tuhahoidja: { hoog: .38, pidur: .22, poore: 3.6, kaar: .75, rT: 1.15, rA: .28, rK: 2 }, kuldkagu: { hoog: .2, pidur: .2, poore: 6, holjub: 1 }, peremeheta: { hoog: .2, pidur: .2, poore: 9, lT: 1.5, lA: .22 }, pillimees: { hoog: .24, pidur: .16, poore: 5 }
+  unetu: { hoog: .3, pidur: .2, poore: 6.5, kaar: 1.1, rT: 1.25, rA: .3, rK: 2, lT: 2.9, lA: .15 }, pulmaline: { hoog: .2, pidur: .15, poore: 9, rT: .62, rA: .16, rK: 1 }, tuhahoidja: { hoog: .38, pidur: .22, poore: 3.6, kaar: .75, rT: 1.15, rA: .28, rK: 2 }, kuldkagu: { hoog: .2, pidur: .2, poore: 6, holjub: 1 }, peremeheta: { hoog: .2, pidur: .2, poore: 9, lT: 1.5, lA: .22 }, pillimees: { hoog: .24, pidur: .16, poore: 5 },
+  linnuparv: { hoog: .3, pidur: .34, poore: 7, holjub: 1 }, kirstuvalvaja: { hoog: .36, pidur: .18, poore: 0, rT: 1.05, rA: .22, rK: 2 }, kasukakoi: { hoog: .24, pidur: .28, poore: 9, rT: .9, rA: .3, rK: 1, lT: 1.1, lA: .3, holjub: 1 }, uneskondija: { hoog: .4, pidur: .3, poore: 4.5, rT: 1.5, rA: .3, rK: 1, lT: 3.1, lA: .22 }
 };
 R.kaigud = KAIK;
 /* Kellel oma rida ei ole (uus koletis, kutsutud), käib kaalu järgi: kerge kohe, raske aegamisi */
@@ -48,6 +49,7 @@ OSAD.meel = {
     if (o.kes === 'kuri' && !o.arkvel) { this._uni(o, dt); return; }
     this._dt = dt; o.cv = 9; for (const id in o.cd) { const v = o.cd[id] -= dt; if (v <= 0) delete o.cd[id]; else if (v < o.cv) o.cv = v; }      // cv: millal taastub järgmine löök
     if (o.puutumatu > 0) o.puutumatu -= dt; if (o.murtud > 0) o.murtud -= dt; if (o.kaitstud > 0) o.kaitstud -= dt; if (o.mark && (o.mark.t -= dt) <= 0) o.mark = null; if (o.lahti && (o.lahti.t -= dt) <= 0) o.lahti = null; if (o.vap > 0 && this.aeg - o.vapT > 4) o.vap = Math.max(0, o.vap - dt * 1.5); if (o.udus > 0 && (o.udus -= dt) <= 0) o.moodub = 0;
+    if (o.labip < 1 && o.def.ilmub) o.labip = Math.min(1, o.labip + dt * o.def.ilmub);      // varitseja saab ärgates nähtavaks iga tegevuse ajal, ka hüppel ja löögi ajal
     this._staatused(o, dt); if (o.surnud) return; for (const l of o.lisa) if (l.samm) { l.samm(this, o, dt); if (o.surnud) return; }
     const st = o.st, me = this.me; o.lx = o.ly = o.kp = 0; o.kaug = this.d(o, me); o.wt -= dt; o.sihtT -= dt;
     if (o.syst) { o.anim.t += dt; this._systSamm(o, dt); }

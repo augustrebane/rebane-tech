@@ -286,6 +286,7 @@ vec2 ringid(vec2 p, float t) { return ring(p * 2.3, t, 0.) + ring(p * 2.9 + vec2
 V.maa = PEA + VS + `layout(location = 0) in vec4 a0; uniform vec2 uMot; out vec2 vIso; out vec3 vT;   // a0: iso x, y, külg, kiht; uMot: ääre osa ja sisu osa tekstuuris
 void main() { vec2 q = nurk(); vIso = a0.xy + a0.z * q; vT = vec3(uMot.x + uMot.y * q, a0.w); gl_Position = klipp(vIso, uSyg.x - .98 / uSyg.y); }`;
 F.maa = PEA + VALGUS + PAEVV + RINGID + `in vec2 vIso; in vec3 vT; out vec4 o; uniform sampler2DArray uMA, uMB; uniform sampler2D uL0, uL1, uL2, uNah, uKuuvari, uMyra, uPeegel, uVesiN, uLomp; uniform float uPeeg;
+uniform int uKeebN; uniform vec4 uKeeb[6], uKeebT[6];      // kohad, kus vesi keeb (M.keeb, mootor-fx.js): x, y, raadius, tugevus; vanus s, saba (kui palju veab vool vahtu −y poole), seeme, pritsme jõud
 #ifdef PAEV
 uniform sampler2D uDV;      // teiste olendite varjud (ekraani ruum, pool mõõtu)
 #endif
@@ -329,6 +330,15 @@ void main() {
     float kile = smoothstep(.0, .55, D), sygav = 1. - exp(-max(D - .04, 0.) * mix(1.25, 1.7, raba));      // kile: õhuke vesi peegeldab vähe, põhi paistab läbi
     float w1 = VW.x * .9 + VW.y * .55 + v1.b * 2.2 - t * 1.15, w2 = VW.x * .45 - VW.y * 1.25 + v2.b * 1.8 - t * 1.5; vec2 laine = (cos(w1) * vec2(.9, .55) + cos(w2) * .7 * vec2(.45, -1.25)) * .10 * (1. - rahu);
     vec2 r = (((v1.xy - .5) * 1.0 + (v2.xy - .5) * .75 + (v3.xy - .5) * .30) * mix(.52, .20, rahu) + laine) * mix(.30, 1., kile) + (uMuu.w > 0. ? (v3.zw - .5) * .22 * uMuu.w + rp * .5 : vec2(0.));
+    float keev = 0., kobe = 0., syvik = 0.;      // vesi keeb: keev = vahu hulk, kobe = vahu kõrgus (vari vahumullide vahel), syvik = tume vesi keskel
+    for (int i = 0; i < 6; i++) {
+      if (i >= uKeebN) break; vec4 h = uKeeb[i], b = uKeebT[i]; vec2 p = w - h.xy; p.y /= p.y < 0. ? 1. + b.y : 1.; float l = length(p), q = l / h.z; if (q > 2.1) continue;
+      vec2 u = p / max(l, .03); float f0 = fract(b.x * .62 + b.z), f1 = fract(f0 + .5), k0 = 1. - abs(2. * f0 - 1.);      // vesi tõuseb keskelt üles ja valgub laiali: kaks mustrit kasvavad kordamööda
+      vec4 n0 = textureLod(uMyra, p * (.62 - .30 * f0) + b.z * 7. + floor(b.x * .62 + b.z) * .37, 0.), n1 = textureLod(uMyra, p * (.62 - .30 * f1) + b.z * 3. + floor(b.x * .62 + b.z + .5) * .53, 0.), n = mix(n1, n0, k0);
+      vec4 pm = textureLod(uMyra, p * 1.7 + n.xy * .22 + vec2(b.z * 5., b.z * 9. + b.x * b.y * 2.4), 0.); float aar = q + (n.r - .5) * .75, m = n.g * .55 + n.b * .45, th = mix(.36, .74, smoothstep(.10, 1.10, aar)) + (1. - h.w) * .32, tihe = smoothstep(th, th + .26, m) * smoothstep(1.35, .80, aar), pits = (1. - smoothstep(.015, .11, abs(pm.g - .5))) * (.55 + .45 * pm.r);      // tihe: kui palju vahtu; äärtes jääb sellest alles ainult pits
+      keev = max(keev, tihe * mix(pits, .62 + .38 * pm.b, smoothstep(.40, 1.05, tihe + (pm.b - .5) * .9)) * min(h.w * 1.4, 1.)); kobe = max(kobe, tihe * (.5 + .5 * pm.r)); syvik = max(syvik, smoothstep(1., .1, aar) * h.w);
+      float rg = l - b.x * .95, ln = sin(rg * 8.5) * smoothstep(2.1, .9, q) * smoothstep(.25, .75, q) * h.w; r += u * ln * .26 + (n.xy - .5) * .9 * smoothstep(1.2, .3, q) * h.w;
+    }
     vec3 vn = normalize(vec3(r.x, r.y, 1.)); vec3 nk = vec3(.7071 * (vn.x + vn.y), -.35355 * (vn.x - vn.y) + .86603 * vn.z, .61237 * (vn.x - vn.y) + .5 * vn.z);
     vec3 pohi = texture(uMA, vT + vec3(r * .014 * kile, 0.)).rgb; vec3 neel = mix(vec3(.035, .12, .15), vec3(.20, .085, .022), raba); float kaust = clamp(1. - abs(v1.b + v2.b - 1.) * 3.4, 0., 1.);
     pohi *= mix(vec3(.74), mix(vec3(.42, .60, .62), vec3(.56, .33, .15), raba), smoothstep(.0, .55, D)) * (1. + kaust * kaust * 1.1 * smoothstep(.03, .25, D) * (1. - raba * .6));
@@ -344,6 +354,7 @@ void main() {
     vec3 L = k.r.yzw * .4 + k.g.yzw * .45 + k.b.yzw * .15; float lm = length(L); vec3 sl = l0 * (lm / max(dot(l0, vec3(.4, .45, .15)), 1e-4)) * pow(max(dot(nk, normalize(L / max(lm, 1e-4) + vec3(0., 0., 1.))), 0.), 90.) * .6; va += sl / (1. + dot(sl, LUM) * 2.4);
     float lohe = v1.b * .55 + v3.b * .45, serv = smoothstep(.0, .05, D) * smoothstep(.36, .03, D + (v2.b - .5) * .40), hari = smoothstep(.72, .98, sin((D * 1.05 + t * .075 + v1.b * .55) * 6.2832)) * smoothstep(2.3, 1., D) * smoothstep(.15, .55, D);      // vaht: pehme äär kaldal ja aeglaselt lähenevad harjad
     float vaht = (serv * smoothstep(.30, .70, lohe) + hari * smoothstep(.42, .74, lohe) * .42) * (.45 + .55 * smoothstep(.35, .65, v3.b)) * smoothstep(.55, .12, jarsk); va += vaht * .19 * (1. - uTaust.w) * (1. - raba) * (uTaust.rgb * 2. + uKuuV.rgb + l0);
+    if (syvik > .003) { va *= 1. - .42 * syvik; va = mix(va, mix(vec3(.56, .66, .74), vec3(.42, .36, .27), raba) * mix(.60, 1.05, kobe) * (TAUST * 1.25 + uKuuV.rgb * (.25 + .45 * kuu) + hajus(k, vec3(0., .866, .5)) * .45), keev * .90); }
     va *= mix(1., B.a, .85); c = mix(c, va, vesi);
   }
 #ifdef PAEV
@@ -369,14 +380,14 @@ in vec3 vP, vT; flat in int vF; flat in ivec2 vB; in vec2 vR; flat in float vH; 
 void main() {
   vec2 w = vP.xy + vVal.xy * .30; vec2 nh = texture(uNah, vec2(w.x + w.y, w.x - w.y) * uLraam.xy + uLraam.zw).rg;
   if (vF == 2) {
-    // pealt: kõrge sein on tume lõige, mille vaatajapoolne serv püüab valgust; madala seina peal on näha müüritis, mida valgustab põranda pool
+    // pealt: kõrge sein on tume lõige, mille vaatajapoolne serv püüab valgust; madala seina peal on näha müüritis, mida valgustab põranda pool. Päeval jääb ka madal müür hele paas: tume lõige paistis seal nagu tühi kast ja suures varjus nagu must riba
     float eX = vR.x, eY = 1. - vR.y, e0 = (vB.x & 1) != 0 ? vR.y : 9., e1 = (vB.x & 2) != 0 ? 1. - vR.x : 9., e2 = (vB.x & 4) != 0 ? eY : 9., e3 = (vB.x & 8) != 0 ? eX : 9.; float e = min(e0, e1), et = min(e2, e3), madal = smoothstep(1.3, .6, vH); bool piki = e2 < e3, nurk = et > 8. && (vB.x & 16) != 0;
     if (nurk) { et = max(eX, eY); piki = eY > eX; }          // põrand on ainult nurga taga: kaks müüri saavad kaldlõikega kokku
     vec2 wo = vP.xy + (e0 < e1 ? vec2(0., -1.) : vec2(1., 0.)) * .55, wt = nurk ? vP.xy + vec2(-eX - .3 * min(1., eX * 4.), eY + .3 * min(1., eY * 4.)) : vP.xy + (piki ? vec2(0., eY + .3) : vec2(-eX - .3, 0.)), lu = vec2(wo.x + wo.y, wo.x - wo.y) * uLraam.xy + uLraam.zw, lt = vec2(wt.x + wt.y, wt.x - wt.y) * uLraam.xy + uLraam.zw;
     if (e < 8.) nh = max(nh, texture(uNah, lu).rg); if (et < 8.) nh = max(nh, texture(uNah, lt).rg); vec3 a = textureLod(uSV, vT, 4.).rgb; float my = texture(uMyra, vP.xy * .7).g;
 #ifdef PAEV
-    float lage = 1. - texture(uKuuvari, vP.xy * uKuuM.xy).g; TAEV = uTaust.rgb; a = mix(a, textureLod(uSV, vT, 1.).rgb, uPa.x);
-    vec3 c = a * mix(.10, .34 + .18 * lage, uPa.x) * (mix(uPc.rgb, uTaust.rgb, lage) + uKuuV.rgb * .5 * lage) * (.6 + my * .8);
+    madal *= 1. - .86 * uPa.x; float lage = 1. - texture(uKuuvari, vP.xy * uKuuM.xy).g; TAEV = uTaust.rgb; a = mix(a, textureLod(uSV, vT, 1.).rgb, uPa.x);
+    vec3 c = a * mix(.10, .74 - .12 * lage, uPa.x) * (mix(uPc.rgb, uTaust.rgb, lage) + uKuuV.rgb * .5 * lage) * (.6 + my * .8);
 #else
     vec3 c = a * .10 * (uTaust.rgb + uKuuV.rgb * .5) * (.6 + my * .8);
 #endif

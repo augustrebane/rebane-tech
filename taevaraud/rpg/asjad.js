@@ -84,6 +84,21 @@ R.PAKIASJAD = {
     rehevarav: { k: 'rehealuse kahe poolega laudvärav, ava 3,1 m; lahti on pooled vaataja poole pööratud', s: 'xy', a: [3.6, .4], h: 2.9, b: 1, o: ['kinni', 'lahti'] }, pulmalaud: { k: 'pikk kaetud pulmalaud: leivad, õllekannud, iga taldriku kõrval müts', v: 2, a: [4, 1.3], h: 1 }, rakend: { k: 'rakkes hobune vankriga, vankris heinad, kirju vaip ja kast või kaks õllevaati', v: 2, a: [4.6, 1.5], h: 2.1 },
     rehekolle: { k: 'suur kividest kolle, tühi ja puhtaks pühitud', a: [1.9, 1.4], h: 1.5 }, tanuvarn: { k: 'post varnaga, varnas valge pruuditanu, nõel sees', r: .15, h: 1.8 }, pillipink: { k: 'pink, millel on torupilli varukott, burdoontoru pingi najal', a: [1.6, .6], h: .95 }
   },
+  /* 7. peatükk */
+  pank: {
+    magaja: { k: 'kasuka all külili magav inimene, käsi põse all, rahulik nägu (1 mees, 2 naine, 3 laps, 4 vanamees, müts peas); keha on piki x-telge, pea −x pool', v: 4, r: .35, h: .5 }, kingarida: { k: 'rida kulunud kingi ja pastlaid, ninad vaataja poole (2: kõige ees kahed väikesed)', v: 2, r: 0, h: .15 }, lapsehall: { k: 'puust häll jalastel, sees tekk (2: punutud peatsivari)', v: 2, a: [.95, .6], h: .6 },
+    valguskott: { k: 'suur linane kott; täis paistab seest soojalt läbi ja suust tuleb valgust, tühi (kustus) lamab kokku vajunud', r: .4, h: .9, l: { r: 4, v: [1, .86, .55], h: .6, vir: .05 }, o: ['tais', 'kustus'] }, koisredel: { k: 'paekalda serva külge seotud köisredeli ülemine ots, kaks posti ja köied üle serva vaataja poole', s: 'xy', a: [1, .3], h: .75 },
+    linnukalju: { k: 'madal paeriiul pesadega, peal istuvad valged tiirud, pead püsti', v: 2, a: [2.3, 1], h: 1.2 }, kasukakuhi: { k: 'koitanud lambanahksete kasukate hunnik, ees ritta laotud nööbid', v: 2, a: [1.4, 1], h: .55 }, seinapilt: { k: 'söejoonis heledal kiviplaadil: uks ja lävel kaks kuju', s: 'xy', a: [1.4, .3], h: 1.55 },
+    koopalatern: { k: 'maasse löödud kepp, otsas sarvest klaasidega latern (leek ainult olekus sees)', r: .15, h: 1.6, l: { r: 6, v: [1, .74, .4], h: 1.4, vir: .12 }, o: ['kustus', 'sees'] }
+  },
+  valvemagi: {
+    kohtupuu: { k: 'suur üksik lehtes tamm, jämeda oksa peal kokku keeratud köis (silmust ei ole); koieta: sama puu ilma köieta', r: .6, h: 6.5, b: 1, t: 1, o: ['koiega', 'koieta'] }, villuhaud: { k: 'lahtine kaevatud haud, kõrval mullahunnik ja labidas; kinni: värske tume mullaküngas puust ristiga', a: [2.2, 1.1], h: .5, o: ['lahti', 'kinni'] },
+    mytsikirst: { k: 'lihtne puusärk kahel pakul, kaanel müts (1), rätik (2) või kaabu (3) ja põlev küünal', v: 3, a: [2, .8], h: .9, l: { r: 2.5, v: [1, .66, .32], h: 1, vir: .15 } }, istuja: { k: 'pingil istuv valvaja, selg valguse poole, käed süles, silmad lahti (1 mees, 2 naine)', v: 2, a: [.9, .6], h: 1.25 },
+    tyhikirst: { k: 'mõõdu järgi ette tehtud tühi puusärk kahel pakul, kaas taga najal, põhjas laastud, üle serva mõõdulatt', a: [2, .9], h: .6 }
+  },
+  lubadus: {
+    mast: { k: 'laeva mast täies purjes, purjed liikumatud, raad piki x-telge (laev seisab piki y-telge)', r: .35, h: 9, b: 1 }, reeling: { k: 'laeva reeling, 2 m', s: 'xy', a: [2, .2], h: .9 }, rool: { k: 'laeva puust rool postil', r: .4, h: 1.4 }, kaptenilaud: { k: 'laud merekaardiga, peal kaks risti, sirkel ja küünal', a: [1.6, .9], h: .95 }
+  },
   soit: {
     soidupaat: { k: 'suur pulmapaat, 15 × 5,8 m, vöör +y pool: kere, tekk, vööris õlletünn, leivad ja kaks kaske, kere ümber vaht (maapinna kihis; asja z on -.5, siis on tekk maapinnal)', m: 1, kuiv: 1, h: .05 }, soidupaat_ees: { k: 'sama paadi vaatajapoolne parras: katab teki peal seisjate jalgu', a: [5.6, 14.6], h: 1.6, joon: [[0.41,-7.39], [0.71,-7.12], [1.09,-6.67], [1.48,-6.06], [1.94,-5.15], [2.36,-3.94], [2.66,-2.42], [2.78,-0.76], [2.76,0.91], [2.55,2.42], [2.18,3.79], [1.69,5.0], [1.13,6.06], [0.6,6.89], [0.26,7.35]], veest: .5 },
     tyyriaer: { k: 'ahtriaer kaheksas asendis, laba vees', v: 8, r: 0, h: 1.8 }, jaatykk: { k: 'ujuv lumine jäätükk', v: 3, r: 0, h: .2 }, oielaik: { k: 'õunaõite kroonlehed vee peal', v: 2, r: 0, h: .05 }

@@ -337,6 +337,8 @@ M.TEENIJAD = {
 M.teenija = (roll, saar) => (M.TEENIJAD[saar] || M.TEENIJAD[1])[roll] || '';
 /* Kas see paik on selle kangelase mängus olemas (kaart, loendid, teejuht, väljapääs) */
 const tingimus = (K, kui) => { if (R.lugu && R.lugu.sobib) return !!R.lugu.sobib(K, kui); const l = (K && K.edu && K.edu.lipud) || {}; return [].concat(kui.on || []).every(f => l[f]) && ![].concat(kui.ei || []).some(f => l[f]); };
+/* Paiga laadimislause: teisel saarel võib see looga muutuda (M.LYHI_HILJEM, maailm2.js) */
+M.lyhi = (A, K) => { const T = M.LYHI_HILJEM, l = K && K.edu && K.edu.lipud; if (T && l) for (const id in T) if (M.alad[id] === A && l[T[id][0]]) return T[id][1]; return (A && A.lyhi) || ''; };
 M.nahtav = (K, id) => { const A = M.alad[id], kui = A && (A.kui || (A.saar > 1 ? { on: ['lopp'] } : null)); return !!A && (!kui || tingimus(K, kui)); };
 /* Kas kangelane tohib sinna minna. Teisele saarele saab siis, kui pulmakutse on loetud; kes on seal juba käinud, pääseb alati tagasi */
 M.lahti = (K, id) => { if (M.saar(id) === 1) return !!M.alad[id]; if (!M.nahtav(K, id)) return false; const E = (K && K.edu) || {}; return !(R.lugu && R.lugu.kirjad && R.lugu.kirjad.pulmakutse) || !!(E.kaidud && E.kaidud[M.SAARED[2].kodu]) || (Array.isArray(E.loetud) && E.loetud.includes('pulmakutse')); };

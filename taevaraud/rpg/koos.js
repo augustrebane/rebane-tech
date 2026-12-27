@@ -121,8 +121,8 @@ const bitid = st => { let b = 0; for (let i = 0; i < STAAT.length; i++) if (st[S
 const AEG = (a, b) => ((a - b + 1.5e7) % 1e7) - 5e6;
 const lyhike = v => { let n = v.length; while (n > 5 && !v[n - 1]) n--; v.length = n; return v; };
 /* Efektid, mida teised näevad: kõik, mis on maas või õhus. Veri, sädemed ja kaamera värin jäävad enda omaks. */
-const FXID = new Set(['kaar', 'laine', 'leek', 'jaa', 'valk', 'kiir', 'sammas', 'ring', 'koonus', 'riba', 'stopp', 'juured', 'kilp', 'jalg', 'udu', 'plekk', 'suits', 'hing']), HOIATUS = new Set(['ring', 'koonus', 'riba', 'stopp']);
-const FXV = ['r', 'r0', 'suund', 'nurk', 'l', 'w', 't', 'z', 'x2', 'y2', 'z2', 'n', 'v', 'h'];
+const FXID = new Set(['kaar', 'laine', 'leek', 'jaa', 'valk', 'kiir', 'sammas', 'ring', 'koonus', 'riba', 'stopp', 'juured', 'kilp', 'jalg', 'udu', 'plekk', 'suits', 'hing', 'kolmsammu', 'parv', 'koitolm']), HOIATUS = new Set(['ring', 'koonus', 'riba', 'stopp']);
+const FXV = ['r', 'r0', 'suund', 'nurk', 'l', 'w', 't', 'z', 'x2', 'y2', 'z2', 'n', 'v', 'h', 'valgus'];
 const kerge = f => { const q = {}; for (const k in f) { const v = f[k]; if (typeof v === 'number') { if (isFinite(v)) q[k] = r2(v); } else if (typeof v === 'string') q[k] = v; else if (Array.isArray(v) && v.length < 5 && v.every(z => typeof z === 'number')) q[k] = v.map(r2); } return q; };
 const kahjuks = v => { const q = {}; if (onObj(v)) for (const l of R.reeglid.LIIGID) if (v[l] > 0 && isFinite(v[l])) q[l] = r1(Math.min(v[l], 1e6)); return q; };
 const staatusteks = L => (Array.isArray(L) ? L.slice(0, 4).filter(s => Array.isArray(s) && STAAT.includes(s[0]) && s[1] > 0).map(s => [s[0], r2(piira(num(s[1]), 0, 12)), r2(num(s[2], 0))]) : []);
