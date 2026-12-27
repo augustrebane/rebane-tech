@@ -6,6 +6,7 @@ const L = {
   yhis: ['Estonian open data', 'What is around your home and what was there before'],
   kodu: ['What is around your home?', 'Thefts, traffic, schools and water'], vanad: ['What was here before?', 'Maps from 1900 to today'], fotod: ['Your home from above', 'Aerial photos from 1939 to today'],
   maapind: ['What hides under the trees?', 'Craters, hillforts and trenches without the forest'],
+  meri: ['Turn the tide', 'What goes under water, and when does it reach your home?'],
   loomad: ['Who lives here?', 'Animals and birds near your home'], laadimine: ['Where to charge your car?', 'Chargers and prices across Estonia'], koolitee: ['Which way to school is calmer?', 'The shortest way and a calmer one'], vesi: ['What comes out of my tap?', 'Tap water tests in plain language'],
   suplus: ['Where is the water clean?', 'Swimming spots and water tests'], saared: ['How many islands does Estonia have?', 'Large, unnamed and lost islands'], parand: ['What story is hidden here?', 'Farms, sacred stones and bunkers'],
   kula: ['Where does the village name come from?', 'Names, songs and sacred places'], synnipaev: ['What was the weather on your birthday?', 'The same day, every year since 1991'], elekter: ['When is electricity cheap?', 'Prices today and tomorrow'],
