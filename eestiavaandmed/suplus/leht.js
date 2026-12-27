@@ -1,9 +1,23 @@
 // Supluskohad: Terviseameti andmed. Värv näitab viimast proovi, klass kogu hooaega.
 const VARV = { 1: '#1874b5', 0: '#d9481f', '-1': '#6b757b' }, SILT = { 1: 'Viimane proov korras', 0: 'Viimases proovis oli viga', '-1': 'Proove ei ole' };
-let D, A, m, valitud, kodu, koduMark, nool, kirjuta = () => {};
+let D, A, I, m, valitud, kodu, koduMark, nool, kirjuta = () => {};
 const olek = r => r.p.length ? r.p[0][3] : -1, asu = r => [...new Set(r.a.split(', '))].filter(s => s !== r.n).join(', '), koma = s => esc(String(s).replace('.', ',')) || '–';
-const punktid = () => FC(D.filter(r => r.xy).map(r => punkt(...r.xy, { i: r.i, o: olek(r), n: r.n })));
-const kohad = L => `<ul class="kohad">${L.map(([d, r]) => `<li><button type="button" data-i="${r.i}"><b>${esc(r.n)}</b><small>${SILT[olek(r)]}${r.p.length ? ', ' + kp(r.p[0][0]) : ''}</small><u>${vm(d)}</u></button></li>`).join('')}</ul>`;
+const punktid = () => FC(D.filter(r => r.xy).map(r => punkt(...r.xy, { i: r.i, o: olek(r), n: r.n, t: (v => v ? kraad(v[1].t) : '')(vesi(r)) })));
+const kohad = L => `<ul class="kohad">${L.map(([d, r]) => `<li><button type="button" data-i="${r.i}"><b>${esc(r.n)}</b><small>${SILT[olek(r)]}${r.p.length ? ', ' + kp(r.p[0][0]) : ''}${(v => v ? `<br>Vesi praegu ${kraad(v[1].t)}` : '')(vesi(r))}</small><u>${vm(d)}</u></button></li>`).join('')}</ul>`;
+/** Lähim jaam, mis mõõdab sama veekogu (meri, sama järv või jõgi), ja lähim tuulejaam. Üle nelja tunni vanu andmeid ei näita. */
+const TUUL = ['Põhjatuul', 'Kirdetuul', 'Idatuul', 'Kagutuul', 'Lõunatuul', 'Edelatuul', 'Läänetuul', 'Loodetuul'], kraad = t => `${nf(Math.abs(t) < .05 ? 0 : t, 1).replace('-', '−')} °C`;
+const jaam = (r, sobib, piir) => I && r.xy && I.read.filter(sobib).map(j => [Math.hypot(r.xy[0] - j.xy[0], r.xy[1] - j.xy[1]), j]).filter(([d]) => d < piir).sort((a, b) => a[0] - b[0])[0];
+const vesi = r => jaam(r, j => j.v && (r.l === 'meri' ? j.v === 'meri' : j.v !== 'meri' && lame(r.v).startsWith(lame(j.v)) && (j.v !== 'Pärnu' || r.l === 'jõgi')), 45000);
+function praegu(r) {
+  const V = vesi(r), T = jaam(r, j => j.u !== undefined, 60000); if (!I || !V && !T) return '';
+  const kus = ([d, j]) => `<small>${esc(j.n)}, ${vm(d)}</small>`, kell = new Date(I.aeg * 1000).toLocaleTimeString('et-EE', { timeZone: 'Europe/Tallinn', hour: '2-digit', minute: '2-digit' });
+  return `<h2>Vesi ja tuul praegu</h2><div class="praegu">${V ? `<div class="rohk"><b>${kraad(V[1].t)}</b><span>${r.l === 'meri' ? 'Merevesi' : 'Vee temperatuur'}</span>${kus(V)}</div>` : ''}${T ? `<div class="rohk"><b>${T[1].k === undefined || !T[1].u ? '' : `<svg viewBox="0 0 24 24" aria-hidden="true" style="rotate:${T[1].k + 180}deg"><path d="M12 2.500l6.500 18-6.500-4-6.500 4z"/></svg>`}${nf(T[1].u)} m/s</b><span>${T[1].k === undefined || !T[1].u ? 'Tuul' : TUUL[Math.round(T[1].k / 45) % 8]}${T[1].p > T[1].u ? `, puhanguti ${nf(T[1].p)}` : ''}</span>${kus(T)}</div>` : ''}</div><p class="mut">${V ? '' : 'Selle veekogu temperatuuri ei mõõdeta. '}Lähima mõõtejaama andmed, kell ${kell}. Rannas võib olla teisiti.</p>`;
+}
+/** Alguses ja kaardil: kui soe on praegu merevesi. */
+function meri() {
+  const M = I ? I.read.filter(j => j.v === 'meri').sort((a, b) => a.t - b.t) : []; if (M.length < 3) return ''; const a = M[0], b = M.at(-1);
+  return `<h2>Merevesi praegu</h2><div class="rohk"><p style="margin:0"><strong>${a.t === b.t ? kraad(a.t) : `${kraad(a.t).replace(' °C', '')} kuni ${kraad(b.t)}`}.</strong> Kõige soojem on ${esc(b.n)}, kõige külmem ${esc(a.n)}.</p></div>`;
+}
 const lahimad = (k, n, v) => D.filter(r => r.xy && r !== v).map(r => [Math.hypot(r.xy[0] - k.x, r.xy[1] - k.y), r]).sort((a, b) => a[0] - b[0]).slice(0, n);
 function klass(r) {
   const [a, t] = r.k.split(' - '); if (!t) return ''; const s = t.toLocaleLowerCase('et');
@@ -12,7 +26,7 @@ function klass(r) {
 function naita(r, lend = true) {
   valitud = r; const o = olek(r), k = r.xy && { x: r.xy[0], y: r.xy[1] }, ll = k && LEST.ll(k.x, k.y); history.replaceState(null, '', '#' + r.i); if (o < 0) delete $('leht').dataset.olek; else $('leht').dataset.olek = o ? 'korras' : 'viga';
   $('pealkiri').textContent = r.n; $('alapealkiri').textContent = [r.v !== r.n && r.v, asu(r)].filter(Boolean).join('. '); const talv = r.p.length && Date.now() - Date.parse(r.p[0][0]) > 75 * 864e5;
-  $('info').innerHTML = `<div class="rohk"><p style="margin:0">${o < 0 ? 'Viimase kahe aasta proove selle koha kohta ei ole. Vesi võib olla puhas, aga seda ei ole kontrollitud.' : `<strong>Viimane proov ${kp(r.p[0][0])} ${o ? 'vastas nõuetele' : 'ei vastanud nõuetele'}.</strong>${talv ? ' Uued proovid tulevad ujumishooajal, juunist augustini.' : ''}`}</p></div>${klass(r)}`
+  $('info').innerHTML = `<div class="rohk"><p style="margin:0">${o < 0 ? 'Viimase kahe aasta proove selle koha kohta ei ole. Vesi võib olla puhas, aga seda ei ole kontrollitud.' : `<strong>Viimane proov ${kp(r.p[0][0])} ${o ? 'vastas nõuetele' : 'ei vastanud nõuetele'}.</strong>${talv ? ' Uued proovid tulevad ujumishooajal, juunist augustini.' : ''}`}</p></div>${klass(r)}${praegu(r)}`
     + (r.p.length ? `<h2>Proovid</h2><div class="rohk keri proovid"><table><thead><tr><th scope="col">Kuupäev</th><th scope="col">Soolekepike</th><th scope="col">Entero&shy;kokid</th></tr></thead><tbody>${r.p.map(p => `<tr${p[3] ? '' : ' class="halb"'}><th scope="row">${kp(p[0])}${p[3] ? '' : '<br><small>viga</small>'}</th><td>${koma(p[1])}</td><td>${koma(p[2])}</td></tr>`).join('')}</tbody></table></div><p class="mut">Bakterite arv 100 ml vees. Soolekepikest (E. coli) tohib olla kuni 1000 ja enterokokke kuni 100.</p>` : '')
     + (ll && !r.u ? `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${ll[1].toFixed(6)},${ll[0].toFixed(6)}" target="_blank" rel="noopener">${NOOL}Juhata kohale</a></div>` : r.u ? '<p class="mut">Täpset asukohta andmetes ei ole, kaardil on asula keskpunkt.</p>' : '') + (k ? `<h2>Teised lähedal</h2>${kohad(lahimad(k, 4, r))}` : '');
   document.querySelector('.sisu').scrollTop = 0; margi(lend);
@@ -28,9 +42,9 @@ function umbrus(k) {
   const P = [[k.x, k.y], ...L.slice(0, 3).map(([, r]) => r.xy)], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 });
 }
 (async () => {
-  try { A = await andmed('suplus'); } catch (e) { return viga($('info'), e); } D = A.read; const korras = D.filter(r => olek(r) === 1).length, viga1 = D.filter(r => olek(r) === 0);
+  try { [A, I] = await Promise.all([andmed('suplus'), andmed('rannailm').catch(() => null)]); } catch (e) { return viga($('info'), e); } if (I && Date.now() / 1000 - I.aeg > 4 * 3600) I = null; D = A.read; const korras = D.filter(r => olek(r) === 1).length, viga1 = D.filter(r => olek(r) === 0);
   $('seis').textContent = `Viimane proov on võetud ${kp(A.kuni)}, andmed uuendatud ${kp(A.seis)}.`;
-  $('info').innerHTML = `<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} supluskohta. ${nf(korras)} kohas oli viimane proov korras${viga1.length ? `, ${nf(viga1.length)} kohas oli viga` : ''}.</p></div>`;
+  $('info').innerHTML = `<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} supluskohta. ${nf(korras)} kohas oli viimane proov korras${viga1.length ? `, ${nf(viga1.length)} kohas oli viga` : ''}.</p></div>${meri()}`;
   const otsi = async q => { const n = lame(q), O = D.filter(r => lame(`${r.n} ${r.v}`).includes(n)).sort((a, b) => lame(b.n).startsWith(n) - lame(a.n).startsWith(n)).slice(0, 5).map(r => ({ t: r.n, pikk: [r.v !== r.n && r.v, asu(r)].filter(Boolean).join(', '), r })); return [...O, ...(await aadressid(q).catch(e => { if (!O.length) throw e; return []; })).slice(0, 6)]; };
   kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.r) { kodu = null; naita(k.r); } else umbrus(k); });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(r => r.i === +b.dataset.i)); };
@@ -39,7 +53,7 @@ function umbrus(k) {
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); umbrus(k); });
   m = await avaKaart({ asukoht: siit }); allikas(m, 'rannad', punktid());
   m.addLayer({ id: 'rannad', type: 'circle', source: 'rannad', layout: { 'circle-sort-key': ['match', ['get', 'o'], 0, 2, 1, 1, 0] }, paint: { 'circle-color': ['match', ['get', 'o'], 0, VARV[0], 1, VARV[1], VARV[-1]], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'o'], -1, 4, 6], 11, ['match', ['get', 'o'], -1, 8, 11]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-  m.addLayer({ id: 'rannad-nimi', type: 'symbol', source: 'rannad', minzoom: 9, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#0f4c78', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  m.addLayer({ id: 'rannad-nimi', type: 'symbol', source: 'rannad', minzoom: 9, layout: { 'text-field': ['step', ['zoom'], ['get', 'n'], 11, ['case', ['==', ['get', 't'], ''], ['get', 'n'], ['concat', ['get', 'n'], '\n', ['get', 't']]]], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#0f4c78', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
   legend(m, [['punkt', VARV[1], SILT[1]], ['punkt', VARV[0], SILT[0]], ['punkt vaike', VARV[-1], 'Kahe aasta jooksul proove ei ole'], ['suplus', '#f2701c', 'Valitud supluskoht'], ['kodu', '#f2701c', 'Sinu valitud koht']]);
   osutab(m, 'rannad'); m.on('click', e => { const f = vajutatud(m, e.point, ['rannad']); if (!f) return siit(e.lngLat.lng, e.lngLat.lat); const r = D.find(r => r.i === f.properties.i); kodu = null; kirjuta(r.n); leheKoht(1); naita(r); });
   if (valitud) margi(true); else if (kodu) umbrus(kodu); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });

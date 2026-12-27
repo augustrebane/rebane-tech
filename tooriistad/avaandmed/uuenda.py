@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """rebane.tech/eestiavaandmed andmete uuendaja (ainult Pythoni oma teegid).
 
-  python3 uuenda.py paev|nadal|koik|<ühe osa nimi> <väljundkaust> [vahemälu kaust]
+  python3 uuenda.py tund|paev|nadal|koik|<ühe osa nimi> <väljundkaust> [vahemälu kaust]
 
 Iga allikas on eraldi: kui üks ei vasta või annab kahtlaselt vähe ridu, jääb selle vana fail alles
 ja teised uuenevad ikka. Väljundis ei ole eksami sooritajate, eksamineerijate ega proovivõtjate andmeid.
@@ -346,6 +346,36 @@ def suplus():
     kirjuta('suplus', sorted(L, key=lambda r: r['n']), viimane)
 
 
+# ---------- vee temperatuur ja tuul: Ilmateenistuse jaamad, iga tund ----------
+ILM = 'https://www.ilmateenistus.ee/ilma_andmed/xml/observations.php'
+# Milline jaam mõõdab merd (*) ning millist jõge või järve; tuult näitavad kõik jaamad, kus seda mõõdetakse. Teiste väikeste jõgede jaamu ei ole vaja, sest seal randu ei ole.
+VESI = {**dict.fromkeys('Kunda|Virtsu|Pärnu|Ruhnu|Ristna|Paldiski (Põhjasadam)|Heltermaa|Roomassaare|Kõrgessaare|Mõntu|Häädemeeste|Narva-Jõesuu|Pirita|Haapsalu sadam|Tilgu|Dirhami|Loksa'.split('|'), 'meri'),
+        'Mustvee': 'Peipsi', 'Roosisaare': 'Tamula', 'Tartu': 'Emajõgi', 'Rannu-Jõesuu': 'Emajõgi', 'Kehra': 'Jägala', 'Keila': 'Keila', 'Narva linn': 'Narva', 'Kuningaküla': 'Narva', 'Tõrve': 'Pedja',
+        'Reola': 'Porijõgi', 'Pajusi': 'Põltsamaa', 'Roostoja': 'Rannapungerja', 'Oore': 'Pärnu', 'Tõrva': 'Õhne'}
+
+
+def rannailm():
+    puu, L = ET.fromstring(lae(ILM, 'rannailm.xml', 30)), []
+    for s in puu.iter('station'):
+        n = s.findtext('name').strip()
+
+        def arv(k, a, b):
+            try:
+                x = float(s.findtext(k))
+                return round(x, 1) if a <= x <= b else None
+            except (TypeError, ValueError):
+                return None
+        t = arv('watertemperature', -1.5, 32) if n in VESI else None
+        u, p, k = arv('windspeed', 0, 60), arv('windspeedmax', 0, 80), arv('winddirection', 0, 360)
+        if t is None and u is None:
+            continue
+        r = dict(n=re.sub(r' \(.*| sadam$| linn$', '', n), xy=list(lest(float(s.findtext('longitude')), float(s.findtext('latitude')))))
+        r.update({a: x for a, x in dict(v=VESI.get(n) if t is not None else None, t=t, u=u, p=p, k=k).items() if x is not None})
+        L.append(r)
+    aeg = int(puu.get('timestamp'))
+    kirjuta('rannailm', L, datetime.date.fromtimestamp(aeg).isoformat(), aeg=aeg)
+
+
 # ---------- elektri börsihind ----------
 def elekter():
     """Viimased 31 päeva ja homne päev, 15 minuti hinnad (€/MWh) Eesti päevade kaupa."""
@@ -526,13 +556,13 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine], [hanked, elekter, suplus]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine], [hanked, elekter, suplus, rannailm]
     vead = 0
-    for f in {'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
+    for f in {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
         try:
             f()
         except Exception as e:
-            vead += 1
+            vead += mis != 'tund'      # tunnise vea pärast teadet ei tule, sest järgmine katse on tunni pärast ja kord päevas kontrollitakse niikuinii
             print(f'VIGA {f.__name__}: {type(e).__name__}: {e}')
     try:      # paar arvu avalehele
         D = lambda n: json.load(open(os.path.join(VALJA, n + '.json'), encoding='utf-8'))

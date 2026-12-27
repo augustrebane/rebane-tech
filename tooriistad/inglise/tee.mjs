@@ -41,7 +41,7 @@ function loigud(src, f) {
 }
 /** Pikk lõik, mille laused on sõnastikus eraldi (privaatsuse tekstid). */
 function laused(t) {
-  const O = []; while (t) { let k = t.length; for (;;) { const a = t.slice(0, k); if (SONAD.has(a)) { O.push(SONAD.get(a)); kasutatud.add(a); t = t.slice(k).trimStart(); break; } k = t.lastIndexOf('. ', k - 2); if (k < 0) return; k++; } }
+  const O = []; while (t) { let k = t.length; for (;;) { const a = t.slice(0, k); if (SONAD.has(a)) { O.push(SONAD.get(a)); kasutatud.add(a); t = t.slice(k).trimStart(); break; } k = k < 3 ? -1 : t.lastIndexOf('. ', k - 2); if (k < 1) return; k++; } }
   return O.join(' ');
 }
 function tolgi(fail) {
