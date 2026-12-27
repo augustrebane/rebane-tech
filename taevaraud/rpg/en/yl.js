@@ -296,7 +296,7 @@ Y.teekond = (a, b) => {
    Y.otse(K, v) → null, kui kõige mõistlikum on jala minna, muidu { viis, kuhu, teel, kivi, voit }
      viis   'kivi' mine siinse teekivi juurde ja ränna paika kuhu · 'koju' mine koju (kivi: 1, kui sealt edasi läheb kiiremini teekiviga) · 'nael' külast tagasi naela juurde
      teel   paigad pärast hüpet kuni sihini · voit: mitu meetrit kõndimist jääb ära
-     v      siin, siht: paigad · jala: tee pikkus (m) õige väljapääsuni · kivi: tee pikkus siinse teekivini (mõlemal null = ei ole või ei pääse) · koju: 1, kui koju saab
+     v      siin, siht: paigad · jala: tee pikkus (m) õige väljapääsuni · kivi: tee pikkus siinse teekivini (mõlemal null = ei ole või ei pääse); puudutamata kivi juurde ei saadeta kunagi · koju: 1, kui koju saab
             nael: { ala, teed: { paik: tee pikkus naela juurest sinna viiva väljapääsuni } }, kui nael ootab · praegu: eelmine soovitus
    Kõik on ühes mõõdus: kõnnitud meetrites, sekundis umbes viis. HIND ütleb, mitu meetrit on väärt laadimine, teekiviga rändamine (kaart, valik, laadimine) ja koju kuulamine; võõras paigas on vaenlased, seega on sealne meeter kallim. kaks: kaks hüpet järjest on tülikam kui üks, seega peab koju ja sealt kiviga minek siinsest kivist selgelt kiirem olema.
    Soovitus tuleb alles siis, kui võit on selge (voit, osa), ja jääb, kuni temast enam kasu ei ole: piiri peal kõndides ei tohi jälgija kahe tee vahel edasi-tagasi käia. */
@@ -326,9 +326,10 @@ const teeVahe = (a, x, y) => { const T = TEED[a] || {}; return (T[x + ' ' + y] |
 const jalaHind = (T, algus) => { if (!T.length) return Infinity; const l = T[T.length - 1]; let s = l === kodu(l) ? HIND.kylas : HIND.sihini; for (let i = 0; i + 1 < T.length; i++) s += HIND.laeb + (saar(T[i]) !== saar(T[i + 1]) ? HIND.paat : 0) + (i ? teeVahe(T[i], T[i - 1], T[i + 1]) : typeof algus === 'number' ? algus : teeVahe(T[0], algus, T[1])); return s; };
 Y.otse = (K, v) => {
   const E = edu(K), A = ALAD(), siin = v.siin, siht = v.siht, W = {}, KODU = kodu(siin); if (!A[siin] || !A[siht] || siin === siht) return null;
+  const poleb = a => (E.teekivid || []).includes(a);      // rännata saab ainult põlevate kivide vahel: ka see, mille juurest minnakse, peab olema puudutatud
   let kivi = null; for (const p of E.teekivid || []) if (p !== siin && A[p] && A[p].teekivi) { const T = Y.teekond(p, siht), h = jalaHind(T, '*'); if (h < Infinity && (!kivi || h < kivi.h)) kivi = { p, T, h }; }      // põlev teekivi, mille juurest on sihini kõige lähem
-  if (kivi && v.kivi != null) W.kivi = { h: v.kivi + HIND.rand + kivi.h, kuhu: kivi.p, teel: kivi.T };
-  if (v.koju && siin !== KODU) { const T = Y.teekond(KODU, siht), a = jalaHind(T, '@'), b = kivi && kivi.p !== KODU ? teeVahe(KODU, '@', '*') + HIND.rand + HIND.kaks + kivi.h : Infinity; W.koju = { h: HIND.koju + Math.min(a, b), kuhu: KODU, teel: b < a ? kivi.T : T, kivi: b < a ? 1 : 0 }; }
+  if (kivi && v.kivi != null && poleb(siin)) W.kivi = { h: v.kivi + HIND.rand + kivi.h, kuhu: kivi.p, teel: kivi.T };
+  if (v.koju && siin !== KODU) { const T = Y.teekond(KODU, siht), a = jalaHind(T, '@'), b = kivi && kivi.p !== KODU && poleb(KODU) ? teeVahe(KODU, '@', '*') + HIND.rand + HIND.kaks + kivi.h : Infinity; W.koju = { h: HIND.koju + Math.min(a, b), kuhu: KODU, teel: b < a ? kivi.T : T, kivi: b < a ? 1 : 0 }; }
   if (v.nael && siin === KODU && A[v.nael.ala]) { const n = v.nael.ala, T = Y.teekond(n, siht), d = T[1] && (v.nael.teed || {})[T[1]]; if (T.length && !T.includes(KODU)) W.nael = { h: HIND.nael + (n === siht ? HIND.sihini * .6 : jalaHind(T, d > 0 ? d : Math.max(75, ...Object.values(TEED[n] || {})) * HIND.voor)), kuhu: n, teel: T }; }      // kui ei tea, kus nael täpselt on, arvestame halvimaga: muidu saadaks küla tagasi ja sealt jälle koju
   const jala = v.jala == null ? Infinity : jalaHind(Y.teekond(siin, siht), v.jala); let b = null, be = Infinity;
   for (const k in W) { const q = W[k], sama = k === v.praegu, e = q.h - (sama ? HIND.pysib : 0); if (q.h < jala * (sama ? .95 : HIND.osa) && jala - q.h > (sama ? 0 : HIND.voit) && e < be) { be = e; b = { viis: k, kuhu: q.kuhu, teel: q.teel, kivi: q.kivi || 0, voit: jala - q.h }; } }

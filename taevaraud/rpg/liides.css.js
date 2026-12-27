@@ -1895,11 +1895,26 @@ U.CSS = `
 /* ---------- Täisekraanid ---------- */
 .tr-ekraan{z-index:18;display:flex;flex-direction:column;align-items:center;background:#0c0908;overflow:hidden}
 .tr-ekraan>.tr-taustpilt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tr-ekraan>.tr-avaelu{position:absolute;inset:0;width:100%;height:100%;transition:opacity .6s;pointer-events:none}
 .tr-ekraan .tr-sees{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
 .tr-logo{position:relative;font:700 clamp(62px,min(19vw,24vh),150px)/.95 var(--f-pealk);text-align:center;color:transparent;white-space:nowrap}
 .tr-logo canvas{display:block;margin:0 auto}
 .tr-motto{font:italic 400 clamp(17px,2.6vmin,22px)/1.3 var(--f-tekst);color:#f0dfc0;text-align:center;text-shadow:0 1px 3px #000,0 0 12px #000;text-wrap:balance}
 .tr-logo img{max-width:100%}
+.tr-logo>i{position:absolute;inset:0;-webkit-mask:var(--l) center/100% 100% no-repeat;mask:var(--l) center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none}
+.tr-logo>i::before{content:'';position:absolute;inset:0 -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,96,24,.35) 45%,rgba(255,206,130,.85) 50%,rgba(255,96,24,.35) 55%,transparent 60%);transform:translateX(-60%);animation:tr-kuumus 9s ease-in-out 1.6s infinite}
+.tr-logo>i::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 58% 88%,rgba(255,96,20,.62),rgba(255,60,10,.2) 55%,transparent 80%);animation:tr-hoog 5.2s ease-in-out infinite}
+@keyframes tr-kuumus{0%{transform:translateX(-60%)}34%,100%{transform:translateX(60%)}}
+@keyframes tr-hoog{0%,100%{opacity:.25}50%{opacity:1}}
+/* esimene avanemine: nimi tuleb hõõgudes pimedusest, siis tunnuslause ja nupud. Nupud on kohe vajutatavad, muutub ainult läbipaistvus */
+.tr-ekraan.esimene .tr-logo{animation:tr-nimituleb 2.1s cubic-bezier(.2,.7,.2,1) both}
+.tr-ekraan.esimene .tr-motto{animation:tr-ilmu 1.3s ease-out 1s both}
+.tr-ekraan.esimene .tr-avaloend,.tr-ekraan.esimene .tr-avanupud{animation:tr-ilmu .7s ease-out .25s both}
+.tr-ekraan.esimene .tr-avajalg,.tr-ekraan.esimene .tr-keel,.tr-ekraan.esimene .tr-versioon{animation:tr-ilmu .8s ease-out .7s both}
+@keyframes tr-nimituleb{0%{opacity:0;filter:brightness(4) saturate(2.2) blur(7px)}35%{opacity:1;filter:brightness(2.6) saturate(1.8) blur(1px)}100%{filter:none}}
+/* peamine nupp hingab nagu süsi */
+.tr .tr-avanupud .tr-avapeamine{position:relative}
+.tr .tr-avanupud .tr-avapeamine::after{content:'';position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 22px 3px rgba(255,92,40,.5),inset 0 0 18px rgba(255,170,90,.32);animation:tr-hoog 3.4s ease-in-out infinite;pointer-events:none}
 /* Avaleht ja uus kangelane (liides-ekraanid.js). Arvutis: vasakul veerg ilma kastita, paremal seisab valitud kangelane pildi ees, keel ja versioon nurkades. Telefonis üks veerg, külili kaks. */
 .tr-avavari{position:absolute;left:0;top:0;bottom:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,6,8,.9),rgba(7,6,8,.76) 46%,rgba(7,6,8,0))}
 .tr-avaveerg{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;gap:12px;padding:38px 0 20px;min-height:0}
@@ -1972,6 +1987,24 @@ U.CSS = `
 .tr-suurkuju .pilt.naha{opacity:1}
 .tr-suurkuju.tyhi{display:none}
 .tr-konto{display:flex;align-items:center;justify-content:center;gap:9px;margin:1px 0 0;font:500 calc(15px*var(--ts))/1.25 var(--f-sans);color:#e6d8ba;text-align:center;text-shadow:0 1px 3px #000,0 0 10px #000}
+.tr-ekraan .tr-konto,.tr-pausmina .tr-konto{display:grid;grid-template-columns:auto minmax(0,auto)}
+.tr-ekraan .tr-konto>i,.tr-pausmina .tr-konto>i{grid-area:1/1}
+.tr-ekraan .tr-konto>span,.tr-ekraan .tr-konto::after,.tr-pausmina .tr-konto>span,.tr-pausmina .tr-konto::after{grid-area:1/2;min-width:0}
+.tr-ekraan .tr-konto::after,.tr-pausmina .tr-konto::after{content:attr(data-varu) / '';visibility:hidden}      /* ruum on kõige pikema lause jaoks alati varutud: kui konto olek muutub, ei liigu ükski nupp sõrme alt ära */
+.tr-ekraan .tr-konto{padding:8px 12px 9px}
+.tr-ekraan .tr-konto[data-olek=seade]{align-items:flex-start;text-align:left;border-radius:3px;background:rgba(48,31,10,.8);box-shadow:inset 0 0 0 1px rgba(226,170,76,.42),inset 3px 0 0 #e2a03c;color:#ffe6bd;text-shadow:none}
+.tr-ekraan .tr-konto[data-olek=seade]>i{margin-top:.34em;background:#f0b04a}
+.tr-ekraan.kitsik .tr-konto{padding:6px 12px 7px;min-height:calc(13px + 2.5em)}
+.tr-ekraan.kitsik .tr-konto::after{content:none}      /* väike telefon: valitud kangelane peab mahtuma, seepärast on hoiatus lühem; terve lugu on seadetes ja kaardil */
+.tr-ekraan.kitsik .tr-konto[data-olek=seade]>span{display:none}
+.tr-ekraan.kitsik .tr-konto[data-olek=seade]::after{content:attr(data-luhi);visibility:visible}
+.tr.pysti .kitsik .tr-motto,.tr.pysti .kitsik .tr-versioon{display:none}
+.tr .kitsik .tihe .aeg{display:none}
+.tr .kitsik .tihe p+p::before{content:none}
+.tr-kontotakaart ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.tr-kontotakaart li{position:relative;padding-left:20px;font:500 calc(17px*var(--ts))/1.32 var(--f-sans);color:#f3e4c6}
+.tr-kontotakaart li::before{content:'';position:absolute;left:3px;top:.5em;width:7px;height:7px;transform:rotate(45deg);background:#e2a03c}
+.tr-kontotakaart .vaike{margin-top:12px;font-size:calc(15px*var(--ts));color:var(--linane2)}
 .tr-helita{min-height:44px;align-self:center;padding:4px 14px;background:none;border:0;cursor:pointer;font:500 calc(15px*var(--ts))/1.25 var(--f-sans);color:#e6d8ba;text-shadow:0 1px 3px #000,0 0 10px #000}
 .tr-versioon{margin:0;text-align:center;font:400 calc(14px*var(--ts))/1.3 var(--f-sans);color:#b8ab8e;text-shadow:0 1px 2px #000,0 0 8px #000}
 .tr-helita u{color:#ffd58a;text-underline-offset:3px}
@@ -2178,6 +2211,10 @@ U.CSS = `
 .tr-koosteade.viga{background:rgba(70,20,12,.5);box-shadow:inset 3px 0 0 #e0593f}.tr-koosteade.viga b{color:#ffd9cc}.tr-koosteade.viga>.tr-i{color:#ff9c86}
 .tr-koosteade.palve{background:rgba(90,58,12,.5);box-shadow:inset 3px 0 0 #e2b44c}.tr-koosteade.palve b{color:#ffe7b5}.tr-koosteade.palve>.tr-i{color:var(--kask)}
 .tr-koosteade .tr-konto{justify-content:flex-start;margin-top:5px;text-align:left}
+.tr-ekraan .tr-koosteade .tr-konto,.tr-koosteade .tr-konto{display:flex;padding:0;min-height:0;background:none;box-shadow:none}      /* teates on ruumi ühele reale (.tr-koosvaru em): hoiatus on lühike */
+.tr-ekraan .tr-koosteade .tr-konto::after,.tr-koosteade .tr-konto::after{content:none}
+.tr-koosteade .tr-konto[data-olek=seade]>span{display:none}
+.tr-ekraan .tr-koosteade .tr-konto[data-olek=seade]::after,.tr-koosteade .tr-konto[data-olek=seade]::after{content:attr(data-luhi);visibility:visible}
 .tr-koosteade .tr-kontokoht{margin-top:9px}      /* lehel rebane.tech on siin ka sisselogimise nupp */
 .tr-koosteade .ring{flex:none;width:24px;height:24px;border-radius:50%;border:3px solid rgba(143,220,255,.25);border-top-color:#8fdcff;animation:tr-koosring 1s linear infinite}
 @keyframes tr-koosring{to{transform:rotate(1turn)}}

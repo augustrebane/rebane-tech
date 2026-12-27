@@ -39,6 +39,7 @@ U.osad.konto = L => {
     const r = rida(pikk); if (m.K) return r; K.varskenda && K.varskenda();                       // mängu ajal ei logita sisse ega välja
     const b = h('button.tr-nupp.tr-kontonupp', { onclick: L.klops(() => { L.heli('klops'); K.kasutaja ? konto() : sisse('sisse'); }, { kindel: 1 }) }, h('span', { html: INIMENE, style: 'display:flex' }), h('span')); silt(b); nupud = nupud.filter(q => q.isConnected).concat(b); return h('div.tr-kontokoht', { klass: pikk ? 'pikk' : '' }, b, r);
   };
+  L.kontoSisse = () => sisse('sisse');      // hoiatuse kaart „Mängid ilma kontota“ avab sellega sisselogimise
   const lahti = K.kuula(() => { nupud.forEach(silt); if (K.muutus && !m.K && m.olek === 'avaleht') K.varskenda(); }); L.lahti.push(() => { lahti(); nupud = []; });
 
   const kaart = (pealk, ...sisu) => { if (kinni) kinni(); const el = h('div.tr-leht2.tr-kontovorm', { role: 'dialog', 'aria-label': pealk }, h('div.tr-kaart', { style: '--c:#e2b44c' }, h('div.tr-kaardisisu', h('h3.tr-pealk', pealk), sisu))), k = L.kaardile(el, { kindel: 1, sulgus: () => { if (kinni === kk) kinni = null; } }), kk = () => k(); kinni = kk; return el; };

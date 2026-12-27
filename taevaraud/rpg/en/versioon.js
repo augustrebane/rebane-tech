@@ -47,10 +47,13 @@
         klõps vaiksel tegelasel (järjekord kail, õpilased) ei ava enam tühja jutuakent; madalad müürid on päeval heledad ka suures varjus; teises aknas lahti olev vana leht ei kaota 7. peatüki leide ega peremärki
    1.32 ülesõidul ja laeval Lubadus keeb vesi ainult vees: vaht ja ringid on osa veest, nii et paat ja parras katavad need ise, tekil ei ole enam rõngaid ega tolmu;
         uppunu on haarates täielikult näha (varem jäi ta löögi ajal peaaegu läbipaistvaks) ja tuleb madalast veest välja pritsmetega; laeva ninas ronib ta veest, mitte laudadest;
-        koos mängides ei jää kord tõusnud ja siis langenud vastane sõbra ekraanil magajaks */
+        koos mängides ei jää kord tõusnud ja siis langenud vastane sõbra ekraanil magajaks
+   1.33 jälgija ei saada enam puudutamata teekivi juurde ega soovita kodust teekiviga edasi minna, kui kodu kivi on külm; abiekraan ütleb, kuidas Chrome ja Edge korraga taaskäivitada (chrome://restart, edge://restart)
+   1.34 avaleht elab: pilved ja udu liiguvad, praos voolab kuumus, latern väreleb, kuub ja rohi käivad tuules, silmapiiri taha kukub vahel tähelend ja nimi hõõgub; nõrgal seadmel ja rahuliku liikumise seadega jääb pilt paigale; konto rida ei nihuta nuppe;
+        kes mängib ilma kontota, näeb avalehel ja enne esimest kangelast, et seis on ainult selles brauseris, ei tule teise seadmesse kaasa ja võib kustuda */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.32', aeg: '27.12.2026' };
+R.versioon = { nr: '1.34', aeg: '27.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);
