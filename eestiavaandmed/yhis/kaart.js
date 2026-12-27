@@ -73,19 +73,52 @@ const varu = (v = 48, ka = false) => lai.matches ? { top: v, right: v + 40, bott
   pea.addEventListener('click', e => { if (!lai.matches && !liikus && !e.target.closest('a')) sea(koht === 2 ? 0 : koht + 1); });
 }
 
-/** Avab kaardi; lubadus täitub, kui stiil on peal. `asukoht(lon, lat)` saab kasutaja asukoha, kui ta nuppu vajutab. */
+/** Avab kaardi; lubadus täitub, kui stiil on peal. `asukoht(lon, lat)` saab kasutaja asukoha, kui ta seda lubab. */
 async function avaKaart({ keskel = [25.3, 58.7], suum = 6.4, asukoht }) {
+  let kaardiga; const onKaart = new Promise(r => { kaardiga = r; }); if (asukoht) alusta(asukoht, onKaart);
+  try { const m = await looKaart(keskel, suum, asukoht); setTimeout(kaardiga, 0, m); return m; } catch (e) { kaardiga(null); throw e; }
+}
+async function looKaart(keskel, suum, asukoht) {
   const ei = t => { $('kaarditeade').textContent = t; $('kaarditeade').hidden = false; };
   let stiil; try { stiil = eestiStiil(await hangi('https://tiles.openfreemap.org/styles/positron', 10000)); } catch (e) { ei('Kaarti ei saanud laadida. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
   let m; try { m = new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Suurenda', 'NavigationControl.ZoomOut': 'Vähenda', 'Map.Title': 'Kaart' } }); } catch (e) { ei('See seade ei näita kaarti. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
   m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   if (asukoht) {
-    const k = document.createElement('div'); k.className = 'maplibregl-ctrl maplibregl-ctrl-group'; k.innerHTML = '<button type="button" class="siin" aria-label="Minu asukoht" title="Minu asukoht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>';
-    const n = k.firstChild; let tapp;
-    n.addEventListener('click', () => { if (!navigator.geolocation) return teade('See seade ei jaga asukohta.'); n.classList.add('otsib'); navigator.geolocation.getCurrentPosition(p => { n.classList.remove('otsib'); const c = [p.coords.longitude, p.coords.latitude]; tapp?.remove(); const d = document.createElement('div'); d.className = 'mina'; tapp = new maplibregl.Marker({ element: d }).setLngLat(c).addTo(m); asukoht(...c); if (p.coords.accuracy > 300) setTimeout(() => teade(`Asukoht on umbkaudne, eksimus kuni ${vm(p.coords.accuracy)}. Täpsema vastuse saad aadressiga.`, 8000), 2500); }, e => { n.classList.remove('otsib'); teade(e.code === 1 ? 'Asukoha kasutamine on brauseris keelatud. Kirjuta aadress otsingusse.' : 'Asukohta ei õnnestunud määrata. Kirjuta aadress otsingusse.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); });
+    const k = document.createElement('div'); k.className = 'maplibregl-ctrl maplibregl-ctrl-group'; k.innerHTML = '<button type="button" class="siin" aria-label="Minu asukoht" title="Minu asukoht">' + SIHIK + '</button>';
+    k.firstChild.addEventListener('click', () => leiaMind());
     m.addControl({ onAdd: () => k, onRemove: () => k.remove() }, 'top-right');
   }
   await new Promise(r => m.once('style.load', r)); return m;
+}
+const SIHIK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+const meeles = { v(k) { try { return localStorage.getItem(k); } catch { return 'keelatud'; } }, sea(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* salvestus keelatud */ } } };
+/** Leiab kasutaja asukoha ja näitab selle ümbrust. `ise`: leht küsis ise, mitte inimene; siis jääb viga ütlemata ja leht ei sega, kui inimene juba midagi teeb. */
+let leiaMind = () => {};
+/** Lehe algus: tutvustus esimesel korral ja asukoht ise, kui inimene on selle varem lubanud. Lingiga kindlale kohale tulles kumbagi ei ole. */
+function alusta(asukoht, onKaart) {
+  let tegutseb = false, tapp; for (const s of ['pointerdown', 'keydown', 'input', 'wheel']) addEventListener(s, () => { tegutseb = true; }, { once: true, capture: true, passive: true });
+  leiaMind = (ise = false) => {
+    if (!navigator.geolocation) return ise || teade('See seade ei jaga asukohta.');
+    let ootel = true; const otsib = v => { for (const e of document.querySelectorAll('.siin, .umbrus')) e.classList.toggle('otsib', v); }; otsib(true); onKaart.then(() => otsib(ootel)); // kaardi nupp tekib alles koos kaardiga
+    navigator.geolocation.getCurrentPosition(async p => {
+      const m = await onKaart; ootel = false; otsib(false); meeles.sea('kaart-asukoht', '1'); if (ise && tegutseb) return;
+      const c = [p.coords.longitude, p.coords.latitude]; if (m) { tapp?.remove(); const d = document.createElement('div'); d.className = 'mina'; tapp = new maplibregl.Marker({ element: d }).setLngLat(c).addTo(m); }
+      asukoht(...c); if (p.coords.accuracy > 300) setTimeout(() => teade(`Asukoht on umbkaudne, eksimus kuni ${vm(p.coords.accuracy)}. Täpsema vastuse saad aadressiga.`, 8000), 2500);
+    }, e => { ootel = false; otsib(false); if (e.code === 1) meeles.sea('kaart-asukoht'); if (!ise) teade(e.code === 1 ? 'Asukoha kasutamine on brauseris keelatud. Kirjuta aadress otsingusse.' : 'Asukohta ei õnnestunud määrata. Kirjuta aadress otsingusse.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  };
+  if (location.hash.length > 1) return;
+  if (navigator.geolocation) { $('info').insertAdjacentHTML('afterbegin', `<button type="button" class="nupp umbrus">${SIHIK}Näita minu ümbrust</button>`); $('info').firstChild.addEventListener('click', e => { e.stopPropagation(); leiaMind(); }); }
+  const uus = !meeles.v('kaart-tuttav'); if (uus) tutvustus();
+  (navigator.permissions?.query({ name: 'geolocation' }) ?? Promise.reject()).then(l => l.state, () => 'prompt').then(l => { if (l === 'granted' && !uus || l === 'prompt' && meeles.v('kaart-asukoht') === '1') leiaMind(true); });
+}
+/** Lühike tutvustus esimesel korral, kõigi kaartide peale üks kord. Asukohta küsib brauser alles siis, kui inimene seda siit soovib. */
+function tutvustus() {
+  const d = document.createElement('dialog'), rida = (pilt, p, t) => `<li><i>${pilt}</i><span><b>${p}</b>${t}</span></li>`, joonis = s => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
+  d.className = 'tutvustus klaas'; d.tabIndex = -1; d.setAttribute('aria-labelledby', 'tutvustus-p');
+  d.innerHTML = `<img src="/favicon.svg" alt="" width="52" height="52"><h2 id="tutvustus-p">Vaatame, mis su ümber on</h2><ul>${navigator.geolocation ? rida(SIHIK, 'Sinu ümbrus', 'Näitame, mis on sinu lähedal.') : ''}${rida(joonis('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/>'), 'Otsing', 'Kirjuta üles aadress või koht.')}${rida(joonis('<path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2"/>'), 'Kaart', 'Vajuta kaardil mõnele kohale.')}</ul>${navigator.geolocation ? '<button type="button" class="nupp" data-t="siin">Näita minu ümbrust</button>' : ''}<button type="button" class="nupp vaikne" data-t="otsi">Kirjutan aadressi</button><p class="mut">Asukohta me ei salvesta. Aadressi leidmiseks küsime selle kohta Maa- ja Ruumiametilt.</p><button type="button" class="sulge" data-t="kinni" aria-label="Sulge" title="Sulge">${joonis('<path d="M6 6l12 12M18 6 6 18"/>')}</button>`;
+  d.addEventListener('close', () => { meeles.sea('kaart-tuttav', '1'); d.remove(); });
+  d.addEventListener('click', e => { const r = d.getBoundingClientRect(), t = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) ? 'kinni' : e.target.closest('[data-t]')?.dataset.t; if (!t) return; d.close(); if (t === 'siin') leiaMind(); if (t === 'otsi') $('otsi').focus(); });
+  document.body.append(d); d.showModal(); d.focus({ preventScroll: true });
 }
 let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').hidden = true; }, teade = (t, ms = 5000) => { const e = $('kaarditeade'); e.textContent = t; e.hidden = false; clearTimeout(teateAeg); teateAeg = setTimeout(vaikus, ms); };
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };
