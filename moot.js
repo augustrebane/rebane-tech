@@ -2,7 +2,7 @@
    ID on Analyticsi mõõtmistunnus (G-…); see ei ole saladus. Tühi ID = midagi ei küsita ega loeta.
    Lehe aadressist saadame ainult tee: aadressi lõpus (#…) võib olla inimese kodu. Mängus ja Pootsmani lehel seda faili ei ole. */
 (() => {
-  const ID = '', VOTI = 'moot';
+  const ID = 'G-PW8M88632D', VOTI = 'moot';
   const id = location.hostname === 'rebane.tech' ? ID : window.MOOT_ID || ''; if (!id) return;
   const en = document.documentElement.lang === 'en', T = (e, i) => en ? i : e, PRIV = '/privaatsus/' + T('', 'en.html'), PEALKIRI = document.title;
   const loe = () => { try { return localStorage.getItem(VOTI); } catch (e) { return null; } }, sea = v => { try { localStorage.setItem(VOTI, v); } catch (e) { /* salvestus on keelatud: küsime järgmisel korral uuesti */ } };
@@ -13,8 +13,11 @@
     window['ga-disable-' + id] = false; if (kaib) return; kaib = true;
     window.dataLayer = window.dataLayer || []; const gtag = window.gtag = function () { dataLayer.push(arguments); };
     gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
-    gtag('js', new Date());
-    gtag('config', id, { page_location: puhas(location.href), page_referrer: puhas(document.referrer), page_title: PEALKIRI, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 31536000, cookie_flags: 'SameSite=Lax;Secure' });
+    /* seaded enne käsku 'js': konto seade „ignoreeri lehe seadistust“ saadab esimese lugemise kohe selle järel */
+    const S = { page_location: puhas(location.href), page_referrer: puhas(document.referrer), page_title: PEALKIRI, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 31536000, cookie_flags: 'SameSite=Lax;Secure' };
+    gtag('set', S); gtag('js', new Date()); gtag('config', id, S);
+    /* Analyticsi laiendatud mõõtmine saadaks välislingi aadressi, kaardilingis on aga koha koordinaadid: vajutuse ajaks paneme lugemise kinni */
+    for (const e of ['click', 'auxclick']) window.addEventListener(e, x => { const a = x.target.closest && x.target.closest('a[href]'); if (!a || a.host === location.host || loe() !== '1') return; window['ga-disable-' + id] = true; setTimeout(() => { if (loe() === '1') window['ga-disable-' + id] = false; }, 700); }, true);
     const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id; document.head.append(s);
   };
   const lopeta = () => {
