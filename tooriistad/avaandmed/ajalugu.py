@@ -540,7 +540,18 @@ def raudteejooned(J):
     parnu = Point(J['Pärnu'][0]).buffer(12000)   # Pärnus rong enam ei sõida
     kinni, pohi = unary_union(teed).buffer(120), unary_union([g for g in pohi if not g.within(parnu)])
     harud = unary_union([g for g, p in E if p['tahtsus_tekst'] != 'Põhitee' and p['tyyp_tekst'] == 'Laiarööpmeline' and not g.within(parnu)]).difference(pohi.buffer(90))
-    P = [g for g in tykid(linemerge(pohi.difference(kinni))) if g.length > 400] + [g for g in hargnemata(suured(tykid(harud.difference(kinni)), 2500, 40), 110) if g.length > 500] + [g for g in soidab if g.length > 100]
+    P = [g for g in tykid(linemerge(pohi.difference(kinni))) if g.length > 400]
+    H = hargnemata(suured(tykid(harud.difference(kinni)), 2500, 40), 40)
+    alles = [g for g in hargnemata(H, 110) if g.length > 500]
+    P += alles
+    kate = unary_union(P).buffer(60)
+    for g in sorted(H, key=lambda g: g.length):   # lühike vahejupp jääb, kui mõlemad otsad ulatuvad pikema jooneni, aga ise ei jookse selle kõrval
+        x = max(tykid(g.difference(kate)), key=lambda x: x.length, default=None)
+        if x is not None and 40 < x.length < 900 and all(Point(c).distance(kate) < 80 for c in (x.coords[0], x.coords[-1])) and Point(x.coords[0]).distance(Point(x.coords[-1])) > .7 * x.length:
+            P.append(x)
+            kate = kate.union(x.buffer(60))
+    P += [g for g in soidab if g.length > 100]
+    P = [g for g, _, _ in yhenda([(g, 0, 0) for g in P], teed)]
     t = [pakijoon(g.coords, 15) for g in P]
     print('muu', V[-1]['km'], len(V[-1]['j']), 'täna', len(t), round(sum(g.length for g in P) / 1000), 'km')
     json.dump({'l': V, 't': t}, open(os.path.join(SIIA, 'raudteed', 'jooned.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
