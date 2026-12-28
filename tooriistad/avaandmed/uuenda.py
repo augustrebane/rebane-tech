@@ -596,7 +596,8 @@ def aike():
 def uudised():
     juur = os.path.join(SIIN, '..', '..')
     R = json.load(open(os.path.join(juur, 'eestiavaandmed', 'andmed', 'uudised.json'), encoding='utf-8'))['read']
-    baas = re.search(r"databaseURL: '(https://[\w.-]+)'", open(os.path.join(juur, 'tagasiside', 'seaded.js'), encoding='utf-8').read())
+    seaded = os.path.join(juur, 'tagasiside', 'seaded.js')      # seda faili ei ole enne, kui haldus on avaldatud
+    baas = os.path.exists(seaded) and re.search(r"databaseURL: '(https://[\w.-]+)'", open(seaded, encoding='utf-8').read())
     if baas:
         for u in (json.loads(lae(baas[1] + '/uudised.json', 'uudised.json', 30)) or {}).values():
             r = dict(p=datetime.datetime.fromtimestamp(u['aeg'] / 1000, ZoneInfo('Europe/Tallinn')).date().isoformat(), et=str(u['et'])[:140])
