@@ -244,15 +244,17 @@ def varju():
 # ---------- koolid ----------
 # Teenus vastab ainult http peal, https annab 404
 def kool():
+    """Päevase õppega koolid. Täiskasvanute koole ei ole; rea lõpus on 1, kui kool õpetab ainult 10.–12. klassi."""
+    from kohad import kooliliik
     K = []
     for o in ET.fromstring(lae('http://enda.ehis.ee/avaandmed/rest/oppeasutused/-/-/-/-/-/-/-/-/-/-/0/0/XML', 'koolid.xml', 300)).iter('oppeasutus'):
-        if o.findtext('staatus') == 'Registreeritud' and o.findtext('tyyp') == 'põhikool või gümnaasium':
+        if o.findtext('staatus') == 'Registreeritud' and o.findtext('tyyp') == 'põhikool või gümnaasium' and kooliliik(o):
             a = o.find('juriidilineAadress'); g = lambda k: a.findtext(k) or ''
-            K.append([o.findtext('nimetus'), g('aadress'), g('kov'), g('maakond'), g('koordinaatY'), g('koordinaatX')])
+            K.append([o.findtext('nimetus'), g('aadress'), g('kov'), g('maakond'), g('koordinaatY'), g('koordinaatX'), kooliliik(o)])
 
     def koht(k):
         xy = (round(float(k[4])), round(float(k[5]))) if k[5] else geokoodi(f'{k[1]}, {k[2]}, {k[3]}')
-        return [*k[:3], *xy] if xy and eestis(*xy) else None
+        return [*k[:3], *xy, *([1] if k[6] == 'g' else [])] if xy and eestis(*xy) else None
     with ThreadPoolExecutor(4) as ex:
         R = list(ex.map(koht, K))
     print('asukohata koole', R.count(None))

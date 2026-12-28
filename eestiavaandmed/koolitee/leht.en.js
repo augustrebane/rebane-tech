@@ -57,10 +57,10 @@ function kaardile(a, b, k, lend) {
   if (lend) { const P = [...(a?.j || []), ...(b?.j || []), [kodu.x, kodu.y], [k.x, k.y]].map(p => LEST.ll(...p)), X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([[Math.min(...X), Math.min(...Y)], [Math.max(...X), Math.max(...Y)]], { padding: varu(44, true), maxZoom: 16, duration: rahulik.matches ? 0 : 700 }); }
 }
 function uusKodu(a) {
-  kodu = a; lahedal = K.map(k => ({ n: k[0], x: k[3], y: k[4], d: Math.hypot(k[3] - a.x, k[4] - a.y) })).sort((p, q) => p.d - q.d).filter((k, i) => k.d < 6000 && i < 15);
+  kodu = a; lahedal = K.map(k => ({ n: k[5] ? k[0] + ' (grades 10–12)' : k[0], g: k[5], x: k[3], y: k[4], d: Math.hypot(k[3] - a.x, k[4] - a.y) })).sort((p, q) => p.d - q.d).filter((k, i) => k.d < 6000 && i < 15);
   $('valikud').hidden = !lahedal.length; $('pealkiri').textContent = a.t; $('alapealkiri').textContent = '';
   if (!lahedal.length) { ++jrk; G = null; $('info').innerHTML = '<div class="rohk"><p style="margin:0">There is no school within six kilometres, so no walking route is calculated here. Try another address.</p></div>'; if (m) { margid.forEach(z => z.remove()); margid = [mark(m, a.x, a.y, { ikoon: 'kodu', varv: '#f2701c', nimi: a.t, valitud: true })]; allikas(m, 'teed', FC([])); allikas(m, 'onn', FC([])); lenda(m, a.x, a.y, 12); } return; }
-  $('kool').innerHTML = lahedal.map((k, i) => `<option value="${i}">${esc(k.n)}, ${vm(k.d)}</option>`).join(''); arvuta();
+  $('kool').innerHTML = lahedal.map((k, i) => `<option value="${i}">${esc(k.n)}, ${vm(k.d)}</option>`).join(''); $('kool').value = Math.max(0, lahedal.findIndex(k => !k.g)); $('linnakaart').hidden = !/, Tallinn\b/.test(a.t); arvuta();
 }
 (async () => {
   let o, k, l; try { [o, k, l] = await Promise.all([andmed('onnetus'), andmed('kool'), hangi('teed/loend.json')]); } catch (e) { return viga($('info'), e); }

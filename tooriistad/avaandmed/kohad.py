@@ -5,7 +5,8 @@
   arst      Tervise ja Heaolu Infosüsteemide Keskus, perearstide nimistute vastuvõtukohad
   pakk      Omniva, Smartposti ja Venipaki (ka uDrop) pakiautomaatide nimekirjad
   lasteaed  OpenStreetMapi lasteaed, mille kinnitab EHIS (sama koht) või ehitisregister (hoone on lasteaed)
-  kool      EHISe kool, mille aadressi lähedal on ehitisregistri järgi õppehoone
+  kool      EHISe päevase õppega põhikool, mille aadressi lähedal on ehitisregistri järgi õppehoone
+  gymnaasium  sama, aga kool õpetab ainult 10.–12. klassi (näiteks riigigümnaasium)
   raamat, kultuur  Maa- ja Ruumiameti huvipunktid, ainult viimase pooleteise aasta jooksul üle vaadatud kirjed
   sport     Eesti spordiregister, ainult eelmisel või sel aastal uuendatud kirjed; Tartus lisaks linna avalikud spordiväljakud
   mang      Tartu linna avalikud mänguväljakud (mujal Eestis ajakohast ja vaba nimekirja ei ole)
@@ -15,7 +16,7 @@ import collections, datetime, html, json, math, os, re, time, urllib.parse, xml.
 from concurrent.futures import ThreadPoolExecutor
 from kant import lae as _lae, lest
 
-VAHIM = {'pood': 520, 'apteek': 380, 'arst': 220, 'pakk': 700, 'lasteaed': 430, 'kool': 380, 'raamat': 400, 'kultuur': 330, 'sport': 2300, 'mang': 35}
+VAHIM = {'pood': 520, 'apteek': 380, 'arst': 220, 'pakk': 700, 'lasteaed': 430, 'kool': 330, 'gymnaasium': 25, 'raamat': 400, 'kultuur': 330, 'sport': 2300, 'mang': 35}
 SEIS = {}      # liik -> kuupäev, mida leht näitab: raamat ja kultuur viimane ülevaatus, sport varaseim lubatud uuendus
 INADS = 'https://inaadress.maaamet.ee/inaadress/gazetteer?'
 MALU = ''
@@ -189,12 +190,19 @@ def kaugus(x, y, Q):
     return m
 
 
+def kooliliik(o):
+    """EHISe kirje järgi: '' täiskasvanute kool (päevast õpet ei ole), 'g' ainult 10.–12. klass, 'p' ka põhikooli klassid."""
+    vorm = [e.text or '' for e in o.iter('oppevorm')]; aste = [e.text or '' for e in o.iter('tegutsemisvorm')]
+    if vorm and 'statsionaarne õpe' not in vorm: return ''
+    return 'g' if 'Gümnaasium' in aste and not any(re.search('põhiharidus|Primary', a) for a in aste) else 'p'
+
+
 def ehis():
     for o in ET.fromstring(lae('http://enda.ehis.ee/avaandmed/rest/oppeasutused/-/-/-/-/-/-/-/-/-/-/0/0/XML', 'ehis.xml', 300)).iter('oppeasutus'):
         a = o.find('juriidilineAadress')
         if o.findtext('staatus') == 'Registreeritud' and a is not None:
             t = lambda k: a.findtext(k) or ''; xy = (float(t('koordinaatY')), float(t('koordinaatX'))) if t('koordinaatX') else o.findtext('tyyp') == 'põhikool või gümnaasium' and geo(', '.join(filter(None, (t('aadress'), t('asukoht'), t('kov'), t('maakond')))))
-            if xy: yield o.findtext('nimetus').strip(), o.findtext('tyyp'), round(xy[0]), round(xy[1])
+            if xy: yield o.findtext('nimetus').strip(), o.findtext('tyyp'), round(xy[0]), round(xy[1]), kooliliik(o)
 
 
 def onOppehoone(x, y):
@@ -206,10 +214,13 @@ def onOppehoone(x, y):
     except Exception: return False
 
 
-def kool():
-    H = oppehooned(); K = [k for k in ehis() if k[1] == 'põhikool või gümnaasium']
+def kool(liik='p'):
+    H = oppehooned(); K = [k for k in ehis() if k[1] == 'põhikool või gümnaasium' and k[4] == liik]
     with ThreadPoolExecutor(4) as P: ok = list(P.map(lambda k: min(kaugus(k[2], k[3], h[0]) for h in H) <= 150 or onOppehoone(k[2], k[3]), K))
     print('koole', len(K), 'kinnitamata', sum(not v for v in ok), [k[0] for k, v in zip(K, ok) if not v]); return [(k[2], k[3], k[0].replace("''", '').strip()) for k, v in zip(K, ok) if v]
+
+
+def gymnaasium(): return kool('g')
 
 
 def lasteaed():
@@ -227,7 +238,7 @@ def lasteaed():
 def kohad(vana, malu=''):
     """vana: eelmise korra {liik: [[x, y, nimi], ...]}. Tagastab uue ja nende liikide loendi, mis jäid vanaks."""
     global MALU; MALU = malu; R, vead = {}, []
-    for f in (pood, apteek, arst, pakk, lasteaed, kool, raamat, kultuur, sport, mang):
+    for f in (pood, apteek, arst, pakk, lasteaed, kool, gymnaasium, raamat, kultuur, sport, mang):
         k = f.__name__
         try:
             L = sorted({(x, y, n[:80]) for x, y, n in f() if 360000 < x < 745000 and 6370000 < y < 6640000})
