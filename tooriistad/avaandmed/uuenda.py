@@ -592,13 +592,27 @@ def aike():
     print('aike', A.aike(VALJA, lae)[0])
 
 
+# ---------- „Viimati parandatud“ esilehel: repo enda read ja halduses lisatud read ----------
+def uudised():
+    juur = os.path.join(SIIN, '..', '..')
+    R = json.load(open(os.path.join(juur, 'eestiavaandmed', 'andmed', 'uudised.json'), encoding='utf-8'))['read']
+    baas = re.search(r"databaseURL: '(https://[\w.-]+)'", open(os.path.join(juur, 'tagasiside', 'seaded.js'), encoding='utf-8').read())
+    if baas:
+        for u in (json.loads(lae(baas[1] + '/uudised.json', 'uudised.json', 30)) or {}).values():
+            r = dict(p=datetime.datetime.fromtimestamp(u['aeg'] / 1000, ZoneInfo('Europe/Tallinn')).date().isoformat(), et=str(u['et'])[:140])
+            R.append({**r, 'en': str(u['en'])[:140]} if u.get('en') else r)
+    R = sorted(R, key=lambda r: r['p'], reverse=True)[:8]
+    json.dump(dict(read=R), open(os.path.join(VALJA, 'uudised.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('uudised:', len(R))
+
+
 if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kodu, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kodu, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike, uudised]
     vead = 0
-    for f in {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
+    for f in {'tund': [rannailm, uudised], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
         try:
             f()
         except Exception as e:
