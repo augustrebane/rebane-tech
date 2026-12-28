@@ -60,7 +60,7 @@ function tolgi(fail) {
 const uuringSulg = (s, p) => { for (let i = p - 1; i >= 0 && s[i] !== '\n'; i--) if ("'`\"".includes(s[i]) && s[i - 1] !== '\\') return s[i]; return ''; };
 function lingid(s, nimi) {
   const S = LEHED.join('|'); s = s.replaceAll("'et-EE'", "'en-GB'").replaceAll('"et-EE"', '"en-GB"');
-  if (nimi === 'index.html') s = s.replace('href="eestiavaandmed/"', 'href="eestiavaandmed/en.html"');
+  if (nimi === 'index.html') s = s.replace(/href="eestiavaandmed\/(kodu\/)?"/g, 'href="eestiavaandmed/$1en.html"');
   else s = s.replace(new RegExp(`(["'\`])((?:\\.\\./)?(?:${S})/)(?=["'\`#])`, 'g'), '$1$2en.html').replace(/href="\.\.\/"/g, 'href="../en.html"').replace(/href="\/"/g, 'href="/en.html"').replace(/href="\/eestiavaandmed\/"/g, 'href="/eestiavaandmed/en.html"');
   s = s.replaceAll('../${s}/#', '../${s}/en.html#').replaceAll('data-keel href="en.html" hreflang="en" lang="en" title="In English">EN<', 'data-keel href="./" hreflang="et" lang="et" title="Eesti keeles">ET<');
   return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|viki|inimesed|leht|kihid|taevas|hind|tana|otsing)\.js/g, '$1$2.en.js');
