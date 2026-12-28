@@ -21,25 +21,19 @@
   #taust { position:absolute; inset:0; width:100%; height:100%; border:0; opacity:0; pointer-events:none; transition:opacity .9s; } #taust.valmis { opacity:1; }
   .tekst { position:absolute; left:var(--serv); right:var(--serv); bottom:max(5.5vh, env(safe-area-inset-bottom)); display:flex; flex-direction:row-reverse; align-items:flex-end; justify-content:space-between; gap:4vw; }
   h1 { margin:0; font-weight:800; font-size:min(10.4vw, 21vh, 10.5rem); line-height:.86; letter-spacing:-.055em; white-space:nowrap; }
-  form { flex:0 1 25.5rem; min-width:0; }
+  .uks { flex:0 1 25.5rem; min-width:0; }
   p { margin:0; } .jutt { font-size:clamp(1rem, 1.35vw, 1.25rem); line-height:1.42; font-weight:450; text-wrap:pretty; }
-  label { display:block; margin-top:.9rem; font-size:.9375rem; font-weight:700; line-height:1.3; }
-  .rida { display:flex; gap:10px; margin-top:6px; } .vali { position:relative; flex:1; min-width:0; }
-  .vali input { display:block; width:100%; height:52px; padding:0 74px 0 16px; border:2px solid rgba(26,33,72,.62); border-radius:16px; background:rgba(255,255,255,.86); color:var(--tint); font:500 1.0625rem/1.2 "Bricolage", system-ui, sans-serif; user-select:text; -webkit-user-select:text; transition:border-color .2s, background .2s; }
-  .vali input:hover { border-color:var(--tint); } .vali input:focus { outline:3px solid var(--tint); outline-offset:-1px; border-color:var(--tint); background:#fff; }
-  button { border:0; font:700 1.0625rem/1 "Bricolage", system-ui, sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; } button:focus-visible { outline:3px solid var(--kiri); outline-offset:2px; }
-  .naita { position:absolute; right:4px; top:4px; height:44px; padding:0 12px; border-radius:12px; background:none; color:var(--tint); font-size:.9375rem; } .naita:hover { background:rgba(26,33,72,.09); } .naita:focus-visible { outline-color:var(--tint); outline-offset:-3px; }
-  .ava { flex:none; height:52px; padding:0 24px; border-radius:16px; background:var(--tech); color:#fff; transition:background .2s; } .ava:hover { background:#a83c0b; } .ava[aria-disabled=true] { background:#8d4a2b; cursor:progress; }
-  #teade { min-height:1.4em; margin-top:8px; font-size:.9375rem; line-height:1.4; font-weight:650; color:var(--viga); } #teade.rahulik { color:var(--kiri); font-weight:500; }
-  .peidus { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  button { border:0; font:700 1.0625rem/1 "Bricolage", system-ui, sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; } button:focus-visible { outline:3px solid var(--kiri); outline-offset:3px; }
+  .google { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:56px; margin-top:.9rem; padding:0 18px; border:2px solid rgba(26,33,72,.62); border-radius:16px; background:#fff; color:var(--tint); transition:border-color .2s; } .google:hover { border-color:var(--tint); } .google[aria-disabled=true] { cursor:progress; opacity:.75; } .google svg { flex:none; width:24px; height:24px; }
+  #teade { min-height:2.8em; margin-top:8px; font-size:.9375rem; line-height:1.4; font-weight:650; color:var(--viga); } #teade.rahulik { color:var(--kiri); font-weight:500; }
   /* Kitsas ekraan: nagu avalehel on suur nimi all ja jutt selle kohal; maapind on kõrgemal, et väli mahuks lumele */
   @media (max-height:480px) and (min-aspect-ratio:1/1) { .maa { height:76%; } }
-  @media (max-aspect-ratio:1/1) { .maa { height:66%; } .tekst { flex-direction:column; align-items:stretch; gap:.5rem; } form { flex:none; max-width:27rem; } h1 { font-size:min(15.6vw, 9rem); } }
-  @media (max-height:640px) and (max-aspect-ratio:1/1) { .maa { height:72%; } .jutt { font-size:.9375rem; line-height:1.36; } label { margin-top:.6rem; } #teade { margin-top:6px; } .tekst { gap:.25rem; bottom:max(3vh, env(safe-area-inset-bottom)); } }
-  @media (max-height:480px) and (min-aspect-ratio:1/1) { .tekst { bottom:3vh; } h1 { font-size:min(9vw, 21vh); } .jutt { font-size:.86rem; line-height:1.3; } label { margin-top:.4rem; font-size:.86rem; } .vali input, .ava { height:46px; } .naita { top:1px; } #teade { margin-top:4px; font-size:.86rem; } }
-  @media (min-width:1700px) and (min-height:800px) { form { flex-basis:30rem; } .vali input, .ava { height:60px; font-size:1.25rem; } .naita { top:8px; font-size:1.0625rem; } .vali input { padding-right:86px; } label, #teade { font-size:1.0625rem; } }
-  @keyframes tous { from { opacity:0; transform:translateY(.32em); } } h1 { animation:tous 1.1s .15s cubic-bezier(.16,.8,.24,1) backwards; } form { animation:tous 1.1s .45s cubic-bezier(.16,.8,.24,1) backwards; }
-  @media (prefers-reduced-motion:reduce) { h1, form { animation:none; } #taust { transition:none; } }
+  @media (max-aspect-ratio:1/1) { .maa { height:66%; } .tekst { flex-direction:column; align-items:stretch; gap:.5rem; } .uks { flex:none; max-width:27rem; } h1 { font-size:min(15.6vw, 9rem); } }
+  @media (max-height:640px) and (max-aspect-ratio:1/1) { .maa { height:72%; } .jutt { font-size:.9375rem; line-height:1.36; } #teade { margin-top:6px; } .tekst { gap:.25rem; bottom:max(3vh, env(safe-area-inset-bottom)); } }
+  @media (max-height:480px) and (min-aspect-ratio:1/1) { .tekst { bottom:3vh; } h1 { font-size:min(9vw, 21vh); } .jutt { font-size:.86rem; line-height:1.3; } .google { min-height:46px; margin-top:.5rem; } #teade { margin-top:4px; font-size:.86rem; } }
+  @media (min-width:1700px) and (min-height:800px) { .uks { flex-basis:30rem; } .google { min-height:64px; font-size:1.25rem; } #teade { font-size:1.0625rem; } }
+  @keyframes tous { from { opacity:0; transform:translateY(.32em); } } h1 { animation:tous 1.1s .15s cubic-bezier(.16,.8,.24,1) backwards; } .uks { animation:tous 1.1s .45s cubic-bezier(.16,.8,.24,1) backwards; }
+  @media (prefers-reduced-motion:reduce) { h1, .uks { animation:none; } #taust { transition:none; } }
 </style>
 </head>
 <body>
@@ -47,52 +41,68 @@
   <svg class="maa" preserveAspectRatio="none" viewBox="0 0 1600 500" aria-hidden="true"><defs><linearGradient id="lumi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aeb6de"/><stop offset=".45" stop-color="#d5dcf0"/><stop offset="1" stop-color="#eef2fb"/></linearGradient></defs><path fill="url(#lumi)" d="M0 226C400 200 1000 252 1600 212V500H0z"/></svg>
   <iframe id="taust" title="Taust" tabindex="-1" aria-hidden="true"></iframe>
   <div class="tekst">
-    <form id="vorm">
-      <p class="jutt">Siin on uue kodulehe kavand. Parooli saad sellelt, kes sulle lingi saatis.</p>
-      <input class="peidus" type="text" name="username" value="pootsman" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
-      <label for="parool">Parool</label>
-      <div class="rida"><div class="vali"><input id="parool" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="teade" required><button class="naita" type="button" aria-pressed="false" aria-label="Näita parooli">Näita</button></div><button class="ava" type="submit">Ava</button></div>
+    <div class="uks">
+      <p class="jutt">Uue kodulehe kavand. Logi sisse ja omanik saab sinu taotluse.</p>
+      <button class="google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M45 24.500c0-1.600-.1-2.700-.4-4H24v7.500h12c-.2 1.900-1.500 4.700-4.400 6.600l6.700 5.200C42.300 36.200 45 30.900 45 24.500z"/><path fill="#34a853" d="M24 46c5.900 0 10.900-2 14.500-5.300l-6.900-5.400c-1.800 1.300-4.300 2.200-7.600 2.200-5.800 0-10.700-3.800-12.500-9.100l-7 5.400C8.100 41 15.500 46 24 46z"/><path fill="#fbbc05" d="M11.500 28.400c-.5-1.400-.7-2.900-.7-4.400s.3-3 .7-4.400l-7.100-5.500C2.900 17.100 2 20.400 2 24s.9 6.900 2.400 9.900z"/><path fill="#ea4335" d="M24 10.500c4.100 0 6.900 1.800 8.500 3.300l6.200-6C34.900 4.200 29.900 2 24 2 15.500 2 8.100 7 4.400 14.100l7.100 5.500C13.300 14.300 18.200 10.500 24 10.500z"/></svg><span>Logi sisse Google’iga</span></button>
       <p id="teade" role="status"><noscript>Lehe avamiseks peab JavaScript olema lubatud.</noscript></p>
-    </form>
+    </div>
     <h1>Pootsman</h1>
   </div>
 </main>
+<script src="../projektid/seaded.js"></script>
 <script>
-/* Kavand on failis leht.bin krüptitult (AES-256-GCM, võti paroolist). Siin lehel parooli ei ole ja seda ei saadeta kuhugi. */
+/* Kavand on failis leht.bin krüptitult (AES-256-GCM). Võti on ainult andmebaasis ja selle saab omanik või inimene, kellele ta on töölaual (/projektid/) loa andnud. Õigusi kontrollivad andmebaasi reeglid (projektid/firestore.rules). */
 (() => {
-  const $ = q => document.querySelector(q), vali = $('#parool'), nupp = $('.ava'), teade = $('#teade'), naita = $('.naita'), MEELES = 'pootsman-voti'; let tootab = false, pakk = null;
-  const utle = (t, rahulik) => { teade.className = rahulik ? 'rahulik' : ''; teade.textContent = t; };
-  const lae = () => pakk = pakk || fetch('leht.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Uint8Array(b)).catch(() => { pakk = null; throw new Error('vork'); });
-  const lahti = (voti, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(16, 28) }, voti, b.subarray(28));
+  const $ = q => document.querySelector(q), nupp = $('.google'), teade = $('#teade'), LEHT = 'pootsman', MEELES = LEHT + '-voti', SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', S = window.TOOLAUA_SEADED;
+  let A, F, auth, db, ootel = null, kell = 0, valmis = false, pakk = null;
+  const utle = (t, rahulik) => { teade.className = rahulik ? 'rahulik' : ''; teade.textContent = t; }, kiri = t => { nupp.lastElementChild.textContent = t; }, kinni = k => { k ? nupp.setAttribute('aria-disabled', 'true') : nupp.removeAttribute('aria-disabled'); };
+  const lae = () => pakk = pakk || fetch('leht.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Uint8Array(b)).catch(() => { pakk = null; throw new Error('vork'); });
+  /** Avab paki võtmega (base64). Tagastab null, kui võti ei sobi. */
+  async function lahti(voti) { const b = await lae(); try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(16, 28) }, await crypto.subtle.importKey('raw', Uint8Array.from(atob(voti), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']), b.subarray(28)); } catch { return null; } }
   function kuva(d) {
-    const n = new DataView(d).getUint32(0, true), pais = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, n)));
+    valmis = true; clearTimeout(kell); const n = new DataView(d).getUint32(0, true), pais = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, n)));
     let k = 4 + n; const html = new TextDecoder().decode(new Uint8Array(d, k, pais.html)); k += pais.html; const pildid = {};
     for (const [f, l] of pais.pildid) { pildid[f] = URL.createObjectURL(new Blob([new Uint8Array(d, k, l)], { type: 'image/webp' })); k += l; }
     window.PILDID = pildid; document.open(); document.write(html.replace(/(["'])14\/([\w.-]+\.webp)\1/g, (m, j, f) => j + pildid[f] + j)); document.close();
   }
-  const votiks = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  $('#vorm').addEventListener('submit', async e => {
-    e.preventDefault(); if (tootab) return; const p = vali.value.trim().toLowerCase().replace(/[\s-]+/g, '-'); if (!p) return; tootab = true; nupp.setAttribute('aria-disabled', 'true'); utle('Avan lehte …', true);
+  const google = () => ootel = ootel || Promise.all(['app', 'auth', 'firestore-lite'].map(n => import(SDK + n + '.js'))).then(([app, a, f]) => { const { emulaator, ...s } = S, r = app.initializeApp(s); A = a; F = f; auth = A.getAuth(r); auth.languageCode = 'et'; db = F.getFirestore(r); if (emulaator) { A.connectAuthEmulator(auth, 'http://127.0.0.1:' + emulaator.auth, { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', emulaator.firestore); window.__t = { A, F, auth, db }; } return auth.authStateReady(); }).catch(e => { ootel = null; throw e; });
+  const keelatud = e => e.code === 'permission-denied', loe = async (...k) => (await F.getDoc(F.doc(db, ...k))).data();
+  /** Vaatab, kas sellel kontol on luba. `kysi`: kui taotlust ei ole, siis saadab selle. */
+  async function vaata(kysi) {
+    clearTimeout(kell); const u = auth.currentUser; if (!u || valmis) return; kiri('Kasuta teist kontot');
     try {
-      if (!window.crypto || !crypto.subtle) throw new Error('vana'); const b = await lae(), alus = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
-      const raw = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b.subarray(0, 16), iterations: 1000000 }, alus, 256), d = await lahti(await votiks(raw), b);
-      try { sessionStorage.setItem(MEELES, btoa(String.fromCharCode(...new Uint8Array(raw)))); } catch {} kuva(d);
-    } catch (v) { tootab = false; nupp.removeAttribute('aria-disabled'); utle(v.message === 'vork' ? 'Lehte ei saanud alla laadida. Kontrolli internetiühendust ja proovi uuesti.' : v.message === 'vana' ? 'See brauser on lehe avamiseks liiga vana.' : 'See parool ei sobi. Proovi uuesti.'); vali.focus(); vali.select(); }
+      let v; try { v = await loe('votmed', LEHT); if (!v) return utle('See leht on töölauaga veel ühendamata.'); } catch (e) { if (!keelatud(e)) throw e; }
+      if (v) { utle('Avan lehte …', true); const d = await lahti(v.voti); if (!d) return utle('Lehe lukk on vahetunud. Omanik peab lehe uuesti ühendama.'); try { sessionStorage.setItem(MEELES, v.voti); } catch {} return kuva(d); }
+      const id = LEHT + '_' + u.uid; let t = await loe('taotlused', id);
+      if (!t) { if (!kysi) return; try { await F.setDoc(F.doc(db, 'taotlused', id), { uid: u.uid, leht: LEHT, nimi: (u.displayName || '').slice(0, 80), epost: u.email, aeg: F.serverTimestamp(), seis: 'ootab' }); } catch (e) { if (keelatud(e)) return utle('See leht ei võta veel taotlusi vastu.'); throw e; } t = { seis: 'ootab' }; }
+      if (t.seis === 'keeldutud') return utle('Omanik ei andnud sellele kontole luba.');
+      utle('Taotlus on saadetud. Kui omanik lubab, avaneb leht siin ise.', true); kell = setTimeout(() => vaata(), document.hidden ? 60000 : 8000);
+    } catch (e) { console.warn(e); if (kysi) utle('Ühendus ei õnnestunud. Kontrolli internetti ja proovi uuesti.'); else kell = setTimeout(() => vaata(), 20000); }
+  }
+  nupp.addEventListener('click', async () => {
+    if (nupp.hasAttribute('aria-disabled')) return; kinni(true);
+    try { if (!auth) { utle('Avan Google’i akna …', true); await google(); } const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await A.signInWithPopup(auth, p); utle('Kontrollin luba …', true); await vaata(true); }
+    catch (e) { if (/popup-closed|cancelled-popup/.test(e.code)) { utle(''); vaata(); } else { console.warn(e); utle(/popup-blocked/.test(e.code) ? 'Brauser ei lubanud Google’i akent avada. Vajuta nuppu uuesti.' : 'Google’iga sisselogimine ei õnnestunud. Proovi uuesti.'); } }
+    kinni(false);
   });
-  naita.addEventListener('click', () => { const n = vali.type === 'password'; vali.type = n ? 'text' : 'password'; naita.textContent = n ? 'Peida' : 'Näita'; naita.setAttribute('aria-label', n ? 'Peida parool' : 'Näita parooli'); naita.setAttribute('aria-pressed', n); vali.focus(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && kell && auth) vaata(); });
   /* Taust on avaleht ise. Selle tekst, kell ja menüü peidetakse enne, kui raam nähtavale tuleb; püstises aknas tõstetakse rebane ja maa kõrgemale, et väli mahuks lumele. */
   const taust = $('#taust');
   function lavasta() {
     taust.addEventListener('load', () => { try {
       const d = taust.contentDocument, k = d.createElement('style'); if (!d.getElementById('rebane')) return;
-      k.textContent = '.tekst,.seis,.menyy,.vari,.varske,[hreflang]{display:none!important} @media (min-aspect-ratio:1/1){.rebane{bottom:29%!important;height:min(46%,86vw)!important}.maa{height:54%!important}} @media (max-height:480px) and (min-aspect-ratio:1/1){.rebane{bottom:44%!important;height:43%!important}.maa{height:76%!important}} @media (max-aspect-ratio:1/1){.rebane{bottom:43%!important;height:min(36%,78vw)!important}.maa{height:66%!important}} @media (max-height:640px) and (max-aspect-ratio:1/1){.rebane{bottom:50%!important;height:min(33%,70vw)!important}.maa{height:74%!important}}';
+      k.textContent = '.tekst,.seis,.menyy,.vari,.varske,.moot,[hreflang]{display:none!important} @media (min-aspect-ratio:1/1){.rebane{bottom:29%!important;height:min(46%,86vw)!important}.maa{height:54%!important}} @media (max-height:480px) and (min-aspect-ratio:1/1){.rebane{bottom:44%!important;height:43%!important}.maa{height:76%!important}} @media (max-aspect-ratio:1/1){.rebane{bottom:43%!important;height:min(36%,78vw)!important}.maa{height:66%!important}} @media (max-height:640px) and (max-aspect-ratio:1/1){.rebane{bottom:50%!important;height:min(33%,70vw)!important}.maa{height:74%!important}}';
       d.head.append(k); taust.contentWindow.dispatchEvent(new Event('resize'));       // rohul ja kõdul on kiri hele, lumel tume: värv tuleb avalehelt
       const varv = () => { const t = d.documentElement.style.getPropertyValue('--tint').trim(), r = document.documentElement.style; if (!t) return; r.setProperty('--kiri', t); r.setProperty('--viga', t === '#1a2148' ? '#97230a' : '#ffd9b8'); }; varv(); setInterval(varv, 2000);
       requestAnimationFrame(() => requestAnimationFrame(() => taust.classList.add('valmis')));
     } catch {} }, { once: true }); taust.src = '../' + location.search;
   }
-  /* Samal kaardil lehte värskendades parooli uuesti ei küsita; kaardi sulgemisel läheb see meelest */
-  (async () => { let m = null; try { m = sessionStorage.getItem(MEELES); } catch {} if (m) { document.body.style.visibility = 'hidden'; try { kuva(await lahti(await votiks(Uint8Array.from(atob(m), c => c.charCodeAt(0))), await lae())); return; } catch (v) { document.body.style.visibility = ''; if (v.message !== 'vork') try { sessionStorage.removeItem(MEELES); } catch {} } } lavasta(); lae().catch(() => {}); if (matchMedia('(pointer: fine)').matches) vali.focus(); })();
+  /* Samal kaardil värskendades avaneb leht kohe; muidu küsib võtme uuesti andmebaasist, nii et tagasi võetud luba enam ei ava */
+  (async () => {
+    let m = null; try { m = sessionStorage.getItem(MEELES); } catch {}
+    if (m) { document.body.style.visibility = 'hidden'; try { const d = await lahti(m); if (d) return kuva(d); sessionStorage.removeItem(MEELES); } catch {} document.body.style.visibility = ''; }
+    lavasta(); if (!window.crypto || !crypto.subtle || !S) { nupp.hidden = true; return utle('See brauser on lehe avamiseks liiga vana.'); } google().then(() => vaata(), () => {});
+  })();
 })();
 </script>
 </body>

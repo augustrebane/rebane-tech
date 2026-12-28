@@ -91,11 +91,23 @@ function naitaKoik() {
 $('jarjestus').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vali(b); jarg = b.dataset.j; naitaKoik(); } }); $('koik').onclick = () => { koik = !koik; naitaKoik(); };
 
 /* ---------- Ligipääs lukus lehtedele ---------- */
+/* Lukus leht on krüptitud pakk (16 B vaba, iv 12 B, AES-256-GCM). Võtme toob omaniku link /projektid/#yhenda=<leht>.<võti>: kui võti pakki avab, läheb see andmebaasi. #-osa serverisse ei jõua. */
+const LUKUS = { pootsman: { nimi: 'Pootsman', v: '#1f5f8b' } }; let yhenda = null;
+{ const m = location.hash.match(/^#yhenda=([a-z]{3,20})\.([\w-]{43})$/); if (m && LUKUS[m[1]]) yhenda = { id: m[1], voti: m[2].replace(/-/g, '+').replace(/_/g, '/') + '=' }; if (/^#yhenda/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+addEventListener('hashchange', () => { if (/^#yhenda/.test(location.hash)) location.reload(); }); // link avati juba lahti oleval töölaual
+async function yhendaLeht() {
+  if (!yhenda) return; const { id, voti: k } = yhenda, U = LUKUS[id]; yhenda = null; teata(`Ühendan lehte „${U.nimi}“ …`);
+  try {
+    const r = await fetch(`/${id}/leht.bin`, { cache: 'no-cache' }); if (!r.ok) throw Error('vork'); const b = new Uint8Array(await r.arrayBuffer());
+    try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(16, 28) }, await crypto.subtle.importKey('raw', Uint8Array.from(atob(k), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']), b.subarray(28)); } catch { return teata('See link ei sobi enam. Küsi uus.'); }
+    await F.setDoc(F.doc(db, 'votmed', id), { ...U, voti: k }); teata(`Leht „${U.nimi}“ on ühendatud.`); $('h-lig').scrollIntoView({ block: 'center' });
+  } catch (e) { e.code ? salvestusviga(e) : teata('Lehte ei saanud ühendada. Ava link uuesti.'); }
+}
 const LUKK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 10V7.500a5 5 0 0 1 10 0V10h1a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 18 21H6a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 6 10zm2.200 0h5.600V7.500a2.800 2.800 0 0 0-5.600 0z"/></svg>';
 function ligipaas() {
   const L = id => lukud.find(l => l.id === id) || { nimi: id, v: '#4a5488' }, T = [...taotlused].sort((a, b) => (a.seis !== 'ootab') - (b.seis !== 'ootab') || b.t - a.t), o = T.filter(t => t.seis === 'ootab').length; $('h-lig').textContent = o ? `${o === 1 ? 'Üks inimene küsib' : o + ' inimest küsivad'} ligipääsu` : 'Ligipääs lukus lehtedele'; $('taotlused').hidden = !T.length;
   $('taotlused').innerHTML = T.map(t => `<li><span class="logo" style="--v:${varv(L(t.leht).v)}" aria-hidden="true">${esc((t.nimi || t.epost || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase())}</span><span><b>${esc(t.nimi || t.epost)}</b><small>${esc(t.epost)}</small><small>${esc(L(t.leht).nimi)}${t.t ? `, ${millal(D(new Date(t.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })))}` : ''}</small></span><span class="teod">${t.seis === 'ootab' ? `<button type="button" class="nupp" data-t="${esc(t.id)}" data-o="keeldutud">Keeldu</button><button type="button" class="nupp pea-nupp" data-t="${esc(t.id)}" data-o="lubatud">Luba</button>` : `<span class="otsus">${t.seis === 'lubatud' ? TEHTUD + 'Lubatud' : 'Keeldusid'}</span><button type="button" class="nupp" data-t="${esc(t.id)}" data-o="">Võta tagasi</button>`}</span></li>`).join('');
-  $('lukud').innerHTML = lukud.map(l => { const k = taotlused.filter(t => t.leht === l.id && t.seis === 'lubatud').length; return `<li><span class="logo" style="--v:${varv(l.v)}">${LUKK}</span><span><b>${esc(l.nimi || l.id)}</b><small>${k ? `ligipääs ${k === 1 ? 'ühel inimesel' : k + ' inimesel'}` : 'ligipääs ainult sinul'}</small></span></li>`; }).join('') || '<li style="grid-template-columns:1fr"><small>Ühtegi lukus lehte ei ole veel ühendatud.</small></li>';
+  $('lukud').innerHTML = lukud.map(l => { const k = taotlused.filter(t => t.leht === l.id && t.seis === 'lubatud').length; return `<li><span class="logo" style="--v:${varv(l.v)}">${LUKK}</span><span><b>${esc(l.nimi || l.id)}</b><small>${k ? `ligipääs ${k === 1 ? 'ühel inimesel' : k + ' inimesel'}` : 'ligipääs ainult sinul'}</small></span>${LUKUS[l.id] ? `<a class="nupp" href="/${l.id}/" aria-label="Ava ${esc(l.nimi)}">Ava</a>` : ''}</li>`; }).join('') || '<li style="grid-template-columns:1fr"><small>Ühtegi lukus lehte ei ole veel ühendatud.</small></li>';
 }
 $('taotlused').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const r = F.doc(db, 'taotlused', b.dataset.t); b.disabled = true; (b.dataset.o ? F.updateDoc(r, { seis: b.dataset.o }) : F.deleteDoc(r)).catch(salvestusviga).finally(() => { b.disabled = false; }); });
 
@@ -154,9 +166,9 @@ const uks = (jutt, viga = '', nupp = true) => { $('laud').hidden = true; $('uks'
 const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['ootab', 'taotlused', 'lukud', 'kaardid', 'vaiksed', 'vordlus', 'tabel', 'summa', 'summa2', 'tana', 'tana2', 'nadal', 'nadal2', 'loe', 'virm']) $(i).replaceChildren(); L.replaceChildren(); };
 /** Kas see konto on omanik, ütleb andmebaas: võõras ei saa ühtegi rida lugeda. */
 async function sees(u) {
-  peata(); if (!u) return uks('See töölaud avaneb ainult omanikule.'); uks('Avan töölauda …', '', false); const minu = f => (...a) => { if (auth.currentUser?.uid === u.uid) f(...a); };
+  peata(); if (!u) return uks(yhenda ? `Logi sisse, siis ühendan lehe „${LUKUS[yhenda.id].nimi}“.` : 'See töölaud avaneb ainult omanikule.'); uks('Avan töölauda …', '', false); const minu = f => (...a) => { if (auth.currentUser?.uid === u.uid) f(...a); };
   try { const s = await F.getDocFromServer(F.doc(db, 'laud', 'projektid')); if (auth.currentUser?.uid !== u.uid) return; laud = s.data() || null; } catch (e) { if (auth.currentUser?.uid !== u.uid) return; if (e.code === 'permission-denied') { await A.signOut(auth); keelatud = true; return uks('See töölaud avaneb ainult omanikule.', 'Sellel kontol ei ole siia ligipääsu. Andmeid ei laaditud.'); } console.warn(e); return uks('See töölaud avaneb ainult omanikule.', 'Andmebaas praegu ei vasta. Proovi varsti uuesti.'); }
-  lae(); $('uks').hidden = true; $('laud').hidden = false; scrollTo(0, 0); naitaKoik(); ligipaas(); joonista(true); const ei = e => { console.warn(e); if (e.code !== 'permission-denied') teata('Ühendus andmebaasiga katkes.'); };
+  lae(); $('uks').hidden = true; $('laud').hidden = false; scrollTo(0, 0); naitaKoik(); ligipaas(); joonista(true); yhendaLeht(); const ei = e => { console.warn(e); if (e.code !== 'permission-denied') teata('Ühendus andmebaasiga katkes.'); };
   let repod = null; lahkud = [
     F.onSnapshot(F.doc(db, 'laud', 'projektid'), minu(s => { laud = s.data() || null; lae(); naitaKoik(); if (lahti && !muudab) { const p = P.find(q => q.id === lahti); p ? ava(p) : L.close(); } const r = JSON.stringify(Object.entries(laud?.p || {}).map(([k, p]) => [k, p.repo, p.haru])); if (r !== repod) { repod = r; github(); } }), ei),
     F.onSnapshot(F.collection(db, 'kulu'), minu(s => { kulu = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); naitaKoik(); }), ei),

@@ -119,6 +119,7 @@ Kaardipilti küsib su seade otse Maa- ja Ruumiametilt, seega näeb amet, millist
 Maa- ja Ruumiamet => Land and Spatial Development Board
 Laen vaatlusi … => Loading sightings …
 Valitud koht => Chosen place
+Valitud maja => Chosen house
 Sinu valitud koht => Your chosen place
 Juhata kohale => Directions
 Täna => Today
@@ -1088,6 +1089,7 @@ Allikad: Politsei- ja Piirivalveamet, Transpordiamet, Päästeamet (varjumiskoha
 Aadressi, kaardile vajutatud koha ja sinu asukoha järgi küsime vastet Maa- ja Ruumiametilt ning maja ja ümbruse ehituste andmeid Ehitisregistrist ja Maa- ja Ruumiametilt, kaardipilt tuleb OpenFreeMapist. Meie sinu aadressi ega asukohta ei salvesta. Sinu aadress jääb meelde ainult sinu brauserisse, kuni vajutad avaandmete lehel „Unusta koht“. Kui oled asukoha lubanud, näitab kaart järgmisel korral su ümbrust ise; loa saad brauseri seadetes tagasi võtta. => For an address, a tapped place or your location, we ask the Land and Spatial Development Board for a match, and the Building Register and the Board for data on the house and nearby construction. The map comes from OpenFreeMap. We do not store your address or location. Your address is remembered only in your browser until you press “Forget this place” on the open data page. If you have allowed location, the map shows your surroundings next time by itself; you can withdraw this in your browser settings.
 Ülevaade => Overview
 Maja ja hind => House and price
+Maja => Housing
 Transport => Transport
 Poed => Shops
 Söök => Food
@@ -1214,7 +1216,7 @@ Plaanis => Planned
 Planeeringud => Plans
 Näitame maju, mis kanti ehitisregistrisse umbes viimase viie aasta jooksul ja mille ehitus on seal lõpetamata. Mõni neist võib juba valmis olla. Vana maja ümberehitust siit ei näe. Enne 2015. aastat tehtud planeeringu toome välja siis, kui selle alal on mõni maja veel pooleli või plaanis. => We show buildings that were entered in the Building Register in about the last five years and are still unfinished there. Some may already be complete. Alterations to old buildings are not shown. A plan made before 2015 is listed only if a building in its area is still under construction or planned.
 Ehitus pooleli => Under construction
-Ehitus plaanis => Planned building
+Uus maja plaanis => New building planned
 Ring raadiusega 1 km => Circle with a radius of 1 km
 Planeering => Plan
 Aadress puudub => No address
