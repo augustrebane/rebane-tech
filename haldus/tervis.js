@@ -16,11 +16,12 @@ async function kontrolliLehti() {
 /** Harud, kus valmis muudatused ootavad avaldamist: mis on seal, aga ei ole veel lehel. */
 const HARUD = ['toolaud', 'arendus'], muudatus = c => ({ id: c.sha, t: Date.parse(c.commit.committer.date), m: c.commit.message.split('\n')[0] });
 const ootavad = () => Promise.all(HARUD.map(h => json(REPO + 'compare/main...' + h).then(d => d.commits.filter(c => c.parents.length < 2).map(c => ({ ...muudatus(c), h })), e => { if (e.message !== '404') throw e; return []; }))).then(R => R.flat().sort((a, b) => b.t - a.t));
+const talletaSeis = () => { try { sessionStorage.setItem('haldus-seis', JSON.stringify(avalik)); } catch { /* jääb ainult mällu */ } };
 /** Küsib avaliku seisu uuesti, kui see on vanem kui 15 minutit. */
 function varskenda(kohe) {
   if (laeb || !kohe && Date.now() - avalik.aeg < KEHTIB) return laeb;
   const osad = { seis: json(TOORES + 'seis.json?' + Date.now()), jooksud: json(REPO + 'actions/workflows/avaandmed.yml/runs?branch=main&per_page=60').then(d => d.workflow_runs.map(r => ({ t: Date.parse(r.created_at), ok: r.conclusion, kaib: r.status !== 'completed' }))), muudatused: json(REPO + 'commits?sha=main&per_page=100').then(d => d.filter(c => c.parents.length < 2).map(muudatus)), ootel: ootavad(), mang: json(REPO + 'commits?sha=main&path=taevaraud&per_page=8').then(d => d.map(muudatus)), kell: json(REPO + 'actions/workflows/kell.yml/runs?per_page=1').then(d => { const r = d.workflow_runs[0]; return { t: r ? Date.parse(r.created_at) : 0, ootab: r?.status === 'waiting', ok: r?.conclusion || '' }; }), teenused: kontrolliTeenuseid(), avaldus: json(REPO + 'actions/runs?branch=main&event=dynamic&per_page=1').then(d => d.workflow_runs[0] && { t: Date.parse(d.workflow_runs[0].updated_at), ok: d.workflow_runs[0].conclusion, kaib: d.workflow_runs[0].status !== 'completed' }), lehed: kontrolliLehti() };
-  return laeb = Promise.allSettled(Object.entries(osad).map(async ([k, l]) => [k, await l])).then(R => { const uus = { aeg: Date.now(), versioon: 2 }; Object.keys(osad).forEach((k, i) => { uus[k] = R[i].status === 'fulfilled' ? R[i].value[1] : null; if (!uus[k]) console.warn(k, R[i].reason); }); avalik = uus; laeb = null; try { sessionStorage.setItem('haldus-seis', JSON.stringify(uus)); } catch { /* jääb ainult mällu */ } naita(); });
+  return laeb = Promise.allSettled(Object.entries(osad).map(async ([k, l]) => [k, await l])).then(R => { const uus = { aeg: Date.now(), versioon: 2 }; Object.keys(osad).forEach((k, i) => { uus[k] = R[i].status === 'fulfilled' ? R[i].value[1] : null; if (!uus[k]) console.warn(k, R[i].reason); }); avalik = uus; laeb = null; talletaSeis(); naita(); kontrolliUuesti(); });
 }
 
 /** Iga andmeosa: {nimi, korras, vana, viga, jutt}. Hilinejad ees. */

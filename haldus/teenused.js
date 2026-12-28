@@ -1,6 +1,6 @@
 'use strict';
 /* Teiste asutuste teenused, millest lehed sõltuvad: kas nad sinu seadmest vastavad. Iga päring on väike ja küsib alati sama kohta (Tartu, Nooruse 9 või avalik näidishoone).
-   Seis: j = vastab, a = aeglane või päringute piir täis, v = ei vasta. Viga loeb alles siis, kui ka teine katse ei õnnestu. */
+   Seis: j = vastab, a = aeglane või päringute piir täis, v = ei vasta. Viga loeb alles siis, kui kolm katset järjest ei õnnestu. */
 const TEENUSED = [
   ['Kaardi põhi', 'kõik kaardid', 'https://tiles.openfreemap.org/styles/positron'],
   ['Aadressiotsing', 'kõik lehed, kus saab aadressi otsida', 'https://inaadress.maaamet.ee/inaadress/gazetteer?address=Nooruse%209%20Tartu&results=1'],
@@ -21,10 +21,15 @@ const TEENUSED = [
   ['Koos mängimine', 'Taevaraud: mäng sõpradega', 'https://taevaraud-default-rtdb.europe-west1.firebasedatabase.app/toad.json', [401]],
 ];
 let koikTeenused = false;
-const kontrolliTeenuseid = () => Promise.all(TEENUSED.map(async ([nimi, kus, u, lukus = []]) => {
+const kontrolliTeenuseid = ainult => Promise.all(TEENUSED.filter(t => !ainult || ainult.includes(t[0])).map(async ([nimi, kus, u, lukus = []]) => {
   const proov = async () => { const t = performance.now(); try { const r = await fetch(typeof u === 'function' ? u() : u, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(15000) }), b = await r.blob(), ms = performance.now() - t, xml = /xml/.test(b.type) && /ExceptionReport/.test((await b.slice(0, 300).text())); return r.status === 429 ? { s: 'a', j: 'päringute piir on ajutiselt täis' } : (r.ok || lukus.includes(r.status)) && b.size && !xml ? { s: ms > 8000 ? 'a' : 'j', j: `vastas ${(ms / 1000).toFixed(1).replace('.', ',')} sekundiga` } : { s: 'v', j: `andis vea ${r.status}` }; } catch { return { s: 'v', j: 'ei vasta' }; } };
-  let r = await proov(); if (r.s === 'v') { await new Promise(ok => setTimeout(ok, 2500)); r = await proov(); } return { nimi, kus, ...r };
+  let r = await proov(); for (const oota of [2500, 9000]) if (r.s === 'v') { await new Promise(ok => setTimeout(ok, oota)); r = await proov(); } return { nimi, kus, ...r };
 }));
+/** Teenus võib korraks vait jääda. Kui mõni ei vasta, küsime ainult seda iga minut uuesti, kuni see jälle töötab. */
+let kordusAeg; function kontrolliUuesti() {
+  clearTimeout(kordusAeg); const halvad = (avalik.teenused || []).filter(t => t.s === 'v').map(t => t.nimi); if (!halvad.length) return;
+  kordusAeg = setTimeout(async () => { if (document.hidden) return kontrolliUuesti(); const R = await kontrolliTeenuseid(halvad); if (avalik.teenused) { avalik.teenused = avalik.teenused.map(t => R.find(r => r.nimi === t.nimi) || t); talletaSeis(); if (R.some(r => r.s !== 'v')) naita(); } kontrolliUuesti(); }, 6e4);
+}
 function teenuseKaart() {
   const T = [...avalik.teenused || []].sort((a, b) => 'vaj'.indexOf(a.s) - 'vaj'.indexOf(b.s)), halvad = T.filter(t => t.s !== 'j').length, naha = koikTeenused ? T : T.slice(0, Math.max(3, halvad));
   return `<section class="kaart"><div class="pr"><h2>Teiste teenused</h2><small>${T.length ? `${T.length - halvad} ${T.length}-st korras` : ''}</small></div><p class="mut">Siit tulevad kaardid ja andmed otse. Kui mõni ei vasta, on viga seal, mitte sinu lehel.</p>${T.length ? naha.map(t => `<div class="r"><div><b>${t.nimi}</b><small>${esc(t.j)}. ${esc(t.kus)}</small></div>${t.s === 'v' ? markus('vig', 'Ei vasta') : t.s === 'a' ? markus('hil', 'Aeglane') : markus('ok', 'Korras')}</div>`).join('') + (T.length > Math.max(3, halvad) ? `<div class="teod"><button type="button" class="nupp lai" data-s="teenused">${koikTeenused ? 'Näita vähem' : `Näita kõiki ${T.length}`}</button></div>` : '') : `<p class="jutt">${avalik.aeg ? 'Kontroll ei õnnestunud.' : 'Kontrollin …'}</p>`}</section>`;
