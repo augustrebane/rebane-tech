@@ -184,7 +184,7 @@ function kaart(lend) {
 }
 function joonista(keri = false) {
   LOETELU.length = 0; const s = document.querySelector('.sisu'), y = s.scrollTop; if (jagu === 'transport') liinid(nyyd); if (jagu === 'maja') vanused(nyyd); $('info').innerHTML = OSA[jagu](nyyd); s.scrollTop = keri ? 0 : y; if (jagu === 'maja' && nyyd.hind?.lugu) hinnaOsuti(nyyd.hind.lugu); if (jagu === 'ulevaade') { tabel(); $('lisa').onclick = lisa; } const u = $('uuesti'); if (u) u.onclick = () => { delete nyyd.ehitus; joonista(); ehitused(siin, jrk); };
-  for (const b of $('jaod').children) { const see = b.dataset.jagu === jagu; b.setAttribute('aria-pressed', see); if (see && keri) $('jaod').scrollTo({ left: b.offsetLeft - ($('jaod').clientWidth - b.offsetWidth) / 2, behavior: rahulik.matches ? 'auto' : 'smooth' }); }
+  for (const b of $('jaod').children) { const see = b.dataset.jagu === jagu; b.setAttribute('aria-pressed', see); if (see && keri) $('jaod').scrollTo({ left: b.offsetLeft - $('jaod').firstChild.offsetLeft, behavior: rahulik.matches ? 'auto' : 'smooth' }); }
 }
 function vali(k) { liin = null; liine = 8; jagu = k; jata('jagu', k); joonista(true); leheKoht(1); kaart(true); }
 function naita(a, lend = true) {
@@ -238,7 +238,7 @@ function tabel() {
   H = varju.read; K = kool.read; W = vesi.read; L = suplus.read; T = lahti(kant.peatused, 6); T.paev = kant.paev; S = Object.fromEntries(Object.entries(kant.kohad).map(([k, v]) => [k, lahti(v, 3)])); V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4);
   $('seis').textContent = `Vargused ${kp(V.alates)}–${kp(V.kuni)}, õnnetused kuni ${kp(O.kuni)}, vesi kuni ${kp(vesi.kuni)}, poed ja teenused ${kp(kant.seis)}. ${nf(V.ruuduta, 1)}% vargustest on andmetes ilma kohata ja neid siin ei ole.`;
   $('jaod').innerHTML = JAOD.map(([k, n, i, v]) => `<button type="button" data-jagu="${k}" style="--v:${v}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[i]}</svg>${n}</button>`).join('');
-  $('jaod').addEventListener('click', e => { const b = e.target.closest('[data-jagu]'); if (b) vali(b.dataset.jagu); }); $('jaod').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('jaod').scrollLeft += e.deltaY; } }, { passive: false });
+  $('jaod').addEventListener('click', e => { const b = e.target.closest('[data-jagu]'); if (b) vali(b.dataset.jagu); }); $('jaod').addEventListener('wheel', e => { if ($('jaod').scrollWidth > $('jaod').clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('jaod').scrollLeft += e.deltaY; } }, { passive: false }); $('jaod').addEventListener('scroll', e => { const j = e.currentTarget; j.classList.toggle('lopus', j.scrollLeft > 8 && j.scrollLeft + j.clientWidth >= j.scrollWidth - 8); }, { passive: true });
   $('info').addEventListener('click', e => { const b = e.target.closest('button'), D = b?.dataset; if (!b) return; if (D.jagu) vali(D.jagu); else if (D.i) vaatle(LOETELU[+D.i]); else if (D.liin) avaLiin(D.liin); else if ('liinid' in D) avaLiin(null); else if (D.siht) avaLiin(liin.k, +D.siht); else if ('liine' in D) { liine += 30; joonista(); kaart(false); } else if ('koikpeatused' in D) { liin.koik = true; joonista(); } });
   const kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); naita(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); naita(k); });
