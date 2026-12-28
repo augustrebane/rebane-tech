@@ -137,7 +137,7 @@ const varguseHinnang = r => { const t = V.tavaline[r.a.kov]?.[r.v.k === 500 ? 0 
 const OSA = {
   ulevaade(r) {
     const e = r.ehr, b = r.peatus[0], t = varguseHinnang(r), E = r.ehitus;
-    return `<ul class="read">${rida('maja', e?.aasta ? `Maja aastast ${e.aasta}` : hindTekst(r.hind, e?.tyyp) || 'Maja ja hind', `${loetle(e?.algus)} ${loetle(e?.aasta && hindTekst(r.hind, e.tyyp), e?.tyyp !== 'eramu' && viisTekst(r.hind))}`.trim() || 'Maja andmed ja kandi hinnad.')}
+    return `<ul class="read">${rida('maja', e?.aasta ? `Maja aastast ${e.aasta}` : e?.reg ? 'Maja aasta teadmata' : hindTekst(r.hind, e?.tyyp) || 'Maja ja hind', `${loetle(e?.algus)} ${loetle((e?.aasta || e?.reg) && hindTekst(r.hind, e.tyyp), e?.tyyp !== 'eramu' && viisTekst(r.hind))}`.trim() || 'Maja andmed ja kandi hinnad.')}
     ${rida('transport', b ? `Peatus ${vm(b.d)}` : 'Peatust lähedal ei ole', b ? `${esc(b.n)}, tööpäeval ${mitu(b.v, 'väljumine', 'väljumist')}.` : lah(r.rong, 'Rongipeatuseni') + '.')}
     ${rida('poed', `Toidupood ${vm(r.pood[0].d)}`, `${esc(r.pood[0].n)}. ${poode(r)}`)}
     ${rida('lapsed', `Kool ${vm(r.kool[0].d)}`, loetle(lah(r.lasteaed, 'Lasteaed')))}
@@ -152,7 +152,7 @@ const OSA = {
     return (eramu ? vastus(`${nf(M.h)} €`, `Selle hinnaga müüdi viimase aasta jooksul tavaliselt eramu koos maaga: ${esc(M.koht)}, ${mitu(M.n, 'tehing', 'tehingut')}.${k ? ` Korteri ruutmeeter maksab siinkandis ${nf(k.h)} €.` : ''}`) : k ? vastus(`${nf(k.h)} € ruutmeetri eest`, `Selle hinnaga müüdi viimase aasta jooksul tavaliselt korter: ${esc(k.koht)}, ${mitu(k.n, 'tehing', 'tehingut')}.${h.kov ? ` ${esc(a.kov)}: ${nf(h.kov)} €.` : ''}${sama ? ` Sama vanades majades (${AJANIMI[i]}) ${nf(sama)} €.` : ''}`) : D ? vastus('Korterite hinda ei ole', 'Siinkandis müüdi aasta jooksul alla viie korteri, nii vähese puhul amet hinda ei avalda.') : '')
       + (k && k.v.filter(Boolean).length > 1 ? `<h2>${eramu ? 'Korteri ruutmeetri hind maja vanuse järgi' : 'Hind maja vanuse järgi'}</h2><table class="hinnaread ajajargud"><tbody>${k.v.map((v, j) => v ? `<tr${j === i ? ' class="see"' : ''}><th scope="row">${AJANIMI[j]}</th><td><s style="--w:${v / max};background:${ajaVarv(j)}"></s></td><td>${nf(v)} €</td></tr>` : '').join('')}</tbody></table><p class="mut">Samad värvid on majadel kaardil. Vajuta majale, siis näed selle aastat.</p>` : '')
       + ehitusOsa(r) + hinnaOsa(r) + (M && !laeb && (!e?.tyyp || e.tyyp === 'muu' && !k) ? fakt('kula', '#51407a', `${nf(M.h)} €`, `maksis tavaliselt eramu koos maaga: ${esc(M.koht)}, ${mitu(M.n, 'tehing', 'tehingut')} aastaga.`) : '')
-      + (e ? fakt('kodu', '#6a4fa0', e.aasta || 'See maja', `${e.aasta ? 'on aasta, mil maja esimest korda kasutusele võeti. ' : ''}${esc(e.algus)}.${e.read.length ? ' ' + esc(e.read.join(' ')) : ''}`) : r.ehr === undefined && a.maja ? '<p class="mut">Küsin maja andmeid ehitisregistrist …</p>' : '')
+      + (e ? fakt('kodu', '#6a4fa0', e.aasta || (e.reg ? 'Aasta teadmata' : 'See maja'), `${e.aasta ? 'on aasta, mil maja esimest korda kasutusele võeti. ' : e.reg ? `Registris on aasta ${e.reg}, aga sama aasta on seal väga paljudel naabritel. Tegelik vanus on ilmselt teine. ` : ''}${esc(e.algus)}.${e.read.length ? ' ' + esc(e.read.join(' ')) : ''}`) : r.ehr === undefined && a.maja ? '<p class="mut">Küsin maja andmeid ehitisregistrist …</p>' : '')
       + veeOsa(r)
       + (a.asula && !a.asula.endsWith('linnaosa') ? fakt('kula', '#2c5a3f', esc(a.asula), `<a href="../kula/#${encodeURIComponent(a.asula + '|' + a.kov)}">Kust see nimi tuli?</a>`) : '') + (D ? `<p class="mut">Hind on piirkonna tehingute mediaan, mitte selle maja hind. Tehingud ${kp(D.alates)}–${kp(D.kuni)}.</p>` : '') + lingid(['majad', 'paike', 'vanad', 'maasees']);
   },
@@ -216,7 +216,8 @@ async function maja(a, nr) {
     const N = k => ehrNait(E, k), mark = ehrMark(E);
     const m2 = +F.suletud_netopind, k = +F.maxKorrusteArv, aasta = /^\d{4}$/.test(M.esmaneKasutus) && +M.esmaneKasutus, liik = (M.kaosIdTxt || M.nimetus || '').replace(/^Muu kolme või enama korteriga elamu$/, 'Kortermaja');
     const read = [N('KONS_KKONSTR') && `Kandev osa: ${N('KONS_KKONSTR')}.`, N('KONS_KATUS') && `Katus: ${N('KONS_KATUS')}.`, N('TEHNO_SOOJUSA') && `Küte: ${N('TEHNO_SOOJUSA')}.`, mark && `Energiamärgis ${mark}.`, /mälestis/.test(N('EHITIS_MALESTIS')) && 'Maja on kultuurimälestis.'].filter(Boolean);
-    const algus = [liik, k > 0 && `${k} ${k === 1 ? 'korrus' : 'korrust'}`, m2 > 0 && `${nf(m2)} m²`].filter(Boolean).join(', '); if (algus || aasta) e = { aasta, algus, read, tyyp: majaLiik((M.kaosIdTxt || M.nimetus || '').trim()) };
+    const algus = [liik, k > 0 && `${k} ${k === 1 ? 'korrus' : 'korrust'}`, m2 > 0 && `${nf(m2)} m²`].filter(Boolean).join(', '); await laeTaide(); const kahtlane = aasta && taideAasta(aasta, ['', a.kov, a.asula]); // sama aasta väga paljudel naabritel on registris hiljem täidetud, sama kontroll on lehel „Majade vanus"
+    if (algus || aasta) e = { aasta: kahtlane ? 0 : aasta, reg: kahtlane ? aasta : 0, algus, read, tyyp: majaLiik((M.kaosIdTxt || M.nimetus || '').trim()) };
   } catch { /* lisainfo, leht töötab ka ilma */ }
   if (nr !== jrk) return; nyyd.ehr = e; if (jagu === 'maja' || jagu === 'ulevaade') joonista();
 }

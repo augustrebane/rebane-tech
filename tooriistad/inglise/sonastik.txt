@@ -1609,6 +1609,9 @@ Maa- ja Ruumiameti hoonete andmed praegu ei vasta. Kaart ja otsing töötavad ed
 Laen maju … => Loading houses …
 Vali koht, kus on maju, või liiguta kaarti ja vajuta mõnele majale. => Choose a place with houses, or move the map and tap a house.
 Aasta teadmata => Year unknown
+Maja aasta teadmata => Year of the house unknown
+Registris on aasta => The register says
+, aga sama aasta on seal väga paljudel naabritel. Tegelik vanus on ilmselt teine. => , but very many neighbours have the same year there. The real age is probably different.
 on aasta, mil maja aadressil => is the year when the house at
 esimest korda kasutusele võeti. => was first taken into use.
 . Ülejäänud on kaardil hallid. => . The rest are grey on the map.
