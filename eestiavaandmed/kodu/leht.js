@@ -8,13 +8,14 @@ Object.assign(IKOON, {
   laps: '<path fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM8.700 9a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800zm6.600 0a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800zM7 14a5.300 5.300 0 0 0 10 0z"/>',
   apteek: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>', arst: '<path fill-rule="evenodd" d="M12 21C5 15.500 2.500 12 2.500 8.500A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.500C21.500 12 19 15.500 12 21zM11 8v2.500H8.500v2H11V15h2v-2.500h2.500v-2H13V8z"/>',
   pakk: '<path d="M12 2l9 4.300-3.600 1.800L8.500 3.700zM6.500 4.700l8.900 4.400L12 10.700 3 6.300zM2.500 8l8.500 4.200V22l-8.500-4.300zm19 0v9.700L13 22v-9.800z"/>',
+  mang: '<path d="M11 3h2v2.200L20.500 21h-2.400L13 10v7h-2v-7L5.900 21H3.500L11 5.200zM9 17h6v2H9z"/>', raamat: '<path d="M11 6C9 4.500 6 4 2.500 4v14c3.500 0 6.500.5 8.500 2zm2 0c2-1.500 5-2 8.500-2v14c-3.500 0-6.500.5-8.500 2z"/>', sport: '<path d="M1.500 10.500h2V7H7v4h10V7h3.500v3.500h2v3h-2V17H17v-4H7v4H3.500v-3.500h-2z"/>', kultuur: '<path fill-rule="evenodd" d="M3 5h18v4.500a2.500 2.500 0 0 0 0 5V19H3v-4.500a2.500 2.500 0 0 0 0-5zm9 2.500l-1.300 3h-3l2.300 2-.9 3.200L12 14l2.900 1.700-.9-3.200 2.300-2h-3z"/>',
   kraana: '<path fill-rule="evenodd" d="M10 2h2v3h9v3h-3v4h-2V8h-4v11h2v3H6v-3h4V8H7v2H3V5h7z"/>', plaan: '<path fill-rule="evenodd" d="M4 3h11l5 5v13H4zm3 4v2h5V7zm0 5v2h10v-2zm0 4.500v2h10v-2z"/>', euro: '<path d="M18.500 5.300l-1.700 2.200A5 5 0 0 0 9.700 9.500H15l-.8 2H9v1h4.900l-.8 2H9.700a5 5 0 0 0 7.100 2l1.700 2.200A8 8 0 0 1 6.700 14.500H4l.8-2h1.400v-1H4l.8-2h1.900a8 8 0 0 1 11.800-4.200z"/>', kirves: '<path d="M12 2l6 8h-3l4.500 6H13v6h-2v-6H4.500L9 10H6z"/>',
 });
 /* Teemad: võti, nimi nupul, ikoon ja värv, mis on ka märkidel */
-const JAOD = [['ulevaade', 'Ülevaade', 'koik', '#2f3f8f'], ['maja', 'Maja', 'kodu', '#6a4fa0'], ['transport', 'Transport', 'buss', '#0a66a8'], ['poed', 'Poed', 'pood', '#1f7a3d'], ['lapsed', 'Lapsed', 'laps', '#0a4fa8'], ['teenused', 'Teenused', 'apteek', '#b3263f'], ['vaba', 'Suplus', 'suplus', '#0f6f6a'], ['turva', 'Turvalisus', 'lukk', '#a63a2b'], ['tulevik', 'Tulevik', 'kraana', '#9a4a12']];
+const JAOD = [['ulevaade', 'Ülevaade', 'koik', '#2f3f8f'], ['maja', 'Maja', 'kodu', '#6a4fa0'], ['transport', 'Transport', 'buss', '#0a66a8'], ['poed', 'Poed', 'pood', '#1f7a3d'], ['lapsed', 'Lapsed', 'laps', '#0a4fa8'], ['teenused', 'Teenused', 'apteek', '#b3263f'], ['vaba', 'Vaba aeg', 'sport', '#0f6f6a'], ['turva', 'Turvalisus', 'lukk', '#a63a2b'], ['tulevik', 'Tulevik', 'kraana', '#9a4a12']];
 const JAGU = Object.fromEntries(JAOD.map(j => [j[0], { nimi: j[1], ikoon: j[2], varv: j[3] }]));
 /* Kohaliigid: ikoon, nimi ainsuses */
-const LIIK = { pood: ['pood', 'Toidupood'], lasteaed: ['laps', 'Lasteaed'], kool: ['kool', 'Kool'], apteek: ['apteek', 'Apteek'], arst: ['arst', 'Perearst'], pakk: ['pakk', 'Pakiautomaat'], suplus: ['suplus', 'Supluskoht'], peatus: ['buss', 'Peatus'], rong: ['rong', 'Rongipeatus'], vari: ['vari', 'Varjumiskoht'] };
+const LIIK = { pood: ['pood', 'Toidupood'], lasteaed: ['laps', 'Lasteaed'], kool: ['kool', 'Kool'], apteek: ['apteek', 'Apteek'], arst: ['arst', 'Perearst'], pakk: ['pakk', 'Pakiautomaat'], mang: ['mang', 'Mänguväljak'], sport: ['sport', 'Spordikoht'], raamat: ['raamat', 'Raamatukogu'], kultuur: ['kultuur', 'Kultuurimaja'], suplus: ['suplus', 'Supluskoht'], peatus: ['buss', 'Peatus'], rong: ['rong', 'Rongipeatus'], vari: ['vari', 'Varjumiskoht'] };
 const SOIDUK = { b: 'buss', t: 'tramm', r: 'rong', l: 'laev' };
 let vordlus = []; try { vordlus = JSON.parse(sessionStorage.getItem('vordlus')) || []; jagu = JAGU[sessionStorage.getItem('jagu')] ? sessionStorage.getItem('jagu') : jagu; } catch { /* salvestus keelatud */ }
 const sama = a => z => z.t === a.t && (z.x === undefined || z.x === a.x);
@@ -89,7 +90,7 @@ function arvuta(a) {
   const o = O.read.filter(p => p[2] > O.aasta - 5 && Math.hypot(p[0] - a.x, p[1] - a.y) <= 500), r = { a, v: vargused(a.x, a.y), o, oj: o.filter(p => p[4] & 3).length, h: lahimad(H, a, 2)[0], w: veed(a), hind: hinnad(a) };
 
   r.suplus = L.map(s => ({ liik: 'suplus', n: s.n, x: s.xy[0], y: s.xy[1], d: Math.hypot(s.xy[0] - a.x, s.xy[1] - a.y) })).sort((p, q) => p.d - q.d).slice(0, 5);
-  for (const k of ['pood', 'kool', 'lasteaed', 'apteek', 'arst', 'pakk']) r[k] = leia(k, a);
+  for (const k of ['pood', 'kool', 'lasteaed', 'apteek', 'arst', 'pakk', 'sport', 'raamat', 'kultuur', 'mang']) r[k] = leia(k, a); r.mang = r.mang.filter(z => z.d <= 5000);
   r.peatus = peatused(a, 1000); if (!r.peatus.length) r.peatus = peatused(a, 12000).slice(0, 3); r.rong = peatused(a, 40000, true).slice(0, 2);
   return r;
 }
@@ -100,7 +101,7 @@ const LOETELU = [];
 const kirje = (z, lisa = '', paremal = '') => { const i = LOETELU.push(z) - 1; return `<li><button type="button" data-i="${i}"><b>${esc(z.n)}</b><small>${vm(z.d)}${jalgsi(z.d)}${lisa ? `<br>${lisa}` : ''}</small>${paremal ? `<u>${paremal}</u>` : ''}</button></li>`; };
 /** Koht, mille hüpikaken on kaardil lahti; paneelis on sama koha rida esile tõstetud. Kaardikihi objekt viitab kohale numbriga `o`. */
 let esil = null; const KOHAD = [], kohaViit = z => z.viit ??= KOHAD.push(z) - 1, esilega = (L, R) => esil && R.includes(esil) && !L.includes(esil) ? [...L, esil] : L;
-const TEEMA = { peatus: 'transport', pood: 'poed', kool: 'lapsed', lasteaed: 'lapsed', apteek: 'teenused', arst: 'teenused', suplus: 'vaba' };
+const TEEMA = { peatus: 'transport', pood: 'poed', kool: 'lapsed', lasteaed: 'lapsed', apteek: 'teenused', arst: 'teenused', suplus: 'vaba', sport: 'vaba', raamat: 'vaba', kultuur: 'vaba', mang: 'lapsed' };
 /** Esil oleva koha rida: ülevaates teema rida, liini vaates peatus, turvalisuse all õnnetuste või varjumiskoha lõik, mujal loendi rida. */
 const esilRida = () => { const q = v => $('info').querySelector(v); if (!esil) return null; if (esil.peatusNr >= 0) return q(`[data-p="${esil.peatusNr}"]`); if (jagu === 'ulevaade') return q(`[data-jagu="${TEEMA[esil.liik]}"]`); if (jagu === 'turva') return [...$('info').querySelectorAll('.fakt')].at(esil.liik === 'vari' ? -1 : 0); const i = LOETELU.indexOf(esil); return i < 0 ? null : q(`[data-i="${i}"]`); };
 function margista(keri) {
@@ -113,6 +114,8 @@ function margista(keri) {
 function esile(z) { if (!z) return; esil = z; hypik.on('close', () => { if (esil === z) { esil = null; margista(); } }); if (!esilRida()) joonista(); margista(true); }
 /** Kaugemaid kui 10 km näitab ainult siis, kui lähemal on alla kolme. */
 const loend = (pea, R, n, tyhi, f = kirje) => `<h2>${pea}</h2>${R.length ? `<ul class="kohad">${esilega(R.filter((z, i) => i < 3 || z.d <= 10000).slice(0, n), R).map(z => f(z)).join('')}</ul>` : `<p class="mut">${tyhi}</p>`}`;
+/** Osa, mida ei näita, kui kohti ei ole. */
+const kohaOsa = (pea, R, n) => R.length ? loend(pea, R, n, '') : '';
 const vastus = (suur, vaike = '') => `<p class="suur">${suur}${vaike ? `<small>${vaike}</small>` : ''}</p>`;
 const lingid = L => `<div class="lingid">${siia(siin, L)}</div>`;
 /** Väikseid poode kontrollitud nimekirjades ei ole, seega on poode vähemalt nii palju. */
@@ -120,6 +123,8 @@ const poode = r => { const n = kilomeetris(r.pood); return n ? `Kilomeetri raadi
 const lah = (R, tekst) => R[0] ? `${tekst} ${vm(R[0].d)}` : '';
 /** Ülevaate rida: teema tähtsaim teadmine, vajutus avab teema. */
 const rida = (k, suur, vaike, klass = '') => `<li><button type="button" data-jagu="${k}" style="--v:${JAGU[k].varv}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[JAGU[k].ikoon]}</svg></i><span><b class="${klass}">${suur}</b><small>${vaike}</small></span><svg class="edasi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>`;
+/** Vaba aja lühikokkuvõte: lähim spordikoht ees, siis muu. */
+const vabaPea = r => r.sport[0] ? [`Spordikoht ${vm(r.sport[0].d)}`, loetle(lah(r.raamat, 'Raamatukogu'), lah(r.kultuur, 'kultuurimaja'), lah(r.suplus, 'supluskoht'))] : [`Supluskoht ${vm(r.suplus[0].d)}`, esc(r.suplus[0].n) + '.'];
 const loetle = (...L) => { const t = L.filter(Boolean).join(', '); return t && t[0].toUpperCase() + t.slice(1) + '.'; };
 /** Korteri hinna muutus viie aastaga; vähese müügi puhul seda ülevaates ei näita, sest hind kõigub palju. */
 const viisTekst = h => { const v = h?.lugu && kaik(h.lugu).find(q => q[0] === +D.kuni.slice(0, 4) - 5); return v && h.lugu.n >= 60 && `hind viie aastaga ${muutus(h.lugu.h, v[1])}`; };
@@ -135,7 +140,7 @@ const OSA = {
     ${rida('poed', `Toidupood ${vm(r.pood[0].d)}`, `${esc(r.pood[0].n)}. ${poode(r)}`)}
     ${rida('lapsed', `Kool ${vm(r.kool[0].d)}`, loetle(lah(r.lasteaed, 'Lasteaed')))}
     ${rida('teenused', `Apteek ${vm(r.apteek[0].d)}`, loetle(lah(r.arst, 'Perearst'), lah(r.pakk, 'pakiautomaat')))}
-    ${rida('vaba', `Supluskoht ${vm(r.suplus[0].d)}`, esc(r.suplus[0].n) + '.')}
+    ${rida('vaba', ...vabaPea(r))}
     ${rida('turva', mitu(r.v.kokku, 'vargus', 'vargust'), `Kahe aastaga ${r.v.k === 500 ? '500 × 500 m' : '1 × 1 km'} ruudus${t.t != null ? `, mujal tavaliselt ${nf(t.t)}` : ''}. ${mitu(r.o.length, 'liiklusõnnetus', 'liiklusõnnetust')} viie aastaga.`, t.palju ? 'palju' : '')}
     ${rida('tulevik', E ? E.viga ? 'Mis siia tuleb?' : E.pooleli.length ? `${mitu(E.pooleli.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole' : 'Vaatan ehitusi …', E && !E.viga ? `Kilomeetri raadiuses. ${loetle(E.plaanis.length && `Plaanis on ${mitu(E.plaanis.length, 'maja', 'maja')}`, `planeeringuid ${nf(E.plaanid.length)}`)}` : 'Ehitusregister ja planeeringud.')}</ul>
     <button type="button" id="lisa" class="nupp vaikne vordle">${vordlus.some(sama(siin)) ? 'Võrdluses' : 'Lisa võrdlusse'}</button><div id="vordlus"></div><h2 class="veel">Veel selle koha kohta</h2>${lingid(['vanad', 'fotod', 'majad', 'paike', 'maasees', 'maapind', 'vaade', 'loomad', 'parand', 'oo', 'virmalised', 'saared'])}`;
@@ -157,9 +162,10 @@ const OSA = {
       + liinideOsa(r) + loend('Peatused', b, 4, 'Lähedal peatusi ei ole.', soit) + loend('Rong', r.rong, 2, '40 km raadiuses rongipeatust ei ole.', soit) + `<p class="mut">Väljumised on tavalise tööpäeva sõiduplaanist, ${kp(T.paev)}, mõlemad suunad kokku.</p>`;
   },
   poed: r => vastus(`Toidupood ${vm(r.pood[0].d)}`, poode(r)) + loend('Lähimad toidupoed', r.pood, 8, '') + '<p class="mut">Näitame Coopi, Grossi, Lidli, Maxima, Rimi ja Selveri poode. Väiksemaid poode siin ei ole, sest nende andmeid me ei saanud kinnitada.</p>',
-  lapsed: r => vastus(`Kool ${vm(r.kool[0].d)}`, loetle(lah(r.lasteaed, 'Lasteaed'))) + loend('Koolid', r.kool, 3, '') + lingid(['koolitee']) + loend('Lasteaiad', r.lasteaed, 5, '') + '<p class="mut">Näitame koole ja lasteaedu, mille asukohta kinnitab haridus- või ehitisregister. Mõni kool või lasteaed võib seetõttu puududa.</p>',
-  teenused: r => vastus(`Apteek ${vm(r.apteek[0].d)}`, loetle(lah(r.arst, 'Perearst'), lah(r.pakk, 'pakiautomaat'))) + loend('Apteegid', r.apteek, 3, '') + loend('Perearstid', r.arst, 3, '') + loend('Pakiautomaadid', r.pakk, 4, '') + '<p class="mut">Pakiautomaatidest näitame Omniva ja Smartposti omi.</p>',
-  vaba: r => vastus(`Supluskoht ${vm(r.suplus[0].d)}`, esc(r.suplus[0].n) + '.') + loend('Lähimad supluskohad', r.suplus, 5, '') + lingid(['suplus', 'matk', 'loomad', 'parand']),
+  lapsed: r => vastus(`Kool ${vm(r.kool[0].d)}`, loetle(lah(r.lasteaed, 'Lasteaed'))) + loend('Koolid', r.kool, 3, '') + lingid(['koolitee']) + loend('Lasteaiad', r.lasteaed, 5, '') + kohaOsa('Mänguväljakud', r.mang, 4) + `<p class="mut">${r.mang.length ? 'Mänguväljakute andmed on Tartu linnalt.' : 'Mänguväljakuid näitame praegu ainult Tartus, sest mujal me ajakohaseid andmeid ei saanud.'}</p>` + '<p class="mut">Näitame koole ja lasteaedu, mille asukohta kinnitab haridus- või ehitisregister. Mõni kool või lasteaed võib seetõttu puududa.</p>',
+  teenused: r => vastus(`Apteek ${vm(r.apteek[0].d)}`, loetle(lah(r.arst, 'Perearst'), lah(r.pakk, 'pakiautomaat'))) + loend('Apteegid', r.apteek, 3, '') + loend('Perearstid', r.arst, 3, '') + loend('Pakiautomaadid', r.pakk, 4, '') + '<p class="mut">Pakiautomaatidest näitame Omniva, Smartposti ja Venipaki (ka uDrop) omi. DPD andmeid me ei saanud kinnitada.</p>',
+  vaba: r => vastus(...vabaPea(r)) + kohaOsa('Sport', r.sport, 6) + kohaOsa('Raamatukogud', r.raamat, 3) + kohaOsa('Kultuuri- ja külamajad', r.kultuur, 3) + loend('Supluskohad', r.suplus, 3, '')
+    + (S.seisud?.raamat ? `<p class="mut">Spordikohad on Eesti spordiregistrist: need, mille andmeid on uuendatud alates ${kp(S.seisud.sport)}. Kooli saal või staadion ei pruugi olla kõigile avatud.</p><p class="mut">Raamatukogud ja kultuurimajad on Maa- ja Ruumiametilt, seis ${kp(S.seisud.raamat)}.</p>` : '') + lingid(['suplus', 'matk', 'loomad', 'parand']),
   turva(r) {
     const v = r.v, { t, palju } = varguseHinnang(r);
     return vastus(`<span class="${palju ? 'palju' : ''}">${mitu(v.kokku, 'vargus', 'vargust')}</span>`, `Selles ${v.k === 500 ? '500 × 500 m' : '1 × 1 km'} ruudus kahe aastaga.${t != null ? ` ${esc(r.a.kov)}: elamutega ruudus on neid tavaliselt ${nf(t)}.` : ''}`) + (v.kokku ? `<div class="kolm"><div><b>${nf(v.kodu)}</b>kodust, keldrist või trepikojast</div><div><b>${nf(v.ratas)}</b>jalgratast või mopeedi</div><div><b>${nf(v.muu)}</b>mujalt</div></div>` : '')
@@ -173,9 +179,9 @@ const OSA = {
 };
 /* ---- Kaart: iga teema näitab oma kohti ---- */
 const KAARDIL = { ulevaade: r => ({ mark: [r.peatus[0], r.pood[0], r.kool[0], r.lasteaed[0], r.apteek[0], r.arst[0], r.suplus[0].d < 3000 && r.suplus[0]].filter(z => z && z.d < 6000) }), maja: () => ({ mark: [] }), transport: r => ({ mark: liinOn(r) ? [] : [...r.peatus.slice(0, 4), ...r.rong.slice(0, 1).filter(z => z.d < 5000)] }),
-  poed: r => ({ mark: r.pood.slice(0, 5), tapid: r.pood.slice(5) }), lapsed: r => ({ mark: [...r.kool.slice(0, 3), ...r.lasteaed.slice(0, 4)] }), teenused: r => ({ mark: [...r.apteek.slice(0, 2), ...r.arst.slice(0, 2), ...r.pakk.slice(0, 3)] }), vaba: r => ({ mark: r.suplus.slice(0, 3) }), turva: r => ({ mark: [{ ...r.h, liik: 'vari' }], ruut: true }), tulevik: r => ({ mark: [], alad: r.ehitus && !r.ehitus.viga }) };
-const LIIGIVARV = { peatus: '#0a66a8', rong: '#3c4a9a', pood: '#1f7a3d', kool: '#0a4fa8', lasteaed: '#b0610a', apteek: '#b3263f', arst: '#8a2f8f', pakk: '#6b5a12', suplus: '#0b6e84', vari: '#3c5c46' };
-const margiNimi = z => z.liik === 'vari' ? 'Varjumiskoht: ' + z.n : z.n.startsWith(LIIK[z.liik][1]) ? z.n : `${LIIK[z.liik][1]}: ${z.n}`;
+  poed: r => ({ mark: r.pood.slice(0, 5), tapid: r.pood.slice(5) }), lapsed: r => ({ mark: [...r.kool.slice(0, 3), ...r.lasteaed.slice(0, 4), ...r.mang.slice(0, 3)] }), teenused: r => ({ mark: [...r.apteek.slice(0, 2), ...r.arst.slice(0, 2), ...r.pakk.slice(0, 3)] }), vaba: r => ({ mark: [...r.sport.slice(0, 4), ...r.raamat.slice(0, 2), ...r.kultuur.slice(0, 2), ...r.suplus.slice(0, 2)], tapid: r.sport.slice(4, 25) }), turva: r => ({ mark: [{ ...r.h, liik: 'vari' }], ruut: true }), tulevik: r => ({ mark: [], alad: r.ehitus && !r.ehitus.viga }) };
+const LIIGIVARV = { peatus: '#0a66a8', rong: '#3c4a9a', pood: '#1f7a3d', kool: '#0a4fa8', lasteaed: '#b0610a', apteek: '#b3263f', arst: '#8a2f8f', pakk: '#6b5a12', mang: '#0f6f6a', sport: '#0f6f6a', raamat: '#6b4a2a', kultuur: '#8a2f8f', suplus: '#0b6e84', vari: '#3c5c46' };
+const margiNimi = z => z.liik === 'vari' ? 'Varjumiskoht: ' + z.n : z.n.toLowerCase().includes(LIIK[z.liik][1].toLowerCase()) ? z.n : `${LIIK[z.liik][1]}: ${z.n}`;
 function vaatle(z) { if (!m) return; hypikaken(m, LEST.ll(z.x, z.y), z.a && z.g ? majaTekst(z, nyyd) : z.liik ? margiNimi(z) : z.G ? ehitusTekst(z) : z.n); if (!lai.matches) leheKoht(1); esile(z); m.easeTo({ center: LEST.ll(z.x, z.y), zoom: Math.max(m.getZoom(), Math.min(15.5, 15.5 - Math.log2(Math.max(1, z.d / 2500)))), padding: varu(20), duration: rahulik.matches ? 0 : 700 }); }
 function kaart(lend) {
   if (!m || !siin) return; const r = nyyd, a = siin, k = KAARDIL[jagu](r), v = r.v, R = jagu === 'turva' ? 500 : 1000; hypik?.remove(); margid.forEach(z => z.remove());
@@ -243,7 +249,7 @@ function tabel() {
 (async () => {
   $('info').innerHTML = '<p>Laen andmeid …</p>'; let vesi, varju, kodu, suplus;
   try { [V, O, varju, vesi, kodu, suplus, P, D] = await Promise.all([...['vargused', 'onnetus', 'varju', 'vesi', 'kodu', 'suplus'].map(andmed), hangi('asumid.json'), andmed('hinnad').catch(() => null)]); } catch (e) { return viga($('info'), e); }
-  H = varju.read; W = vesi.read; L = suplus.read.filter(s => !s.u); T = lahti(kodu.peatused, 6); T.paev = kodu.paev; S = Object.fromEntries(Object.entries(kodu.kohad).map(([k, v]) => [k, lahti(v, 3)])); V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4);
+  H = varju.read; W = vesi.read; L = suplus.read.filter(s => !s.u); T = lahti(kodu.peatused, 6); T.paev = kodu.paev; S = Object.fromEntries(Object.entries(kodu.kohad).map(([k, v]) => [k, lahti(v, 3)])); S.seisud = kodu.seisud; V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4);
   $('seis').textContent = `Vargused ${kp(V.alates)}–${kp(V.kuni)}, õnnetused kuni ${kp(O.kuni)}, vesi kuni ${kp(vesi.kuni)}, poed ja teenused ${kp(kodu.seis)}. ${nf(V.ruuduta, 1)}% vargustest on andmetes ilma kohata ja neid siin ei ole.`;
   $('jaod').innerHTML = JAOD.map(([k, n, i, v]) => `<button type="button" data-jagu="${k}" style="--v:${v}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[i]}</svg>${n}</button>`).join('');
   $('jaod').addEventListener('click', e => { const b = e.target.closest('[data-jagu]'); if (b) vali(b.dataset.jagu); }); $('jaod').addEventListener('wheel', e => { if ($('jaod').scrollWidth > $('jaod').clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('jaod').scrollLeft += e.deltaY; } }, { passive: false }); $('jaod').addEventListener('scroll', e => { const j = e.currentTarget; j.classList.toggle('lopus', j.scrollLeft > 8 && j.scrollLeft + j.clientWidth >= j.scrollWidth - 8); }, { passive: true });

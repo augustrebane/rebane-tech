@@ -33,6 +33,7 @@ export const ERANDID = {
   ],
   [AVA + 'kodu/leht.js']: [
     ["s: av ? `${p.avliik_nimi}: ${kp(aeg(p.alustamiseaeg))}` : p.seisundi_nimi || 'Tegemisel'", "s: av ? `${/arutelu/i.test(p.avliik_nimi) ? 'Public discussion' : 'Public display'}: ${kp(aeg(p.alustamiseaeg))}` : { Algatamisel: 'Being initiated', Koostamisel: 'Being drafted', 'Eskiis avalikustamisel': 'Sketch on public display', Avalikustamisel: 'On public display', Kehtestamisel: 'Being adopted' }[p.seisundi_nimi] || 'In progress'"],
+    ["lah(r.kultuur, 'kultuurimaja'), lah(r.suplus, 'supluskoht')", "lah(r.kultuur, 'cultural centre'), lah(r.suplus, 'bathing place')"],
     ["lah(r.pakk, 'pakiautomaat')))}", "lah(r.pakk, 'parcel locker')))}"],
     ["`planeeringuid ${nf(E.plaanid.length)}`)}`", "mitu(E.plaanid.length, 'planeering', ''))}`"],
     ["`planeeringuid ${nf(E.plaanid.length)}`, E.raie", "mitu(E.plaanid.length, 'planeering', ''), E.raie"],
@@ -50,7 +51,7 @@ export const ERANDID = {
     ["[[5, 'viie'], [10, 'kümne']]", "[[5, 'five'], [10, 'ten']]"],
     ["`${t} aastaga <b>${muutus(g.h, v[1])}</b>`", "`<b>${muutus(g.h, v[1])}</b> in ${t} years`"],
     ["n: z[2], d:", "n: z[2].replace(/^Perearst, /, 'Family doctor, ').replace(/^Lasteaed(?=, |$)/, 'Nursery school'), d:"],
-    ["z.n.startsWith(LIIK[z.liik][1]) ? z.n", "z.n.startsWith(LIIK[z.liik][1]) ? z.n"],
+    ["z.n.toLowerCase().includes(LIIK[z.liik][1].toLowerCase()) ? z.n", "z.n.toLowerCase().includes(LIIK[z.liik][1].toLowerCase()) ? z.n"],
     ["lah(r.pakk, 'pakiautomaat'))) + loend", "lah(r.pakk, 'parcel locker'))) + loend"],
     ["`${n.toLowerCase()} (${kp(q[0])})`", "`${NAITAJA[n] || n} (${kp(q[0])})`"],
     ["/* ---- Kraanivesi ---- */", "/* ---- Kraanivesi ---- */\nconst NAITAJA = { 'Escherichia coli': 'E. coli', 'Soole enterokokid': 'intestinal enterococci', 'Coli-laadsed bakterid': 'coliform bacteria', Raud: 'iron', Mangaan: 'manganese', Nitraat: 'nitrate', Nitrit: 'nitrite', Ammoonium: 'ammonium', Fluoriid: 'fluoride', Kloriid: 'chloride', Sulfaat: 'sulphate', Naatrium: 'sodium', Plii: 'lead' };"],

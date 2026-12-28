@@ -3,16 +3,20 @@
   pood      poeketi enda poenimekiri: Coop, Maxima, Rimi, Grossi ja Lidl. Selveri poe koht on OpenStreetMapist, 28.12.2026 võrreldud Selveri poelehega.
   apteek    Ravimiamet
   arst      Tervise ja Heaolu Infosüsteemide Keskus, perearstide nimistute vastuvõtukohad
-  pakk      Omniva ja Smartposti pakiautomaatide nimekirjad
+  pakk      Omniva, Smartposti ja Venipaki (ka uDrop) pakiautomaatide nimekirjad
   lasteaed  OpenStreetMapi lasteaed, mille kinnitab EHIS (sama koht) või ehitisregister (hoone on lasteaed)
   kool      EHISe kool, mille aadressi lähedal on ehitisregistri järgi õppehoone
+  raamat, kultuur  Maa- ja Ruumiameti huvipunktid, ainult viimase pooleteise aasta jooksul üle vaadatud kirjed
+  sport     Eesti spordiregister, ainult eelmisel või sel aastal uuendatud kirjed; Tartus lisaks linna avalikud spordiväljakud
+  mang      Tartu linna avalikud mänguväljakud (mujal Eestis ajakohast ja vaba nimekirja ei ole)
 Iga liik on eraldi: kui allikas ei vasta või annab kahtlaselt vähe ridu, jääb selle liigi vana loend alles.
 """
-import collections, html, json, math, os, re, time, urllib.parse, xml.etree.ElementTree as ET
+import collections, datetime, html, json, math, os, re, time, urllib.parse, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from kant import lae as _lae, lest
 
-VAHIM = {'pood': 520, 'apteek': 380, 'arst': 220, 'pakk': 700, 'lasteaed': 430, 'kool': 380}
+VAHIM = {'pood': 520, 'apteek': 380, 'arst': 220, 'pakk': 700, 'lasteaed': 430, 'kool': 380, 'raamat': 400, 'kultuur': 330, 'sport': 2300, 'mang': 35}
+SEIS = {}      # liik -> kuupäev, mida leht näitab: raamat ja kultuur viimane ülevaatus, sport varaseim lubatud uuendus
 INADS = 'https://inaadress.maaamet.ee/inaadress/gazetteer?'
 MALU = ''
 SELVER_LISA = [(26.75013788, 58.40827816, 'Raadi Selver'), (24.93882064, 59.43875325, 'Loo Selver')]      # Selveri poelehel 28.12.2026, aga OpenStreetMapis veel ei olnud
@@ -114,8 +118,49 @@ def arst():
 def pakk():
     O = [(*lest(float(o['X_COORDINATE']), float(o['Y_COORDINATE'])), 'Omniva, ' + re.sub(r' pakiautomaat$', '', o['NAME'].strip())) for o in json.loads(lae('https://www.omniva.ee/locations.json', 'omniva.json')) if o['A0_NAME'] == 'EE' and o['TYPE'] == '0' and o['A1_NAME'] and not re.search('eelistus|picapac', o['NAME'], re.I)]
     S = [(*lest(float(i.findtext('lng')), float(i.findtext('lat'))), 'Smartpost, ' + re.sub(r' \(.*?\)$', '', i.findtext('name').strip())) for i in ET.fromstring(lae('https://my.smartpost.ee/api/ext/v1/places?country=EE', 'smartpost.xml')).iter('item') if i.findtext('country') == 'EE' and not i.findtext('name').startswith('PAKIPUNKT')]      # pakipunkt on poelett, mitte automaat
-    print('Omniva', len(O), 'Smartpost', len(S))
-    return O + S if min(len(O), len(S)) > 200 else katki('pakk', min(len(O), len(S)))
+    V = []
+    for i in json.loads(lae('https://go.venipak.lt/ws/get_pickup_points?country=EE', 'venipak.json')):      # liik 3 on automaat, 1 on poelett; uDrop on Venipaki automaat poe juures
+        if i['country'] == 'EE' and i['type'] == 3 and i['lat']: V.append((*lest(float(i['lng']), float(i['lat'])), ('uDrop, ' if 'udrop' in i['display_name'].lower() else 'Venipak, ') + re.sub(r'\s+', ' ', re.sub(r'\b(uDrop|Venipak|pakiautomaat)\b', '', i['display_name'], flags=re.I)).strip()))
+    V = [v for v in V if not (v[2].startswith('uDrop') and any('udrop' in q[2].lower() and math.dist(v[:2], q[:2]) < 150 for q in S))]      # uDrop on ühine kapp, Smartpost on selle juba nimetanud
+    print('Omniva', len(O), 'Smartpost', len(S), 'Venipak', len(V))
+    return O + S + V if min(len(O), len(S)) > 200 and len(V) > 150 else katki('pakk', min(len(O), len(S), len(V)))
+
+
+# ---------- vaba aeg ----------
+def huvipunkt(kiht, tyybid):
+    F = [f['properties'] for f in json.loads(lae('https://gsavalik.envir.ee/geoserver/ows?' + urllib.parse.urlencode(dict(service='WFS', version='2.0.0', request='GetFeature', outputFormat='application/json', srsName='EPSG:3301', typeNames='huvipunkt:' + kiht, count=4000)), f'huvipunkt-{kiht}.json', 90))['features']]
+    paev = lambda h: datetime.date(*map(int, h['andmeseis'].split('.')[::-1])); piir = datetime.date.today() - datetime.timedelta(days=548)
+    F = [h for h in F if h['tyypnimi'] in tyybid and h['andmeseis'] and paev(h) >= piir]; return F, max(map(paev, F)).isoformat()
+
+
+def raamat():
+    F, s = huvipunkt('raamatukogu', ('rahvaraamatukogu', 'maakonnaraamatukogu')); SEIS['raamat'] = s; R = {}
+    for h in sorted(F, key=lambda h: 'eskraamat' not in h['nimi']): R.setdefault((h['x'], h['y']), h['nimi'].strip())      # sama maja on vahel kirjas kahe nimega
+    return [(*k, n) for k, n in R.items()]
+
+
+def kultuur():
+    F, s = huvipunkt('kultuurikeskus', ('kultuuri- ja rahvamaja',)); SEIS['kultuur'] = s      # „Holstre magasiait, Holstre Külaselts MTÜ" -> „Holstre magasiait"
+    nimi = lambda n: re.sub(r'^MTÜ\s+|\s+MTÜ$', '', re.sub(r',\s.*\bMTÜ\b.*$', '', n.strip()))
+    return [(h['x'], h['y'], nimi(h['nimi'])) for h in F if not re.search(r'väljak|plats', h['nimi'], re.I)]
+
+
+def tartu(tyyp):
+    F = json.loads(lae('https://gis.tartulv.ee/arcgis/rest/services/Haljastus/HP_tegevusvaljak/MapServer/0/query?where=1%3D1&outFields=Nimi,Tyyp,Avalik&outSR=3301&f=json', 'tartu-valjakud.json'))['features']
+    return [(round(f['geometry']['x']), round(f['geometry']['y']), a['Nimi'].strip()) for f in F for a in [f['attributes']] if a['Tyyp'] == tyyp and a['Avalik'] == 1 and a['Nimi'] and f.get('geometry')]
+
+
+def mang(): return tartu(1)
+
+
+def sport():
+    t = datetime.date.today(); SEIS['sport'] = piir = f'{t.year if t.month > 6 else t.year - 1}-01-01'; R = []      # aasta alguses ei ole selle aasta uuendusi veel jõutud teha
+    for o in json.loads(lae('https://www.spordiregister.ee/opendata/files/spordiehitised.json', 'sport.json', 180)):      # failis on ka omanike kontaktid, neid siia ei võta
+        L = set(o['liik'].split(', ')) - {'Spordi abihoone', 'Spordi abirajatis'}; n = re.sub(r'\s+', ' ', o['rajatisnimi']).strip()
+        if o['ehstaatus'] == 'Spordialases kasutuses' and (o['esitatudkuupaev'] or '') >= piir and L and o['kaart_laius'] and not re.search(r'kergliiklus|kergtee|jalgrattatee|majandushoone', n, re.I): R.append((*lest(float(o['kaart_pikkus']), float(o['kaart_laius'])), n))      # pikka teed ei saa ühe punktiga näidata
+    try: R += [z for z in tartu(2) if not any(math.dist(z[:2], q[:2]) < 100 for q in R)]
+    except Exception as e: print('Tartu spordiväljakud:', e)
+    return R
 
 
 # ---------- koolid ja lasteaiad ----------
@@ -180,10 +225,10 @@ def lasteaed():
 def kohad(vana, malu=''):
     """vana: eelmise korra {liik: [[x, y, nimi], ...]}. Tagastab uue ja nende liikide loendi, mis jäid vanaks."""
     global MALU; MALU = malu; R, vead = {}, []
-    for f in (pood, apteek, arst, pakk, lasteaed, kool):
+    for f in (pood, apteek, arst, pakk, lasteaed, kool, raamat, kultuur, sport, mang):
         k = f.__name__
         try:
-            L = sorted({(x, y, n[:60]) for x, y, n in f() if 360000 < x < 745000 and 6370000 < y < 6640000})
+            L = sorted({(x, y, n[:80]) for x, y, n in f() if 360000 < x < 745000 and 6370000 < y < 6640000})
             if len(L) < max(VAHIM[k], .7 * len(vana.get(k, []))): katki(k, len(L))
             R[k] = [list(z) for z in L]
         except Exception as e:
