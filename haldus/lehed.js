@@ -1,5 +1,5 @@
 'use strict';
-/* Kõik rebane.tech-i lehed ühes nimekirjas: neid kasutavad haldus/tervis.js (kas leht avaneb), juhtimine.js (sulgemine) ja kylastused.js (nimed).
+/* Kõik rebane.tech-i lehed ühes nimekirjas: neid kasutavad haldus/tervis.js (kas leht avaneb), juhtimine.js (sulgemine) ja seo.js (nimed ja kontroll).
    [tunnus, nimi, aadress]. Tunnus on sama mis failis tagasiside/juhtimine.js. */
 const AVAANDMED = [['kodu', 'Kodu ümbrus'], ['koolitee', 'Koolitee'], ['majad', 'Majade vanus'], ['tulevik', 'Ehitused ja planeeringud'], ['vanad', 'Vanad kaardid'], ['fotod', 'Fotod õhust'], ['kula', 'Küla lugu'], ['parand', 'Pärandi kaart'], ['vesi', 'Kraanivesi'], ['suplus', 'Supluskohad'], ['meri', 'Keera merd'], ['laevad', 'Laevad'], ['saared', 'Eesti saared'], ['matk', 'Matkarajad'], ['loomad', 'Loomad ja linnud'], ['linnud', 'Rändlinnud'], ['maapind', 'Maapind'], ['maasees', 'Maapõu'], ['vaade', 'Vaade tornist'], ['paike', 'Päike ja varjud'], ['oo', 'Valgusreostus'], ['virmalised', 'Virmalised'], ['aike', 'Äike'], ['kosmos', 'Satelliidipildid'], ['synnipaev', 'Sünnipäeva ilm'], ['laadimine', 'Elektriauto laadimine'], ['elekter', 'Elektri hind'], ['eksam', 'Sõidueksam'], ['hanked', 'Hankeradar']];
 const LEHED = [

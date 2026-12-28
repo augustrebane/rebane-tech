@@ -1,23 +1,36 @@
-# Uuendab lehtede rebane.tech/eestiavaandmed andmeid: hanked, supluskohad ja elektri hind iga päev, muu kord nädalas.
-# Homne elektri hind tuleb börsilt pärast lõunat, seepärast küsitakse seda siis kaks korda uuesti.
-# Vee temperatuur ja tuul supluskohtades uuenevad iga tund.
-# Failid lähevad harule „avaandmed", kust lehed neid loevad. Haru main ei muutu.
+# Uuendab lehtede rebane.tech/eestiavaandmed andmeid. Mis kunagi vana on, otsustab uuenda.py („aeg“): vee temperatuur iga tund,
+# hanked, supluskohad, äike ja elektri hind iga päev, muu kord nädalas.
+# GitHub jätab ajakava kordi vahele, seepärast käivitab iga kord lõpus kella (kell.yml), mis kutsub umbes tunni pärast järgmise korra.
+# Ajakava on varuks, kui see ahel katkeb. Failid lähevad harule „avaandmed", kust lehed neid loevad. Haru main ei muutu.
 name: Avaandmed
 on:
   schedule:
-    - cron: '17 3 * * 0,2-6'
-    - cron: '17 3 * * 1'
-    - cron: '20 12 * * *'
-    - cron: '50 13 * * *'
-    - cron: '35 * * * *'
+    - cron: '20,50 * * * *'
   workflow_dispatch:
+    inputs:
+      osa:
+        description: Mida uuendada
+        type: choice
+        options: [koik, aeg]
+        default: koik
   push:            # proov harul arendus: laeb andmed, aga ei avalda midagi
     branches: [arendus]
     paths: ['.github/workflows/avaandmed.yml', 'tooriistad/avaandmed/uuenda.py']
 permissions:
   contents: write
+  actions: write      # ainult kella käivitamiseks
 concurrency: avaandmed
 jobs:
+  statistika:      # halduse SEO töölaud: arvud lähevad omaniku lukus andmebaasi, mitte siia reposse ega logisse
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tooriistad/statistika/saada.mjs
+        env:
+          STATISTIKA_VOTI: ${{ secrets.STATISTIKA_VOTI }}
   uuenda:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -31,9 +44,9 @@ jobs:
       - name: Uuenda
         id: uuenda
         continue-on-error: true
-        run: python3 tooriistad/avaandmed/uuenda.py ${{ (github.event_name != 'schedule' || github.event.schedule == '17 3 * * 1') && 'koik' || github.event.schedule == '17 3 * * 0,2-6' && 'paev' || github.event.schedule == '35 * * * *' && 'tund' || 'elekter' }} "$RUNNER_TEMP/uus"
+        run: python3 tooriistad/avaandmed/uuenda.py ${{ github.event_name == 'schedule' && 'aeg' || inputs.osa || 'koik' }} "$RUNNER_TEMP/uus"
       - name: Avalda andmed
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.uuenda.outputs.osi != '0'
         run: |
           cd "$RUNNER_TEMP/uus"
           git init -q -b avaandmed
@@ -44,6 +57,12 @@ jobs:
           git -c http.extraheader="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q -f "https://github.com/$GITHUB_REPOSITORY" avaandmed
         env:
           TOKEN: ${{ github.token }}
+      - name: Pane kell käima
+        if: always() && github.ref == 'refs/heads/main' && steps.uuenda.outputs.osi != '0'
+        continue-on-error: true
+        run: gh workflow run kell.yml -R "$GITHUB_REPOSITORY" --ref main -f algus="$(date +%s)"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Teata, kui mõni allikas ei vastanud
         if: steps.uuenda.outcome == 'failure'
         run: echo "::error::Mõni allikas ei vastanud. Selle vanad andmed jäid alles." && exit 1
