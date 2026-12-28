@@ -45,7 +45,7 @@ main{padding:16px var(--aar) 56px;display:grid;grid-template-columns:minmax(0,1f
 
 .taotlused li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;padding:14px 18px}.taotlused .logo{border-radius:50%}.taotlused small{display:block}.taotlused .teod{grid-column:1/-1;display:flex;gap:8px}.read.taotlused button{display:inline-flex;width:auto;flex:1;min-height:48px;padding:0 20px;justify-content:center}.read.taotlused .pea-nupp:hover{background:#a83d0b}
 .taotlused .otsus{display:flex;align-items:center;gap:8px;font-weight:700}.taotlused .otsus svg{width:22px;height:22px}
-.lukud{margin-top:6px}.lukud li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:64px;border-bottom:1px solid var(--serv)}.lukud b{display:block;line-height:1.25}.lukud small{font-size:.875rem;color:var(--mut)}.lukud .nupp{color:inherit;text-decoration:none}.lukud .logo{width:38px;height:38px;border-radius:11px}.lukud .logo svg{width:20px;height:20px}
+.lukud{margin-top:6px}.lukud li{border-bottom:1px solid var(--serv)}.lukud li>*{color:inherit;text-decoration:none;padding:8px 0;border-radius:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:64px}.lukud b{display:block;line-height:1.25}.lukud small{font-size:.875rem;color:var(--mut)}.lukud .nupp{color:inherit;text-decoration:none}.lukud .logo{width:38px;height:38px;border-radius:11px}.lukud .logo svg{width:20px;height:20px}
 .maed{position:absolute;left:0;top:0;width:100%;height:112px}
 .seis{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px 4px 9px;border-radius:99px;font-size:.875rem;font-weight:700;white-space:nowrap;background:rgba(16,22,58,.86);color:#f3f6ff}.seis svg{width:14px;height:14px}.seis.ootab-sind{background:#ffe3cf;color:#7a2c05}.jupid{display:flex;gap:3px}.jupid i{flex:1;height:8px;border-radius:3px;background:var(--kaev)}.jupid i.t{background:var(--roh)}
 
@@ -106,7 +106,7 @@ dialog::backdrop{background:rgba(6,10,32,.62)}
 @media(min-width:760px){dialog{width:540px;height:100dvh;margin:0 0 0 auto;border-radius:26px 0 0 26px}.dsisu{padding:22px 28px 40px}.dpea{padding:18px 28px}}
 @media(max-width:619px){#loe{height:4.7rem}#loe span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#vahemik{display:flex}#vahemik button{flex:1;padding:0 4px;text-align:center}}
 @media(max-width:359px){#vahemik button{font-size:.875rem}.mark{font-size:1.1875rem}.klaasnupp{padding:0 14px}.dsisu h2{font-size:1.75rem}}
-@media(hover:hover){#tkeha tr:hover .nimi b,.rida:hover b{text-decoration:underline;text-underline-offset:3px}.margid button:not([aria-pressed=true]):hover{background:var(--kaev)}}
+@media(hover:hover){.lukud a:hover b{text-decoration:underline;text-underline-offset:3px}.lukud a:hover .nupp{background:var(--ink);color:var(--pind)}#tkeha tr:hover .nimi b,.rida:hover b{text-decoration:underline;text-underline-offset:3px}.margid button:not([aria-pressed=true]):hover{background:var(--kaev)}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:sisse .34s cubic-bezier(.2,.8,.2,1)}@keyframes sisse{from{transform:translateY(60px);opacity:0}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -153,6 +153,6 @@ dialog::backdrop{background:rgba(6,10,32,.62)}
 <dialog id="leht" aria-labelledby="dnimi"></dialog>
 <p id="teade" role="status" hidden></p>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f2d" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".10"/></linearGradient></defs></svg>
-<script src="seaded.js"></script><script src="leht.js?v=57d6188d"></script><!-- v muutub koos failiga, muidu kasutab brauser kuni 10 minutit vana faili -->
+<script src="seaded.js"></script><script src="leht.js?v=54174c3d"></script><!-- v muutub koos failiga, muidu kasutab brauser kuni 10 minutit vana faili -->
 </body>
 </html>
