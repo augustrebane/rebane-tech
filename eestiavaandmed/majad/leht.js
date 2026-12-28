@@ -32,7 +32,7 @@ function laeRuut(i, j) {
   const k = voti(i, j); let q = ruudud.get(k); if (q) return q.ootab;
   q = { k, i, j, id: 'r' + k }; ruudud.set(k, q); laeb(1);
   q.ootab = (async () => {
-    const b = [i * DX, j * DY, (i + 1) * DX, (j + 1) * DY]; let F; try { F = await jarjekord(() => wfs(HOONED, b, { propertyName: VALJAD, count: 5000 }, 25000)); } catch (e) { ruudud.delete(k); throw e; } finally { laeb(-1); }
+    const b = [i * DX, j * DY, (i + 1) * DX, (j + 1) * DY]; let F; try { F = await osadOigeks(await jarjekord(() => wfs(HOONED, b, { propertyName: VALJAD, count: 5000 }, 25000))); } catch (e) { ruudud.delete(k); throw e; } finally { laeb(-1); }
     q.F = F.map(f => loeMaja(f, q)).filter(Boolean); q.majad = q.F.map(f => majad.get(f.id)); if (m) kaardile(q);
   })(); return q.ootab;
 }
