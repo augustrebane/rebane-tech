@@ -1,17 +1,11 @@
 // Börsihind 15 minuti kaupa: €/MWh, näitame sente kilovatt-tunni eest. Graafikul on tunni keskmised.
-const KM = 1.24, VEERAND = 900, SVG = (n, a = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-let D, P, paev, tunde = 2; const kell = new Intl.DateTimeFormat('et-EE', { timeZone: 'Europe/Tallinn', hour: '2-digit', minute: '2-digit' }), kellaaeg = t => kell.format(t * 1000), kuup = t => new Date(t * 1000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' });
-const nyyd = () => Math.floor(Date.now() / 1000), sent = v => v / 10 * ($('km').checked ? KM : 1), s1 = v => { const x = sent(v), n = Math.abs(x) < 10 ? 2 : 1; return x.toLocaleString('et-EE', { minimumFractionDigits: n, maximumFractionDigits: n }).replace(/^[-−](0,0+)$/, '$1'); }, kesk = L => L.reduce((a, b) => a + b, 0) / L.length;
-const vahe = (d, n) => { const x = new Date(d + 'T12:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }, tana = () => kuup(nyyd());
-const paevaNimi = d => ({ [vahe(tana(), -1)]: 'Eile', [tana()]: 'Täna', [vahe(tana(), 1)]: 'Homme' })[d] || kp(d);
-/** Kõik teadaolevad veerandtunnid reas: [algus, hind]. */
-const read = () => D.flatMap(([, t0, v]) => v.map((h, i) => [t0 + i * VEERAND, h]));
-const tavaline = () => kesk(D.filter(r => r[0] < tana()).slice(-30).flatMap(r => r[2]));
+const { KM, VEERAND, kellaaeg, kuup, nyyd, kesk, vahe, tana, paevaNimi } = Hind, SVG = (n, a = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+let D, P, paev, tunde = 2; const sent = v => v / 10 * ($('km').checked ? KM : 1), s1 = v => Hind.arv(sent(v)), tavaline = () => Hind.tavaline(D);
 const tunnid = r => { const T = []; for (let i = 0; i < r[2].length; i += 4) T.push({ t: r[1] + i * VEERAND, v: r[2].slice(i, i + 4), h: kesk(r[2].slice(i, i + 4)) }); return T; };
 
 function praegu() {
-  const t = nyyd(), r = P.find(([a]) => a <= t && t < a + VEERAND), k = tavaline(); if (!r) { $('praegu').innerHTML = `<p>Praegust hinda ei ole. Viimased andmed on ${kp(D.at(-1)[0])}.</p>`; return; }
-  const suhe = r[1] / k, [m, nool] = suhe < .7 ? ['Odavam kui tavaliselt', 'M8 3v10M3.5 8.5 8 13l4.5-4.5'] : suhe > 1.3 ? ['Kallim kui tavaliselt', 'M8 13V3M3.5 7.5 8 3l4.5 4.5'] : ['Umbes sama mis tavaliselt', 'M3 6h10M3 10h10'];
+  const r = Hind.praegune(P); if (!r) { $('praegu').innerHTML = `<p>Praegust hinda ei ole. Viimased andmed on ${kp(D.at(-1)[0])}.</p>`; return; }
+  const [m, nool] = Hind.tase(r[1], tavaline());
   $('praegu').innerHTML = `<b>${s1(r[1])} <small>senti</small></b><span class="tase"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${nool}"/></svg>${m}</span><p>Nii palju maksab praegu üks kilovatt-tund.</p>`;
 }
 function graafik() {
@@ -38,10 +32,9 @@ function silt(x, r, e) {
 }
 /** Odavaim järjestikune aeg alates praegusest veerandtunnist. */
 function odavaim() {
-  const t = nyyd(), L = P.filter(([a]) => a + VEERAND > t), n = tunde * 4; if (L.length < n) { $('odavaim').innerHTML = '<p>Nii pikalt ei ole hindu veel teada. Homsed hinnad tulevad tavaliselt pärastlõunal.</p>'; return; }
-  let s = L.slice(0, n).reduce((a, r) => a + r[1], 0), hea = [s, 0], halb = [s, 0]; for (let i = n; i < L.length; i++) { s += L[i][1] - L[i - n][1]; if (s < hea[0] - 1e-6) hea = [s, i - n + 1]; if (s > halb[0] + 1e-6) halb = [s, i - n + 1]; }
-  const aeg = i => { const a = L[i][0], l = a + tunde * 3600, p = paevaNimi(kuup(a)); return `${p} ${kellaaeg(Math.max(a, 0))}–${kellaaeg(l)}`; }, euro = v => (sent(v / n) / 10).toLocaleString('et-EE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace('-0,00', '0,00');
-  const O = $('odavaim'); O.innerHTML = `<b>${aeg(hea[1])}</b><p>Siis maksab kilovatt-tund keskmiselt ${s1(hea[0] / n)} senti. Kõige kallim on ${aeg(halb[1]).toLocaleLowerCase('et')}, siis ${s1(halb[0] / n)} senti.</p><p class="mut">10 kilovatt-tundi maksaks odavaimal ajal ${euro(hea[0])} € ja kalleimal ${euro(halb[0])} €.</p>`;
+  const r = Hind.ajad(P, tunde); if (!r) { $('odavaim').innerHTML = '<p>Nii pikalt ei ole hindu veel teada. Homsed hinnad tulevad tavaliselt pärastlõunal.</p>'; return; }
+  const { aeg } = Hind, { hea, halb } = r, euro = o => (sent(o.h) / 10).toLocaleString('et-EE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace('-0,00', '0,00');
+  const O = $('odavaim'); O.innerHTML = `<b>${aeg(hea)}</b><p>Siis maksab kilovatt-tund keskmiselt ${s1(hea.h)} senti. Kõige kallim on ${aeg(halb).toLocaleLowerCase('et')}, siis ${s1(halb.h)} senti.</p><p class="mut">10 kilovatt-tundi maksaks odavaimal ajal ${euro(hea)} € ja kalleimal ${euro(halb)} €.</p>`;
 }
 /** Tabelis on iga hinna kõrval riba, sama mõõduga mõlemal päeval. */
 function tabel() {
@@ -55,7 +48,7 @@ function paevad() {
 }
 function koik() { paevad(); praegu(); graafik(); odavaim(); tabel(); }
 (async () => {
-  let a; try { a = await andmed('elekter'); } catch (e) { for (const x of document.querySelectorAll('.rida, .kast')) x.hidden = true; return viga($('praegu'), e); } D = a.read; P = read(); $('seis').textContent = `Uuendatud ${kp(a.seis)}.`;
+  let a; try { a = await andmed('elekter'); } catch (e) { for (const x of document.querySelectorAll('.rida, .kast')) x.hidden = true; return viga($('praegu'), e); } D = a.read; P = Hind.read(D); $('seis').textContent = `Uuendatud ${kp(a.seis)}.`;
   $('paevad').onclick = e => { if (e.target.dataset.d) { paev = e.target.dataset.d; paevad(); graafik(); } };
   $('kestus').innerHTML = [1, 2, 3, 4, 6, 8].map(n => `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'tund' : 'tundi'}" aria-pressed="${n === tunde}">${n}</button>`).join(''); $('kestus').onclick = e => { if (!e.target.dataset.n) return; tunde = +e.target.dataset.n; for (const b of $('kestus').children) b.setAttribute('aria-pressed', b === e.target); odavaim(); };
   $('km').onchange = koik; if (matchMedia('(min-width: 900px)').matches) $('tabel').open = true; koik(); let l = innerWidth; addEventListener('resize', () => { if (innerWidth !== l) { l = innerWidth; graafik(); } }); document.addEventListener('pointerdown', e => { if (!$('graafik').contains(e.target)) peida(); });

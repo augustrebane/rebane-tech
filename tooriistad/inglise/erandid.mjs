@@ -85,10 +85,15 @@ export const ERANDID = {
     ['kihelkonnast on kirja pandud ${nf(d.arv)} regilaulu.', 'parish: ${nf(d.arv)} runic songs written down.'],
     ['>Loe kohanimeraamatust<', '>Read it in the dictionary<'],
   ],
+  [AVA + 'elekter/hind.js']: [[".replace(/^[-−](0,0+)$/, '$1')", ".replace(/^[-−](0\\.0+)$/, '$1')"]],
+  [AVA + 'tana.js']: [
+    [".toLocaleLowerCase('et')}, siis ${s(o.hea.h)} senti.`", ".replace(/^[TY]/, c => c.toLowerCase())}, at ${s(o.hea.h)} cents.`"],
+    ["`Päev on ${Math.floor(k / 60)} h ${k % 60} min pikk, homme ${", "`The day is ${Math.floor(k / 60)} h ${k % 60} min long, tomorrow ${"],
+    ["`kell ${a}–${b}` : `kell ${a} paiku`", "`${a}–${b}` : `around ${a}`"],
+  ],
   [AVA + 'elekter/leht.js']: [
-    [".replace(/^[-−](0,0+)$/, '$1')", ".replace(/^[-−](0\\.0+)$/, '$1')"],
     [".replace('-0,00', '0,00')", ".replace('-0.00', '0.00')"],
-    ['${euro(halb[0])} €.</p>', '${euro(halb[0])} € at the most expensive time.</p>'],
+    ['${euro(halb)} €.</p>', '${euro(halb)} € at the most expensive time.</p>'],
     [".toLocaleLowerCase('et')}, siis", ".replace(/^[TY]/, c => c.toLowerCase())}, siis"],
   ],
   [AVA + 'hanked/leht.js']: [['kell ${esc(', 'at ${esc(']],
