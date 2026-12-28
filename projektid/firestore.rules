@@ -17,6 +17,14 @@ service cloud.firestore {
         && request.resource.data.epost == request.auth.token.email && request.resource.data.seis == 'ootab'
         && request.resource.data.nimi is string && request.resource.data.nimi.size() <= 80 && request.resource.data.aeg == request.time;
     }
+    // Agentide seis: teataja (tooriistad/agendid) saab võtmega ainult kirjutada, lugeda saab ainult omanik
+    match /agendid/{id} {
+      allow create, update: if id.matches('[0-9a-f]{24}') && hashing.sha256(request.resource.data.v).toHexString().lower() == 'TEATAJA_VOTME_SORMEJALG'
+        && request.resource.data.keys().hasOnly(['v', 'nimi', 'repo', 'seis', 'mida', 'tehtud', 'kokku', 'algus', 'aeg'])
+        && request.resource.data.nimi is string && request.resource.data.nimi.size() <= 80 && request.resource.data.repo is string && request.resource.data.repo.size() <= 60
+        && request.resource.data.mida is string && request.resource.data.mida.size() <= 140 && request.resource.data.seis in ['toos', 'ootab', 'valmis']
+        && request.resource.data.tehtud is int && request.resource.data.kokku is int && request.resource.data.algus is timestamp && request.resource.data.aeg == request.time;
+    }
     // Lukus lehe võti: ainult sellele, kelle taotluse omanik on lubanud
     match /votmed/{leht} {
       allow get: if request.auth != null && request.auth.token.email_verified == true
