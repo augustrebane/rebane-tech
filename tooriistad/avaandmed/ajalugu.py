@@ -300,6 +300,17 @@ LIINID = [('Rapla–Virtsu', ['Rapla', 'Raikküla', 'Koikse', 'Pühatu', 'Märja
     ('Riisselja–Orajõe', ['Riisselja', 'Ristiküla', 'Timmkanali', 'Laiksaare', 'Massiaru', 'Orajõe', 'Ikla']), ('Viluvere–Vändra', ['Viluvere', 'Luuri', 'Selja', 'Vändra']), ('Pärnu–Mõisaküla', ['Papiniidu', 'Surju', 'Riisselja', 'Kilingi-Nõmme', 'Mõisaküla']),
     ('Mõisaküla–Viljandi', ['Mõisaküla', 'Laatre', 'Abja', 'Halliste', 'Kaarli', 'Loodi', 'Sinialliku', 'Viljandi']), ('Valga–Mõniste', ['Valga', 'Kaagjärve', 'Koikküla', 'Laanemetsa', 'Taheva', 'Mõniste', (26.62963, 57.53987)]),
     ('Turba–Haapsalu–Rohuküla', ['Turba', 'Risti', 'Palivere', 'Taebla', 'Haapsalu', 'Rohuküla']), ('Liiva–Vääna', ['Liiva', 'Nõmme-Väike', 'Nõmme-Kindluse', 'Sõrve', 'Vääna']), ('Lelle–Pärnu', ['Lelle', 'Eidapere', 'Viluvere', 'Tootsi', 'Tori', 'Papiniidu', 'Pärnu'])]
+# Nõmme–Vääna lõiku OpenStreetMapis ei ole: joon on võetud 1930. aastate Eesti topokaardilt 1:50 000 (Maa- ja Ruumiamet, ew_50T), L-EST97
+VAANA = [
+    (523355, 6584284), (523434, 6584316), (523592, 6584400), (523789, 6584487), (523908, 6584532), (524039, 6584553), (524158, 6584584), (524316, 6584663), (524500, 6584763),
+    (524684, 6584855), (524789, 6584934), (524855, 6585026), (524908, 6585158), (524974, 6585329), (525039, 6585474), (525105, 6585618), (525171, 6585671), (525263, 6585716),
+    (525421, 6585789), (525605, 6585874), (525737, 6585916), (525829, 6585903), (525961, 6585863), (526066, 6585837), (526197, 6585850), (526316, 6585863), (526447, 6585874),
+    (526513, 6585821), (526579, 6585742), (526645, 6585718), (526750, 6585737), (526855, 6585768), (526908, 6585816), (526921, 6585895), (526882, 6585974), (526803, 6586053),
+    (526724, 6586132), (526697, 6586237), (526697, 6586342), (526671, 6586474), (526618, 6586592), (526618, 6586711), (526639, 6586842), (526663, 6586942), (526789, 6586987),
+    (527105, 6587079), (527368, 6587163), (527500, 6587220), (527626, 6587226), (527737, 6587211), (527911, 6587141), (528479, 6586869), (528763, 6586731), (529268, 6586475),
+    (529774, 6586222), (530184, 6586026), (530658, 6585789), (531068, 6585575), (531258, 6585489), (531605, 6585322), (531984, 6585133), (532363, 6584937), (532679, 6584773),
+    (532868, 6584684), (533074, 6584589), (533416, 6584433), (533826, 6584231), (534142, 6584063), (534395, 6583937), (534837, 6583725), (535279, 6583517), (535689, 6583321),
+    (535942, 6583188), (536132, 6583084), (536289, 6583043)]
 KAIVAD = {'Rapla', 'Türi', 'Tamsalu', 'Sonda', 'Viljandi', 'Valga', 'Turba', 'Liiva', 'Lelle'}
 
 
@@ -378,6 +389,7 @@ def raudteejooned(J):
     # Maa- ja Ruumiameti ETAK: Lelle–Pärnu rööpad ja tänased raudteed
     E = [(shape(f['geometry']), f['properties']) for f in json.load(open(os.path.join(MALU, 'etakn.json')))['features'] if f['geometry']]
     pohi = [g for g, p in E if p['tahtsus_tekst'] == 'Põhitee' and p['tyyp_tekst'] == 'Laiarööpmeline']
+    G[next(i for i, l in enumerate(LIINID) if l[0] == 'Liiva–Vääna')].append(LineString(VAANA))
     lp = next(i for i, l in enumerate(LIINID) if l[0] == 'Lelle–Pärnu')
     G[lp] += [g for g in pohi if T[lp].distance(g) < 6000]
     V, teed = [], []
@@ -418,13 +430,27 @@ def raudteejooned(J):
     return V
 
 
+def jaamad_liinile(K, V):
+    """Pärandkaardi jaam, mis on liini ääres, saab liini külge ka siis, kui teda jaamade loendis ei ole."""
+    for i, l in enumerate(V[:-1]):
+        P = []
+        for a in l['j'] + l['v']:
+            q = [(a[0], a[1])]
+            for k in range(2, len(a), 2):
+                q.append((q[-1][0] + a[k], q[-1][1] + a[k + 1]))
+            P.append(shape({'type': 'LineString', 'coordinates': q}))
+        for r in K:
+            if r[2] == 0 and i not in r[5].get('L', []) and min(p.distance(Point(r[0], r[1])) for p in P) < 250:
+                r[5].setdefault('L', []).append(i)
+
+
 def raudteed():
     r = json.load(open(os.path.join(MALU, 'jaam.json')))['results']['bindings']   # Wikidata: raudteejaamad
     J = {}
     for t in r:
         if t.get('c'):
             J[re.sub(r' (raudteejaam|raudteepeatus)$', '', t['iLabel']['value'])] = (xy(*map(float, re.findall(r'[-\d.]+', t['c']['value']))), t['i']['value'])
-    raudteejooned(J)
+    V = raudteejooned(J)
     # Kohad: suletud liinide jaamad (Wikidata) ja raudtee pärand lugudega (parand.py puhastatud failist, jutustajate nimedeta)
     R, K = ['Jaamad ja peatused', 'Veetornid', 'Sillad ja tammid', 'Muu'], []
     B = os.path.join(SIIA, 'parand')
@@ -437,7 +463,7 @@ def raudteed():
             if p[j + 2] == li:
                 L = L or json.load(open(os.path.join(B, 'lood', ruut + '.json'), encoding='utf-8'))
                 _, n, k, s, lugu, mark = (L[j // 4] + [''] * 6)[:6]
-                r = 1 if re.search('veetorn', n, re.I) else 0 if re.search('jaam|peatus', n, re.I) else 2 if re.search('sild|tamm|truup|viadukt', n, re.I) else 3
+                r = 1 if re.search('veetorn', n, re.I) else 3 if re.search('pumbajaam', n, re.I) else 0 if re.search('jaam|peatus', n, re.I) else 2 if re.search('sild|tamm|truup|viadukt', n, re.I) else 3
                 K.append([cx + p[j], cy + p[j + 1], r, n[:1].upper() + n[1:], k, {a: b for a, b in {'t': lugu, 'o': mark, 's': s}.items() if b and not re.fullmatch(r'V(t|aata)\.? ?fotot?\.?', str(b))}])
     for i, (n, S) in enumerate(LIINID):
         for s in S:
@@ -454,6 +480,7 @@ def raudteed():
                     on[5].setdefault('w', w.w)
             else:
                 K.append([x, y, 0, s + ' raudteejaam', kus(x, y), {**lisa(w), 'L': [i]}])
+    jaamad_liinile(K, V)
     kirjuta('raudteed', R, K)
 
 # Vanad pildid: Wikimedia Commons. Koht on kindel ainult siis, kui failil on koordinaadid, fail kujutab Wikidata objekti
