@@ -18,7 +18,7 @@ const LIIK = { services: 'Teenus', works: 'Ehitustöö', supplies: 'Kaup' };
 function joonista() {
   const R = otsi(); for (const b of $('naited').children) b.setAttribute('aria-pressed', b.textContent === $('too').value);
   $('mitu').textContent = R.length ? `${nf(R.length)} ${R.length === 1 ? 'hange' : 'hanget'}, sobivamad ees` : 'Sobivaid avatud hankeid praegu ei ole';
-  $('loend').innerHTML = R.slice(0, n).map(h => { const d = Math.ceil((h.dl - new Date()) / 864e5), t = h.d && norm(h.d) !== norm(h.n) ? h.d.length > 230 ? h.d.slice(0, 230).replace(/\s\S*$/, '') + ' …' : h.d : ''; return `<article class="hange"><div><h3><a href="https://riigihanked.riik.ee/rhr-web/#/procurement/${encodeURIComponent(h.id)}/general-info">${esc(h.n)}</a></h3><p class="mut">${esc(h.o)}${h.g ? ', ' + esc(h.g) : ''}. ${LIIK[h.y] || ''}</p><p>${esc(t)}</p></div><div class="tahtaeg"><b class="${d <= 7 ? 'kiire' : ''}">${d} ${d === 1 ? 'päev' : 'päeva'}</b>tähtaeg ${kp(h.t.slice(0, 10))} kell ${esc(h.t.slice(11))}<br>${h.e ? nf(h.e) + ' €' : 'Maksumus avaldamata'}</div></article>`; }).join('') || '<p>Kirjelda tööd teiste sõnadega või võta maksumuse piir maha.</p>';
+  $('loend').innerHTML = R.slice(0, n).map(h => { const d = Math.ceil((h.dl - new Date()) / 864e5), t = h.d && norm(h.d) !== norm(h.n) ? h.d.length > 230 ? h.d.slice(0, 230).replace(/\s\S*$/, '') + ' …' : h.d : ''; return `<article class="hange kast"><p class="ylal"><b class="tase ${d <= 7 ? 'kiire' : ''}">${d} ${d === 1 ? 'päev' : 'päeva'}</b><span>tähtaeg ${kp(h.t.slice(0, 10))} kell ${esc(h.t.slice(11))}</span></p><h3><a href="https://riigihanked.riik.ee/rhr-web/#/procurement/${encodeURIComponent(h.id)}/general-info">${esc(h.n)}</a></h3><p class="mut">${esc(h.o)}${h.g ? ', ' + esc(h.g) : ''}. ${LIIK[h.y] || ''}</p>${t && `<p class="kirjeldus">${esc(t)}</p>`}${h.e ? `<p class="hind">${nf(h.e)} €</p>` : '<p class="hind puudub">Maksumus avaldamata</p>'}</article>`; }).join('') || '<p>Kirjelda tööd teiste sõnadega või võta maksumuse piir maha.</p>';
   $('veel').hidden = R.length <= n;
 }
 andmed('hanked').then(a => {
@@ -26,4 +26,5 @@ andmed('hanked').then(a => {
   const uus = () => { n = 8; try { localStorage.setItem('hankeradar', $('too').value); } catch { /* salvestus keelatud */ } joonista(); };
   $('naited').onclick = e => { if (e.target.matches('button')) { $('too').value = e.target.textContent; uus(); } };
   $('too').oninput = uus; $('raha').onchange = uus; $('liik').onchange = uus; $('veel').onclick = () => { n += 8; joonista(); }; joonista();
+  const x = $('naited').querySelector('[aria-pressed=true]'); if (x) $('naited').scrollLeft = x.offsetLeft - $('naited').offsetLeft - 20;
 }).catch(e => viga($('loend'), e));

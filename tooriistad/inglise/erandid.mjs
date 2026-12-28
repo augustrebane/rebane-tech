@@ -102,10 +102,9 @@ export const ERANDID = {
   [AVA + 'synnipaev/leht.js']: [
     ['kpv = () => `${$(\'paev\').value}. ${', 'kpv = () => `${$(\'paev\').value} ${'],
     ['${paev}. ${KUUL[kuu - 1]} ${aasta}', '${paev} ${KUUL[kuu - 1]} ${aasta}'],
-    [' Soojuselt ${koht}. koht ${T.length} aasta seas.', ' ${koht === 1 ? `The warmest of ${T.length} years.` : `In ${koht - 1} of ${T.length} years it was warmer.`}'],
-    ['Kõige soojem oli ${so.a}. aastal, ${kraad(so.max)}.', 'The highest temperature was ${kraad(so.max)} in ${so.a}.'],
-    ['Kõige külmem oli ${ku.a}. aastal, ${kraad(ku.min)}. ', 'The lowest was ${kraad(ku.min)} in ${ku.a}. '],
-    ['Sadas ${S.filter(r => r.sade > 0).length} aastal, kuiv oli ${S.filter(r => !(r.sade > 0)).length} aastal.', 'It rained or snowed in ${S.filter(r => r.sade > 0).length} years and was dry in ${S.filter(r => !(r.sade > 0)).length}.'],
+    ['Soojuselt ${koht}. koht ${T.length} aasta seas.', '${koht === 1 ? `The warmest of ${T.length} years.` : `In ${koht - 1} of ${T.length} years it was warmer.`}'],
+    ['`${S.length} aastast`', '`of ${S.length} years`'],
+    ['`${Lu.length} aastast`', '`of ${Lu.length} years`'],
   ],
   // ALGUS uued lehed
   [AVA + 'aike/leht.js']: [

@@ -18,7 +18,7 @@
     meri: () => leia('#koht p', /umbes (\d+) m merepinnast/, n => `Minu kodu on umbes ${n} m merepinnast kõrgemal.`),
     loomad: () => leia('.rohk.rebane p strong', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.rohk') : x),
     virmalised: () => leia('#info .fakt b', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.fakt') : x),
-    synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && location.hash ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('p') : x) : null,
+    synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && location.hash ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Minu kodu lähedal on maa all ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
       if (!nyyd?.sook || !$('lisa')) return null; const n = kilomeetris(nyyd.sook), p = kilomeetris(nyyd.pood), kaugel = nyyd.pood[0];
