@@ -391,7 +391,12 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["'<p>Otsin …</p>'", "'<p>Searching …</p>'"],
     ["`eesnimi ${nf(e)}`", "`first name ${nf(e)}`"], ["`perekonnanimi ${nf(p)}`", "`surname ${nf(p)}`"],
   ],
+  [AVA + 'ajaleht/otsing.js']: [
+    ["n === 1 ? '1 ajalehenumbrist' : `${pakk(n)} ajalehenumbrist`", "n === 1 ? '1 newspaper issue' : `${pakk(n)} newspaper issues`"],
+    ["n.toLocaleString('et-EE')", "n.toLocaleString('en-GB')"],
+  ],
   [AVA + 'ajaleht/leht.js']: [
+    ["<h3>Eestis</h3>", "<h3>In Estonia</h3>"],
     ["'jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'", "'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'"],
     ["'Pühapäev', 'Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede', 'Laupäev'", "'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'"],
     ["`${p}. ${KUUD[k - 1]} ${a}`", "`${p} ${KUUD[k - 1]} ${a}`"],
@@ -403,18 +408,17 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     [">Ainult ${esc(LEHED[ainult][0])}<", ">Only ${esc(LEHED[ainult][0])}<"],
     ["n === 1 ? '1 lehekülg' : `${n} lehekülge`", "n === 1 ? '1 page' : `${n} pages`"],
     ["esc([l[4] || l[1], lk(n)]", "esc([l[4] ? (l[4][0] === 'v' ? 'in Russian and German' : 'in German') : l[1], lk(n)]"],
-    ["`${l[0]}, ${i + 1}. lehekülg`", "`${l[0]}, page ${i + 1}`"],
+    ["`${nimi}, ${i + 1}. lehekülg`", "`${nimi}, page ${i + 1}`"],
     ["Selle päeva lehte siin ei ole. Lähim on <b>${kpv(p)}</b>.", "There is no paper from this day here. The nearest is from <b>${kpv(p)}</b>."],
-    ["<h3>${a}. aastal</h3>", "<h3>In ${a}</h3>"],
     ["`<h2>Mis sel päeval juhtus</h2>", "`<h2>What happened on this day</h2><p class=\"mut\">These texts are in Estonian.</p>"],
     ["<summary>Näita veel (", "<summary>Show more ("],
     ["`${d[0]}. aasta lehti siin ei ole, on ${VANIM}–${UUSIM}. Vaata sama päeva sellel aastal.`", "`No papers from ${d[0]} here, only ${VANIM}–${UUSIM}. See the same day in this year.`"],
-    ["'Kirjuta kuupäev, näiteks 28.12.1926, või ajalehe nimi.'", "'Type a date, for example 28.12.1926, or the name of a newspaper.'"],
   ],
   [AVA + 'ajaleht/index.html']: [
     [">24. veebruar 1918<", ">24 February 1918<"],
   ],
   [AVA + 'raudteed/leht.js']: [
+    [">Loe Vikipeediast<", " lang=\"en\">Read on Wikipedia (in Estonian)<"],
     ["`${l.n} raudtee`", "`${l.n} railway`"],
     ["'Hästi säilinud', 'Suurem osa on alles', 'Osaliselt alles', 'Vähe on alles', 'Näha on ainult jäljed', 'Hävinud, jälgi ei ole näha'", "'Well preserved', 'Mostly preserved', 'Partly preserved', 'Little remains', 'Only traces remain', 'Destroyed, no traces visible'"],
     ["['kuni 1997', 14", "['until 1997', 14"],

@@ -63,7 +63,7 @@ function lingid(s, nimi) {
   if (nimi === 'index.html') s = s.replace('href="eestiavaandmed/"', 'href="eestiavaandmed/en.html"');
   else s = s.replace(new RegExp(`(["'\`])((?:\\.\\./)?(?:${S})/)(?=["'\`#])`, 'g'), '$1$2en.html').replace(/href="\.\.\/"/g, 'href="../en.html"').replace(/href="\/"/g, 'href="/en.html"').replace(/href="\/eestiavaandmed\/"/g, 'href="/eestiavaandmed/en.html"');
   s = s.replaceAll('../${s}/#', '../${s}/en.html#').replaceAll('data-keel href="en.html" hreflang="en" lang="en" title="In English">EN<', 'data-keel href="./" hreflang="et" lang="et" title="Eesti keeles">ET<');
-  return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|leht|kihid|taevas|hind|tana)\.js/g, '$1$2.en.js');
+  return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|leht|kihid|taevas|hind|tana|otsing)\.js/g, '$1$2.en.js');
 }
 const LINK = /(<link rel="alternate" hreflang="[^>]*>)+\n?/g;
 /** Otsimootorile: mis leht see on ja mille all ta on. Võtab kõik lehe enda pealkirjast ja kirjeldusest. */
@@ -90,7 +90,7 @@ function leht(fail) {
 const js = f => fs.writeFileSync(f.replace(/\.js$/, '.en.js'), '// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.\n' + tolgi(f));
 leht(path.join(juur, 'index.html')); leht(path.join(AVA, 'index.html')); js(path.join(AVA, 'tana.js'));
 for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja']) js(path.join(AVA, 'yhis', f + '.js'));
-for (const d of LEHED) { leht(path.join(AVA, d, 'index.html')); for (const f of ['leht', 'kihid', 'taevas', 'hind']) if (fs.existsSync(path.join(AVA, d, f + '.js'))) js(path.join(AVA, d, f + '.js')); }
+for (const d of LEHED) { leht(path.join(AVA, d, 'index.html')); for (const f of ['leht', 'kihid', 'taevas', 'hind', 'otsing']) if (fs.existsSync(path.join(AVA, d, f + '.js'))) js(path.join(AVA, d, f + '.js')); }
 if (process.env.PUUDU) fs.writeFileSync(process.env.PUUDU, JSON.stringify([...new Set(puudu)]));
 const vaba = [...SONAD.keys()].filter(k => !kasutatud.has(k)); if (process.argv.includes('-v')) console.log('KASUTAMATA\n' + vaba.join('\n'));
 console.log(`Tõlgitud ${LEHED.length + 2} lehte, ${kasutatud.size} lõiku, kasutamata ${vaba.length}.` + (puudu.length ? `\nTÕLKETA ${puudu.length}:\n` + [...new Set(puudu)].map(t => t.slice(0, 200)).join('\n') : '')); if (puudu.length) process.exitCode = 1;

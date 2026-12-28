@@ -298,38 +298,133 @@ def varinad():
 LIINID = [('Rapla–Virtsu', ['Rapla', 'Raikküla', 'Koikse', 'Pühatu', 'Märjamaa', 'Vigala', 'Rumba', 'Rootsi', 'Kirbla', 'Lihula', 'Tuudi', 'Karuse', 'Virtsu']),
     ('Türi–Paide–Tamsalu', ['Türi', 'Paide', 'Vodja', 'Esna', 'Järva-Jaani', 'Vajangu', 'Tamsalu']), ('Sonda–Mustvee', ['Sonda', 'Sirtsi', 'Tudu', 'Suigu', 'Avinurme', 'Piilsi', 'Mustvee']), ('Sonda–Aseri', ['Sonda', (26.8595, 59.4497)]),
     ('Riisselja–Orajõe', ['Riisselja', 'Ristiküla', 'Timmkanali', 'Laiksaare', 'Massiaru', 'Orajõe', 'Ikla']), ('Viluvere–Vändra', ['Viluvere', 'Luuri', 'Selja', 'Vändra']), ('Pärnu–Mõisaküla', ['Papiniidu', 'Surju', 'Riisselja', 'Kilingi-Nõmme', 'Mõisaküla']),
-    ('Mõisaküla–Viljandi', ['Mõisaküla', 'Laatre', 'Abja', 'Halliste', 'Kaarli', 'Loodi', 'Sinialliku', 'Viljandi']), ('Valga–Mõniste', ['Valga', 'Kaagjärve', 'Koikküla', 'Laanemetsa', 'Taheva', 'Mõniste']),
+    ('Mõisaküla–Viljandi', ['Mõisaküla', 'Laatre', 'Abja', 'Halliste', 'Kaarli', 'Loodi', 'Sinialliku', 'Viljandi']), ('Valga–Mõniste', ['Valga', 'Kaagjärve', 'Koikküla', 'Laanemetsa', 'Taheva', 'Mõniste', (26.62963, 57.53987)]),
     ('Turba–Haapsalu–Rohuküla', ['Turba', 'Risti', 'Palivere', 'Taebla', 'Haapsalu', 'Rohuküla']), ('Liiva–Vääna', ['Liiva', 'Nõmme-Väike', 'Nõmme-Kindluse', 'Sõrve', 'Vääna']), ('Lelle–Pärnu', ['Lelle', 'Eidapere', 'Viluvere', 'Tootsi', 'Tori', 'Papiniidu', 'Pärnu'])]
 KAIVAD = {'Rapla', 'Türi', 'Tamsalu', 'Sonda', 'Viljandi', 'Valga', 'Turba', 'Liiva', 'Lelle'}
 
 
-def raudteed():
+def liida(G, a, b, vahe=2500):
+    """Jupid üheks teeks: lühim tee punktist a punkti b mööda päris jooni; vahe jääb eraldi. Tagastab [(päris joon?, [punktid])]."""
+    import heapq
+    import numpy as np
+    from shapely.ops import unary_union
+    N, S, u = {}, collections.defaultdict(dict), unary_union(G)
+    for g in getattr(u, 'geoms', [u]):
+        g = g.segmentize(60)
+        k = [N.setdefault((round(x), round(y)), len(N)) for x, y in g.coords]
+        for m, n in zip(k, k[1:]):
+            if m != n:
+                S[m][n] = S[n][m] = (0, 1)
+    P = np.array(list(N))
+    for m in S:
+        for n in S[m]:
+            S[m][n] = (float(np.hypot(*(P[m] - P[n]))), 1)
+    Q = [Point(q) for q in P]
+    T = STRtree(Q)
+    for m in [m for m in S if len(S[m]) == 1]:   # lahtised otsad: siit võib üle vahe minna
+        for n in map(int, T.query(Q[m], 'dwithin', vahe)):
+            d = float(np.hypot(*(P[m] - P[n])))
+            if n != m and n not in S[m] and (len(S[n]) == 1 or d < 400):
+                S[m][n] = S[n][m] = (d * 4 + 60, 0)
+    A, B = (int(T.nearest(Point(q))) for q in (a, b))
+    D, E, H = {A: 0}, {}, [(0, A)]
+    while H:
+        d, m = heapq.heappop(H)
+        if m == B:
+            break
+        if d > D[m]:
+            continue
+        for n, (w, _) in S[m].items():
+            if d + w < D.get(n, 1e12):
+                D[n], E[n] = d + w, m
+                heapq.heappush(H, (d + w, n))
+    tee = [B]
+    while tee[-1] in E:
+        tee.append(E[tee[-1]])
+    R = []
+    for m, n in zip(tee, tee[1:]):
+        paris = S[m][n][1] or float(np.hypot(*(P[m] - P[n]))) < 120   # sild või ülesõit
+        if not R or R[-1][0] != bool(paris):
+            R.append((bool(paris), [tuple(P[m])]))
+        R[-1][1].append(tuple(P[n]))
+    return R, tee[-1] == A
+
+
+def pakijoon(q, tapsus=5):
     from shapely.geometry import LineString
-    r = json.load(open(os.path.join(MALU, 'jaam.json')))['results']['bindings']   # Wikidata: raudteejaamad
-    J = {}
-    for t in r:
-        if t.get('c'):
-            J[re.sub(r' (raudteejaam|raudteepeatus)$', '', t['iLabel']['value'])] = (xy(*map(float, re.findall(r'[-\d.]+', t['c']['value']))), t['i']['value'])
+    q = [(round(x), round(y)) for x, y in LineString(q).simplify(tapsus).coords]
+    a = list(q[0])
+    for u, v in zip(q, q[1:]):
+        a += [v[0] - u[0], v[1] - u[1]]
+    return [int(v) for v in a]
+
+
+def raudteejooned(J):
+    """jooned.json: liinid ühe joonena [{n, km, j: päris jooned, v: vahed}], viimane ilma nimeta (muud), ja t: raudteed, kus rong sõidab ka praegu."""
+    from shapely.geometry import LineString
+    from shapely.ops import linemerge, unary_union
     T = [LineString([J[s][0] if isinstance(s, str) else xy(*s) for s in S]) for _, S in LIINID]
-    jooned = [[] for _ in range(len(LIINID) + 1)]
+    G, muu = [[] for _ in LIINID], []
     for f in json.load(open(os.path.join(MALU, 'rdt_overpass.kumi.systems.json')))['elements']:   # OSM: railway = abandoned, razed, disused, narrow_gauge
         t = f['tags']
         if t.get('service') in ('yard', 'spur', 'siding', 'crossover') or t['railway'] == 'disused' and t.get('service'):
             continue
         g = LineString([xy(p['lon'], p['lat']) for p in f['geometry']])
-        d, i = min((l.distance(g.interpolate(.5, normalized=True)), i) for i, l in enumerate(T))
-        if d > 3200:
-            if t['railway'] == 'narrow_gauge':
-                continue   # Lavassaare ja Naissaare raudtee on alles
-            i = len(LIINID)
-        q = list(g.simplify(6).coords)
-        a = [int(q[0][0]), int(q[0][1])]
-        for u, v in zip(q, q[1:]):
-            a += [int(v[0] - u[0]), int(v[1] - u[1])]
-        jooned[i].append(a)
-    pikk = lambda L: round(sum(sum((a[k] ** 2 + a[k + 1] ** 2) ** .5 for k in range(2, len(a), 2)) for a in L) / 1000)
-    json.dump([{'n': n, 'km': pikk(j), 'j': j} for (n, _), j in zip(LIINID + [('', 0)], jooned)], open(os.path.join(SIIA, 'raudteed', 'jooned.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print([(n, pikk(j)) for (n, _), j in zip(LIINID + [('muu', 0)], jooned)])
+        L = [i for i, l in enumerate(T) if l.distance(g.interpolate(.5, normalized=True)) < 3200]
+        for i in L:
+            G[i].append(g)
+        if t['railway'] != 'narrow_gauge' or L:   # Lavassaare ja Naissaare raudtee on alles
+            muu.append(g)
+    # Maa- ja Ruumiameti ETAK: Lelle–Pärnu rööpad ja tänased raudteed
+    E = [(shape(f['geometry']), f['properties']) for f in json.load(open(os.path.join(MALU, 'etakn.json')))['features'] if f['geometry']]
+    pohi = [g for g, p in E if p['tahtsus_tekst'] == 'Põhitee' and p['tyyp_tekst'] == 'Laiarööpmeline']
+    lp = next(i for i, l in enumerate(LIINID) if l[0] == 'Lelle–Pärnu')
+    G[lp] += [g for g in pohi if T[lp].distance(g) < 6000]
+    V, teed = [], []
+    for (n, _), g, t in zip(LIINID, G, T):
+        R, kas = liida(g, t.coords[0], t.coords[-1])
+        teed += [LineString(q) for _, q in R]
+        V.append({'n': n, 'km': round(sum(LineString(q).length for _, q in R) / 1000), 'j': [pakijoon(q) for a, q in R if a], 'v': [pakijoon(q) for a, q in R if not a]})
+        print(n, V[-1]['km'], 'km, päris juppe', len(V[-1]['j']), 'vahed km', [round(LineString(q).length / 1000, 1) for a, q in R if not a], '' if kas else 'EI OLE ÜHES TÜKIS')
+    # Muud: liinidest eemal, kokku liidetud ja vähemalt 1,5 km pikad
+    parnu = Point(J['Pärnu'][0]).buffer(12000)   # Pärnus rong enam ei sõida
+    muu += [g for g in pohi if g.within(parnu)]
+    pohi = [g for g in pohi if not g.within(parnu)]
+    puhver, siledad = unary_union([unary_union(teed).buffer(250), unary_union(pohi).buffer(90)]), []
+    for g in muu:
+        g = g.difference(puhver)
+        siledad += [x for x in getattr(g, 'geoms', [g]) if x.length > 1]
+    U = linemerge(unary_union(siledad))
+    U, ryhm = list(getattr(U, 'geoms', [U])), {}
+    tree = STRtree(U)
+    for i in range(len(U)):
+        if i not in ryhm:
+            ryhm[i], ootel = i, [i]
+            while ootel:
+                for k in tree.query(U[ootel.pop()].buffer(350), 'intersects'):
+                    if k not in ryhm:
+                        ryhm[k] = i
+                        ootel.append(k)
+    pikkus = collections.Counter()
+    for i, g in enumerate(U):
+        pikkus[ryhm[i]] += g.length
+    M = [g for i, g in enumerate(U) if pikkus[ryhm[i]] >= 1500 and g.length >= 250]
+    V.append({'n': '', 'km': round(sum(g.length for g in M) / 1000), 'j': [pakijoon(g.coords) for g in M], 'v': []})
+    kinni = unary_union(teed).buffer(120)
+    P = linemerge(unary_union(pohi).difference(kinni))
+    t = [pakijoon(g.coords, 15) for g in getattr(P, 'geoms', [P]) if g.length > 400]
+    print('muu', V[-1]['km'], len(M), 'täna', len(t))
+    json.dump({'l': V, 't': t}, open(os.path.join(SIIA, 'raudteed', 'jooned.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    return V
+
+
+def raudteed():
+    r = json.load(open(os.path.join(MALU, 'jaam.json')))['results']['bindings']   # Wikidata: raudteejaamad
+    J = {}
+    for t in r:
+        if t.get('c'):
+            J[re.sub(r' (raudteejaam|raudteepeatus)$', '', t['iLabel']['value'])] = (xy(*map(float, re.findall(r'[-\d.]+', t['c']['value']))), t['i']['value'])
+    raudteejooned(J)
     # Kohad: suletud liinide jaamad (Wikidata) ja raudtee pärand lugudega (parand.py puhastatud failist, jutustajate nimedeta)
     R, K = ['Jaamad ja peatused', 'Veetornid', 'Sillad ja tammid', 'Muu'], []
     B = os.path.join(SIIA, 'parand')

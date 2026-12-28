@@ -62,7 +62,7 @@ function ringid() {
   allikas(m, 'ringid', FC(L)); allikas(m, 'ringinimed', FC(N));
 }
 /** Kaardil võib varasemast liikumisest olla oma varu sees: see arvatakse uuest maha, muidu liituksid need. */
-const mahuta = (b, v) => { const p = m.getPadding(); m.fitBounds(b, { padding: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x - (p[k] || 0)])), maxZoom: 13, duration: rahulik.matches ? 0 : 900 }); };
+const mahuta = (b, v) => m.fitBounds(b, { padding: v, maxZoom: 13, duration: rahulik.matches ? 0 : 900 });
 function kaardile(vaade = true) {
   if (!m || !siin) return; const ll = [siin.lon, siin.lat]; nool?.remove(); nool = mark(m, ...LEST.xy(...ll), { ikoon: 'vaade', varv: '#f2701c', nimi: siin.t, valitud: true }); if (!tulem) return;
   ringid(); if (vaade) { const r = Math.max(2500, Math.min(tulem.kuni * .9, 62000)), f = siht(...ll), p = a => { const [x, y] = f(a, r); return [mercLo(x), mercLa(y)]; }, [N, E, S, W] = [0, .5, 1, 1.5].map(a => p(a * Math.PI)); mahuta([[W[0], S[1]], [E[0], N[1]]], varu(lai.matches ? 24 : 2)); } avaPilt();

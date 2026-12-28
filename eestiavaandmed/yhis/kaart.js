@@ -107,7 +107,7 @@ async function avaKaart({ keskel = [25.3, 58.7], suum = 6.4, asukoht, oo = false
 async function looKaart(keskel, suum, asukoht, oo) {
   const ei = t => { $('kaarditeade').textContent = t; $('kaarditeade').hidden = false; };
   let stiil; try { stiil = eestiStiil(await hangi('https://tiles.openfreemap.org/styles/positron', 10000), oo); } catch (e) { ei('Kaarti ei saanud laadida. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
-  let m; try { m = new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Suurenda', 'NavigationControl.ZoomOut': 'Vähenda', 'Map.Title': 'Kaart' } }); } catch (e) { ei('See seade ei näita kaarti. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
+  let m; try { m = puhasRaam(new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Suurenda', 'NavigationControl.ZoomOut': 'Vähenda', 'Map.Title': 'Kaart' } })); } catch (e) { ei('See seade ei näita kaarti. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
   m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   if (asukoht) {
     const k = document.createElement('div'); k.className = 'maplibregl-ctrl maplibregl-ctrl-group'; k.innerHTML = '<button type="button" class="siin" aria-label="Minu asukoht" title="Minu asukoht">' + SIHIK + '</button>';
@@ -176,6 +176,8 @@ function ajariba({ min, max, samm = 1, v, nimi, tekst, margid = [], mangi = 0, p
   inp.addEventListener('input', () => { peata(); varsti(); }); e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-v]'); if (b) { peata(); sea(+b.dataset.v); } }); peata(); return { sea: x => { peata(); sea(x); }, v: () => +inp.value, peata, mangi: kaivita, kaib: () => !!kaib };
 }
 const rahulik = matchMedia('(prefers-reduced-motion: reduce)');
+/** Teek liidab uue veerise vanale: pärast aadressi juurde lendamist ei mahuks telefonis enam midagi ära. Enne raamimist viime vana veerise nulli nii, et pilt paigast ei liigu. */
+const puhasRaam = m => { const raami = m.fitBounds.bind(m); m.fitBounds = (b, o) => { const p = m.getPadding(), c = m.getContainer(); if (p.top || p.bottom || p.left || p.right) m.jumpTo({ center: m.unproject([c.clientWidth / 2, c.clientHeight / 2]), padding: { top: 0, right: 0, bottom: 0, left: 0 } }); return raami(b, o); }; return m; };
 const lenda = (m, x, y, zoom) => m.easeTo({ center: LEST.ll(x, y), zoom, padding: varu(20), duration: rahulik.matches ? 0 : 700 });
 /** Mida märgid kaardil tähendavad. Rida: [kuju, värv, tekst]; kuju on punkt, ring, ruut, joon, tapid või märgi ikoon. Arvutis on legend lahti, telefonis avab selle nupp. */
 let legendike; function legend(m, read) {
