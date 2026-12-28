@@ -78,7 +78,7 @@ const varu = (v = 48, ka = false) => lai.matches ? { top: v, right: v + 40, bott
 
 // Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest. Kui päises on rohkem sisu, ütleb madalaima kõrguse data-madal
 if ($('leht')) { // avaandmete loendil kaarti ei ole, sealt võetakse siit ainult aadressi leidmine
-  const korgused = () => [+leht.dataset.madal || 118, Math.round(innerHeight * .46), innerHeight - 84]; let koht = 1;
+  const korgused = () => [(+leht.dataset.madal || 118) + (leht.querySelector('.koikteemad') ? 62 : 0), Math.round(innerHeight * .46), innerHeight - 84]; let koht = 1;
   const sea = k => { koht = k; leht.dataset.koht = k; document.documentElement.style.setProperty('--h', korgused()[k] + 'px'); $('kang').setAttribute('aria-expanded', k > 0); };
   window.leheKoht = k => { if (!lai.matches) sea(k); };
   sea(1); addEventListener('resize', () => sea(koht));

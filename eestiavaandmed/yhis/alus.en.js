@@ -38,6 +38,14 @@ const loeKoht = s => { try { const k = JSON.parse(window[s].getItem('koht')); re
 const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = !!$('r-kaardid');
 const jataKoht = (k, oma) => { for (const s of oma ? ['sessionStorage', 'localStorage'] : ['sessionStorage']) try { k ? window[s].setItem('koht', JSON.stringify(k)) : window[s].removeItem('koht'); } catch { /* salvestus keelatud */ } };
 
+/** Koht lingist `#nimi|x|y`: Eestis olev punkt, millel on nimi. */
+const lingiKoht = () => { let h; try { h = decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return null; } const t = (h[0] || '').trim(), x = +h[1], y = +h[2]; return t && t.length < 120 && h[3] !== 'kaev' && x > 36e4 && x < 75e4 && y > 637e4 && y < 664e4 ? { t, x, y } : null; };
+/** Jagatud lingi koht jääb meelde ainult selles vahekaardis, inimese enda aadressi see ei muuda. */
+const votaLingist = () => { const k = lingiKoht(), o = omaKoht(); if (k) jataKoht(o?.t === k.t ? o : k); return k; };
+/** Kas inimene tuli kaardile jagatud lingiga (mitte meie enda lehelt)? */
+const jagatud = !loendil && !document.referrer.startsWith(location.origin + '/') && !!lingiKoht();
+if (jagatud && performance.getEntriesByType('navigation')[0]?.type === 'navigate') votaLingist();
+
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
 function otsing(inp, ul, otsi, vali) {
   // Otsingu lõpus on alati rebane (avalehele); täidetud otsingus on selle ees tühjendamise nupp
