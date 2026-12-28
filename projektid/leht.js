@@ -6,7 +6,7 @@
    taotlused/<leht>_<uid>      kes tahab lukus lehele      votmed/<leht>      lukus lehe võti */
 const $ = i => document.getElementById(i), NB = '\u00a0', SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', S = window.TOOLAUA_SEADED;
 const KUUD = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'], NP = ['P', 'E', 'T', 'K', 'N', 'R', 'L'];
-const SEIS = { ootab: ['Ootab sind', '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .8a7.200 7.200 0 1 0 0 14.400A7.200 7.200 0 0 0 8 .8zM7 4h2v5H7zm0 6.200h2v2H7z"/></svg>'], toos: ['Töös', '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#7df0c3"/></svg>'], paus: ['Pausil', '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>'], valmis: ['Valmis', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500 6.500 12 13 4.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'] };
+const SEIS = { ootab: ['Ootab sind', '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .8a7.200 7.200 0 1 0 0 14.400A7.200 7.200 0 0 0 8 .8zM7 4h2v5H7zm0 6.200h2v2H7z"/></svg>'], toos: ['Töös', '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="var(--roh)"/></svg>'], paus: ['Pausil', '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>'], valmis: ['Valmis', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500 6.500 12 13 4.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'] };
 const TEHTUD = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="var(--roh)"/><path d="M6.500 11.500 9.800 14.600 15.500 7.900" fill="none" stroke="light-dark(#fff,#10163a)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PAEV = 864e5, D = s => Date.parse(s + 'T00:00:00Z'), iso = t => new Date(t).toISOString().slice(0, 10), tana = () => D(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })); let TANA = tana();
 const dd = t => { const d = new Date(t); return d.getUTCDate() + '.' + String(d.getUTCMonth() + 1).padStart(2, '0'); }, pikk = t => { const d = new Date(t); return d.getUTCDate() + '.' + NB + KUUD[d.getUTCMonth()] + (d.getUTCFullYear() !== new Date(TANA).getUTCFullYear() ? NB + d.getUTCFullYear() : ''); };
@@ -18,77 +18,116 @@ const varv = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#4a5488', aadress = u =
 let P = [], KOKKU = 0, TOKKU = 0, VEST = 0, BAAS = 0, laud = null, kulu = {}, taotlused = [], lukud = [], muudatused = {}, nadalad = [], ALGUS = 0;
 function arvuta() {
   TANA = tana(); BAAS = laud?.seis ? D(laud.seis) : 0;
-  P = Object.entries(laud?.p || {}).map(([id, q]) => ({ e: [], ...q, id, v: varv(q.v), eur: +q.eur || 0, tok: +q.tok || 0, vest: +q.vest || 0, algus: D(q.algus) || TANA, viimati: D(q.viimati) || D(q.algus) || TANA, paevad: new Map(), tpaevad: new Map() }));
+  P = Object.entries(laud?.p || {}).map(([id, q]) => ({ e: [], ...q, id, v: varv(q.v), eur: +q.eur || 0, tok: +q.tok || 0, vest: +q.vest || 0, algus: D(q.algus) || TANA, viimati: D(q.viimati) || D(q.algus) || TANA, paevad: new Map(), tpaevad: new Map(), vpaevad: new Map() }));
   for (const p of P) { const n = Math.round((p.viimati - p.algus) / PAEV) + 1; for (let i = 0; i < n; i++) { p.paevad.set(p.algus + i * PAEV, p.eur / n); p.tpaevad.set(p.algus + i * PAEV, p.tok / n); } } // enne `seis` on teada ainult kogusumma: jaotame selle ühtlaselt ja ütleme seda ka lehel
-  const S2 = new Map(P.map(p => [p.id, p])); for (const [kuu, K] of Object.entries(kulu)) for (const [pv, R] of Object.entries(K)) { const t = D(`${kuu}-${pv.padStart(2, '0')}`); if (!t || t <= BAAS) continue; for (const [id, r] of Object.entries(R)) { const p = S2.get(id); if (!p) continue; const e = +r.e || 0, k = +r.t || 0; p.eur += e; p.tok += k; p.vest += +r.v || 0; p.paevad.set(t, (p.paevad.get(t) || 0) + e); p.tpaevad.set(t, (p.tpaevad.get(t) || 0) + k); if (e || k) p.viimati = Math.max(p.viimati, t); } }
+  const S2 = new Map(P.map(p => [p.id, p])); for (const [kuu, K] of Object.entries(kulu)) for (const [pv, R] of Object.entries(K)) { const t = D(`${kuu}-${pv.padStart(2, '0')}`); if (!t || t <= BAAS) continue; for (const [id, r] of Object.entries(R)) { const p = S2.get(id); if (!p) continue; const e = +r.e || 0, k = +r.t || 0; p.eur += e; p.tok += k; p.vest += +r.v || 0; p.vpaevad.set(t, (p.vpaevad.get(t) || 0) + (+r.v || 0)); p.paevad.set(t, (p.paevad.get(t) || 0) + e); p.tpaevad.set(t, (p.tpaevad.get(t) || 0) + k); if (e || k) p.viimati = Math.max(p.viimati, t); } }
   for (const p of P) { p.m = muudatused[p.id]?.m || []; if (p.o) p.s = 'ootab'; else if (p.s === 'ootab') p.s = 'toos'; }
   KOKKU = P.reduce((s, p) => s + p.eur, 0); TOKKU = P.reduce((s, p) => s + p.tok, 0); VEST = P.reduce((s, p) => s + p.vest, 0); ALGUS = Math.min(TANA, ...P.map(p => p.algus)); ALGUS -= (new Date(ALGUS).getUTCDay() + 6) % 7 * PAEV; nadalad = []; for (let d = ALGUS; d <= TANA; d += 7 * PAEV) nadalad.push(vahe(d, Math.min(d + 6 * PAEV, TANA)));
 }
 const vahe = (a, b) => { let e = 0, t = 0; const o = []; for (const p of P) { let s = 0; for (let d = a; d <= b; d += PAEV) { s += p.paevad.get(d) || 0; t += p.tpaevad.get(d) || 0; } if (s) { e += s; o.push([p.nimi, s]); } } return { a, b, e, t, o: o.sort((x, y) => y[1] - x[1]) }; };
-const paevad = n => Array.from({ length: n }, (_, i) => vahe(TANA - (n - 1 - i) * PAEV, TANA - (n - 1 - i) * PAEV)), vali = b => { for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); };
+const vali = b => { for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); };
 
-/* ---------- Taevas ---------- */
-/* virmalised: kulu ajas, viimane punkt läheb rebase sabaotsa */
-let andmed=[],vahemik=0,valitud=0,geo;
-const ilus=m=>{const s=10**Math.floor(Math.log10(m));return [1,2,2.5,5,10].map(k=>k*s).find(k=>m/k<=3)};
-function joonista(uus){
- const T=$('taevas').getBoundingClientRect(),J=$('joonis').getBoundingClientRect(),R=$('reb').getBoundingClientRect(),sv=$('virm');if(!T.width||!J.width||!andmed.length)return;
- const kits=T.width<620,W=T.width,H=T.height,x0=J.left-T.left+4,x1=J.right-T.left-(kits?10:6),yb=J.bottom-T.top-24,yt=J.top-T.top+26;
- const max=Math.max(1,...andmed.map(d=>d.e)),st=ilus(max),lagi=Math.max(max,1),X=i=>andmed.length<2?x1:x0+(x1-x0)*i/(andmed.length-1),Y=v=>yb-(yb-yt)*v/lagi;
- const pt=andmed.map((d,i)=>[X(i),Y(d.e)]);
- /* sujuv kõver, mis ei lähe punktidest üle ega alla */
- const m=pt.map((p,i)=>{if(!i||i===pt.length-1)return 0;const a=(p[1]-pt[i-1][1])/(p[0]-pt[i-1][0]),b=(pt[i+1][1]-p[1])/(pt[i+1][0]-p[0]);return a*b<=0?0:2*a*b/(a+b)});
- let joon='M'+pt[0];for(let i=1;i<pt.length;i++){const h=(pt[i][0]-pt[i-1][0])/3;joon+=`C${pt[i-1][0]+h},${pt[i-1][1]+m[i-1]*h} ${pt[i][0]-h},${pt[i][1]-m[i]*h} ${pt[i]}`}
- const Yx=x=>{let i=1;if(pt.length<2)return pt[0][1];while(i<pt.length-1&&pt[i][0]<x)i++;const h=pt[i][0]-pt[i-1][0],t=Math.min(1,Math.max(0,(x-pt[i-1][0])/h)),t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*pt[i-1][1]+(t3-2*t2+t)*h*m[i-1]+(3*t2-2*t3)*pt[i][1]+(t3-t2)*h*m[i]};
- let s='<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe6b4" stop-opacity="0"/><stop offset="1" stop-color="#6cf0bf"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a" stop-opacity="0"/><stop offset="1" stop-color="#ffc890"/></linearGradient><linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="'+yt+'" y2="'+yb+'"><stop offset="0" stop-color="#5fe6b4" stop-opacity=".62"/><stop offset=".55" stop-color="#4fb7c0" stop-opacity=".30"/><stop offset="1" stop-color="#8a6fd0" stop-opacity=".10"/></linearGradient><radialGradient id="g4"><stop offset="0" stop-color="#ffcf9a"/><stop offset=".25" stop-color="#ff9a4c" stop-opacity=".6"/><stop offset="1" stop-color="#ff9a4c" stop-opacity="0"/></radialGradient></defs>';
- for(let v=0;v<=max;v+=st)s+=`<line x1="${x0-4}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity="${v?.13:.34}"/>`;
- s+='<g class="ilmu">';
- const lai=kits?4:7,vai=(i,k)=>.5+.5*Math.sin(i*1.7+k)*Math.sin(i*.43+k*2);
- for(let x=x0,i=0;x<x1;x+=lai,i++){const y=Yx(x+lai/2),h=(kits?22:38)*(.5+vai(i,1));s+=`<rect x="${x.toFixed(1)}" y="${(y-h).toFixed(1)}" width="${lai+.4}" height="${h.toFixed(1)}" fill="url(#g1)" opacity="${(.16+.26*vai(i,3)).toFixed(2)}"/>`}
- s+=`<path d="${joon}L${x1},${yb}L${x0},${yb}Z" fill="url(#g2)"/>`;
- /* lint sabaotsa */
- const a=pt.at(-1),b=[R.right-T.left-R.width*.008,R.top-T.top+R.height*.292],c1=kits?[a[0]+4,a[1]+30]:[a[0]+(b[0]-a[0])*.42,a[1]-Math.min(64,a[1]-60)],c2=kits?[b[0]+6,b[1]-60]:[b[0]-10,b[1]-190],Q=t=>{const u=1-t;return [0,1].map(k=>u*u*u*a[k]+3*u*u*t*c1[k]+3*u*t*t*c2[k]+t*t*t*b[k])};
- const nn=kits?46:96,lagiY=kits?0:$('nadal2').getBoundingClientRect().bottom-T.top+10;for(let i=0;i<nn;i++){const t=(i+.5)/nn,q=Q(t),q0=Q(i/nn),q1=Q((i+1)/nn),w=Math.max(2,Math.abs(q1[0]-q0[0])+1),h=(kits?30:92)*(1-t)**.8*(.55+vai(i,2))*Math.min(1,.45+t*4)+4,lg=q[1]-h<lagiY?Math.max(6,(q[1]-lagiY)*(.72+.28*vai(i,2))):h;s+=`<rect x="${(Math.min(q0[0],q1[0])).toFixed(1)}" y="${(q[1]-lg).toFixed(1)}" width="${w.toFixed(1)}" height="${lg.toFixed(1)}" fill="url(#g${t>.86?3:1})" opacity="${(.3+.36*vai(i,4)).toFixed(2)}"/>`}
- const lint=`M${a}C${c1} ${c2} ${b}`;s+=`<path d="${lint}" fill="none" stroke="#a5ffdc" stroke-opacity=".20" stroke-width="7" stroke-linecap="round"/><path d="${lint}" fill="none" stroke="#c9ffe9" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="${b[0]}" cy="${b[1]}" r="${kits?20:34}" fill="url(#g4)"/>`;
- s+=`<path d="${joon}" fill="none" stroke="#7df0c3" stroke-opacity=".22" stroke-width="9" stroke-linejoin="round"/><path d="${joon}" fill="none" stroke="#a5ffdc" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></g>`;
- for(let v=st;v<=max;v+=st)s+=`<text x="${x0-4}" y="${Y(v)-5}" class="tl">${eur(v)}</text>`;
- /* aja sildid */
- let eel=-99;andmed.forEach((d,i)=>{const e=new Date(d.a);let t='';if(vahemik===0){const k=new Date(d.b);if(i&&k.getUTCMonth()!==new Date(andmed[i-1].b).getUTCMonth())t=kits?['jaan','veebr','märts','apr','mai','juuni','juuli','aug','sept','okt','nov','dets'][k.getUTCMonth()]:KUUD[k.getUTCMonth()]}else if(vahemik===7)t=NP[e.getUTCDay()]+' '+dd(d.a);else if((andmed.length-1-i)%7===0)t=dd(d.a);
-  if(!t)return;const w=t.length*7.5,x=Math.min(Math.max(X(i),x0+w/2-4),x1-w/2+4);if(x-w/2<eel+8)return;eel=x+w/2;s+=`<text x="${x}" y="${yb+19}" text-anchor="middle" class="tl">${t}</text>`});
- s+='<g id="osuti"></g>';sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML='<style>.tl{font:600 13px Bricolage,system-ui,sans-serif;fill:#d6ddf4;font-variant-numeric:tabular-nums}</style>'+s;
- if(!uus)sv.querySelector('.ilmu').style.animation='none';geo={pt,x0,x1,yt,yb,off:J.left-T.left};naita(valitud)}
-function naita(i){valitud=Math.max(0,Math.min(andmed.length-1,i));if(!geo?.pt[valitud])return;const d=andmed[valitud],[x,y]=geo.pt[valitud];
- $('osuti').innerHTML=`<line x1="${x}" x2="${x}" y1="${y}" y2="${geo.yb}" stroke="#fff" stroke-opacity=".55"/><circle cx="${x}" cy="${y}" r="7" fill="#1c1f4d"/><circle cx="${x}" cy="${y}" r="5" fill="#fff"/>`;
- const aeg=vahemik?(d.a===TANA?'Täna, ':NP[new Date(d.a).getUTCDay()]+' ')+dd(d.a):(d.b===TANA?'See nädal, ':'Nädal ')+dd(d.a)+'–'+dd(d.b);
- const l=$('loe');l.replaceChildren();const b=document.createElement('b');b.textContent=eur(d.e);l.append(aeg,b,d.o.length?'enim '+d.o[0][0]+', '+eur(d.o[0][1]):'tööd ei olnud');
- const j=$('joonis');j.setAttribute('aria-valuemax',andmed.length-1);j.setAttribute('aria-valuenow',valitud);j.setAttribute('aria-valuetext',aeg+': '+eur(d.e))}
-const osuta=e=>{if(!geo||!andmed.length)return;const x=e.clientX-$('taevas').getBoundingClientRect().left;naita(Math.round((x-geo.x0)/(geo.x1-geo.x0)*(andmed.length-1)))};
-$('joonis').addEventListener('pointermove',osuta);$('joonis').addEventListener('pointerdown',osuta);
-$('joonis').addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(k){e.preventDefault();naita(valitud+k)}});
+/* ---------- Ajavahemik: kehtib kõigile arvudele, graafikule ja tabelile ---------- */
+let vahemik = 0, tulbad = [], valitud = 0, geo = null, vaade = 'too', filter = 'koik', otsing = '', jarg = { k: 'seis', d: 1 }, PER = { a: 0, e: 0, t: 0 };
+const SEISAB = 7, uus = () => Object.keys(kulu).length > 0, pr = (x, k = 0) => x.toFixed(k).replace('.', ','), hind = x => pr(x, 2) + NB + '€';
+const summa = (M, a, b) => { let s = 0; for (const [t, x] of M) if (t >= a && t <= b) s += x; return s; };
+function periood() {
+  const a = vahemik ? TANA - (vahemik - 1) * PAEV : ALGUS;
+  for (const p of P) { p.pe = vahemik ? summa(p.paevad, a, TANA) : p.eur; p.pt = vahemik ? summa(p.tpaevad, a, TANA) : p.tok; p.pv = !vahemik ? p.vest : a > BAAS ? summa(p.vpaevad, a, TANA) : null; }
+  PER = { a, e: P.reduce((s, p) => s + p.pe, 0), t: P.reduce((s, p) => s + p.pt, 0), hinnang: vahemik > 0 && BAAS >= a };
+  if (vahemik && a - vahemik * PAEV > BAAS) PER.enne = P.reduce((s, p) => s + summa(p.paevad, a - vahemik * PAEV, a - PAEV), 0);
+  tulbad = []; if (vahemik && vahemik < 31) for (let d = a; d <= TANA; d += PAEV) tulbad.push(vahe(d, d)); else for (let d = a - (new Date(a).getUTCDay() + 6) % 7 * PAEV; d <= TANA; d += 7 * PAEV) tulbad.push(vahe(Math.max(a, d), Math.min(d + 6 * PAEV, TANA)));
+  for (const t of tulbad) t.h = t.a > BAAS ? 0 : t.b <= BAAS ? t.e : vahe(t.a, BAAS).e; // h = osa, mis on kokkuvõttest ühtlaselt jaotatud
+  valitud = tulbad.length - 1; while (valitud > 0 && !tulbad[valitud].e) valitud--;
+}
+
+/* ---------- Graafik ---------- */
+const samm = m => { const s = 10 ** Math.floor(Math.log10(m)); return [1, 2, 2.5, 5, 10].map(k => k * s).find(k => m / k <= 4); };
+function joonista() {
+  const J = $('joonis'), W = J.clientWidth, H = J.clientHeight; if (!W || !tulbad.length) return;
+  const mx = Math.max(1, ...tulbad.map(d => d.e)), st = samm(mx), lagi = Math.ceil(mx / st) * st, x0 = 8 + Math.max(...[0, lagi].map(v => eur(v).length)) * 7.6, yb = H - 24, yt = 10, L = (W - x0) / tulbad.length, w = Math.min(24, Math.max(2, L - 2)), Y = v => yb - (yb - yt) * v / lagi; let s = '';
+  for (let v = 0; v <= lagi + st / 2; v += st) s += `<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" class="vork"/><text x="${x0 - 8}" y="${Y(v) + 4}" text-anchor="end">${v ? eur(v) : '0'}</text>`;
+  const tulp = (x, y0, y1, k, r) => { const h = y0 - y1, q = Math.min(r, h, w / 2); return h <= 0 ? '' : `<path class="${k}" d="M${x},${y0}V${y1 + q}q0,${-q} ${q},${-q}H${x + w - q}q${q},0 ${q},${q}V${y0}Z"/>`; };
+  let eel = -99; tulbad.forEach((d, i) => {
+    const x = x0 + L * i + (L - w) / 2, c = x + w / 2, t = d.e - d.h, yh = Y(d.h); s += `<g data-i="${i}">${tulp(x, yb, yh, 'hinnang', t > 0 ? 0 : 4)}${tulp(x, yh - (d.h > 0 && t > 0 ? 2 : 0), Y(d.e), 'tapne', 4)}</g>`;
+    const e = new Date(d.a), silt = vahemik === 7 ? NP[e.getUTCDay()] + ' ' + dd(d.a) : vahemik === 30 ? ((tulbad.length - 1 - i) % 7 ? '' : dd(d.a)) : !i || e.getUTCMonth() !== new Date(tulbad[i - 1].a).getUTCMonth() ? KUUD[e.getUTCMonth()].slice(0, W < 480 ? 3 : 9) : ''; if (!silt) return;
+    const l = silt.length * 7.2, z = Math.min(Math.max(c, x0 + l / 2), W - l / 2); if (z - l / 2 < eel + 8) return; eel = z + l / 2; s += `<text x="${z}" y="${yb + 18}" text-anchor="middle">${silt}</text>`;
+  });
+  J.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true">${s}</svg>`; geo = { x0, L }; naita(valitud);
+}
+function naita(i) {
+  valitud = Math.max(0, Math.min(tulbad.length - 1, i)); const d = tulbad[valitud], J = $('joonis'), l = $('loe'); if (!d) return; for (const g of J.querySelectorAll('g')) g.classList.toggle('valitud', +g.dataset.i === valitud);
+  const aeg = d.a === d.b ? (d.a === TANA ? 'Täna' : suurelt(['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'][new Date(d.a).getUTCDay()]) + ', ' + dd(d.a)) : dd(d.a) + '–' + dd(d.b), pole = !uus() && d.a > BAAS, b = document.createElement('b'); b.textContent = pole ? '–' : eur(d.e);
+  l.replaceChildren(b, ` ${aeg}${pole ? ', andmeid veel ei ole' : d.o.length ? ': ' + d.o.slice(0, 3).map(o => `${o[0]} ${eur(o[1])}`).join(', ') + (d.o.length > 3 ? ` ja veel ${d.o.length - 3}` : '') : ', tööd ei olnud'}`);
+  J.setAttribute('aria-valuemax', tulbad.length - 1); J.setAttribute('aria-valuenow', valitud); J.setAttribute('aria-valuetext', l.textContent);
+}
+const osuta = e => { if (geo) naita(Math.floor((e.clientX - $('joonis').getBoundingClientRect().left - geo.x0) / geo.L)); };
+$('joonis').addEventListener('pointermove', osuta); $('joonis').addEventListener('pointerdown', osuta);
+$('joonis').addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (k) { e.preventDefault(); naita(valitud + k); } });
+$('vahemik').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vali(b); vahemik = +b.dataset.v; naitaKoik(); });
 const maed=(p,h)=>{const n=24,v=[...p.paevad].sort((a,b)=>a[0]-b[0]).map(x=>x[1]),k=Array.from({length:n},(_,i)=>{const a=Math.floor(i*v.length/n),o=v.slice(a,Math.max(a+1,Math.floor((i+1)*v.length/n)));/* L/n */return o.reduce((x,y)=>x+y,0)/o.length||0});const z=k.map((x,i)=>((k[i-1]??x)+2*x+(k[i+1]??x))/4),mx=Math.max(...z)||1,q=(s,a)=>{let d=`M0,${h}`;z.forEach((x,i)=>{const X=i/(n-1)*300,Y=h-a-x/mx*h*s;d+=i?` S${X-6},${Y} ${X},${Y}`:`L0,${Y}`});return d+`L300,${h}Z`};return `<svg class="maed" viewBox="0 0 300 ${h}" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="${h}" fill="url(#mt)"/><path d="${q(.5,h*.34)}" fill="#fff" opacity=".13"/><path d="${q(.42,h*.12)}" fill="#0b0f2d" opacity=".26"/></svg>`};
-$('vahemik').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vali(b); vahemik = +b.dataset.v; andmed = vahemik ? paevad(vahemik) : nadalad; valitud = andmed.length - 1; joonista(true); });
 
 /* ---------- Lehe osad ---------- */
 const logo = p => `<span class="logo" style="--v:${p.v}" aria-hidden="true">${/^\/[\w\-./]+\.(svg|png|webp)$/.test(p.l || '') ? `<img src="${p.l}" alt="" class="${p.lt ? 'tais' : ''}">` : esc((p.t || p.nimi || '?').slice(0, 2))}</span>`;
 const seis = p => `<span class="seis ${p.s === 'ootab' ? 'ootab-sind' : ''}">${(SEIS[p.s] || SEIS.toos)[1]}${(SEIS[p.s] || SEIS.toos)[0]}</span>`;
 /** Senine tempo: päevi ühe tehtud etapi kohta. Ilma etappideta lõppu ei arvuta. */
 const lopp = p => { const t = p.e.filter(e => e[1]), j = p.e.length - t.length; if (!j || !t.length || p.s === 'paus' || p.s === 'valmis') return null; const v = Math.max(...t.map(e => D(e[1]))), tempo = Math.max(1, (v - p.algus) / PAEV / t.length); return { j, tempo, aeg: Math.max(v + Math.round(j * tempo) * PAEV, TANA + PAEV) }; };
-const kaart = p => { const l = lopp(p), t = p.e.filter(e => e[1]).length, m = p.m[0]; return `<li><button type="button" class="kaart" style="--v:${p.v}" data-p="${esc(p.id)}">${maed(p, 112)}<span class="ylal">${logo(p)}${seis(p)}</span><span class="paneel"><h3>${esc(p.nimi)}</h3><span class="muutus">${m ? `${suurelt(millal(m[0]))}: ${esc(m[1])}` : `Viimati ${millal(p.viimati)}`}</span><span class="etapid">${p.e.length ? `<span class="jupid">${p.e.map(e => `<i class="${e[1] ? 't' : ''}"></i>`).join('')}</span><p><b>${t} / ${p.e.length} etappi</b>${l ? `<span>lõpp umbes ${pikk(l.aeg)}</span>` : ''}</p>` : '<p>Etapid on kirja panemata</p>'}</span><span class="arvud"><b>${eur(p.eur)}</b><span class="num">${tok(p.tok)} tokenit</span></span></span></button></li>`; };
-let jarg = 'viimati', koik = false;
+const paevi = t => Math.round((TANA - t) / PAEV), ootel = () => taotlused.filter(t => t.seis === 'ootab').sort((a, b) => a.t - b.t);
+const kast = (id, v, all) => { $(id).textContent = v; $(id + '2').textContent = all; };
 function naitaKoik() {
-  arvuta(); const on = P.length > 0, uus = Object.keys(kulu).length > 0; $('o-tyhi').hidden = on; for (const i of ['o-proj', 'o-kuhu']) $(i).hidden = !on;
-  $('summa').textContent = eur(KOKKU); $('summa2').textContent = `arvestuslik väärtus · ${tok(TOKKU)} tokenit · ${mitu(VEST, 'vestlus', 'vestlust')}`; const t = vahe(TANA, TANA), n = nadalad.at(-1);
-  $('tana').textContent = uus ? eur(t.e) : '–'; $('tana2').textContent = uus ? `${tok(t.t)} tokenit` : 'pole veel loetud'; $('nadal').textContent = uus ? eur(n.e) : '–'; $('nadal2').textContent = uus ? `${tok(n.t)} tokenit` : 'pole veel loetud';
-  $('kust').innerHTML = `<b>Kust andmed tulevad.</b> ${BAAS ? `Kulu kuni ${dd(BAAS)} on kokkuvõttest. Sealt on teada ainult iga projekti kogusumma, seepärast on see graafikul jaotatud ühtlaselt projekti algusest lõpuni. ` : ''}${uus ? 'Uuem kulu lisandub iga vestluse käigu lõpus. ' : 'Uuemat kulu veel ei loeta. '}Muudatused küsib leht avamisel otse GitHubist.`;
-  andmed = vahemik ? paevad(vahemik) : nadalad; valitud = andmed.length - 1; if (!$('laud').hidden) joonista(!geo);
-  const oot = P.filter(p => p.o).sort((a, b) => (a.oa || '').localeCompare(b.oa || '')); $('o-ootab').hidden = !oot.length; $('h-ootab').textContent = `Sinu otsust ootab ${mitu(oot.length, 'asi', 'asja')}`;
-  $('ootab').innerHTML = oot.map(p => { const k = p.oa ? Math.round((TANA - D(p.oa)) / PAEV) : 0; return `<li><button type="button" data-p="${esc(p.id)}">${logo(p)}<span><b>${esc(p.o)}</b><small>${esc(p.nimi)}, ootab ${k < 1 ? 'tänasest' : k === 1 ? 'eilsest' : k + ' päeva'}</small></span><svg class="nool" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>`; }).join('');
-  const s = [...P].sort((a, b) => b[jarg] - a[jarg] || b.eur - a.eur), v = s.filter(p => p.s === 'paus' || p.s === 'valmis'); $('kaardid').innerHTML = s.filter(p => !v.includes(p)).map(kaart).join(''); $('h-vaiksed').hidden = !v.length;
-  $('vaiksed').innerHTML = v.map(p => `<li><button type="button" data-p="${esc(p.id)}">${logo(p)}<span><b>${esc(p.nimi)}</b><small>${SEIS[p.s][0]} · viimati ${millal(p.viimati)}</small></span><span class="num">${eur(p.eur)}</span></button></li>`).join('');
-  const r = [...P].sort((a, b) => b.eur - a.eur); if (on) { $('h-kuhu').textContent = r.length > 3 && KOKKU ? `Kolm projekti annavad ${Math.round(r.slice(0, 3).reduce((q, p) => q + p.eur, 0) / KOKKU * 100)}% väärtusest` : 'Kuhu kulu läheb'; $('vordlus').innerHTML = (koik ? r : r.slice(0, 8)).map(p => `<li><span><b>${esc(p.nimi)}</b><small>${tok(p.tok)} tokenit, ${mitu(p.vest, 'vestlus', 'vestlust')}</small></span><span class="r"><i style="width:${r[0].eur ? p.eur / r[0].eur * 100 : 0}%"></i></span><b class="num">${eur(p.eur)}</b></li>`).join(''); $('koik').hidden = r.length <= 8; $('koik').textContent = koik ? 'Näita vähem' : `Näita kõiki ${r.length} projekti`; $('koik').setAttribute('aria-expanded', koik); }
-  $('tabel').innerHTML = [...nadalad].reverse().map(d => `<tr><td>${dd(d.a)}–${dd(d.b)}</td><td class="num">${eur(d.e)}</td><td class="num">${tok(d.t)}</td></tr>`).join('');
+  arvuta(); periood(); const on = P.length > 0; $('o-tyhi').hidden = on; for (const i of ['o-arvud', 'o-ajas', 'o-proj']) $(i).hidden = !on;
+  const viimane = Math.max(BAAS, ...Object.entries(kulu).flatMap(([k, K]) => Object.keys(K).map(d => D(`${k}-${d.padStart(2, '0')}`) || 0))), vana = paevi(viimane);
+  $('seisuga').textContent = on && viimane ? `Kulu on loetud kuni ${pikk(viimane)}${vana > 1 ? `, ${vana} päeva tagasi` : ''}` : '';
+  tahelepanu(); const aktiivsed = P.filter(p => p.s === 'toos' || p.s === 'ootab'), seisvad = aktiivsed.filter(p => paevi(p.viimati) >= SEISAB).length, E = aktiivsed.flatMap(p => p.e), tehtud = P.flatMap(p => p.e).filter(e => e[1] && D(e[1]) >= PER.a).length, V = P.every(p => p.pv != null) ? P.reduce((s, p) => s + p.pv, 0) : 0;
+  const m = PER.enne > 0 ? (PER.e / PER.enne - 1) * 100 : null;
+  kast('k-kulu', eur(PER.e), m != null ? `${m >= 0 ? '+' : '−'}${pr(Math.abs(m))}% võrreldes eelmise ${vahemik} päevaga` : PER.hinnang ? 'hinnang, täpset päeva ei ole teada' : V ? `${mitu(V, 'vestlus', 'vestlust')}, keskmiselt ${eur(PER.e / V)}` : 'arvestuslik väärtus');
+  kast('k-tok', tok(PER.t), PER.t ? `1 mln maksab keskmiselt ${hind(PER.e / PER.t)}` : 'kasutust ei olnud');
+  kast('k-toos', arv(aktiivsed.length), seisvad ? `${mitu(seisvad, 'seisab', 'seisab')} üle ${SEISAB - 1} päeva` : `kokku ${mitu(P.length, 'projekt', 'projekti')}`);
+  if (!P.some(p => p.e.length)) { const j = [...P].sort((a, b) => b.pe - a.pe), k = j.slice(0, 3).reduce((s, p) => s + p.pe, 0); $('t-etapid').textContent = 'Kolm kallimat'; kast('k-etapid', PER.e ? pr(k / PER.e * 100) + '%' : '–', PER.e ? j.slice(0, 3).map(p => p.nimi).join(', ') : 'kulu ei olnud'); } else $('t-etapid').textContent = 'Etappe valmis', kast('k-etapid', E.length ? `${E.filter(e => e[1]).length} / ${E.length}` : '–', E.length ? (vahemik ? `${tehtud} valmis ${vahemik} päevaga` : 'töös olevate projektide etapid') : 'etapid on kirja panemata');
+  const h = tulbad.some(d => d.h), t = tulbad.some(d => d.e > d.h); $('voti-h').hidden = !h; $('voti-t').hidden = !t; joonista(); projektid();
+  $('kust').innerHTML = `<b>Kust andmed tulevad.</b> ${BAAS ? `Kulu kuni ${dd(BAAS)} on kokkuvõttest. Sealt on teada ainult iga projekti kogusumma, seepärast on see graafikul jaotatud ühtlaselt projekti algusest lõpuni. ` : ''}${uus() ? 'Uuem kulu lisandub iga vestluse käigu lõpus. ' : 'Uuemat kulu veel ei loeta. '}Muudatused küsib leht avamisel otse GitHubist.`;
 }
-$('jarjestus').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vali(b); jarg = b.dataset.j; naitaKoik(); } }); $('koik').onclick = () => { koik = !koik; naitaKoik(); };
+/** Kõik, mis vajab omanikku: otsused, ligipääsu küsijad ja seisma jäänud projektid. */
+function tahelepanu() {
+  const oot = P.filter(p => p.o).sort((a, b) => (a.oa || '').localeCompare(b.oa || '')), T = ootel(), S = P.filter(p => p.s === 'toos' && paevi(p.viimati) >= SEISAB).sort((a, b) => a.viimati - b.viimati), n = oot.length + T.length;
+  const vanim = Math.max(0, ...oot.filter(p => p.oa).map(p => paevi(D(p.oa))), ...T.filter(t => t.t).map(t => Math.floor((Date.now() - t.t) / PAEV)));
+  kast('k-ootab', arv(n), !n ? 'kõik on otsustatud' : vanim < 1 ? 'tänasest' : `vanim ootab ${mitu(vanim, 'päeva', 'päeva')}`); $('k-ootab').parentNode.classList.toggle('kiire', n > 0);
+  $('o-ylal').hidden = !P.length && !T.length; $('ootel').innerHTML = T.map(taotlus).join(''); $('ootel').hidden = !T.length;
+  $('ootab').innerHTML = oot.map(p => { const k = p.oa ? paevi(D(p.oa)) : 0, l = aadress(p.link); return `<li><button type="button" class="rida" data-p="${esc(p.id)}">${logo(p)}<span><b>${esc(p.o)}</b><small>${esc(p.nimi)}, ootab ${k < 1 ? 'tänasest' : k === 1 ? 'eilsest' : k + ' päeva'}</small></span></button>${l ? `<a class="nupp pea-nupp" href="${esc(l)}" target="_blank" rel="noopener" aria-label="Vasta: ${esc(p.nimi)}">Vasta</a>` : ''}</li>`; }).join('')
+    + S.slice(0, 4).map(p => `<li><button type="button" class="rida" data-p="${esc(p.id)}">${logo(p)}<span><b>${esc(p.nimi)} seisab</b><small>viimati tehti tööd ${paevi(p.viimati)} päeva tagasi</small></span></button></li>`).join('') + (S.length > 4 ? `<li class="veel"><small>Seisab veel ${mitu(S.length - 4, 'projekt', 'projekti')}, vaata tabelist.</small></li>` : '')
+    || (T.length ? '' : `<li class="veel">${TEHTUD}<b>Miski ei oota sind.</b></li>`);
+}
+
+/* ---------- Projektide tabel ---------- */
+const JRK = { ootab: 0, toos: 1, paus: 2, valmis: 3 }, osa = p => PER.e ? p.pe / PER.e * 100 : 0, jargmine = p => p.o || (p.e.find(e => !e[1]) || [''])[0], edu = p => p.e.length ? p.e.filter(e => e[1]).length / p.e.length : -1;
+const V = { // võti: [pealkiri, väärtus järjestamiseks, lahtri sisu, arvuveerg]
+  nimi: ['Projekt', p => p.nimi, p => `<button type="button" class="nimi" data-p="${esc(p.id)}">${logo(p)}<b>${esc(p.nimi)}</b></button>`],
+  seis: ['Seis', p => JRK[p.s] ?? 1, seis],
+  etapid: ['Etapid', edu, p => p.e.length ? `<span class="edu"><span class="jupid">${p.e.map(e => `<i class="${e[1] ? 't' : ''}"></i>`).join('')}</span><span class="num">${p.e.filter(e => e[1]).length}/${p.e.length}</span></span>` : '<span class="tuhm">kirja panemata</span>'],
+  jargmine: ['Järgmine samm', jargmine, p => { const l = lopp(p); return `${esc(jargmine(p)) || '<span class="tuhm">–</span>'}${l ? `<small>valmis umbes ${pikk(l.aeg)}</small>` : ''}`; }],
+  viimati: ['Viimati', p => p.viimati, p => `<span class="num">${millal(p.viimati)}</span>`, 1],
+  kulu: ['Kulu', p => p.pe, p => `<b class="num">${eur(p.pe)}</b>`, 1],
+  osa: ['Osa kulust', p => p.pe, p => `<span class="osa"><span class="r"><i style="width:${Math.max(...P.map(q => q.pe)) ? p.pe / Math.max(...P.map(q => q.pe)) * 100 : 0}%"></i></span><span class="num">${p.pe && osa(p) < 1 ? 'alla 1' : pr(osa(p))}%</span></span>`],
+  tok: ['Tokenid', p => p.pt, p => `<span class="num">${tok(p.pt)}</span>`, 1],
+  vest: ['Vestlusi', p => p.pv ?? -1, p => p.pv == null ? '–' : arv(p.pv), 1],
+  vhind: ['Vestluse hind', p => p.pv ? p.pe / p.pv : -1, p => p.pv ? `<span class="num">${eur(p.pe / p.pv)}</span>` : '–', 1],
+  mhind: ['1 mln tokenit', p => p.pt ? p.pe / p.pt : -1, p => p.pt ? `<span class="num">${hind(p.pe / p.pt)}</span>` : '–', 1]
+}, VAATED = { too: ['nimi', 'seis', 'etapid', 'jargmine', 'viimati', 'kulu'], kulu: ['nimi', 'osa', 'kulu', 'tok', 'vest', 'vhind', 'mhind'] };
+function projektid() {
+  const E = P.some(p => p.e.length), K = VAATED[vaade].filter(k => k !== 'etapid' || E).filter(k => k !== 'jargmine' || P.some(jargmine)).concat(vaade === 'too' && !E ? ['tok', 'osa'] : []), arvud = { koik: P.length }; for (const p of P) arvud[p.s] = (arvud[p.s] || 0) + 1; if (!arvud[filter]) filter = 'koik'; if (!K.includes(jarg.k)) jarg = vaade === 'too' ? { k: 'seis', d: 1 } : { k: 'kulu', d: -1 };
+  $('filter').innerHTML = [['koik', 'Kõik'], ...Object.entries(SEIS).map(([k, x]) => [k, x[0]])].filter(([k]) => arvud[k]).map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${n} <span class="num">${arvud[k]}</span></button>`).join('');
+  const q = otsing.toLowerCase(), v = V[jarg.k][1], R = P.filter(p => (filter === 'koik' || p.s === filter) && (!q || `${p.nimi} ${jargmine(p)}`.toLowerCase().includes(q))).sort((a, b) => { const x = v(a), y = v(b); return (typeof x === 'string' ? x.localeCompare(y, 'et') : x - y) * jarg.d || b.viimati - a.viimati || b.pe - a.pe; });
+  $('tpea').innerHTML = `<tr>${K.map(k => `<th scope="col" class="${V[k][3] ? 'a' : ''}" aria-sort="${jarg.k === k ? jarg.d > 0 ? 'ascending' : 'descending' : 'none'}"><button type="button" data-j="${k}">${V[k][0]}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.500 9 7.500H1z" fill="currentColor"/></svg></button></th>`).join('')}</tr>`;
+  $('tkeha').innerHTML = R.map(p => `<tr data-p="${esc(p.id)}">${K.map(k => `<td class="v-${k}${V[k][3] ? ' a' : ''}" data-n="${V[k][0]}">${V[k][2](p)}</td>`).join('')}</tr>`).join('') || `<tr class="tyhi"><td colspan="${K.length}">Sellist projekti ei ole.</td></tr>`;
+  $('kokku').textContent = `${mitu(R.length, 'projekt', 'projekti')}, kokku ${eur(R.reduce((s, p) => s + p.pe, 0))} ja ${tok(R.reduce((s, p) => s + p.pt, 0))} tokenit${vahemik ? `, viimased ${vahemik} päeva` : ''}`; $('tabel').className = 'vaade-' + vaade;
+  const J = $('jarjesta'); J.innerHTML = K.filter(k => k !== 'osa').map(k => `<option value="${k}" ${jarg.k === k ? 'selected' : ''}>${V[k][0]}</option>`).join('');
+}
+const suund = k => ['nimi', 'seis', 'jargmine'].includes(k) ? 1 : -1;
+$('tpea').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; const k = b.dataset.j; jarg = { k, d: jarg.k === k ? -jarg.d : suund(k) }; projektid(); $('tpea').querySelector(`[data-j=${k}]`).focus(); });
+$('jarjesta').addEventListener('change', e => { jarg = { k: e.target.value, d: suund(e.target.value) }; projektid(); });
+$('filter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; projektid(); $('filter').querySelector(`[data-f=${filter}]`).focus(); });
+$('vaade').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vali(b); vaade = b.dataset.w; projektid(); } });
+$('otsi').addEventListener('input', e => { otsing = e.target.value.trim(); projektid(); }); $('otsi').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 
 /* ---------- Ligipääs lukus lehtedele ---------- */
 /* Lukus leht on krüptitud pakk (16 B vaba, iv 12 B, AES-256-GCM). Võtme toob omaniku link /projektid/#yhenda=<leht>.<võti>: kui võti pakki avab, läheb see andmebaasi. #-osa serverisse ei jõua. */
@@ -104,12 +143,14 @@ async function yhendaLeht() {
   } catch (e) { e.code ? salvestusviga(e) : teata('Lehte ei saanud ühendada. Ava link uuesti.'); }
 }
 const LUKK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 10V7.500a5 5 0 0 1 10 0V10h1a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 18 21H6a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 6 10zm2.200 0h5.600V7.500a2.800 2.800 0 0 0-5.600 0z"/></svg>';
+const lukus = id => lukud.find(l => l.id === id) || { nimi: id, v: '#4a5488' };
+const taotlus = t => `<li><span class="logo" style="--v:${varv(lukus(t.leht).v)}" aria-hidden="true">${esc((t.nimi || t.epost || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase())}</span><span><b>${esc(t.nimi || t.epost)}</b><small>${esc(t.epost)}</small><small>${t.seis === 'ootab' ? 'soovib näha lehte ' : ''}${esc(lukus(t.leht).nimi)}${t.t ? `, ${millal(D(new Date(t.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })))}` : ''}</small></span><span class="teod">${t.seis === 'ootab' ? `<button type="button" class="nupp" data-t="${esc(t.id)}" data-o="keeldutud">Keeldu</button><button type="button" class="nupp pea-nupp" data-t="${esc(t.id)}" data-o="lubatud">Luba</button>` : `<span class="otsus">${t.seis === 'lubatud' ? TEHTUD + 'Lubatud' : 'Keeldusid'}</span><button type="button" class="nupp" data-t="${esc(t.id)}" data-o="">Võta tagasi</button>`}</span></li>`;
 function ligipaas() {
-  const L = id => lukud.find(l => l.id === id) || { nimi: id, v: '#4a5488' }, T = [...taotlused].sort((a, b) => (a.seis !== 'ootab') - (b.seis !== 'ootab') || b.t - a.t), o = T.filter(t => t.seis === 'ootab').length; $('h-lig').textContent = o ? `${o === 1 ? 'Üks inimene küsib' : o + ' inimest küsivad'} ligipääsu` : 'Ligipääs lukus lehtedele'; $('taotlused').hidden = !T.length;
-  $('taotlused').innerHTML = T.map(t => `<li><span class="logo" style="--v:${varv(L(t.leht).v)}" aria-hidden="true">${esc((t.nimi || t.epost || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase())}</span><span><b>${esc(t.nimi || t.epost)}</b><small>${esc(t.epost)}</small><small>${esc(L(t.leht).nimi)}${t.t ? `, ${millal(D(new Date(t.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })))}` : ''}</small></span><span class="teod">${t.seis === 'ootab' ? `<button type="button" class="nupp" data-t="${esc(t.id)}" data-o="keeldutud">Keeldu</button><button type="button" class="nupp pea-nupp" data-t="${esc(t.id)}" data-o="lubatud">Luba</button>` : `<span class="otsus">${t.seis === 'lubatud' ? TEHTUD + 'Lubatud' : 'Keeldusid'}</span><button type="button" class="nupp" data-t="${esc(t.id)}" data-o="">Võta tagasi</button>`}</span></li>`).join('');
+  const T = taotlused.filter(t => t.seis !== 'ootab').sort((a, b) => b.t - a.t); $('taotlused').hidden = !T.length; if (!$('laud').hidden) tahelepanu();
+  $('taotlused').innerHTML = T.map(taotlus).join('');
   $('lukud').innerHTML = lukud.map(l => { const k = taotlused.filter(t => t.leht === l.id && t.seis === 'lubatud').length; return `<li><span class="logo" style="--v:${varv(l.v)}">${LUKK}</span><span><b>${esc(l.nimi || l.id)}</b><small>${k ? `ligipääs ${k === 1 ? 'ühel inimesel' : k + ' inimesel'}` : 'ligipääs ainult sinul'}</small></span>${LUKUS[l.id] ? `<a class="nupp" href="/${l.id}/" aria-label="Ava ${esc(l.nimi)}">Ava</a>` : ''}</li>`; }).join('') || '<li style="grid-template-columns:1fr"><small>Ühtegi lukus lehte ei ole veel ühendatud.</small></li>';
 }
-$('taotlused').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const r = F.doc(db, 'taotlused', b.dataset.t); b.disabled = true; (b.dataset.o ? F.updateDoc(r, { seis: b.dataset.o }) : F.deleteDoc(r)).catch(salvestusviga).finally(() => { b.disabled = false; }); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const r = F.doc(db, 'taotlused', b.dataset.t); b.disabled = true; (b.dataset.o ? F.updateDoc(r, { seis: b.dataset.o }) : F.deleteDoc(r)).catch(salvestusviga).finally(() => { b.disabled = false; }); });
 
 /* ---------- Ühe projekti leht ---------- */
 const L = $('leht'); let lahti = null, muudab = false;
@@ -163,12 +204,12 @@ $('fail').addEventListener('change', async e => {
 /* ---------- Sisselogimine ---------- */
 let A, F, auth, db, lahkud = [];
 const uks = (jutt, viga = '', nupp = true) => { $('laud').hidden = true; $('uks').hidden = false; $('uksejutt').textContent = jutt; $('sisse').hidden = !nupp; $('vale').hidden = !viga; $('vale').textContent = viga; };
-const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['ootab', 'taotlused', 'lukud', 'kaardid', 'vaiksed', 'vordlus', 'tabel', 'summa', 'summa2', 'tana', 'tana2', 'nadal', 'nadal2', 'loe', 'virm']) $(i).replaceChildren(); L.replaceChildren(); };
+const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['ootab', 'ootel', 'taotlused', 'lukud', 'tpea', 'tkeha', 'kokku', 'filter', 'joonis', 'loe', 'seisuga', ...['ootab', 'kulu', 'tok', 'toos', 'etapid'].flatMap(k => ['k-' + k, 'k-' + k + '2'])]) $(i).replaceChildren(); L.replaceChildren(); };
 /** Kas see konto on omanik, ütleb andmebaas: võõras ei saa ühtegi rida lugeda. */
 async function sees(u) {
   peata(); if (!u) return uks(yhenda ? `Logi sisse, siis ühendan lehe „${LUKUS[yhenda.id].nimi}“.` : 'See töölaud avaneb ainult omanikule.'); uks('Avan töölauda …', '', false); const minu = f => (...a) => { if (auth.currentUser?.uid === u.uid) f(...a); };
   try { const s = await F.getDocFromServer(F.doc(db, 'laud', 'projektid')); if (auth.currentUser?.uid !== u.uid) return; laud = s.data() || null; } catch (e) { if (auth.currentUser?.uid !== u.uid) return; if (e.code === 'permission-denied') { await A.signOut(auth); keelatud = true; return uks('See töölaud avaneb ainult omanikule.', 'Sellel kontol ei ole siia ligipääsu. Andmeid ei laaditud.'); } console.warn(e); return uks('See töölaud avaneb ainult omanikule.', 'Andmebaas praegu ei vasta. Proovi varsti uuesti.'); }
-  lae(); $('uks').hidden = true; $('laud').hidden = false; scrollTo(0, 0); naitaKoik(); ligipaas(); joonista(true); yhendaLeht(); const ei = e => { console.warn(e); if (e.code !== 'permission-denied') teata('Ühendus andmebaasiga katkes.'); };
+  lae(); $('uks').hidden = true; $('laud').hidden = false; scrollTo(0, 0); naitaKoik(); ligipaas(); yhendaLeht(); const ei = e => { console.warn(e); if (e.code !== 'permission-denied') teata('Ühendus andmebaasiga katkes.'); };
   let repod = null; lahkud = [
     F.onSnapshot(F.doc(db, 'laud', 'projektid'), minu(s => { laud = s.data() || null; lae(); naitaKoik(); if (lahti && !muudab) { const p = P.find(q => q.id === lahti); p ? ava(p) : L.close(); } const r = JSON.stringify(Object.entries(laud?.p || {}).map(([k, p]) => [k, p.repo, p.haru])); if (r !== repod) { repod = r; github(); } }), ei),
     F.onSnapshot(F.collection(db, 'kulu'), minu(s => { kulu = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); naitaKoik(); }), ei),
@@ -179,7 +220,7 @@ async function sees(u) {
 const lae = () => { for (const p of Object.values(laud?.p || {})) if (p.et) p.e = p.et.map(x => [x.n, x.a]); }; let keelatud = false;
 $('sisse').onclick = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); keelatud = false; $('vale').hidden = true; A.signInWithPopup(auth, p).catch(e => { if (/popup-closed|cancelled-popup/.test(e.code)) return; console.warn(e); $('vale').hidden = false; $('vale').textContent = /popup-blocked/.test(e.code) ? 'Brauser ei lubanud Google’i akent avada. Luba hüpikaknad ja proovi uuesti.' : 'Sisselogimine ei õnnestunud. Proovi uuesti.'; }); }; // aken peab avanema kohe vajutuse peale
 $('valja').onclick = () => A.signOut(auth).catch(salvestusviga);
-new ResizeObserver(() => { if (!$('laud').hidden) joonista(!geo); }).observe($('taevas')); $('reb').addEventListener('load', () => { if (!$('laud').hidden) joonista(); }); document.fonts?.ready.then(() => { if (!$('laud').hidden) joonista(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('laud').hidden && tana() !== TANA) naitaKoik(); });
+new ResizeObserver(() => { if (!$('laud').hidden) joonista(); }).observe($('joonis')); document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('laud').hidden && tana() !== TANA) naitaKoik(); });
 (async () => {
   if (!S) return uks('Töölaud ei ole veel andmebaasiga ühendatud.', '', false);
   try { const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(SDK + n + '.js'))); A = a; F = f; const { emulaator, ...s } = S, r = app.initializeApp(s); auth = A.getAuth(r); auth.languageCode = 'et'; db = F.getFirestore(r); if (emulaator) { A.connectAuthEmulator(auth, 'http://127.0.0.1:' + emulaator.auth, { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', emulaator.firestore); window.__t = { A, F, auth, db }; } }
