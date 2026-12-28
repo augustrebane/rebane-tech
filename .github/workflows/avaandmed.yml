@@ -20,7 +20,7 @@ concurrency: avaandmed
 jobs:
   uuenda:
     runs-on: ubuntu-latest
-    timeout-minutes: 75      # „Mis tulevik toob“ küsib ehitisregistrist iga hoone kohta kinnituse
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Võta praegused andmed aluseks

@@ -562,6 +562,8 @@ def hind():
 def tulevik():
     import tulevik as U
     U.tulevik(VALJA)
+    for f in ('ehitised', 'suurimad'):      # üle-eestilist ehituste loendit enam ei ole, sest enamik neist oli ammu valmis
+        if os.path.exists(os.path.join(VALJA, f + '.json')): os.remove(os.path.join(VALJA, f + '.json'))
 
 
 def kodu():
