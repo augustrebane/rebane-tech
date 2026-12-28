@@ -3,6 +3,13 @@
 {
   const M = n => document.querySelector(`meta[property="og:${n}"]`)?.content || '', LEHT = document.querySelector('link[rel=canonical]').href, YHIS = document.currentScript.src.replace(/[^/]*$/, ''), NIMI = document.body.classList, KYSIMUS = NIMI.contains('kodu') ? 'What is around your home?' : M('title');
   const MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12.500V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.500"/></svg>';
+  /** Kanalid ringidena: [tegevus, silt, värv, ikoon]. */
+  const joon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`, KANALID = [
+    ['facebook', 'Facebook', '#1877f2', '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.700 22v-8.200h2.900l.500-3.500h-3.400V8.100c0-1 .400-1.700 1.800-1.700h1.800V3.300C17 3.200 16 3.100 14.900 3.100c-2.700 0-4.600 1.600-4.600 4.600v2.600H7.200v3.500h3.100V22z"/></svg>'],
+    ['whatsapp', 'WhatsApp', '#128c4b', joon('M3.500 20.500 4.800 16A8.700 8.700 0 1 1 8 19.200zM9 8.200c-.6 3.300 3.300 7.300 6.700 6.800l.600-1.700-2-1.100-1 .900c-1-.4-2-1.400-2.400-2.400l.900-1-1.100-2z')],
+    ['link', 'Copy link', '#4a4f8f', joon('M10 14a4 4 0 0 0 5.700 0l3.600-3.600a4 4 0 0 0-5.700-5.700L12.300 6M14 10a4 4 0 0 0-5.700 0l-3.600 3.600a4 4 0 0 0 5.700 5.700l1.300-1.300')],
+    ['pilt', 'Save picture', '#7b3f7f', joon('M12 4v11M7.500 10.800 12 15.300l4.500-4.500M4.500 19.500h15')],
+  ];
   const rada = () => { try { return decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return []; } }, oma = () => { const h = rada(); return +h[1] && +h[2] ? h : null; }, puhas = t => (t || '').replace(/\s+/g, ' ').trim();
   const suur = () => { const e = document.querySelector('main .suur, .sisu .suur'); return e && [puhas([...e.childNodes].filter(n => n.nodeName !== 'SMALL').map(n => n.textContent).join('')), e]; }, leia = (s, re, f) => { const e = document.querySelector(s), l = e?.textContent.match(re); return l && [f(puhas(l[1])), e]; };
   /** Lehe leid ühe lausega ja element, mille järele nupp läheb. Lehel, mida siin ei ole, on leid klassis „suur". */
@@ -49,9 +56,9 @@
   function ava() {
     const l = leid(); tekst = l ? l[0] : ''; kast?.remove(); kast = document.createElement('dialog'); kast.className = 'tutvustus klaas jagakast'; kast.setAttribute('aria-labelledby', 'jaga-pealkiri');
     kast.innerHTML = `<button type="button" class="sulge" data-t="sulge" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="jaga-pealkiri">${tekst ? 'Share what you found' : 'Share this page'}</h2><div class="jagapilt"></div>
-      ${oma() ? '<label class="linnuke"><input type="checkbox"><span>Add my place to the link<small>Otherwise nobody sees which address you looked at.</small></span></label>' : ''}
-      <button type="button" class="nupp" data-t="jaga" hidden>${MARK}Share</button><div class="jagaread"><button type="button" class="nupp vaikne" data-t="facebook">Facebook</button><button type="button" class="nupp vaikne" data-t="link">Copy link</button><button type="button" class="nupp vaikne" data-t="pilt" disabled>Save picture</button></div><p class="mut" role="status">Facebook shows the page’s own picture with a link. If you want this picture, save it and add it to your post.</p>`;
-    document.body.append(kast); kast.addEventListener('click', vajutus); kast.addEventListener('close', () => { kast.remove(); if (url) URL.revokeObjectURL(url); url = fail = null; }); kast.showModal();
+      ${oma() ? '<label class="linnuke"><input type="checkbox" role="switch"><span>Add my place to the link<small>Otherwise nobody sees which address you looked at.</small></span></label>' : ''}
+      <button type="button" class="nupp jagapea" data-t="jaga" hidden>${MARK}Share</button><div class="jagaread">${KANALID.map(([t, silt, v, i]) => `<button type="button" data-t="${t}"${t === 'pilt' ? ' disabled' : ''}><i style="background:${v}">${i}</i>${silt}</button>`).join('')}</div><p class="mut" role="status">Facebook shows the page’s own picture with a link. If you want this picture, save it and add it to your post.</p>`;
+    document.body.append(kast); kast.addEventListener('click', vajutus); kast.addEventListener('close', () => { kast.remove(); if (url) URL.revokeObjectURL(url); url = fail = null; }); kast.tabIndex = -1; kast.showModal(); kast.focus();
     const see = kast; if (navigator.share) kast.querySelector('[data-t=jaga]').hidden = false;
     joonista(tekst).then(b => { if (see !== kast || !see.open) return; fail = new File([b], 'rebane-tech.jpg', { type: 'image/jpeg' }); url = URL.createObjectURL(b); see.querySelector('.jagapilt').innerHTML = `<img src="${url}" width="1080" height="1350" alt="${esc(tekst || KYSIMUS)}">`; see.querySelector('[data-t=pilt]').disabled = false; }).catch(() => see.querySelector('.jagapilt').remove());
   }
@@ -59,6 +66,7 @@
     if (e.target === kast) return kast.close(); const t = e.target.closest('[data-t]')?.dataset.t, u = link(kohaga()), jutt = [tekst, KYSIMUS].filter(Boolean).join(' ');
     if (t === 'sulge') kast.close();
     else if (t === 'facebook') open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u), '_blank', 'noopener');
+    else if (t === 'whatsapp') open('https://wa.me/?text=' + encodeURIComponent(`${jutt} ${u}`), '_blank', 'noopener');
     else if (t === 'link') { try { await navigator.clipboard.writeText(u); teata('Link copied.'); } catch { teata(u); } }
     else if (t === 'pilt' && url) { Object.assign(document.createElement('a'), { href: url, download: 'rebane-tech.jpg' }).click(); teata('Picture downloaded.'); }
     else if (t === 'jaga') { const f = fail && navigator.canShare?.({ files: [fail] }); try { await navigator.share({ ...(f ? { files: [fail] } : {}), title: KYSIMUS, text: f ? `${jutt} ${u}` : jutt, ...(f ? {} : { url: u }) }); } catch (v) { if (v.name !== 'AbortError') teata('Sharing did not work. Copy the link or save the picture.'); } }

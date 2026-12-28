@@ -34,3 +34,5 @@ AND seisund IN \('Püstitamisel','Kavandatav'\)|Aegviidu|Alauda arvensis|Algatam
 ^tutvustus klaas jagakast$
 ^nupp vaikne jagaleht$
 ^nupp$
+^WhatsApp$
+^nupp jagapea$
