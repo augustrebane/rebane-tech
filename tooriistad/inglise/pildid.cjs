@@ -4,12 +4,16 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const R = path.join(__dirname, '../../'), A = R + 'eestiavaandmed/', css = fs.readFileSync(A + 'yhis/stiil.css', 'utf8'), D = f => 'data:' + (f.endsWith('svg') ? 'image/svg+xml' : f.endsWith('jpg') ? 'image/jpeg' : f.endsWith('webp') ? 'image/webp' : 'font/woff2') + ';base64,' + fs.readFileSync(f).toString('base64');
 const L = {
   yhis: ['Estonian open data', 'What is around your home and what was there before'],
-  kodu: ['What is around your home?', 'Thefts, traffic, schools and water'], vanad: ['What was here before?', 'Maps from 1900 to today'], fotod: ['Your home from above', 'Aerial photos from 1939 to today'],
+  kodu: ['What is around your home?', 'Prices, transport, shops and safety'], vanad: ['What was here before?', 'Maps from 1900 to today'], fotod: ['Your home from above', 'Aerial photos from 1939 to today'],
   maapind: ['What hides under the trees?', 'Craters, hillforts and trenches without the forest'],
   meri: ['Turn the tide', 'What goes under water, and when does it reach your home?'],
   loomad: ['Who lives here?', 'Animals and birds near your home'], laadimine: ['Where to charge your car?', 'Chargers and prices across Estonia'], koolitee: ['Which way to school is calmer?', 'The shortest way and a calmer one'], vesi: ['What comes out of my tap?', 'Tap water tests in plain language'],
   suplus: ['Where is the water clean?', 'Swimming spots and water tests'], saared: ['How many islands does Estonia have?', 'Large, unnamed and lost islands'], parand: ['What story is hidden here?', 'Farms, sacred stones and bunkers'],
   kula: ['Where does the village name come from?', 'Names, songs and sacred places'], synnipaev: ['What was the weather on your birthday?', 'The same day, every year since 1991'], elekter: ['When is electricity cheap?', 'Prices today and tomorrow'],
+  tulevik: ['What will the future bring?', 'What is being built and planned around your home'], majad: ['How old is your area?', 'Watch it grow house by house'], paike: ['When does the sun reach your garden?', 'Shadows of buildings on any day and hour'],
+  vaade: ['How far can you see?', 'The view from a tower, a hill or your roof'], maasees: ['What is under your home?', 'Dig through layers millions of years old'], matk: ['Where can you walk with dry feet?', 'Trails, boardwalks, cabins and campfire sites'],
+  laevad: ['What ship is that?', 'Ships around Estonia right now'], virmalised: ['Northern lights tonight?', 'The answer for your own place'], oo: ['How dark is it above your home?', 'Find the nearest place to see the Milky Way'],
+  aike: ['Where did lightning strike?', 'Watch thunder cross Estonia'], kosmos: ['What did Estonia look like that day?', 'A satellite picture of every day since 2000'], linnud: ['When do the birds return?', 'The map shows when each one arrives'],
   eksam: ['Where do people pass the test?', 'Driving tests by office and school'], hanked: ['Which tender suits me?', 'Open public tenders in Estonia'],
 };
 (async () => {

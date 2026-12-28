@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /firebase/
 
 Sitemap: https://rebane.tech/sitemap.xml

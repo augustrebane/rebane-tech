@@ -110,8 +110,8 @@ const lah = (R, tekst) => R[0] ? `${tekst} ${vm(R[0].d)}` : '';
 /** Ülevaate rida: teema tähtsaim teadmine, vajutus avab teema. */
 const rida = (k, suur, vaike, klass = '') => `<li><button type="button" data-jagu="${k}" style="--v:${JAGU[k].varv}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[JAGU[k].ikoon]}</svg></i><span><b class="${klass}">${suur}</b><small>${vaike}</small></span><svg class="edasi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>`;
 const loetle = (...L) => { const t = L.filter(Boolean).join(', '); return t && t[0].toUpperCase() + t.slice(1) + '.'; };
-/** Korteri hinna muutus viie aastaga. */
-const viisTekst = h => { const v = h?.lugu && kaik(h.lugu).find(q => q[0] === +D.kuni.slice(0, 4) - 5); return v && `hind viie aastaga ${muutus(h.lugu.h, v[1])}`; };
+/** Korteri hinna muutus viie aastaga; vähese müügi puhul seda ülevaates ei näita, sest hind kõigub palju. */
+const viisTekst = h => { const v = h?.lugu && kaik(h.lugu).find(q => q[0] === +D.kuni.slice(0, 4) - 5); return v && h.lugu.n >= 60 && `hind viie aastaga ${muutus(h.lugu.h, v[1])}`; };
 const hindTekst = h => h?.korter ? `Korteri ruutmeeter ${nf(h.korter.h)} €` : h?.eramu ? `Maja hind umbes ${nf(h.eramu.h)} €` : '';
 const varguseHinnang = r => { const t = V.tavaline[r.a.kov]?.[r.v.k === 500 ? 0 : 2]; return { t, palju: t != null && r.v.kokku > Math.max(3, t * 1.5) }; };
 const OSA = {

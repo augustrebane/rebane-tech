@@ -3,12 +3,15 @@
 // telefonis lohistatav leht all ja arvutis paneel vasakul, tilgakujulised märgid ja valge servaga jooned.
 const VARVID = [['background', 'background-color', '#edeeec'], ['road_area_pier', 'fill-color', '#edeeec'], ['road_pier', 'line-color', '#edeeec'], ['park', 'fill-color', '#cfe6c4'], ['landcover_wood', 'fill-color', '#c6dfba'], ['water', 'fill-color', '#b0d1ec'], ['waterway', 'line-color', '#b0d1ec'], ['building', 'fill-color', '#e5e7e4'], ['building', 'fill-outline-color', '#e5e7e4'], ['highway_minor', 'line-color', '#f9faf9'], ['highway_major_subtle', 'line-color', '#ffffff'],
   ['highway_major_casing highway_motorway_casing highway_motorway_bridge_casing tunnel_motorway_casing railway railway_service railway_transit', 'line-color', '#d6dbdc'], ['highway-name-path highway-name-minor highway-name-major label_other label_village label_town label_city label_city_capital', 'text-color', '#4b5459'], ['highway-name-minor highway-name-major label_other label_village label_town label_city label_city_capital', 'text-halo-color', 'rgba(249,250,249,.9)']];
+/* Öine kaart samade kihtide ja nimedega: kasutavad ainult lehed, mille teema on öö või valgus */
+const VARVID_OO = [['background', 'background-color', '#141a3c'], ['road_area_pier', 'fill-color', '#141a3c'], ['road_pier', 'line-color', '#141a3c'], ['park', 'fill-color', '#172246'], ['landcover_wood', 'fill-color', '#172246'], ['water', 'fill-color', '#090d26'], ['waterway', 'line-color', '#090d26'], ['building', 'fill-color', '#1f2750'], ['building', 'fill-outline-color', '#1f2750'], ['highway_path highway_minor', 'line-color', '#252e5c'], ['highway_major_subtle highway_major_inner highway_motorway_inner highway_motorway_subtle', 'line-color', '#2d3768'], ['highway_motorway_bridge_inner tunnel_motorway_inner', 'line-color', '#2d3768'],
+  ['highway_major_casing highway_motorway_casing highway_motorway_bridge_casing tunnel_motorway_casing railway railway_service railway_transit railway_dashline railway_service_dashline railway_transit_dashline', 'line-color', '#1b2349'], ['boundary_3 boundary_2 boundary_disputed', 'line-color', '#4a568e'], ['highway-name-path highway-name-minor highway-name-major label_other label_village label_town label_city label_city_capital label_state label_country_1 label_country_2 label_country_3 waterway_line_label water_name_point_label water_name_line_label', 'text-color', '#c9d3f2'], ['highway-name-path highway-name-minor highway-name-major label_other label_village label_town label_city label_city_capital label_state label_country_1 label_country_2 label_country_3 waterway_line_label water_name_point_label water_name_line_label', 'text-halo-color', 'rgba(9,13,38,.85)']];
 const VALJA = /^(landuse_residential|airport|highway-shield.*|road_shield.*)$/;
-function eestiStiil(s) {
+function eestiStiil(s, oo = false) {
   const K = s.layers.filter(l => !VALJA.test(l.id)), by = new Map(K.map(l => [l.id, l]));
-  for (const [ids, p, v] of VARVID) for (const id of ids.split(' ')) if (by.has(id)) (by.get(id).paint ||= {})[p] = v;
+  for (const [ids, p, v] of oo ? VARVID_OO : VARVID) for (const id of ids.split(' ')) if (by.has(id)) (by.get(id).paint ||= {})[p] = v;
   for (const l of K) if (/^label_country/.test(l.id)) l.filter = ['all', l.filter || true, ['!=', ['get', 'name'], 'Eest' + 'i']]; // riigi nimi jääks punktide alla
-  for (const l of K) if (l.type === 'symbol' && l.layout?.['text-field']) l.layout['text-field'] = ['coalesce', ['get', 'name:et'], ['get', 'name:latin'], ['get', 'name']];
+  for (const l of K) if (l.type === 'symbol' && l.layout?.['text-field']) l.layout['text-field'] = ['coalesce', ['get', 'name:et'], ['get', 'name:latin'], ['case', ['has', 'name:nonlatin'], '', ['coalesce', ['get', 'name'], '']]];
   return { ...s, layers: K };
 }
 
@@ -95,13 +98,13 @@ if ($('leht')) { // avaandmete loendil kaarti ei ole, sealt võetakse siit ainul
 }
 
 /** Avab kaardi; lubadus täitub, kui stiil on peal. `asukoht(lon, lat)` saab kasutaja asukoha, kui ta seda lubab. */
-async function avaKaart({ keskel = [25.3, 58.7], suum = 6.4, asukoht }) {
+async function avaKaart({ keskel = [25.3, 58.7], suum = 6.4, asukoht, oo = false }) {
   let kaardiga; const onKaart = new Promise(r => { kaardiga = r; }); if (asukoht) alusta(asukoht, onKaart);
-  try { const m = await looKaart(keskel, suum, asukoht); setTimeout(kaardiga, 0, m); return m; } catch (e) { kaardiga(null); throw e; }
+  try { const m = await looKaart(keskel, suum, asukoht, oo); setTimeout(kaardiga, 0, m); return m; } catch (e) { kaardiga(null); throw e; }
 }
-async function looKaart(keskel, suum, asukoht) {
+async function looKaart(keskel, suum, asukoht, oo) {
   const ei = t => { $('kaarditeade').textContent = t; $('kaarditeade').hidden = false; };
-  let stiil; try { stiil = eestiStiil(await hangi('https://tiles.openfreemap.org/styles/positron', 10000)); } catch (e) { ei('The map could not be loaded. Search and data work without it.'); throw e; }
+  let stiil; try { stiil = eestiStiil(await hangi('https://tiles.openfreemap.org/styles/positron', 10000), oo); } catch (e) { ei('The map could not be loaded. Search and data work without it.'); throw e; }
   let m; try { m = new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Zoom in', 'NavigationControl.ZoomOut': 'Zoom out', 'Map.Title': 'Map' } }); } catch (e) { ei('This device cannot show the map. Search and data work without it.'); throw e; }
   m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   if (asukoht) {
@@ -117,7 +120,7 @@ const meeles = { v(k) { try { return localStorage.getItem(k); } catch { return '
 let leiaMind = () => {};
 /** Kui eelmisel kaardil valiti koht, alustab ka see leht sealt. `naita(k)` annab `false`, kui sellel lehel seda kohta ei ole. */
 let meenus = false, minuKoht = false;
-const meenuta = naita => { const k = location.hash.length < 2 && valitudKoht(); if (k && naita(k) !== false) meenus = true; };
+const meenuta = naita => { const k = location.hash.length < 2 && !$('otsi')?.kiire && valitudKoht(); if (k && naita(k) !== false) meenus = true; };
 /** Lehe algus: tutvustus esimesel korral ja asukoht ise, kui inimene on selle varem lubanud. Lingiga kindlale kohale tulles kumbagi ei ole. */
 function alusta(asukoht, onKaart) {
   let tegutseb = false, tapp; for (const s of ['pointerdown', 'keydown', 'input', 'wheel']) addEventListener(s, () => { tegutseb = true; }, { once: true, capture: true, passive: true });
@@ -146,11 +149,23 @@ function tutvustus() {
 }
 /** Sama koht teistel kaartidel. Märk ja värv tulevad lehe enda loendist „Vaata ka". */
 const NOOL = '<i class="juhata"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3 10.8l7.2 3L13.2 21z"/></svg></i>';
-const SIIA = { vanad: 'On an old map', fotod: 'Aerial photos', maapind: 'Ground without trees', meri: 'Sea level here', loomad: 'Who lives here?', parand: 'Heritage nearby', suplus: 'Swimming', saared: 'Nearest islands', koolitee: 'Way to school', laadimine: 'Chargers nearby' };
+const SIIA = { kodu: 'Around your home', tulevik: 'What is coming here?', majad: 'How old are the houses?', paike: 'When does the sun shine here?', maasees: 'What is underground here?', vaade: 'How far can you see from here?', matk: 'Trails nearby', oo: 'How dark is it here?', virmalised: 'Are the northern lights visible here?', vanad: 'On an old map', fotod: 'Aerial photos', maapind: 'Ground without trees', meri: 'Sea level here', loomad: 'Who lives here?', parand: 'Heritage nearby', suplus: 'Swimming', saared: 'Nearest islands', koolitee: 'Way to school', laadimine: 'Chargers nearby' };
 const siia = (k, L) => { const x = Math.round(k.x), y = Math.round(k.y); return L.map(l => { const [s, aeg] = l.split(':'); return `<a href="../${s}/en.html#${encodeURIComponent((s === 'parand' ? ['', x, y, k.t] : [k.t, x, y, ...(aeg ? [aeg] : [])]).join('|'))}" class="${s}">${document.querySelector(`.teised a.${s} i`)?.outerHTML || ''}${SIIA[s]}</a>`; }).join(''); };
 let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').hidden = true; }, teade = (t, ms = 5000) => { const e = $('kaarditeade'); e.textContent = t; e.hidden = false; clearTimeout(teateAeg); teateAeg = setTimeout(vaikus, ms); };
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };
 const osutab = (m, kiht) => { m.on('mouseenter', kiht, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', kiht, () => { m.getCanvas().style.cursor = ''; }); };
+/** Ajariba lehe päises (`<div id="ajad" class="ajad vaba"></div>`): liugur, selle all vajutatavad märgid [väärtus, tekst] ja soovi korral mängimise nupp.
+ * `muutus(v)` tuleb lohistades iga kaadri kohta üks kord. Annab { sea(v), v(), peata() }. `mangi`: mitu ühikut sekundis. */
+function ajariba({ min, max, samm = 1, v, nimi, tekst, margid = [], mangi = 0, muutus }) {
+  const e = $('ajad'), osa = x => (x - min) / (max - min); let kaader = 0, kaib = 0, t0;
+  e.innerHTML = `${mangi ? '<button type="button" class="mangi" aria-label="Play" title="Play"></button>' : ''}<span class="rada"><input type="range" min="${min}" max="${max}" step="${samm}" value="${v}" aria-label="${nimi}"><span class="margid">${margid.map(([x, t]) => `<button type="button" data-v="${x}" style="--x:${osa(x)}">${t}</button>`).join('')}</span></span>`; e.classList.toggle('mangib', !!mangi);
+  const inp = e.querySelector('input'), nupp = e.querySelector('.mangi'), PILT = ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>'];
+  const naita = () => { kaader = 0; if (tekst) inp.setAttribute('aria-valuetext', tekst(+inp.value)); for (const b of e.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', +b.dataset.v === +inp.value); muutus(+inp.value); }, varsti = () => { kaader ||= requestAnimationFrame(naita); };
+  const peata = () => { kaib = 0; if (nupp) { nupp.innerHTML = PILT[0]; nupp.setAttribute('aria-label', 'Play'); nupp.title = 'Play'; } }, sea = x => { inp.value = x; varsti(); };
+  const samm2 = t => { if (!kaib) return; const x = +inp.value + (t - t0) / 1000 * mangi; if (t - t0 >= Math.max(33, samm / mangi * 1000)) { t0 = t; if (x >= max) { sea(max); return peata(); } sea(x); } requestAnimationFrame(samm2); };
+  if (nupp) nupp.addEventListener('click', ev => { ev.stopPropagation(); if (kaib) return peata(); if (+inp.value >= max) inp.value = min; kaib = 1; t0 = performance.now(); nupp.innerHTML = PILT[1]; nupp.setAttribute('aria-label', 'Pause'); nupp.title = 'Pause'; requestAnimationFrame(samm2); });
+  inp.addEventListener('input', () => { peata(); varsti(); }); e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-v]'); if (b) { peata(); sea(+b.dataset.v); } }); peata(); return { sea: x => { peata(); sea(x); }, v: () => +inp.value, peata };
+}
 const rahulik = matchMedia('(prefers-reduced-motion: reduce)');
 const lenda = (m, x, y, zoom) => m.easeTo({ center: LEST.ll(x, y), zoom, padding: varu(20), duration: rahulik.matches ? 0 : 700 });
 /** Mida märgid kaardil tähendavad. Rida: [kuju, värv, tekst]; kuju on punkt, ring, ruut, joon, tapid või märgi ikoon. Arvutis on legend lahti, telefonis avab selle nupp. */
