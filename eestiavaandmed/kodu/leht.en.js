@@ -133,7 +133,7 @@ const varguseHinnang = r => { const t = V.tavaline[r.a.kov]?.[r.v.k === 500 ? 0 
 const OSA = {
   ulevaade(r) {
     const e = r.ehr, b = r.peatus[0], t = varguseHinnang(r), E = r.ehitus, soogid = kilomeetris(r.sook), baarid = kilomeetris(r.ooelu);
-    return `<ul class="read">${rida('maja', e?.aasta ? `House from ${e.aasta}` : hindTekst(r.hind, e?.tyyp) || 'Housing', `${loetle(e?.algus)} ${loetle(e?.aasta && hindTekst(r.hind, e.tyyp), e?.tyyp !== 'eramu' && viisTekst(r.hind))}`.trim() || 'Data about the house and local prices.')}
+    return `<ul class="read">${rida('maja', e?.aasta ? `House from ${e.aasta}` : hindTekst(r.hind, e?.tyyp) || 'House and price', `${loetle(e?.algus)} ${loetle(e?.aasta && hindTekst(r.hind, e.tyyp), e?.tyyp !== 'eramu' && viisTekst(r.hind))}`.trim() || 'Data about the house and local prices.')}
     ${rida('transport', b ? `Stop ${vm(b.d)}` : 'No stop nearby', b ? `${esc(b.n)}, on a working day ${mitu(b.v, 'departure', 'departures')}.` : lah(r.rong, 'To the railway station:') + '.')}
     ${rida('poed', `Grocery shop ${vm(r.pood[0].d)}`, `${r.pood[0].nimeta ? '' : esc(r.pood[0].n) + '. '}Within a kilometre: ${mitu(kilomeetris(r.pood), 'toidupood', 'toidupoodi')}.`)}
     ${rida('sook', soogid ? mitu(soogid, 'place to eat', 'places to eat') : `Place to eat ${vm(r.sook[0].d)}`, `${soogid ? 'Within a kilometre. ' : ''}The nearest is ${esc(r.sook[0].n)}.`)}
