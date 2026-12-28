@@ -119,6 +119,7 @@ Kaardipilti küsib su seade otse Maa- ja Ruumiametilt, seega näeb amet, millist
 Maa- ja Ruumiamet => Land and Spatial Development Board
 Laen vaatlusi … => Loading sightings …
 Valitud koht => Chosen place
+Valitud maja => Chosen house
 Sinu valitud koht => Your chosen place
 Juhata kohale => Directions
 Täna => Today
