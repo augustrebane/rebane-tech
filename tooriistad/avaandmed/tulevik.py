@@ -23,6 +23,14 @@ def kese(m):
     K=m['coordinates']
     while isinstance(K[0][0],list): K=K[0]
     return sum(c[0] for c in K)/len(K),sum(c[1] for c in K)/len(K)
+def tulekul(k):
+    """Mitme osaga hoonel näitab kiht mõnda osa pooleli olevana ka siis, kui kogu hoone on valmis: õige seis on registri põhikirjes."""
+    for i in range(3):
+        try:
+            r=urllib.request.Request(f'https://livekluster.ehr.ee/api/building/v3/buildingData?ehr_code={k}',headers={'User-Agent':'avaandmed/1'})
+            return json.load(urllib.request.urlopen(r,timeout=30))['ehitis']['ehitiseAndmed']['seisund'].endswith(('_PYSTI','_KAVAN'))
+        except Exception as e: err=e; time.sleep(2)
+    print('ehitisregister ei vasta:',k,err); return False
 kood=lambda s:int((s or '0').split('-')[0] or 0)
 def tasane(L):
     X=[];p=0
@@ -36,7 +44,7 @@ def tulevik(kaust):
     E={};S={};K=collections.defaultdict(list)
     for f in koik('etak_tuletis:etak_ehr_hooned','etak_id','etak_id,ehr_gid,seisund,suletud_netopind,kaos_kood_peamine,kaos_nimetus_peamine,nimetus,taisaadress,max_korruste_arv,shape',cql_filter="seisund IN ('Püstitamisel','Kavandatav')"):
         p=f['properties']
-        if kood(p['ehr_gid'])<PIIR: continue
+        if kood(p['ehr_gid'])<PIIR or '-' in p['ehr_gid'] and not tulekul(kood(p['ehr_gid'])): continue
         x,y=map(round,kese(f['geometry'])); k=p['kaos_kood_peamine'] or ''; pool=int(p['seisund']=='Püstitamisel'); m=round(p['suletud_netopind'] or 0)
         E[p['ehr_gid']]=(x,y,pool*4+(1 if k[:3]=='111' else 2 if k[:3] in('112','113') else 3 if k[:2]=='12' and k[:5]!='12744' else 0),min(99999,m)); a=(p['taisaadress'] or '').split(', ')
         if len(a)>1: K[a[1]].append((x,y,pool))

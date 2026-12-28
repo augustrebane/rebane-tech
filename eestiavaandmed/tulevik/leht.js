@@ -24,8 +24,8 @@ function alani(a, x, y) {
 const paring = async (kiht, [a, b, c, d], valjad, tingimus = '') => (await hangi(WFS + new URLSearchParams({ service: 'WFS', version: '2.0.0', request: 'GetFeature', outputFormat: 'application/json', srsName: 'EPSG:4326', typeNames: kiht, count: 5000, propertyName: valjad, cql_filter: `BBOX(shape,${[a, b, c, d].map(v => v.toFixed(5))},'EPSG:4326')${tingimus}` }), 25000)).features.filter(f => f.geometry);
 const lisa = (id, l, f, muu) => { if (!asjad.has(id)) asjad.set(id, { id, l, g: f.geometry, a: mootmed(f.geometry), ...muu }); };
 const HOONE_VALJAD = 'ehr_gid,taisaadress,seisund,esmane_kasutus,max_korruste_arv,suletud_netopind,kaos_nimetus_peamine,kaos_kood_peamine,korgus_m,ehr_url,muutmisaeg,shape';
-const hooned = async b => { for (const f of await paring(HOONED, b, HOONE_VALJAD, " AND seisund IN ('Püstitamisel','Kavandatav')")) {
-  const p = f.properties, kood = parseInt(p.ehr_gid); if (!(kood >= UUS)) continue; const o = (p.taisaadress || '').split(', ');
+const hooned = async b => { for (const f of await osadOigeks(await paring(HOONED, b, HOONE_VALJAD, " AND seisund IN ('Püstitamisel','Kavandatav')"))) {
+  const p = f.properties, kood = parseInt(p.ehr_gid); if (!(kood >= UUS) || !/^(Püstit|Kavand)/.test(p.seisund)) continue; const o = (p.taisaadress || '').split(', ');
   lisa('h' + p.ehr_gid, p.seisund === 'Püstitamisel' ? 'pooleli' : 'plaanis', f, { kood, n: liigiNimi(p.kaos_nimetus_peamine), abi: ABIHOONE.test(p.kaos_kood_peamine || ''), t: o.at(-1), kus: o.slice(1, -1).reverse(), m2: Math.round(p.suletud_netopind || 0), k: p.max_korruste_arv, h: p.korgus_m, u: viide(p.ehr_url), aeg: (p.muutmisaeg || '').slice(0, 10) });
 } };
 /** Majad, mida hoonete kihis veel ei ole, otse Ehitisregistrist. `k`: ristkülik L-EST97 meetrites. */
