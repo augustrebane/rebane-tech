@@ -97,17 +97,18 @@ const lopeta = (K, id, mang, V) => {
 };
 
 /* ---------- Tasu ---------- */
-const teeEse = (K, s) => { const L = R.loot; if (!L) return null; if (onObj(s)) return s; try { return L.loe ? L.loe(s, { K, tase: Math.max(1, num(K.tase)) }) : null; } catch (e) { return null; } };
+const teeEse = (K, s) => { const L = R.loot; if (!L) return null; if (onObj(s)) return s; if (s === 'relv') { const r = K.varustus && K.varustus.relv; s = 'h2:' + (r ? L.liik(r) : R.reeglid.KLASS[K.klass].esimene); } try { return L.loe ? L.loe(s, { K, tase: Math.max(1, num(K.tase)) }) : null; } catch (e) { return null; } };
 /* Märk ja tooraine on kogu profiili omad; ese läheb kotti, täis koti korral ootab, kuni ruumi on */
 const anna = (K, t, mang) => {
   const r = {}, P = mang && mang.profiil, E = edu(K); if (!t) return r;
   if (num(t.xp) > 0) { r.xp = t.xp; saaXp(K, t.xp, mang); }
   if (num(t.taaler) > 0) { r.taaler = t.taaler; K.taaler = num(K.taaler) + t.taaler; }
   for (const s of loend(t.ese)) { const e = teeEse(K, s); if (!e) continue; (r.ese = r.ese || []).push(e); if (!(R.loot.kotti && R.loot.kotti(K, e))) E.hoiul.push(e); }
+  if (t.joogid) { if (!onObj(K.joogid)) K.joogid = { elu: 0, vagi: 0 }; for (const j of ['elu', 'vagi']) if (num(K.joogid[j]) < R.reeglid.JOOKE) { K.joogid[j] = R.reeglid.JOOKE; (r.joogid = r.joogid || []).push(j); } }
   if (P && t.mark) { if (!onObj(P.marked)) P.marked = {}; P.marked[t.mark] = num(P.marked[t.mark]) + 1; } if (P && t.tooraine) { if (!onObj(P.tooraine)) P.tooraine = {}; for (const k in t.tooraine) P.tooraine[k] = num(P.tooraine[k]) + num(t.tooraine[k]); }
   if (mang) mang._ylMuutus = 1; return r;
 };
-const kingitus = (t, saadud) => { const V = []; if (!t) return V; if (saadud) { if (saadud.taaler) V.push({ k: 'korjas', taaler: saadud.taaler }); for (const e of saadud.ese || []) V.push({ k: 'korjas', ese: e }); } if (t.mark) V.push({ k: 'korjas', mark: t.mark, n: 1 }); for (const k in t.tooraine || {}) V.push({ k: 'korjas', tooraine: k, n: t.tooraine[k] }); return V; };
+const kingitus = (t, saadud) => { const V = []; if (!t) return V; if (saadud) { if (saadud.taaler) V.push({ k: 'korjas', taaler: saadud.taaler }); for (const e of saadud.ese || []) V.push({ k: 'korjas', ese: e }); for (const j of saadud.joogid || []) V.push({ k: 'korjas', jook: j }); } if (t.mark) V.push({ k: 'korjas', mark: t.mark, n: 1 }); for (const k in t.tooraine || {}) V.push({ k: 'korjas', tooraine: k, n: t.tooraine[k] }); return V; };
 const hoiult = (K, V) => { const E = edu(K); for (const e of E.hoiul.slice()) if (R.loot && R.loot.kotti && R.loot.kotti(K, e)) { E.hoiul.splice(E.hoiul.indexOf(e), 1); V.push({ k: 'korjas', ese: e }); } };
 
 /* ---------- Nimed ---------- */

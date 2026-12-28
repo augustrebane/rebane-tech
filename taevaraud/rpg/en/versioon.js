@@ -53,10 +53,11 @@
         kes mängib ilma kontota, näeb avalehel ja enne esimest kangelast, et seis on ainult selles brauseris, ei tule teise seadmesse kaasa ja võib kustuda
    1.35 8. peatükk „Peotäis tuhka": Seisjate tee, Laternakoda ja Lävi, kullatu ja laternakratt, boss Koit, uued leiud ning teise saare kolm lõppu
    1.36 uus merekaart: mõlemad saared on ühel raudplaadist kaardil, Loojasaar Saaremaa ja Muhu, Päevasaar Hiiumaa kujuga, idas on mandri rannik; sakk „Meri" näitab kogu merd ja saarte vahel on laevatee, telefonis mahub kogu meri korraga ekraanile;
-        võidetud Kirstukandja ei seisa enam teel, kui 8. peatükis tuleb Valvemäelt esimest korda edasi minna (temaga saab uuesti võidelda pärast Seisjate teed); 8. peatükis on kullatute kambad väiksemad (2–4) ja löök nõrgem, valguses teeb neile viiendiku asemel kolmandiku kahjust, Koidu löök on viiendiku võrra nõrgem */
+        võidetud Kirstukandja ei seisa enam teel, kui 8. peatükis tuleb Valvemäelt esimest korda edasi minna (temaga saab uuesti võidelda pärast Seisjate teed); 8. peatükis on kullatute kambad väiksemad (2–4) ja löök nõrgem, valguses teeb neile viiendiku asemel kolmandiku kahjust, Koidu löök on viiendiku võrra nõrgem
+   1.37 kelle relv on teisele saarele jõudes tasemest vähemalt 10 maha jäänud, saab proua Charlotte'ilt haruldase relva ja joogid täis (nõrga ambuga kütt suri Kadakaväljal ikka ja jälle) */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.36', aeg: '28.12.2026' };
+R.versioon = { nr: '1.37', aeg: '28.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);
