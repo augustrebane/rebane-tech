@@ -1,6 +1,6 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Jagamine: teeb lehe leiust pildi ja aitab selle edasi saata. Aadress jääb pildilt ja lingist välja, kuni inimene ise linnukese paneb.
-{
+(() => { // oma ruum, et nimed ei satuks lehe enda funktsioonidega kokku
   const M = n => document.querySelector(`meta[property="og:${n}"]`)?.content || '', LEHT = document.querySelector('link[rel=canonical]').href, YHIS = document.currentScript.src.replace(/[^/]*$/, ''), NIMI = document.body.classList, KYSIMUS = NIMI.contains('kodu') ? 'What is around your home?' : M('title');
   const MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12.500V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.500"/></svg>';
   /** Kanalid ringidena: [tegevus, silt, värv, ikoon]. */
@@ -77,4 +77,4 @@
   // Leiu alla tuleb nupp siis, kui inimene on oma koha valinud. Leht joonistab end sageli üle, seega vaatame iga muutuse järel uuesti.
   let ootab = false; const sea = () => { ootab = false; const l = leid(), n = document.querySelector('.jagaleid'); if (!l) return n?.remove(); if (l[1].nextElementSibling === n && n) return; n?.remove(); l[1].insertAdjacentHTML('afterend', nupp('jagaleid', 'Share what you found')); };
   const ala = document.querySelector('.sisu') || document.querySelector('main') || document.body; new MutationObserver(() => { if (!ootab) { ootab = true; requestAnimationFrame(sea); } }).observe(ala, { childList: true, subtree: true, characterData: true }); addEventListener('hashchange', sea); sea();
-}
+})();
