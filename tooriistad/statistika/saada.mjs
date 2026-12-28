@@ -6,7 +6,15 @@ const { STATISTIKA_VOTI: VOTI, STATISTIKA_JUUR: JUUR = '' } = process.env, VARA 
 if (!VOTI) { console.log('Võtit ei ole, statistikat ei uuenda.'); process.exit(0); }
 const koht = u => JUUR ? JUUR + '/' + u.replace(/^https:\/\//, '') : u; // proovimiseks teine server
 const b64 = x => Buffer.from(x).toString('base64url'), kp = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' });
-let V; try { V = JSON.parse(VOTI); if (!V.client_email || !V.private_key) throw 0; } catch { console.log('::error::Saladus REBANE_ANALYTICS ei ole terve võtmefail.'); process.exit(1); }
+/** Google'i käsurealt kopeerides jäävad võtme sisse reavahetused ja selle ümber võib olla muud teksti: need võtame maha. Teade ütleb ainult, mis on puudu. */
+function loeVoti(t) {
+  const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0) throw Error('algusest puudub märk {'); if (b < a) throw Error('lõpust puudub märk }');
+  let v; try { v = JSON.parse(t.slice(a, b + 1).replace(/[\r\n]+/g, '')); } catch { throw Error('sisu on katki'); }
+  if (!v.client_email) throw Error('puudub konto nimi'); if (!v.private_key) throw Error('puudub võtme osa private_key');
+  const m = v.private_key.match(/-----BEGIN PRIVATE KEY-----([\s\S]*?)-----END PRIVATE KEY-----/); if (!m) throw Error('võtme osa private_key on poolik');
+  v.private_key = `-----BEGIN PRIVATE KEY-----\n${m[1].replace(/\s+/g, '').match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`; return v;
+}
+let V; try { V = loeVoti(VOTI); } catch (e) { console.log('::error::Saladus REBANE_ANALYTICS ei ole terve võtmefail: ' + e.message + '.'); process.exit(1); }
 
 async function luba() {
   const t = Math.floor(Date.now() / 1000), sisu = b64('{"alg":"RS256","typ":"JWT"}') + '.' + b64(JSON.stringify({ iss: V.client_email, aud: 'https://oauth2.googleapis.com/token', iat: t, exp: t + 3000, scope: ['analytics.readonly', 'webmasters.readonly', 'firebase.database', 'userinfo.email'].map(s => 'https://www.googleapis.com/auth/' + s).join(' ') }));
