@@ -132,7 +132,7 @@ $('otsi').addEventListener('input', e => { otsing = e.target.value.trim(); proje
 
 /* ---------- Ligipääs lukus lehtedele ---------- */
 /* Lukus leht on krüptitud pakk (16 B vaba, iv 12 B, AES-256-GCM). Võtme toob omaniku link /projektid/#yhenda=<leht>.<võti>: kui võti pakki avab, läheb see andmebaasi. #-osa serverisse ei jõua. */
-const LUKUS = { pootsman: { nimi: 'Pootsman', v: '#1f5f8b' }, koostoo: { nimi: 'Katseprojekt', v: '#2f6b1f' } }; let yhenda = null;
+const LUKUS = { pootsman: { nimi: 'Pootsman', v: '#1f5f8b' }, koostoo: { nimi: 'Katseprojekt', v: '#2f6b1f' }, maastik: { nimi: 'Maastikukaart', v: '#6b5a1f' } }; let yhenda = null;
 { const m = location.hash.match(/^#yhenda=([a-z]{3,20})\.([\w-]{43})$/); if (m && LUKUS[m[1]]) yhenda = { id: m[1], voti: m[2].replace(/-/g, '+').replace(/_/g, '/') + '=' }; if (/^#yhenda/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
 addEventListener('hashchange', () => { if (/^#yhenda/.test(location.hash)) location.reload(); }); // link avati juba lahti oleval töölaual
 async function yhendaLeht() {
