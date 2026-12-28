@@ -19,7 +19,9 @@ const andmed = n => malu[n] ??= (location.hostname === 'rebane.tech' ? hangi(`${
 const IN = 'https://inaadress.maaamet.ee/inaadress/gazetteer?';
 const inads = async q => { const r = await fetch(IN + new URLSearchParams({ results: 8, ...q }), { signal: AbortSignal.timeout(8000) }), d = await r.json(); if (!r.ok && d.error !== 'EIEESTI') throw Error(d.error); return d.addresses || []; }; // EIEESTI: koht on väljaspool Eestit
 const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' ? a.omavalitsus : a.asustusyksus || a.omavalitsus) : ''), pikk: a.ipikkaadress, x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond, maja: !!a.aadresstekst, ehr: a.liikVal === 'EHITISHOONE' ? a.tunnus : '' });
-const aadressid = async q => (await inads({ address: q })).map(koht).filter(k => k.x);
+// In-ADSi kasutustingimused (p 2.4): ise tohib otsida alates neljandast tähest ja poole sekundi pikkuse pausi järel; „Otsi“ klaviatuuril otsib kohe
+let liigaVara = false;
+const aadressid = async q => liigaVara ? [] : (await inads({ address: q })).map(koht).filter(k => k.x);
 
 /** Koht, mida praegu vaadatakse, käib sama vahekaardi piires ühelt kaardilt teisele kaasa. Oma aadress jääb brauserisse ka järgmiseks korraks: see on avaandmete lehel valitud koht või esimene otsitud aadress. */
 const loeKoht = s => { try { const k = JSON.parse(window[s].getItem('koht')); return k && k.t && +k.x && +k.y ? k : null; } catch { return null; } };
@@ -42,10 +44,10 @@ function otsing(inp, ul, otsi, vali) {
   const kysi = async () => {
     clearTimeout(aeg); const q = inp.value.trim(), nr = ++jrk; if (q.length < 2) return kinni();
     const ootab = setTimeout(() => { if (nr === jrk) { L = []; joonista('Searching …'); } }, kohe ? 0 : 500);
-    let R = [], teade; try { R = await otsi(q); teade = R.teade; } catch { teade = 'Search is not responding. Please try again soon.'; } clearTimeout(ootab);
-    if (nr !== jrk) return; L = R; k = 0; leitud = q; if (kohe && L.length) return vota(0); kohe = false; joonista(teade);
+    let R = [], teade; const vara = !kohe && q.length < 4; try { liigaVara = vara; const lubadus = otsi(q); liigaVara = false; R = await lubadus; teade = R.teade; } catch { teade = 'Search is not responding. Please try again soon.'; } clearTimeout(ootab);
+    if (nr !== jrk) return; if (vara && !R.length) return kinni(); L = R; k = 0; leitud = q; if (kohe && L.length) return vota(0); kohe = false; joonista(teade);
   };
-  inp.addEventListener('input', () => { katki(); if (inp.value.trim().length < 2) return kinni(); aeg = setTimeout(kysi, 220); });
+  inp.addEventListener('input', () => { katki(); const n = inp.value.trim().length; if (n < 2) return kinni(); aeg = setTimeout(kysi, n < 4 ? 220 : 500); });
   inp.addEventListener('focus', () => { inp.select(); if (inp.value !== viimane && !lahti()) kysi(); });
   inp.addEventListener('keydown', e => {
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && lahti() && L.length) { e.preventDefault(); k = (k + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length; joonista(); }
