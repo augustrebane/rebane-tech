@@ -39,10 +39,17 @@ const ehrMaja = kood => { if (!ehrMajad.has(kood)) ehrMajad.set(kood, ehrJark(as
 /** Mitme osaga hoonel näitab hoonete kiht mõnda osa pooleli olevana ka siis, kui kogu hoone on valmis. Nende seis tuleb registri põhikirjest; kui seda ei saa, ei väida me midagi. */
 const osadOigeks = F => Promise.all(F.map(async f => { const p = f.properties, kood = parseInt(p.ehr_gid); if (!/-\d/.test(p.ehr_gid || '') || !(kood >= UUS) || !/^(Püstit|Kavand)/.test(p.seisund || '')) return f; try { const h = await ehrMaja(kood); if (!h.tulekul) { p.seisund = ''; p.esmane_kasutus ||= h.aasta; } } catch { p.seisund = ''; } return f; }));
 /** Lubade ja teatiste kuupäevad. Sama hoone kohta võib olla mitu: ehitamisel loeb esimene, kasutamisel viimane. */
-const ehrLoad = new Map(), ehrPaberid = kood => { if (!ehrLoad.has(kood)) ehrLoad.set(kood, hangi(EHR + 'document/v1/document/building/' + kood, 12000).then(D => {
+const ehrLoad = new Map(), ehrPaberid = kood => { if (!ehrLoad.has(kood)) ehrLoad.set(kood, ehrJark(() => hangi(EHR + 'document/v1/document/building/' + kood, 12000)).then(D => {
   const L = D.filter(d => d.date).map(d => ({ t: d.documentType || '', s: d.documentStateText || '', p: new Date(d.date).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' }) })).sort((p, q) => p.p.localeCompare(q.p)), S = (t, s = /./) => L.filter(d => t.test(d.t) && s.test(d.s)).map(d => d.p);
   return { taotlus: S(/^Ehitusloa taotlus/)[0], luba: S(/^Ehitusluba$/, /^Antud/)[0], teatis: S(/^Ehitusteatis/)[0], algus: S(/^Ehitamise alustamise teatis/)[0], kasutada: S(/^Kasutus(loa taotlus|teatis)/).at(-1), kasutus: S(/^Kasutusluba$/, /^Antud/).at(-1) };
 }).catch(e => { ehrLoad.delete(kood); throw e; })); return ehrLoad.get(kood); };
+/** Ehitus läheb lehele ainult siis, kui registris on selle kohta värske dokument: ehitus algas kuni 3 aastat tagasi või luba anti või seda taotleti kuni 2 aastat tagasi, ja kasutusluba veel ei ole. Muidu null. */
+const aastaidTagasi = n => { const d = new Date(); d.setFullYear(d.getFullYear() - n); return d.toLocaleDateString('sv-SE'); };
+async function ehrKinnitus(kood, pool) {
+  const [h, p] = await Promise.all([ehrMaja(kood), ehrPaberid(kood)]); if (!h.tulekul || h.pool !== pool || p.kasutus) return null;
+  if (pool) { const a = h.algus || p.algus; return a >= aastaidTagasi(3) ? { t: 'Ehitus algas', p: a } : null; }
+  const [t, a] = p.luba ? ['Ehitusluba anti', p.luba] : p.teatis ? ['Ehitusteatis esitati', p.teatis] : ['Ehitusluba taotleti', p.taotlus]; return a >= aastaidTagasi(2) ? { t, p: a } : null;
+}
 const lestis = g => (g.type === 'Polygon' ? g.coordinates : g.coordinates.flat()).map(r => r.map(c => LEST.xy(c[0], c[1]))), ringes = (R, x, y) => { let on = false; for (const P of R) for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) on = !on; return on; };
 const pindala = R => R.reduce((s, r, k) => s + (k ? -1 : 1) * Math.abs(r.reduce((q, p, i) => { const n = r[(i + 1) % r.length]; return q + p[0] * n[1] - n[0] * p[1]; }, 0) / 2), 0);
 /** Uus maja tuleb tihti vana asemele: `praegu` ütleb, mis samal kohal seisab. Kui sama koha peal on juba uuema kirjega valmis maja, on pooleli kirje aegunud (`valmis`). */

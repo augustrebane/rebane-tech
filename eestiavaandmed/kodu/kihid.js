@@ -64,7 +64,7 @@ function majadKaardile(r) {
   allikas(m, 'asumijoon', FC(A.map(a => joon([...a.Q, a.Q[0]])))); allikas(m, 'asuminimi', FC(A.map(a => punkt(a.x, a.y, { t: `${a.n}\n${nf(a.h)} €/m²` }))));
   allikas(m, 'tuleb', FC(E ? [...E.men.map(z => ({ type: 'Feature', geometry: z.g, properties: { o: kohaViit(z), l: 2, t: `Planeering on tegemisel: ${z.n}. ${z.s}.` } })), ...[...E.plaanis, ...E.pooleli].flatMap(z => z.G.map(g => ({ type: 'Feature', geometry: g, properties: { o: kohaViit(z), l: z.pool ? 1 : 0, t: ehitusTekst(z) } }))), ...E.plaanis.filter(z => z.praegu).map(z => ({ type: 'Feature', geometry: z.praegu.g, properties: { o: kohaViit(z), l: 3, v: praeguVarv(z.praegu), t: ehitusTekst(z) } }))] : []));
 }
-const praeguVarv = p => { const j = p.a ? vanus(p.a) : -1; return p.a ? ajaVarv(j < 0 ? 7 : j) : '#8d94a8'; }, ehitusTekst = z => `${z.pool ? 'Ehitus pooleli' : 'Uus maja plaanis'}: ${z.n}. ${z.s}.${z.praegu ? ` ${suurelt(praeguTekst(z.praegu))}.` : ''}`, ehitusRida = z => esc(z.s) + (z.praegu ? `<br>${esc(suurelt(praeguTekst(z.praegu)))}` : '');
+const praeguVarv = p => { const j = p.a ? vanus(p.a) : -1; return p.a ? ajaVarv(j < 0 ? 7 : j) : '#8d94a8'; }, ehitusTekst = z => `${z.pool ? 'Ehitus pooleli' : 'Uus maja plaanis'}: ${z.n}. ${z.s}.${z.kinnitus ? ` ${z.kinnitus.t} ${kp(z.kinnitus.p)}.` : ''}${z.praegu ? ` ${suurelt(praeguTekst(z.praegu))}.` : ''}`, ehitusRida = z => esc(z.s) + (z.kinnitus ? `<br>${z.kinnitus.t} ${kp(z.kinnitus.p)}` : '') + (z.praegu ? `<br>${esc(suurelt(praeguTekst(z.praegu)))}` : '');
 /** Paneeli osa: mida siin praegu ehitatakse, mis tuleb ja mis sai just valmis. */
 function ehitusOsa(r) {
   const E = r.ehitus, nupp = '<button type="button" class="nupp vaikne laius" data-jagu="tulevik">Kõik ehitused ja planeeringud</button>'; if (!E) return '<h2>Mida siin ehitatakse</h2><p class="mut">Vaatan ehitisregistrist …</p>'; if (E.viga) return '<h2>Mida siin ehitatakse</h2><p class="mut">Ehituste andmed praegu ei vasta.</p>' + nupp;
@@ -104,7 +104,7 @@ async function lahemalt(z) {
     if (h) { const algus = h.algus || p.algus, R = read([['Nimi', !LIIGINIMI.test(h.nimi) && !/^(Eramu|Suvila)/.test(h.n) && h.nimi],
       ...(z.G ? [['Luba taotleti', p.taotlus && kp(p.taotlus)], ['Ehitusluba', on(p.luba) || (p.taotlus && !z.pool && 'registris veel ei ole')], ['Ehitusteatis', !p.luba && !p.taotlus && p.teatis && kp(p.teatis)], [algus > new Date().toISOString().slice(0, 10) ? 'Ehitus algab' : 'Ehitus algas', algus ? kp(algus) : p.luba && 'registris teadet ei ole'], ['Kasutusluba', on(p.kasutus) || (p.kasutada && 'taotleti ' + kp(p.kasutada))]] : [['Suurus', h.m2 && nf(h.m2) + ' m²']]),
       ['Kortereid', h.korterid > 1 && nf(h.korterid)], ['Kõrgus', h.h > 0 && nf(h.h, 1) + ' m'], ['Korruseid maa all', h.maaAll > 0 && nf(h.maaAll)], ['Kandev osa', h.kandev], ['Välissein', h.sein], ['Küte', h.kyte], ['Energiamärgis', h.mark]]);
-      z.lugu = (R || '<p class="mut">Rohkem ei ole registrisse kirjutatud.</p>') + (z.G && p.luba && !p.kasutus && p.luba < `${AASTA_NYYD - 2}-12-31` ? '<p class="mut">Luba on vana ja kasutusluba registris ei ole. Tegelikult võib ehitus juba käia või maja valmis olla.</p>' : '') + lingiks(ehrLink(z.kood), 'Vaata ehitisregistris'); }
+      z.lugu = (R || '<p class="mut">Rohkem ei ole registrisse kirjutatud.</p>') + lingiks(ehrLink(z.kood), 'Vaata ehitisregistris'); }
     else z.lugu = '<p class="mut">Register praegu ei vasta.</p>' + lingiks(ehrLink(z.kood), 'Vaata ehitisregistris');
     if (h && P.status === 'fulfilled') z.valmis = true;
   } else {
