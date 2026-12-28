@@ -207,14 +207,18 @@ function raami(k, a, R) {
   puutus = false; raam = () => raami(k, a, R); const aar = varu(lai.matches ? 20 : 6, true); if (!lai.matches) { aar.left = aar.right = 26; aar.top += .8 * Math.max(0, innerHeight - aar.top - aar.bottom - (innerWidth - 52)); } // telefonis jäävad nupud paremal üleval vabaks
   const Q = [[a.x - R * 1.04, a.y - R * 1.04], [a.x + R * 1.04, a.y + R * 1.04], ...k.mark.filter((z, i) => i < 3 ? z.d < 6000 : z.d < R * 1.3).map(z => [z.x, z.y])], X = Q.map(q => q[0]), Y = Q.map(q => q[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: aar, maxZoom: 15, duration: rahulik.matches ? 0 : 700 });
 }
-/** Kodu märgi alla jääv nööpnõel kaldub kõrvale. */
+/** Kodu märgi alla jääv nööpnõel kaldub kõrvale, sinna poole, kus on rohkem ruumi: paremale, vasakule või alla. */
 function kalluta() {
-  if (!m || !siin || !margid.length) return; const p = z => m.project(z.getLngLat()), o = p(margid.at(-1)); let pool = 1;
-  for (const z of margid.slice(0, -1)) { const q = p(z), dx = q.x - o.x, all = Math.abs(dx) < 30 && Math.abs(q.y - o.y) < 34; if (all) pool = Math.abs(dx) > 5 ? Math.sign(dx) : -pool; z.getElement().classList.toggle('paremale', all && pool > 0); z.getElement().classList.toggle('vasakule', all && pool < 0); }
+  if (!m || !siin || !margid.length) return; const p = z => m.project(z.getLngLat()), o = p(margid.at(-1)), all = q => Math.abs(q.x - o.x) < 30 && Math.abs(q.y - o.y) < 34, K = margid.slice(0, -1).map(z => ({ e: z.getElement(), q: p(z) })), pead = K.filter(k => !all(k.q)).map(k => [k.q.x, k.q.y - 27]);
+  const POOLED = { paremale: [26, -5], vasakule: [-26, -5], alla: [0, 27] };
+  for (const { e, q } of K) {
+    let pool = ''; if (all(q)) { const ruum = k => Math.min(46, ...pead.map(h => Math.hypot(h[0] - q.x - POOLED[k][0], h[1] - q.y - POOLED[k][1]))) + (k !== 'alla' && POOLED[k][0] * (q.x - o.x) > 0 ? 4 : 0) - (k === 'alla' ? 6 : 0); pool = Object.keys(POOLED).reduce((a, k) => ruum(k) > ruum(a) ? k : a); pead.push([q.x + POOLED[pool][0], q.y + POOLED[pool][1]]); }
+    for (const k in POOLED) e.classList.toggle(k, k === pool);
+  }
 }
 function joonista(keri = false) {
   LOETELU.length = 0; const s = document.querySelector('.sisu'), y = s.scrollTop; if (jagu === 'transport') liinid(nyyd); if (jagu === 'maja') vanused(nyyd); $('info').innerHTML = OSA[jagu](nyyd); if (jagu === 'maja' && esil?.g && esil.a && !LOETELU.includes(esil)) $('info').insertAdjacentHTML('afterbegin', `<div id="valitudmaja"><h2>Chosen house</h2><ul class="kohad">${kirje(esil, esc(esil.liik) + (esil.k > 1 ? `, ${mitu(esil.k, 'floor', 'floors')}` : ''), `<strong>${esil.a}</strong>`)}</ul></div>`); margista(); s.scrollTop = keri ? 0 : y; if (jagu === 'maja' && nyyd.hind?.lugu) hinnaOsuti(nyyd.hind.lugu); if (jagu === 'ulevaade') { tabel(); $('lisa').onclick = lisa; } const u = $('uuesti'); if (u) u.onclick = () => { delete nyyd.ehitus; joonista(); ehitused(siin, jrk); };
-  for (const b of $('jaod').children) { const see = b.dataset.jagu === jagu; b.setAttribute('aria-pressed', see); if (see && keri) $('jaod').scrollTo({ left: b.offsetLeft - $('jaod').firstChild.offsetLeft, behavior: rahulik.matches ? 'auto' : 'smooth' }); }
+  for (const b of $('jaod').children) { const see = b.dataset.jagu === jagu; b.setAttribute('aria-pressed', see); if (see && keri) $('jaod').scrollTo({ left: b.offsetLeft - $('jaod').firstChild.offsetLeft - 30, behavior: rahulik.matches ? 'auto' : 'smooth' }); }
 }
 function vali(k) { esil = liin = null; liine = 8; jagu = k; jata('jagu', k); joonista(true); leheKoht(1); kaart(true); }
 function naita(a, lend = true) {
@@ -271,7 +275,7 @@ function tabel() {
   H = varju.read; W = vesi.read; L = suplus.read.filter(s => !s.u); T = lahti(kodu.peatused, 6); T.paev = kodu.paev; S = Object.fromEntries(Object.entries(kodu.kohad).map(([k, v]) => [k, lahti(v, 3)])); S.seisud = kodu.seisud; V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4);
   $('seis').textContent = `Thefts ${kp(V.alates)}–${kp(V.kuni)}, accidents until ${kp(O.kuni)}, water until ${kp(vesi.kuni)}, shops and services ${kp(kodu.seis)}. ${nf(V.ruuduta, 1)}% of thefts have no location in the data and are not shown.`;
   $('jaod').innerHTML = JAOD.map(([k, n, i, v]) => `<button type="button" data-jagu="${k}" style="--v:${v}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[i]}</svg>${n}</button>`).join('');
-  $('jaod').addEventListener('click', e => { const b = e.target.closest('[data-jagu]'); if (b) vali(b.dataset.jagu); }); $('jaod').addEventListener('wheel', e => { if ($('jaod').scrollWidth > $('jaod').clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('jaod').scrollLeft += e.deltaY; } }, { passive: false }); $('jaod').addEventListener('scroll', e => { const j = e.currentTarget; j.classList.toggle('lopus', j.scrollLeft > 8 && j.scrollLeft + j.clientWidth >= j.scrollWidth - 8); }, { passive: true });
+  $('jaod').addEventListener('click', e => { const b = e.target.closest('[data-jagu]'); if (b) vali(b.dataset.jagu); }); $('jaod').addEventListener('wheel', e => { if ($('jaod').scrollWidth > $('jaod').clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('jaod').scrollLeft += e.deltaY; } }, { passive: false }); const servad = () => { const j = $('jaod'); j.classList.toggle('algus', j.scrollLeft < 8); j.classList.toggle('lopus', j.scrollLeft + j.clientWidth >= j.scrollWidth - 8); }; $('jaod').addEventListener('scroll', servad, { passive: true }); new ResizeObserver(servad).observe($('jaod'));
   $('info').addEventListener('click', e => { const b = e.target.closest('button'), D = b?.dataset; if (!b) return; if (D.jagu) vali(D.jagu); else if (D.i) vaatle(LOETELU[+D.i]); else if (D.liin) avaLiin(D.liin); else if ('liinid' in D) avaLiin(null); else if (D.siht) avaLiin(liin.k, +D.siht); else if ('liine' in D) { liine += 30; joonista(); kaart(false); } else if ('koikpeatused' in D) { liin.koik = true; joonista(); } });
   const kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); naita(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); naita(k); });
