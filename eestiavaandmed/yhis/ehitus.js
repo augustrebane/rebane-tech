@@ -28,7 +28,9 @@ const ehrRuut = (i, j) => { const k = i + '/' + j; if (!ehrRuudud.has(k)) ehrRuu
 }).catch(e => { ehrRuudud.delete(k); throw e; })); return ehrRuudud.get(k); };
 /** Tehnilised andmed lihtsamate sõnadega: „väike- või suurplokk, näiteks vaht, mull …“ on lihtsalt plokk. */
 const ehrNait = (E, k) => [...new Set((E.ehitiseTehnilisedNaitajad?.tehnilineNaitaja || []).filter(t => t.klKood === k).map(t => (t.nimetus || '').split(' (')[0].replace(/^väike- või suurplokk.*/, 'plokk').replace('elektriotseküte', 'elektriküte')).filter(t => t && t !== 'muu' && t !== 'puudub'))].slice(0, 3).join(', ');
-const ehrMark = E => { const k = (E.ehitiseEnergiamargised?.energiamargis || []).filter(q => q.energiaKlass && q.energiaValjastKp).sort((p, q) => q.energiaValjastKp.localeCompare(p.energiaValjastKp))[0]; return k ? `${k.energiaKlass.replace('ENERGIAKL_', '')} (${k.energiaValjastKp.slice(0, 4)})` : ''; };
+/** Energiamärgis kehtib kümme aastat, kui registris ei ole teist kuupäeva. */
+const margisKehtib = q => (q.energiaKehtibKuniKp || `${+q.energiaValjastKp.slice(0, 4) + 10}${q.energiaValjastKp.slice(4)}`).slice(0, 10) >= new Date().toISOString().slice(0, 10);
+const ehrMark = E => { const k = (E.ehitiseEnergiamargised?.energiamargis || []).filter(q => q.energiaKlass && q.energiaValjastKp && margisKehtib(q)).sort((p, q) => q.energiaValjastKp.localeCompare(p.energiaValjastKp))[0]; return k ? `${k.energiaKlass.replace('ENERGIAKL_', '')} (${k.energiaValjastKp.slice(0, 4)})` : ''; };
 const ehrMaja = kood => { if (!ehrMajad.has(kood)) ehrMajad.set(kood, ehrJark(async () => {
   const E = (await hangi(EHR + 'building/v3/buildingData?ehr_code=' + kood, 15000)).ehitis, A = E.ehitiseAndmed, P = E.ehitisePohiandmed, o = (A.taisaadress || '').split(', ').map(s => s.trim()), kaos = A.kaosIdPeamine || A.kaosKood || '';
   const kujud = (E.ehitiseKujud?.ruumikuju || []).map(k => k.geometry).filter(g => g?.type === 'Polygon').map(g => ({ type: 'Polygon', coordinates: g.coordinates.map(r => r.map(c => LEST.ll(c[0], c[1]))), kese: [0, 1].map(i => g.coordinates[0].reduce((s, c) => s + c[i], 0) / g.coordinates[0].length) }));
@@ -47,7 +49,7 @@ const ehrLoad = new Map(), ehrPaberid = kood => { if (!ehrLoad.has(kood)) ehrLoa
 const aastaidTagasi = n => { const d = new Date(); d.setFullYear(d.getFullYear() - n); return d.toLocaleDateString('sv-SE'); };
 async function ehrKinnitus(kood, pool) {
   const [h, p] = await Promise.all([ehrMaja(kood), ehrPaberid(kood)]); if (!h.tulekul || h.pool !== pool || p.kasutus) return null;
-  if (pool) { const a = h.algus || p.algus; return a >= aastaidTagasi(3) ? { t: 'Ehitus algas', p: a } : null; }
+  if (pool) { const a = h.algus || p.algus; return a > aastaidTagasi(0) ? { t: 'Ehitus algab', p: a, algab: true } : a >= aastaidTagasi(3) ? { t: 'Ehitus algas', p: a } : null; }
   const [t, a] = p.luba ? ['Ehitusluba anti', p.luba] : p.teatis ? ['Ehitusteatis esitati', p.teatis] : ['Ehitusluba taotleti', p.taotlus]; return a >= aastaidTagasi(2) ? { t, p: a } : null;
 }
 const lestis = g => (g.type === 'Polygon' ? g.coordinates : g.coordinates.flat()).map(r => r.map(c => LEST.xy(c[0], c[1]))), ringes = (R, x, y) => { let on = false; for (const P of R) for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) on = !on; return on; };
