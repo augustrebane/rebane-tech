@@ -357,7 +357,7 @@ VABA = re.compile(r'^(public domain|cc0|cc by|no restrictions|pdm)', re.I)
 
 
 # Käsitsi üle vaadatud: vale koht, portree või joonis jääb välja; võõrkeelne faili nimi saab eestikeelse pealkirja
-VALED = re.compile(r'Stryki|Sovande|Mannerheim|Bernhard|Heikel|Klovsk|^194749|Budova|Estonians 1931|Estonia 1920s|Heino Pehk|Juhan Karma|Esti Kittus|plaanid 1880|Réseau|Komöödia|värdinna|Balabin|De Fyra|Котовского|Troika|old town ruins|Tartu puusild')
+VALED = re.compile(r'Stryki|Sovande|Mannerheim|Bernhard|Heikel|Klovsk|^194749|Budova|Estonians 1931|Estonia 1920s|Heino Pehk|Juhan Karma|Esti Kittus|plaanid 1880|Réseau|Komöödia|värdinna|Balabin|De Fyra|Котовского|Troika|old town ruins|Tartu puusild|Käbin|Narva in 1860s|kaardil|^Jaani kirik Viljandi|Ellamaa elektrijaam 1918|Tiidemann|VBL Vehicle|1782|Arhiivikorr|Arhiiviteat|IMG 7529|heinategu')
 NIMED = {'07742-Werro': 'Võru', 'Vastseliina fortress': 'Vastseliina linnus', 'Soviet Navy': 'Nõukogude sõjalaevad sadamas', 'Manoir Burchard': 'Burchardi suvemõis', 'Padise Monastery': 'Padise klooster', 'Šnelli Pond': 'Snelli tiik ja Toompea', 'Tartu Market Hall': 'Tartu turuhoone', 'Narva in 1860s': 'Narva', 'Lasva Wetlands': 'Raudtee läbi Lasva soo', 'Vastseliina Wetlands': 'Raudtee läbi Vastseliina soo', 'Tuderna Creek': 'Raudteesild üle Tuderna oja', 'Piusa River': 'Raudteesild üle Piusa jõe', 'Robert Natus': 'Robert Natuse kavandatud büroohoone', 'Setos on': 'Setod jüripäeval Värskas', 'Middendorf': 'Middendorfi ootepaviljon Paluperas'}
 
 
@@ -454,18 +454,17 @@ def vanapilt():
     K = []
     for k in P.values():
         k['n'] = next((b for a, b in NIMED.items() if a in k['n']), k['n'].split(' - ')[0].strip())
-        if VALED.search(k['f'][0][0] if k['f'] else ''):
-            continue
+        k['f'] = [f for f in k['f'] if not VALED.search(f[0])]
         if not k['f'] or not (21 < k['c'][0] < 28.4 and 57.4 < k['c'][1] < 60):
             continue
         x, y = xy(*k['c'])
         w = kus(x, y)
         if float((w + '|0').split('|')[1]) > 3:
             continue   # Läti, Soome
-        u = k['u'] if k['u'] and AEG.get(k['u'], 2010) >= 2000 and k['u'] not in naha and not re.search(r'(?<!\d)1[89]\d\d(?!\d)', k['u']) else ''
+        u = k['u'] if k['u'] and AEG.get(k['u'], 2010) >= 2000 and k['u'] not in naha and not VALED.search(k['u']) and not re.search(r'(?<!\d)1[89]\d\d(?!\d)', k['u']) else ''
         if not u:
-            sona = set(re.findall(r'\w{5,}', k['n'].lower()))
-            L = [(math.hypot(X - x, Y - y) - 40 * len(sona & set(re.findall(r'\w{5,}', n.lower()))), n) for i in (-1, 0, 1) for j in (-1, 0, 1) for X, Y, n in U.get((x // 100 + i, y // 100 + j), []) if math.hypot(X - x, Y - y) < 60]
+            sona = set(re.findall(r'\w{5,}', k['n'].lower())) - {'tallinn', 'tallinna', 'tartu', 'pärnu', 'narva', 'viljandi', 'kirik', 'raudtee', 'raudteejaam', 'raudteesild', 'tänav', 'väljak', 'estonia', 'mälestussammas'}
+            L = [(math.hypot(X - x, Y - y), n) for i in (-1, 0, 1) for j in (-1, 0, 1) for X, Y, n in U.get((x // 100 + i, y // 100 + j), []) if math.hypot(X - x, Y - y) < 60 and sona & set(re.findall(r'\w{5,}', n.lower())) and not VALED.search(n)]   # nimi peab klappima, muidu satub pildile juhuslik asi
             u = min(L)[1] if L else ''
         f = sorted(k['f'], key=lambda f: f[1])[:12]
         K.append([x, y, 0 if f[0][1] < 1918 else 1 if f[0][1] <= 1940 else 2, k['n'], w, {a: z for a, z in (('f', f), ('n', u), ('w', k['w'])) if z}])

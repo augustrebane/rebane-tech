@@ -39,7 +39,7 @@ async function vali(i, { lend = true } = {}) {
     + (d.m ? `<p class="mut"><a href="https://register.muinas.ee/public.php?menuID=monument&action=view&id=${d.m}" target="_blank" rel="noopener">See it in the monuments registry</a></p>` : '') + `<h2>Nearby</h2>${kohad(lahimad(k, i, () => true).slice(0, 5))}${juhuNupp()}`;
   if (LEHT.merel) document.querySelector('.lingid .peamine')?.remove(); document.querySelector('.sisu').scrollTop = 0; margi(lend);
   const pane = (id, L, veaks) => L.then(h => { if (nr === jrk) $(id).innerHTML = h; }, e => { console.warn(e); if (nr === jrk) $(id).innerHTML = veaks; });
-  LEHT.avatud?.(r, d, pane); if (d.p) pane('pilt', pilt(d.p, n), ''); if (d.w) pane('viki', viki(d.w), `<p><a href="https://et.wikipedia.org/wiki/${encodeURIComponent(d.w.replace(/ /g, '_'))}" target="_blank" rel="noopener">Loe Vikipeediast</a></p>`);
+  LEHT.avatud?.(r, d, pane); if (d.p) pane('pilt', pilt(d.p, n), ''); if (d.w) pane('viki', viki(d.w), `<p><a href="https://et.wikipedia.org/wiki/${encodeURIComponent(d.w.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read on Wikipedia (in Estonian)</a></p>`);
 }
 function margi(lend) { if (!m || valitud === null) return; const r = K[valitud]; LEHT.valitud?.(r); nool?.remove(); nool = mark(m, r[X], r[Y], { ikoon: LEHT.ikoon, varv: '#f2701c', nimi: nimi(r), valitud: true }); if (lend) lenda(m, r[X], r[Y], Math.max(LEHT.merel ? 10 : 13, m.getZoom())); }
 const juhu = () => { const L = K.map((r, i) => i).filter(i => sobib(K[i]) && (LEHT.lood || K[i][LISA]?.w)); if (!L.length) return teade('There are no longer stories in this group.'); siin = null; koduMark?.remove(); kirjuta(''); vali(L[Math.floor(Math.random() * L.length)]); };

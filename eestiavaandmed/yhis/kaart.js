@@ -203,4 +203,4 @@ async function kaardilt(lon, lat, vali) {
 }
 /** Vajutatud punkt kaardil; sõrmele jääb rohkem ruumi kui hiirele. */
 const sormega = matchMedia('(pointer: coarse)');
-const vajutatud = (m, p, layers) => { const r = sormega.matches ? 14 : 6, L = m.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers }), d = f => { const q = m.project(f.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y); }; return L.sort((a, b) => d(a) - d(b))[0]; };
+const vajutatud = (m, p, layers) => { const r = sormega.matches ? 14 : 6, L = m.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers }), d = f => { if (f.geometry.type !== 'Point') return 0; const q = m.project(f.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y); }; return L.sort((a, b) => d(a) - d(b))[0]; };
