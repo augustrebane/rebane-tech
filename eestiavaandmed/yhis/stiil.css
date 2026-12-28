@@ -196,10 +196,19 @@ ul.liigid { list-style: none; margin: 0 0 16px; padding: 0 !important; } .liigid
 .hinnaread.ajajargud s { opacity: 1; box-shadow: inset 0 0 0 1px light-dark(transparent, rgba(255,255,255,.35)); } .kodu .kohad u .pool { color: light-dark(#0a6b45, #5fe0a8); font-size: .9375rem; } .kodu .kohad u .plaan { font-size: .9375rem; font-weight: 600; color: inherit; } .legend .taus { background: var(--v) !important; } .kodu .laius { width: 100%; margin: 0 0 14px; }
 .maplibregl-popup{z-index:4}   /* selgitus ei jää nööpnõela alla */
 .legend .kriips { border-style: dashed; border-width: 2px; } .legend .tyhi { background: #fff; }
-/* Telefonis libiseb teemade rida ja algab terve nupuga; rea lõpus hajub hoopis vasak serv. Laiemal ekraanil on ruudustik, et ükski nupp ei jääks poolikuks: 11 teemat ja kahe koha laiune „Ülevaade“ täidavad 4 × 3 või 6 × 2 kohta */
+/* Telefonis libiseb teemade rida ja algab terve nupuga; rea lõpus hajub hoopis vasak serv. Laiemal ekraanil on kõik teemad korraga näha: ümmargune ikoon ja nimi selle all, taustakastita */
 .jaod.lopus { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); } .jaod button:last-child { margin-right: 0; }
-@media (min-width: 600px) and (min-height: 660px) {
-  .jaod, .jaod.lopus { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; overflow: visible; padding: 4px 20px 12px; -webkit-mask-image: none; mask-image: none; }
-  .jaod button { flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 54px; margin: 0; padding: 6px 2px; border-radius: 14px; font-size: .875rem; line-height: 1.15; } .jaod button:first-child { grid-column: span 2; }
+@media (min-width: 600px) and (min-height: 600px) {
+  .jaod, .jaod.lopus { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 0; overflow: visible; padding: 4px 13px 10px; -webkit-mask-image: none; mask-image: none; }
+  .jaod button, .jaod button:hover:not([aria-pressed=true]), .jaod button[aria-pressed=true] { background: none; box-shadow: none; }
+  .jaod button { flex-direction: column; justify-content: flex-start; gap: 5px; min-width: 0; min-height: 64px; padding: 2px 0; border-radius: 14px; font-size: .78125rem; font-weight: 500; line-height: 1.2; letter-spacing: -.005em; color: light-dark(#3d4a63, #c3cdea); }
+  .jaod svg { box-sizing: border-box; width: 42px; height: 42px; padding: 11px; border-radius: 50%; background: light-dark(rgba(24,38,84,.08), rgba(223,230,245,.1)); color: var(--ink); transition: background .2s, color .2s; }
+  .jaod button[aria-pressed=true] { color: var(--ink); font-weight: 700; } .jaod button[aria-pressed=true] svg { background: var(--v); color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.28), 0 4px 12px rgba(4,7,26,.28); }
 }
-@media (min-width: 900px) and (min-height: 660px) { .jaod, .jaod.lopus { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 600px) and (min-height: 600px) and (hover: hover) { .jaod button:hover:not([aria-pressed=true]) { color: var(--ink); } .jaod button:hover:not([aria-pressed=true]) svg { background: light-dark(rgba(24,38,84,.16), rgba(223,230,245,.2)); } }
+@media (min-width: 740px) and (max-width: 899px) and (min-height: 600px) { .jaod, .jaod.lopus { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
+/* Kaardil valitud koha rida paneelis */
+.kodu #info { --esil: light-dark(#e0621c, #ff9a5c); } .kodu #info :is(button, .fakt)[aria-current] { position: relative; isolation: isolate; border-top-color: transparent; }
+.kodu #info :is(button, .fakt)[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 1px -11px; border-radius: 16px; background: color-mix(in srgb, var(--esil) 16%, transparent); box-shadow: inset 0 0 0 2px var(--esil); }
+.teekond li[aria-current] { padding-right: 10px; border-radius: 10px; background: color-mix(in srgb, var(--esil) 22%, transparent); } .teekond li[aria-current] b { font-weight: 800; }
+#valitudmaja h2 { margin-top: 0; }

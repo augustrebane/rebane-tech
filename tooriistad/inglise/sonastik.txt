@@ -119,6 +119,7 @@ Kaardipilti küsib su seade otse Maa- ja Ruumiametilt, seega näeb amet, millist
 Maa- ja Ruumiamet => Land and Spatial Development Board
 Laen vaatlusi … => Loading sightings …
 Valitud koht => Chosen place
+Valitud maja => Chosen house
 Sinu valitud koht => Your chosen place
 Juhata kohale => Directions
 Täna => Today
@@ -1087,7 +1088,8 @@ Politsei avaldab varguse koha 500 m või 1 km ruuduna, seega ei saa öelda, mill
 Allikad: Politsei- ja Piirivalveamet, Transpordiamet, Päästeamet (varjumiskohad, CC BY-NC 4.0), EHIS, Terviseamet, Ehitisregister, Maa- ja Ruumiamet (aadressid, planeeringud, tehingute andmebaas), Keskkonnaagentuur, riiklik ühistranspordi register, © OpenStreetMapi kaastöölised, laadimisvõrkude hinnakirjad. => Sources: Police and Border Guard Board, Transport Administration, Rescue Board (shelters, CC BY-NC 4.0), EHIS, Health Board, Building Register, Land and Spatial Development Board (addresses, plans, transaction database), Environment Agency, national public transport register, © OpenStreetMap contributors, price lists of charging networks.
 Aadressi, kaardile vajutatud koha ja sinu asukoha järgi küsime vastet Maa- ja Ruumiametilt ning maja ja ümbruse ehituste andmeid Ehitisregistrist ja Maa- ja Ruumiametilt, kaardipilt tuleb OpenFreeMapist. Meie sinu aadressi ega asukohta ei salvesta. Sinu aadress jääb meelde ainult sinu brauserisse, kuni vajutad avaandmete lehel „Unusta koht“. Kui oled asukoha lubanud, näitab kaart järgmisel korral su ümbrust ise; loa saad brauseri seadetes tagasi võtta. => For an address, a tapped place or your location, we ask the Land and Spatial Development Board for a match, and the Building Register and the Board for data on the house and nearby construction. The map comes from OpenFreeMap. We do not store your address or location. Your address is remembered only in your browser until you press “Forget this place” on the open data page. If you have allowed location, the map shows your surroundings next time by itself; you can withdraw this in your browser settings.
 Ülevaade => Overview
-Maja ja hind => Housing
+Maja ja hind => House and price
+Maja => Housing
 Transport => Transport
 Poed => Shops
 Söök => Food
