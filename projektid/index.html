@@ -15,7 +15,7 @@
  --bg:light-dark(#e9eef9,#151a3f);--ink:light-dark(#1a2148,#f3f6ff);--mut:light-dark(#4d5880,#c3cdea);
  --kast:light-dark(#fff,rgba(16,22,58,.86));--serv:light-dark(rgba(26,33,72,.12),rgba(223,230,245,.16));
  --kaev:light-dark(#d6def1,rgba(223,230,245,.13));--vari:light-dark(0 8px 24px rgba(38,48,100,.10),0 10px 30px rgba(3,6,22,.4));
- --reb:light-dark(#b8480f,#ff9a5c);--riba:light-dark(#e0621c,#ff9a5c);--roh:light-dark(#0f6b50,#7df0c3);
+ --reb:light-dark(#b8480f,#ff9a5c);--riba:light-dark(#e0621c,#ff9a5c);--tuhmriba:light-dark(#f0b08d,#8f6a68);--pind:light-dark(#fff,#151a3f);--roh:light-dark(#0f6b50,#7df0c3);
  --aar:max(16px,5vw,calc(50vw - 600px))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -30,64 +30,50 @@ svg{display:block}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .taevas{position:relative;color:#f3f6ff;--mut:#cdd5ee;padding:14px var(--aar) 0;background:linear-gradient(#0b0f2d,#232356 58%,#51407a);overflow:hidden}
 .taevas::before{content:"";position:absolute;inset:0;background:radial-gradient(1.2px 1.2px at 22px 34px,#fff,transparent),radial-gradient(1px 1px at 128px 92px,rgba(255,255,255,.8),transparent),radial-gradient(1.5px 1.5px at 214px 26px,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 290px 140px,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 76px 168px,rgba(255,255,255,.6),transparent);background-size:340px 190px;-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
 .maa{position:absolute;left:0;right:0;bottom:-1px;height:clamp(46px,6vw,84px);background:var(--bg);border-radius:58% 42% 0 0/100% 74% 0 0}
-.taevas>*{position:relative}.taevas>.maa,.taevas>#virm{position:absolute}
-#virm{inset:0;width:100%;height:100%;pointer-events:none}
+.taevas>*{position:relative}.taevas>.maa{position:absolute}
 .pea{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .mark{display:flex;align-items:center;gap:9px;min-height:44px;color:inherit;text-decoration:none;font-size:1.375rem;font-weight:800;letter-spacing:-.035em}.mark i{font-style:normal;color:#ff9a5c}
 .klaasnupp{min-height:44px;padding:0 18px;border-radius:99px;background:rgba(16,22,58,.86);box-shadow:inset 0 0 0 1px rgba(223,230,245,.16);font-size:.9375rem;font-weight:600}
-.kokku{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px 48px;margin-top:clamp(14px,2.4vw,30px)}
-h1{font-size:1.1875rem;font-weight:700;line-height:1.3}
-.suur{font-size:clamp(3.5rem,8.4vw,6rem);line-height:.98;font-weight:800;letter-spacing:-.05em;white-space:nowrap}
-.kokku p{color:var(--mut);font-size:.9375rem}
-.vaikesed{display:flex;gap:clamp(24px,4vw,52px)}.vaikesed dt{font-size:.9375rem;font-weight:600;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
-.vaikesed dd{font-size:clamp(1.75rem,3.4vw,2.5rem);line-height:1.15;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.vaikesed dd+dd{font-size:.9375rem;font-weight:450;letter-spacing:0;color:var(--mut)}
-.valik{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:20px}
+.madal{padding-bottom:clamp(58px,6.6vw,92px)}.madal h1{margin-top:6px;font-size:clamp(2.25rem,5vw,3.25rem);line-height:1;font-weight:800;letter-spacing:-.045em}.madal p{margin-top:8px;min-height:1.4em;max-width:calc(100% - 130px);color:var(--mut);font-size:.9375rem;line-height:1.4}
+.taevas>.reb{position:absolute;height:clamp(150px,27vw,330px);width:auto;right:max(5vw,calc(50vw - 600px));bottom:clamp(20px,2.6vw,38px)}.madal>.reb{height:clamp(104px,11vw,132px);bottom:clamp(12px,1.6vw,20px)}.madal>.pea{z-index:1}
 .lyliti{display:inline-flex;padding:3px;border-radius:99px;background:var(--kaev)}.lyliti button{min-height:44px;padding:0 16px;border-radius:99px;font-size:.9375rem;font-weight:600;white-space:nowrap}.lyliti button[aria-pressed=true]{background:light-dark(#fff,#f3f6ff);color:#1a2148;box-shadow:0 2px 8px rgba(3,6,22,.18)}
-.taevas .lyliti{background:rgba(16,22,58,.86);box-shadow:inset 0 0 0 1px rgba(223,230,245,.16)}.taevas .lyliti button[aria-pressed=true]{background:#f3f6ff}
-#joonis{height:clamp(170px,19vw,230px);margin-top:14px;width:calc(100% - clamp(0px,34vw,400px));touch-action:pan-y;cursor:crosshair;border-radius:8px}
-.all{display:flex;align-items:flex-end;min-height:clamp(150px,13vw,170px);padding-bottom:clamp(52px,6.6vw,88px);padding-right:clamp(150px,34vw,400px)}
-#loe{padding-top:8px;font-size:.9375rem;color:var(--mut);line-height:1.4}#loe b{display:block;color:#f3f6ff;font-size:1.5rem;line-height:1.15;font-weight:800;letter-spacing:-.03em}
-.taevas>.reb{position:absolute;height:clamp(150px,27vw,330px);width:auto;right:max(5vw,calc(50vw - 600px));bottom:clamp(20px,2.6vw,38px)}
 
-main{padding:26px var(--aar) 56px;display:grid;gap:clamp(40px,5vw,64px)}
+main{padding:16px var(--aar) 56px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .ots{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:14px}.ots p{color:var(--mut);margin-top:2px}
 
-/* ootab otsust */
-.ootab{border-radius:22px;background:var(--kast);box-shadow:inset 0 0 0 1px var(--serv),var(--vari);overflow:hidden}
-.ootab button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 14px;align-items:center;width:100%;min-height:72px;padding:12px 18px}
-.ootab li+li{border-top:1px solid var(--serv)}.ootab b{display:block;font-size:1.1875rem;line-height:1.25;font-weight:700;letter-spacing:-.015em;text-wrap:pretty}.ootab small{font-size:.9375rem;color:var(--mut)}
-.nool{width:22px;height:22px;fill:none;stroke:var(--reb);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:translate .2s}
 .logo{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--v,#4a5488);color:#fff;font-weight:800;font-size:1.0625rem;letter-spacing:-.03em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);overflow:hidden}.logo img{width:30px;height:30px;display:block}.logo img.tais{width:100%;height:100%}
 
-.taotlused li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;padding:14px 18px}.taotlused .logo{border-radius:50%}.taotlused small{display:block}.taotlused .teod{grid-column:1/-1;display:flex;gap:8px}.ootab.taotlused button{display:inline-flex;width:auto;flex:1;min-height:48px;padding:0 20px;justify-content:center}.ootab.taotlused .pea-nupp:hover{background:#a83d0b}
+.taotlused li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;padding:14px 18px}.taotlused .logo{border-radius:50%}.taotlused small{display:block}.taotlused .teod{grid-column:1/-1;display:flex;gap:8px}.read.taotlused button{display:inline-flex;width:auto;flex:1;min-height:48px;padding:0 20px;justify-content:center}.read.taotlused .pea-nupp:hover{background:#a83d0b}
 .taotlused .otsus{display:flex;align-items:center;gap:8px;font-weight:700}.taotlused .otsus svg{width:22px;height:22px}
 .lukud{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr);margin-top:14px}.lukud li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:64px;border-bottom:1px solid var(--serv)}.lukud b{display:block;line-height:1.25}.lukud small{font-size:.875rem;color:var(--mut)}.lukud .nupp{color:inherit;text-decoration:none}.lukud .logo{width:38px;height:38px;border-radius:11px}.lukud .logo svg{width:20px;height:20px}
-/* kaardid */
-.kaardid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.kaart{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:8px;border-radius:22px;background:var(--v);overflow:hidden;box-shadow:var(--vari);transition:translate .3s,box-shadow .3s}
-.kaart::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);pointer-events:none}
 .maed{position:absolute;left:0;top:0;width:100%;height:112px}
-.kaart .ylal{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;height:76px;padding:6px}
-.seis{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px 4px 9px;border-radius:99px;font-size:.875rem;font-weight:700;white-space:nowrap;background:rgba(16,22,58,.86);color:#f3f6ff}
-.seis svg{width:14px;height:14px}.seis.ootab-sind{background:#ffe3cf;color:#7a2c05}
-.paneel{position:relative;flex:1;display:flex;flex-direction:column;padding:14px 14px 12px;border-radius:16px;background:light-dark(#fff,rgba(16,22,58,.92))}
-.kaart h3{font-size:1.5rem;line-height:1.1;font-weight:800;letter-spacing:-.03em}
-.muutus{display:block;margin:5px 0 14px;font-size:.9375rem;color:var(--mut);line-height:1.38}
-.etapid{margin-top:auto}.jupid{display:flex;gap:3px}.jupid i{flex:1;height:8px;border-radius:3px;background:var(--kaev)}.jupid i.t{background:var(--roh)}
-.etapid p{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:.9375rem;color:var(--mut)}.etapid p b{color:var(--ink);font-weight:650}
-.arvud{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--serv);font-size:.9375rem;color:var(--mut)}.arvud b{color:var(--ink);font-size:1.25rem;font-weight:800;letter-spacing:-.025em}
+.seis{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px 4px 9px;border-radius:99px;font-size:.875rem;font-weight:700;white-space:nowrap;background:rgba(16,22,58,.86);color:#f3f6ff}.seis svg{width:14px;height:14px}.seis.ootab-sind{background:#ffe3cf;color:#7a2c05}.jupid{display:flex;gap:3px}.jupid i{flex:1;height:8px;border-radius:3px;background:var(--kaev)}.jupid i.t{background:var(--roh)}
 
-/* vaiksemad */
-.vaiksed{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px;margin-top:14px}
-.vaiksed button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;min-height:64px;padding:8px 0;border-bottom:1px solid var(--serv)}.vaiksed .logo{width:38px;height:38px;border-radius:11px;font-size:.9375rem}.vaiksed b{display:block;font-weight:700;line-height:1.25}.vaiksed small{font-size:.875rem;color:var(--mut)}.vaiksed button>.num{font-weight:700}
-.vahe{margin:34px 0 0;font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+/* kokkuvõte */
+.arvkastid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 0}.arvkast,.plokk{border-radius:22px;background:var(--kast);box-shadow:inset 0 0 0 1px var(--serv),var(--vari)}.arvkast{padding:14px 16px 15px}.arvkast:first-child{grid-column:1/-1}
+.arvkast dt{font-size:.9375rem;font-weight:600;color:var(--mut)}.arvkast dd{font-size:clamp(1.5rem,2.7vw,2.125rem);line-height:1.15;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.arvkast dd+dd{margin-top:3px;font-size:.875rem;line-height:1.35;font-weight:450;letter-spacing:0;color:var(--mut);white-space:normal}
+.arvkast.kiire{background:light-dark(#ffe9da,#3a2140)}.arvkast.kiire dt,.arvkast.kiire dd{color:light-dark(#4a1c05,#ffe9da)}
+.plokk{padding:18px}.plokk h2,.seaded h2{font-size:1.375rem;line-height:1.2;letter-spacing:-.025em}.ylal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.read{margin-top:8px}.read li{display:flex;align-items:center;gap:12px;min-height:64px}.read.taotlused li{flex-wrap:wrap;padding:12px 0}.read.taotlused li>span:nth-child(2){flex:1 1 180px;overflow-wrap:anywhere}.read.taotlused .teod{flex:0 1 auto;margin-left:auto;flex-wrap:nowrap}.read.taotlused button{white-space:nowrap}.read.taotlused li:has([data-o=lubatud]) .teod{flex:1 0 210px}.read.taotlused li:has([data-o=lubatud]) button{flex:1}.read li+li,.read:not([hidden])+.read li:first-child{border-top:1px solid var(--serv)}.rida{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;min-height:64px;padding:8px 0}.read b{display:block;line-height:1.3;font-weight:700;text-wrap:pretty}.read small{display:block;font-size:.875rem;color:var(--mut)}.read .logo{width:38px;height:38px;border-radius:11px;font-size:.9375rem}.read .nupp{min-height:44px;padding:0 16px;text-decoration:none}.veel svg{width:26px;height:26px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.875rem}.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:12px;height:12px;border-radius:3px}i.tapne{background:var(--riba)}i.hinnang{background:var(--tuhmriba)}
+#loe{min-height:2.8em;font-size:.9375rem;line-height:1.4;color:var(--mut)}#loe b{color:var(--ink);font-size:1.25rem;font-weight:800;letter-spacing:-.025em;margin-right:4px}
+#joonis{height:220px;margin-top:8px;touch-action:pan-y;cursor:crosshair;border-radius:8px}#joonis text{font:500 12.5px Bricolage,system-ui,sans-serif;fill:var(--mut);font-variant-numeric:tabular-nums}.vork{stroke:var(--serv)}.tapne{fill:var(--riba)}.hinnang{fill:var(--tuhmriba)}#joonis .valitud path{fill:var(--ink)}#joonis .valitud .hinnang{fill:var(--mut)}
 
-/* võrdlus */
-.vordlus{margin-bottom:16px}.vordlus li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;font-size:1rem}.vordlus .r{grid-column:1/-1;order:3;height:12px}.vordlus .r i{display:block;height:100%;min-width:3px;border-radius:0 4px 4px 0;background:var(--riba)}
-.vordlus b{font-weight:700}.vordlus small{display:block;font-size:.875rem;color:var(--mut)}.vordlus .num{text-align:end}
+/* projektide tabel */
+.riba{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:6px}.margid{display:flex;flex-wrap:wrap;gap:8px}.margid button{min-height:44px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--serv);font-size:.9375rem;font-weight:600}.margid .num{color:var(--mut);font-weight:500}.margid [aria-pressed=true]{background:var(--ink);color:var(--pind)}.margid [aria-pressed=true] .num{color:inherit}
+.riba :is(select,input){min-height:44px;padding:0 14px;border:1px solid light-dark(#8791b5,rgba(223,230,245,.5));border-radius:14px;background:light-dark(#fff,#10163a);color:var(--ink);font:500 1rem Bricolage,system-ui,sans-serif}#otsi{flex:1 1 130px;width:0}.jarjesta{display:flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--mut);flex:1 1 150px}.jarjesta select{flex:1}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}td{line-height:1.35}td small{display:block;font-size:.8125rem;color:var(--mut)}.tuhm{color:var(--mut)}
+.nimi{display:flex;align-items:center;gap:11px;min-height:44px}.nimi b{font-size:1.0625rem;line-height:1.2;font-weight:700;letter-spacing:-.01em}.nimi .logo{width:34px;height:34px;border-radius:10px;font-size:.875rem}
+td .seis:not(.ootab-sind){background:var(--kaev);color:var(--ink)}td .seis{min-height:28px;font-size:.8125rem}.edu,.osa{display:flex;align-items:center;gap:10px}.edu .jupid,.osa .r{flex:1}.edu .num{color:var(--mut)}.osa .r{height:10px}.osa .r i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--riba)}
+#tkeha tr{cursor:pointer}#tkeha .tyhi{cursor:default}#kokku{margin-top:12px}
+.seaded{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;margin-top:20px}.seaded .vaike{margin-top:4px}
+@media(max-width:899px){.margid{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 36px);margin:0 -18px;padding:2px 18px;scrollbar-width:none}.margid button{flex:none}.jarjesta span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.vaade-too :is(.v-tok,.v-osa),td:has(>.tuhm){display:none}.vaade-kulu .v-kulu::before{content:none!important}thead{display:none}table,tbody{display:block}#tkeha tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--serv)}#tkeha tr:first-child{border:0}td{padding:0}.v-nimi{grid-column:1/-1;order:-2}.v-etapid,.v-jargmine,.v-osa{grid-column:1/-1}
+ .vaade-too .v-nimi{grid-column:1}.vaade-too .v-seis{order:-1;justify-self:end}.vaade-too .v-kulu{text-align:end}.v-viimati::before{content:"viimati ";color:var(--mut)}
+ .vaade-kulu tr{grid-template-columns:minmax(0,1fr) minmax(0,.7fr)!important}.vaade-kulu td:is(.v-kulu,.v-tok,.v-vest,.v-vhind,.v-mhind)::before{content:attr(data-n);display:block;font-size:.8125rem;color:var(--mut)}.vaade-kulu .v-nimi{grid-column:1;order:-2}.vaade-kulu .v-kulu{order:-1;text-align:end;font-size:1.0625rem}.tyhi td{grid-column:1/-1}}
+@media(min-width:900px){.jarjesta{display:none}#otsi{width:auto;flex:0 1 240px;margin-left:auto}th{padding:0;border-bottom:1px solid var(--serv);text-align:start;font-weight:600}th button{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:var(--mut);font-size:.875rem;font-weight:600;white-space:nowrap}th svg{width:9px;height:9px;opacity:0;transition:rotate .2s}th[aria-sort=ascending] svg{opacity:1}th[aria-sort=descending] svg{opacity:1;rotate:180deg}th:not([aria-sort=none]) button{color:var(--ink)}
+ td{padding:7px 0;border-bottom:1px solid var(--serv)}:is(td,th)+:is(td,th){padding-left:22px}.a{text-align:end}td.v-nimi{width:25%}td.v-etapid{width:16%}td.v-jargmine{width:26%}td.v-osa{width:24%}.edu .jupid{min-width:70px}}
+
 .nupp{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border-radius:14px;background:var(--kaev);font-weight:700}.nupp.pea-nupp{background:#e0621c;background:#c44a10;color:#fff}
-details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;width:fit-content;list-style:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}summary::-webkit-details-marker{display:none}
-table{border-collapse:collapse;width:100%;max-width:640px;font-size:.9375rem}th,td{padding:7px 0;border-bottom:1px solid var(--serv);text-align:start;font-weight:450}th{color:var(--mut);font-weight:600}td+td,th+th{text-align:end}
 .jalus{padding:26px var(--aar) 48px;border-top:1px solid var(--serv);color:var(--mut);font-size:.9375rem;display:grid;gap:8px 48px}.jalus p{max-width:62ch;text-wrap:pretty}.jalus b{color:var(--ink)}
 
 /* projekti leht */
@@ -115,16 +101,13 @@ dialog::backdrop{background:rgba(6,10,32,.62)}
 .link{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #teade{position:fixed;z-index:9;left:50%;bottom:22px;translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:16px;background:#f3f6ff;color:#1a2148;font-weight:650;font-size:.9375rem;box-shadow:0 10px 30px rgba(3,6,22,.4)}
 
-@media(min-width:620px){.taotlused li{grid-template-columns:auto minmax(0,1fr) auto}.taotlused .teod{grid-column:auto}.ootab.taotlused button{flex:none}.kaardid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.vaiksed{grid-template-columns:repeat(2,minmax(0,1fr))}
- .vordlus li{grid-template-columns:200px minmax(0,1fr) 92px;align-items:center;gap:0 18px;padding:7px 0}.vordlus .r{grid-column:auto;order:0;height:18px}}
-@media(min-width:1000px){.lukud{grid-template-columns:repeat(3,minmax(0,1fr))}.kaardid{grid-template-columns:repeat(3,minmax(0,1fr))}.kaardid li:nth-child(5n+1){grid-column:span 2}.kaardid li:nth-child(5n+1) h3{font-size:2.125rem}.vaiksed{grid-template-columns:repeat(3,minmax(0,1fr))}
- .vordlus li{grid-template-columns:260px minmax(0,1fr) 100px}.jalus{grid-template-columns:1fr 1fr}.muutus{font-size:1rem}
- :is(#uks,#lukk) .keha{padding-bottom:120px}}
+@media(min-width:620px){.arvkastid{grid-template-columns:repeat(4,minmax(0,1fr))}.taotlused li{grid-template-columns:auto minmax(0,1fr) auto}.taotlused .teod{grid-column:auto}.read.taotlused button{flex:none}}
+@media(min-width:1000px){.arvkastid{grid-template-columns:repeat(5,minmax(0,1fr))}.arvkast:first-child{grid-column:auto}.ylal{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.plokk{padding:20px 22px}.seaded{grid-template-columns:1fr 1fr;gap:48px}.jalus{grid-template-columns:1fr 1fr}:is(#uks,#lukk) .keha{padding-bottom:120px}}
 @media(min-width:760px){dialog{width:540px;height:100dvh;margin:0 0 0 auto;border-radius:26px 0 0 26px}.dsisu{padding:22px 28px 40px}.dpea{padding:18px 28px}}
-@media(max-width:619px){.kokku{grid-template-columns:minmax(0,1fr)}.taevas>.reb{right:4vw}#joonis{width:100%}.ots .lyliti{width:100%}.ots .lyliti button{flex:1;text-align:center}.all{padding-right:172px;min-height:168px}}
-@media(max-width:359px){.lyliti button{padding:0 12px}.mark{font-size:1.1875rem}.klaasnupp{padding:0 14px}.all{padding-right:150px}.taevas>.reb{height:132px}.suur{font-size:3.25rem}.dsisu h2{font-size:1.75rem}}
-@media(hover:hover){.kaart:hover{translate:0 -4px;box-shadow:0 20px 44px rgba(2,4,18,.32)}.ootab button:hover{background:var(--kaev)}.ootab button:hover .nool{translate:4px 0}.vaiksed button:hover b{text-decoration:underline;text-underline-offset:3px}}
-@media(prefers-reduced-motion:no-preference){dialog[open]{animation:sisse .34s cubic-bezier(.2,.8,.2,1)}@keyframes sisse{from{transform:translateY(60px);opacity:0}}#virm .ilmu{animation:ilmu 1.5s cubic-bezier(.3,.7,.2,1) backwards}@keyframes ilmu{from{opacity:0;transform:translateY(16px)}}}
+@media(max-width:619px){#vahemik{display:flex}#vahemik button{flex:1;padding:0 4px;text-align:center}}
+@media(max-width:359px){#vahemik button{font-size:.875rem}.mark{font-size:1.1875rem}.klaasnupp{padding:0 14px}.dsisu h2{font-size:1.75rem}}
+@media(hover:hover){#tkeha tr:hover .nimi b,.rida:hover b{text-decoration:underline;text-underline-offset:3px}.margid button:not([aria-pressed=true]):hover{background:var(--kaev)}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:sisse .34s cubic-bezier(.2,.8,.2,1)}@keyframes sisse{from{transform:translateY(60px);opacity:0}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .sisukas{display:grid;gap:14px;max-width:640px}.sisukas p{color:var(--mut)}
@@ -133,7 +116,6 @@ dialog::backdrop{background:rgba(6,10,32,.62)}
 .vorm .etapp{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}.vorm .etapp input[type=checkbox]{width:26px;height:26px;margin:0;justify-self:center;accent-color:light-dark(#0f6b50,#2f9e78)}.vorm .ara{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--kaev)}.vorm .ara svg{width:16px;height:16px}
 .teod2{display:flex;flex-wrap:wrap;gap:10px}.failinupp{position:relative;overflow:hidden}.failinupp input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.failinupp:focus-within{outline:3px solid light-dark(#0068bd,#8ec5ff);outline-offset:3px}
 .vaike{font-size:.9375rem;color:var(--mut)}.viga{color:light-dark(#a8330f,#ffb39a)!important;font-weight:650}
-@media(min-width:640px) and (max-width:1023px){.kaardid li:last-child:nth-child(odd){grid-column:span 2}}@media(min-width:1024px){.kaardid li:last-child:is(:nth-child(5n+1),:nth-child(5n+3)){grid-column:span 3}.kaardid li:last-child:nth-child(5n+4){grid-column:span 2}}
 #uks .keha .nupp[disabled]{opacity:.6;cursor:default}
 #uks .uksepea{font-size:clamp(2.75rem,8vw,5rem);letter-spacing:-.045em;line-height:.95;font-weight:800;margin:0}</style>
 </head>
@@ -144,24 +126,27 @@ dialog::backdrop{background:rgba(6,10,32,.62)}
  <div class="keha"><h1 class="uksepea">Projektid</h1><p id="uksejutt">Avan töölauda …</p><button type="button" class="nupp google" id="sisse" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M45 24.500c0-1.600-.1-2.700-.4-4H24v7.300h12c-.2 2-1.500 4.900-4.400 6.900l6.700 5.200c4.200-3.800 6.700-9.300 6.700-15.400z"/><path fill="#34a853" d="M24 46c5.900 0 10.900-2 14.500-5.300l-6.900-5.300c-1.900 1.300-4.300 2.200-7.600 2.200-5.800 0-10.700-3.800-12.500-9.100l-7 5.400C8.100 41.100 15.500 46 24 46z"/><path fill="#fbbc05" d="M11.500 28.400A13.600 13.600 0 0 1 11.500 19.600l-7-5.500a22 22 0 0 0 0 19.800z"/><path fill="#ea4335" d="M24 10.400c4.100 0 6.900 1.800 8.500 3.300l6.200-6C34.900 4.100 29.900 2 24 2 15.500 2 8.100 6.900 4.500 14.100l7 5.500c1.800-5.300 6.700-9.200 12.500-9.200z"/></svg>Logi sisse Google’iga</button><p class="teade" id="vale" role="status" hidden></p></div>
 </div>
 <div id="laud" hidden>
-<header class="taevas" id="taevas">
- <svg id="virm" aria-hidden="true"></svg><span class="maa"></span><img class="reb" id="reb" src="/eestiavaandmed/yhis/rebane.webp" width="660" height="655" alt="">
+<header class="taevas madal">
+ <span class="maa"></span><img class="reb" src="/eestiavaandmed/yhis/rebane.webp" width="660" height="655" alt="">
  <div class="pea"><a class="mark" href="/" aria-label="rebane.tech, avaleht"><img src="/favicon.svg" width="30" height="30" alt=""><span>rebane<i>.tech</i></span></a><button type="button" class="klaasnupp" id="valja">Logi välja</button></div>
- <div class="kokku"><div><h1>Projektid kokku</h1><div class="suur" id="summa"></div><p id="summa2"></p></div>
- <dl class="vaikesed"><div><dt>Täna</dt><dd id="tana"></dd><dd id="tana2"></dd></div><div><dt>Sel nädalal</dt><dd id="nadal"></dd><dd id="nadal2"></dd></div></dl></div>
- <div class="valik"><div class="lyliti" role="group" aria-label="Ajavahemik" id="vahemik"><button type="button" data-v="7" aria-pressed="false">7 päeva</button><button type="button" data-v="30" aria-pressed="false">30 päeva</button><button type="button" data-v="0" aria-pressed="true">Kogu aeg</button></div></div>
- <div id="joonis" tabindex="0" role="slider" aria-label="Kulu ajas, nooltega saab liikuda" aria-valuemin="0"></div>
- <div class="all"><p id="loe" aria-live="polite"></p></div>
+ <h1>Projektid</h1><p id="seisuga"></p>
 </header>
 <main>
  <section id="o-tyhi" class="sisukas" hidden><h2>Andmeid veel ei ole</h2><p>Vali fail „projektid.json“. Andmed lähevad otse sinu andmebaasi, mitte rebane.tech-i ega GitHubi.</p><div><label class="nupp pea-nupp failinupp">Vali fail<input type="file" id="fail" accept=".json,application/json"></label></div><p id="failiviga" class="viga" role="status" hidden></p></section>
- <section id="o-ootab" aria-labelledby="h-ootab"><div class="ots"><h2 id="h-ootab"></h2></div><ul class="ootab" id="ootab"></ul></section>
- <section aria-labelledby="h-lig"><div class="ots"><div><h2 id="h-lig"></h2><p>Lubatud inimene näeb ainult seda ühte lehte, sinu töölauda mitte.</p></div></div><ul class="ootab taotlused" id="taotlused"></ul><ul class="lukud" id="lukud"></ul></section>
- <section id="o-proj" aria-labelledby="h-proj"><div class="ots"><h2 id="h-proj">Töös olevad projektid</h2><div class="lyliti" role="group" aria-label="Järjestus" id="jarjestus"><button type="button" data-j="viimati" aria-pressed="true">Viimased ees</button><button type="button" data-j="eur" aria-pressed="false">Kallimad ees</button></div></div>
-  <ul class="kaardid" id="kaardid"></ul><h3 class="vahe" id="h-vaiksed">Pausil ja valmis</h3><ul class="vaiksed" id="vaiksed"></ul></section>
- <section id="o-kuhu" aria-labelledby="h-kuhu"><div class="ots"><div><h2 id="h-kuhu"></h2><p>Arvestuslik väärtus projektide kaupa</p></div></div><ul class="vordlus" id="vordlus"></ul><button type="button" class="nupp" id="koik" aria-expanded="false"></button>
-  <details><summary>Kulu nädalate kaupa tabelina</summary><table><thead><tr><th>Nädal</th><th>Väärtus</th><th>Tokeneid</th></tr></thead><tbody id="tabel"></tbody></table></details></section>
+ <section id="o-arvud" aria-label="Kokkuvõte">
+  <div class="lyliti" role="group" aria-label="Ajavahemik" id="vahemik"><button type="button" data-v="7" aria-pressed="false">7 päeva</button><button type="button" data-v="30" aria-pressed="false">30 päeva</button><button type="button" data-v="90" aria-pressed="false">90 päeva</button><button type="button" data-v="0" aria-pressed="true">Kogu aeg</button></div>
+  <dl class="arvkastid"><div class="arvkast"><dt>Ootab sind</dt><dd id="k-ootab"></dd><dd id="k-ootab2"></dd></div><div class="arvkast"><dt>Kulu</dt><dd id="k-kulu"></dd><dd id="k-kulu2"></dd></div><div class="arvkast"><dt>Tokenid</dt><dd id="k-tok"></dd><dd id="k-tok2"></dd></div><div class="arvkast"><dt>Töös</dt><dd id="k-toos"></dd><dd id="k-toos2"></dd></div><div class="arvkast"><dt id="t-etapid">Etappe valmis</dt><dd id="k-etapid"></dd><dd id="k-etapid2"></dd></div></dl></section>
+ <div class="ylal" id="o-ylal">
+  <section class="plokk" aria-labelledby="h-tah"><h2 id="h-tah">Vajab sinu tähelepanu</h2><ul class="read taotlused" id="ootel" hidden></ul><ul class="read" id="ootab"></ul></section>
+  <section class="plokk" id="o-ajas" aria-labelledby="h-ajas"><div class="ots"><h2 id="h-ajas">Kulu ajas</h2><p class="legend"><span id="voti-t"><i class="tapne"></i>täpne</span><span id="voti-h"><i class="hinnang"></i>jaotatud kogusummast</span></p></div><p id="loe" aria-live="polite"></p><div id="joonis" tabindex="0" role="slider" aria-label="Kulu ajas, nooltega saab liikuda" aria-valuemin="0"></div></section>
+ </div>
+ <section id="o-proj" class="plokk" aria-labelledby="h-proj"><div class="ots"><h2 id="h-proj">Projektid</h2><div class="lyliti" role="group" aria-label="Mida tabel näitab" id="vaade"><button type="button" data-w="too" aria-pressed="true">Töö</button><button type="button" data-w="kulu" aria-pressed="false">Kulu</button></div></div>
+  <div class="riba"><div class="margid" role="group" aria-label="Seis" id="filter"></div><label class="jarjesta"><span>Järjesta</span><select id="jarjesta"></select></label><input type="search" id="otsi" placeholder="Otsi projekti" aria-label="Otsi projekti" enterkeyhint="search" autocomplete="off"></div>
+  <table id="tabel"><thead id="tpea"></thead><tbody id="tkeha"></tbody></table><p id="kokku" class="vaike" aria-live="polite"></p></section>
+ <div class="seaded">
+ <section aria-labelledby="h-lig"><h2 id="h-lig">Lukus lehed</h2><p class="vaike">Lubatud inimene näeb ainult seda ühte lehte, sinu töölauda mitte.</p><ul class="lukud" id="lukud"></ul><ul class="read taotlused" id="taotlused"></ul></section>
  <section class="sisukas" aria-labelledby="h-gh"><h2 id="h-gh">GitHubi muudatused</h2><p id="ghseis"></p><form id="ghvorm" class="vorm"><label><span>Ainult lugemise õigusega võti</span><input id="ghvoti" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></label><div class="teod2"><button class="nupp pea-nupp">Salvesta võti</button><button type="button" class="nupp" id="ghara" hidden>Eemalda võti</button></div></form></section>
+ </div>
 </main>
 <footer class="jalus"><p><b>Arvestuslik väärtus</b> näitab, mida tokenid oleksid hinnakirja järgi maksnud. See ei ole sinu arve. Tavalisi claude.ai vestlusi siin ei ole. Kurss: 1 € = 1,0695 $.</p><p id="kust"></p></footer>
 </div>
