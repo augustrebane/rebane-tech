@@ -54,6 +54,8 @@
 /* Kavand on failis leht.bin krüptitult (AES-256-GCM). Võti on ainult andmebaasis ja selle saab omanik või inimene, kellele ta on töölaual (/projektid/) loa andnud. Õigusi kontrollivad andmebaasi reeglid (projektid/firestore.rules). */
 (() => {
   const $ = q => document.querySelector(q), nupp = $('.google'), teade = $('#teade'), LEHT = 'pootsman', MEELES = LEHT + '-voti', SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', S = window.TOOLAUA_SEADED;
+  /* Omaniku link /pootsman/?ava#<võti> ühendab lehe andmebaasiga ja avab selle; võti kaob kohe aadressiribalt */
+  let link = (location.hash.match(/^#([\w-]{43})$/) || [])[1]; if (link) { link = link.replace(/-/g, '+').replace(/_/g, '/') + '='; history.replaceState(null, '', location.pathname); }
   let A, F, auth, db, ootel = null, kell = 0, valmis = false, pakk = null;
   const utle = (t, rahulik) => { teade.className = rahulik ? 'rahulik' : ''; teade.textContent = t; }, kiri = t => { nupp.lastElementChild.textContent = t; }, kinni = k => { k ? nupp.setAttribute('aria-disabled', 'true') : nupp.removeAttribute('aria-disabled'); };
   const lae = () => pakk = pakk || fetch('leht.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Uint8Array(b)).catch(() => { pakk = null; throw new Error('vork'); });
@@ -71,6 +73,7 @@
   async function vaata(kysi) {
     clearTimeout(kell); const u = auth.currentUser; if (!u || valmis) return; kiri('Kasuta teist kontot');
     try {
+      if (link) { utle('Avan lehte …', true); const k = link; if (!await lahti(k)) { link = null; return utle('See link ei sobi enam. Küsi uus.'); } try { await F.setDoc(F.doc(db, 'votmed', LEHT), { nimi: 'Pootsman', v: '#1f5f8b', voti: k }); link = null; } catch (e) { if (!keelatud(e)) throw e; link = null; } }
       let v; try { v = await loe('votmed', LEHT); if (!v) return utle('See leht on töölauaga veel ühendamata.'); } catch (e) { if (!keelatud(e)) throw e; }
       if (v) { utle('Avan lehte …', true); const d = await lahti(v.voti); if (!d) return utle('Lehe lukk on vahetunud. Omanik peab lehe uuesti ühendama.'); try { sessionStorage.setItem(MEELES, v.voti); } catch {} return kuva(d); }
       const id = LEHT + '_' + u.uid; let t = await loe('taotlused', id);
@@ -100,6 +103,7 @@
   /* Samal kaardil värskendades avaneb leht kohe; muidu küsib võtme uuesti andmebaasist, nii et tagasi võetud luba enam ei ava */
   (async () => {
     let m = null; try { m = sessionStorage.getItem(MEELES); } catch {}
+    if (link) { m = null; $('.jutt').textContent = 'Logi sisse oma Google’i kontoga, siis leht avaneb.'; }
     if (m) { document.body.style.visibility = 'hidden'; try { const d = await lahti(m); if (d) return kuva(d); sessionStorage.removeItem(MEELES); } catch {} document.body.style.visibility = ''; }
     lavasta(); if (!window.crypto || !crypto.subtle || !S) { nupp.hidden = true; return utle('See brauser on lehe avamiseks liiga vana.'); } google().then(() => vaata(), () => {});
   })();
