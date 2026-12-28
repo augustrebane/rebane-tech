@@ -1,6 +1,7 @@
 /* Külastuste lugemine (Google Analytics). Google'i kood laaditakse alles siis, kui külastaja vajutab „Luban“.
    ID on Analyticsi mõõtmistunnus (G-…); see ei ole saladus. Tühi ID = midagi ei küsita ega loeta.
    Lehe aadressist saadame ainult tee: aadressi lõpus (#…) võib olla inimese kodu. Mängus ja Pootsmani lehel seda faili ei ole. */
+document.head.append(Object.assign(document.createElement('script'), { src: '/tagasiside/seaded.js' })); // tagasiside nupp; vormi kood laaditakse ainult siis, kui andmebaas on ühendatud
 (() => {
   const ID = 'G-NJND8958W7', VOTI = 'moot';
   const id = location.hostname === 'rebane.tech' ? ID : window.MOOT_ID || ''; if (!id) return;

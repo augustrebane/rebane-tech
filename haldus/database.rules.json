@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "uudised": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'OMANIKU_EPOST' && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+      "$id": {
+        ".validate": "newData.hasChildren(['aeg', 'et']) && newData.child('aeg').isNumber() && newData.child('et').isString() && newData.child('et').val().length >= 3 && newData.child('et').val().length <= 140 && (!newData.child('en').exists() || (newData.child('en').isString() && newData.child('en').val().length <= 140))"
+      }
+    }
+  }
+}

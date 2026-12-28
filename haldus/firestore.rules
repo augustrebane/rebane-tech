@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Omanik: ainult see Google'i konto (aadress väikeste tähtedega; kirjuta see konsoolis, mitte siia avalikku reposse). Kõik muu on vaikimisi kinni.
+    function omanik() {
+      return request.auth != null && request.auth.token.email.lower() == 'OMANIKU_EPOST' && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function tana() { return int(request.time.toMillis() / 86400000); }
+    function tekst(v, n) { return v is string && v.size() <= n; }
+    match /{koik=**} { allow read, write: if omanik(); }
+    // Külastaja saab teate ainult saata: lugeda, muuta ega kustutada ta ei saa. Iga teade suurendab samas saatmises päeva loendurit.
+    match /teated/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['liik', 'tekst', 'epost', 'leht', 'koht', 'seade', 'vead', 'keel', 'pilt', 'seis', 'aeg', 'paev'])
+        && request.resource.data.liik in ['mure', 'mote'] && request.resource.data.seis == 'uus' && request.resource.data.keel in ['et', 'en']
+        && tekst(request.resource.data.tekst, 1500) && request.resource.data.tekst.size() >= 5
+        && tekst(request.resource.data.epost, 120) && tekst(request.resource.data.leht, 200) && request.resource.data.leht.matches('/.*')
+        && tekst(request.resource.data.koht, 160) && tekst(request.resource.data.seade, 200) && tekst(request.resource.data.vead, 1500)
+        && request.resource.data.pilt is bool && request.resource.data.aeg == request.time && request.resource.data.paev == tana()
+        && getAfter(/databases/$(db)/documents/loendur/$(string(tana()))).data.viimane == id;
+    }
+    // Pilt on eraldi, et nimekiri avaneks kiiresti. Seda saab lisada ainult koos oma teatega.
+    match /pildid/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['pilt']) && request.resource.data.pilt is string && request.resource.data.pilt.size() <= 720000
+        && request.resource.data.pilt.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && !exists(/databases/$(db)/documents/teated/$(id)) && getAfter(/databases/$(db)/documents/teated/$(id)).data.pilt == true;
+    }
+    // Kõigilt kokku kuni 100 teadet päevas
+    match /loendur/{paev} {
+      allow create: if paev == string(tana()) && request.resource.data.keys().hasOnly(['n', 'viimane']) && request.resource.data.n == 1 && uusTeade();
+      allow update: if paev == string(tana()) && request.resource.data.keys().hasOnly(['n', 'viimane']) && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 100 && uusTeade();
+      function uusTeade() { return request.resource.data.viimane is string && !exists(/databases/$(db)/documents/teated/$(request.resource.data.viimane)) && existsAfter(/databases/$(db)/documents/teated/$(request.resource.data.viimane)); }
+    }
+  }
+}
