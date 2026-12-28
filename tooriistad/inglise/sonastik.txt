@@ -761,7 +761,7 @@ Rebane istub künkal ja tema sabast süttivad virmalised. Siit leiad Eesti avaan
 Rebane istub talveöös künkal ja tema saba otsast algavad virmalised => A fox sits on a hill on a winter night and the aurora starts from the tip of its tail
 Soome keeles on virmalised rebasetuled. => In Finnish, the northern lights are called fox fires.
 Vana jutu järgi süttivad need siis, kui rebane sabaga üle lume tõmbab. => An old tale says they light up when a fox sweeps its tail over the snow.
-Vaata oma kodu ümbrust => See what is around your home
+Vaata oma kodu ümbrust => Explore your home area
 Poed, bussid, koolid ja hinnad => Shops, buses, schools and prices
 Menüü => Menu
 Rollimäng brauseris => Role-playing game in the browser

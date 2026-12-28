@@ -48,21 +48,24 @@
   /* Kutse: sama kuju mis menüü kaartidel, püsib loetav igal aastaajal */
   .kutse { display:flex; align-items:center; gap:13px; width:100%; max-width:420px; min-height:62px; margin-top:1.05rem; padding:9px 16px 9px 9px; border-radius:22px; color:#f3f6ff; background:var(--kast); border:1px solid rgba(223,230,245,.16); box-shadow:0 12px 28px -14px rgba(8,12,40,.75); text-decoration:none; -webkit-tap-highlight-color:transparent; -webkit-user-drag:none; transition:background .25s, border-color .25s, opacity .2s, visibility .2s; }
   .kutse i { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:#c9500f; } .kutse i svg { width:25px; height:25px; fill:#fff; } .kutse > span { flex:1; min-width:0; }
-  .kutse b { display:block; font-size:1.125rem; line-height:1.2; font-weight:750; letter-spacing:-.022em; } .kutse small { display:block; margin-top:3px; font-size:.875rem; line-height:1.25; font-weight:480; color:#c3cdea; }
+  .kutse b { display:block; font-size:1.125rem; line-height:1.2; font-weight:750; letter-spacing:-.022em; } .kutse b, .kutse small { white-space:nowrap; } .kutse small { display:block; margin-top:3px; font-size:.875rem; line-height:1.25; font-weight:480; color:#c3cdea; }
   .kutse .edasi { flex:none; width:20px; height:20px; fill:none; stroke:#ff9a5c; stroke-width:2.600; stroke-linecap:round; stroke-linejoin:round; transition:translate .25s; }
   .kutse:focus-visible { outline:3px solid #7df0c3; outline-offset:3px; } .kutse:active { background:rgba(30,36,84,.96); } @media (hover:hover) { .kutse:hover { background:rgba(30,36,84,.94); border-color:#ff7a2e; } .kutse:hover .edasi { translate:3px 0; } }
   .pilt:has(.menyy.lahti) .kutse { opacity:0; visibility:hidden; }      /* menüü kaardid tulevad samasse kohta */
   @media (min-aspect-ratio:1/1) { .tekst { display:grid; grid-template:"nimi lugu" auto "nimi kutse" auto / auto auto; align-items:end; justify-content:space-between; column-gap:4vw; } .tekst p { grid-area:lugu; margin:0; } h1 { grid-area:nimi; } .kutse { grid-area:kutse; margin-top:.900rem; width:auto; } }
-  @media (max-aspect-ratio:1/1) { .rebane { bottom:32%; right:5vw; height:min(40%, 78vw); } .maa { height:56%; } h1 { font-size:min(15.6vw, 9rem); } }
+  @media (min-aspect-ratio:1/1) and (max-width:1180px) { h1 { font-size:min(8.6vw, 21vh); } }
+  @media (min-aspect-ratio:1/1) and (max-width:830px) { .tekst h1 { font-size:7vw; } .tekst p { display:none; } .kutse { gap:10px; padding-right:12px; } .kutse .edasi { display:none; } .kutse b { font-size:1rem; } .kutse small { font-size:.8125rem; } }
+  @media (min-aspect-ratio:1/1) and (max-width:600px) { .kutse small { display:none; } .kutse { min-height:54px; } .kutse i { width:36px; height:36px; border-radius:12px; } .kutse b { font-size:.9375rem; } }
+  @media (max-aspect-ratio:1/1) { .rebane { bottom:32%; right:5vw; height:min(40%, 78vw); } .maa { height:60%; } h1 { font-size:min(15.6vw, 9rem); } }
 
-  @media (max-height:480px) and (min-aspect-ratio:1/1) { .rebane { bottom:30%; right:9vw; height:50%; } .tekst { bottom:4vh; } .tekst p { font-size:.86rem; line-height:1.3; max-width:44ch; } h1 { font-size:min(9vw, 21vh); } }
+  @media (max-height:480px) and (min-aspect-ratio:1/1) { .rebane { bottom:30%; right:9vw; height:50%; } .tekst { bottom:4vh; } .tekst p { font-size:.86rem; line-height:1.3; max-width:44ch; } h1 { font-size:min(8.2vw, 21vh); } }
 
   @media (max-height:640px) and (max-aspect-ratio:1/1) { .rebane { bottom:41%; height:min(37%, 78vw); } .maa { height:66%; } .tekst p { font-size:.9375rem; line-height:1.36; margin-bottom:.700rem; } }
 
   /* Puudutamine: pea ja pilk järgnevad sõrmele, rebasele vajutades ta hüppab, kallutab pead või liputab saba */
-  @media (min-width:700px) and (min-height:900px) and (max-aspect-ratio:1/1) { .rebane { bottom:37%; } }
-  @media (max-width:360px) { .kutse .edasi { display:none; } .kutse b { font-size:1.0625rem; } }
-  @media (max-height:740px) and (max-aspect-ratio:1/1), (max-height:480px) and (min-aspect-ratio:1/1) { .tekst p span { display:none; } }      /* madalal ekraanil jääks jutt rebase alla */
+  @media (min-width:700px) and (min-height:900px) and (max-aspect-ratio:1/1) { .rebane { bottom:37%; } .maa { height:67%; } }
+  @media (max-width:360px) { .kutse .edasi { display:none; } .kutse b { font-size:1.0625rem; } } @media (max-width:340px) { .kutse { gap:10px; padding-right:10px; } .kutse b { font-size:1rem; } .kutse small { font-size:.8125rem; } }
+  @media (max-height:740px) { .tekst p span { display:none; } }      /* madalal ekraanil jääks jutt rebase alla */
   .pilt { touch-action:pinch-zoom; user-select:none; -webkit-user-select:none; cursor:default; } .pilt.suum { touch-action:auto; } .pilt.lohistab { cursor:grabbing; }
   .saba { cursor:grab; } .rebane { cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .kallutus { transform-box:view-box; transform-origin:188px 146px; }

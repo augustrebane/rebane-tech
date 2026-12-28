@@ -4,13 +4,14 @@
 import { createSign } from 'node:crypto';
 const { STATISTIKA_VOTI: VOTI, STATISTIKA_JUUR: JUUR = '' } = process.env, VARA = '571784902', ANDMEBAAS = process.env.STATISTIKA_BAAS || 'https://rebane-projektid-default-rtdb.europe-west1.firebasedatabase.app';
 if (!VOTI) { console.log('Võtit ei ole, statistikat ei uuenda.'); process.exit(0); }
+const KONTO = 'statistika@rebane-projektid.iam.gserviceaccount.com'; // sama nimi mis failis haldus/seo.js; ei ole salajane
 const koht = u => JUUR ? JUUR + '/' + u.replace(/^https:\/\//, '') : u; // proovimiseks teine server
 const b64 = x => Buffer.from(x).toString('base64url'), kp = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' });
-/** Vaja on kaht asja: konto nime ja salajast osa. Otsime need tekstist üles ka siis, kui kopeerimisel läks sulg kaduma, sisse jäid reavahetused või fail on base64-kujul. Teade ütleb ainult, mis on puudu. */
+/** Vaja on salajast osa; konto nimi on teada ka ilma. Otsime need tekstist üles ka siis, kui kopeerimisel läks sulg kaduma, sisse jäid reavahetused või fail on base64-kujul. Teade ütleb ainult, mis on puudu. */
 function loeVoti(t) {
   if (!/BEGIN PRIVATE KEY/.test(t) && /^[\w+/=\s-]{200,}$/.test(t)) t = Buffer.from(t, 'base64').toString();
-  t = t.replace(/[\r\n]+/g, '').replace(/\\n/g, ''); const nimi = t.match(/[\w.-]+@[\w-]+\.iam\.gserviceaccount\.com/)?.[0], m = t.match(/-----BEGIN PRIVATE KEY-----(.*?)-----END PRIVATE KEY-----/), sisu = m?.[1].replace(/\s+/g, '');
-  const puudu = [!nimi && 'konto nimi (client_email)', !m ? 'salajane osa (private_key)' : !/^[\w+/=]{400,}$/.test(sisu) && 'osa salajasest võtmest (private_key)'].filter(Boolean); if (puudu.length) throw Error('puudu on ' + puudu.join(' ja '));
+  t = t.replace(/[\r\n]+/g, '').replace(/\\n/g, ''); const nimi = t.match(/[\w.-]+@[\w-]+\.iam\.gserviceaccount\.com/)?.[0] || KONTO, m = t.match(/-----BEGIN PRIVATE KEY-----(.*?)-----END PRIVATE KEY-----/), sisu = m?.[1].replace(/\s+/g, '');
+  const puudu = [!m ? 'salajane osa (private_key)' : !/^[\w+/=]{400,}$/.test(sisu) && 'osa salajasest võtmest (private_key)'].filter(Boolean); if (puudu.length) throw Error('puudu on ' + puudu[0]);
   return { client_email: nimi, private_key: `-----BEGIN PRIVATE KEY-----\n${sisu.match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n` };
 }
 let V; try { V = loeVoti(VOTI); } catch (e) { console.log('::error::Saladus REBANE_ANALYTICS ei ole terve võtmefail: ' + e.message + '.'); process.exit(1); }

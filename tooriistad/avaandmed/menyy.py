@@ -48,8 +48,36 @@ LEHED = [
     ('nimed', 'Nime lugu', '<path fill-rule="evenodd" d="M4 4.500h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zm4.500 3.300a2.400 2.400 0 1 0 0 4.800 2.400 2.400 0 0 0 0-4.800zM4.500 16.700h8c0-2-1.600-3.200-4-3.200s-4 1.200-4 3.200zM14.500 8.500V10H20V8.500zm0 3.500v1.500H20V12z"/>'),
     ('ajaleht', 'Päev ajalehes', '<path fill-rule="evenodd" d="M3 4h14v3h4v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm14 5v9h2V9zM5.500 6.500V9.500h9v-3zm0 5v1.500h4V11.500zm0 3v1.500h4V14.500zm5.500-3V16h3.500v-4.500z"/>'),
 ]
+# „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
+SEOTUD = {k: v.split() for k, v in {
+    'kodu': 'vanad majad maasees tulevik kula koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
+    'tulevik': 'kodu majad hanked koolitee vaade vanad', 'majad': 'kodu vanad paike parand kula vanapilt',
+    'paike': 'kodu majad vaade oo tulevik elekter', 'fotod': 'vanad vanapilt kosmos maapind kodu muistne',
+    'maasees': 'maapind vesi varinad kodu muistne vaade', 'maapind': 'maasees vaade matk muistne fotod varinad',
+    'vaade': 'maapind tuletornid matk paike oo kodu', 'koolitee': 'kodu tulevik eksam loomad laadimine suplus',
+    'loomad': 'linnud matk koolitee saared eksam kodu', 'vesi': 'suplus maasees kodu elekter meri linnud',
+    'kula': 'nimed moisad muistne vanad ajaleht parand', 'virmalised': 'oo kosmos aike synnipaev paike vaade',
+    'kosmos': 'virmalised fotod oo aike laevad saared', 'oo': 'virmalised kosmos paike vaade linnud matk',
+    'aike': 'synnipaev virmalised varinad kosmos elekter meri', 'synnipaev': 'ajaleht nimed aike virmalised vanapilt varinad',
+    'meri': 'laevad suplus saared vrakid tuletornid aike', 'matk': 'loomad linnud muistne moisad suplus maapind',
+    'laevad': 'meri vrakid tuletornid saared kosmos linnud', 'linnud': 'loomad matk saared oo laevad suplus',
+    'suplus': 'vesi meri saared matk laevad koolitee', 'saared': 'tuletornid meri laevad vrakid suplus linnud',
+    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'laadimine': 'elekter eksam hanked koolitee kodu matk',
+    'elekter': 'laadimine hanked paike aike vesi kodu', 'eksam': 'laadimine koolitee loomad hanked elekter kodu',
+    'hanked': 'tulevik elekter eksam laadimine koolitee parand', 'muistne': 'parand moisad kula vabadussoda maapind matk',
+    'moisad': 'parand kula muistne vanapilt raudteed nimed', 'raudteed': 'vanad vanapilt vabadussoda moisad ajaleht kula',
+    'vabadussoda': 'ajaleht raudteed vrakid muistne parand nimed', 'vrakid': 'tuletornid laevad meri vabadussoda saared varinad',
+    'tuletornid': 'vrakid saared laevad meri vaade parand', 'varinad': 'maasees maapind aike ajaleht vrakid synnipaev',
+    'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula synnipaev ajaleht vabadussoda moisad vanapilt',
+    'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad',
+}.items()}
+KORD = {k: (k, n, p) for k, n, p in LEHED}
+for k in KORD:
+    L = SEOTUD.get(k, [])
+    assert len(L) == len(set(L)) == 6 and k not in L and set(L) <= set(KORD), f'SEOTUD: {k} vajab kuut teist lehte'
+    assert sum(k in v for v in SEOTUD.values()) >= 2, f'SEOTUD: lehele {k} viitab liiga vähe lehti'
 svg = lambda p: f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
-KOIK = '<a href="../"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></i>Kõik lehed</a>'
+KOIK = '<a href="../" class="koik"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></i>Kõik lehed</a>'
 
 KEEL = '<a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>'
 for k, nimi, _ in LEHED:
@@ -58,7 +86,7 @@ for k, nimi, _ in LEHED:
         print('puudub', k)
         continue
     s = vana = open(tee, encoding='utf-8').read()
-    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in LEHED if a != k) + KOIK
+    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in (KORD[x] for x in SEOTUD[k])) + KOIK
     s = re.sub(r'(<nav class="teised"[^>]*><h2>[^<]*</h2><div>).*?(</div>)', lambda m: m[1] + teised + m[2], s, flags=re.S)
     s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
     if s != vana:
