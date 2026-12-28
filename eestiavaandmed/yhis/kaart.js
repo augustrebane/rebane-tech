@@ -111,7 +111,13 @@ async function looKaart(keskel, suum, asukoht, oo) {
     k.firstChild.addEventListener('click', () => leiaMind());
     m.addControl({ onAdd: () => k, onRemove: () => k.remove() }, 'top-right');
   }
-  await new Promise(r => m.once('style.load', r)); return m;
+  await new Promise(r => m.once('style.load', r)); viited(m); return m;
+}
+/** Kaardi allikad tõmbuvad viie sekundi pärast või kaarti liigutades väikeseks nupuks. Nii lubab ka OpenStreetMapi juhis; päris ära neid peita ei tohi. */
+function viited(m) {
+  const e = document.querySelector('.viited'); if (!e) return; const t = document.createElement('span'), b = document.createElement('button'), kokku = on => { clearTimeout(aeg); e.classList.toggle('kokku', on); b.setAttribute('aria-expanded', !on); }; let aeg;
+  t.append(...e.childNodes); b.type = 'button'; b.textContent = 'i'; b.title = 'Kaardi allikad'; b.setAttribute('aria-label', 'Kaardi allikad'); e.append(t, b);
+  b.addEventListener('click', () => kokku(!e.classList.contains('kokku'))); m.on('movestart', v => { if (v.originalEvent) kokku(true); }); m.on('click', () => kokku(true)); aeg = setTimeout(kokku, 5000, true);
 }
 const SIHIK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
 const meeles = { v(k) { try { return localStorage.getItem(k); } catch { return 'keelatud'; } }, sea(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* salvestus keelatud */ } } };
@@ -154,16 +160,17 @@ let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').hi
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };
 const osutab = (m, kiht) => { m.on('mouseenter', kiht, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', kiht, () => { m.getCanvas().style.cursor = ''; }); };
 /** Ajariba lehe päises (`<div id="ajad" class="ajad vaba"></div>`): liugur, selle all vajutatavad märgid [väärtus, tekst] ja soovi korral mängimise nupp.
- * `muutus(v)` tuleb lohistades iga kaadri kohta üks kord. Annab { sea(v), v(), peata() }. `mangi`: mitu ühikut sekundis. */
-function ajariba({ min, max, samm = 1, v, nimi, tekst, margid = [], mangi = 0, muutus }) {
+ * `muutus(v)` tuleb lohistades iga kaadri kohta üks kord. Annab { sea(v), v(), peata(), mangi(), kaib() }. `mangi`: mitu ühikut sekundis. `puhkab`: koht, kust mängimine algab otsast. */
+function ajariba({ min, max, samm = 1, v, nimi, tekst, margid = [], mangi = 0, puhkab = max, muutus }) {
   const e = $('ajad'), osa = x => (x - min) / (max - min); let kaader = 0, kaib = 0, t0;
   e.innerHTML = `${mangi ? '<button type="button" class="mangi" aria-label="Mängi" title="Mängi"></button>' : ''}<span class="rada"><input type="range" min="${min}" max="${max}" step="${samm}" value="${v}" aria-label="${nimi}"><span class="margid">${margid.map(([x, t]) => `<button type="button" data-v="${x}" style="--x:${osa(x)}">${t}</button>`).join('')}</span></span>`; e.classList.toggle('mangib', !!mangi);
   const inp = e.querySelector('input'), nupp = e.querySelector('.mangi'), PILT = ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>'];
   const naita = () => { kaader = 0; if (tekst) inp.setAttribute('aria-valuetext', tekst(+inp.value)); for (const b of e.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', +b.dataset.v === +inp.value); muutus(+inp.value); }, varsti = () => { kaader ||= requestAnimationFrame(naita); };
   const peata = () => { kaib = 0; if (nupp) { nupp.innerHTML = PILT[0]; nupp.setAttribute('aria-label', 'Mängi'); nupp.title = 'Mängi'; } }, sea = x => { inp.value = x; varsti(); };
   const samm2 = t => { if (!kaib) return; const x = +inp.value + (t - t0) / 1000 * mangi; if (t - t0 >= Math.max(33, samm / mangi * 1000)) { t0 = t; if (x >= max) { sea(max); return peata(); } sea(x); } requestAnimationFrame(samm2); };
-  if (nupp) nupp.addEventListener('click', ev => { ev.stopPropagation(); if (kaib) return peata(); if (+inp.value >= max) inp.value = min; kaib = 1; t0 = performance.now(); nupp.innerHTML = PILT[1]; nupp.setAttribute('aria-label', 'Peata'); nupp.title = 'Peata'; requestAnimationFrame(samm2); });
-  inp.addEventListener('input', () => { peata(); varsti(); }); e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-v]'); if (b) { peata(); sea(+b.dataset.v); } }); peata(); return { sea: x => { peata(); sea(x); }, v: () => +inp.value, peata };
+  const kaivita = () => { if (!nupp || kaib) return; if (+inp.value >= max || +inp.value === puhkab) inp.value = min; kaib = 1; t0 = performance.now(); nupp.innerHTML = PILT[1]; nupp.setAttribute('aria-label', 'Peata'); nupp.title = 'Peata'; requestAnimationFrame(samm2); };
+  if (nupp) nupp.addEventListener('click', ev => { ev.stopPropagation(); if (kaib) peata(); else kaivita(); });
+  inp.addEventListener('input', () => { peata(); varsti(); }); e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-v]'); if (b) { peata(); sea(+b.dataset.v); } }); peata(); return { sea: x => { peata(); sea(x); }, v: () => +inp.value, peata, mangi: kaivita, kaib: () => !!kaib };
 }
 const rahulik = matchMedia('(prefers-reduced-motion: reduce)');
 const lenda = (m, x, y, zoom) => m.easeTo({ center: LEST.ll(x, y), zoom, padding: varu(20), duration: rahulik.matches ? 0 : 700 });

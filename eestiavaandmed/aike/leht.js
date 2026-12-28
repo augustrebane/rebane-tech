@@ -1,5 +1,7 @@
 // Äikesepäeva taasesitus öisel kaardil: Soome Ilmateenistuse avatud välguandmed (CC BY 4.0), üks päring päeva kohta; Eesti piir on Maa- ja Ruumiameti maakondadest lihtsustatud (eesti.json)
-const VAIKIMISI = '2024-06-01', ESIMENE = '2008-01-01', KAST = '20.5,57,29,60.3';
+/* Leht avaneb viimasel päeval, mil Eestis lõi välk maasse vähemalt SUUR korda. Päevad tulevad failist aike.json, mis uueneb igal ööl. */
+const SUUR = 100; let VAIKIMISI = '2024-06-01', viimased = [];
+const ESIMENE = '2008-01-01', KAST = '20.5,57,29,60.3';
 /* Suured äikesepäevad: päev ja mitu korda lõi välk Eestis maasse (sama arvutus, mida teeb leht) */
 const PAEVAD = [['2011-07-28', 11029], ['2019-06-13', 9735], ['2025-07-11', 7086], ['2017-08-12', 6469], ['2020-06-08', 6120], ['2013-08-09', 5129], ['2021-06-23', 4033], ['2024-06-01', 3434]];
 const KUUL = ['jaanuaril', 'veebruaril', 'märtsil', 'aprillil', 'mail', 'juunil', 'juulil', 'augustil', 'septembril', 'oktoobril', 'novembril', 'detsembril'], KUU = ['jaan', 'veebr', 'märts', 'apr', 'mai', 'juuni', 'juuli', 'aug', 'sept', 'okt', 'nov', 'dets'];
@@ -91,7 +93,8 @@ function paiseJutt() {
   document.body.classList.toggle('kohaga', !!siin); $('pealkiri').textContent = siin ? siin.t : 'Kuhu lõi välk?'; if (!D || !D.L.length) { $('alapealkiri').textContent = D ? paeval(paev) : 'Küsin välkude andmeid …'; return; }
   $('alapealkiri').textContent = T >= D.b ? `${paeval(paev).replace(/^./, a => a.toUpperCase())}, kogu päev.` : `${paeval(paev)} kell ${kell(tund(T))}`;
 }
-const valikud = () => `<h2>Suured äikesepäevad</h2><div class="linnad paevad">${PAEVAD.map(([p, n]) => { const [a, k, d] = p.split('-'); return `<button type="button" data-p="${p}" class="${p === paev ? 'all' : ''}" aria-pressed="${p === paev}"><b>${+d}. ${KUU[k - 1]} ${a}</b><span>${kordi(n)}</span></button>`; }).join('')}</div><label class="paevavalik" for="paev">Vali ise päev<input type="date" id="paev" min="${ESIMENE}" max="${tana()}" value="${paev}" required></label>`;
+const paevanupud = L => `<div class="linnad paevad">${L.map(([p, n]) => { const [a, k, d] = p.split('-'); return `<button type="button" data-p="${p}" class="${p === paev ? 'all' : ''}" aria-pressed="${p === paev}"><b>${+d}. ${KUU[k - 1]} ${a}</b><span>${kordi(n)}</span></button>`; }).join('')}</div>`;
+const valikud = () => `${viimased.length ? `<h2>Viimased äikesepäevad</h2>${paevanupud(viimased)}` : ''}<h2>Suured äikesepäevad</h2>${paevanupud(PAEVAD.filter(p => !viimased.some(v => v[0] === p[0])))}<label class="paevavalik" for="paev">Vali ise päev<input type="date" id="paev" min="${ESIMENE}" max="${tana()}" value="${paev}" required></label>`;
 function naita() {
   paiseJutt(); const e = $('lugu'), tyhi = !D || !D.L.length; for (const i of ['tulbad', 'ajad']) $(i).hidden = !!D && tyhi; if (!D) return;
   const L = siin && lahim(siin), q = L?.q, kus = paeval(D.p), veel = D.p === tana() ? ' Päev veel kestab.' : ''; let h;
@@ -138,6 +141,7 @@ function valiKoht(k, vaatle = true) { siin = k; hash(); if (D) naita(); margid()
   const vota = () => { clearTimeout(viivitus); const i = $('paev'), p = i?.value; if (!p || p === paev) { if (i && !p) i.value = paev; return; } if (p < ESIMENE || p > tana()) { i.value = paev; return teade(`Vali päev alates ${+ESIMENE.slice(0, 4)}. aastast kuni tänaseni.`); } leheKoht(1); document.querySelector('.sisu').scrollTop = 0; valiPaev(p); };
   $('lugu').addEventListener('change', e => { if (e.target.id === 'paev') { clearTimeout(viivitus); viivitus = setTimeout(vota, 900); } }); $('lugu').addEventListener('focusout', e => { if (e.target.id === 'paev') vota(); }); $('lugu').addEventListener('keydown', e => { if (e.target.id === 'paev' && e.key === 'Enter') vota(); });
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); valiKoht(k); }); $('otsi').parentNode.querySelector('.tyhjaks').addEventListener('click', () => { if (siin) { valiKoht(null); hash(); } });
+  try { viimased = (await andmed('aike')).paevad.slice(0, 6); paev = VAIKIMISI = (viimased.find(p => p[1] >= SUUR) || viimased[0])[0]; } catch (e) { console.warn(e); } // ilma nimekirjata avaneb vana hea näidispäev
   let h = []; try { h = decodeURIComponent(location.hash.slice(1)).split('|'); } catch { /* vigane link */ } if (+h[1] && +h[2]) { siin = { t: h[0] || 'Koht kaardil', x: +h[1], y: +h[2] }; kirjuta(siin.t); } if (/^\d{4}-\d\d-\d\d$/.test(h[3]) && Date.parse(h[3]) && h[3] >= ESIMENE && h[3] <= tana()) paev = h[3];
   meenuta(k => { siin = k; kirjuta(k.t); }); paiseJutt(); const andmed0 = valiPaev(paev, { vaatle: false }), siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); valiKoht(k); }); addEventListener('resize', tulbad);
   const kaart = avaKaart({ asukoht: siit, keskel: siin ? LEST.ll(siin.x, siin.y) : [24.9, 58.65], suum: siin ? 9 : 6.3, oo: true }), nupp = document.querySelector('.umbrus'); if (nupp) $('juhtlause').after(nupp); // vastus enne, nupp selle järel

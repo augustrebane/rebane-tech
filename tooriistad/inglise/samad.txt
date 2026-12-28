@@ -36,3 +36,4 @@ AND seisund IN \('Püstitamisel','Kavandatav'\)|Aegviidu|Alauda arvensis|Algatam
 ^nupp$
 ^WhatsApp$
 ^nupp jagapea$
+ruut taus

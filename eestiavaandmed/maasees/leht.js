@@ -70,7 +70,7 @@ const pilt = k => { // taevas, maja ja puurtorn läbilõike peal
 /** Läbilõige: tekst on tavaline leht, kihtide kuju ja muster on selle all üks pilt. */
 function loige(k) {
   const D = k.pohi, s = Math.max(3.2, Math.min(12, 900 / D)); let aeg = '', lood = new Set();
-  return `<div class="kaeve"><div class="moot"><div><b id="syg">0 m</b><span><strong id="syg-n"></strong><small id="syg-v"></small></span></div><div class="skaala" aria-hidden="true">${k.K.map(q => `<i style="flex:${(q.b - q.a).toFixed(2)};background:${valimus(q)[0]}"></i>`).join('')}<u id="syg-u"></u></div><small id="syg-k"></small></div>
+  return `<div class="kaeve"><div class="moot"><div><b id="syg">0 m</b><span><strong id="syg-n"></strong><small id="syg-v"></small></span></div><div class="skaala" id="liugur" role="slider" tabindex="0" aria-label="Sügavus" aria-valuemin="0" aria-valuemax="${Math.round(k.pohi)}" aria-valuenow="0">${k.K.map(q => `<i style="flex:${(q.b - q.a).toFixed(2)};background:${valimus(q)[0]}"></i>`).join('')}<u id="syg-u"></u></div><small id="syg-k"></small></div>
   <div class="loige">${pilt(k)}<ol id="kihid"><svg class="kivid" aria-hidden="true"></svg>${k.K.map(q => {
     const uus = q.v && q.v.a !== aeg; if (uus) aeg = q.v.a; const A = uus && AJAD[aeg], tume = hele(valimus(q)[0]) < .2, lugu = OSA[q.t] && !lood.has(q.t) ? (lood.add(q.t), OSA[q.t]) : '', van = vanuseks(q.v);
     return `<li class="${tume ? 'tume' : ''}" style="min-height:${Math.round(Math.max(58, (q.b - q.a) * s))}px" data-a="${q.a}" data-b="${q.b}">${A ? `<div class="ajastu">${ELU[aeg] ? `<svg viewBox="-1 0 66 48" aria-hidden="true">${ELU[aeg]}</svg>` : ''}<h3>${A.n}</h3><small>${aeg === 'Q' ? 'viimased 2,6 miljonit aastat' : aeg === 'A' ? '1,6–1,9 miljardit aastat tagasi' : `${A.v[0]}–${A.v[1]} miljonit aastat tagasi`}</small><p>${LUGU[aeg]}</p></div>` : ''}<div class="kiht"><b>${esc(q.n)}</b><small>${meeter(q.b - q.a)} paks${van && !(aeg === 'A' && uus) ? `, ${van}` : ''}</small>${lugu ? `<p>${lugu}</p>` : ''}</div><i class="syg">${meeter(q.b)}</i></li>`; }).join('')}</ol></div></div>`;
@@ -83,14 +83,27 @@ function maali(k) {
   const s = ol.querySelector('svg.kivid'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.style.height = H + 'px'; s.innerHTML = `<defs>${[...M.values()].join('')}<linearGradient id="k-hajub"><stop offset=".2" stop-color="#fff" stop-opacity=".1"/><stop offset=".62" stop-color="#fff" stop-opacity=".34"/><stop offset=".86" stop-color="#fff"/></linearGradient><mask id="k-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#k-hajub)"/></mask></defs>${a}<g mask="url(#k-mask)">${b}</g>${c}`;
   moot();
 }
-const sisu = document.querySelector('.sisu'); let kaader = 0, kaevab = 0, vaatleja;
+const sisu = document.querySelector('.sisu'); let kaader = 0, kaevab = 0, vaatleja, kasi = null; // kasi: liuguriga valitud sügavus, kehtib kuni järgmise kerimiseni
 /** Sügavus selle joone kohal, mis on kohe mõõtja all. */
 function moot() {
   kaader = 0; const M = document.querySelector('.moot'), ol = $('kihid'); if (!M || !ol || !kaev) return; const y = M.getBoundingClientRect().bottom + 26, L = [...ol.querySelectorAll('li')]; let i = 0, d = 0;
   const r = ol.getBoundingClientRect(); if (y > r.top) { i = L.findIndex(l => l.getBoundingClientRect().bottom > y); if (i < 0) { i = L.length - 1; d = kaev.pohi; } else { const q = L[i].getBoundingClientRect(); d = +L[i].dataset.a + (y - q.top) / q.height * (L[i].dataset.b - L[i].dataset.a); } }
-  const q = kaev.K[i], v = vordlus(d); $('syg').textContent = `${nf(d)} m`; $('syg-n').textContent = d < .1 ? 'Maapind' : q.n; $('syg-v').textContent = d < .1 ? `Kaev on ${meeter(kaev.pohi)} sügav` : vanuseks(q.v).replace('umbes ', ''); $('syg-k').textContent = v ? `Siia mahuks ${v}` : '\u00a0'; $('syg-u').style.left = `${Math.min(100, d / kaev.pohi * 100)}%`;
+  if (kasi && Math.abs(sisu.scrollTop - kasi.y) < 2) { d = kasi.d; i = Math.max(0, L.findIndex(l => +l.dataset.b > d)); if (d >= kaev.pohi) i = L.length - 1; } else kasi = null;
+  const q = kaev.K[i], v = vordlus(d); $('syg').textContent = `${nf(d)} m`; $('syg-n').textContent = d < .1 ? 'Maapind' : q.n; $('syg-v').textContent = d < .1 ? `Kaev on ${meeter(kaev.pohi)} sügav` : vanuseks(q.v).replace('umbes ', ''); $('syg-k').textContent = v ? `Siia mahuks ${v}` : '\u00a0'; $('syg-u').style.left = `${Math.min(100, d / kaev.pohi * 100)}%`; const g = $('liugur'); g.setAttribute('aria-valuenow', Math.round(d)); g.setAttribute('aria-valuetext', `${nf(d)} m, ${$('syg-n').textContent}`);
 }
 const varsti = () => { kaader ||= requestAnimationFrame(moot); }; sisu.addEventListener('scroll', varsti, { passive: true });
+/** Liugur: viib kihid valitud sügavusele. Mõõtja võib alguses ise kaasa kerida, seepärast mitu sammu. */
+function sygavusele(d) {
+  d = Math.max(0, Math.min(kaev.pohi, d)); const L = [...$('kihid').querySelectorAll('li')], l = L.find(q => +q.dataset.b > d) || L.at(-1), M = document.querySelector('.moot');
+  for (let n = 0; n < 3; n++) { const q = l.getBoundingClientRect(); sisu.scrollTop += q.top + Math.min(1, (d - l.dataset.a) / (l.dataset.b - l.dataset.a)) * q.height - M.getBoundingClientRect().bottom - 26; }
+  kasi = { d, y: sisu.scrollTop }; moot();
+}
+function liugur() {
+  const g = $('liugur'), siia = e => { const r = g.getBoundingClientRect(); sygavusele((e.clientX - r.left) / r.width * kaev.pohi); }; let veab = false;
+  g.addEventListener('pointerdown', e => { if (e.button) return; veab = true; g.setPointerCapture(e.pointerId); g.classList.add('veab'); siia(e); });
+  g.addEventListener('pointermove', e => { if (veab) siia(e); }); for (const n of ['pointerup', 'pointercancel']) g.addEventListener(n, () => { veab = false; g.classList.remove('veab'); });
+  g.addEventListener('keydown', e => { const d = +g.getAttribute('aria-valuenow'), s = Math.max(1, Math.round(kaev.pohi / 10)), u = { ArrowRight: d + 1, ArrowDown: d + 1, ArrowLeft: d - 1, ArrowUp: d - 1, PageDown: d + s, PageUp: d - s, Home: 0, End: kaev.pohi }[e.key]; if (u !== undefined) { e.preventDefault(); peata(); sygavusele(u); } });
+}
 /** Ise allapoole kerimine, kuni inimene ekraani puudutab või kaev otsa saab. */
 const peata = () => { if (!kaevab) return; cancelAnimationFrame(kaevab); kaevab = 0; const b = $('kaeva'); if (b) b.textContent = 'Kaeva alla'; };
 function kaevama() {
@@ -111,7 +124,7 @@ async function ava(jada, k, L, { lend = true } = {}) {
   $('info').innerHTML = `<p class="suur">${vastus(w)}.<small>${ise || naideOn ? `Nii on ${naideOn ? 'ühes Tallinna puurkaevus' : 'selles puurkaevus'}. ` : `Nii on puurkaevus${d < 15 ? '' : `, mis on su kohast ${vm(d)} kaugusel`}. Täpselt sinu koha all võib olla natuke teisiti${d > 2500 ? ', sest see kaev on kaugel' : ''}. `}Keri alla ja kaeva sügavamale.</small></p><button type="button" class="nupp kaeva" id="kaeva">Kaeva alla</button>${loige(w)}
   <div class="rohk lopp"><p><b>Kaev lõpeb ${meeter(w.pohi)} sügavusel.</b> ${vordlus(w.pohi) ? `Siia mahuks ${vordlus(w.pohi)}. ` : ''}${graniit ? 'Selle kivi all enam uusi kihte ei tule.' : 'Kõige all on igal pool Eestis graniit ja gneiss: põhjarannikul umbes 150 m, Ruhnus ligi 800 m sügavusel.'}</p></div>
   ${L ? `<h2>Teised kaevud lähedal</h2><ul class="kaevud">${L.filter(r => r[0] !== w.i).slice(0, 4).sort((a, b) => a[1] - b[1]).map(rida).join('')}</ul>` : ''}${naideOn || ise ? '' : `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(k, ['maapind', 'vaade', 'vanad', 'majad', 'meri', 'matk'])}</div>`}`;
-  $('kaeva').onclick = kaevama; sisu.scrollTop = 0; vaatleja = new ResizeObserver(() => maali(w)); vaatleja.observe($('kihid')); kaardile(k, w, false);
+  $('kaeva').onclick = kaevama; kasi = null; liugur(); sisu.scrollTop = 0; vaatleja = new ResizeObserver(() => maali(w)); vaatleja.observe($('kihid')); kaardile(k, w, false);
 }
 sisu.addEventListener('click', e => { const b = e.target.closest('.kaevud [data-i]'); if (b) valiKaev(+b.dataset.i); });
 /** Kaev kaardilt või loendist: jääb seotuks kohaga, kui inimene on aadressi valinud. */
