@@ -1,0 +1,9 @@
+// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
+// Muistsed kohad: arheoloogiamälestised kultuurimälestiste registrist (yhis/kohad.js teeb kaardi ja otsingu)
+const SELGITUS = ['A hillfort was a fortified place on a hill or in a bog. In some places the ramparts and ditches can still be seen.', 'The dead were buried here, mostly under stones or a mound of earth. Some graves hold dozens of burials.', 'People lived or buried their dead here in the Stone Age, before metal was known in Estonia. Usually nothing can be seen above ground.', 'There was once a village or a house here. Pottery shards and burnt stones have been found in the field.', 'A stone with small hollows cut into it. Nobody knows for certain why they were made.', 'People held this place sacred. They brought offerings here or came to seek help.', 'An old burial place or chapel site that the church no longer officially uses.', 'Ancient fields, iron smelting sites, refuges and other traces.'];
+const LEHT = {
+  ikoon: 'linnus', varv: '#7a5a12', nimetus: ['ancient place', 'ancient places'], raadius: 5, siia: ['parand', 'vanad:1935', 'maapind', 'moisad'], juhu: 'Random story',
+  ryhmad: [['Hillforts', 'Hillfort', '#b3261e'], ['Graves and barrows', 'Grave', '#6b4e9b'], ['Stone Age sites', 'Stone Age site', '#17181a'], ['Ancient villages', 'Ancient village', '#b0760f'], ['Cup-marked stones', 'Cup-marked stone', '#2a7a8c'], ['Offering sites and sacred groves', 'Sacred place', '#2f7d3a'], ['Old burial places', 'Old burial place', '#6c7a89'], ['Other finds', 'Other find', '#a5623c']], peida: [7],
+  algus: K => `${nf(K.length)} places where people lived, buried their dead and made offerings before written history. Type your address to see how far the nearest hillfort, grave and Stone Age site are.`,
+  koht: r => `<div class="rohk"><p style="margin:0">${SELGITUS[r[2]]}</p></div>`,
+};

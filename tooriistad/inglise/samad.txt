@@ -37,3 +37,14 @@ AND seisund IN \('Püstitamisel','Kavandatav'\)|Aegviidu|Alauda arvensis|Algatam
 ^WhatsApp$
 ^nupp jagapea$
 ruut taus
+Aleksander
+Mari
+Tamm
+Rebane
+Artist\|.*
+File:
+(Harju|Hiiu|Ida-Viru|Järva|Lääne|Lääne-Viru|Saare)
+.+–.+ (kitsarööpmeline )?raudtee(lõik|liin)?
+rööbas
+rööpad
+Wikimedia Commons

@@ -27,7 +27,7 @@ const kontrolliTeenuseid = ainult => Promise.all(TEENUSED.filter(t => !ainult ||
 }));
 /** Teenus võib korraks vait jääda. Kui mõni ei vasta, küsime ainult seda iga minut uuesti, kuni see jälle töötab. */
 let kordusAeg; function kontrolliUuesti() {
-  clearTimeout(kordusAeg); const halvad = (avalik.teenused || []).filter(t => t.s === 'v').map(t => t.nimi); if (!halvad.length) return;
+  clearTimeout(kordusAeg); kordusAeg = 0; const halvad = (avalik.teenused || []).filter(t => t.s === 'v').map(t => t.nimi); if (!halvad.length) return;
   kordusAeg = setTimeout(async () => { if (document.hidden) return kontrolliUuesti(); const R = await kontrolliTeenuseid(halvad); if (avalik.teenused) { avalik.teenused = avalik.teenused.map(t => R.find(r => r.nimi === t.nimi) || t); talletaSeis(); if (R.some(r => r.s !== 'v')) naita(); } kontrolliUuesti(); }, 6e4);
 }
 function teenuseKaart() {
