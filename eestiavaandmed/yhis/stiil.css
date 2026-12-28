@@ -213,6 +213,8 @@ ul.liigid { list-style: none; margin: 0 0 16px; padding: 0 !important; } .liigid
 .hinnaread.ajajargud s { opacity: 1; box-shadow: inset 0 0 0 1px light-dark(transparent, rgba(255,255,255,.35)); } .kodu .kohad u .pool { color: light-dark(#0a6b45, #5fe0a8); font-size: .9375rem; } .kodu .kohad u .plaan { font-size: .9375rem; font-weight: 600; color: inherit; } .legend .taus { background: var(--v) !important; } .kodu .laius { width: 100%; margin: 0 0 14px; }
 .maplibregl-popup{z-index:4}   /* selgitus ei jää nööpnõela alla */
 .legend .kriips { border-style: dashed; border-width: 2px; } .legend .tyhi { background: #fff; }
+@media (max-width: 899px) { .leht .sisu { transition: opacity .25s, visibility .25s; } .leht[data-koht="0"]:not(.lohistab) .sisu { opacity: 0; visibility: hidden; } }      /* kokku lükatud paneelil ei paista sisust poolikut rida */
+/* Nööpnõel, mis jääks kodu märgi alla, kaldub kõrvale; tipp näitab ikka õiget kohta */ .mark :is(i, svg) { transition: translate .25s, rotate .25s; } .mark.paremale :is(i, svg) { translate: 26px 22px; } .mark.vasakule :is(i, svg) { translate: -26px 22px; } .mark.paremale i { rotate: 35deg; } .mark.vasakule i { rotate: -125deg; }
 /* Telefonis libiseb teemade rida ja algab terve nupuga; rea lõpus hajub hoopis vasak serv. Laiemal ekraanil on kõik teemad korraga näha: ümmargune ikoon ja nimi selle all, taustakastita */
 .jaod.lopus { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); } .jaod button:last-child { margin-right: 0; }
 @media (min-width: 600px) and (min-height: 600px) {

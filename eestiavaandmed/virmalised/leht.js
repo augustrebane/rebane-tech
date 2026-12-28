@@ -118,8 +118,7 @@ const naitaVaadet = (v, kohe) => { m?.fitBounds(VAADE[v], { padding: { ...varu(l
 function pilguKaar([lo, la]) { const P = []; for (let a = -64; a <= 64; a += 2) { const d = 800 / 6371, r = a * KRAAD, f = la * KRAAD, y = Math.asin(Math.sin(f) * Math.cos(d) + Math.cos(f) * Math.sin(d) * Math.cos(r)); P.push([lo + Math.atan2(Math.sin(r) * Math.sin(d) * Math.cos(f), Math.cos(d) - Math.sin(f) * Math.sin(y)) / KRAAD, y / KRAAD]); } return FC([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: P } }]); }
 
 /** Seab valitud öö: liugur läheb praegusele tunnile või selle öö parimale tunnile. */
-function valiOo(i) { valitud = i; const o = OOD[i]; if (!o) return; tund = o.pooleli ? 0 : Math.max(0, Math.min((o.b - o.a) / TUND, ((o.parim?.t ?? o.a) - o.a) / TUND)); kirjelda(); if ($('ajad').hidden) return; teeRiba(); madal(); }
-const madal = () => { const a = $('ajad'), e = a.hidden ? $('alapealkiri') : a, h = Math.ceil(e.getBoundingClientRect().bottom - leht.getBoundingClientRect().top + 8); if (h > 60) leht.dataset.madal = h; };
+function valiOo(i) { valitud = i; const o = OOD[i]; if (!o) return; tund = o.pooleli ? 0 : Math.max(0, Math.min((o.b - o.a) / TUND, ((o.parim?.t ?? o.a) - o.a) / TUND)); kirjelda(); if ($('ajad').hidden) return; teeRiba(); }
 function koikValmis() { arvuta(); kuma.uuenda(); valiOo(0); }
 async function vali(k, { lend = true } = {}) {
   siin = k; const nr2 = ++nr, [lo, la] = pikk(k); hash(); $('lingid').innerHTML = siia(k, ['oo', 'paike', 'vaade', 'loomad']);
