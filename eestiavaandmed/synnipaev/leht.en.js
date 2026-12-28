@@ -35,9 +35,9 @@ function graafik(aasta) {
   for (const r of T) {
     const laius = Math.max(4, Math.min(18, w - 2)), x = V + (r.a - a0) * w, e = SVG('g', { tabindex: 0, role: 'img', 'aria-label': `${r.a}: ${kraad(r.min)} to ${kraad(r.max)}` }); if (r.a === aasta) e.classList.add('nyyd');
     e.append(SVG('rect', { class: 'pind', x, y: U, width: w, height: H - U - B, fill: 'transparent' }), SVG('rect', { class: 'tulp', x: x + (w - laius) / 2, y: y(r.max), width: laius, height: Math.max(4, y(r.min) - y(r.max)), rx: Math.min(4, laius / 2) })); g.append(e);
-    const naitaSilti = () => silt(x + w / 2, r, e); e.addEventListener('pointerenter', naitaSilti); e.addEventListener('focus', naitaSilti); e.addEventListener('click', naitaSilti); e.addEventListener('pointerleave', ev => ev.pointerType === 'mouse' && peida()); e.addEventListener('blur', peida);
+    e.vali = () => silt(x + w / 2, r, e);
   }
-  for (let a = Math.ceil(a0 / 5) * 5; a <= a1; a += W < 600 ? 10 : 5) { const s = SVG('text', { x: V + (a - a0 + .5) * w, y: H - 6, 'text-anchor': 'middle' }); s.textContent = a; g.append(s); } f.replaceChildren(g);
+  for (let a = Math.ceil(a0 / 5) * 5; a <= a1; a += W < 600 ? 10 : 5) { const s = SVG('text', { x: V + (a - a0 + .5) * w, y: H - 6, 'text-anchor': 'middle' }); s.textContent = a; g.append(s); } f.replaceChildren(g); libista(g, e => e ? e.vali() : peida());
 }
 const peida = () => { $('graafik').querySelector('.silt')?.remove(); $('graafik').querySelector('.sees')?.classList.remove('sees'); };
 function silt(x, r, e) { peida(); e.classList.add('sees'); const f = $('graafik'), d = document.createElement('div'), b = document.createElement('b'), s = f.querySelector('svg'), k = s.clientWidth / s.viewBox.baseVal.width; d.className = 'silt'; b.textContent = r.a; d.append(b, `${kraad(r.min)} to ${kraad(r.max)}`); f.append(d); const p = d.offsetWidth / 2; d.style.left = Math.max(p, Math.min(f.clientWidth - p, x * k)) + 'px'; d.style.top = -d.offsetHeight + 6 + 'px'; }

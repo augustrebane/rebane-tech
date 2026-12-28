@@ -88,7 +88,6 @@ export const ERANDID = {
   [AVA + 'elekter/leht.js']: [
     [".replace(/^[-−](0,0+)$/, '$1')", ".replace(/^[-−](0\\.0+)$/, '$1')"],
     [".replace('-0,00', '0,00')", ".replace('-0.00', '0.00')"],
-    ['${paevaNimi(paev)} on odavaim tund ', '${paevaNimi(paev)}: the cheapest hour is '],
     ['${euro(halb[0])} €.</p>', '${euro(halb[0])} € at the most expensive time.</p>'],
     [".toLocaleLowerCase('et')}, siis", ".replace(/^[TY]/, c => c.toLowerCase())}, siis"],
   ],
