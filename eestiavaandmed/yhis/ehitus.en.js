@@ -14,7 +14,7 @@ const viide = s => { const u = (s || '').match(/https?:\/\/[^\s"'<>]+/)?.[0]?.re
 
 /* Majade vanus */
 /** Sama aasta kümnetel naabritel tähendab, et register täideti korraga, mitte et kõik valmisid samal aastal (nimekiri: majad/taide.json). */
-let taide = {}; const taideAasta = (y, o) => !!(taide[o[1]]?.includes(y) || taide[o[1] + '|' + o[2]]?.includes(y));
+let taide = {}; const laeTaide = async () => { if (!Object.keys(taide).length) taide = await hangi('../majad/taide.json', 8000).catch(() => ({})); }; const taideAasta = (y, o) => !!(taide[o[1]]?.includes(y) || taide[o[1] + '|' + o[2]]?.includes(y));
 /* Üks järjestatud skaala: vanem on heledam ja soojem, uuem tumedam ja sinisem, et vahet näeks ka värvipime */
 const SKAALA = [[1880, '#fff0a8'], [1910, '#ffcb5c'], [1930, '#ff9d4d'], [1950, '#f7707a'], [1970, '#d661bb'], [1990, '#ab6ae8'], [2020, '#4f66e0']];
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), varvus = y => { const i = SKAALA.findIndex(s => s[0] >= y); if (i < 1) return i ? SKAALA.at(-1)[1] : SKAALA[0][1]; const [a, p] = SKAALA[i - 1], [b, q] = SKAALA[i], f = (y - a) / (b - a), P = rgb(p), Q = rgb(q); return `rgb(${P.map((v, k) => Math.round(v + (Q[k] - v) * f))})`; };
@@ -33,11 +33,28 @@ const ehrMaja = kood => { if (!ehrMajad.has(kood)) ehrMajad.set(kood, ehrJark(as
   const m2 = Math.round(+P.suletud_netopind) || 0, liik = liigiNimi(A.kaosIdTxt || A.nimetus);
   return { kood: +kood, pool: /_PYSTI$/.test(A.seisund), n: liik, abi: ABIHOONE.test(kaos) || /kuur|abihoone|garaaž$|alajaam/i.test(liik) || m2 > 0 && m2 < 60, t: (o.at(-1) || '').split(/\s*\/\/\s*/).filter((s, i, L) => s && !(i && /^\d+\/\d+$/.test(s) && L[0].endsWith(' ' + s.split('/')[0]))).join(' / ') || 'No address', kus: o.slice(1, -1).reverse(), m2, k: +P.maxKorrusteArv || 0, h: +P.korgus || 0, aeg: (A.verTekkAeg || '').slice(0, 10), kujud };
 }).catch(e => { ehrMajad.delete(kood); throw e; })); return ehrMajad.get(kood); };
+const lestis = g => (g.type === 'Polygon' ? g.coordinates : g.coordinates.flat()).map(r => r.map(c => LEST.xy(c[0], c[1]))), ringes = (R, x, y) => { let on = false; for (const P of R) for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) on = !on; return on; };
+const pindala = R => R.reduce((s, r, k) => s + (k ? -1 : 1) * Math.abs(r.reduce((q, p, i) => { const n = r[(i + 1) % r.length]; return q + p[0] * n[1] - n[0] * p[1]; }, 0) / 2), 0);
+/** Uus maja tuleb tihti vana asemele: `praegu` ütleb, mis samal kohal seisab. Kui sama koha peal on juba uuema kirjega valmis maja, on pooleli kirje aegunud (`valmis`). */
+async function praegused(T) {
+  T = T.filter(t => t.kujud.length && !t.abi); await laeTaide(); const Q = []; for (let i = 0; i < T.length; i += 30) Q.push(T.slice(i, i + 30));
+  await Promise.all(Q.map(async L => {
+    const kast = t => { const P = t.kujud.flatMap(g => g.coordinates[0]), X = P.map(p => p[0]), Y = P.map(p => p[1]); return `BBOX(shape,${[Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(v => v.toFixed(5)).join()},'EPSG:4326')`; };
+    const F = (await hangi(WFS + new URLSearchParams({ service: 'WFS', version: '2.0.0', request: 'GetFeature', outputFormat: 'application/json', srsName: 'EPSG:4326', typeNames: HOONED, count: 2000, propertyName: 'ehr_gid,esmane_kasutus,taisaadress,kaos_nimetus_peamine,kaos_kood_peamine,shape', cql_filter: `seisund='Olemas' AND (${L.map(kast).join(' OR ')})` }), 15000)).features.filter(f => f.geometry && !ABIHOONE.test(f.properties.kaos_kood_peamine || '')).map(f => ({ f, R: lestis(f.geometry) }));
+    for (const t of L) { const U = t.kujud.map(lestis), uus = U.reduce((s, R) => s + pindala(R), 0); let parim = 0; for (const { f, R } of F) {
+      const p = f.properties, X = R[0].map(c => c[0]), Y = R[0].map(c => c[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0, N = 24; let sees = 0, koos = 0;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = x0 + (i + .5) * w / N, y = y0 + (j + .5) * h / N; if (ringes(R, x, y)) { sees++; if (U.some(u => ringes(u, x, y))) koos++; } }
+      const vana = koos / (sees || 1), yhine = vana * pindala(R), osa = yhine / (uus || 1), a = +p.esmane_kasutus; if (vana > .7 && osa > .7 && parseInt(p.ehr_gid) > t.kood && a > 2000) t.valmis = true;
+      if (yhine > parim && osa > .1 && (vana > .4 || osa > .4)) { parim = yhine; const o = (p.taisaadress || '').split(', '); t.praegu = { n: liigiNimi(p.kaos_nimetus_peamine), a: a > 1200 && a <= AASTA_NYYD && !taideAasta(a, o) ? a : 0, g: f.geometry }; }
+    } }
+  }));
+}
+const suurelt = t => t[0].toLocaleUpperCase('et') + t.slice(1), praeguTekst = p => `now on the same site: ${p.n[0].toLowerCase() + p.n.slice(1)}${p.a ? ` from ${p.a}` : ''}`;
 /** Pooleli ja plaanis hooned ristkülikus (L-EST97). `on` ütleb, millised koodid on juba olemas ja mida pole vaja küsida. */
 async function ehrTulemas(x0, y0, x1, y1, on = () => false) {
   const R = []; for (let i = Math.floor(x0 / RUUT); i * RUUT < x1; i++) for (let j = Math.floor(y0 / RUUT); j * RUUT < y1; j++) R.push(ehrRuut(i, j));
   const K = [...new Set((await Promise.all(R)).flat())].filter(k => !on(+k)), T = await Promise.allSettled(K.map(ehrMaja)); if (K.length && T.every(t => t.status === 'rejected')) throw Error('EHR');
-  return T.filter(t => t.value?.kujud.length).map(t => t.value);
+  const U = T.filter(t => t.value?.kujud.length).map(t => t.value); await praegused(U.filter(t => !t.vaadatud)).then(() => U.forEach(t => { t.vaadatud = true; }), console.warn); return U.filter(t => !t.valmis);
 }
 const ehrLink = kood => `https://livekluster.ehr.ee/ui/ehr/v1/building/${kood}`;
 
