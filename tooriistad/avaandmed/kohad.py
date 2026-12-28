@@ -1,6 +1,6 @@
 """Kodu ümbruse kohad: ainult need, mida kinnitab amet või koha pidaja ise.
 
-  pood      poeketi enda poenimekiri: Coop, Maxima, Rimi, Grossi ja Lidl. Selveri poe koht on OpenStreetMapist, 28.12.2026 võrreldud Selveri poelehega.
+  pood      poeketi enda poenimekiri: Coop, Maxima, Rimi, Grossi ja Lidl. Selveri poe koht on OpenStreetMapist, nimi Selveri poelehelt (selver.json, 28.12.2026).
   apteek    Ravimiamet
   arst      Tervise ja Heaolu Infosüsteemide Keskus, perearstide nimistute vastuvõtukohad
   pakk      Omniva, Smartposti ja Venipaki (ka uDrop) pakiautomaatide nimekirjad
@@ -92,6 +92,8 @@ def pood():
     S = []
     for x, y, t in sorted(overpass('"shop"~"^(supermarket|convenience)$"][~"^(name|brand)$"~"Selver"', 'selver.json'), key=lambda z: -len(z[2].get('name', ''))):
         if not any(math.dist((x, y), z[:2]) < 150 for z in S): S.append((x, y, t.get('name') or 'Selver'))
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'selver.json'), encoding='utf-8') as f: N = json.load(f)
+    S = [(x, y, v[2] if math.dist((x, y), v[:2]) < 250 else n) for x, y, n in S for v in [min(N, key=lambda v: math.dist((x, y), v[:2]))]]      # OpenStreetMapis on nimi tihti ainult „Selver“
     S += [(x, y, n) for lo, la, n in SELVER_LISA for x, y in [lest(lo, la)] if not any(math.dist((x, y), z[:2]) < 300 for z in S)]
     if len(S) < 50: katki('selver', len(S))
     return R + S

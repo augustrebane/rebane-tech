@@ -308,7 +308,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["` kell ${a.algab.slice(11, 16).replace(':', '.')}`", "` at ${a.algab.slice(11, 16)}`"],
     ["`kuni ${paev(a.lopeb)}`", "`until ${paev(a.lopeb)}`"],
     ["`${K === 1 ? 'Ühe planeeringu kohta' : `${K} planeeringu kohta`} saad veel arvamust avaldada.`", "`You can still have your say about ${K === 1 ? 'one plan' : `${K} plans`}.`"],
-    ["${arv(A.vanu.length, 'planeering', 'planeeringut')}, mis on tehtud enne 2015. aastat.", "${arv(A.vanu.length, 'plan', 'plans')} from before 2015."],
+    ["${arv(A.vanu.length, 'planeering', 'planeeringut')}, mis on enamasti tehtud enne 2015. aastat.", "${arv(A.vanu.length, 'plan', 'plans')}, mostly from before 2015."],
     ["`1 km ringis on pooleli ${arv(M, 'maja', 'maja')} ja plaanis ${nf(P)}.` : M ? `1 km ringis on pooleli ${arv(M, 'maja', 'maja')}.` : P ? `1 km ringis on plaanis ${arv(P, 'maja', 'maja')}.`", "`Within 1 km ${arv(M, 'building is', 'buildings are')} under construction and ${nf(P)} planned.` : M ? `Within 1 km ${arv(M, 'building is', 'buildings are')} under construction.` : P ? `Within 1 km ${arv(P, 'building is', 'buildings are')} planned.`"],
     ["<strong>${nf(raieE.ha)} hektarit</strong> metsa nii,", "<strong>${nf(raieE.ha)} hectares</strong> of forest in ways that remove the old forest."],
     ["` Selle koha peal seisab juba ${a.h} m kõrgune hoone.`", "` A building ${a.h} m high already stands here.`"],
