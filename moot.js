@@ -1,7 +1,7 @@
 /* Külastuste lugemine (Google Analytics). Google'i kood laaditakse alles siis, kui külastaja vajutab „Luban“.
    ID on Analyticsi mõõtmistunnus (G-…); see ei ole saladus. Tühi ID = midagi ei küsita ega loeta.
    Lehe aadressist saadame ainult tee: aadressi lõpus (#…) võib olla inimese kodu. Mängus ja Pootsmani lehel seda faili ei ole. */
-document.head.append(Object.assign(document.createElement('script'), { src: '/tagasiside/seaded.js' })); // tagasiside nupp; vormi kood laaditakse ainult siis, kui andmebaas on ühendatud
+document.head.append(Object.assign(document.createElement('script'), { src: '/tagasiside/seaded.js' + (document.currentScript?.src.match(/\?v=\w+$/)?.[0] || '') })); // tagasiside nupp; vormi kood laaditakse ainult siis, kui andmebaas on ühendatud
 /* iOS enne versiooni 17.5 ei tunne värvipaari light-dark(hele, tume): kirjutame stiili kõrvale sama stiili, kus on ainult praegune värv. */
 (() => {
   const P = 'light-' + 'dark(', mq = matchMedia('(prefers-color-scheme: dark)'), omad = new Map(); if (window.CSS && CSS.supports && CSS.supports('color', P + '#000,#fff)')) return;

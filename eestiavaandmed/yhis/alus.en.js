@@ -1,5 +1,8 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Ühised abid kõigile avaandmete lehtedele
+// Pärast avaldamist võib brauseril olla osa faile vanad: siis on mõni nimi puudu või topelt. Laeme lehe ühe korra uuesti, enne kui külastaja jõuab midagi teha
+{ const sega = t => { if (!/is not defined|can't find variable|already been declared|duplicate variable|redeclaration of|is not a function/i.test(t) || window.laebUuesti || performance.now() > 2e4 || navigator.onLine === false) return; try { const enne = +sessionStorage.getItem('sega') || 0; if (Date.now() - enne < 6e5) return; sessionStorage.setItem('sega', Date.now()); } catch { return; } window.laebUuesti = true; location.reload(); };
+  addEventListener('error', e => { if (e.message && e.filename?.startsWith(location.origin)) sega(e.message); }); addEventListener('unhandledrejection', e => { if (String(e.reason?.stack).includes(location.origin)) sega(String(e.reason.message)); }); }
 // Vanem iPhone ei tunne neid kahte käsku
 AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
 AbortSignal.any ??= L => { const c = new AbortController(), katki = () => c.abort(); for (const s of L) if (s.aborted) katki(); else s.addEventListener('abort', katki, { once: true }); return c.signal; };

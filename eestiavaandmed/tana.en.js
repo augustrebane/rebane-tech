@@ -1,8 +1,8 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Avaandmete avaleht: „Täna sinu kodus" – elektri hind, virmalised ja päike valitud kohas. Arvutused tulevad elektri ja virmaliste lehe failidest
-const TANA_EN = document.documentElement.lang === 'en', koodid = {};
+const TANA_EN = document.documentElement.lang === 'en', TANA_V = document.currentScript?.src.match(/\?v=\w+$/)?.[0] || '', koodid = {};
 /** Laeb koodifaili üks kord. Tõlgitud failidel on inglise lehel oma variant. */
-const laeKood = (tee, tolgitud) => koodid[tee] ??= new Promise((ok, ei) => document.head.append(Object.assign(document.createElement('script'), { src: tee + (tolgitud && TANA_EN ? '.en.js' : '.js'), onload: ok, onerror: () => { delete koodid[tee]; ei(Error(tee)); } })));
+const laeKood = (tee, tolgitud) => koodid[tee] ??= new Promise((ok, ei) => document.head.append(Object.assign(document.createElement('script'), { src: tee + (tolgitud && TANA_EN ? '.en.js' : '.js') + TANA_V, onload: ok, onerror: () => { delete koodid[tee]; ei(Error(tee)); } })));
 const laeKaardiabi = () => laeKood('yhis/kaart', true);
 const Tana = (() => {
   let koht = null, nr = 0, tehtud = 0, viimane = null;

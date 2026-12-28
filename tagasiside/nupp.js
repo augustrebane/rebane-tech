@@ -8,8 +8,8 @@
 
   /* ---------- Lehe vead: lähevad kaasa teatega; omaniku haldusesse saadab need vead.js ---------- */
   const vead = [], puhas = s => String(s || '').replace(/#\S*/g, '').replace(/\?\S*?(?=:\d|\s|$)/g, ''), viga = (t, k) => { const r = puhas(`${t}${k ? ' @ ' + k : ''}`).slice(0, 280); if (!vead.includes(r)) { vead.push(r); if (vead.length > 5) vead.shift(); } nupp?.classList.add('viga'); window.saadaViga?.(r); };
-  addEventListener('error', e => { if (e.message && (!e.filename || e.filename.startsWith(location.origin))) viga(e.message, e.filename && `${e.filename.replace(location.origin, '')}:${e.lineno}:${e.colno}`); });
-  addEventListener('unhandledrejection', e => { const s = e.reason?.stack?.split('\n').find(r => r.includes(location.origin)); if (e.reason?.name !== 'AbortError') viga(e.reason?.message || e.reason, s && s.trim().replace(location.origin, '').replace(/^at\s+/, '')); });
+  addEventListener('error', e => { if (e.message && !window.laebUuesti && (!e.filename || e.filename.startsWith(location.origin)) && !window.VOORAS_VIGA?.(e.message)) viga(e.message, e.filename && `${e.filename.replace(location.origin, '')}:${e.lineno}:${e.colno}`); });
+  addEventListener('unhandledrejection', e => { const s = String(e.reason?.stack || '').split('\n').find(r => r.includes(location.origin)), t = e.reason?.message || e.reason; if (e.reason?.name !== 'AbortError' && !window.VOORAS_VIGA?.(t, e.reason?.stack)) viga(t, s && s.trim().replace(location.origin, '').replace(/^at\s+/, '').replace(/^@/, '')); });
 
   /* ---------- Kujundus ---------- */
   const st = document.createElement('style'); st.textContent = `

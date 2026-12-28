@@ -32,7 +32,7 @@ let m, siin, silm = 0, torn = null, tulem = null, naha = [], sihiks = null, nool
 /* Arvutus taustal; kui brauser seda ei oska, siis samas aknas */
 let tooline, ootel = new Map();
 const loeTulemust = e => { const o = ootel.get(e.data.nr); if (!o) return; ootel.delete(e.data.nr); e.data.viga ? o.ei(Error(e.data.viga)) : o.jah(e.data.r); };
-const korda = (k, nr) => { if (tooline === undefined) { try { tooline = typeof OffscreenCanvas === 'undefined' ? null : new Worker('arvuta.js'); } catch { tooline = null; } if (tooline) { tooline.onmessage = loeTulemust; tooline.onerror = () => { tooline = null; for (const [n, o] of ootel) { ootel.delete(n); arvuta(o.k).then(o.jah, o.ei); } }; } }
+const korda = (k, nr) => { if (tooline === undefined) { try { tooline = typeof OffscreenCanvas === 'undefined' ? null : new Worker(document.querySelector('script[src^="arvuta.js"]')?.src || 'arvuta.js'); } catch { tooline = null; } if (tooline) { tooline.onmessage = loeTulemust; tooline.onerror = () => { tooline = null; for (const [n, o] of ootel) { ootel.delete(n); arvuta(o.k).then(o.jah, o.ei); } }; } }
   return tooline ? new Promise((jah, ei) => { ootel.clear(); ootel.set(nr, { jah, ei, k }); tooline.postMessage({ nr, ...k }); }) : arvuta(k); };
 
 /* Nähtav ala: suuna ja kauguse tabel läheb otse videokaardile, seega on serv igas suurenduses sujuv */
