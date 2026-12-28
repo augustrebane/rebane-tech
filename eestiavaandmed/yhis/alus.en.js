@@ -74,7 +74,7 @@ function otsing(inp, ul, otsi, vali) {
   });
   ul.addEventListener('mousedown', e => e.preventDefault());
   ul.addEventListener('click', e => { const l = e.target.closest('[data-i]'); if (l) vota(+l.dataset.i); });
-  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); jataKoht(null, loendil); if (location.hash) history.replaceState(null, '', location.pathname); inp.focus(); });
+  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); if (inp.dataset.koht !== 'ei') jataKoht(null, loendil); if (location.hash) history.replaceState(null, '', location.pathname); inp.focus(); });
   // Loend läheb kinni, kui vajutatakse mujale või liigutakse klaviatuuriga edasi
   document.addEventListener('pointerdown', e => { if (!kast.contains(e.target)) { katki(); kinni(); } });
   kast.addEventListener('focusout', e => { if (e.relatedTarget && !kast.contains(e.relatedTarget)) { katki(); kinni(); } });

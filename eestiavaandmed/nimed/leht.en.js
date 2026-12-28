@@ -14,7 +14,7 @@ ${K.length ? `<h3>Where they live</h3><p class="mut">People named ${esc(n)} per 
 }
 let jrk = 0;
 async function naita(t) {
-  const S = t.trim().replace(/\s+/g, ' ').split(' ').filter(Boolean).slice(0, 4), nr = ++jrk, V = $('vastus'), T = $('tulemus'); if (!S.length) { V.innerHTML = '<p>Type a name first.</p>'; T.innerHTML = ''; $('nimi').focus(); return; }
+  const S = t.trim().replace(/\s+/g, ' ').split(' ').filter(Boolean).slice(0, 4), nr = ++jrk, V = $('vastus'), T = $('tulemus'); if (!S.length) { V.innerHTML = '<p>Type a name first.</p>'; T.innerHTML = ''; return; }
   V.innerHTML = '<p>Searching …</p>'; let O; try { O = await Promise.all(S.map(taht)); } catch { if (nr === jrk) V.innerHTML = '<p>The names could not be loaded right now. Please try again soon.</p>'; return; } if (nr !== jrk) return;
   // Mitme sõna puhul on viimane perekonnanimi ja ülejäänud eesnimed; ühe sõna puhul näitame mõlemat
   const L = [], puudu = []; S.forEach((s, i) => { const e = kirje(s, O[i].e), p = kirje(s, O[i].p), viimane = S.length > 1 && i === S.length - 1, R = S.length === 1 ? [e && [...e, 1], p && [...p, 0]] : viimane ? [p ? [...p, 0] : e && [...e, 1]] : [e ? [...e, 1] : p && [...p, 0]]; const H = R.filter(Boolean); if (H.length) L.push(...H); else puudu.push([s, viimane]); });
@@ -22,6 +22,13 @@ async function naita(t) {
   V.innerHTML = (L.length ? `<p>${L.map(([n, r, e]) => `<b>${esc(n)}</b> is the ${e ? 'first name' : 'surname'} of ${nf(Math.max(r[0], 0) + Math.max(r[1], 0))} people.`).join(' ')}</p>` : '') + puudu.map(([s, p]) => `<p>“${esc(s)}” is not on our list. It may be rare. <a href="https://www.stat.ee/nimed/${p ? 'pere/' : ''}${encodeURIComponent(voti(s))}" target="_blank" rel="noopener">Look it up at Statistics Estonia</a></p>`).join('');
   T.innerHTML = L.map(l => kaart(...l)).join(''); T.classList.toggle('kaks', L.length > 1); history.replaceState(null, '', '#' + encodeURIComponent(S.join(' ')));
 }
-$('vorm').addEventListener('submit', e => { e.preventDefault(); naita($('nimi').value); if (matchMedia('(pointer: coarse)').matches) $('nimi').blur(); });
-document.querySelector('.kiibid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('nimi').value = b.textContent; naita(b.textContent); } });
-const algus = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} if (h && h.length < 60) { $('nimi').value = h; naita(h); } }; algus(); addEventListener('hashchange', algus);
+/** Otsing pakub nimesid esitähe järgi, levinumad ees; kirjutatud nimi läheb ka siis läbi, kui seda loendis ei ole. */
+async function otsi(q) {
+  const S = q.trim().replace(/\s+/g, ' ').split(' ').slice(0, 4), viim = S.at(-1), ees = S.slice(0, -1).join(' '), n = voti(viim), O = await taht(viim), M = new Map();
+  for (const [o, e] of [['e', 1], ['p', 0]]) for (const [k, r] of Object.entries(O[o] || {})) if (voti(k).startsWith(n)) { const v = M.get(k) || [0, 0, 0]; v[e ? 0 : 1] = v[2] = Math.max(r[0], 0) + Math.max(r[1], 0); v[2] = v[0] + v[1]; M.set(k, v); }
+  const R = [...M].sort((a, b) => (voti(b[0]) === n) - (voti(a[0]) === n) || (ees ? (b[1][1] - a[1][1]) : 0) || b[1][2] - a[1][2]).slice(0, 7).map(([k, [e, p]]) => ({ t: (ees ? ees + ' ' : '') + k, pikk: [e && `first name ${nf(e)}`, p && `surname ${nf(p)}`].filter(Boolean).join(', ') }));
+  return R.length ? R : [{ t: S.join(' '), pikk: 'Look up this name' }];
+}
+const kirjuta = otsing($('otsi'), $('vasted'), otsi, x => naita(x.t));
+document.querySelector('.kiibid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kirjuta(b.textContent); naita(b.textContent); } });
+const algus = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} if (h && h.length < 60) { kirjuta(h); naita(h); } }; algus(); addEventListener('hashchange', algus);

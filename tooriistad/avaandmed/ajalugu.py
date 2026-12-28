@@ -5,7 +5,8 @@ Allikad: kultuurimälestiste register (Muinsuskaitseamet), põhikaardi kultuuril
 nimed, pildid ja artiklite pealkirjad Wikidatast (CC0). Rida: [x, y, rühm, nimi, kus, lisa]; lisa võib puududa.
 Lisa: l liik, m mälestise number, w Vikipeedia artikkel, p pilt Wikimedia Commonsis, s vanad nimed, k kihelkond.
 """
-import collections, csv, datetime, html, json, math, os, re, sys, urllib.parse, urllib.request
+import zipfile
+import collections, csv, datetime, hashlib, html, json, math, os, re, sys, urllib.parse, urllib.request
 from shapely import STRtree
 from shapely.geometry import Point, shape
 
@@ -70,10 +71,21 @@ def lisa(w, **k):
     return d
 
 
+
+def raja(L):
+    """Pisipildi aadressi jaoks: Commonsi failinime räsi kaks esimest märki (lisa mh; h on tuletorni kõrgus)."""
+    f = L.get('p') or (L.get('f') or [[None]])[0][0]
+    if f:
+        L['mh'] = hashlib.md5(f.replace(' ', '_').encode()).hexdigest()[:2]
+
+
 def kirjuta(leht, ryhmad, K):
     K.sort(key=lambda r: (r[2], r[3], r[0]))
     os.makedirs(os.path.join(SIIA, leht), exist_ok=True)
     K = [r if r[5] else r[:5] for r in K]
+    for r in K:
+        if len(r) > 5:
+            raja(r[5])
     json.dump({'seis': datetime.date.today().isoformat(), 'r': ryhmad, 'k': K}, open(os.path.join(SIIA, leht, 'kohad.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(leht, len(K), dict(collections.Counter(ryhmad[r[2]] for r in K)), 'lugu', sum('w' in r[5] for r in K if len(r) > 5), 'pilt', sum('p' in r[5] for r in K if len(r) > 5))
 
@@ -520,27 +532,49 @@ def ajaleht():
             O[d] = L
             kokku += len(L)
         json.dump(O, open(os.path.join(kaust, f'{m + 1}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    L, oli = [], set()
-    for p in json.load(open(os.path.join(MALU, 'per.json'))):
-        a, b = p['a'][:4], p['b'][:4]
-        if p['riik'].strip() != 'er' or not a.isdigit() or int(a) > 2000:
+    print('ajaleht', kokku, 'sündmust')
+
+
+# Europeana ajalehed: nimi pildi aadressis -> [nimi, ilmumiskoht, keel]. Nimede masintõlkeid („Postman") me ei kasuta.
+AJALEHED = {'Лифляндские_губернские_ведомости_=_Livländische_Gouvernements-Zeitung': ['Livländische Gouvernements-Zeitung', 'Riia', 'vene ja saksa keeles'], 'Eestimaa_Kubermangu_Teataja': ['Eestimaa Kubermangu Teataja', 'Tallinn', 'vene ja saksa keeles'], 'Revaler_Bote': ['Revaler Bote', 'Tallinn', 'saksa keeles'],
+            'Nool_Tartu': ['Nool', 'Tartu'], 'Nool_Tallinn': ['Nool', 'Tallinn'], 'Edasi': ['Edasi', 'Leningrad'], 'Sõnumed': ['Sõnumed', '']}
+LEHEKOHT = {'Postimees': 'Tartu', 'Päevaleht': 'Tallinn', 'Sakala': 'Viljandi', 'Waba Maa': 'Tallinn', 'Kaja': 'Tallinn', 'Tallinna Teataja': 'Tallinn', 'Virumaa Teataja': 'Rakvere', 'Järva Teataja': 'Paide', 'Uudisleht': 'Tallinn', 'Eesti Postimees': 'Tartu', 'Uus Eesti': 'Tallinn', 'Saarlane': 'Kuressaare', 'Perno Postimees': 'Pärnu', 'Uus Eesti Pärnu Uudised': 'Pärnu', 'Maa Hääl': 'Tallinn', 'Uus Eesti Narva Uudised': 'Narva', 'Esmaspäev': 'Tallinn', 'Ühistegelised Uudised': 'Tallinn', 'Eesti Sõna': 'Tallinn', 'Eesti Kirik': 'Tallinn', 'Tallinna Sõber': 'Tallinn', 'Jutuleht': 'Tallinn', 'Maaliit': 'Tartu', 'Wirulane': 'Tallinn', 'Hommikleht': 'Tallinn', 'Film ja Elu': 'Tallinn', 'Tõe Hääl': 'Tartu', 'Üleriiklise Kaupmeeste Seltside Keskliidu Teated': 'Tallinn', 'Nõmme Sõna': 'Nõmme', 'Herold': 'Tartu', 'Läänemaa': 'Haapsalu', 'Lääne Teataja': 'Haapsalu', 'Lääne Hääl': 'Haapsalu', 'Abieluleht': 'Tallinn'}
+
+
+def ajalehed():
+    """Ajalehenumbrid, mille lehekülgi saab näidata meie lehel: https://download.europeana.eu/dataset/TTL/9200356.zip (Rahvusraamatukogu, vaba kasutus).
+    Aasta fail: { "kuu-päev": [[lehe number loendis, kirje number 36-süsteemis, lehekülgi]] }; kuupäev on see, mis seisab lehe peal."""
+    z, N = zipfile.ZipFile(os.path.join(MALU, '9200356.zip')), {}
+    for f in z.namelist():
+        s = z.read(f).decode()
+        P = {m[0]: m for m in re.finditer(r'/image/NLE/([^/]+)/(\d{4})/(\d\d)/(\d\d)/[^>\s]*?(?=/full/full)', s)}
+        if not P or 'creativecommons.org/publicdomain/mark' not in s:
             continue
-        b = int(b) if b.isdigit() and b != '9999' else 2030
-        n = re.sub(r'\s*[:(\[].*$', '', p['n']).strip(' "') or p['n']
-        koht = re.sub(r'(?:s|l)$', '', re.sub(r'[\[\]?:,;]|\s*\(.*', '', (p['koht'] or [''])[0]).strip()) if p['koht'] else ''
-        koht = {'Reva': 'Tallinn', 'Wõru': 'Võru', 'Kuressare': 'Kuressaare', 'Kuresaare': 'Kuressaare', 'Arensburg': 'Kuressaare', 'Pernau': 'Pärnu', 'Walk': 'Valga', 'Йыхви': 'Jõhvi', 'Печеры': 'Petseri', 'S.l.': '', 'Wesenberg': 'Rakvere', 'Fellin': 'Viljandi', 'Hapsa': 'Haapsalu', 'Haapsa': 'Haapsalu', 'Walga': 'Valga', 'Wiljandi': 'Viljandi', 'Dorpat': 'Tartu', 'Таллин': 'Tallinn', 'Тарту': 'Tartu', 'Нарва': 'Narva', 'Ревель': 'Tallinn', 'Таллинн': 'Tallinn', 'Tallinna': 'Tallinn', 'Tartu': 'Tartu', 'Peterburi': 'Peterburi'}.get(koht, koht)
-        f = ' '.join(p['sag']).lower()
-        s = 6 if re.search(r'iga päev|(6|7|kuus|seitse) korda nädalas|päeviti', f) else 3 if re.search(r'([2-5]|kaks|kolm|neli|viis) korda nädalas', f) else 1 if 'nädal' in f else 0
-        kood = p['dea'][0].rstrip('/').rsplit('/', 1)[1] if p['dea'] and '/publication/' in p['dea'][0] else ''
-        v = (n.lower(), int(a), b)
-        if v in oli and not kood:
-            continue
-        oli.add(v)
-        L.append([n, int(a), b, koht, s, kood] + ([] if p['keel'] == 'est' else [1]))   # viimane 1: ei ole eestikeelne
-    tead = {(x[0].lower(), x[1], x[2]) for x in L if x[5]}
-    L = [x for x in L if x[5] or (x[0].lower(), x[1], x[2]) not in tead]
-    json.dump(L, open(os.path.join(kaust, 'lehed.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    print('ajaleht', kokku, 'sündmust', len(L), 'ajalehte', sum(bool(x[5]) for x in L), 'loetavat')
+        m = next(iter(P.values()))
+        k = re.search(r'dcterms:issued\s+"#?(\d{4})-(\d\d)-(\d\d)"', s)
+        a, kuu, p = map(int, k.groups() if k else m.groups()[1:])
+        N.setdefault(m[1], []).append((a, kuu, p, int(re.search(r'_(\d+)\.ttl', f)[1]), len(P)))
+    J = sorted(N, key=lambda n: (len(AJALEHED.get(n, '')) > 2, -len(N[n])))   # eestikeelsed ees, suuremad enne
+    L, A = [], {}
+    for i, n in enumerate(J):
+        t = AJALEHED.get(n) or [n.replace('_', ' '), LEHEKOHT.get(n.replace('_', ' '), '')]
+        L.append([t[0], t[1], min(N[n])[0], max(N[n])[0]] + t[2:])
+        for a, kuu, p, nr, lk in N[n]:
+            A.setdefault(a, {}).setdefault(f'{kuu}-{p}', []).append([i, alus36(nr), lk])
+    kaust = os.path.join(SIIA, 'ajaleht', 'aastad')
+    os.makedirs(kaust, exist_ok=True)
+    for a, D in A.items():
+        json.dump({k: sorted(D[k]) for k in sorted(D, key=lambda k: tuple(map(int, k.split('-'))))}, open(os.path.join(kaust, f'{a}.json'), 'w'), separators=(',', ':'))
+    json.dump(L, open(os.path.join(SIIA, 'ajaleht', 'lehed.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('ajalehed', sum(map(len, N.values())), 'numbrit', len(L), 'lehte', min(A), max(A))
+
+
+def alus36(n):
+    s = ''
+    while n:
+        n, r = divmod(n, 36)
+        s = '0123456789abcdefghijklmnopqrstuvwxyz'[r] + s
+    return s
 
 
 MAAKONNAD = ['Harju', 'Hiiu', 'Ida-Viru', 'Jõgeva', 'Järva', 'Lääne', 'Lääne-Viru', 'Põlva', 'Pärnu', 'Rapla', 'Saare', 'Tartu', 'Valga', 'Viljandi', 'Võru']

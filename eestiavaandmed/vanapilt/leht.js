@@ -1,10 +1,14 @@
-// Vanad fotod Wikimedia Commonsist: ainult vabad litsentsid, koht failist või Wikidatast (yhis/kohad.js teeb kaardi ja otsingu)
-let naidatud = 0;
-const vanad = (r, d, pane, i) => { naidatud = i; pane('vana', pilt(d.f[i][0], r[NIMI], String(d.f[i][1])), '<p class="mut">Pilti ei saanud praegu laadida. Proovi varsti uuesti.</p>'); document.querySelectorAll('#aastad button').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); };
+// Vanad fotod Wikimedia Commonsist: ainult vabad litsentsid, koht failist või Wikidatast (yhis/kohad.js teeb kaardi, otsingu ja pildirea)
 const LEHT = {
   ikoon: 'pilt', varv: '#7a5238', nimetus: ['vana pildiga koht', 'vanade piltidega kohta'], raadius: 5, siia: ['vanad:1935', 'fotod', 'moisad', 'raudteed'], lood: true, juhu: 'Juhuslik pilt', yhes: true,
   ryhmad: [['Vanim pilt enne 1918', 'Vana pilt', '#7a3b12'], ['Vanim pilt 1918–1940', 'Vana pilt', '#c26a12'], ['Vanim pilt 1941–1991', 'Vana pilt', '#14708f']],
   algus: K => { const n = K.reduce((s, r) => s + r[5].f.length, 0), a = Math.min(...K.map(r => r[5].f[0][1])); return `${nf(n)} vana fotot ${nf(K.length)} kohast. Vanim on aastast ${a}. Kirjuta oma aadress ja vaata, millest sinu lähedal pilt on.`; },
-  koht: (r, d) => `<div id="vana"><p class="mut">Laen pilti …</p></div>${d.f.length > 1 ? `<div class="kiibid" id="aastad" role="group" aria-label="Pildi aasta">${d.f.map(([, a], i) => `<button type="button" aria-pressed="${!i}">${a}</button>`).join('')}</div>` : ''}<div id="uus"></div>`,
-  avatud: (r, d, pane) => { vanad(r, d, pane, 0); if (d.n) pane('uus', pilt(d.n, r[NIMI], 'Hiljem'), ''); const G = $('aastad'); if (G) G.onclick = e => { const b = e.target.closest('button'); if (b) vanad(r, d, pane, [...G.children].indexOf(b)); }; },
+  foto: r => [r[5].f[0][0], String(r[5].f[0][1])],
+  pildid: d => [...d.f.map(([f, a]) => [f, String(a)]), ...(d.n ? [[d.n, 'Hiljem']] : [])],
+  // Aastad pildirea all: vajutus libistab õige pildini ja libistamine märgib õige aasta
+  avatud: () => {
+    const s = document.querySelector('.fotod-rida .rada-sisu'); if (!s || lahtised.length < 2) return; s.parentNode.insertAdjacentHTML('afterend', `<div class="kiibid" id="aastad" role="group" aria-label="Pildi aasta">${lahtised.map((x, i) => `<button type="button" data-a="${i}" aria-pressed="${!i}">${esc(x.silt)}</button>`).join('')}</div>`);
+    const A = [...$('aastad').children], koht = i => s.children[i].offsetLeft - s.children[0].offsetLeft; $('aastad').onclick = e => { const b = e.target.closest('button'); if (b) s.scrollTo({ left: koht(A.indexOf(b)), behavior: sujuv() }); };
+    s.addEventListener('scroll', () => { const lopus = s.scrollLeft > s.scrollWidth - s.clientWidth - 8, j = lopus ? s.children.length - 1 : [...s.children].reduce((p, _, i) => Math.abs(koht(i) - s.scrollLeft) < Math.abs(koht(p) - s.scrollLeft) ? i : p, 0); A.forEach((b, i) => b.setAttribute('aria-pressed', i === j)); }, { passive: true });
+  },
 };
