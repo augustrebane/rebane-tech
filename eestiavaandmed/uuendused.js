@@ -1,0 +1,9 @@
+/* „Viimati parandatud“: üks rida esilehe ülaosas, avades viis viimast. Suletud rida tuleb tagasi alles uue muudatusega; vanemat kui 45 päeva ei näita. */
+(async () => {
+  const k = document.getElementById('uuendused'), en = document.documentElement.lang === 'en', T = (e, i) => en ? i : e, VOTI = 'uuendused'; let read;
+  try { read = (await (location.hostname === 'rebane.tech' ? hangi(VARSKE + 'uudised.json', 4000).catch(() => hangi('andmed/uudised.json')) : hangi('andmed/uudised.json'))).read; } catch { return; }
+  read = read.filter(r => en ? r.en : r.et).map(r => ({ p: r.p, t: en ? r.en : r.et })).filter(r => Date.now() - Date.parse(r.p) < 45 * 864e5).slice(0, 5); if (!read.length) return;
+  const tunnus = read[0].p + read[0].t, paev = p => new Date(p + 'T12:00').toLocaleDateString(en ? 'en-GB' : 'et-EE', { day: 'numeric', month: 'long' }); try { if (localStorage.getItem(VOTI) === tunnus) return; } catch { /* salvestus keelatud */ }
+  k.innerHTML = `<details><summary><i aria-hidden="true"></i><span><b>${T('Viimati parandatud', 'Latest changes')}</b><small>${esc(read[0].t)}</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul>${read.map(r => `<li><span>${esc(r.t)}</span><time datetime="${esc(r.p)}">${paev(r.p)}</time></li>`).join('')}</ul></details><button type="button" aria-label="${T('Peida viimati parandatud', 'Hide latest changes')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  k.hidden = false; k.lastChild.onclick = () => { k.hidden = true; try { localStorage.setItem(VOTI, tunnus); } catch { /* salvestus keelatud */ } };
+})();
