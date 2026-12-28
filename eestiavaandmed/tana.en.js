@@ -17,8 +17,6 @@ const Tana = (() => {
       const [t, nool] = Hind.tase(r[1], Hind.tavaline(a.read)); sea('t-elekter', `${s(r[1])} <small>cents</small>`, o ? `Cheapest two hours: ${Hind.aeg(o.hea).replace(/^[TY]/, c => c.toLowerCase())}, at ${s(o.hea.h)} cents.` : 'Tomorrow\'s prices arrive in the afternoon.', NOOL(nool, t));
     } catch (e) { console.warn(e.message); if (n === nr) viga('t-elekter', 'Prices could not be loaded right now.'); }
   }
-  /** Päikese tõus ja loojang ümber keskpäeva `t`: serv on silmapiiril (−0,833°). */
-  const paevOn = (t, la, lo) => { const a = pimeAeg(t - 864e5, la, lo, -.833), b = pimeAeg(t, la, lo, -.833); return a && b ? { tous: a.lopp, loojang: b.algus, pikkus: b.algus - a.lopp } : null; };
   function paikene(la, lo) {
     const aeg = new Intl.DateTimeFormat('en-GB', { timeZone: AJAVOOND, hour: '2-digit', minute: '2-digit' }), nyyd = Date.now(), [h, mi] = osad(nyyd), louna = nyyd - (h * 60 + mi - 780) * 6e4, A = paevOn(louna, la, lo), B = paevOn(louna + 864e5, la, lo); if (!A || !B) return viga('t-paike', 'The sun times could not be calculated.');
     const d = Math.round((B.pikkus - A.pikkus) / 6e4), k = Math.round(A.pikkus / 6e4), mitu = Math.abs(d), pikk = `The day is ${Math.floor(k / 60)} h ${k % 60} min long, tomorrow ${d ? `${mitu}\u00a0${mitu === 1 ? 'minute' : 'minutes'} ${d > 0 ? 'longer' : 'shorter'}` : 'the same length'}.`;

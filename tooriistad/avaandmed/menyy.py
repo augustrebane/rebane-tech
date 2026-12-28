@@ -1,4 +1,4 @@
-"""Kirjutab avaandmete lehtede ühise menüü („Vaata ka" ja ülariba) kõigile lehtedele ühest nimekirjast.
+"""Kirjutab avaandmete lehtede ühise menüü („Vaata ka" ja keelenupp) kõigile lehtedele ühest nimekirjast.
 
 Kasutus: python3 tooriistad/avaandmed/menyy.py   (pärast uue lehe lisamist siia nimekirja)
 Pärast seda: node tooriistad/inglise/tee.mjs     (ingliskeelsed lehed)
@@ -60,9 +60,26 @@ for k, nimi, _ in LEHED:
     s = vana = open(tee, encoding='utf-8').read()
     teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in LEHED if a != k) + KOIK
     s = re.sub(r'(<nav class="teised"[^>]*><h2>[^<]*</h2><div>).*?(</div>)', lambda m: m[1] + teised + m[2], s, flags=re.S)
-    riba = '<a href="../">Avaandmed</a>' + ''.join(f'<a href="../{a}/"{" aria-current=page" if a == k else ""}>{n}</a>' for a, n, _ in LEHED) + KEEL
-    s = re.sub(r'(<nav class="tee".*?</b></a>).*?(</nav>)', lambda m: m[1] + riba + m[2], s, flags=re.S)
     s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
     if s != vana:
         open(tee, 'w', encoding='utf-8').write(s)
         print('uuendatud', k)
+
+# sitemap.xml: iga lehe viimase muutmise päev. Andmefailid ei loe, muidu muutuks kuupäev iga päev ka siis, kui leht on sama
+import datetime, subprocess
+JUUR = os.path.join(SIIN, '..')
+git = lambda *a: subprocess.run(['git', '-C', JUUR, *a], capture_output=True, text=True).stdout.strip()
+
+
+def muudetud(tee):
+    kaust, en = os.path.split(tee)
+    F = [os.path.join(kaust, f) for f in (['en.html'] if en == 'en.html' else ['index.html'])] + ([os.path.join(kaust, 'leht.js')] if os.path.exists(os.path.join(JUUR, kaust, 'leht.js')) else [])
+    return datetime.date.today().isoformat() if git('status', '--porcelain', '--', *F) else git('log', '-1', '--format=%cs', '--', *F)
+
+
+kaart = os.path.join(JUUR, 'sitemap.xml')
+s = vana = open(kaart, encoding='utf-8').read()
+s = re.sub(r'<loc>https://rebane\.tech/([^<]*)</loc>(?:<lastmod>[^<]*</lastmod>)?', lambda m: m[0].split('</loc>')[0] + '</loc>' + (lambda k: f'<lastmod>{k}</lastmod>' if k else '')(muudetud(m[1])), s)
+if s != vana:
+    open(kaart, 'w', encoding='utf-8').write(s)
+    print('uuendatud sitemap.xml')

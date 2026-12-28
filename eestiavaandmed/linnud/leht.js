@@ -58,7 +58,7 @@ function kohaRida() {
   e.innerHTML = `<b>${esc(siin.t)}</b><p>${n ? `Siit kuni 10 km kaugusel on seda lindu aastatel 2010–2026 kirja pandud ${n === 1 ? 'üks kord' : nf(n) + ' korda'}.` : 'Siit kuni 10 km kaugusel pole seda lindu kirja pandud. Võib-olla ta seal käib, aga keegi pole sellest teatanud.'}</p><p class="mut">${N.length === LINNUD.length ? 'Siin lähedal on nähtud kõiki selle lehe linde.' : N.length ? `Neist ${LINNUD.length} linnust on siin nähtud ${N.length}. Puudu on ${puudu.map(q => q.n.toLowerCase()).join(', ')}.` : ''}</p>`;
 }
 const praeguLause = () => { const o = olek(L, TANA), kp1 = sona(TANA, KUUL); if (L.praegu) return `Praegu, ${kp1}, ${L.praegu(TANA)}.`; if (o === 'eemal') { const n = ootel(L); return `Praegu, ${kp1}, on ta ${kus(L, TANA)}. Esimesi võib oodata ${n > 20 ? `umbes ${Math.round(n / 7)} nädala pärast` : n > 1 ? `umbes ${n} päeva pärast` : 'juba homme'}.`; } return `Praegu, ${kp1}, ${o === 'siin' ? `on ta ${L.siin || 'Eestis'}` : o === 'saabub' ? 'on tema saabumise aeg' : 'on tema lahkumise aeg'}.`; };
-const rasi = () => history.replaceState(null, '', '#' + encodeURIComponent([siin?.t || '', siin ? Math.round(siin.x) : '', siin ? Math.round(siin.y) : '', L.l.replace(' ', '_'), D].join('|')));
+const rasi = () => ajalukku('#' + encodeURIComponent([siin?.t || '', siin ? Math.round(siin.x) : '', siin ? Math.round(siin.y) : '', L.l.replace(' ', '_'), D].join('|')));
 /** Valib linnu. `keri`: too tema nupp nähtavale. */
 function lind(q, { keri = true } = {}) {
   L = q; punktid = kohad(L.l); laePuhver(); $('vastus0').innerHTML = `<p class="suur">${L.n} ${L.s}<small>${praeguLause()}${L.lisa ? ' ' + L.lisa : ''}</small></p>`; if ($('triip')) triip($('triip'), L.l); graafik(); naita(); kohaRida();
@@ -82,7 +82,7 @@ const laeAndmed = async () => { try { A = await hangi('linnud.json', 20000); lah
 
 (async () => {
   $('info').innerHTML = `<div id="linnuriba" role="group" aria-label="Vali lind">${LINNUD.map((q, i) => `<button type="button" data-l="${i}">${q.n}</button>`).join('')}</div><div id="vastus0" aria-live="polite"></div><div id="valik"></div><div id="koht" class="rohk" hidden></div><h2>Millal teda märgatakse?</h2><div id="graafik"></div><p class="mut">Mida kõrgem on joon, seda sagedamini on teda teiste lindude kõrval kirja pandud. <span id="kaardil"></span></p><div id="praegu"></div><h2>Lindude aasta</h2><div id="kalender"></div>`;
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }); const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }, () => { siin = null; nool?.remove(); kohaRida(); if (!m) return; if (m.getSource('ring')) allikas(m, 'ring', FC([])); margid(); m.fitBounds([[21.7, 57.5], [28.2, 59.75]], { padding: varu(8), duration: rahulik.matches ? 0 : 700 }); }); const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
   const [t, x, y, l, d] = decodeURIComponent(location.hash.slice(1)).split('|'); let koht0; if (+x && +y) { koht0 = { t: t || 'Koht kaardil', x: +x, y: +y }; kirjuta(koht0.t); } else meenuta(k => { koht0 = k; kirjuta(k.t); });
   const algLind = LINNUD.find(q => q.l.replace(' ', '_') === l), algPaev = +d >= 1 && +d <= 365 ? Math.round(+d) : 0; if (algPaev) D = algPaev; else if (algLind) D = tipp(algLind);
   await laeAndmed();

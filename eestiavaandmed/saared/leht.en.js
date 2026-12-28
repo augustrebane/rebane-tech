@@ -1,19 +1,19 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Eesti saared keskkonnaregistrist: olemas, kadunud ja kokku kasvanud
 const VARV = ['#1b7f5c', '#c2410c', '#6b5b95', '#6b5b95'], SILT = ['Island', 'Lost island', 'Joined to another island', 'Joined to the mainland'];
-let D, m, valitud, kodu, koduMark, nool, jrk = 0, kirjuta = () => {};
+let D, m, valitud, kodu, koht0, koduMark, nool, jrk = 0, kirjuta = () => {};
 const nimi = s => s.n || (s.r ? 'Unnamed island' : !s.o ? 'Unnamed island' : 'Unnamed: ' + SILT[s.o].toLocaleLowerCase('et'));
 const pind = h => h >= 100 ? nf(h / 100, h < 1000 ? 1 : 0) + ' km²' : h >= 1 ? nf(h, 1) + ' ha' : nf(Math.max(1, Math.round(h * 1000) * 10)) + ' m²';
 /** Võrdlus, mida on lihtne ette kujutada: jalgpalliväljak on 105 × 68 m. */
 const vordlus = h => { const v = h / .714; return h >= 300 ? '' : v >= 1.5 ? `about ${nf(Math.round(v))} football pitches` : v >= .7 ? 'about one football pitch' : v >= .3 ? 'about half a football pitch' : h >= .04 ? 'about the size of a large garden' : 'about the size of a tennis court'; };
-const alusta1 = () => { const E = D.filter(s => !s.o), K = D.filter(s => s.o === 1); $('info').innerHTML = `<div class="fakt"><b>${nf(E.length)}</b><p>islands and islets are in the Estonian environmental register. Of these, ${nf(E.filter(s => s.n).length)} have a name.</p></div><div class="fakt"><b>${nf(K.length)}</b><p>lost islands are on the map. They have gone under water or been washed away.</p></div><div class="kiibid" id="naited"><button type="button" data-k="juhu">Random island</button>${[['Largest unnamed', E.filter(s => !s.n)[0]], ['Northernmost', E.reduce((a, b) => b.y > a.y ? b : a)], ['Smallest with a name', E.filter(s => s.n && s.h).at(-1)], ['Kihnu', D.find(s => s.n === 'Kihnu saar')], ['Naissaar', D.find(s => s.n === 'Naissaar')]].filter(r => r[1]).map(([t, s]) => `<button type="button" data-i="${s.i}">${t}</button>`).join('')}</div>`; };
+const alusta1 = () => { const E = D.filter(s => !s.o), K = D.filter(s => s.o === 1); $('info').innerHTML = `<div class="fakt"><b>${nf(E.length)}</b><p>sea islands and islets are in the Estonian environmental register. Lake islands such as Piirissaar are not included. Of these, ${nf(E.filter(s => s.n).length)} have a name.</p></div><div class="fakt"><b>${nf(K.length)}</b><p>lost islands are on the map. They have gone under water or been washed away.</p></div><div class="kiibid" id="naited"><button type="button" data-k="juhu">Random island</button>${[['Largest unnamed', E.filter(s => !s.n)[0]], ['Northernmost', E.reduce((a, b) => b.y > a.y ? b : a)], ['Smallest with a name', E.filter(s => s.n && s.h).at(-1)], ['Kihnu', D.find(s => s.n === 'Kihnu saar')], ['Naissaar', D.find(s => s.n === 'Naissaar')]].filter(r => r[1]).map(([t, s]) => `<button type="button" data-i="${s.i}">${t}</button>`).join('')}</div>`; };
 const lahimad = (k, n, v) => D.filter(s => !s.o && s !== v).map(s => [Math.hypot(s.x - k.x, s.y - k.y), s]).sort((a, b) => a[0] - b[0]).slice(0, n);
 const kohad = L => `<ul class="kohad">${L.map(([d, s]) => `<li><button type="button" data-i="${s.i}"><b>${esc(nimi(s))}</b><small>${[s.h && pind(s.h), s.k].filter(Boolean).map(esc).join(', ')}</small><u>${vm(d)}</u></button></li>`).join('')}</ul>`;
 function naita(s, lend = true) {
-  valitud = s; kodu = null; const nr = ++jrk; history.replaceState(null, '', '#' + s.i); $('pealkiri').textContent = nimi(s); $('alapealkiri').textContent = [s.r && 'group: ' + s.r, s.m && 'also ' + s.m, s.k].filter(Boolean).join(', ');
+  valitud = s; kodu = null; const nr = ++jrk; ajalukku('#' + s.i); $('pealkiri').textContent = nimi(s); $('alapealkiri').textContent = [s.r && 'group: ' + s.r, s.m && 'also ' + s.m, s.k].filter(Boolean).join(', ');
   const v = s.h && vordlus(s.h), koht = s.o ? 0 : D.filter(z => !z.o && z.h > s.h).length + 1;
-  $('info').innerHTML = (s.o ? `<div class="rohk"><p style="margin:0"><strong>${['', 'This island no longer exists.', 'This island has joined another island.', 'This island has joined the mainland.'][s.o]}</strong></p></div>` : '')
-    + (s.t ? `<p class="lugu">${esc(s.t)}</p>` : '') + (s.h ? `<div class="fakt"><b>${pind(s.h)}</b><p>${s.o ? 'was the size of the island in the register' : `Rank by size among Estonian islands: ${nf(koht)}.`}${v ? (s.o ? ', ' : ' It is ') + v + '.' : s.o ? '.' : ''}</p></div>` : '')
+  $('info').innerHTML = tagasiNool(koht0?.t || 'All islands') + (s.o ? `<div class="rohk"><p style="margin:0"><strong>${['', 'This island no longer exists.', 'This island has joined another island.', 'This island has joined the mainland.'][s.o]}</strong></p></div>` : '')
+    + (s.t ? `<p class="lugu" lang="et">${esc(s.t)}</p>` : '') + (s.h ? `<div class="fakt"><b>${pind(s.h)}</b><p>${s.o ? 'was the size of the island in the register' : `Rank by size among Estonian islands: ${nf(koht)}.`}${v ? (s.o ? ', ' : ' It is ') + v + '.' : s.o ? '.' : ''}</p></div>` : '')
     + (s.g && !(s.h > 5000) ? `<div class="fakt"><b>${nf(s.g, 1)} m</b><p>above sea level is the highest point of the island.</p></div>` : '') + (!s.t && !s.o ? '<p class="mut">The register has no description of this island.</p>' : '') + `<h2>Nearest islands</h2>${kohad(lahimad(s, 5, s))}`;
   document.querySelector('.sisu').scrollTop = 0; margi(lend); if (!s.o && s.h < 5000) piir(s, nr); else if (m) allikas(m, 'piir', FC([]));
 }
@@ -30,17 +30,18 @@ function margi(lend) {
 }
 /** Aadressi juures näitab lähimaid saari nimekirjana ja kaardil. */
 function umbrus(k) {
-  kodu = k; valitud = null; ++jrk; history.replaceState(null, '', '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); const L = lahimad(k, 10), nimega = lahimad(k, 400).find(([, s]) => s.n); $('pealkiri').textContent = k.t;
-  $('alapealkiri').textContent = nimega ? `Nearest named island: ${nimega[1].n}, ${vm(nimega[0])}.` : 'Nearest islands.'; $('info').innerHTML = `<h2>Nearest islands</h2>${kohad(L)}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return; allikas(m, 'piir', FC([]));
-  const P = [[k.x, k.y], ...L.slice(0, 4).map(([, s]) => [s.x, s.y])], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 });
+  kodu = koht0 = k; valitud = null; ++jrk; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); const koik = lahimad(k, D.length), N = koik.filter(([, s]) => s.n).slice(0, 6), L = koik.slice(0, 5), nimega = N[0]; $('pealkiri').textContent = k.t;
+  $('alapealkiri').textContent = nimega ? `Nearest named island: ${nimega[1].n}, ${vm(nimega[0])}.` : 'Nearest islands.'; $('info').innerHTML = `${tagasiNool('All islands')}<h2>Nearest named islands</h2>${kohad(N)}${L.some(([, s]) => !s.n) ? `<h2>Closest of all</h2>${kohad(L)}` : ''}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return; allikas(m, 'piir', FC([]));
+  const P = [[k.x, k.y], ...N.slice(0, 3).map(([, s]) => [s.x, s.y])], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 });
 }
 (async () => {
   try { D = (await hangi('saared.json')).map(([i, x, y, h, n, r, mu, g, k, t, o]) => ({ i, x, y, h, n, r, m: mu, g, k, t, o })); } catch (e) { return viga($('info'), e); } alusta1();
   const otsi = async q => { const n = lame(q), O = D.filter(s => lame(`${s.n} ${s.m} ${s.r}`).includes(n)).sort((a, b) => lame(b.n).startsWith(n) - lame(a.n).startsWith(n) || a.o - b.o || (b.h || 0) - (a.h || 0)).slice(0, 6).map(s => ({ t: nimi(s), pikk: [s.r, s.o && SILT[s.o], s.k].filter(Boolean).join(', '), s })); return [...O, ...(await aadressid(q).catch(e => { if (!O.length) throw e; return []; })).slice(0, 5)]; };
-  kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.s) naita(k.s); else umbrus(k); });
+  const algusse = algvaade(), algusesse = () => { kodu = valitud = null; ++jrk; margi(); if (m) allikas(m, 'piir', FC([])); algusse(m); }, saar = i => { const s = D.find(s => s.i === +i); if (s) { kirjuta(nimi(s)); naita(s); } return s; };
+  kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.s) { koht0 = null; naita(k.s); } else umbrus(k); }, algusesse); ajalugu.taasta = h => /^\d+$/.test(h) && saar(h);
   const juhu = () => { const L = D.filter(s => s.t && s.n); return L[Math.floor(Math.random() * L.length)]; };
-  $('info').onclick = e => { const b = e.target.closest('[data-i], [data-k]'); if (!b) return; const s = b.dataset.k ? juhu() : D.find(s => s.i === +b.dataset.i); jataKoht(); kirjuta(nimi(s)); naita(s); };
-  const h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); umbrus({ t: h[0], x: +h[1], y: +h[2] }); } else if (h[0]) { const s = D.find(s => s.i === +h[0]); if (s) { kirjuta(nimi(s)); naita(s); } }
+  $('info').onclick = e => { const b = e.target.closest('[data-i], [data-k], .tagasi'); if (!b) return; if (b.matches('.tagasi')) { if (koht0 && valitud) { kirjuta(koht0.t); return umbrus(koht0); } kirjuta(''); ajalukku(location.pathname); return algusesse(); } const s = b.dataset.k ? juhu() : D.find(s => s.i === +b.dataset.i); jataKoht(); kirjuta(nimi(s)); naita(s); };
+  const h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); umbrus({ t: h[0], x: +h[1], y: +h[2] }); } else if (h[0]) saar(h[0]);
   meenuta(k => { kirjuta(k.t); umbrus(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); umbrus(k); });
   m = await avaKaart({ asukoht: siit }); allikas(m, 'piir', FC([])); allikas(m, 'saared', FC(D.map(s => punkt(s.x, s.y, { i: s.i, o: s.o, n: s.n, h: s.h || .1 }))));

@@ -28,9 +28,9 @@ function vordlus() {
   return `<h2>Mis maksab kilovatt-tund?</h2><div class="rohk keri"><table class="hinnad"><thead><tr><th scope="col">Senti</th><th scope="col">22 kW</th><th scope="col">50 kW</th><th scope="col">150 kW</th></tr></thead><tbody>${R.sort((a, b) => jrk(a) - jrk(b)).map(([v, ...H]) => `<tr><th scope="row">${esc(v)}</th>${H.map(h => `<td>${h ? h.b ? vahemik(h, sent) : `${sent(h.a)}<small>öösel</small>` : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mut">Hind sõltub kellaajast ja kohast. Öösel on enamasti odavam. Ilma kontota võib laadimine olla kallim. Teiste võrkude hinda näeb nende äpis.</p>`;
 }
 function naita(r, lend = true) {
-  valitud = r; const h = hind(r), ll = LEST.ll(...r.xy), H = A.hinnad[r.v], k = { x: r.xy[0], y: r.xy[1] }; history.replaceState(null, '', `#${r.xy.join('-')}`);
+  valitud = r; const h = hind(r), ll = LEST.ll(...r.xy), H = A.hinnad[r.v], k = { x: r.xy[0], y: r.xy[1] }; ajalukku(`#${r.xy.join('-')}`);
   $('pealkiri').textContent = nimi(r); $('alapealkiri').textContent = [r.a, r.n && `${r.n} ${r.n === 1 ? 'laadimiskoht' : 'laadimiskohta'}`].filter(Boolean).join('. ');
-  $('info').innerHTML = `<button type="button" class="tagasi" id="tagasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${kodu ? esc(kodu.t) : 'Kõik laadijad'}</button><div class="rohk">${h ? `<p style="margin:0"><strong class="suurarv">${summa(h)}</strong><br>maksab siin ${kogus} kWh.${h.k ? ` Ilma kontota ${eur(h.k * kogus)} €.` : ''}</p>` : `<p style="margin:0">${r.v ? 'Selle võrgu hinda meil ei ole. Vaata seda võrgu äpist.' : 'Me ei tea, kelle laadija see on. Hind ja äpp on kirjas laadija peal.'}</p>`}</div>${h ? kogused() : ''}`
+  $('info').innerHTML = `${tagasiNool(kodu ? kodu.t : 'Kõik laadijad', ' id="tagasi"')}<div class="rohk">${h ? `<p style="margin:0"><strong class="suurarv">${summa(h)}</strong><br>maksab siin ${kogus} kWh.${h.k ? ` Ilma kontota ${eur(h.k * kogus)} €.` : ''}</p>` : `<p style="margin:0">${r.v ? 'Selle võrgu hinda meil ei ole. Vaata seda võrgu äpist.' : 'Me ei tea, kelle laadija see on. Hind ja äpp on kirjas laadija peal.'}</p>`}</div>${h ? kogused() : ''}`
     + (r.k ? '<p><strong>Ainult klientidele.</strong> Selle laadija kasutamiseks pead olema koha klient.</p>' : '')
     + (r.p.length ? `<h2>Pistikud</h2><div class="rohk keri"><table class="hinnad"><tbody>${r.p.map(([n, w]) => `<tr><th scope="row">${n}</th><td>${w ? w + ' kW' : '–'}</td><td>${h ? hinnaTekst(hind(r, w || (n === 'Type 2' ? 22 : 0))) : ''}</td></tr>`).join('')}</tbody></table></div>` : r.kw ? `<p>Võimsus kuni ${r.kw} kW.</p>` : '<p class="mut">Pistikuid ja võimsust ei ole kaardil kirjas.</p>')
     + `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${ll[1].toFixed(6)},${ll[0].toFixed(6)}" target="_blank" rel="noopener">${NOOL}Juhata kohale</a></div>`
@@ -43,7 +43,7 @@ function margi(lend) {
 }
 /** Aadressi juures: lähimad laadijad, nende seast odavaim, ja kodus laadimine. */
 function umbrus(k, vaade = true) {
-  kodu = k; valitud = null; history.replaceState(null, '', '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); const L = lahimad(k, 6), O = D.filter(r => sobib(r) && hind(r)?.b && kwOn(r) && kaugus(k, r) < KAUGE).map(r => [kaugus(k, r), r]).sort((a, b) => hind(a[1]).b - hind(b[1]).b || a[0] - b[0])[0];
+  kodu = k; valitud = null; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); const L = lahimad(k, 6), O = D.filter(r => sobib(r) && hind(r)?.b && kwOn(r) && kaugus(k, r) < KAUGE).map(r => [kaugus(k, r), r]).sort((a, b) => hind(a[1]).b - hind(b[1]).b || a[0] - b[0])[0];
   $('pealkiri').textContent = k.t; $('alapealkiri').textContent = L.length ? `Lähim laadija on ${vm(L[0][0])} kaugusel.` : 'Sellise valikuga laadijaid ei ole.'; $('valik').hidden = false;
   $('info').innerHTML = (L.length ? `<h2>Lähimad laadijad</h2>${kohad(L)}` : '') + (O && O[1] !== L[0][1] ? `<h2>Odavaim kuni 15 km kaugusel</h2>${kohad([O], false)}` : '') + kodus() + vordlus(); document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m || !vaade) return;
   const P = [[k.x, k.y], ...L.slice(0, 4).map(([, r]) => r.xy)], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 14.5, duration: rahulik.matches ? 0 : 700 });
@@ -63,12 +63,13 @@ function valikud() {
 (async () => {
   try { [A, B] = await Promise.all([andmed('laadimine'), andmed('elekter').catch(() => null)]); } catch (e) { return viga($('info'), e); } D = A.read;
   $('seis').textContent = `Andmed uuendatud ${kp(A.seis)}.`; $('hinnalehed').innerHTML = Object.entries(A.hinnad).map(([v, h]) => `<a href="${h.url}" target="_blank" rel="noopener">${esc(v)}</a>`).join(', '); valikud(); algus();
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); umbrus(k); }); $('otsi').parentNode.querySelector('.tyhjaks').addEventListener('click', () => { kodu = null; algus(); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); umbrus(k); }, () => { kodu = null; algus(); });
   $('info').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) return naita(D[+b.dataset.i]); if (b.id === 'tagasi') { if (kodu) return umbrus(kodu); history.replaceState(null, '', location.pathname); return algus(); }
+    const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) return naita(D[+b.dataset.i]); if (b.id === 'tagasi') { if (kodu) return umbrus(kodu); ajalukku(location.pathname); return algus(); }
     if (b.dataset.n) { kogus = +b.dataset.n; const s = document.querySelector('.sisu'), y = s.scrollTop; uuesti(); s.scrollTop = y; document.querySelector(`#kogused [data-n="${kogus}"]`)?.focus({ preventScroll: true }); }
   };
-  const h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); umbrus({ t: h[0], x: +h[1], y: +h[2] }); } else { const r = D.find(r => r.xy.join('-') === h[0]); if (r) naita(r); }
+  const laadija = t => { const r = D.find(r => r.xy.join('-') === t); if (r) naita(r); return r; }, h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); umbrus({ t: h[0], x: +h[1], y: +h[2] }); } else laadija(h[0]);
+  ajalugu.taasta = laadija;
   meenuta(k => { kirjuta(k.t); umbrus(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); umbrus(k); });
   m = await avaKaart({ asukoht: siit }); allikas(m, 'laadijad', punktid());

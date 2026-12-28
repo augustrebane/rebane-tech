@@ -2,6 +2,18 @@
    ID on Analyticsi mõõtmistunnus (G-…); see ei ole saladus. Tühi ID = midagi ei küsita ega loeta.
    Lehe aadressist saadame ainult tee: aadressi lõpus (#…) võib olla inimese kodu. Mängus ja Pootsmani lehel seda faili ei ole. */
 document.head.append(Object.assign(document.createElement('script'), { src: '/tagasiside/seaded.js' })); // tagasiside nupp; vormi kood laaditakse ainult siis, kui andmebaas on ühendatud
+/* iOS enne versiooni 17.5 ei tunne värvipaari light-dark(hele, tume): kirjutame stiili kõrvale sama stiili, kus on ainult praegune värv. */
+(() => {
+  const P = 'light-' + 'dark(', mq = matchMedia('(prefers-color-scheme: dark)'), omad = new Map(); if (window.CSS && CSS.supports && CSS.supports('color', P + '#000,#fff)')) return;
+  const vali = css => {
+    const s = getComputedStyle(document.body).colorScheme || '', tume = /dark/.test(s) && (!/light/.test(s) || mq.matches); let o = '', i = 0;
+    for (let a; (a = css.indexOf(P, i)) >= 0;) { let j = a + P.length, d = 0, koma = 0; for (; j < css.length && (d || css[j] !== ')'); j++) { if (css[j] === '(') d++; else if (css[j] === ')') d--; else if (css[j] === ',' && !d) koma = j; } o += css.slice(i, a) + (tume ? css.slice(koma + 1, j) : css.slice(a + P.length, koma)); i = j + 1; }
+    return o + css.slice(i);
+  };
+  const lisa = async e => { if (omad.has(e) || e.dataset.vana) return; omad.set(e, null); const css = e.tagName === 'STYLE' ? e.textContent : await fetch(e.href).then(r => r.text()).catch(() => ''); if (!css.includes(P)) return; const st = document.createElement('style'); st.dataset.vana = '1'; st.textContent = vali(css); omad.set(e, [css, st]); e.after(st); };
+  const koik = () => document.querySelectorAll('style, link[rel=stylesheet]').forEach(lisa); koik(); new MutationObserver(koik).observe(document.documentElement, { childList: true, subtree: true });
+  mq.addEventListener?.('change', () => { for (const x of omad.values()) if (x) x[1].textContent = vali(x[0]); });
+})();
 (() => {
   const ID = 'G-NJND8958W7', VOTI = 'moot';
   const id = location.hostname === 'rebane.tech' ? ID : window.MOOT_ID || ''; if (!id) return;
@@ -38,8 +50,10 @@ document.head.append(Object.assign(document.createElement('script'), { src: '/ta
 .moot div { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; } .moot button { min-height:48px; padding:0 14px; border:0; border-radius:14px; font:700 1rem Bricolage, system-ui, sans-serif; color:inherit; background:light-dark(#e3e9eb,rgba(223,230,245,.16)); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .moot :focus-visible { outline:3px solid light-dark(#0068bd,#5aa9f2); outline-offset:2px; } @media (hover:hover) { .moot button:hover { background:light-dark(#d5dee1,rgba(223,230,245,.26)); } }
 @media (min-width:700px) { .moot { left:auto; right:20px; bottom:44px; margin:0; } }
+@media (max-width:699px) and (max-height:700px) { .moot { left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom, 0px) + 8px); padding:12px 14px; } .moot h2 { margin-bottom:2px; font-size:1.0625rem; } .moot p { font-size:.875rem; line-height:1.35; } .moot div { margin-top:10px; } .moot button { min-height:44px; } } /* madal ekraan: otsing jääb teate kohale näha */
+@media (max-width:899px) { .moot.kaardil { z-index:5; top:calc(env(safe-area-inset-top, 0px) + 72px); bottom:auto; } } /* kaardil jääb vastus all lehel näha */
 @keyframes moot-tule { from { opacity:0; transform:translateY(24px); } } @media (prefers-reduced-motion:reduce) { .moot { animation:none; } }`;
-    const k = document.createElement('section'); k.className = 'moot'; k.setAttribute('aria-label', T('Külastuste lugemine', 'Visit statistics'));
+    const k = document.createElement('section'); k.className = document.getElementById('kaart') ? 'moot kaardil' : 'moot'; k.setAttribute('aria-label', T('Külastuste lugemine', 'Visit statistics'));
     k.innerHTML = `<h2>${T('Kas tohin külastusi lugeda?', 'May I count visits?')}</h2><p>${T('Siis näen, millised lehed on kasulikud. Loeb Google Analytics. Sinu otsitud aadressi sinna ei saada.', 'It shows me which pages are useful. Google Analytics does the counting. The address you search for is not sent.')} <a href="${PRIV}">${T('Loe lähemalt', 'Read more')}</a></p><div><button type="button" data-v="0">${T('Ei luba', 'No')}</button><button type="button" data-v="1">${T('Luban', 'Yes')}</button></div>`;
     for (const e of ['pointerdown', 'mousedown', 'touchstart', 'touchmove', 'wheel', 'click']) k.addEventListener(e, x => x.stopPropagation(), { passive: true });      // avalehe rebane ja kaart selle all ei reageeri
     for (const b of k.querySelectorAll('button')) b.addEventListener('click', () => { k.remove(); st.remove(); vali(b.dataset.v); });

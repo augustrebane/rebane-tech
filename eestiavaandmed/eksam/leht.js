@@ -18,6 +18,6 @@ andmed('eksam').then(a => {
   D = a.read; $('periood').textContent = `B-kategooria sõidueksamid, ${kuu(a.alates)} kuni ${kuu(a.kuni)}.`; $('seis').textContent = `Uuendatud ${kp(a.seis)}.`;
   $('kool').innerHTML = '<option value="">Kõik autokoolid</option>' + [...new Set(D.map(x => x.k).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'et')).map(k => `<option>${esc(k)}</option>`).join('');
   $('kool').onchange = e => { kool = e.target.value; joonista(); };
-  $('teed').onclick = e => { const b = e.target.closest('button'); if (b) { buroo = b.dataset.b; joonista(); [...$('teed').children].find(x => x.dataset.b === buroo)?.focus({ preventScroll: true }); } };
+  $('teed').onclick = e => { const b = e.target.closest('button'); if (b) { buroo = b.dataset.b; joonista(); [...$('teed').children].find(x => x.dataset.b === buroo)?.focus({ preventScroll: true }); const v = $('vigadeh'); if (v.getBoundingClientRect().top > innerHeight - 160) v.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); /* telefonis on vastus nimekirja all */ } };
   joonista();
 }).catch(e => { for (const x of document.querySelectorAll('.kaks, .pais .rida, .seletus')) x.hidden = true; viga($('teed'), e); });

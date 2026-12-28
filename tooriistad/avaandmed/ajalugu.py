@@ -590,7 +590,7 @@ def raudteed():
         for j in range(0, len(p), 4):
             if p[j + 2] == li:
                 L = L or json.load(open(os.path.join(B, 'lood', ruut + '.json'), encoding='utf-8'))
-                _, n, k, s, lugu, mark = (L[j // 4] + [''] * 6)[:6]
+                _, n, k, s, lugu, mark = [v.replace('raudtejaam', 'raudteejaam') if isinstance(v, str) else v for v in (L[j // 4] + [''] * 6)[:6]]
                 r = 1 if re.search('veetorn', n, re.I) else 3 if re.search('pumbajaam', n, re.I) else 0 if re.search('jaam|peatus', n, re.I) else 2 if re.search('sild|tamm|truup|viadukt', n, re.I) else 3
                 K.append([cx + p[j], cy + p[j + 1], r, n[:1].upper() + n[1:], k, {a: b for a, b in {'t': lugu, 'o': mark, 's': s}.items() if b and not re.fullmatch(r'V(t|aata)\.? ?fotot?\.?', str(b))}])
     for i, (n, S) in enumerate(LIINID):

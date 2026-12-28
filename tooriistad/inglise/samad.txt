@@ -57,3 +57,18 @@ lõigud
 joon ohuke
 tänased
 äär
+rebane
+\.tech
+rebane\.tech
+\(prefers-reduced-motion: reduce\)
+auto|smooth|start
+(andmed\/)?kokku\.json
+NASA Global Imagery Browse Services \(GIBS\)
+GBIF\.org
+EOD – eBird Observation Dataset
+iNaturalist
+NABU\|naturgucker
+EMODnet Bathymetry
+NASA Black Marble
+^kaardid portreed$
+^tutvustus klaas inimeselugu$

@@ -54,7 +54,7 @@
       <label class="ts-vali" for="ts-epost">${T('E-post', 'E-mail')} <small>${T('ei ole kohustuslik, ainult vastamiseks', 'optional, only for a reply')}</small></label><input type="email" id="ts-epost" autocomplete="email" maxlength="120" value="${esc(m?.e || '')}" aria-describedby="ts-epostiviga"><p class="ts-veateade" id="ts-epostiviga" role="alert" hidden></p>
       <div class="ts-mesi" aria-hidden="true"><label>${T('Jäta tühjaks', 'Leave empty')}<input type="text" name="veebileht" tabindex="-1" autocomplete="off"></label></div>
       <details><summary>${T('Mis veel kaasa läheb', 'What else is sent')}</summary><ul><li>${esc(location.pathname)}</li><li>${esc(seade())}</li>${vead.map(v => `<li>${T('Lehe viga', 'Page error')}: ${esc(v)}</li>`).join('')}</ul></details>
-      <button type="submit" class="ts-saada">${T('Saada', 'Send')}</button><p class="mut">${T('Teadet näeb ainult lehe omanik.', 'Only the owner of the site sees it.')} <a href="/privaatsus/${en ? 'en.html' : ''}#tagasiside" target="_blank">${T('Loe lähemalt', 'Read more')}</a>.</p></form>`;
+      <button type="submit" class="ts-saada">${T('Saada', 'Send')}</button><p class="mut">${T('Teadet näeb lehe omanik.', 'The owner of the site sees it.')} <a href="/privaatsus/${en ? 'en.html' : ''}#tagasiside" target="_blank">${T('Loe lähemalt', 'Read more')}</a>.</p></form>`;
     document.body.append(kast); kysimus(); q('form').addEventListener('submit', saada); kast.addEventListener('click', vajutus); q('input[type=file]').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) failist(f); }); katmine();
     for (const s of ['pointerdown', 'touchstart', 'touchmove', 'wheel']) kast.addEventListener(s, e => e.stopPropagation(), { passive: true });
     kast.addEventListener('input', () => { mustand({ l: liik, t: q('textarea')?.value, e: q('#ts-epost')?.value }); halb('#ts-tekst', '#ts-viga'); halb('#ts-epost', '#ts-epostiviga'); }); kast.showModal(); kast.focus();
@@ -92,9 +92,9 @@
     e.preventDefault(); const t = q('textarea').value.trim(), post = q('#ts-epost').value.trim(), n = q('.ts-saada'), ei = j => { halb('#ts-tekst', '#ts-viga', j); q('#ts-viga').scrollIntoView({ block: 'nearest' }); }; halb('#ts-epost', '#ts-epostiviga');
     if (t.length < 5) { ei(T('Kirjuta paari sõnaga, mis on lahti.', 'Please describe it in a few words.')); return q('textarea').focus(); } halb('#ts-tekst', '#ts-viga');
     if (post && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(post)) { halb('#ts-epost', '#ts-epostiviga', T('Kontrolli e-posti aadressi või jäta see tühjaks.', 'Check the e-mail address or leave it empty.')); return q('#ts-epost').focus(); }
-    if (q('[name=veebileht]').value || Date.now() - avatud < 2500) return aitah(); // robot täidab peidetud välja või saadab kohe
+    if (q('[name=veebileht]').value) return aitah(); // robot täidab peidetud välja
     const A = ajad(); if (A.length >= 5) return ei(T('Saatsid tunni jooksul juba viis teadet. Proovi hiljem uuesti.', 'You have sent five messages in an hour. Try again later.'));
-    n.disabled = true; n.textContent = T('Saadan …', 'Sending …');
+    n.disabled = true; n.textContent = T('Saadan …', 'Sending …'); await new Promise(r => setTimeout(r, Math.max(0, avatud + 2500 - Date.now())));
     try {
       const u = pilt ? andmed() : '', kaart = q('#ts-koht')?.checked ? koht().slice(0, 160) : '', paev = Math.floor(Date.now() / 864e5), id = [...crypto.getRandomValues(new Uint8Array(20))].map(b => (b % 36).toString(36)).join('');
       const m = { ['teated/' + id]: { liik, tekst: t.slice(0, PIKIM), epost: post, leht: location.pathname.slice(0, 200), koht: kaart, seade: seade(), vead: vead.join('\n').slice(0, 1500), keel: en ? 'en' : 'et', pilt: !!u, seis: 'uus', aeg: { '.sv': 'timestamp' }, paev }, [`loendur/${paev}/n`]: { '.sv': { increment: 1 } }, [`loendur/${paev}/viimane`]: id, ...(u ? { ['pildid/' + id]: u } : {}) };
@@ -106,8 +106,8 @@
 
   /* ---------- Nupp ---------- */
   document.addEventListener('click', e => { if (e.target.closest?.('[data-tagasiside]')) { e.preventDefault(); ava(); } });
-  const tee = (kl, tekst) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tsnupp ' + kl; b.dataset.tagasiside = ''; b.title = T('Teata veast või paku mõte', 'Report a problem or share an idea'); b.setAttribute('aria-label', b.title); b.innerHTML = svg(IK.mull) + (tekst ? `<span>${T('Anna teada', 'Feedback')}</span>` : ''); return b; };
-  if (KAARDIL) { let n = 0; const pane = () => { const k = document.querySelector('.maplibregl-ctrl-top-right'); if (!k?.children.length) { if (n++ < 60) setTimeout(pane, 400); return; } nupp = tee('maplibregl-ctrl'); k.append(nupp); if (vead.length) nupp.classList.add('viga'); }; setTimeout(pane, 600); }
+  const tee = (kl, tekst) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tsnupp ' + kl; b.dataset.tagasiside = ''; b.title = T('Teata veast või paku mõte', 'Report a problem or share an idea'); b.setAttribute('aria-label', `${T('Anna teada', 'Feedback')}: ${b.title[0].toLowerCase()}${b.title.slice(1)}`); b.innerHTML = svg(IK.mull) + (tekst ? `<span>${T('Anna teada', 'Feedback')}</span>` : ''); return b; };
+  if (KAARDIL) { let n = 0; const pane = () => { const k = [...document.querySelectorAll('#kaart .maplibregl-ctrl-top-right')].find(e => e.children.length); if (!k) { if (n++ < 60) setTimeout(pane, 400); return; } nupp = tee('maplibregl-ctrl'); k.append(nupp); if (vead.length) nupp.classList.add('viga'); }; setTimeout(pane, 600); }
   else if (document.querySelector('.minust')) document.querySelector('.minust').insertAdjacentHTML('beforeend', `<p><a href="#" data-tagasiside style="display:inline;padding:0;border:0;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:3px">${T('Teata veast või paku mõte', 'Report a problem or share an idea')}</a></p>`);
   else { nupp = tee('lahtine', true); document.body.append(nupp); }
 })();

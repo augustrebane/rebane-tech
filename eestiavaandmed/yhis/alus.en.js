@@ -1,5 +1,10 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Ühised abid kõigile avaandmete lehtedele
+// Vanem iPhone ei tunne neid kahte käsku
+AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+AbortSignal.any ??= L => { const c = new AbortController(), katki = () => c.abort(); for (const s of L) if (s.aborted) katki(); else s.addEventListener('abort', katki, { once: true }); return c.signal; };
+// Poolik link (jagamisel lõigati lõpp ära) ei tohi lehte peatada
+try { decodeURIComponent(location.hash); } catch { let h = location.hash.replace(/(%[0-9a-f]{0,2})+$/i, ''); try { decodeURIComponent(h); } catch { h = ''; } history.replaceState(null, '', location.pathname + location.search + h); }
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = (n, d = 0) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: d });
@@ -22,7 +27,8 @@ function libista(svg, vali) {
 
 // Andmed uuenevad harul „avaandmed"; kui sealt ei saa, siis lehe enda koopia
 const VARSKE = 'https://raw.githubusercontent.com/augustrebane/rebane-tech/avaandmed/', malu = {};
-const hangi = async (url, ms) => { const r = await fetch(url, ms ? { signal: AbortSignal.timeout(ms) } : {}); if (!r.ok) throw Error(url); return r.json(); };
+/** `ms` on aeg vastuse alguseni: kui andmed juba tulevad, siis aeglast võrku ei katkestata. */
+const hangi = async (url, ms) => { const c = new AbortController(), t = ms && setTimeout(() => c.abort(), ms); let r; try { r = await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); } if (!r.ok) throw Error(url); return r.json(); };
 const andmed = n => malu[n] ??= (location.hostname === 'rebane.tech' ? hangi(`${VARSKE}${n}.json`, 5000) : Promise.reject()).catch(() => hangi(`../andmed/${n}.json`)).catch(e => { delete malu[n]; throw e; });
 
 // Aadressid: Maa- ja Ruumiameti In-ADS
@@ -38,6 +44,18 @@ const loeKoht = s => { try { const k = JSON.parse(window[s].getItem('koht')); re
 const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = !!$('r-kaardid');
 const jataKoht = (k, oma) => { for (const s of oma ? ['sessionStorage', 'localStorage'] : ['sessionStorage']) try { k ? window[s].setItem('koht', JSON.stringify(k)) : window[s].removeItem('koht'); } catch { /* salvestus keelatud */ } };
 
+/* Koht aadressiribal. Uus koht läheb brauseri ajalukku: telefoni tagasinupp viib eelmise koha juurde, mitte lehelt ära. Sama koha muu seis (aeg, kiht) ainult asendab aadressi. */
+const kohaTunnus = h => { let s = h.replace(/^[^#]*#?/, ''); try { s = decodeURIComponent(s); } catch { /* vigane link */ } return s.split('|').slice(0, ajalugu.osi).join('|').replace(/^\|+$/, ''); };
+/** `osi`: mitu osa aadressist teeb koha; `taasta(k)`: lehe enda tagasitee, kui aadressis ei ole punkti `#nimi|x|y`; `algus()`: lehe algvaade. */
+const ajalugu = { osi: 3, on: false, koht: '', kohad: new Map(), taasta: null, algus: null, vali: null };
+/** Kas koht on valitud: siis ei ole nuppu „Näita minu ümbrust" enam vaja. */
+const onKoht = k => { document.body.classList.toggle('kohaga', !!k); if (k?.x) ajalugu.kohad.set(kohaTunnus(kohaAadress(k)), k); }, kohaAadress = k => '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'));
+ajalugu.koht = kohaTunnus(location.hash);
+const ajalukku = aadress => { const uus = kohaTunnus(aadress); history[uus !== ajalugu.koht && navigator.userActivation?.hasBeenActive !== false ? 'pushState' : 'replaceState'](null, '', aadress); ajalugu.on = true; ajalugu.koht = uus; onKoht(!!uus); };
+addEventListener('popstate', () => {
+  const uus = kohaTunnus(location.hash); if (uus === ajalugu.koht || !ajalugu.on && !(ajalugu.vali && lingiKoht())) return; ajalugu.on = true; ajalugu.koht = uus; onKoht(!!uus); if (ajalugu.taasta?.(uus)) return; const k = uus && (ajalugu.kohad.get(uus) || lingiKoht());
+  if (k && ajalugu.vali) ajalugu.vali(k); else if (!uus && ajalugu.algus) ajalugu.algus(); else { if (!uus) try { sessionStorage.setItem('algusesse', '1'); } catch { /* salvestus keelatud */ } location.reload(); }
+});
 /** Koht lingist `#nimi|x|y`: Eestis olev punkt, millel on nimi. */
 const lingiKoht = () => { let h; try { h = decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return null; } const t = (h[0] || '').trim(), x = +h[1], y = +h[2]; return t && t.length < 120 && h[3] !== 'kaev' && x > 36e4 && x < 75e4 && y > 637e4 && y < 664e4 ? { t, x, y } : null; };
 /** Jagatud lingi koht jääb meelde ainult selles vahekaardis, inimese enda aadressi see ei muuda. */
@@ -46,45 +64,59 @@ const votaLingist = () => { const k = lingiKoht(), o = omaKoht(); if (k) jataKoh
 const jagatud = !loendil && !document.referrer.startsWith(location.origin + '/') && !!lingiKoht();
 if (jagatud && performance.getEntriesByType('navigation')[0]?.type === 'navigate') votaLingist();
 
+/** Pärast valikut läheb fookus uuele pealkirjale: klaviatuuriga ja ekraanilugejaga on siis teada, et sisu vahetus. */
+const fookusesse = () => { const e = $('pealkiri'); if (e && !document.querySelector('dialog[open]')) { e.tabIndex = -1; e.focus({ preventScroll: true }); } };
+document.addEventListener('click', e => { if (e.detail === 0 && e.target.closest?.('.sisu button')) setTimeout(() => { if (document.activeElement === document.body) fookusesse(); }, 60); });
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
-function otsing(inp, ul, otsi, vali) {
+function otsing(inp, ul, otsi, vali, algus) {
   // Otsingu lõpus on alati rebane (avalehele); täidetud otsingus on selle ees tühjendamise nupp
   inp.insertAdjacentHTML('afterend', '<a class="reb" href="/en.html" aria-label="rebane.tech" title="rebane.tech"><img src="/favicon.svg" alt="" width="30" height="30"></a><button type="button" class="tyhjaks" aria-label="Clear search" title="Clear search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>');
+  const kuulda = document.createElement('p'); kuulda.className = 'peidus'; kuulda.setAttribute('role', 'status'); inp.parentNode.after(kuulda);
   let L = [], k = 0, viimane = inp.value, jrk = 0, aeg, leitud = '', kohe = false;
   const kast = inp.parentNode, lahti = () => !ul.hidden, kinni = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
   const joonista = teade => {
     ul.innerHTML = L.map((x, i) => `<li role="option" id="${ul.id}-${i}" aria-selected="${i === k}" data-i="${i}">${esc(x.t)}<small>${esc(x.pikk && x.pikk !== x.t ? x.pikk : '')}</small></li>`).join('') || `<li class="tyhi">${teade || 'Nothing found. Check the spelling.'}</li>`;
+    kuulda.textContent = L.length ? `${L.length} ${L.length === 1 ? 'vaste' : 'vastet'}` : teade || 'Nothing found. Check the spelling.';
     ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); if (L.length) inp.setAttribute('aria-activedescendant', `${ul.id}-${k}`);
   };
   const katki = () => { clearTimeout(aeg); ++jrk; kohe = false; };
-  const vota = i => { if (!L[i]) return; katki(); viimane = inp.value = L[i].t; kinni(); inp.blur(); if (L[i].kov && L[i].x) jataKoht(L[i], loendil || !omaKoht()); vali(L[i]); };
+  const vota = i => { if (!L[i]) return; katki(); viimane = inp.value = L[i].t; kinni(); inp.blur(); if (L[i].kov && L[i].x) jataKoht(L[i], loendil || !omaKoht()); if (L[i].x) onKoht(L[i]); const v = L[i]; kuulda.textContent = v.t; vali(v); if (document.activeElement === document.body) fookusesse(); };
   /** Otsib väljal oleva teksti järgi. Vasted jäävad lahti ka siis, kui telefon klaviatuuri sulgeb ja väli fookuse kaotab. */
   const kysi = async () => {
     clearTimeout(aeg); const q = inp.value.trim(), nr = ++jrk; if (q.length < 2) return kinni();
     const ootab = setTimeout(() => { if (nr === jrk) { L = []; joonista('Searching …'); } }, kohe ? 0 : 500);
     let R = [], teade; const vara = !kohe && q.length < 4; try { liigaVara = vara; const lubadus = otsi(q); liigaVara = false; R = await lubadus; teade = R.teade; } catch { teade = 'Search is not responding. Please try again soon.'; } clearTimeout(ootab);
-    if (nr !== jrk) return; if (vara && !R.length) return kinni(); L = R; k = 0; leitud = q; if (kohe && L.length) return vota(0); kohe = false; joonista(teade);
+    if (nr !== jrk) return; if (vara && !R.length) return kinni(); L = R; k = 0; leitud = q; if (kohe && L.length && (inp.dataset.koht === 'ei' || /\d/.test(q) || !L[0].kov || lame(L[0].t).startsWith(lame(q)))) return vota(0); /* „Otsi“ ei vali ise aadressi, mis ainult natuke sarnaneb */ kohe = false; joonista(teade);
   };
   inp.addEventListener('input', () => { katki(); const n = inp.value.trim().length; if (n < 2) return kinni(); aeg = setTimeout(kysi, n < 4 ? 220 : 500); });
   inp.addEventListener('focus', () => { inp.select(); if (inp.value !== viimane && !lahti()) kysi(); });
   inp.addEventListener('keydown', e => {
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && lahti() && L.length) { e.preventDefault(); k = (k + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length; joonista(); }
-    else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (inp.value === viimane && !lahti()) return inp.blur(); if (lahti() && L.length && leitud === inp.value.trim()) vota(k); else { kohe = true; kysi(); } }
+    else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (inp.value === viimane && !lahti()) { katki(); return inp.blur(); } if (lahti() && L.length && leitud === inp.value.trim()) vota(k); else { kohe = true; kysi(); } }
     else if (e.key === 'Escape') { katki(); kinni(); }
   });
   ul.addEventListener('mousedown', e => e.preventDefault());
   ul.addEventListener('click', e => { const l = e.target.closest('[data-i]'); if (l) vota(+l.dataset.i); });
-  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); if (inp.dataset.koht !== 'ei') jataKoht(null, loendil); if (location.hash) history.replaceState(null, '', location.pathname); inp.focus(); });
+  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); if (inp.dataset.koht !== 'ei') jataKoht(null, loendil); if (algus) { onKoht(); if (location.hash) ajalukku(location.pathname); algus(); } inp.focus(); });
   // Loend läheb kinni, kui vajutatakse mujale või liigutakse klaviatuuriga edasi
   document.addEventListener('pointerdown', e => { if (!kast.contains(e.target)) { katki(); kinni(); } });
   kast.addEventListener('focusout', e => { if (e.relatedTarget && !kast.contains(e.relatedTarget)) { katki(); kinni(); } });
   // Keegi jõudis kirjutada enne, kui andmed kohal olid: otsime selle kohe üles ega kirjuta meelde jäetud kohaga üle
   inp.kiire = document.activeElement === inp && inp.value.trim().length > 1; if (inp.kiire) { viimane = ''; aeg = setTimeout(kysi, 0); }
-  return t => { katki(); viimane = inp.value = t; kinni(); };
+  const kirjuta = t => { katki(); viimane = inp.value = t; kinni(); }; ajalugu.vali = k => { kirjuta(k.t); vali(k); }; if (algus) ajalugu.algus = () => { kirjuta(''); algus(); };
+  return kirjuta;
 }
-const viga = (el, e) => { console.error(e); el.innerHTML = '<p>Could not load the data. Check your connection and reload the page.</p>'; };
-// Telefonis kerib ülariba ise avatud leheni, muidu jääks see serva taha
-{ const riba = document.querySelector('.tee'), praegu = riba?.querySelector('[aria-current]'); if (praegu) riba.scrollLeft = praegu.offsetLeft + praegu.offsetWidth / 2 - riba.clientWidth / 2; }
+/** Avaandmete lehed märksõnade järgi, enim sobivad ees. Küsimuses ei loe täitesõnad; numbri või komaga otsing on aadress. */
+const TAITED = new Set('kus kas kes kui mis mida miks millal milline kuidas kust on ja või minu mina mulle mul meie sinu siin seal see selle oma koht lähim lähima lähedal palju mitu saab juures juurde the what where when how is my in of and near nearest'.split(' ').map(lame));
+const leheloend = juur => [...juur.querySelectorAll('.plaadid a')].map(a => ({ t: a.querySelector('h3').textContent, pikk: 'Page: ' + a.querySelector('small').textContent, href: a.getAttribute('href'), s: lame(a.querySelector('small').textContent + ' ' + a.querySelector('h3').textContent.replace('?', '') + ' ' + (a.dataset.otsi || '')).split(' ') }));
+const leiaLehed = (q, L) => { if (/[\d,]/.test(q)) return []; const S = lame(q).split(' ').filter(w => w.length > 2 && !TAITED.has(w)); return L.map(l => [l, S.filter(w => l.s.some(s => s.startsWith(w) || s.length > 4 && w.startsWith(s))).length]).filter(l => l[1]).sort((a, b) => b[1] - a[1]).map(l => l[0]); };
+/** Leht ilma oma otsinguta: riba otsib teisi avaandmete lehti. Loend tuleb koondlehelt siis, kui otsima hakatakse. */
+if ($('leheotsi')) {
+  const inp = $('leheotsi'), kodu = inp.parentNode.querySelector('a').href; let L; const lehed = () => L ??= fetch(kodu).then(r => { if (!r.ok) throw Error(kodu); return r.text(); }).then(t => leheloend(new DOMParser().parseFromString(t, 'text/html'))).catch(e => { L = null; throw e; });
+  inp.addEventListener('focus', () => lehed().catch(() => {}), { once: true });
+  otsing(inp, $('vasted'), async q => { const R = leiaLehed(q, await lehed()).slice(0, 7); if (!R.length) R.teade = 'There is no such page. Try another word.'; return R; }, x => { location.href = new URL(x.href, kodu).href; });
+}
+const viga = (el, e) => { console.error(e); document.body.classList.add('katki'); el.innerHTML = '<p>The data could not be loaded. Check your connection.</p><button type="button" class="nupp">Try again</button>'; el.querySelector('button').onclick = e => { e.stopPropagation(); location.reload(); }; };
 // Teine keel avaneb sama koha juures
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-keel]'); if (a) a.hash = location.hash; });
 /* Alla tõmmates värskendamine puuteekraanil, sama keerdus rebasesaba mis avalehel. Kaardil algab tõmme otsinguribalt või lehe sisust, kui see on üleval; kaarti ennast saab ikka lohistada. */

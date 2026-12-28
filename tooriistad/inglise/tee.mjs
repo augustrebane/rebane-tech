@@ -50,7 +50,7 @@ function tolgi(fail) {
   const kaitstud = KAITSE.map(b => { const i = src.indexOf(b); return [i, i + b.length]; }).filter(q => q[0] >= 0 && q[1] > q[0]);
   let uus = '', i = 0; const varjundus = nimi.endsWith('.js');
   for (const [p, t] of loigud(src, fail)) {
-    if (p < i) continue; let e = SONAD.get(t) ?? laused(t); if (e === undefined) { if (kahtlane(t) && !kaitstud.some(([a, b]) => p >= a && p < b)) puudu.push(nimi + ': ' + t); continue; }
+    if (p < i) continue; let e = SONAD.get(t) ?? laused(t); if (e === undefined) { if ((kahtlane(t) || /^eestiavaandmed.*\.html$/.test(nimi) && /[a-zõäöü]{3}/.test(t) && !SAMA.test(t)) && !kaitstud.some(([a, b]) => p >= a && p < b)) puudu.push(nimi + ': ' + t); continue; }
     SONAD.has(t) && kasutatud.add(t); const j = src[p - 1], sulg = src[p + t.length]; if (j === "'" && sulg === "'" || varjundus && e.includes("'") && uuringSulg(src, p) === "'") e = e.replace(/'/g, "\\'"); uus += src.slice(i, p) + e; i = p + t.length;
   }
   uus += src.slice(i);
@@ -63,7 +63,7 @@ function lingid(s, nimi) {
   if (nimi === 'index.html') s = s.replace('href="eestiavaandmed/"', 'href="eestiavaandmed/en.html"');
   else s = s.replace(new RegExp(`(["'\`])((?:\\.\\./)?(?:${S})/)(?=["'\`#])`, 'g'), '$1$2en.html').replace(/href="\.\.\/"/g, 'href="../en.html"').replace(/href="\/"/g, 'href="/en.html"').replace(/href="\/eestiavaandmed\/"/g, 'href="/eestiavaandmed/en.html"');
   s = s.replaceAll('../${s}/#', '../${s}/en.html#').replaceAll('data-keel href="en.html" hreflang="en" lang="en" title="In English">EN<', 'data-keel href="./" hreflang="et" lang="et" title="Eesti keeles">ET<');
-  return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|leht|kihid|taevas|hind|tana|otsing)\.js/g, '$1$2.en.js');
+  return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|viki|inimesed|leht|kihid|taevas|hind|tana|otsing)\.js/g, '$1$2.en.js');
 }
 const LINK = /(<link rel="alternate" hreflang="[^>]*>)+\n?/g;
 /** Otsimootorile: mis leht see on ja mille all ta on. Võtab kõik lehe enda pealkirjast ja kirjeldusest. */
@@ -89,7 +89,7 @@ function leht(fail) {
 }
 const js = f => fs.writeFileSync(f.replace(/\.js$/, '.en.js'), '// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.\n' + tolgi(f));
 leht(path.join(juur, 'index.html')); leht(path.join(AVA, 'index.html')); js(path.join(AVA, 'tana.js'));
-for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja']) js(path.join(AVA, 'yhis', f + '.js'));
+for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja', 'viki', 'inimesed']) js(path.join(AVA, 'yhis', f + '.js'));
 for (const d of LEHED) { leht(path.join(AVA, d, 'index.html')); for (const f of ['leht', 'kihid', 'taevas', 'hind', 'otsing']) if (fs.existsSync(path.join(AVA, d, f + '.js'))) js(path.join(AVA, d, f + '.js')); }
 if (process.env.PUUDU) fs.writeFileSync(process.env.PUUDU, JSON.stringify([...new Set(puudu)]));
 const vaba = [...SONAD.keys()].filter(k => !kasutatud.has(k)); if (process.argv.includes('-v')) console.log('KASUTAMATA\n' + vaba.join('\n'));

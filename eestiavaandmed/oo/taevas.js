@@ -30,6 +30,8 @@ function pimeAeg(t, la, lo, piir) {
 }
 /** Järgmine kuupäev, mil läheb jälle pimedaks (suvel). */
 const pimedusTuleb = (t, la, lo, piir) => { for (let i = 0; i < 200; i++) { const p = pimeAeg(t + i * 864e5, la, lo, piir); if (p && p.lopp - p.algus > TUND) return p; } return null; };
+/** Päikese tõus ja loojang ümber keskpäeva `t`: serv on silmapiiril (−0,833°). */
+const paevOn = (t, la, lo) => { const a = pimeAeg(t - 864e5, la, lo, -.833), b = pimeAeg(t, la, lo, -.833); return a && b ? { tous: a.lopp, loojang: b.algus, pikkus: b.algus - a.lopp } : null; };
 /** Millal kuu ajavahemikus tõuseb ja loojub: [{ t, touseb }]. */
 const kuuMuutus = (a, b, la, lo) => { const M = [], f = t => kuu(t, la, lo).korgus + .6 > 0; for (let t = a; t < b; t += 6e5) if (f(t) !== f(t + 6e5)) M.push({ t: t + 3e5, touseb: f(t + 6e5) }); return M; };
 

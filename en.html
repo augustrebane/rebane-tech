@@ -1328,7 +1328,7 @@ const REBANE = (() => {
     return paev;
   }
   function kuupilt(f, R) { const c = Math.cos(f * RAD), x = (Math.abs(c) * R).toFixed(2); return { d: `M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${x} ${R} 0 0 ${c > 0 ? 0 : 1} 0 ${-R}z`, t: f > 180 ? 'scale(-1 1)' : '' }; }      // kasvav kuu on valge paremalt
-  function kuunimi(f) { for (const [k, n] of [[0, 'new moon'], [90, 'first quarter'], [180, 'full moon'], [270, 'last quarter'], [360, 'new moon']]) if (Math.abs(f - k) < 10) return n; return f < 90 ? 'waxing crescent' : f < 180 ? 'waxing gibbous' : f < 270 ? 'waning gibbous' : 'waning crescent'; }
+  function kuunimi(f) { for (const [k, n] of [[0, 'new moon'], [90, 'first quarter'], [180, 'full moon'], [270, 'last quarter'], [360, 'new moon']]) if (Math.abs(f - k) < 10) return n; return f < 90 ? 'new moon' : f < 180 ? 'waxing gibbous' : f < 270 ? 'waning gibbous' : 'waning crescent'; }
   function ilmaikoon(w, oo, f) {
     const PILVEKE = (x, y, m) => `<path transform="translate(${x} ${y}) scale(${m})" fill="currentColor" d="M6.200 15A5.200 5.200 0 0 1 6 4.700A7 7 0 0 1 19.300 4.200A5.500 5.500 0 0 1 19 15z"/>`, kp = kuupilt(f, 1);
     const TAHT = (x, y, m) => oo ? `<g transform="translate(${x} ${y}) scale(${m})"><circle r="1" fill="currentColor" opacity=".28"/><path fill="var(--kuu)" d="${kp.d}" transform="${kp.t}"/></g>` : `<g transform="translate(${x} ${y}) scale(${m})" stroke="var(--paike)" stroke-width=".26" stroke-linecap="round"><circle r=".72" fill="var(--paike)" stroke="none"/><path d="${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return `M${(c * 1.08).toFixed(2)} ${(s * 1.08).toFixed(2)}L${(c * 1.38).toFixed(2)} ${(s * 1.38).toFixed(2)}`; }).join('')}"/></g>`;

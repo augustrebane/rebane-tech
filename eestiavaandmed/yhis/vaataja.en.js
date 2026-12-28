@@ -48,6 +48,6 @@ function vaata(L, i, pealkiri) {
   const lopp = () => { if (kinni) return; kinni = true; clearTimeout(aeg); removeEventListener('popstate', lopp); removeEventListener('resize', uuesti); d.close(); d.remove(); viimaneFookus?.focus?.({ preventScroll: true }); }, sulge = () => { if (!kinni) history.state?.vaataja ? history.back() : lopp(); };
   history.pushState({ vaataja: 1 }, '', location.href); addEventListener('popstate', lopp); d.addEventListener('cancel', e => { e.preventDefault(); sulge(); });
   d.addEventListener('click', e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v === 'kinni') sulge(); else if (v === 'suurem') suurenda(z > 1 ? 1 : LAHTI()); else if (v) mine(i + (v === 'eelmine' ? -1 : 1)); });
-  d.addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n && z === 1) { e.preventDefault(); mine(i + n); } else if (e.key === '+' || e.key === '-') suurenda(z * (e.key === '+' ? 1.4 : 1 / 1.4)); });
+  d.addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n && z === 1) { e.preventDefault(); mine(i + n); } else if (/^Arrow/.test(e.key) && z > 1 && !V.contains(e.target)) { e.preventDefault(); kylg().scrollBy({ left: 90 * (n || 0), top: { ArrowUp: -90, ArrowDown: 90 }[e.key] || 0 }); } else if (e.key === '+' || e.key === '-') suurenda(z * (e.key === '+' ? 1.4 : 1 / 1.4)); });
   seis(); V.scrollLeft = K[i].offsetLeft; V.focus({ preventScroll: true });
 }

@@ -140,7 +140,7 @@ const varguseHinnang = r => { const t = V.tavaline[r.a.kov]?.[r.v.k === 500 ? 0 
 const OSA = {
   ulevaade(r) {
     const e = r.ehr, b = r.peatus[0], t = varguseHinnang(r), E = r.ehitus;
-    return `<ul class="read">${rida('maja', e?.aasta ? `House from ${e.aasta}` : e?.reg ? 'Year of the house unknown' : hindTekst(r.hind, e?.tyyp) || 'House and price', `${loetle(e?.algus)} ${loetle((e?.aasta || e?.reg) && hindTekst(r.hind, e.tyyp), e?.tyyp !== 'eramu' && viisTekst(r.hind))}`.trim() || 'Data about the house and local prices.')}
+    return `<ul class="read">${rida('maja', e?.aasta ? `House from ${e.aasta}` : e?.reg ? 'Year of the house unknown' : hindTekst(r.hind, e?.tyyp) || 'House and price', `${esc(loetle(e?.algus))} ${loetle((e?.aasta || e?.reg) && hindTekst(r.hind, e.tyyp), e?.tyyp !== 'eramu' && viisTekst(r.hind))}`.trim() || 'Data about the house and local prices.')}
     ${rida('transport', b ? `Stop ${vm(b.d)}` : 'No stop nearby', b ? `${esc(b.n)}, on a working day ${mitu(b.v, 'departure', 'departures')}.` : lah(r.rong, 'To the railway station:') + '.')}
     ${rida('poed', `Grocery shop ${vm(r.pood[0].d)}`, `${esc(r.pood[0].n)}. ${poode(r)}`)}
     ${rida('lapsed', `School ${vm(r.kool[0].d)}`, loetle(lah(r.lasteaed, 'Nursery school')))}
@@ -222,7 +222,7 @@ function joonista(keri = false) {
 }
 function vali(k) { esil = liin = null; liine = 8; jagu = k; jata('jagu', k); joonista(true); leheKoht(1); kaart(true); }
 function naita(a, lend = true) {
-  siin = a; const nr = ++jrk; nyyd = arvuta(a); esil = liin = null; liine = 8; $('jaod').hidden = false; $('pealkiri').textContent = a.t; const u = asumOn(a); $('alapealkiri').textContent = [...new Set([u?.nimi, a.kov !== a.asula && a.t.includes(a.asula) ? a.kov : '', a.mk])].filter(Boolean).join(', ');
+  siin = a; const nr = ++jrk; onKoht(a); ajalukku(kohaAadress(a)); nyyd = arvuta(a); esil = liin = null; liine = 8; $('jaod').hidden = false; $('pealkiri').textContent = a.t; const u = asumOn(a); $('alapealkiri').textContent = [...new Set([u?.nimi, a.kov !== a.asula && a.t.includes(a.asula) ? a.kov : '', a.mk])].filter(Boolean).join(', ');
   joonista(true); kaart(lend); maja(a, nr); ehitused(a, nr);
 }
 const lisa = () => { const r = nyyd, a = siin; if (!vordlus.some(sama(a))) vordlus = [...vordlus, { t: a.t, x: a.x, v: r.v.kokku, k: r.v.k, o: r.o.length, kool: r.kool[0].d, h: r.h.d, hind: r.hind?.korter?.h || 0, bus: r.peatus[0]?.d, pood: r.pood[0].d }].slice(-4); jata('vordlus', JSON.stringify(vordlus)); $('lisa').textContent = 'In comparison'; tabel(); leheKoht(2); $('vordlus').scrollIntoView({ block: 'nearest', behavior: rahulik.matches ? 'auto' : 'smooth' }); };
@@ -270,6 +270,7 @@ function tabel() {
   $('vordlus').onclick = e => { const i = e.target.dataset.e; if (i !== undefined) { vordlus.splice(i, 1); jata('vordlus', JSON.stringify(vordlus)); $('lisa').textContent = vordlus.some(sama(siin)) ? 'In comparison' : 'Add to comparison'; tabel(); } };
 }
 (async () => {
+  let siitOk; const siitP = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ asukoht: (...c) => siitP.then(f => f(...c)) }); kaartP.catch(() => {}); // kaart ei oota andmeid
   $('info').innerHTML = '<p>Loading …</p>'; let vesi, varju, kodu, suplus;
   try { [V, O, varju, vesi, kodu, suplus, P, D] = await Promise.all([...['vargused', 'onnetus', 'varju', 'vesi', 'kodu', 'suplus'].map(andmed), hangi('asumid.json'), andmed('hinnad').catch(() => null)]); } catch (e) { return viga($('info'), e); }
   H = varju.read; W = vesi.read; L = suplus.read.filter(s => !s.u); T = lahti(kodu.peatused, 6); T.paev = kodu.paev; S = Object.fromEntries(Object.entries(kodu.kohad).map(([k, v]) => [k, lahti(v, 3)])); S.seisud = kodu.seisud; V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4);
@@ -283,9 +284,10 @@ function tabel() {
   // Teistelt lehtedelt tulles on koht aadressiribal: nimi|x|y
   const [t0, x0, y0] = (() => { try { return decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return []; } })();
   if (+x0 && +y0) { const k = (await aadressid(t0).catch(() => [])).find(z => Math.hypot(z.x - x0, z.y - y0) < 200) || await kohal(...LEST.ll(+x0, +y0)).catch(() => null); if (k && !siin) { kirjuta(k.t); jataKoht(k, loendil); naita(k); } }
+  ajalugu.taasta = () => { const k = lingiKoht(); if (!k || ajalugu.kohad.has(kohaTunnus(location.hash))) return; kohal(...LEST.ll(k.x, k.y)).then(z => { if (z) { kirjuta(k.t); naita({ ...z, t: k.t }); } }, () => location.reload()); return true; };
   meenuta(k => { kirjuta(k.t); naita(k); });
   if (!siin) $('info').querySelector('.kiibid').onclick = async e => { if (!e.target.matches('button')) return; try { const k = (await aadressid(e.target.textContent))[0]; kirjuta(k.t); jataKoht(k); naita(k); } catch { teade('Address search is not responding.'); } };
-  m = await avaKaart({ asukoht: siit });
+  siitOk(siit); m = await kaartP;
   for (const i of ['alad', 'ruut', 'ring', 'valjas', 'sildid', 'onn', 'tapid']) allikas(m, i, FC([]));
   const suur = (a, b) => ['interpolate', ['linear'], ['zoom'], 12, a, 16, b];
   m.addLayer({ id: 'valjas', type: 'fill', source: 'valjas', paint: { 'fill-color': '#1b2454', 'fill-antialias': false, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 13, .13] } });

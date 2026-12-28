@@ -25,9 +25,9 @@ function klass(r) {
   return s.startsWith('ei ole') ? `<p>Rating for the ${a} season: not enough tests yet.</p>` : `<p><strong>Water quality ${a}: ${{ 'väga hea': 'excellent', 'hea': 'good', 'piisav': 'sufficient', 'halb': 'poor' }[s] || esc(s)}.</strong> This rating covers several seasons.</p>`;
 }
 function naita(r, lend = true) {
-  valitud = r; const o = olek(r), k = r.xy && { x: r.xy[0], y: r.xy[1] }, ll = k && LEST.ll(k.x, k.y); history.replaceState(null, '', '#' + r.i); if (o < 0) delete $('leht').dataset.olek; else $('leht').dataset.olek = o ? 'korras' : 'failed';
+  valitud = r; const o = olek(r), k = r.xy && { x: r.xy[0], y: r.xy[1] }, ll = k && LEST.ll(k.x, k.y); ajalukku('#' + r.i); if (o < 0) delete $('leht').dataset.olek; else $('leht').dataset.olek = o ? 'korras' : 'failed';
   $('pealkiri').textContent = r.n; $('alapealkiri').textContent = [r.v !== r.n && r.v, asu(r)].filter(Boolean).join('. '); const talv = r.p.length && Date.now() - Date.parse(r.p[0][0]) > 75 * 864e5;
-  $('info').innerHTML = `<div class="rohk"><p style="margin:0">${o < 0 ? 'There are no tests for this place from the last two years. The water may be clean, but it has not been checked.' : `<strong>The latest test on ${kp(r.p[0][0])} ${o ? 'met the limits' : 'did not meet the limits'}.</strong>${talv ? ' New tests are taken in the swimming season, June to August.' : ''}`}</p></div>${klass(r)}${praegu(r)}`
+  $('info').innerHTML = `${tagasiNool(kodu ? kodu.t : 'All swimming places')}<div class="rohk"><p style="margin:0">${o < 0 ? 'There are no tests for this place from the last two years. The water may be clean, but it has not been checked.' : `<strong>The latest test on ${kp(r.p[0][0])} ${o ? 'met the limits' : 'did not meet the limits'}.</strong>${talv ? ' New tests are taken in the swimming season, June to August.' : ''}`}</p></div>${klass(r)}${praegu(r)}`
     + (r.p.length ? `<h2>Tests</h2><div class="rohk keri proovid"><table><thead><tr><th scope="col">Date</th><th scope="col">E. coli</th><th scope="col">Entero&shy;cocci</th></tr></thead><tbody>${r.p.map(p => `<tr${p[3] ? '' : ' class="halb"'}><th scope="row">${kp(p[0])}${p[3] ? '' : '<br><small>failed</small>'}</th><td>${koma(p[1])}</td><td>${koma(p[2])}</td></tr>`).join('')}</tbody></table></div><p class="mut">Bacteria per 100 ml of water. The limit is 1000 for E. coli and 100 for enterococci.</p>` : '')
     + (ll && !r.u ? `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${ll[1].toFixed(6)},${ll[0].toFixed(6)}" target="_blank" rel="noopener">${NOOL}Directions</a></div>` : r.u ? '<p class="mut">The data has no exact location; the map shows the centre of the settlement.</p>' : '') + (k ? `<h2>Others nearby</h2>${kohad(lahimad(k, 4, r))}` : '');
   document.querySelector('.sisu').scrollTop = 0; margi(lend);
@@ -38,8 +38,8 @@ function margi(lend) {
 }
 /** Aadressi juures näitab lähimaid kohti nimekirjana ja kaardil. */
 function umbrus(k) {
-  kodu = k; valitud = null; history.replaceState(null, '', '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); delete $('leht').dataset.olek; const L = lahimad(k, 8), hea = L.find(([, r]) => olek(r) === 1); $('pealkiri').textContent = k.t; $('alapealkiri').textContent = hea ? `Nearest place where the latest test was OK: ${hea[1].n}, ${vm(hea[0])}.` : 'Nearest swimming spots.';
-  $('info').innerHTML = `<h2>Nearest swimming spots</h2>${kohad(L)}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return;
+  kodu = k; valitud = null; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); delete $('leht').dataset.olek; const L = lahimad(k, 8), hea = L.find(([, r]) => olek(r) === 1); $('pealkiri').textContent = k.t; $('alapealkiri').textContent = hea ? `Nearest place where the latest test was OK: ${hea[1].n}, ${vm(hea[0])}.` : 'Nearest swimming spots.';
+  $('info').innerHTML = `${tagasiNool('All swimming places')}<h2>Nearest swimming spots</h2>${kohad(L)}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return;
   const P = [[k.x, k.y], ...L.slice(0, 3).map(([, r]) => r.xy)], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 });
 }
 (async () => {
@@ -47,9 +47,10 @@ function umbrus(k) {
   $('seis').textContent = `The latest test was taken on ${kp(A.kuni)}, data updated ${kp(A.seis)}.`;
   $('info').innerHTML = `<div class="rohk"><p style="margin:0">The map shows ${nf(D.length)} swimming spots. ${nf(korras)} places had a good latest test${viga1.length ? `, ${nf(viga1.length)} failed` : ''}.</p></div>${meri()}`;
   const otsi = async q => { const n = lame(q), O = D.filter(r => lame(`${r.n} ${r.v}`).includes(n)).sort((a, b) => lame(b.n).startsWith(n) - lame(a.n).startsWith(n)).slice(0, 5).map(r => ({ t: r.n, pikk: [r.v !== r.n && r.v, asu(r)].filter(Boolean).join(', '), r })); return [...O, ...(await aadressid(q).catch(e => { if (!O.length) throw e; return []; })).slice(0, 6)]; };
-  kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.r) { kodu = null; naita(k.r); } else umbrus(k); });
-  $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(r => r.i === +b.dataset.i)); };
-  const h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); umbrus({ t: h[0], x: +h[1], y: +h[2] }); } else if (h[0]) { const r = D.find(r => r.i === +h[0]); if (r) { kirjuta(r.n); naita(r); } }
+  const algusse = algvaade(), algusesse = () => { kodu = valitud = null; margi(); algusse(m); }, rand = i => { const r = D.find(r => r.i === +i); if (r) { if (!kodu) kirjuta(r.n); naita(r); } return r; };
+  kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.r) { kodu = null; naita(k.r); } else umbrus(k); }, algusesse); ajalugu.taasta = h => /^\d+$/.test(h) && rand(h);
+  $('info').onclick = e => { const b = e.target.closest('[data-i], .tagasi'); if (!b) return; if (b.dataset.i) naita(D.find(r => r.i === +b.dataset.i)); else if (kodu && valitud) umbrus(kodu); else { kirjuta(''); ajalukku(location.pathname); algusesse(); } };
+  const h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); umbrus({ t: h[0], x: +h[1], y: +h[2] }); } else if (h[0]) rand(h[0]);
   meenuta(k => { kirjuta(k.t); umbrus(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); umbrus(k); });
   m = await avaKaart({ asukoht: siit }); allikas(m, 'rannad', punktid());

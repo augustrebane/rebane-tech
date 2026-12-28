@@ -47,7 +47,7 @@ async function naita() {
 }
 /** Sama päev läbi ajaloo: kõigepealt valitud aasta, siis Eesti sündmused ja siis maailm. */
 function juhtus(P, a) {
-  const sel = P.filter(s => s[0] === a), ule = P.filter(s => s[0] !== a), ring = X => X.sort((x, y) => Math.abs(x[0] - a) - Math.abs(y[0] - a)), read = X => `<ul class="aastad">${X.sort((x, y) => x[0] - y[0]).map(([y, x]) => `<li><b>${y}</b><span>${esc(x)}</span></li>`).join('')}</ul>`, E = ring(ule.filter(s => s[2])), M = ring(ule.filter(s => !s[2]));
+  const sel = P.filter(s => s[0] === a), ule = P.filter(s => s[0] !== a), ring = X => X.sort((x, y) => Math.abs(x[0] - a) - Math.abs(y[0] - a)), read = X => `<ul class="aastad" lang="et">${X.sort((x, y) => x[0] - y[0]).map(([y, x]) => `<li><b>${y}</b><span>${esc(x)}</span></li>`).join('')}</ul>`, E = ring(ule.filter(s => s[2])), M = ring(ule.filter(s => !s[2]));
   if (!P.length) { $('juhtus').innerHTML = ''; return; }
   const osa = X => read(X.slice(0, 6)) + (X.length > 6 ? `<details class="veel"><summary>Show more (${X.length - 6})</summary>${read(X.slice(6))}</details>` : '');
   $('juhtus').innerHTML = `${sel.length ? `<h2>What happened on this day</h2><p class="mut">These texts are in Estonian.</p>${read(sel)}` : ''}<h2>On this date in other years</h2><div class="kaks">${E.length ? `<div><h3>In Estonia</h3>${osa(E)}</div>` : ''}${M.length ? `<div><h3>Elsewhere in the world</h3>${osa(M)}</div>` : ''}</div>`;

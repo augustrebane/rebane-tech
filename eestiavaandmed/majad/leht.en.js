@@ -9,7 +9,7 @@ const HALL = '#414a78', MAAPIND = '#141a3c';
 const VARV = ['interpolate', ['linear'], ['get', 'y'], ...SKAALA.flat()];
 let m, siin, nool, riba, kirjuta = () => {}, aeg = TANA, ruumis = true, katkes = false, jrk = 0, seis = null;
 const ruudud = new Map(), majad = new Map(), arvud = (n, uks, mitu) => `${nf(n)} ${n === 1 ? uks : mitu}`;
-const hash = () => { if (siin.naide) { if (location.hash) history.replaceState(null, '', location.pathname); } else history.replaceState(null, '', '#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), ...(kasitsi && aeg !== TANA ? [aeg > TANA ? 2100 : aeg] : [])].join('|'))); };
+const hash = () => { if (siin.naide) { if (location.hash) ajalukku(location.pathname); } else ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), ...(kasitsi && aeg !== TANA ? [aeg > TANA ? 2100 : aeg] : [])].join('|'))); };
 
 /* Andmed ruutude kaupa: iga ruut on eraldi allikas, nii ei pea kaarti liigutades varasemaid maju uuesti arvutama */
 function loeMaja(f, q) {
@@ -153,7 +153,7 @@ function ruumi(on) { ruumis = on; for (const q of ruudud.values()) if (m.getSour
   $('ajad').querySelector('.rada').insertAdjacentHTML('afterbegin', '<span id="tulbad" class="tulbad" role="img" aria-label="Number of houses by decade"></span>');
   { const T = $('tulbad'), sea = e => { const r = T.getBoundingClientRect(); riba.sea(Math.round(ALGUS + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (LOPP - ALGUS))); }; T.addEventListener('pointerdown', e => { e.stopPropagation(); T.setPointerCapture(e.pointerId); sea(e); }); T.addEventListener('pointermove', e => { if (T.hasPointerCapture(e.pointerId)) sea(e); }); }
   for (const n of ['pointerdown', 'keydown']) $('ajad').addEventListener(n, e => { algab = false; kasitsi = !e.target.closest('.mangi'); }, true);
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); jookse(k); }); if (!siin.naide) kirjuta(siin.t); $('otsi').parentNode.querySelector('.tyhjaks').addEventListener('click', () => { riba.sea(TANA); koht2(NAIDE); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); jookse(k); }, () => { riba.sea(TANA); koht2(NAIDE); }); if (!siin.naide) kirjuta(siin.t);
   meenuta(k => { siin = k; kirjuta(k.t); });
   $('info').addEventListener('click', e => { const b = e.target.closest('[data-m]'), v = b && majad.get(+b.dataset.m); if (v) { if (!lai.matches) leheKoht(1); maja(v, true); } });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); algab = false; riba.sea(TANA); koht2(k); }), minust = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); jookse(k); });
@@ -162,7 +162,7 @@ function ruumi(on) { ruumis = on; for (const q of ruudud.values()) if (m.getSour
   for (const l of kaart.getStyle().layers) if (l['source-layer'] === 'building') kaart.setLayoutProperty(l.id, 'visibility', 'none');
   const nimi = kaart.getStyle().layers.find(l => l.type === 'symbol')?.id; for (const [id, w, o] of [['ring', 1.5, .5], ['piir', 3, 1]]) { allikas(kaart, id, FC([])); kaart.addLayer({ id, type: 'line', source: id, layout: { 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': w, 'line-opacity': o } }, nimi); }
   m = kaart; m.jumpTo({ center: LEST.ll(siin.x, siin.y), zoom: lai.matches ? 14.9 : 14.4, pitch: ruumis ? KALLE : 0, padding: varu(20) }); margi(false); for (const q of ruudud.values()) if (q.F) kaardile(q);
-  const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group'; d.innerHTML = '<button type="button" id="ruumis" class="ruumis" aria-pressed="true" aria-label="3D view" title="3D view">3D</button>'; m.addControl({ onAdd: () => d, onRemove: () => d.remove() }, 'top-right'); $('ruumis').onclick = () => ruumi(!ruumis);
+  const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group'; d.innerHTML = '<button type="button" id="ruumis" class="ruumis" aria-pressed="true" aria-label="3D view of buildings" title="3D view">3D</button>'; m.addControl({ onAdd: () => d, onRemove: () => d.remove() }, 'top-right'); $('ruumis').onclick = () => ruumi(!ruumis);
   legend(m, [...[['Before 1890', 1880], ['Around 1910', 1910], ['Around 1930', 1930], ['Around 1950', 1950], ['Around 1970', 1970], ['Around 1990', 1990], ['After 2010', 2020]].map(([t, y]) => ['maja', varvus(y), t]), ['maja', HALL, 'Year unknown'], ['maja', TULEB[1], 'Under construction'], ['maja', TULEB[2], 'Planned'], ['ring', '#8f9bd0', 'Circle of 1 km where we count the houses']]);
   let suumiteade = false; m.on('moveend', () => { if (m.getZoom() < LAHI && !suumiteade) { suumiteade = true; teade('Zoom in and houses will appear elsewhere too.'); } laeVaade(); });
   let hiir = null; m.on('mousemove', e => { if (!hiir) requestAnimationFrame(() => { m.getCanvas().style.cursor = kohaMaja(hiir, 0) ? 'pointer' : ''; hiir = null; }); hiir = e.point; }); m.on('click', e => { const v = kohaMaja(e.point, sormega.matches ? 9 : 2); if (v) maja(v); else siit(e.lngLat.lng, e.lngLat.lat); });

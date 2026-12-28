@@ -26,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     continue-on-error: true
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - run: node tooriistad/statistika/saada.mjs
@@ -44,7 +46,9 @@ jobs:
       - name: Uuenda
         id: uuenda
         continue-on-error: true
-        run: python3 tooriistad/avaandmed/uuenda.py ${{ github.event_name == 'schedule' && 'aeg' || inputs.osa || 'koik' }} "$RUNNER_TEMP/uus"
+        run: python3 tooriistad/avaandmed/uuenda.py "$OSA" "$RUNNER_TEMP/uus"
+        env:
+          OSA: ${{ github.event_name == 'schedule' && 'aeg' || inputs.osa || 'koik' }}
       - name: Avalda andmed
         if: github.ref == 'refs/heads/main' && steps.uuenda.outputs.osi != '0'
         run: |

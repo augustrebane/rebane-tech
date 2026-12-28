@@ -16,8 +16,6 @@ const Tana = (() => {
       const [t, nool] = Hind.tase(r[1], Hind.tavaline(a.read)); sea('t-elekter', `${s(r[1])} <small>senti</small>`, o ? `Odavaimad kaks tundi: ${Hind.aeg(o.hea).toLocaleLowerCase('et')}, siis ${s(o.hea.h)} senti.` : 'Homsed hinnad tulevad pärastlõunal.', NOOL(nool, t));
     } catch (e) { console.warn(e.message); if (n === nr) viga('t-elekter', 'Hindu ei saanud praegu laadida.'); }
   }
-  /** Päikese tõus ja loojang ümber keskpäeva `t`: serv on silmapiiril (−0,833°). */
-  const paevOn = (t, la, lo) => { const a = pimeAeg(t - 864e5, la, lo, -.833), b = pimeAeg(t, la, lo, -.833); return a && b ? { tous: a.lopp, loojang: b.algus, pikkus: b.algus - a.lopp } : null; };
   function paikene(la, lo) {
     const aeg = new Intl.DateTimeFormat('et-EE', { timeZone: AJAVOOND, hour: '2-digit', minute: '2-digit' }), nyyd = Date.now(), [h, mi] = osad(nyyd), louna = nyyd - (h * 60 + mi - 780) * 6e4, A = paevOn(louna, la, lo), B = paevOn(louna + 864e5, la, lo); if (!A || !B) return viga('t-paike', 'Päikese aega ei saanud arvutada.');
     const d = Math.round((B.pikkus - A.pikkus) / 6e4), k = Math.round(A.pikkus / 6e4), mitu = Math.abs(d), pikk = `Päev on ${Math.floor(k / 60)} h ${k % 60} min pikk, homme ${d ? `${mitu}\u00a0${mitu === 1 ? 'minut' : 'minutit'} ${d > 0 ? 'pikem' : 'lühem'}` : 'sama pikk'}.`;

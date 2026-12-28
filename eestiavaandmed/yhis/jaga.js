@@ -11,14 +11,14 @@
     ['pilt', 'Salvesta pilt', '#7b3f7f', joon('M12 4v11M7.500 10.800 12 15.300l4.500-4.500M4.500 19.500h15')],
   ];
   const rada = () => { try { return decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return []; } }, AVALEHT = NIMI.contains('ava'), KOIK = LEHT.replace(/[^/]+\/(en\.html)?$/, '$1'), oma = () => { if (AVALEHT) { const k = valitudKoht(); return k && [k.t, Math.round(k.x), Math.round(k.y)]; } const h = rada(); return +h[1] && +h[2] ? h : null; }, puhas = t => (t || '').replace(/\s+/g, ' ').trim();
-  const suur = () => { const e = document.querySelector('main .suur, .sisu .suur'); return e && [puhas([...e.childNodes].filter(n => n.nodeName !== 'SMALL').map(n => n.textContent).join('')), e]; }, leia = (s, re, f) => { const e = document.querySelector(s), l = e?.textContent.match(re); return l && [f(puhas(l[1])), e]; };
+  const suur = () => { const e = document.querySelector(':is(main, .sisu) .suur:not([data-viga])'); return e && [puhas([...e.childNodes].filter(n => n.nodeName !== 'SMALL').map(n => n.textContent).join('')), e]; }, leia = (s, re, f) => { const e = document.querySelector(s), l = e?.textContent.match(re); return l && [f(puhas(l[1])), e]; };
   /** Lehe leid ühe lausega ja element, mille järele nupp läheb. Lehel, mida siin ei ole, on leid klassis „suur". */
   const LEIUD = {
     oo: () => { const l = leia('#alapealkiri', /umbes ([\d\s.,]*\d)/, n => `Minu kodu kohal paistab selgel ööl umbes ${n} tähte.`); return l && [l[0], $('taevajutt')]; },
     meri: () => leia('#koht p', /umbes (\d+) m merepinnast/, n => `Minu kodu on umbes ${n} m merepinnast kõrgemal.`),
     loomad: () => leia('.rohk.rebane p strong', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.rohk') : x),
     virmalised: () => leia('#info .fakt b', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.fakt') : x),
-    synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && location.hash ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
+    synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && document.body.dataset.valitud ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Minu kodu lähedal on maa all ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
       if (!nyyd?.sook || !$('lisa')) return null; const n = kilomeetris(nyyd.sook), p = kilomeetris(nyyd.pood), kaugel = nyyd.pood[0];
