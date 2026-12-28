@@ -2206,3 +2206,7 @@ Vaatan ehitisregistrist … => Checking the Building Register …
 Ehituste andmed praegu ei vasta. => Building data is not responding right now.
 Otsin veel juurde … => Looking for more …
 Hiljuti valmis saanud => Recently completed
+Korteri ruutmeetri hind maja vanuse järgi => Flat price per square metre by age of house
+Korterite hind enne ja edaspidi => Flat prices before and ahead
+Selle hinnaga müüdi viimase aasta jooksul tavaliselt eramu koos maaga: => This is the usual price of a private house with land sold over the past year:
+Korteri ruutmeeter maksab siinkandis => A square metre of flat here costs
