@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: node tooriistad/statistika/saada.mjs
         env:
-          STATISTIKA_VOTI: ${{ secrets.STATISTIKA_VOTI }}
+          STATISTIKA_VOTI: ${{ secrets.REBANE_ANALYTICS }}
   uuenda:
     runs-on: ubuntu-latest
     timeout-minutes: 30

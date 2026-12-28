@@ -1,12 +1,12 @@
 /* Halduse SEO töölaua arvud: loeb Google Analyticsi ja Search Console'i ning kirjutab need omaniku andmebaasi (statistika), mida näeb ainult omanik.
-   Käib koos andmete uuendusega (.github/workflows/avaandmed.yml). Võti on GitHubi saladuses STATISTIKA_VOTI; ilma selleta ei tee skript midagi.
+   Käib koos andmete uuendusega (.github/workflows/avaandmed.yml). Võti on GitHubi saladuses REBANE_ANALYTICS; ilma selleta ei tee skript midagi.
    Repo ja selle logid on avalikud: ära trüki siin ühtegi arvu, otsisõna ega vastust. */
 import { createSign } from 'node:crypto';
 const { STATISTIKA_VOTI: VOTI, STATISTIKA_JUUR: JUUR = '' } = process.env, VARA = '571784902', ANDMEBAAS = process.env.STATISTIKA_BAAS || 'https://rebane-projektid-default-rtdb.europe-west1.firebasedatabase.app';
 if (!VOTI) { console.log('Võtit ei ole, statistikat ei uuenda.'); process.exit(0); }
 const koht = u => JUUR ? JUUR + '/' + u.replace(/^https:\/\//, '') : u; // proovimiseks teine server
 const b64 = x => Buffer.from(x).toString('base64url'), kp = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' });
-let V; try { V = JSON.parse(VOTI); if (!V.client_email || !V.private_key) throw 0; } catch { console.log('::error::Saladus STATISTIKA_VOTI ei ole terve võtmefail.'); process.exit(1); }
+let V; try { V = JSON.parse(VOTI); if (!V.client_email || !V.private_key) throw 0; } catch { console.log('::error::Saladus REBANE_ANALYTICS ei ole terve võtmefail.'); process.exit(1); }
 
 async function luba() {
   const t = Math.floor(Date.now() / 1000), sisu = b64('{"alg":"RS256","typ":"JWT"}') + '.' + b64(JSON.stringify({ iss: V.client_email, aud: 'https://oauth2.googleapis.com/token', iat: t, exp: t + 3000, scope: ['analytics.readonly', 'webmasters.readonly', 'firebase.database', 'userinfo.email'].map(s => 'https://www.googleapis.com/auth/' + s).join(' ') }));
