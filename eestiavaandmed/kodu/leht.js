@@ -78,8 +78,8 @@ function hinnaOsuti(g) {
 }
 /** Mis võib siin hinda mõjutada: ainult asjad, mis andmetes päriselt olemas on. */
 function mojud(r) {
-  const E = r.ehitus, U = LEST.xy(24.799, 59.4225), d = Math.hypot(U[0] - r.a.x, U[1] - r.a.y), L = []; if (d < 2500) L.push(['yles', `Ülemistele tuleb Rail Balticu jaam, sinna on ${vm(d)}. Parem ühendus teeb kandi tavaliselt hinnatumaks.`]);
-  if (E && !E.viga) { const K = E.pooleli.filter(z => /Kortermaja|korteriga/.test(z.s)); if (K.length) L.push(['alla', `Kilomeetri raadiuses on pooleli ${mitu(K.length, 'kortermaja', 'kortermaja')}. Rohkem valikut võib hinnatõusu pidurdada.`]); if (E.plaanid.length) L.push(['kahe', `Lähedal on ${mitu(E.plaanid.length, 'uus planeering', 'uut planeeringut')}. Kant võib muutuda ilusamaks või tihedamaks, ehituse ajal on müra.`]); if (E.raie) L.push(['alla', `Lähedal on lubatud ${mitu(E.raie, 'raie', 'raiet')}. Metsavaade võib kaduda.`]); }
+  const E = r.ehitus, U = LEST.xy(24.799, 59.4225), d = Math.hypot(U[0] - r.a.x, U[1] - r.a.y), L = []; if (d < 2500) L.push(['yles', `Ülemistele tuleb Rail Baltica jaam, sinna on ${vm(d)}. Parem ühendus teeb kandi tavaliselt hinnatumaks.`]);
+  if (E && !E.viga) { const K = E.pooleli.filter(z => /Kortermaja|korteriga/.test(z.s)); if (K.length) L.push(['alla', `Kilomeetri raadiuses on pooleli ${mitu(K.length, 'kortermaja', 'kortermaja')}. Rohkem valikut võib hinnatõusu pidurdada.`]); if (E.plaanid.length) L.push(['kahe', `Lähedal kehtib ${mitu(E.plaanid.length, 'planeering', 'planeeringut')} aastast 2015 või hiljem. Kant võib muutuda ilusamaks või tihedamaks, ehituse ajal on müra.`]); if (E.raie) L.push(['alla', `Lähedal on lubatud ${mitu(E.raie, 'raie', 'raiet')}. Metsavaade võib kaduda.`]); }
   const N = { yles: '<path d="M12 19V5M6 11l6-6 6 6"/>', alla: '<path d="M12 5v14M6 13l6 6 6-6"/>', kahe: '<path d="M7 8l5-5 5 5M7 16l5 5 5-5M12 3v18"/>' }, S = { yles: 'Võib tõsta', alla: 'Võib pidurdada', kahe: 'Võib mõjuda mõlemat pidi' };
   return L.length ? `<h2>Mis võib siin hinda mõjutada</h2><ul class="mojud">${L.map(([k, t]) => `<li class="${k}"><svg viewBox="0 0 24 24" role="img" aria-label="${S[k]}">${N[k]}</svg><span>${t}</span></li>`).join('')}</ul><p class="mut">Neid projekte arvutus rahasse ei pane, sest nende täpset mõju ei saa andmetest välja lugeda.</p>` : '';
 }
@@ -126,7 +126,7 @@ const OSA = {
     ${rida('teenused', `Apteek ${vm(r.apteek[0].d)}`, loetle(lah(r.arst, 'Arst'), lah(r.pakk, 'pakiautomaat')))}
     ${rida('vaba', `Supluskoht ${vm(r.suplus[0].d)}`, loetle(lah(r.sport, 'Sport'), lah(raamatud(r), 'raamatukogu')))}
     ${rida('turva', mitu(r.v.kokku, 'vargus', 'vargust'), `Kahe aastaga ${r.v.k === 500 ? '500 × 500 m' : '1 × 1 km'} ruudus${t.t != null ? `, mujal tavaliselt ${nf(t.t)}` : ''}. ${mitu(r.o.length, 'liiklusõnnetus', 'liiklusõnnetust')} viie aastaga.`, t.palju ? 'palju' : '')}
-    ${rida('tulevik', E ? E.viga ? 'Mis siia tuleb?' : E.pooleli.length ? `${mitu(E.pooleli.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole' : 'Vaatan ehitusi …', E && !E.viga ? `Kilomeetri raadiuses. ${loetle(E.plaanis.length && `Plaanis on ${mitu(E.plaanis.length, 'maja', 'maja')}`, `uusi planeeringuid ${nf(E.plaanid.length)}`)}` : 'Ehitusregister ja planeeringud.')}</ul>
+    ${rida('tulevik', E ? E.viga ? 'Mis siia tuleb?' : E.pooleli.length ? `${mitu(E.pooleli.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole' : 'Vaatan ehitusi …', E && !E.viga ? `Kilomeetri raadiuses. ${loetle(E.plaanis.length && `Plaanis on ${mitu(E.plaanis.length, 'maja', 'maja')}`, `planeeringuid ${nf(E.plaanid.length)}`)}` : 'Ehitusregister ja planeeringud.')}</ul>
     <button type="button" id="lisa" class="nupp vaikne vordle">${vordlus.some(sama(siin)) ? 'Võrdluses' : 'Lisa võrdlusse'}</button><div id="vordlus"></div><h2 class="veel">Veel selle koha kohta</h2>${lingid(['vanad', 'fotod', 'majad', 'paike', 'maasees', 'maapind', 'vaade', 'loomad', 'parand', 'oo', 'virmalised', 'saared'])}`;
   },
   maja(r) {
@@ -158,7 +158,7 @@ const OSA = {
   tulevik(r) {
     const E = r.ehitus; if (!E) return '<p class="mut">Vaatan ehitusregistrit ja planeeringuid …</p>'; if (E.viga) return `${vastus('Register praegu ei vasta', 'Ehituste andmed tulevad otse Maa- ja Ruumiametilt.')}<button type="button" class="nupp" id="uuesti">Proovi uuesti</button>`;
     const R = E.pooleli, maja = z => kirje(z, esc(z.s));
-    return vastus(R.length ? `${mitu(R.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole', `Kilomeetri raadiuses. ${loetle(E.plaanis.length && `Plaanis on ${mitu(E.plaanis.length, 'maja', 'maja')}`, `uusi planeeringuid ${nf(E.plaanid.length)}`, E.raie && `lubatud raieid ${nf(E.raie)}`)}`) + (R.length ? loend('Pooleli', R, 5, '', maja) : '') + (E.plaanis.length ? loend('Plaanis', E.plaanis, 5, '', maja) : '') + (E.plaanid.length ? loend('Planeeringud', E.plaanid, 4, '', z => kirje(z, esc(z.s))) : '') + '<p class="mut">Näitame maju, mis kanti ehitisregistrisse umbes viimase viie aasta jooksul ja mille ehitus on seal lõpetamata. Mõni neist võib juba valmis olla. Vana maja ümberehitust siit ei näe. Planeeringud on kehtestatud viimase seitsme aasta jooksul.</p>' + lingid(['tulevik']);
+    return vastus(R.length ? `${mitu(R.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole', `Kilomeetri raadiuses. ${loetle(E.plaanis.length && `Plaanis on ${mitu(E.plaanis.length, 'maja', 'maja')}`, `planeeringuid ${nf(E.plaanid.length)}`, E.raie && `lubatud raieid ${nf(E.raie)}`)}`) + (R.length ? loend('Pooleli', R, 5, '', maja) : '') + (E.plaanis.length ? loend('Plaanis', E.plaanis, 5, '', maja) : '') + (E.plaanid.length ? loend('Planeeringud', E.plaanid, 4, '', z => kirje(z, esc(z.s))) : '') + '<p class="mut">Näitame maju, mis kanti ehitisregistrisse umbes viimase viie aasta jooksul ja mille ehitus on seal lõpetamata. Mõni neist võib juba valmis olla. Vana maja ümberehitust siit ei näe. Planeeringud on aastast 2015 või uuemad.</p>' + lingid(['tulevik']);
   },
 };
 /* ---- Kaart: iga teema näitab oma kohti ---- */
@@ -202,7 +202,7 @@ async function maja(a, nr) {
   if (nr !== jrk) return; nyyd.ehr = e; if (jagu === 'maja' || jagu === 'ulevaade') joonista();
 }
 /** Register peab ka paljusid ammu valmis maju pooleliolevaks. Umbes 2021. aastast alates antud koodiga hoone on päriselt uus. */
-const UUS = 121300000, PLAANE_ALATES = `${new Date().getFullYear() - 7}`;
+const UUS = 121300000, PLAANE_ALATES = '2015'      /* sama aasta mis lehel „Mis tulevik toob“ */;
 /** Pooleli ja plaanis hooned, kehtivad planeeringud ja raied kilomeetri raadiuses. */
 async function ehitused(a, nr) {
   const R = 1000, b = [LEST.ll(a.x - R, a.y - R), LEST.ll(a.x + R, a.y + R)], kast = `BBOX(shape,${Math.min(b[0][0], b[1][0]).toFixed(5)},${b[0][1].toFixed(5)},${Math.max(b[0][0], b[1][0]).toFixed(5)},${b[1][1].toFixed(5)},'EPSG:4326')`;
@@ -233,6 +233,9 @@ function tabel() {
   const kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); naita(k); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); naita(k); });
   $('info').innerHTML = `<div class="rohk"><p>Mõtled kodu ostmisele või tahad oma kanti paremini tunda? Näitame ühe aadressi kohta korraga hindu, ühistransporti, poode, koole, teenuseid, turvalisust ja seda, mida ümbruses ehitatakse.</p><p style="margin-bottom:6px">Proovi näiteks:</p><div class="kiibid" style="margin:0"><button type="button">Telliskivi tn 35, Tallinn</button><button type="button">Riia 24, Tartu</button><button type="button">Käsmu küla</button></div></div>`;
+  // Teistelt lehtedelt tulles on koht aadressiribal: nimi|x|y
+  const [t0, x0, y0] = (() => { try { return decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return []; } })();
+  if (+x0 && +y0) { const k = (await aadressid(t0).catch(() => [])).find(z => Math.hypot(z.x - x0, z.y - y0) < 200) || await kohal(...LEST.ll(+x0, +y0)).catch(() => null); if (k && !siin) { kirjuta(k.t); jataKoht(k, loendil); naita(k); } }
   meenuta(k => { kirjuta(k.t); naita(k); });
   if (!siin) $('info').querySelector('.kiibid').onclick = async e => { if (!e.target.matches('button')) return; try { const k = (await aadressid(e.target.textContent))[0]; kirjuta(k.t); jataKoht(k); naita(k); } catch { teade('Aadressiotsing praegu ei vasta.'); } };
   m = await avaKaart({ asukoht: siit });

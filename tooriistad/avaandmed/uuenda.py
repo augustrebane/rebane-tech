@@ -559,6 +559,11 @@ def hind():
     print('hind', len(d['koht']) + len(d['asum']))
 
 
+def tulevik():
+    import tulevik as U
+    U.tulevik(VALJA)
+
+
 def kant():
     import kant as K
     d = K.kant(MALU)
@@ -570,7 +575,7 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kant], [hanked, elekter, suplus, rannailm]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kant, tulevik], [hanked, elekter, suplus, rannailm]
     vead = 0
     for f in {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
         try:

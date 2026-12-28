@@ -10,7 +10,7 @@ function eestiStiil(s, oo = false) {
   const K = s.layers.filter(l => !VALJA.test(l.id)), by = new Map(K.map(l => [l.id, l]));
   for (const [ids, p, v] of oo ? VARVID_OO : VARVID) for (const id of ids.split(' ')) if (by.has(id)) (by.get(id).paint ||= {})[p] = v;
   for (const l of K) if (/^label_country/.test(l.id)) l.filter = ['all', l.filter || true, ['!=', ['get', 'name'], 'Eesti']]; // riigi nimi jääks punktide alla
-  for (const l of K) if (l.type === 'symbol' && l.layout?.['text-field']) l.layout['text-field'] = ['coalesce', ['get', 'name:et'], ['get', 'name:latin'], ['get', 'name']];
+  for (const l of K) if (l.type === 'symbol' && l.layout?.['text-field']) l.layout['text-field'] = ['coalesce', ['get', 'name:et'], ['get', 'name:latin'], ['case', ['has', 'name:nonlatin'], '', ['coalesce', ['get', 'name'], '']]];
   return { ...s, layers: K };
 }
 
@@ -148,7 +148,7 @@ function tutvustus() {
 }
 /** Sama koht teistel kaartidel. Märk ja värv tulevad lehe enda loendist „Vaata ka". */
 const NOOL = '<i class="juhata"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3 10.8l7.2 3L13.2 21z"/></svg></i>';
-const SIIA = { tulevik: 'Mis siia tulemas on?', majad: 'Kui vanad on majad?', paike: 'Millal siin päike paistab?', maasees: 'Mis on siin maa all?', vaade: 'Kui kaugele siit näeb?', matk: 'Matkarajad lähedal', oo: 'Kui pime siin on?', virmalised: 'Kas siit näeb virmalisi?', vanad: 'Vanal kaardil', fotod: 'Fotod õhust', maapind: 'Maapind ilma metsata', meri: 'Mere tase siin', loomad: 'Kes siin elab?', parand: 'Pärand lähedal', suplus: 'Supluskohad', saared: 'Lähimad saared', koolitee: 'Koolitee siit', laadimine: 'Laadijad lähedal' };
+const SIIA = { kodu: 'Kodu ümbrus', tulevik: 'Mis siia tulemas on?', majad: 'Kui vanad on majad?', paike: 'Millal siin päike paistab?', maasees: 'Mis on siin maa all?', vaade: 'Kui kaugele siit näeb?', matk: 'Matkarajad lähedal', oo: 'Kui pime siin on?', virmalised: 'Kas siit näeb virmalisi?', vanad: 'Vanal kaardil', fotod: 'Fotod õhust', maapind: 'Maapind ilma metsata', meri: 'Mere tase siin', loomad: 'Kes siin elab?', parand: 'Pärand lähedal', suplus: 'Supluskohad', saared: 'Lähimad saared', koolitee: 'Koolitee siit', laadimine: 'Laadijad lähedal' };
 const siia = (k, L) => { const x = Math.round(k.x), y = Math.round(k.y); return L.map(l => { const [s, aeg] = l.split(':'); return `<a href="../${s}/#${encodeURIComponent((s === 'parand' ? ['', x, y, k.t] : [k.t, x, y, ...(aeg ? [aeg] : [])]).join('|'))}" class="${s}">${document.querySelector(`.teised a.${s} i`)?.outerHTML || ''}${SIIA[s]}</a>`; }).join(''); };
 let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').hidden = true; }, teade = (t, ms = 5000) => { const e = $('kaarditeade'); e.textContent = t; e.hidden = false; clearTimeout(teateAeg); teateAeg = setTimeout(vaikus, ms); };
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };

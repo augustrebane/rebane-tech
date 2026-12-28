@@ -180,3 +180,5 @@ ul.liigid { list-style: none; margin: 0 0 16px; padding: 0 !important; } .liigid
 .sisu ul.mojud { list-style: none; margin: 0 0 10px; padding: 0; } .mojud li { display: grid; grid-template-columns: 30px 1fr; gap: 11px; padding: 9px 0; line-height: 1.4; } .mojud svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; background: #5b6480; } .mojud .yles svg { background: #1f7a3d; } .mojud .alla svg { background: #a63a2b; }
 /* Öökaardiga lehed on alati tumedad: hele läbipaistev kast muutuks tumeda kaardi peal halliks */
 :root:has(> body:is(.majad, .aike, .oo, .virmalised)) { color-scheme: dark; } body:is(.majad, .aike, .oo, .virmalised) .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+/* Pikk allikate rida murdub arvutis kaheks, muidu jääks algus kaardimärkide kasti alla */
+@media (min-width: 900px) { .maplibregl-ctrl-attrib { max-width: calc(100vw - 800px); } }
