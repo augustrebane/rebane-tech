@@ -92,3 +92,24 @@ function kihiVajutus(m, e) {
   const r = sormega.matches ? 14 : 6, L = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['liinipeatus', 'liin'] }), p = L.find(f => f.layer.id === 'liinipeatus'), l = L.find(f => f.layer.id === 'liin'); if (p) { hypikaken(m, p.geometry.coordinates, p.properties.t); const n = p.properties.nr; if (n >= 0) { if (!$('info').querySelector(`[data-p="${n}"]`)) liin.koik = true; esile({ peatusNr: n }); } return true; } if (l && !l.properties.uks) { avaLiin(l.properties.k); return true; } if (l) return true;
   const Q = m.queryRenderedFeatures(e.point, { layers: ['tuleb', 'vanus'] }), t = Q.filter(f => f.layer.id === 'tuleb').sort((p, q) => (p.properties.l === 2) - (q.properties.l === 2))[0], v = Q.find(f => f.layer.id === 'vanus'), f = t && t.properties.l < 2 ? t : v || t; if (!f) return false; hypikaken(m, e.lngLat, f === v ? majaTekst(nyyd.majad[v.properties.i], nyyd) : f.properties.t); esile(f === v ? nyyd.majad[v.properties.i] : KOHAD[f.properties.o]); return true;
 }
+
+/* ---- Valitud koha lisaandmed: ehitusregistrist luba, algus ja materjalid, planeeringult eesmärk ja dokumendid ---- */
+const LIIGINIMI = /^(korter(ela|maja|hoo)|üksikelamu|ela(mu|muhoone)$|eramu|parkimismaja$|lasteaed$|kool$|hoone$)/i, read = L => { const R = L.filter(r => r[1]); return R.length ? `<dl>${R.map(([n, v]) => `<div><dt>${n}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''; };
+const lingiks = (u, t) => `<a class="nupp vaikne" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+let katkised; const lingidKatki = () => katkised ??= hangi('../tulevik/katki.json', 8000).catch(() => ({ lehed: [], viited: [] }));
+async function lahemalt(z) {
+  if (z.kysitud) return; z.kysitud = true;
+  if (z.kood) {
+    const [M, P] = await Promise.allSettled([ehrMaja(z.kood), z.G ? ehrPaberid(z.kood) : null]), h = M.value, p = P.value || {}, on = d => d && 'antud ' + kp(d);
+    if (h) { const algus = h.algus || p.algus, R = read([['Nimi', !LIIGINIMI.test(h.nimi) && !/^(Eramu|Suvila)/.test(h.n) && h.nimi],
+      ...(z.G ? [['Luba taotleti', p.taotlus && kp(p.taotlus)], ['Ehitusluba', on(p.luba) || (p.taotlus && !z.pool && 'registris veel ei ole')], ['Ehitusteatis', !p.luba && !p.taotlus && p.teatis && kp(p.teatis)], [algus > new Date().toISOString().slice(0, 10) ? 'Ehitus algab' : 'Ehitus algas', algus ? kp(algus) : p.luba && 'registris teadet ei ole'], ['Kasutusluba', on(p.kasutus) || (p.kasutada && 'taotleti ' + kp(p.kasutada))]] : [['Suurus', h.m2 && nf(h.m2) + ' m²']]),
+      ['Kortereid', h.korterid > 1 && nf(h.korterid)], ['Kõrgus', h.h > 0 && nf(h.h, 1) + ' m'], ['Korruseid maa all', h.maaAll > 0 && nf(h.maaAll)], ['Kandev osa', h.kandev], ['Välissein', h.sein], ['Küte', h.kyte], ['Energiamärgis', h.mark]]);
+      z.lugu = (R || '<p class="mut">Rohkem ei ole registrisse kirjutatud.</p>') + (z.G && p.luba && !p.kasutus && p.luba < `${AASTA_NYYD - 2}-12-31` ? '<p class="mut">Luba on vana ja kasutusluba registris ei ole. Tegelikult võib ehitus juba käia või maja valmis olla.</p>' : '') + lingiks(ehrLink(z.kood), 'Vaata ehitisregistris'); }
+    else z.lugu = '<p class="mut">Register praegu ei vasta.</p>' + lingiks(ehrLink(z.kood), 'Vaata ehitisregistris');
+    if (h && P.status === 'fulfilled') z.valmis = true;
+  } else {
+    const K = await lingidKatki(), t = (z.e || '').replace(/\s+/g, ' ').trim(), pikk = t.length >= 254, u = z.u && !K.lehed.includes(new URL(z.u).host) && !K.viited.includes(z.u) ? z.u : '';
+    z.lugu = (t ? `<p>${esc(pikk ? t.slice(0, 320).replace(/\s+\S*$/, '') + ' …' : t)}</p>` : '<p class="mut">Eesmärki ei ole registrisse kirjutatud.</p>') + (u ? lingiks(u, 'Vaata planeeringu dokumente') : ''); z.valmis = true;
+  }
+  z.kysitud = false; if (esil !== z) { if (!z.valmis) z.lugu = ''; return; } margista(true); if (!z.valmis) z.lugu = ''; // kui register ei vastanud, küsib järgmisel korral uuesti
+}
