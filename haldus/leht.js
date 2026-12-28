@@ -8,7 +8,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const vanus = t => { const m = Math.max(0, (Date.now() - t) / 6e4); return m < 1 ? 'praegu' : m < 60 ? Math.floor(m) + ' min tagasi' : m < 1440 ? Math.floor(m / 60) + ' h tagasi' : mitu(Math.floor(m / 1440), 'päev', 'päeva') + ' tagasi'; }, kpv = t => new Date(t).toLocaleString('et-EE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const SEIS = { uus: ['Ootab', ''], toos: ['Töös', 'mote'], tehtud: ['Tehtud', 'roh'], eitee: ['Ei tee', 'hall'] }, LAHTI = ['uus', 'toos'];
 const REEGLID = { ajal: 90, kinni: 365 }; // otsustatud teade kustub 90 ja iga teade 365 päeva pärast (nii lubab ka privaatsuse leht)
-let teated = [], uudised = [], vaade = 'teated', filter = 'uus', A, D, auth, rtdb, lahkud = [], keelatud = false; const pildid = {}, naidatud = new Set();
+let teated = [], uudised = [], vaade = 'teated', filter = 'uus', A, D, auth, rtdb, lahkud = []; const pildid = {}, naidatud = new Set();
 
 let ajasti; const teata = t => { $('teade').textContent = t; $('teade').hidden = false; clearTimeout(ajasti); ajasti = setTimeout(() => { $('teade').hidden = true; }, 3200); }, viga = e => { console.warn(e); teata('Salvestada ei saanud. Proovi uuesti.'); };
 const lehenimi = l => l === '/' ? 'Avaleht' : l.replace(/^\/|\/$/g, '').replace('/index.html', '');
@@ -65,22 +65,21 @@ $('sisu').addEventListener('click', async e => {
 const koristatud = new Set(), korista = () => { const p = Date.now(); for (const t of teated) if (!koristatud.has(t.id) && (t.t < p - REEGLID.kinni * PAEV || t.o && !LAHTI.includes(t.seis) && t.o < p - REEGLID.ajal * PAEV)) { koristatud.add(t.id); kustuta(t).catch(console.warn); } };
 
 /* ---------- Sisselogimine ---------- */
-const uks = (jutt, v = '', nupp = true) => { $('laud').hidden = $('arvud').hidden = $('valja').hidden = true; $('kokkuv').textContent = ''; $('uks').hidden = false; $('uksejutt').textContent = jutt; $('sisse').hidden = !nupp; $('vale').hidden = !v; $('vale').textContent = v; };
-const AVA = 'Siin on külastajate teated. Need avanevad ainult omanikule.';
+const uks = (jutt, v = '') => { $('laud').hidden = $('arvud').hidden = $('valja').hidden = true; $('kokkuv').textContent = ''; $('uks').hidden = false; $('uksejutt').textContent = jutt; $('vale').hidden = !v; $('vale').textContent = v; };
+const LOGI = '/sisselogimine/'; // sisse logitakse eraldi lehel; võõra kontoga ilma ?leht=haldus, et lehed teineteist ringi ei suunaks
 /** Kas see konto on omanik, ütleb andmebaas: võõras ei saa ühtegi rida lugeda. */
 async function sees(k) {
-  for (const f of lahkud) f(); lahkud = []; teated = []; uudised = []; koristatud.clear(); naidatud.clear(); for (const i in pildid) delete pildid[i]; $('sisu').replaceChildren(); $('arvud').replaceChildren(); if ($('aken').open) sulge(); if (!k) return uks(AVA);
-  uks('Avan …', '', false); const minu = f => (...a) => { if (auth.currentUser?.uid === k.uid) f(...a); }, Q = n => D.query(D.ref(rtdb, 'teated'), D.orderByChild('aeg'), D.limitToLast(n)), keeld = e => /permission.denied/i.test(e.code + ' ' + e.message);
-  try { await D.get(Q(1)).catch(async e => { if (!keeld(e)) throw e; await new Promise(r => setTimeout(r, 700)); return D.get(Q(1)); }); } catch (e) { if (auth.currentUser?.uid !== k.uid) return; if (keeld(e)) { keelatud = true; await A.signOut(auth); return uks(AVA, 'Sellel kontol ei ole siia ligipääsu. Andmeid ei laaditud.'); } console.warn(e); return uks(AVA, 'Andmebaas praegu ei vasta. Proovi varsti uuesti.'); }
-  if (auth.currentUser?.uid !== k.uid) return; keelatud = false; $('uks').hidden = true; $('laud').hidden = $('arvud').hidden = $('valja').hidden = false; naita(); const ei = e => { console.warn(e); if (auth.currentUser) teata('Ühendus andmebaasiga katkes.'); };
+  for (const f of lahkud) f(); lahkud = []; teated = []; uudised = []; koristatud.clear(); naidatud.clear(); for (const i in pildid) delete pildid[i]; $('sisu').replaceChildren(); $('arvud').replaceChildren(); if ($('aken').open) sulge(); if (!k) return location.replace(LOGI + '?leht=haldus');
+  uks('Avan …'); const minu = f => (...a) => { if (auth.currentUser?.uid === k.uid) f(...a); }, Q = n => D.query(D.ref(rtdb, 'teated'), D.orderByChild('aeg'), D.limitToLast(n)), keeld = e => /permission.denied/i.test(e.code + ' ' + e.message);
+  try { await D.get(Q(1)).catch(async e => { if (!keeld(e)) throw e; await new Promise(r => setTimeout(r, 700)); return D.get(Q(1)); }); } catch (e) { if (auth.currentUser?.uid !== k.uid) return; if (keeld(e)) return location.replace(LOGI); console.warn(e); return uks('', 'Andmebaas praegu ei vasta. Värskenda lehte ja proovi uuesti.'); }
+  if (auth.currentUser?.uid !== k.uid) return; $('uks').hidden = true; $('laud').hidden = $('arvud').hidden = $('valja').hidden = false; naita(); const ei = e => { console.warn(e); if (auth.currentUser) teata('Ühendus andmebaasiga katkes.'); };
   lahkud = [D.onValue(Q(500), minu(s => { teated = Object.entries(s.val() || {}).map(([id, x]) => ({ ...x, id, t: x.aeg || 0, o: x.otsus || 0 })); naita(); korista(); }), ei), D.onValue(D.ref(rtdb, 'uudised'), minu(s => { uudised = Object.entries(s.val() || {}).map(([id, u]) => ({ id, ...u })).sort((a, b) => b.aeg - a.aeg); if (vaade === 'uudised') naita(); }), ei)];
 }
-$('sisse').onclick = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); keelatud = false; $('vale').hidden = true; A.signInWithPopup(auth, p).catch(e => { if (/popup-closed|cancelled-popup/.test(e.code)) return; console.warn(e); $('vale').hidden = false; $('vale').textContent = /popup-blocked/.test(e.code) ? 'Brauser ei lubanud Google’i akent avada. Luba hüpikaknad ja proovi uuesti.' : 'Sisselogimine ei õnnestunud. Proovi uuesti.'; }); };
 $('valja').onclick = () => A.signOut(auth).catch(viga);
 (async () => {
-  if (!S) return uks('Haldus ei ole veel andmebaasiga ühendatud.', '', false);
+  if (!S) return uks('Haldus ei ole veel andmebaasiga ühendatud.');
   try { const { emulaator, ...s } = S, [app, a, d] = await Promise.all(['app', 'auth', 'database'].map(n => import(SDK + n + '.js'))); A = a; D = d; const p = app.initializeApp(s);
     auth = A.getAuth(p); auth.languageCode = 'et'; rtdb = D.getDatabase(p); if (emulaator) { A.connectAuthEmulator(auth, 'http://127.0.0.1:' + emulaator.auth, { disableWarnings: true }); D.connectDatabaseEmulator(rtdb, '127.0.0.1', emulaator.database); window.__t = { A, auth }; } }
-  catch (e) { console.warn(e); return uks(AVA, 'Sisselogimine ei laadinud. Värskenda lehte.', false); }
-  A.onAuthStateChanged(auth, k => { if (!k && keelatud) return; sees(k); });
+  catch (e) { console.warn(e); return uks('', 'Haldus ei laadinud. Värskenda lehte.'); }
+  A.onAuthStateChanged(auth, sees);
 })();

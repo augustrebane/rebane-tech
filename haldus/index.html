@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="haldus" content="1">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/font/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<!-- Siin lehel ega selles repos ei ole ühtegi teadet. Need tulevad andmebaasist alles pärast omaniku sisselogimist; õigust kontrollib andmebaas (firestore.rules). -->
+<!-- Siin lehel ega selles repos ei ole ühtegi teadet. Need tulevad andmebaasist alles pärast omaniku sisselogimist; õigust kontrollib andmebaas (database.rules.json). -->
 <style>
 @font-face{font-family:Bricolage;src:url(/font/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{color-scheme:light dark;
@@ -46,7 +46,7 @@ main{padding:18px var(--aar) 64px}
 .rida{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.rida>div{flex:1 1 220px}.rida code{display:block;font:500 .9375rem/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.rida small{color:var(--mut);font-size:.875rem}.mitu{min-width:44px;font-size:1.5rem;font-weight:800;letter-spacing:-.03em;color:var(--reb)}
 label{display:block;margin-top:14px;font-weight:650}label small{font-weight:450;color:var(--mut)}input[type=text]{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 14px;border:1px solid light-dark(#8a96a0,rgba(223,230,245,.4));border-radius:16px;font:inherit;color:inherit;background:light-dark(#fff,rgba(4,7,26,.42))}.halb{margin-top:8px;color:var(--pun);font-weight:600;font-size:.9375rem}
 dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:22px;border:0;border-radius:28px;color:var(--ink);background:light-dark(#f7f9fc,#161c46);box-shadow:inset 0 0 0 1px var(--serv),0 20px 60px rgba(3,6,22,.5)}dialog::backdrop{background:rgba(11,15,45,.55)}dialog p{margin-top:8px;color:var(--mut)}dialog .teod .nupp{flex:1 1 auto}
-#uks{max-width:440px;margin:28px auto 0;padding:30px 24px;text-align:center}#uks img{display:block;width:150px;height:auto;margin:0 auto 14px}#uks .nupp{width:100%;min-height:52px;margin-top:18px;font-size:1.0625rem}
+#uks{max-width:440px;margin:28px auto 0;padding:30px 24px;text-align:center}#uks img{display:block;width:150px;height:auto;margin:0 auto 14px}
 #teade{position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:24px;font-weight:600;color:#f3f6ff;background:#10163a;box-shadow:inset 0 0 0 1px rgba(223,230,245,.25),0 8px 26px rgba(3,6,22,.4)}
 @media(max-width:359px){.lyliti button{padding:0 6px;font-size:.875rem}}
 @media(max-width:560px){.arvud{gap:8px}.arvud button{padding:11px 12px}.kaart{padding:16px}.teod .nupp{flex:1 1 calc(50% - 4px);padding:0 12px}.teod .lai{flex-basis:100%}}
@@ -57,7 +57,7 @@ dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin
 <header class="taevas"><div class="pea"><a class="mark" href="/" aria-label="rebane.tech, avaleht"><img src="/favicon.svg" width="30" height="30" alt=""><span>rebane<i>.tech</i></span></a><button class="klaas" id="valja" type="button" hidden>Logi välja</button></div>
 <h1>Haldus</h1><p id="kokkuv"></p><div class="arvud" id="arvud" hidden></div></header>
 <main>
-<section id="uks" class="kaart"><img src="/eestiavaandmed/yhis/rebane.webp" width="660" height="655" alt=""><h2>Omaniku leht</h2><p class="jutt" id="uksejutt">Laen …</p><p class="halb" id="vale" role="alert" hidden></p><button class="nupp pea-nupp" id="sisse" type="button" hidden>Logi sisse Google’iga</button></section>
+<section id="uks" class="kaart"><img src="/eestiavaandmed/yhis/rebane.webp" width="660" height="655" alt=""><h2>Omaniku leht</h2><p class="jutt" id="uksejutt">Laen …</p><p class="halb" id="vale" role="alert" hidden></p></section>
 <div id="laud" hidden><div class="lyliti" id="vaated" role="group" aria-label="Vaade"><button type="button" data-v="teated">Tagasiside</button><button type="button" data-v="vead">Vead</button><button type="button" data-v="uudised">Uuendused</button></div><div id="sisu"></div></div>
 </main>
 <dialog id="aken"></dialog><div id="teade" role="status" hidden></div>
