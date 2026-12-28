@@ -37,6 +37,7 @@ function periood() {
   PER = { a, e: P.reduce((s, p) => s + p.pe, 0), t: P.reduce((s, p) => s + p.pt, 0), hinnang: vahemik > 0 && BAAS >= a };
   if (vahemik && a - vahemik * PAEV > BAAS) PER.enne = P.reduce((s, p) => s + summa(p.paevad, a - vahemik * PAEV, a - PAEV), 0);
   tulbad = []; if (vahemik && vahemik < 31) for (let d = a; d <= TANA; d += PAEV) tulbad.push(vahe(d, d)); else for (let d = a - (new Date(a).getUTCDay() + 6) % 7 * PAEV; d <= TANA; d += 7 * PAEV) tulbad.push(vahe(Math.max(a, d), Math.min(d + 6 * PAEV, TANA)));
+  if (!uus() && BAAS >= a) tulbad = tulbad.filter(t => t.a <= BAAS); // tühja tulpa ei näita, kui neid päevi ei ole veel loetud
   for (const t of tulbad) t.h = t.a > BAAS ? 0 : t.b <= BAAS ? t.e : vahe(t.a, BAAS).e; // h = osa, mis on kokkuvõttest ühtlaselt jaotatud
   valitud = tulbad.length - 1; while (valitud > 0 && !tulbad[valitud].e) valitud--;
 }
@@ -48,9 +49,9 @@ function joonista() {
   const mx = Math.max(1, ...tulbad.map(d => d.e)), st = samm(mx), lagi = Math.ceil(mx / st) * st, x0 = 8 + Math.max(...[0, lagi].map(v => eur(v).length)) * 7.6, yb = H - 24, yt = 10, L = (W - x0) / tulbad.length, w = Math.min(24, Math.max(2, L - 2)), Y = v => yb - (yb - yt) * v / lagi; let s = '';
   for (let v = 0; v <= lagi + st / 2; v += st) s += `<line x1="${x0}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" class="vork"/><text x="${x0 - 8}" y="${Y(v) + 4}" text-anchor="end">${v ? eur(v) : '0'}</text>`;
   const tulp = (x, y0, y1, k, r) => { const h = y0 - y1, q = Math.min(r, h, w / 2); return h <= 0 ? '' : `<path class="${k}" d="M${x},${y0}V${y1 + q}q0,${-q} ${q},${-q}H${x + w - q}q${q},0 ${q},${q}V${y0}Z"/>`; };
-  let eel = -99; tulbad.forEach((d, i) => {
+  const kuu = i => new Date(tulbad[i].a).getUTCMonth(); let eel = -99; tulbad.forEach((d, i) => {
     const x = x0 + L * i + (L - w) / 2, c = x + w / 2, t = d.e - d.h, yh = Y(d.h); s += `<g data-i="${i}">${tulp(x, yb, yh, 'hinnang', t > 0 ? 0 : 4)}${tulp(x, yh - (d.h > 0 && t > 0 ? 2 : 0), Y(d.e), 'tapne', 4)}</g>`;
-    const e = new Date(d.a), silt = vahemik === 7 ? NP[e.getUTCDay()] + ' ' + dd(d.a) : vahemik === 30 ? ((tulbad.length - 1 - i) % 7 ? '' : dd(d.a)) : !i || e.getUTCMonth() !== new Date(tulbad[i - 1].a).getUTCMonth() ? KUUD[e.getUTCMonth()].slice(0, W < 480 ? 3 : 9) : ''; if (!silt) return;
+    const e = new Date(d.a), silt = vahemik === 7 ? NP[e.getUTCDay()] + ' ' + dd(d.a) : vahemik === 30 ? ((tulbad.length - 1 - i) % 7 ? '' : dd(d.a)) : (i ? kuu(i) !== kuu(i - 1) : ![1, 2, 3].some(j => tulbad[j] && (kuu(j) !== kuu(0)) && L * j < 70)) ? KUUD[e.getUTCMonth()].slice(0, W < 480 ? 3 : 9) : ''; if (!silt) return;
     const l = silt.length * 7.2, z = Math.min(Math.max(c, x0 + l / 2), W - l / 2); if (z - l / 2 < eel + 8) return; eel = z + l / 2; s += `<text x="${z}" y="${yb + 18}" text-anchor="middle">${silt}</text>`;
   });
   J.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true">${s}</svg>`; geo = { x0, L }; naita(valitud);
@@ -58,8 +59,8 @@ function joonista() {
 function naita(i) {
   valitud = Math.max(0, Math.min(tulbad.length - 1, i)); const d = tulbad[valitud], J = $('joonis'), l = $('loe'); if (!d) return; for (const g of J.querySelectorAll('g')) g.classList.toggle('valitud', +g.dataset.i === valitud);
   const aeg = d.a === d.b ? (d.a === TANA ? 'Täna' : suurelt(['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'][new Date(d.a).getUTCDay()]) + ', ' + dd(d.a)) : dd(d.a) + '–' + dd(d.b), pole = !uus() && d.a > BAAS, b = document.createElement('b'); b.textContent = pole ? '–' : eur(d.e);
-  l.replaceChildren(b, ` ${aeg}${pole ? ', andmeid veel ei ole' : d.o.length ? ': ' + d.o.slice(0, 3).map(o => `${o[0]} ${eur(o[1])}`).join(', ') + (d.o.length > 3 ? ` ja veel ${d.o.length - 3}` : '') : ', tööd ei olnud'}`);
-  J.setAttribute('aria-valuemax', tulbad.length - 1); J.setAttribute('aria-valuenow', valitud); J.setAttribute('aria-valuetext', l.textContent);
+const kes = document.createElement('span'); kes.textContent = pole ? 'andmeid veel ei ole' : d.o.length ? d.o.slice(0, 3).map(o => `${o[0]} ${eur(o[1])}`).join(', ') + (d.o.length > 3 ? ` ja veel ${d.o.length - 3}` : '') : 'tööd ei olnud'; l.replaceChildren(b, ' ' + aeg, kes); // kõrgus on kindel, et leht hiire all ei hüppaks
+  J.setAttribute('aria-valuemax', tulbad.length - 1); J.setAttribute('aria-valuenow', valitud); J.setAttribute('aria-valuetext', `${b.textContent} ${aeg}: ${kes.textContent}`);
 }
 const osuta = e => { if (geo) naita(Math.floor((e.clientX - $('joonis').getBoundingClientRect().left - geo.x0) / geo.L)); };
 $('joonis').addEventListener('pointermove', osuta); $('joonis').addEventListener('pointerdown', osuta);
@@ -92,7 +93,7 @@ function tahelepanu() {
   const oot = P.filter(p => p.o).sort((a, b) => (a.oa || '').localeCompare(b.oa || '')), T = ootel(), S = P.filter(p => p.s === 'toos' && paevi(p.viimati) >= SEISAB).sort((a, b) => a.viimati - b.viimati), n = oot.length + T.length;
   const vanim = Math.max(0, ...oot.filter(p => p.oa).map(p => paevi(D(p.oa))), ...T.filter(t => t.t).map(t => Math.floor((Date.now() - t.t) / PAEV)));
   kast('k-ootab', arv(n), !n ? 'kõik on otsustatud' : vanim < 1 ? 'tänasest' : `vanim ootab ${mitu(vanim, 'päeva', 'päeva')}`); $('k-ootab').parentNode.classList.toggle('kiire', n > 0);
-  $('o-ylal').hidden = !P.length && !T.length; $('ootel').innerHTML = T.map(taotlus).join(''); $('ootel').hidden = !T.length;
+  $('ootel').innerHTML = T.map(taotlus).join(''); $('ootel').hidden = !T.length;
   $('ootab').innerHTML = oot.map(p => { const k = p.oa ? paevi(D(p.oa)) : 0, l = aadress(p.link); return `<li><button type="button" class="rida" data-p="${esc(p.id)}">${logo(p)}<span><b>${esc(p.o)}</b><small>${esc(p.nimi)}, ootab ${k < 1 ? 'tänasest' : k === 1 ? 'eilsest' : k + ' päeva'}</small></span></button>${l ? `<a class="nupp pea-nupp" href="${esc(l)}" target="_blank" rel="noopener" aria-label="Vasta: ${esc(p.nimi)}">Vasta</a>` : ''}</li>`; }).join('')
     + S.slice(0, 4).map(p => `<li><button type="button" class="rida" data-p="${esc(p.id)}">${logo(p)}<span><b>${esc(p.nimi)} seisab</b><small>viimati tehti tööd ${paevi(p.viimati)} päeva tagasi</small></span></button></li>`).join('') + (S.length > 4 ? `<li class="veel"><small>Seisab veel ${mitu(S.length - 4, 'projekt', 'projekti')}, vaata tabelist.</small></li>` : '')
     || (T.length ? '' : `<li class="veel">${TEHTUD}<b>Miski ei oota sind.</b></li>`);
@@ -131,7 +132,7 @@ $('otsi').addEventListener('input', e => { otsing = e.target.value.trim(); proje
 
 /* ---------- Ligipääs lukus lehtedele ---------- */
 /* Lukus leht on krüptitud pakk (16 B vaba, iv 12 B, AES-256-GCM). Võtme toob omaniku link /projektid/#yhenda=<leht>.<võti>: kui võti pakki avab, läheb see andmebaasi. #-osa serverisse ei jõua. */
-const LUKUS = { pootsman: { nimi: 'Pootsman', v: '#1f5f8b' }, koostoo: { nimi: 'Katseprojekt', v: '#2f6b1f' } }; let yhenda = null;
+const LUKUS = { pootsman: { nimi: 'Pootsman', v: '#1f5f8b' }, koostoo: { nimi: 'Katseprojekt', v: '#2f6b1f' }, maastik: { nimi: 'Maastikukaart', v: '#6b5a1f' } }; let yhenda = null;
 { const m = location.hash.match(/^#yhenda=([a-z]{3,20})\.([\w-]{43})$/); if (m && LUKUS[m[1]]) yhenda = { id: m[1], voti: m[2].replace(/-/g, '+').replace(/_/g, '/') + '=' }; if (/^#yhenda/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
 addEventListener('hashchange', () => { if (/^#yhenda/.test(location.hash)) location.reload(); }); // link avati juba lahti oleval töölaual
 async function yhendaLeht() {
@@ -142,13 +143,16 @@ async function yhendaLeht() {
     await F.setDoc(F.doc(db, 'votmed', id), { ...U, voti: k }); teata(`Leht „${U.nimi}“ on ühendatud.`); $('h-lig').scrollIntoView({ block: 'center' });
   } catch (e) { e.code ? salvestusviga(e) : teata('Lehte ei saanud ühendada. Ava link uuesti.'); }
 }
+const olemas = {}, uuriLehti = () => Object.keys(LUKUS).forEach(id => fetch(`/${id}/leht.bin`, { method: 'HEAD', cache: 'no-cache' }).then(r => { olemas[id] = r.ok; if (!$('laud').hidden) ligipaas(); }, () => {}));
 const LUKK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 10V7.500a5 5 0 0 1 10 0V10h1a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 18 21H6a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 6 10zm2.200 0h5.600V7.500a2.800 2.800 0 0 0-5.600 0z"/></svg>';
+const LAHTI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 10 17.500 19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const lukus = id => lukud.find(l => l.id === id) || { nimi: id, v: '#4a5488' };
 const taotlus = t => `<li><span class="logo" style="--v:${varv(lukus(t.leht).v)}" aria-hidden="true">${esc((t.nimi || t.epost || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase())}</span><span><b>${esc(t.nimi || t.epost)}</b><small>${esc(t.epost)}</small><small>${t.seis === 'ootab' ? 'soovib näha lehte ' : ''}${esc(lukus(t.leht).nimi)}${t.t ? `, ${millal(D(new Date(t.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })))}` : ''}</small></span><span class="teod">${t.seis === 'ootab' ? `<button type="button" class="nupp" data-t="${esc(t.id)}" data-o="keeldutud">Keeldu</button><button type="button" class="nupp pea-nupp" data-t="${esc(t.id)}" data-o="lubatud">Luba</button>` : `<span class="otsus">${t.seis === 'lubatud' ? TEHTUD + 'Lubatud' : 'Keeldusid'}</span><button type="button" class="nupp" data-t="${esc(t.id)}" data-o="">Võta tagasi</button>`}</span></li>`;
 function ligipaas() {
   const T = taotlused.filter(t => t.seis !== 'ootab').sort((a, b) => b.t - a.t); $('taotlused').hidden = !T.length; if (!$('laud').hidden) tahelepanu();
   $('taotlused').innerHTML = T.map(taotlus).join('');
-  $('lukud').innerHTML = lukud.map(l => { const k = taotlused.filter(t => t.leht === l.id && t.seis === 'lubatud').length; return `<li><span class="logo" style="--v:${varv(l.v)}">${LUKK}</span><span><b>${esc(l.nimi || l.id)}</b><small>${k ? `ligipääs ${k === 1 ? 'ühel inimesel' : k + ' inimesel'}` : 'ligipääs ainult sinul'}</small></span>${LUKUS[l.id] ? `<a class="nupp" href="/${l.id}/" aria-label="Ava ${esc(l.nimi)}">Ava</a>` : ''}</li>`; }).join('') || '<li style="grid-template-columns:1fr"><small>Ühtegi lukus lehte ei ole veel ühendatud.</small></li>';
+  const K = [...Object.entries(LUKUS).map(([id, l]) => ({ id, ...l })), ...lukud.filter(l => !LUKUS[l.id])]; // kõik lukus lehed on alati näha, ka enne ühendamist
+  $('lukud').innerHTML = K.map(l => { const y = lukud.some(x => x.id === l.id), k = taotlused.filter(t => t.leht === l.id && t.seis === 'lubatud').length, pole = LUKUS[l.id] && olemas[l.id] === false; const a = LUKUS[l.id] && !pole ? ['a', ` href="/${l.id}/"`] : ['div', '']; return `<li><${a.join('')}><span class="logo" style="--v:${varv(l.v)}">${y && !pole ? LAHTI : LUKK}</span><span><b>${esc(l.nimi || l.id)}</b><small>${pole ? 'veel avaldamata: ootab sinu „Kinnitan“ Claude’i vestluses' : !y ? 'ava üks kord ühendamise link' : k ? `avatud sulle ja veel ${k === 1 ? 'ühele inimesele' : k + ' inimesele'}` : 'avaneb sinu Google’i kontoga, teistele ainult sinu loal'}</small></span>${a[1] ? '<span class="nupp">Ava</span>' : ''}</${a[0]}></li>`; }).join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const r = F.doc(db, 'taotlused', b.dataset.t); b.disabled = true; (b.dataset.o ? F.updateDoc(r, { seis: b.dataset.o }) : F.deleteDoc(r)).catch(salvestusviga).finally(() => { b.disabled = false; }); });
 
@@ -209,7 +213,7 @@ const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kul
 async function sees(u) {
   peata(); if (!u) return uks(yhenda ? `Logi sisse, siis ühendan lehe „${LUKUS[yhenda.id].nimi}“.` : 'See töölaud avaneb ainult omanikule.'); uks('Avan töölauda …', '', false); const minu = f => (...a) => { if (auth.currentUser?.uid === u.uid) f(...a); };
   try { const s = await F.getDocFromServer(F.doc(db, 'laud', 'projektid')); if (auth.currentUser?.uid !== u.uid) return; laud = s.data() || null; } catch (e) { if (auth.currentUser?.uid !== u.uid) return; if (e.code === 'permission-denied') { await A.signOut(auth); keelatud = true; return uks('See töölaud avaneb ainult omanikule.', 'Sellel kontol ei ole siia ligipääsu. Andmeid ei laaditud.'); } console.warn(e); return uks('See töölaud avaneb ainult omanikule.', 'Andmebaas praegu ei vasta. Proovi varsti uuesti.'); }
-  lae(); $('uks').hidden = true; $('laud').hidden = false; scrollTo(0, 0); naitaKoik(); ligipaas(); yhendaLeht(); const ei = e => { console.warn(e); if (e.code !== 'permission-denied') teata('Ühendus andmebaasiga katkes.'); };
+  lae(); $('uks').hidden = true; $('laud').hidden = false; scrollTo(0, 0); naitaKoik(); ligipaas(); uuriLehti(); yhendaLeht(); const ei = e => { console.warn(e); if (e.code !== 'permission-denied') teata('Ühendus andmebaasiga katkes.'); };
   let repod = null; lahkud = [
     F.onSnapshot(F.doc(db, 'laud', 'projektid'), minu(s => { laud = s.data() || null; lae(); naitaKoik(); if (lahti && !muudab) { const p = P.find(q => q.id === lahti); p ? ava(p) : L.close(); } const r = JSON.stringify(Object.entries(laud?.p || {}).map(([k, p]) => [k, p.repo, p.haru])); if (r !== repod) { repod = r; github(); } }), ei),
     F.onSnapshot(F.collection(db, 'kulu'), minu(s => { kulu = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); naitaKoik(); }), ei),
