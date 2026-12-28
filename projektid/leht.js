@@ -91,12 +91,22 @@ function naitaKoik() {
 $('jarjestus').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vali(b); jarg = b.dataset.j; naitaKoik(); } }); $('koik').onclick = () => { koik = !koik; naitaKoik(); };
 
 /* ---------- Ligipääs lukus lehtedele ---------- */
+const LUKUS = [{ id: 'pootsman', nimi: 'Pootsman', v: '#1f5f8b', pakk: '/pootsman/leht.bin' }]; let lukudKaes = false; // parooliga lehed, mida saab töölauaga ühendada: pakk = sool 16 B, iv 12 B, AES-256-GCM
 const LUKK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 10V7.500a5 5 0 0 1 10 0V10h1a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 18 21H6a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 6 10zm2.200 0h5.600V7.500a2.800 2.800 0 0 0-5.600 0z"/></svg>';
 function ligipaas() {
   const L = id => lukud.find(l => l.id === id) || { nimi: id, v: '#4a5488' }, T = [...taotlused].sort((a, b) => (a.seis !== 'ootab') - (b.seis !== 'ootab') || b.t - a.t), o = T.filter(t => t.seis === 'ootab').length; $('h-lig').textContent = o ? `${o === 1 ? 'Üks inimene küsib' : o + ' inimest küsivad'} ligipääsu` : 'Ligipääs lukus lehtedele'; $('taotlused').hidden = !T.length;
   $('taotlused').innerHTML = T.map(t => `<li><span class="logo" style="--v:${varv(L(t.leht).v)}" aria-hidden="true">${esc((t.nimi || t.epost || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase())}</span><span><b>${esc(t.nimi || t.epost)}</b><small>${esc(t.epost)}</small><small>${esc(L(t.leht).nimi)}${t.t ? `, ${millal(D(new Date(t.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })))}` : ''}</small></span><span class="teod">${t.seis === 'ootab' ? `<button type="button" class="nupp" data-t="${esc(t.id)}" data-o="keeldutud">Keeldu</button><button type="button" class="nupp pea-nupp" data-t="${esc(t.id)}" data-o="lubatud">Luba</button>` : `<span class="otsus">${t.seis === 'lubatud' ? TEHTUD + 'Lubatud' : 'Keeldusid'}</span><button type="button" class="nupp" data-t="${esc(t.id)}" data-o="">Võta tagasi</button>`}</span></li>`).join('');
   $('lukud').innerHTML = lukud.map(l => { const k = taotlused.filter(t => t.leht === l.id && t.seis === 'lubatud').length; return `<li><span class="logo" style="--v:${varv(l.v)}">${LUKK}</span><span><b>${esc(l.nimi || l.id)}</b><small>${k ? `ligipääs ${k === 1 ? 'ühel inimesel' : k + ' inimesel'}` : 'ligipääs ainult sinul'}</small></span></li>`; }).join('') || '<li style="grid-template-columns:1fr"><small>Ühtegi lukus lehte ei ole veel ühendatud.</small></li>';
+  const U = LUKUS.find(x => !lukud.some(l => l.id === x.id)); $('lukuvorm').hidden = !U || !lukudKaes; if (U) $('lukujutt').textContent = `Ühenda leht „${U.nimi}“, siis saavad inimesed selle avamiseks Google’iga luba küsida. Parooli ei salvestata, andmebaasi läheb ainult sellest arvutatud lehe võti.`;
 }
+$('lukuvorm').addEventListener('submit', async e => {
+  e.preventDefault(); const U = LUKUS.find(x => !lukud.some(l => l.id === x.id)), n = $('lukuvorm').querySelector('button'), viga = t => { $('lukuviga').textContent = t; $('lukuviga').hidden = !t; }, p = $('lukuparool').value.trim().toLowerCase().replace(/[\s-]+/g, '-'); if (!U || n.disabled) return; if (!p) return viga('Kirjuta lehe parool.'); viga(''); n.disabled = true; n.textContent = 'Kontrollin parooli …';
+  try {
+    const r = await fetch(U.pakk); if (!r.ok) throw Error('vork'); const b = new Uint8Array(await r.arrayBuffer()), raw = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b.subarray(0, 16), iterations: 1000000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']), 256);
+    try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(16, 28) }, await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), b.subarray(28)); } catch { viga('See parool ei sobi. Proovi uuesti.'); $('lukuparool').select(); return; }
+    await F.setDoc(F.doc(db, 'votmed', U.id), { nimi: U.nimi, v: U.v, voti: btoa(String.fromCharCode(...new Uint8Array(raw))) }); $('lukuparool').value = ''; teata(`Leht „${U.nimi}“ on ühendatud.`);
+  } catch (x) { if (x.code) salvestusviga(x); viga(x.code ? 'Lehte ei saanud ühendada.' : 'Lehte ei saanud alla laadida. Kontrolli internetti ja proovi uuesti.'); } finally { n.disabled = false; n.textContent = 'Ühenda leht'; }
+});
 $('taotlused').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const r = F.doc(db, 'taotlused', b.dataset.t); b.disabled = true; (b.dataset.o ? F.updateDoc(r, { seis: b.dataset.o }) : F.deleteDoc(r)).catch(salvestusviga).finally(() => { b.disabled = false; }); });
 
 /* ---------- Ühe projekti leht ---------- */
@@ -151,7 +161,7 @@ $('fail').addEventListener('change', async e => {
 /* ---------- Sisselogimine ---------- */
 let A, F, auth, db, lahkud = [];
 const uks = (jutt, viga = '', nupp = true) => { $('laud').hidden = true; $('uks').hidden = false; $('uksejutt').textContent = jutt; $('sisse').hidden = !nupp; $('vale').hidden = !viga; $('vale').textContent = viga; };
-const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['ootab', 'taotlused', 'lukud', 'kaardid', 'vaiksed', 'vordlus', 'tabel', 'summa', 'summa2', 'tana', 'tana2', 'nadal', 'nadal2', 'loe', 'virm']) $(i).replaceChildren(); L.replaceChildren(); };
+const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; lukudKaes = false; $('lukuparool').value = ''; $('lukuvorm').hidden = true; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['ootab', 'taotlused', 'lukud', 'kaardid', 'vaiksed', 'vordlus', 'tabel', 'summa', 'summa2', 'tana', 'tana2', 'nadal', 'nadal2', 'loe', 'virm']) $(i).replaceChildren(); L.replaceChildren(); };
 /** Kas see konto on omanik, ütleb andmebaas: võõras ei saa ühtegi rida lugeda. */
 async function sees(u) {
   peata(); if (!u) return uks('See töölaud avaneb ainult omanikule.'); uks('Avan töölauda …', '', false); const minu = f => (...a) => { if (auth.currentUser?.uid === u.uid) f(...a); };
@@ -162,7 +172,7 @@ async function sees(u) {
     F.onSnapshot(F.collection(db, 'kulu'), minu(s => { kulu = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); naitaKoik(); }), ei),
     F.onSnapshot(F.doc(db, 'laud', 'github'), minu(s => { voti = s.data()?.voti || ''; github(); }), ei),
     F.onSnapshot(F.collection(db, 'taotlused'), minu(s => { taotlused = s.docs.map(d => ({ id: d.id, ...d.data(), t: d.data().aeg?.toMillis?.() || 0 })); ligipaas(); }), ei),
-    F.onSnapshot(F.collection(db, 'votmed'), minu(s => { lukud = s.docs.map(d => ({ id: d.id, nimi: d.data().nimi, v: d.data().v })); ligipaas(); }), ei)];
+    F.onSnapshot(F.collection(db, 'votmed'), minu(s => { lukud = s.docs.map(d => ({ id: d.id, nimi: d.data().nimi, v: d.data().v })); lukudKaes = true; ligipaas(); }), ei)];
 }
 const lae = () => { for (const p of Object.values(laud?.p || {})) if (p.et) p.e = p.et.map(x => [x.n, x.a]); }; let keelatud = false;
 $('sisse').onclick = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); keelatud = false; $('vale').hidden = true; A.signInWithPopup(auth, p).catch(e => { if (/popup-closed|cancelled-popup/.test(e.code)) return; console.warn(e); $('vale').hidden = false; $('vale').textContent = /popup-blocked/.test(e.code) ? 'Brauser ei lubanud Google’i akent avada. Luba hüpikaknad ja proovi uuesti.' : 'Sisselogimine ei õnnestunud. Proovi uuesti.'; }); }; // aken peab avanema kohe vajutuse peale
