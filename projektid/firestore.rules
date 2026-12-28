@@ -25,6 +25,14 @@ service cloud.firestore {
         && request.resource.data.mida is string && request.resource.data.mida.size() <= 140 && request.resource.data.seis in ['toos', 'ootab', 'valmis']
         && request.resource.data.tehtud is int && request.resource.data.kokku is int && request.resource.data.algus is timestamp && request.resource.data.aeg == request.time;
     }
+    // Kulu: iga vestluse iga päev on üks rida, summa saab ainult kasvada
+    match /kulud/{id} {
+      allow create, update: if id.matches('[0-9a-f]{24}_[0-9]{4}-[0-9]{2}-[0-9]{2}') && hashing.sha256(request.resource.data.v).toHexString().lower() == 'TEATAJA_VOTME_SORMEJALG'
+        && request.resource.data.keys().hasOnly(['v', 'repo', 'paev', 'usd', 'tok', 'esimene', 'aeg'])
+        && request.resource.data.repo is string && request.resource.data.repo.size() <= 60 && request.resource.data.paev == id.split('_')[1] && request.resource.data.esimene is bool
+        && request.resource.data.usd is number && request.resource.data.usd >= 0 && request.resource.data.usd < 5000 && request.resource.data.tok is int && request.resource.data.tok >= 0 && request.resource.data.aeg == request.time
+        && (resource == null || request.resource.data.tok >= resource.data.tok);
+    }
     // Lukus lehe võti: ainult sellele, kelle taotluse omanik on lubanud
     match /votmed/{leht} {
       allow get: if request.auth != null && request.auth.token.email_verified == true

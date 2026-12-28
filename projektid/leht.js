@@ -2,6 +2,7 @@
 /* Projektide töölaud. Kõik andmed tulevad Firestore'ist pärast omaniku sisselogimist, siin failis neid ei ole.
    laud/projektid {seis, p: {id: {nimi, v, l|t, s, eur, tok, vest, algus, viimati, repo, haru, link, o, oa, e: [[nimi, kuupäev]]}}}   kogusummad kuni kuupäevani `seis`
    kulu/<aasta-kuu> {päev: {id: {e, t, v}}}      eurod, miljonid tokenid ja uued vestlused pärast seda
+   kulud/<vestlus>_<päev> {repo, usd, tok, esimene}      sama, aga tuleb ise: iga vestlus saadab oma kulu (tooriistad/agendid/teataja.mjs)
    laud/github {voti}      ainult lugemise õigusega võti, millega leht küsib viimased muudatused
    taotlused/<leht>_<uid>      kes tahab lukus lehele      votmed/<leht>      lukus lehe võti */
 const $ = i => document.getElementById(i), NB = '\u00a0', SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-', S = window.TOOLAUA_SEADED;
@@ -16,12 +17,17 @@ const varv = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#4a5488', aadress = u =
 
 /* ---------- Andmed ---------- */
 let P = [], KOKKU = 0, TOKKU = 0, VEST = 0, BAAS = 0, laud = null, kulu = {}, taotlused = [], lukud = [], muudatused = {}, nadalad = [], ALGUS = 0;
+let kulud = [], sidumata = new Map(); const KURSS = 1.0695, paevEE = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' }), lihtne = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+/** Projekt, mille repost teade tuli: kõigepealt „Muuda“ all kirjas repo, siis sama nimi. */
+const repost = r => { const n = lihtne(r); return n ? P.find(p => lihtne((p.repo || '').split('/')[1]) === n && !p.haru) || P.find(p => lihtne((p.repo || '').split('/')[1]) === n) || P.find(p => lihtne(p.id) === n || lihtne(p.nimi) === n) : null; };
 function arvuta() {
   TANA = tana(); BAAS = laud?.seis ? D(laud.seis) : 0;
   P = Object.entries(laud?.p || {}).map(([id, q]) => ({ e: [], ...q, id, v: varv(q.v), eur: +q.eur || 0, tok: +q.tok || 0, vest: +q.vest || 0, algus: D(q.algus) || TANA, viimati: D(q.viimati) || D(q.algus) || TANA, paevad: new Map(), tpaevad: new Map(), vpaevad: new Map() }));
   for (const p of P) { const n = Math.round((p.viimati - p.algus) / PAEV) + 1; for (let i = 0; i < n; i++) { p.paevad.set(p.algus + i * PAEV, p.eur / n); p.tpaevad.set(p.algus + i * PAEV, p.tok / n); } } // enne `seis` on teada ainult kogusumma: jaotame selle ühtlaselt ja ütleme seda ka lehel
   const S2 = new Map(P.map(p => [p.id, p])); for (const [kuu, K] of Object.entries(kulu)) for (const [pv, R] of Object.entries(K)) { const t = D(`${kuu}-${pv.padStart(2, '0')}`); if (!t || t <= BAAS) continue; for (const [id, r] of Object.entries(R)) { const p = S2.get(id); if (!p) continue; const e = +r.e || 0, k = +r.t || 0; p.eur += e; p.tok += k; p.vest += +r.v || 0; p.vpaevad.set(t, (p.vpaevad.get(t) || 0) + (+r.v || 0)); p.paevad.set(t, (p.paevad.get(t) || 0) + e); p.tpaevad.set(t, (p.tpaevad.get(t) || 0) + k); if (e || k) p.viimati = Math.max(p.viimati, t); } }
-  for (const p of P) { p.m = muudatused[p.id]?.m || []; if (p.o) p.s = 'ootab'; else if (p.s === 'ootab') p.s = 'toos'; }
+  sidumata = new Map(); for (const k of kulud) { const t = D(k.paev); if (!t || t <= BAAS) continue; const p = repost(k.repo), e = (+k.usd || 0) / KURSS, q = (+k.tok || 0) / 1e6; if (!p) { sidumata.set(k.repo, (sidumata.get(k.repo) || 0) + e); continue; } p.eur += e; p.tok += q; const u = (M, x) => M.set(t, (M.get(t) || 0) + x); u(p.paevad, e); u(p.tpaevad, q); if (k.esimene) { p.vest++; u(p.vpaevad, 1); } p.viimati = Math.max(p.viimati, t); }
+  for (const a of agendid) { const p = repost(a.repo); if (!p) continue; p.viimati = Math.max(p.viimati, D(paevEE(a.aeg)) || 0); if (p.s === 'paus' && a.seis !== 'valmis' && Date.now() - a.aeg < PAEV) p.s = 'toos'; }
+  for (const p of P) { p.m = muudatused[p.id]?.m || []; if (p.m[0]?.[0]) p.viimati = Math.max(p.viimati, p.m[0][0]); if (p.o) p.s = 'ootab'; else if (p.s === 'ootab') p.s = 'toos'; }
   KOKKU = P.reduce((s, p) => s + p.eur, 0); TOKKU = P.reduce((s, p) => s + p.tok, 0); VEST = P.reduce((s, p) => s + p.vest, 0); ALGUS = Math.min(TANA, ...P.map(p => p.algus)); ALGUS -= (new Date(ALGUS).getUTCDay() + 6) % 7 * PAEV; nadalad = []; for (let d = ALGUS; d <= TANA; d += 7 * PAEV) nadalad.push(vahe(d, Math.min(d + 6 * PAEV, TANA)));
 }
 const vahe = (a, b) => { let e = 0, t = 0; const o = []; for (const p of P) { let s = 0; for (let d = a; d <= b; d += PAEV) { s += p.paevad.get(d) || 0; t += p.tpaevad.get(d) || 0; } if (s) { e += s; o.push([p.nimi, s]); } } return { a, b, e, t, o: o.sort((x, y) => y[1] - x[1]) }; };
@@ -29,7 +35,7 @@ const vali = b => { for (const x of b.parentNode.children) x.setAttribute('aria-
 
 /* ---------- Ajavahemik: kehtib kõigile arvudele, graafikule ja tabelile ---------- */
 let vahemik = 0, tulbad = [], valitud = 0, geo = null, vaade = 'too', filter = 'koik', otsing = '', jarg = { k: 'seis', d: 1 }, PER = { a: 0, e: 0, t: 0 };
-const SEISAB = 7, uus = () => Object.keys(kulu).length > 0, pr = (x, k = 0) => x.toFixed(k).replace('.', ','), hind = x => pr(x, 2) + NB + '€';
+const SEISAB = 7, uus = () => Object.keys(kulu).length > 0 || kulud.some(k => D(k.paev) > BAAS), pr = (x, k = 0) => x.toFixed(k).replace('.', ','), hind = x => pr(x, 2) + NB + '€';
 const summa = (M, a, b) => { let s = 0; for (const [t, x] of M) if (t >= a && t <= b) s += x; return s; };
 function periood() {
   const a = vahemik ? TANA - (vahemik - 1) * PAEV : ALGUS;
@@ -77,8 +83,8 @@ const paevi = t => Math.round((TANA - t) / PAEV), ootel = () => taotlused.filter
 const kast = (id, v, all) => { $(id).textContent = v; $(id + '2').textContent = all; };
 function naitaKoik() {
   arvuta(); periood(); const on = P.length > 0; $('o-tyhi').hidden = on; for (const i of ['o-arvud', 'o-ajas', 'o-proj']) $(i).hidden = !on;
-  const viimane = Math.max(BAAS, ...Object.entries(kulu).flatMap(([k, K]) => Object.keys(K).map(d => D(`${k}-${d.padStart(2, '0')}`) || 0))), vana = paevi(viimane);
-  $('seisuga').textContent = on && viimane ? `Kulu on loetud kuni ${pikk(viimane)}${vana > 1 ? `, ${vana} päeva tagasi` : ''}` : '';
+  const viimane = Math.max(BAAS, ...Object.entries(kulu).flatMap(([k, K]) => Object.keys(K).map(d => D(`${k}-${d.padStart(2, '0')}`) || 0)), ...kulud.map(k => D(k.paev) || 0)), varske = Math.max(0, ...kulud.map(k => k.aeg)), vana = paevi(viimane);
+  $('seisuga').textContent = on && varske && D(paevEE(varske)) >= BAAS ? `Kulu uueneb ise, viimati ${kell(varske)}` : on && viimane ? `Kulu on loetud kuni ${pikk(viimane)}${vana > 1 ? `, ${vana} päeva tagasi` : ''}` : '';
   tahelepanu(); const aktiivsed = P.filter(p => p.s === 'toos' || p.s === 'ootab'), seisvad = aktiivsed.filter(p => paevi(p.viimati) >= SEISAB).length, E = aktiivsed.flatMap(p => p.e), tehtud = P.flatMap(p => p.e).filter(e => e[1] && D(e[1]) >= PER.a).length, V = P.every(p => p.pv != null) ? P.reduce((s, p) => s + p.pv, 0) : 0;
   const m = PER.enne > 0 ? (PER.e / PER.enne - 1) * 100 : null;
   kast('k-kulu', eur(PER.e), m != null ? `${m >= 0 ? '+' : '−'}${pr(Math.abs(m))}% võrreldes eelmise ${vahemik} päevaga` : PER.hinnang ? 'hinnang, täpset päeva ei ole teada' : V ? `${mitu(V, 'vestlus', 'vestlust')}, keskmiselt ${eur(PER.e / V)}` : 'arvestuslik väärtus');
@@ -86,15 +92,17 @@ function naitaKoik() {
   kast('k-toos', arv(aktiivsed.length), seisvad ? `${mitu(seisvad, 'seisab', 'seisab')} üle ${SEISAB - 1} päeva` : `kokku ${mitu(P.length, 'projekt', 'projekti')}`);
   if (!P.some(p => p.e.length)) { const j = [...P].sort((a, b) => b.pe - a.pe), k = j.slice(0, 3).reduce((s, p) => s + p.pe, 0); $('t-etapid').textContent = 'Kolm kallimat'; kast('k-etapid', PER.e ? pr(k / PER.e * 100) + '%' : '–', PER.e ? j.slice(0, 3).map(p => p.nimi).join(', ') : 'kulu ei olnud'); } else $('t-etapid').textContent = 'Etappe valmis', kast('k-etapid', E.length ? `${E.filter(e => e[1]).length} / ${E.length}` : '–', E.length ? (vahemik ? `${tehtud} valmis ${vahemik} päevaga` : 'töös olevate projektide etapid') : 'etapid on kirja panemata');
   const h = tulbad.some(d => d.h), t = tulbad.some(d => d.e > d.h); $('voti-h').hidden = !h; $('voti-t').hidden = !t; joonista(); projektid();
-  $('kust').innerHTML = `<b>Kust andmed tulevad.</b> ${BAAS ? `Kulu kuni ${dd(BAAS)} on kokkuvõttest. Sealt on teada ainult iga projekti kogusumma, seepärast on see graafikul jaotatud ühtlaselt projekti algusest lõpuni. ` : ''}${uus() ? 'Uuem kulu lisandub iga vestluse käigu lõpus. ' : 'Uuemat kulu veel ei loeta. '}Muudatused küsib leht avamisel otse GitHubist.`;
+  $('kust').innerHTML = `<b>Kust andmed tulevad.</b> ${BAAS ? `Kulu kuni ${dd(BAAS)} on kokkuvõttest. Sealt on teada ainult iga projekti kogusumma, seepärast on see graafikul jaotatud ühtlaselt projekti algusest lõpuni. ` : ''}${uus() ? 'Uuem kulu tuleb ise nendest vestlustest, mis saadavad oma seisu. Ülejäänud vestluste kulu siin ei ole. ' : 'Uuemat kulu veel ei loeta. '}Muudatused küsib leht GitHubist iga 5 minuti järel, kui võti on salvestatud. Etapid ja otsused muudad ise.`;
 }
 /** Kõik, mis vajab omanikku: otsused, ligipääsu küsijad ja seisma jäänud projektid. */
 function tahelepanu() {
-  const oot = P.filter(p => p.o).sort((a, b) => (a.oa || '').localeCompare(b.oa || '')), T = ootel(), S = P.filter(p => p.s === 'toos' && paevi(p.viimati) >= SEISAB).sort((a, b) => a.viimati - b.viimati), n = oot.length + T.length;
-  const vanim = Math.max(0, ...oot.filter(p => p.oa).map(p => paevi(D(p.oa))), ...T.filter(t => t.t).map(t => Math.floor((Date.now() - t.t) / PAEV)));
+  const oot = P.filter(p => p.o).sort((a, b) => (a.oa || '').localeCompare(b.oa || '')), T = ootel(), S = P.filter(p => p.s === 'toos' && paevi(p.viimati) >= SEISAB).sort((a, b) => a.viimati - b.viimati), AG = agendid.filter(a => a.seis === 'ootab' && Date.now() - a.aeg < 2 * PAEV), n = oot.length + T.length + AG.length;
+  const vanim = Math.max(0, ...oot.filter(p => p.oa).map(p => paevi(D(p.oa))), ...AG.map(a => Math.floor((Date.now() - a.aeg) / PAEV)), ...T.filter(t => t.t).map(t => Math.floor((Date.now() - t.t) / PAEV)));
   kast('k-ootab', arv(n), !n ? 'kõik on otsustatud' : vanim < 1 ? 'tänasest' : `vanim ootab ${mitu(vanim, 'päeva', 'päeva')}`); $('k-ootab').parentNode.classList.toggle('kiire', n > 0);
   $('ootel').innerHTML = T.map(taotlus).join(''); $('ootel').hidden = !T.length;
   $('ootab').innerHTML = oot.map(p => { const k = p.oa ? paevi(D(p.oa)) : 0, l = aadress(p.link); return `<li><button type="button" class="rida" data-p="${esc(p.id)}">${logo(p)}<span><b>${esc(p.o)}</b><small>${esc(p.nimi)}, ootab ${k < 1 ? 'tänasest' : k === 1 ? 'eilsest' : k + ' päeva'}</small></span></button>${l ? `<a class="nupp pea-nupp" href="${esc(l)}" target="_blank" rel="noopener" aria-label="Vasta: ${esc(p.nimi)}">Vasta</a>` : ''}</li>`; }).join('')
+    + (AG.length ? `<li class="veel"><small>${AG.length === 1 ? 'Üks agent ootab' : AG.length + ' agenti ootavad'} sinu vastust, vaata kasti „Agendid praegu“.</small></li>` : '')
+    + [...sidumata].map(([r, e]) => `<li class="veel"><small>Repo „${esc(r)}“ kulu (${eur(e)}) ei ole ühegi projekti all ega kogusummas. Ava õige projekt, vajuta „Muuda“ ja lisa repo.</small></li>`).join('')
     + S.slice(0, 4).map(p => `<li><button type="button" class="rida" data-p="${esc(p.id)}">${logo(p)}<span><b>${esc(p.nimi)} seisab</b><small>viimati tehti tööd ${paevi(p.viimati)} päeva tagasi</small></span></button></li>`).join('') + (S.length > 4 ? `<li class="veel"><small>Seisab veel ${mitu(S.length - 4, 'projekt', 'projekti')}, vaata tabelist.</small></li>` : '')
     || (T.length ? '' : `<li class="veel">${TEHTUD}<b>Miski ei oota sind.</b></li>`);
 }
@@ -157,7 +165,7 @@ function ligipaas() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const r = F.doc(db, 'taotlused', b.dataset.t); b.disabled = true; (b.dataset.o ? F.updateDoc(r, { seis: b.dataset.o }) : F.deleteDoc(r)).catch(salvestusviga).finally(() => { b.disabled = false; }); });
 
 /* ---------- Agendid otse: agendid/<id> {nimi, repo, seis, mida, tehtud, kokku, algus, aeg}, saadab tooriistad/agendid/teataja.mjs ---------- */
-let agendid = []; const VAIKIB = 10 * 6e4, kestus = ms => { const m = Math.max(1, Math.round(ms / 6e4)), t = Math.floor(m / 60); return t ? `${t} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
+let agendid = [], agMark = ''; const VAIKIB = 10 * 6e4, kestus = ms => { const m = Math.max(1, Math.round(ms / 6e4)), t = Math.floor(m / 60); return t ? `${t} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
 const kell = t => { const p = D(new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })), k = new Date(t).toLocaleTimeString('et-EE', { timeZone: 'Europe/Tallinn', hour: '2-digit', minute: '2-digit' }); return p === TANA ? k : `${millal(p)} ${k}`; };
 function agentideSeis() {
   const nyyd = Date.now(), J = { toos: 1, ootab: 0, vaikib: 2, valmis: 3 }, A = agendid.filter(a => nyyd - a.aeg < 2 * PAEV).map(a => ({ ...a, s: a.seis === 'toos' && nyyd - a.aeg > VAIKIB ? 'vaikib' : a.seis })).sort((a, b) => J[a.s] - J[b.s] || b.aeg - a.aeg), n = s => A.filter(a => a.s === s).length;
@@ -170,6 +178,13 @@ function agentideSeis() {
   }).join('') || '<li class="veel"><small>Ükski agent ei ole viimase kahe päeva jooksul oma seisu saatnud.</small></li>';
 }
 setInterval(() => { if (!document.hidden && !$('laud').hidden) agentideSeis(); }, 20000);
+/* Leht ise: iga 5 minuti järel ja lehele tagasi tulles küsib muudatused, vahetab päeva ja võtab uue versiooni, kui see on avaldatud */
+let uuendatud = Date.now(); const VERSIOON = document.querySelector('script[src*="leht.js"]').getAttribute('src');
+async function uuenda() {
+  if (document.hidden || $('laud').hidden || Date.now() - uuendatud < 5 * 6e4) return; uuendatud = Date.now(); if (tana() !== TANA) naitaKoik(); if (voti) github();
+  try { const r = await fetch(location.pathname, { cache: 'no-store' }), m = r.ok && (await r.text()).match(/leht\.js\?v=\w+/); if (m && m[0] !== VERSIOON && !muudab && !L.open && !document.activeElement?.matches('input,select')) location.reload(); } catch { /* võrku ei ole, proovib hiljem */ }
+}
+setInterval(uuenda, 6e4); document.addEventListener('visibilitychange', uuenda);
 
 /* ---------- Ühe projekti leht ---------- */
 const L = $('leht'); let lahti = null, muudab = false;
@@ -223,7 +238,7 @@ $('fail').addEventListener('change', async e => {
 /* ---------- Sisselogimine ---------- */
 let A, F, auth, db, lahkud = [];
 const uks = (jutt, viga = '', nupp = true) => { $('laud').hidden = true; $('uks').hidden = false; $('uksejutt').textContent = jutt; $('sisse').hidden = !nupp; $('vale').hidden = !viga; $('vale').textContent = viga; };
-const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; agendid = []; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['agendid', 'agendidkokku', 'ootab', 'ootel', 'taotlused', 'lukud', 'tpea', 'tkeha', 'kokku', 'filter', 'joonis', 'loe', 'seisuga', ...['ootab', 'kulu', 'tok', 'toos', 'etapid'].flatMap(k => ['k-' + k, 'k-' + k + '2'])]) $(i).replaceChildren(); L.replaceChildren(); };
+const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; agendid = []; kulud = []; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['agendid', 'agendidkokku', 'ootab', 'ootel', 'taotlused', 'lukud', 'tpea', 'tkeha', 'kokku', 'filter', 'joonis', 'loe', 'seisuga', ...['ootab', 'kulu', 'tok', 'toos', 'etapid'].flatMap(k => ['k-' + k, 'k-' + k + '2'])]) $(i).replaceChildren(); L.replaceChildren(); };
 /** Kas see konto on omanik, ütleb andmebaas: võõras ei saa ühtegi rida lugeda. */
 async function sees(u) {
   peata(); if (!u) return uks(yhenda ? `Logi sisse, siis ühendan lehe „${LUKUS[yhenda.id].nimi}“.` : 'See töölaud avaneb ainult omanikule.'); uks('Avan töölauda …', '', false); const minu = f => (...a) => { if (auth.currentUser?.uid === u.uid) f(...a); };
@@ -233,7 +248,8 @@ async function sees(u) {
     F.onSnapshot(F.doc(db, 'laud', 'projektid'), minu(s => { laud = s.data() || null; lae(); naitaKoik(); if (lahti && !muudab) { const p = P.find(q => q.id === lahti); p ? ava(p) : L.close(); } const r = JSON.stringify(Object.entries(laud?.p || {}).map(([k, p]) => [k, p.repo, p.haru])); if (r !== repod) { repod = r; github(); } }), ei),
     F.onSnapshot(F.collection(db, 'kulu'), minu(s => { kulu = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); naitaKoik(); }), ei),
     F.onSnapshot(F.doc(db, 'laud', 'github'), minu(s => { voti = s.data()?.voti || ''; github(); }), ei),
-    F.onSnapshot(F.collection(db, 'agendid'), minu(s => { agendid = s.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, tehtud: +x.tehtud || 0, kokku: +x.kokku || 0, algus: x.algus?.toMillis?.() || 0, aeg: x.aeg?.toMillis?.() || 0 }; }); agentideSeis(); }), ei),
+    F.onSnapshot(F.collection(db, 'kulud'), minu(s => { kulud = s.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, aeg: x.aeg?.toMillis?.() || 0 }; }); naitaKoik(); }), ei),
+    F.onSnapshot(F.query(F.collection(db, 'agendid'), F.where('aeg', '>', new Date(Date.now() - 2 * PAEV))), minu(s => { agendid = s.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, tehtud: +x.tehtud || 0, kokku: +x.kokku || 0, algus: x.algus?.toMillis?.() || 0, aeg: x.aeg?.toMillis?.() || 0 }; }); agentideSeis(); const j = JSON.stringify(agendid.map(a => [a.repo, a.seis, paevEE(a.aeg)]).sort()); if (j !== agMark) { agMark = j; naitaKoik(); } }), ei),
     F.onSnapshot(F.collection(db, 'taotlused'), minu(s => { taotlused = s.docs.map(d => ({ id: d.id, ...d.data(), t: d.data().aeg?.toMillis?.() || 0 })); ligipaas(); }), ei),
     F.onSnapshot(F.collection(db, 'votmed'), minu(s => { lukud = s.docs.map(d => ({ id: d.id, nimi: d.data().nimi, v: d.data().v })); ligipaas(); }), ei)];
 }
