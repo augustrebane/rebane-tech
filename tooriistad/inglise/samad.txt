@@ -30,3 +30,7 @@ Tesla
 AND seisund IN \('Püstitamisel','Kavandatav'\)|Aegviidu|Alauda arvensis|Algatamisel|Aqua|Ardea cinerea|Avalikustamisel|Avinurme|Bands721|BandsM11-I2-I1|Birda|Branta leucopsis|Estonian Nature Observations Database|Fintraffic / digitraffic\.fi|Fringilla coelebs|Haeska|Hatikka\.fi|Hirundo rustica|Häädemeeste|Iisaku|Järvselja|Kabli rand|Kallaste|Kalma rand|Kauksi rand|Keemu|Kehtestamisel|Kehtib|Kihelkonna|Kilingi-Nõmme|Kivi-Vigala|Koik|Koostamisel|Kurgja|Kõpu|Loona|Luscinia luscinia|Mehikoorma|Motacilla alba|Mukri raba|MultiPolygon|Mustvee|Männikjärve raba|Märjamaa|Narva\|l\|28\.192\|59\.377;Kunda\|l\|26\.518\|59\.502;Tapa\|l\|25\.963\|59\.262;Paldiski\|l\|24\.08\|59\.349;Valga\|l\|26\.032\|57\.777;Keila\|l\|24\.421\|59\.311;Tõrva\|l\|25\.925\|58\.003;Viljandi\|l\|25\.5|Nigula raba|Nohipalo|Notebook|Noto Sans Italic|Nõva|Orissaare|Paganamaa|Panga pank|Penijõe|Peraküla|PlutoF|Pyrrhula pyrrhula|Põltsamaa|Põõsaspea neem|Rail Baltica|Remniku|Rumpo|Räpina|Simuna|Soomaa|Sturnus vulgaris|Sõrve säär|Tahkuna|Terra|TrueColor|Tuhu raba|Tõrva|Vastse-Roosa|Visit Estonia|Vändra|Värska|\., \(q \+ \.5\) / M\)\)\.r; \}|ruut kriips|ruut tumeruut|Ähijärv
 [A-ZÕÄÖÜ][^|]+\|[lmsrvt]\|2[\d.]+\|5[^]*
 \., \(q \+ \.5\)[^]*
+^Facebook$
+^tutvustus klaas jagakast$
+^nupp vaikne jagaleht$
+^nupp$

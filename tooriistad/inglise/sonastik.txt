@@ -2158,3 +2158,15 @@ Andmete ja kaartide õigused kuuluvad nende omanikele. Kaardid: © OpenStreetMa
 Allikad => Sources
 © 2026 August Rebane. => © 2026 August Rebane.
 Kõik õigused kaitstud. => All rights reserved.
+Vaata oma kodukohta => See your own place
+Jaga oma leidu => Share what you found
+Jaga seda lehte => Share this page
+Lisa lingile minu koht => Add my place to the link
+Muidu ei näe keegi, mis aadressi sa vaatasid. => Otherwise nobody sees which address you looked at.
+Jaga => Share
+Kopeeri link => Copy link
+Salvesta pilt => Save picture
+Facebook näitab lingi juures lehe enda pilti. Kui tahad seda pilti, salvesta see ja lisa postitusse. => Facebook shows the page’s own picture with a link. If you want this picture, save it and add it to your post.
+Link on kopeeritud. => Link copied.
+Pilt on alla laaditud. => Picture downloaded.
+Jagada ei saanud. Kopeeri link või salvesta pilt. => Sharing did not work. Copy the link or save the picture.

@@ -12,6 +12,15 @@ export const ERANDID = {
   [AVA + 'yhis/kaart.js']: [
     ["['get', 'name'], 'Eesti']", "['get', 'name'], 'Eest' + 'i']"],
   ],
+  [AVA + 'yhis/jaga.js']: [
+    ["/umbes ([\\d\\s.,]*\\d)/, n => `Minu kodu kohal paistab selgel ööl umbes ${n} tähte.`", "/about ([\\d\\s.,]*\\d) stars/, n => `On a clear night you can see about ${n} stars above my home.`"],
+    ["/umbes (\\d+) m merepinnast/, n => `Minu kodu on umbes ${n} m merepinnast kõrgemal.`", "/about (\\d+) m above/, n => `My home is about ${n} m above sea level.`"],
+    ["/soojem hetk/", "/highest temperature/"],
+    ["`Minu sünnipäeval oli õues kuni ${t}.`", "`On my birthday it was up to ${t} outside.`"],
+    ["`Minu kodu lähedal on maa all ${s[0]}`", "`Underground near my home: ${s[0]}`"],
+    ["`Minu kodust kilomeetri raadiuses on ${mitu(n, 'söögikoht', 'söögikohta')} ja ${mitu(p, 'toidupood', 'toidupoodi')}.`", "`Within a kilometre of my home there are ${nf(n)} places to eat and ${mitu(p, 'toidupood', 'toidupoodi')}.`"],
+    ["`Minu kodust on lähima toidupoeni ${vm(kaugel.d)}.`", "`The nearest grocery shop is ${vm(kaugel.d)} from my home.`"],
+  ],
   [AVA + 'kodu/leht.js']: [
     ["Lähedal kehtib ${mitu(E.plaanid.length, 'planeering', 'planeeringut')} aastast 2015 või hiljem. Kant võib muutuda ilusamaks või tihedamaks, ehituse ajal on müra.", "In force nearby: ${mitu(E.plaanid.length, 'planeering', 'planeeringut')} adopted in 2015 or later. The area may become nicer or denser, and construction brings noise."],
     ["lah(r.pakk, 'pakiautomaat')))}", "lah(r.pakk, 'parcel locker')))}"],

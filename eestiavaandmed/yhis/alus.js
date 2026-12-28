@@ -104,3 +104,5 @@ function laadijaHind(hinnad, r, kw = kwOn(r)) {
   const H = hinnad[r.v]; if (!H) return null; const R = kw ? [H.r.find(x => kw <= x[0])] : H.r;
   return { a: Math.min(...R.map(x => x[1])), b: Math.max(...R.map(x => x[2])), k: Math.max(...R.map(x => x[3])) };
 }
+// Jagamise nupp ja pilt (yhis/jaga.js), laadib pärast lehe enda koodi
+{ const s = document.currentScript?.src; if (s) addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { src: s.replace(/alus(?=(\.en)?\.js)/, 'jaga') }))); }
