@@ -15,7 +15,7 @@
  --bg:light-dark(#e9eef9,#151a3f);--ink:light-dark(#1a2148,#f3f6ff);--mut:light-dark(#4d5880,#c3cdea);
  --kast:light-dark(#fff,rgba(16,22,58,.86));--serv:light-dark(rgba(26,33,72,.12),rgba(223,230,245,.16));
  --kaev:light-dark(#d6def1,rgba(223,230,245,.13));--vari:light-dark(0 8px 24px rgba(38,48,100,.10),0 10px 30px rgba(3,6,22,.4));
- --reb:light-dark(#b8480f,#ff9a5c);--riba:light-dark(#e0621c,#ff9a5c);--tuhmriba:light-dark(#f0b08d,#8f6a68);--pind:light-dark(#fff,#151a3f);--roh:light-dark(#0f6b50,#7df0c3);
+ --reb:light-dark(#b8480f,#ff9a5c);--riba:light-dark(#e0621c,#ff9a5c);--tuhmriba:light-dark(#f0b08d,#b06d4c);--pind:light-dark(#fff,#151a3f);--roh:light-dark(#0f6b50,#7df0c3);
  --aar:max(16px,5vw,calc(50vw - 600px))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -45,7 +45,7 @@ main{padding:16px var(--aar) 56px;display:grid;grid-template-columns:minmax(0,1f
 
 .taotlused li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;padding:14px 18px}.taotlused .logo{border-radius:50%}.taotlused small{display:block}.taotlused .teod{grid-column:1/-1;display:flex;gap:8px}.read.taotlused button{display:inline-flex;width:auto;flex:1;min-height:48px;padding:0 20px;justify-content:center}.read.taotlused .pea-nupp:hover{background:#a83d0b}
 .taotlused .otsus{display:flex;align-items:center;gap:8px;font-weight:700}.taotlused .otsus svg{width:22px;height:22px}
-.lukud{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr);margin-top:14px}.lukud li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:64px;border-bottom:1px solid var(--serv)}.lukud b{display:block;line-height:1.25}.lukud small{font-size:.875rem;color:var(--mut)}.lukud .nupp{color:inherit;text-decoration:none}.lukud .logo{width:38px;height:38px;border-radius:11px}.lukud .logo svg{width:20px;height:20px}
+.lukud{margin-top:6px}.lukud li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:64px;border-bottom:1px solid var(--serv)}.lukud b{display:block;line-height:1.25}.lukud small{font-size:.875rem;color:var(--mut)}.lukud .nupp{color:inherit;text-decoration:none}.lukud .logo{width:38px;height:38px;border-radius:11px}.lukud .logo svg{width:20px;height:20px}
 .maed{position:absolute;left:0;top:0;width:100%;height:112px}
 .seis{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px 4px 9px;border-radius:99px;font-size:.875rem;font-weight:700;white-space:nowrap;background:rgba(16,22,58,.86);color:#f3f6ff}.seis svg{width:14px;height:14px}.seis.ootab-sind{background:#ffe3cf;color:#7a2c05}.jupid{display:flex;gap:3px}.jupid i{flex:1;height:8px;border-radius:3px;background:var(--kaev)}.jupid i.t{background:var(--roh)}
 
@@ -53,11 +53,11 @@ main{padding:16px var(--aar) 56px;display:grid;grid-template-columns:minmax(0,1f
 .arvkastid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 0}.arvkast,.plokk{border-radius:22px;background:var(--kast);box-shadow:inset 0 0 0 1px var(--serv),var(--vari)}.arvkast{padding:14px 16px 15px}.arvkast:first-child{grid-column:1/-1}
 .arvkast dt{font-size:.9375rem;font-weight:600;color:var(--mut)}.arvkast dd{font-size:clamp(1.5rem,2.7vw,2.125rem);line-height:1.15;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.arvkast dd+dd{margin-top:3px;font-size:.875rem;line-height:1.35;font-weight:450;letter-spacing:0;color:var(--mut);white-space:normal}
 .arvkast.kiire{background:light-dark(#ffe9da,#3a2140)}.arvkast.kiire dt,.arvkast.kiire dd{color:light-dark(#4a1c05,#ffe9da)}
-.plokk{padding:18px}.plokk h2,.seaded h2{font-size:1.375rem;line-height:1.2;letter-spacing:-.025em}.ylal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.plokk{padding:18px}.plokk h2,.seaded h2{font-size:1.375rem;line-height:1.2;letter-spacing:-.025em}.virn{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}.lukud li:last-child{border:0}.ylal{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .read{margin-top:8px}.read li{display:flex;align-items:center;gap:12px;min-height:64px}.read.taotlused li{flex-wrap:wrap;padding:12px 0}.read.taotlused li>span:nth-child(2){flex:1 1 180px;overflow-wrap:anywhere}.read.taotlused .teod{flex:0 1 auto;margin-left:auto;flex-wrap:nowrap}.read.taotlused button{white-space:nowrap}.read.taotlused li:has([data-o=lubatud]) .teod{flex:1 0 210px}.read.taotlused li:has([data-o=lubatud]) button{flex:1}.read li+li,.read:not([hidden])+.read li:first-child{border-top:1px solid var(--serv)}.rida{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;min-height:64px;padding:8px 0}.read b{display:block;line-height:1.3;font-weight:700;text-wrap:pretty}.read small{display:block;font-size:.875rem;color:var(--mut)}.read .logo{width:38px;height:38px;border-radius:11px;font-size:.9375rem}.read .nupp{min-height:44px;padding:0 16px;text-decoration:none}.veel svg{width:26px;height:26px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.875rem}.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:12px;height:12px;border-radius:3px}i.tapne{background:var(--riba)}i.hinnang{background:var(--tuhmriba)}
-#loe{min-height:2.8em;font-size:.9375rem;line-height:1.4;color:var(--mut)}#loe b{color:var(--ink);font-size:1.25rem;font-weight:800;letter-spacing:-.025em;margin-right:4px}
-#joonis{height:220px;margin-top:8px;touch-action:pan-y;cursor:crosshair;border-radius:8px}#joonis text{font:500 12.5px Bricolage,system-ui,sans-serif;fill:var(--mut);font-variant-numeric:tabular-nums}.vork{stroke:var(--serv)}.tapne{fill:var(--riba)}.hinnang{fill:var(--tuhmriba)}#joonis .valitud path{fill:var(--ink)}#joonis .valitud .hinnang{fill:var(--mut)}
+#loe{height:3.3rem;overflow:hidden;white-space:nowrap;font-size:.9375rem;line-height:1.4;color:var(--mut)}#loe span{display:block;overflow:hidden;text-overflow:ellipsis}#loe b{color:var(--ink);font-size:1.25rem;font-weight:800;letter-spacing:-.025em;margin-right:4px}
+#o-ajas{display:flex;flex-direction:column}#joonis{flex:1 0 220px;max-height:340px;margin-top:8px;touch-action:pan-y;cursor:default;border-radius:8px}#joonis text{font:500 12.5px Bricolage,system-ui,sans-serif;fill:var(--mut);font-variant-numeric:tabular-nums}.vork{stroke:var(--serv)}.tapne{fill:var(--riba)}.hinnang{fill:var(--tuhmriba)}#joonis .valitud path{fill:var(--ink)}#joonis .valitud .hinnang{fill:var(--mut)}
 
 /* projektide tabel */
 .riba{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:6px}.margid{display:flex;flex-wrap:wrap;gap:8px}.margid button{min-height:44px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--serv);font-size:.9375rem;font-weight:600}.margid .num{color:var(--mut);font-weight:500}.margid [aria-pressed=true]{background:var(--ink);color:var(--pind)}.margid [aria-pressed=true] .num{color:inherit}
@@ -102,9 +102,9 @@ dialog::backdrop{background:rgba(6,10,32,.62)}
 #teade{position:fixed;z-index:9;left:50%;bottom:22px;translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:16px;background:#f3f6ff;color:#1a2148;font-weight:650;font-size:.9375rem;box-shadow:0 10px 30px rgba(3,6,22,.4)}
 
 @media(min-width:620px){.arvkastid{grid-template-columns:repeat(4,minmax(0,1fr))}.taotlused li{grid-template-columns:auto minmax(0,1fr) auto}.taotlused .teod{grid-column:auto}.read.taotlused button{flex:none}}
-@media(min-width:1000px){.arvkastid{grid-template-columns:repeat(5,minmax(0,1fr))}.arvkast:first-child{grid-column:auto}.ylal{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.plokk{padding:20px 22px}.seaded{grid-template-columns:1fr 1fr;gap:48px}.jalus{grid-template-columns:1fr 1fr}:is(#uks,#lukk) .keha{padding-bottom:120px}}
+@media(min-width:1000px){.arvkastid{grid-template-columns:repeat(5,minmax(0,1fr))}.arvkast:first-child{grid-column:auto}.ylal{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.plokk{padding:20px 22px}.jalus{grid-template-columns:1fr 1fr}:is(#uks,#lukk) .keha{padding-bottom:120px}}
 @media(min-width:760px){dialog{width:540px;height:100dvh;margin:0 0 0 auto;border-radius:26px 0 0 26px}.dsisu{padding:22px 28px 40px}.dpea{padding:18px 28px}}
-@media(max-width:619px){#vahemik{display:flex}#vahemik button{flex:1;padding:0 4px;text-align:center}}
+@media(max-width:619px){#loe{height:4.7rem}#loe span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#vahemik{display:flex}#vahemik button{flex:1;padding:0 4px;text-align:center}}
 @media(max-width:359px){#vahemik button{font-size:.875rem}.mark{font-size:1.1875rem}.klaasnupp{padding:0 14px}.dsisu h2{font-size:1.75rem}}
 @media(hover:hover){#tkeha tr:hover .nimi b,.rida:hover b{text-decoration:underline;text-underline-offset:3px}.margid button:not([aria-pressed=true]):hover{background:var(--kaev)}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:sisse .34s cubic-bezier(.2,.8,.2,1)}@keyframes sisse{from{transform:translateY(60px);opacity:0}}}
@@ -137,14 +137,14 @@ dialog::backdrop{background:rgba(6,10,32,.62)}
   <div class="lyliti" role="group" aria-label="Ajavahemik" id="vahemik"><button type="button" data-v="7" aria-pressed="false">7 päeva</button><button type="button" data-v="30" aria-pressed="false">30 päeva</button><button type="button" data-v="90" aria-pressed="false">90 päeva</button><button type="button" data-v="0" aria-pressed="true">Kogu aeg</button></div>
   <dl class="arvkastid"><div class="arvkast"><dt>Ootab sind</dt><dd id="k-ootab"></dd><dd id="k-ootab2"></dd></div><div class="arvkast"><dt>Kulu</dt><dd id="k-kulu"></dd><dd id="k-kulu2"></dd></div><div class="arvkast"><dt>Tokenid</dt><dd id="k-tok"></dd><dd id="k-tok2"></dd></div><div class="arvkast"><dt>Töös</dt><dd id="k-toos"></dd><dd id="k-toos2"></dd></div><div class="arvkast"><dt id="t-etapid">Etappe valmis</dt><dd id="k-etapid"></dd><dd id="k-etapid2"></dd></div></dl></section>
  <div class="ylal" id="o-ylal">
-  <section class="plokk" aria-labelledby="h-tah"><h2 id="h-tah">Vajab sinu tähelepanu</h2><ul class="read taotlused" id="ootel" hidden></ul><ul class="read" id="ootab"></ul></section>
+  <div class="virn"><section class="plokk" aria-labelledby="h-tah"><h2 id="h-tah">Vajab sinu tähelepanu</h2><ul class="read taotlused" id="ootel" hidden></ul><ul class="read" id="ootab"></ul></section>
+  <section class="plokk" aria-labelledby="h-lig"><h2 id="h-lig">Lukus lehed</h2><ul class="lukud" id="lukud"></ul><ul class="read taotlused" id="taotlused"></ul></section></div>
   <section class="plokk" id="o-ajas" aria-labelledby="h-ajas"><div class="ots"><h2 id="h-ajas">Kulu ajas</h2><p class="legend"><span id="voti-t"><i class="tapne"></i>täpne</span><span id="voti-h"><i class="hinnang"></i>jaotatud kogusummast</span></p></div><p id="loe" aria-live="polite"></p><div id="joonis" tabindex="0" role="slider" aria-label="Kulu ajas, nooltega saab liikuda" aria-valuemin="0"></div></section>
  </div>
  <section id="o-proj" class="plokk" aria-labelledby="h-proj"><div class="ots"><h2 id="h-proj">Projektid</h2><div class="lyliti" role="group" aria-label="Mida tabel näitab" id="vaade"><button type="button" data-w="too" aria-pressed="true">Töö</button><button type="button" data-w="kulu" aria-pressed="false">Kulu</button></div></div>
   <div class="riba"><div class="margid" role="group" aria-label="Seis" id="filter"></div><label class="jarjesta"><span>Järjesta</span><select id="jarjesta"></select></label><input type="search" id="otsi" placeholder="Otsi projekti" aria-label="Otsi projekti" enterkeyhint="search" autocomplete="off"></div>
   <table id="tabel"><thead id="tpea"></thead><tbody id="tkeha"></tbody></table><p id="kokku" class="vaike" aria-live="polite"></p></section>
  <div class="seaded">
- <section aria-labelledby="h-lig"><h2 id="h-lig">Lukus lehed</h2><p class="vaike">Lubatud inimene näeb ainult seda ühte lehte, sinu töölauda mitte.</p><ul class="lukud" id="lukud"></ul><ul class="read taotlused" id="taotlused"></ul></section>
  <section class="sisukas" aria-labelledby="h-gh"><h2 id="h-gh">GitHubi muudatused</h2><p id="ghseis"></p><form id="ghvorm" class="vorm"><label><span>Ainult lugemise õigusega võti</span><input id="ghvoti" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></label><div class="teod2"><button class="nupp pea-nupp">Salvesta võti</button><button type="button" class="nupp" id="ghara" hidden>Eemalda võti</button></div></form></section>
  </div>
 </main>
@@ -153,6 +153,6 @@ dialog::backdrop{background:rgba(6,10,32,.62)}
 <dialog id="leht" aria-labelledby="dnimi"></dialog>
 <p id="teade" role="status" hidden></p>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f2d" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".10"/></linearGradient></defs></svg>
-<script src="seaded.js"></script><script src="leht.js?v=4254b8bd"></script><!-- v muutub koos failiga, muidu kasutab brauser kuni 10 minutit vana faili -->
+<script src="seaded.js"></script><script src="leht.js?v=21d80769"></script><!-- v muutub koos failiga, muidu kasutab brauser kuni 10 minutit vana faili -->
 </body>
 </html>
