@@ -1,9 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    // Omanik: ainult see Google'i konto. Kõik muu on vaikimisi kinni.
+    // Omanik: ainult see Google'i konto (aadress väikeste tähtedega). Kõik muu on vaikimisi kinni.
     function omanik() {
-      return request.auth != null && request.auth.token.email == 'OMANIKU_EPOST' && request.auth.token.email_verified == true
+      return request.auth != null && request.auth.token.email.lower() == 'OMANIKU_EPOST' && request.auth.token.email_verified == true
         && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
     function mina(uid) { return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true; }
