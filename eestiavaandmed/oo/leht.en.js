@@ -94,7 +94,7 @@ function naita() {
   const vi = vaade ? a2.i : i; $('skaala').innerHTML = KLASS.map(([t, , , varv, kiri], j) => `<li style="--v:${varv};--k:${kiri}"${j === vi ? ' class="siin"' : ''}>${j === vi ? `<b>${t}</b>` : ''}</li>`).join(''); $('skaala').setAttribute('aria-label', `Darkness of the sky: ${KLASS[vi][0]}. Level ${vi + 1} of six, where six is the darkest.`);
   const F = [fakt('taht', '#5a4aa8', tee, `${jutt} ${z >= 1 ? `Overhead the sky is about ${nf(1 + z, z < 4 ? 1 : 0)} times brighter than without any lights.` : z >= .1 ? `Overhead, lights make the sky about ${nf(Math.round(z * 20) * 5)}% brighter.` : 'Lights make the sky here hardly any brighter.'}`)];
   F.push(i === 5 ? fakt('kuu', '#2f3a80', 'No need to look for a better place', 'Go outside, turn off the lights and let your eyes get used to the dark for 15 minutes.') : fakt('kuu', '#2f3a80', `Nearest truly dark place: ${koht2.t}`, `It is ${nf(koht2.km)} km away. There you can see about ${umbes(n2)} stars${n2 > n * 1.9 ? `, ${nf(n2 / n, n2 / n < 3 ? 1 : 0)} times more` : n2 < n * 1.15 ? '. The difference is small' : ''}. <button type="button" class="nupp vaikne vaike" data-pime>Show on map</button>`));
-  F.push(taneOo(p)); $('info').innerHTML = F.join(''); $('lingid').innerHTML = siia(siin, ['virmalised', 'paike', 'vaade', 'loomad']); madal();
+  F.push(taneOo(p)); $('info').innerHTML = F.join(''); $('lingid').innerHTML = siia(siin, ['virmalised', 'paike', 'vaade', 'loomad']);
 }
 /** Täna öösel: millal on pime, selge ja kuuta. */
 function taneOo([lo, la]) {
@@ -106,7 +106,6 @@ function taneOo([lo, la]) {
   const seal = arvud(siin).i < 5 && H.filter(h => sel(h.c2)).length > H.filter(h => sel(h.c)).length + 2 ? ` ${koht2.t}: the sky is clearer there tonight.` : '';
   return fakt('pilv', '#4a5f8c', !H.length ? 'The night is almost over' : hea.length ? `Look tonight ${vah(hea)}` : selge.length ? `Clear tonight ${vah(selge)}` : 'Cloudy tonight', (hea.length ? 'That is when the sky is clear and there is no moon. ' : '') + pj + kj + seal);
 }
-const madal = () => { const h = Math.ceil($('alapealkiri').getBoundingClientRect().bottom - leht.getBoundingClientRect().top + 10); if (h > 50) leht.dataset.madal = h; };
 
 /* Kaart */
 function kaardile(lend = true) {

@@ -76,16 +76,17 @@ const leht = $('leht');
 /** Kui palju kaardist on lehe või paneeli all: vaade jääb vabasse ossa. `ka`: arvesta ka lahtist legendi, kui aken on piisavalt lai. */
 const varu = (v = 48, ka = false) => lai.matches ? { top: v, right: v + 40, bottom: v, left: (ka && legendike?.open && innerWidth > 1150 ? legendike.getBoundingClientRect().right : leht.offsetWidth) + v } : { top: 84 + v / 2, right: v, left: v, bottom: Math.min(innerHeight * .55, parseFloat(document.documentElement.style.getPropertyValue('--h')) || leht.offsetHeight) + 34 + v / 2 };
 
-// Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest. Kui päises on rohkem sisu, ütleb madalaima kõrguse data-madal
+// Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest. Madalaim mõõdab ise: terve päis ja teemade rida, sisu on peidus. data-madal võib öelda, kui madalale vähemalt ei lähe
 if ($('leht')) { // avaandmete loendil kaarti ei ole, sealt võetakse siit ainult aadressi leidmine
-  const korgused = () => [(+leht.dataset.madal || 118) + (leht.querySelector('.koikteemad') ? 62 : 0), Math.round(innerHeight * .46), innerHeight - 84]; let koht = 1;
-  const sea = k => { koht = k; leht.dataset.koht = k; document.documentElement.style.setProperty('--h', korgused()[k] + 'px'); $('kang').setAttribute('aria-expanded', k > 0); };
+  const paised = [...leht.children].filter(e => e.matches('.lehepea, .jaod')), madal = () => Math.min(Math.round(innerHeight * .46), Math.max(+leht.dataset.madal || 0, Math.ceil(paised.reduce((s, e) => s + e.offsetHeight, 0)) + 10));
+  const korgused = () => [madal(), Math.round(innerHeight * .46), innerHeight - 84]; let koht = 1;
+  const sea = k => { const muutus = k !== koht; koht = k; leht.dataset.koht = k; document.documentElement.style.setProperty('--h', korgused()[k] + 'px'); $('kang').setAttribute('aria-expanded', k > 0); if (muutus) leht.dispatchEvent(new Event('korgus')); };
   window.leheKoht = k => { if (!lai.matches) sea(k); };
-  sea(1); addEventListener('resize', () => sea(koht));
+  sea(1); addEventListener('resize', () => sea(koht)); const moot = new ResizeObserver(() => { if (koht === 0 && !leht.classList.contains('lohistab')) sea(0); }); paised.forEach(e => moot.observe(e));
   let y0 = null, h0, vana, kiirus = 0, liikus = false;
   const pea = $('lehepea');
   pea.addEventListener('pointerdown', e => { if (lai.matches || e.target.closest('a,select,input,button:not(#kang)')) return; y0 = vana = e.clientY; h0 = leht.offsetHeight; kiirus = 0; liikus = false; pea.setPointerCapture(e.pointerId); });
-  pea.addEventListener('pointermove', e => { if (y0 === null) return; if (Math.abs(e.clientY - y0) > 5) { liikus = true; leht.classList.add('lohistab'); } kiirus = .7 * (e.clientY - vana) + .3 * kiirus; vana = e.clientY; if (liikus) document.documentElement.style.setProperty('--h', Math.max(96, Math.min(innerHeight - 70, h0 + y0 - e.clientY)) + 'px'); });
+  pea.addEventListener('pointermove', e => { if (y0 === null) return; if (Math.abs(e.clientY - y0) > 5) { liikus = true; leht.classList.add('lohistab'); } kiirus = .7 * (e.clientY - vana) + .3 * kiirus; vana = e.clientY; if (liikus) document.documentElement.style.setProperty('--h', Math.max(Math.min(96, madal()), Math.min(innerHeight - 70, h0 + y0 - e.clientY)) + 'px'); });
   const lahti = () => {
     if (y0 === null) return; y0 = null; leht.classList.remove('lohistab'); const H = korgused();
     if (!liikus) return; setTimeout(() => { liikus = false; }); const h = leht.offsetHeight;

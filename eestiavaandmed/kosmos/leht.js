@@ -143,7 +143,7 @@ function synna(v) {
   riba = ajariba({ min: 0, max: 365, v: 0, nimi: 'Päev aastas', tekst: v => sona(nr(kuup(praegu).getUTCFullYear() + '-01-01') + v), margid: [[0, 'jaan'], [90, 'apr'], [181, 'juuli'], [273, 'okt'], [364, 'dets']], muutus: v => { if (praegu < 0) return; const i = nr(kuup(praegu).getUTCFullYear() + '-01-01') + v; if (i === praegu) return; if (i > TANA) return paev(TANA); kasutas(); yles(); paev(i, { rahu: true }); } });
   $('ajad').querySelector('.rada').insertAdjacentHTML('afterbegin', '<canvas id="triip" aria-hidden="true"></canvas>');
   if (algus) paev(dn); else valiPaev(0); if (koht0) { siin = koht0; [siin.lon, siin.lat] = LEST.ll(siin.x, siin.y); naita(); }
-  $('leht').dataset.madal = Math.ceil($('ajad').getBoundingClientRect().bottom - $('leht').getBoundingClientRect().top + 4); leheKoht(1);
+  leheKoht(1);
   const samm = q => { kasutas(); yles(); paev(praegu + q); }; $('taha').onclick = () => samm(-1); $('ette').onclick = () => samm(1);
   $('kuupaev').addEventListener('change', e => { const v = e.target.value, i = v ? nr(v) : NaN; if (!(i >= 0 && i <= TANA)) { teade(i < 0 ? 'Pildid algavad 24. veebruarist 2000.' : i > TANA ? 'See päev on alles ees.' : 'Vali kuupäev.'); e.target.value = iso(praegu); return; } kasutas(); yles(); paev(i); });
   $('info').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { v, p, s, o } = b.dataset; if (b.id === 'mangi') { puudutud = true; if (!lai.matches && !mangib) leheKoht(0); return mangi(); } if (b.dataset.t === 'uuesti') { pildiViga = false; naita(); return kihiks(praegu, sat); }
