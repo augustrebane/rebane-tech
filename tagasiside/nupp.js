@@ -1,7 +1,7 @@
 /* Tagasiside: nupp igal lehel ja vorm, millega saab murest või mõttest teada anda.
    Andmebaasi ja robotikaitse kood laaditakse alles siis, kui inimene vormi avab. Aadress läheb kaasa ainult siis, kui ta selle ise lisab. */
 (() => {
-  const S = window.TAGASISIDE_SEADED, SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-'; if (!S || window.__tagasiside) return; window.__tagasiside = true;
+  const S = window.TAGASISIDE_SEADED; if (!S || window.__tagasiside) return; window.__tagasiside = true;
   const en = document.documentElement.lang === 'en', T = (e, i) => en ? i : e, esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), PIKIM = 1500, VOTI = 'tagasiside';
   const svg = (d, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const IK = { mull: 'M20 4H4a1.500 1.500 0 0 0-1.500 1.500v10A1.500 1.500 0 0 0 4 17h3v3.500L11.500 17H20a1.500 1.500 0 0 0 1.500-1.500v-10A1.500 1.500 0 0 0 20 4zM12 7.500v3.500M12 13.600v.1', rist: 'M6 6l12 12M18 6 6 18', kaamera: 'M4 7.500h3.500L9 5h6l1.500 2.500H20A1.500 1.500 0 0 1 21.500 9v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500zM12 16.500a3.300 3.300 0 1 0 0-6.600 3.300 3.300 0 0 0 0 6.600z', fail: 'M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15.500 9v.1', kate: 'M3 3l18 18M10.600 6.200A9.700 9.700 0 0 1 12 6c5.500 0 9 6 9 6a16 16 0 0 1-2.700 3.300M6.500 7.700A15.500 15.500 0 0 0 3 12s3.500 6 9 6a9.300 9.300 0 0 0 3.700-.8' };
@@ -57,7 +57,7 @@
       <button type="submit" class="ts-saada">${T('Saada', 'Send')}</button><p class="mut">${T('Teadet näeb ainult lehe omanik. Robotite eest kaitseb Google reCAPTCHA.', 'Only the owner of the site sees it. Protected by Google reCAPTCHA.')} <a href="/privaatsus/${en ? 'en.html' : ''}#tagasiside" target="_blank">${T('Loe lähemalt', 'Read more')}</a>. Google: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">${T('privaatsus', 'privacy')}</a>, <a href="https://policies.google.com/terms" target="_blank" rel="noopener">${T('tingimused', 'terms')}</a>.</p></form>`;
     document.body.append(kast); kysimus(); q('form').addEventListener('submit', saada); kast.addEventListener('click', vajutus); q('input[type=file]').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) failist(f); }); katmine();
     for (const s of ['pointerdown', 'touchstart', 'touchmove', 'wheel']) kast.addEventListener(s, e => e.stopPropagation(), { passive: true });
-    kast.addEventListener('input', () => { mustand({ l: liik, t: q('textarea')?.value, e: q('#ts-epost')?.value }); halb('#ts-tekst', '#ts-viga'); halb('#ts-epost', '#ts-epostiviga'); }); kast.showModal(); kast.focus(); laeBaas().catch(() => {});
+    kast.addEventListener('input', () => { mustand({ l: liik, t: q('textarea')?.value, e: q('#ts-epost')?.value }); halb('#ts-tekst', '#ts-viga'); halb('#ts-epost', '#ts-epostiviga'); }); kast.showModal(); kast.focus();
   }
   const halb = (v, t, jutt = '') => { q(t).textContent = jutt; q(t).hidden = !jutt; q(v).classList.toggle('ts-halb', !!jutt); jutt ? q(v).setAttribute('aria-invalid', 'true') : q(v).removeAttribute('aria-invalid'); };
   function vajutus(e) {
@@ -85,10 +85,8 @@
   const andmed = () => { let k = .82, c = pilt, u = c.toDataURL('image/jpeg', k); while (u.length > 7e5 && k > .3) u = c.toDataURL('image/jpeg', k -= .12); if (u.length > 7e5) { const d = document.createElement('canvas'); d.width = c.width / 2; d.height = c.height / 2; d.getContext('2d').drawImage(c, 0, 0, d.width, d.height); u = d.toDataURL('image/jpeg', .6); } return u; };
 
   /* ---------- Saatmine ---------- */
-  let baas; const laeBaas = () => baas ??= (async () => {
-    const { emulaator, robot, ...s } = S, [A, F, R] = await Promise.all([import(SDK + 'app.js'), import(SDK + 'firestore-lite.js'), robot ? import(SDK + 'app-check.js') : null]), r = A.initializeApp(s, 'tagasiside'); if (robot) R.initializeAppCheck(r, { provider: new R.ReCaptchaEnterpriseProvider(robot), isTokenAutoRefreshEnabled: false });
-    const db = F.getFirestore(r); if (emulaator) F.connectFirestoreEmulator(db, '127.0.0.1', emulaator.firestore); return { F, db };
-  })().catch(e => { baas = null; throw e; });
+  /** Üks päring otse andmebaasi, lisakoodi ei laadi. Teade, pilt ja päeva loendur lähevad kohale koos või üldse mitte. */
+  const saadaBaasi = m => fetch(S.databaseURL + '/.json' + (S.ns ? '?ns=' + S.ns : ''), { method: 'PATCH', body: JSON.stringify(m), referrerPolicy: 'no-referrer', credentials: 'omit' }).then(r => { if (!r.ok) throw Error('andmebaas ' + r.status); });
   const ajad = () => { try { return JSON.parse(localStorage.getItem('tagasiside-ajad') || '[]').filter(t => t > Date.now() - 36e5); } catch { return []; } };
   async function saada(e) {
     e.preventDefault(); const t = q('textarea').value.trim(), post = q('#ts-epost').value.trim(), n = q('.ts-saada'), ei = j => { halb('#ts-tekst', '#ts-viga', j); q('#ts-viga').scrollIntoView({ block: 'nearest' }); }; halb('#ts-epost', '#ts-epostiviga');
@@ -98,10 +96,9 @@
     const A = ajad(); if (A.length >= 5) return ei(T('Saatsid tunni jooksul juba viis teadet. Proovi hiljem uuesti.', 'You have sent five messages in an hour. Try again later.'));
     n.disabled = true; n.textContent = T('Saadan …', 'Sending …');
     try {
-      const u = pilt ? andmed() : '', { F, db } = await laeBaas(), w = F.writeBatch(db), d = F.doc(F.collection(db, 'teated')), kaart = q('#ts-koht')?.checked ? koht().slice(0, 160) : '',
-        paev = Math.floor(Date.now() / 864e5);
-      w.set(d, { liik, tekst: t.slice(0, PIKIM), epost: post, leht: location.pathname.slice(0, 200), koht: kaart, seade: seade(), vead: vead.join('\n').slice(0, 1500), keel: en ? 'en' : 'et', pilt: !!u, seis: 'uus', aeg: F.serverTimestamp(), paev }); w.set(F.doc(db, 'loendur', String(paev)), { n: F.increment(1), viimane: d.id }, { merge: true }); if (u) w.set(F.doc(db, 'pildid', d.id), { pilt: u });
-      await Promise.race([w.commit(), new Promise((_, x) => setTimeout(() => x(Error('aeg')), 25000))]); try { localStorage.setItem('tagasiside-ajad', JSON.stringify([...A, Date.now()])); } catch { /* salvestus keelatud */ } mustand(null); nupp?.classList.remove('viga'); aitah();
+      const u = pilt ? andmed() : '', kaart = q('#ts-koht')?.checked ? koht().slice(0, 160) : '', paev = Math.floor(Date.now() / 864e5), id = [...crypto.getRandomValues(new Uint8Array(20))].map(b => (b % 36).toString(36)).join('');
+      const m = { ['teated/' + id]: { liik, tekst: t.slice(0, PIKIM), epost: post, leht: location.pathname.slice(0, 200), koht: kaart, seade: seade(), vead: vead.join('\n').slice(0, 1500), keel: en ? 'en' : 'et', pilt: !!u, seis: 'uus', aeg: { '.sv': 'timestamp' }, paev }, [`loendur/${paev}/n`]: { '.sv': { increment: 1 } }, [`loendur/${paev}/viimane`]: id, ...(u ? { ['pildid/' + id]: u } : {}) };
+      await Promise.race([saadaBaasi(m), new Promise((_, x) => setTimeout(() => x(Error('aeg')), 25000))]); try { localStorage.setItem('tagasiside-ajad', JSON.stringify([...A, Date.now()])); } catch { /* salvestus keelatud */ } mustand(null); nupp?.classList.remove('viga'); aitah();
     } catch (x) { console.warn(x); ei(T('Saata ei saanud. Kontrolli ühendust ja proovi uuesti, tekst jääb alles.', 'Could not send. Check your connection and try again, your text is kept.')); }
     n.disabled = false; n.textContent = T('Saada', 'Send');
   }

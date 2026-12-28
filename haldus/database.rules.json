@@ -1,10 +1,49 @@
 {
   "rules": {
+    ".read": "auth != null && auth.token.email === 'OMANIKU_EPOST' && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+    ".write": "auth != null && auth.token.email === 'OMANIKU_EPOST' && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+    "teated": {
+      ".indexOn": "aeg",
+      "$id": {
+        ".write": "!data.exists() && $id.matches(/^[A-Za-z0-9_-]{20}$/) && newData.hasChildren(['liik', 'tekst', 'epost', 'leht', 'koht', 'seade', 'vead', 'keel', 'pilt', 'seis', 'aeg', 'paev']) && newData.child('seis').val() === 'uus' && !newData.child('otsus').exists() && newData.child('aeg').val() === now && newData.child('pilt').val() === newData.parent().parent().child('pildid').child($id).exists() && newData.child('paev').val() === (now - now % 86400000) / 86400000 && newData.parent().parent().child('loendur').child('' + newData.child('paev').val()).child('viimane').val() === $id && root.child('loendur').child('' + newData.child('paev').val()).child('viimane').val() !== $id",
+        "liik": { ".validate": "newData.val() === 'mure' || newData.val() === 'mote'" },
+        "tekst": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 1500" },
+        "epost": { ".validate": "newData.isString() && newData.val().length <= 120" },
+        "leht": { ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().beginsWith('/')" },
+        "koht": { ".validate": "newData.isString() && newData.val().length <= 160" },
+        "seade": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "vead": { ".validate": "newData.isString() && newData.val().length <= 1500" },
+        "keel": { ".validate": "newData.val() === 'et' || newData.val() === 'en'" },
+        "pilt": { ".validate": "newData.isBoolean()" },
+        "seis": { ".validate": "newData.isString() && newData.val().matches(/^(uus|toos|tehtud|eitee)$/)" },
+        "aeg": { ".validate": "newData.isNumber()" },
+        "paev": { ".validate": "newData.isNumber()" },
+        "otsus": { ".validate": "newData.isNumber()" },
+        "$muu": { ".validate": false }
+      }
+    },
+    "pildid": {
+      "$id": {
+        ".write": "!data.exists() && !root.child('teated').child($id).exists() && newData.parent().parent().child('teated').child($id).child('pilt').val() === true",
+        ".validate": "newData.isString() && newData.val().length <= 720000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+      }
+    },
+    "loendur": {
+      "$paev": {
+        ".write": "$paev === '' + (now - now % 86400000) / 86400000 && newData.hasChildren(['n', 'viimane']) && ((!data.exists() && newData.child('n').val() === 1) || newData.child('n').val() === data.child('n').val() + 1) && newData.child('n').val() <= 100 && newData.child('viimane').isString() && !root.child('teated').child(newData.child('viimane').val()).exists() && newData.parent().parent().child('teated').child(newData.child('viimane').val()).exists()",
+        "n": { ".validate": "newData.isNumber()" },
+        "viimane": { ".validate": "newData.isString()" },
+        "$muu": { ".validate": false }
+      }
+    },
     "uudised": {
       ".read": true,
-      ".write": "auth != null && auth.token.email === 'OMANIKU_EPOST' && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
       "$id": {
-        ".validate": "newData.hasChildren(['aeg', 'et']) && newData.child('aeg').isNumber() && newData.child('et').isString() && newData.child('et').val().length >= 3 && newData.child('et').val().length <= 140 && (!newData.child('en').exists() || (newData.child('en').isString() && newData.child('en').val().length <= 140))"
+        ".validate": "newData.hasChildren(['aeg', 'et'])",
+        "aeg": { ".validate": "newData.isNumber()" },
+        "et": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 140" },
+        "en": { ".validate": "newData.isString() && newData.val().length <= 140" },
+        "$muu": { ".validate": false }
       }
     }
   }
