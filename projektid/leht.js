@@ -156,6 +156,21 @@ function ligipaas() {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const r = F.doc(db, 'taotlused', b.dataset.t); b.disabled = true; (b.dataset.o ? F.updateDoc(r, { seis: b.dataset.o }) : F.deleteDoc(r)).catch(salvestusviga).finally(() => { b.disabled = false; }); });
 
+/* ---------- Agendid otse: agendid/<id> {nimi, repo, seis, mida, tehtud, kokku, algus, aeg}, saadab tooriistad/agendid/teataja.mjs ---------- */
+let agendid = []; const VAIKIB = 10 * 6e4, kestus = ms => { const m = Math.max(1, Math.round(ms / 6e4)), t = Math.floor(m / 60); return t ? `${t} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
+const kell = t => { const p = D(new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })), k = new Date(t).toLocaleTimeString('et-EE', { timeZone: 'Europe/Tallinn', hour: '2-digit', minute: '2-digit' }); return p === TANA ? k : `${millal(p)} ${k}`; };
+function agentideSeis() {
+  const nyyd = Date.now(), J = { toos: 1, ootab: 0, vaikib: 2, valmis: 3 }, A = agendid.filter(a => nyyd - a.aeg < 2 * PAEV).map(a => ({ ...a, s: a.seis === 'toos' && nyyd - a.aeg > VAIKIB ? 'vaikib' : a.seis })).sort((a, b) => J[a.s] - J[b.s] || b.aeg - a.aeg), n = s => A.filter(a => a.s === s).length;
+  $('agendidkokku').textContent = A.length ? [n('toos') && `${n('toos')} töötab`, n('ootab') && `${n('ootab')} ootab sind`].filter(Boolean).join(', ') || 'praegu keegi ei tööta' : '';
+  $('agendid').innerHTML = A.slice(0, 12).map(a => {
+    const jaanud = a.s === 'toos' && a.tehtud > 0 && a.kokku > a.tehtud ? (a.aeg - a.algus) / a.tehtud * (a.kokku - a.tehtud) : 0;
+    const aeg = a.s === 'toos' ? `töötab ${kestus(nyyd - a.algus)}` : a.s === 'vaikib' ? `viimati nähtud ${kell(a.aeg)}` : `${a.s === 'ootab' ? 'ootab alates' : 'lõpetas'} ${kell(a.aeg)}`;
+    const märk = { toos: seis({ s: 'toos' }), ootab: seis({ s: 'ootab' }), vaikib: '<span class="seis">Vaikib</span>', valmis: seis({ s: 'valmis' }) }[a.s];
+    return `<li>${märk}<span class="kes"><b>${esc(a.nimi || a.repo || 'Nimeta vestlus')}</b><small>${esc(a.nimi && a.repo ? a.repo + ' · ' : '')}${esc(a.mida || '')}</small></span><span class="kaugel">${a.kokku ? `<span class="edu"><span class="r"><i style="width:${a.tehtud / a.kokku * 100}%"></i></span><span class="num">${a.tehtud}/${a.kokku}</span></span>` : a.s === 'toos' ? '<small>sammud teadmata</small>' : ''}</span><span class="aeg"><b class="num">${aeg}</b><small>${jaanud ? `hinnang: veel umbes ${kestus(jaanud)}` : a.s === 'toos' ? 'lõppu ei oska hinnata' : ''}</small></span></li>`;
+  }).join('') || '<li class="veel"><small>Ükski agent ei ole viimase kahe päeva jooksul oma seisu saatnud.</small></li>';
+}
+setInterval(() => { if (!document.hidden && !$('laud').hidden) agentideSeis(); }, 20000);
+
 /* ---------- Ühe projekti leht ---------- */
 const L = $('leht'); let lahti = null, muudab = false;
 function ava(p) {
@@ -208,7 +223,7 @@ $('fail').addEventListener('change', async e => {
 /* ---------- Sisselogimine ---------- */
 let A, F, auth, db, lahkud = [];
 const uks = (jutt, viga = '', nupp = true) => { $('laud').hidden = true; $('uks').hidden = false; $('uksejutt').textContent = jutt; $('sisse').hidden = !nupp; $('vale').hidden = !viga; $('vale').textContent = viga; };
-const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['ootab', 'ootel', 'taotlused', 'lukud', 'tpea', 'tkeha', 'kokku', 'filter', 'joonis', 'loe', 'seisuga', ...['ootab', 'kulu', 'tok', 'toos', 'etapid'].flatMap(k => ['k-' + k, 'k-' + k + '2'])]) $(i).replaceChildren(); L.replaceChildren(); };
+const peata = () => { for (const f of lahkud) f(); lahkud = []; laud = null; kulu = {}; taotlused = []; lukud = []; agendid = []; muudatused = {}; voti = ''; P = []; if (L.open) L.close(); for (const i of ['agendid', 'agendidkokku', 'ootab', 'ootel', 'taotlused', 'lukud', 'tpea', 'tkeha', 'kokku', 'filter', 'joonis', 'loe', 'seisuga', ...['ootab', 'kulu', 'tok', 'toos', 'etapid'].flatMap(k => ['k-' + k, 'k-' + k + '2'])]) $(i).replaceChildren(); L.replaceChildren(); };
 /** Kas see konto on omanik, ütleb andmebaas: võõras ei saa ühtegi rida lugeda. */
 async function sees(u) {
   peata(); if (!u) return uks(yhenda ? `Logi sisse, siis ühendan lehe „${LUKUS[yhenda.id].nimi}“.` : 'See töölaud avaneb ainult omanikule.'); uks('Avan töölauda …', '', false); const minu = f => (...a) => { if (auth.currentUser?.uid === u.uid) f(...a); };
@@ -218,13 +233,14 @@ async function sees(u) {
     F.onSnapshot(F.doc(db, 'laud', 'projektid'), minu(s => { laud = s.data() || null; lae(); naitaKoik(); if (lahti && !muudab) { const p = P.find(q => q.id === lahti); p ? ava(p) : L.close(); } const r = JSON.stringify(Object.entries(laud?.p || {}).map(([k, p]) => [k, p.repo, p.haru])); if (r !== repod) { repod = r; github(); } }), ei),
     F.onSnapshot(F.collection(db, 'kulu'), minu(s => { kulu = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); naitaKoik(); }), ei),
     F.onSnapshot(F.doc(db, 'laud', 'github'), minu(s => { voti = s.data()?.voti || ''; github(); }), ei),
+    F.onSnapshot(F.collection(db, 'agendid'), minu(s => { agendid = s.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, tehtud: +x.tehtud || 0, kokku: +x.kokku || 0, algus: x.algus?.toMillis?.() || 0, aeg: x.aeg?.toMillis?.() || 0 }; }); agentideSeis(); }), ei),
     F.onSnapshot(F.collection(db, 'taotlused'), minu(s => { taotlused = s.docs.map(d => ({ id: d.id, ...d.data(), t: d.data().aeg?.toMillis?.() || 0 })); ligipaas(); }), ei),
     F.onSnapshot(F.collection(db, 'votmed'), minu(s => { lukud = s.docs.map(d => ({ id: d.id, nimi: d.data().nimi, v: d.data().v })); ligipaas(); }), ei)];
 }
 const lae = () => { for (const p of Object.values(laud?.p || {})) if (p.et) p.e = p.et.map(x => [x.n, x.a]); }; let keelatud = false;
 $('sisse').onclick = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); keelatud = false; $('vale').hidden = true; A.signInWithPopup(auth, p).catch(e => { if (/popup-closed|cancelled-popup/.test(e.code)) return; console.warn(e); $('vale').hidden = false; $('vale').textContent = /popup-blocked/.test(e.code) ? 'Brauser ei lubanud Google’i akent avada. Luba hüpikaknad ja proovi uuesti.' : 'Sisselogimine ei õnnestunud. Proovi uuesti.'; }); }; // aken peab avanema kohe vajutuse peale
 $('valja').onclick = () => A.signOut(auth).catch(salvestusviga);
-new ResizeObserver(() => { if (!$('laud').hidden) joonista(); }).observe($('joonis')); document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('laud').hidden && tana() !== TANA) naitaKoik(); });
+new ResizeObserver(() => { if (!$('laud').hidden) joonista(); }).observe($('joonis')); document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('laud').hidden) { if (tana() !== TANA) naitaKoik(); agentideSeis(); } });
 (async () => {
   if (!S) return uks('Töölaud ei ole veel andmebaasiga ühendatud.', '', false);
   try { const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(SDK + n + '.js'))); A = a; F = f; const { emulaator, ...s } = S, r = app.initializeApp(s); auth = A.getAuth(r); auth.languageCode = 'et'; db = F.getFirestore(r); if (emulaator) { A.connectAuthEmulator(auth, 'http://127.0.0.1:' + emulaator.auth, { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', emulaator.firestore); window.__t = { A, F, auth, db }; } }
