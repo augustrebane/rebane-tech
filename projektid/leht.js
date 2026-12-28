@@ -132,7 +132,7 @@ $('otsi').addEventListener('input', e => { otsing = e.target.value.trim(); proje
 
 /* ---------- Ligipääs lukus lehtedele ---------- */
 /* Lukus leht on krüptitud pakk (16 B vaba, iv 12 B, AES-256-GCM). Võtme toob omaniku link /projektid/#yhenda=<leht>.<võti>: kui võti pakki avab, läheb see andmebaasi. #-osa serverisse ei jõua. */
-const LUKUS = { pootsman: { nimi: 'Pootsman', v: '#1f5f8b' }, koostoo: { nimi: 'Katseprojekt', v: '#2f6b1f' } }; let yhenda = null;
+const LUKUS = { pootsman: { nimi: 'Pootsman', v: '#1f5f8b' }, koostoo: { nimi: 'Katseprojekt', v: '#2f6b1f' }, maastik: { nimi: 'Maastikukaart', v: '#6b5a1f' } }; let yhenda = null;
 { const m = location.hash.match(/^#yhenda=([a-z]{3,20})\.([\w-]{43})$/); if (m && LUKUS[m[1]]) yhenda = { id: m[1], voti: m[2].replace(/-/g, '+').replace(/_/g, '/') + '=' }; if (/^#yhenda/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
 addEventListener('hashchange', () => { if (/^#yhenda/.test(location.hash)) location.reload(); }); // link avati juba lahti oleval töölaual
 async function yhendaLeht() {
@@ -145,13 +145,14 @@ async function yhendaLeht() {
 }
 const olemas = {}, uuriLehti = () => Object.keys(LUKUS).forEach(id => fetch(`/${id}/leht.bin`, { method: 'HEAD', cache: 'no-cache' }).then(r => { olemas[id] = r.ok; if (!$('laud').hidden) ligipaas(); }, () => {}));
 const LUKK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 10V7.500a5 5 0 0 1 10 0V10h1a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 18 21H6a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 6 10zm2.200 0h5.600V7.500a2.800 2.800 0 0 0-5.600 0z"/></svg>';
+const LAHTI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 10 17.500 19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const lukus = id => lukud.find(l => l.id === id) || { nimi: id, v: '#4a5488' };
 const taotlus = t => `<li><span class="logo" style="--v:${varv(lukus(t.leht).v)}" aria-hidden="true">${esc((t.nimi || t.epost || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase())}</span><span><b>${esc(t.nimi || t.epost)}</b><small>${esc(t.epost)}</small><small>${t.seis === 'ootab' ? 'soovib näha lehte ' : ''}${esc(lukus(t.leht).nimi)}${t.t ? `, ${millal(D(new Date(t.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' })))}` : ''}</small></span><span class="teod">${t.seis === 'ootab' ? `<button type="button" class="nupp" data-t="${esc(t.id)}" data-o="keeldutud">Keeldu</button><button type="button" class="nupp pea-nupp" data-t="${esc(t.id)}" data-o="lubatud">Luba</button>` : `<span class="otsus">${t.seis === 'lubatud' ? TEHTUD + 'Lubatud' : 'Keeldusid'}</span><button type="button" class="nupp" data-t="${esc(t.id)}" data-o="">Võta tagasi</button>`}</span></li>`;
 function ligipaas() {
   const T = taotlused.filter(t => t.seis !== 'ootab').sort((a, b) => b.t - a.t); $('taotlused').hidden = !T.length; if (!$('laud').hidden) tahelepanu();
   $('taotlused').innerHTML = T.map(taotlus).join('');
   const K = [...Object.entries(LUKUS).map(([id, l]) => ({ id, ...l })), ...lukud.filter(l => !LUKUS[l.id])]; // kõik lukus lehed on alati näha, ka enne ühendamist
-  $('lukud').innerHTML = K.map(l => { const y = lukud.some(x => x.id === l.id), k = taotlused.filter(t => t.leht === l.id && t.seis === 'lubatud').length, pole = LUKUS[l.id] && olemas[l.id] === false; return `<li><span class="logo" style="--v:${varv(l.v)}">${LUKK}</span><span><b>${esc(l.nimi || l.id)}</b><small>${pole ? 'leht on tegemisel, veel avaldamata' : !y ? 'ava üks kord ühendamise link' : k ? `ligipääs ${k === 1 ? 'ühel inimesel' : k + ' inimesel'}` : 'ligipääs ainult sinul'}</small></span>${LUKUS[l.id] && !pole ? `<a class="nupp" href="/${l.id}/" aria-label="Ava ${esc(l.nimi)}">Ava</a>` : ''}</li>`; }).join('');
+  $('lukud').innerHTML = K.map(l => { const y = lukud.some(x => x.id === l.id), k = taotlused.filter(t => t.leht === l.id && t.seis === 'lubatud').length, pole = LUKUS[l.id] && olemas[l.id] === false; const a = LUKUS[l.id] && !pole ? ['a', ` href="/${l.id}/"`] : ['div', '']; return `<li><${a.join('')}><span class="logo" style="--v:${varv(l.v)}">${y && !pole ? LAHTI : LUKK}</span><span><b>${esc(l.nimi || l.id)}</b><small>${pole ? 'veel avaldamata: ootab sinu „Kinnitan“ Claude’i vestluses' : !y ? 'ava üks kord ühendamise link' : k ? `avatud sulle ja veel ${k === 1 ? 'ühele inimesele' : k + ' inimesele'}` : 'avaneb sinu Google’i kontoga, teistele ainult sinu loal'}</small></span>${a[1] ? '<span class="nupp">Ava</span>' : ''}</${a[0]}></li>`; }).join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const r = F.doc(db, 'taotlused', b.dataset.t); b.disabled = true; (b.dataset.o ? F.updateDoc(r, { seis: b.dataset.o }) : F.deleteDoc(r)).catch(salvestusviga).finally(() => { b.disabled = false; }); });
 
