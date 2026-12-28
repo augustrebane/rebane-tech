@@ -1,0 +1,57 @@
+'use strict';
+/* Lehe tervis: kas andmed on värsked, kas uuendused käivad, kas lehed avanevad ja mis vead külastajatel tekivad.
+   Andmete seis: seis.json harult avaandmed (kirjutab tooriistad/avaandmed/uuenda.py). Uuendused ja muudatused: GitHubi avalik liides ilma võtmeta (60 päringut tunnis). */
+const REPO = 'https://api.github.com/repos/augustrebane/rebane-tech/', TOORES = 'https://raw.githubusercontent.com/augustrebane/rebane-tech/avaandmed/', KASITSI = 'https://github.com/augustrebane/rebane-tech/actions/workflows/avaandmed.yml', TUND = 36e5;
+const SAGEDUS = { tund: [2.5 * TUND, 'peaks iga tund'], paev: [36 * TUND, 'peaks iga päev'], nadal: [8.5 * 24 * TUND, 'peaks kord nädalas'] };
+const ANDMED = [['rannailm', 'Vee temperatuur ja tuul', 'tund'], ['uudised', 'Viimati parandatud', 'tund'], ['elekter', 'Elektri hind', 'paev'], ['hanked', 'Riigihanked', 'paev'], ['suplus', 'Supluskohad', 'paev'], ['aike', 'Äike', 'paev'], ['liinid', 'Bussid ja rongid', 'nadal'], ['kodu', 'Teenused kodu ümber', 'nadal'], ['hind', 'Kodude hinnad', 'nadal'], ['vargus', 'Vargused', 'nadal'], ['onnetus', 'Liiklusõnnetused', 'nadal'], ['kool', 'Koolid', 'nadal'], ['tulevik', 'Planeeringud ja raied', 'nadal'], ['laadimine', 'Laadimiskohad', 'nadal'], ['vesi', 'Kraanivesi', 'nadal'], ['varju', 'Varjumiskohad', 'nadal'], ['eksam', 'Sõidueksam', 'nadal']];
+let avalik = { aeg: 0 }, laeb = null, koikAndmed = false;
+
+const json = (u, o) => fetch(u, { cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(15000), ...o }).then(r => r.ok ? r.json() : Promise.reject(Error(r.status)));
+/** Iga leht eesti ja inglise keeles: kas server annab lehe kätte. Kas kaart seal sees töötab, sellest räägivad külastajate vead. */
+async function kontrolliLehti() {
+  const J = KOIK.flatMap(([k, , a]) => SULETAVAD.some(s => s[0] === k) || k === 'privaatsus' ? [a, a + 'en.html'] : k === 'mangupriv' ? [a, a + 'en/'] : [a]), katki = []; let i = 0;
+  const yks = async () => { while (i < J.length) { const a = J[i++], proov = () => fetch(a, { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false); if (!await proov() && !await proov()) katki.push(a); } };
+  await Promise.all(Array.from({ length: 8 }, yks)); return { n: J.length, katki };
+}
+/** Küsib avaliku seisu uuesti, kui see on vanem kui viis minutit. */
+function varskenda(kohe) {
+  if (laeb || !kohe && Date.now() - avalik.aeg < 3e5) return laeb;
+  const osad = { seis: json(TOORES + 'seis.json?' + Date.now()), jooksud: json(REPO + 'actions/workflows/avaandmed.yml/runs?branch=main&per_page=60').then(d => d.workflow_runs.map(r => ({ t: Date.parse(r.created_at), ok: r.conclusion, kaib: r.status !== 'completed' }))), muudatused: json(REPO + 'commits?sha=main&per_page=40').then(d => d.map(c => ({ t: Date.parse(c.commit.committer.date), m: c.commit.message.split('\n')[0] }))), avaldus: json(REPO + 'actions/runs?branch=main&event=dynamic&per_page=1').then(d => d.workflow_runs[0] && { t: Date.parse(d.workflow_runs[0].updated_at), ok: d.workflow_runs[0].conclusion, kaib: d.workflow_runs[0].status !== 'completed' }), lehed: kontrolliLehti() };
+  return laeb = Promise.allSettled(Object.entries(osad).map(async ([k, l]) => [k, await l])).then(R => { const uus = { aeg: Date.now() }; Object.keys(osad).forEach((k, i) => { uus[k] = R[i].status === 'fulfilled' ? R[i].value[1] : null; if (!uus[k]) console.warn(k, R[i].reason); }); avalik = uus; laeb = null; naita(); });
+}
+
+/** Iga andmeosa: {nimi, korras, vana, viga, jutt}. Hilinejad ees. */
+function andmeteSeis() {
+  if (!avalik.seis) return []; const R = avalik.seis.read || {};
+  return ANDMED.map(([k, nimi, s]) => { const x = R[k], t = x?.aeg ? x.aeg * 1000 : 0, vana = !!t && Date.now() - t > SAGEDUS[s][0]; return { k, nimi, viga: x?.viga || '', vana, teadmata: !x, t, korras: !!t && !vana && !x.viga, jutt: x?.viga ? `Allikas ei vastanud. ${t ? 'Näitame andmeid, mis saime ' + vanus(t) : 'Näitame vanu andmeid'}` : t ? `${vanus(t)}${vana ? ', ' + SAGEDUS[s][1] : x.kuni && /^\d{4}-\d\d-\d\d$/.test(x.kuni) ? ', andmed kuni ' + paevake(Date.parse(x.kuni + 'T12:00')) : ''}` : 'seis selgub järgmise uuendusega' }; })
+    .sort((a, b) => !!b.viga - !!a.viga || b.vana - a.vana);
+}
+/** Vead lehe enda saadetud ridadest ja teadetest, sama tekst ühel real. */
+function vearead() {
+  const M = new Map(), piir = Math.floor(Date.now() / PAEV) - 7, rida = v => { const m = M.get(v) || { v, n: 0, t: 0, lehed: new Set(), seadmed: new Set(), teateid: 0, lahti: 0, teed: [] }; M.set(v, m); return m; };
+  for (const [p, R] of Object.entries(autovead)) for (const [id, x] of Object.entries(R || {})) { if (+p < piir) continue; const m = rida(x.v); m.n += x.n; m.t = Math.max(m.t, x.aeg); m.lehed.add(lehenimi(x.leht)); if (x.seade) m.seadmed.add(x.seade); m.teed.push(`vead/${p}/${id}`); }
+  for (const t of teated) for (const v of (t.vead || '').split('\n').filter(Boolean)) { const m = rida(v); m.teateid++; m.t = Math.max(m.t, t.t); m.lehed.add(lehenimi(t.leht)); m.seadmed.add(String(t.seade).split(', ').slice(0, 2).join(', ')); m.lahti += LAHTI.includes(t.seis); }
+  return [...M.values()].filter(m => m.n || m.lahti).sort((a, b) => (b.n || b.teateid) - (a.n || a.teateid) || b.t - a.t);
+}
+const veanimi = v => /webgl/i.test(v) ? 'Kaart ei avane' : /import|module|chunk/i.test(v) ? 'Leht ei laadinud lõpuni' : 'Viga lehe töös';
+
+const markus = (k, t) => `<span class="mrk ${k}">${ik({ ok: 'ok', hil: 'hoia', vig: 'rist', hall: 'hoia' }[k], 14)}${t}</span>`;
+/** 24 viimast tundi: iga ruut on üks tund, vasakul vanim. */
+function tunnid() {
+  if (!avalik.jooksud) return '<p class="jutt">GitHub praegu ei vasta.</p>';
+  const nyyd = new Date().setMinutes(0, 0, 0), R = Array.from({ length: 24 }, (_, i) => { const a = nyyd - (23 - i) * TUND, J = avalik.jooksud.filter(j => j.t >= a && j.t < a + TUND); return { a, s: J.some(j => j.ok === 'success') ? 'j' : J.some(j => j.kaib) ? 'k' : J.length ? 'v' : '' }; }), n = R.filter(r => r.s === 'j').length, kell = t => new Date(t).getHours() + '.00';
+  return `<p class="mut">Peaks käima iga tund, 24-st õnnestus ${n}.</p><div class="tunnid" role="img" aria-label="24 tunnist õnnestus uuendus ${n} tunnil, ${R.filter(r => r.s === 'v').length} korral oli viga">${R.map(r => `<i class="${r.s}" title="${kell(r.a)}: ${{ j: 'käis', v: 'viga', k: 'käib praegu', '': 'jäi vahele' }[r.s]}"></i>`).join('')}</div><div class="telg" aria-hidden="true">${[0, 6, 12, 18].map(i => `<span>${kell(R[i].a)}</span>`).join('')}<span>nüüd</span></div><div class="legend" aria-hidden="true"><span><i class="j"></i>käis</span><span><i class="v"></i>viga</span><span><i></i>jäi vahele</span></div>`;
+}
+VAATED.tervis = () => {
+  const A = andmeteSeis(), halvad = A.filter(a => !a.korras && !a.teadmata), V = vearead(), L = avalik.lehed, naha = koikAndmed ? A : A.slice(0, Math.max(5, halvad.length));
+  const jutt = !avalik.aeg ? 'Kontrollin …' : [halvad.length ? `${mitu(halvad.length, 'andmeosa hilineb', 'andmeosa hilineb')}` : A.length ? 'Andmed on värsked' : 'Andmete seisu ei saanud kätte', L ? L.katki.length ? `${mitu(L.katki.length, 'leht ei avane', 'lehte ei avane')}` : `kõik ${L.n} lehte avanevad` : ''].filter(Boolean).join(', ') + '.';
+  return { pealkiri: 'Lehe tervis', jutt, html: `<div class="veerud"><div>
+    <section class="kaart"><h2>Uuendused 24 tunni jooksul</h2>${avalik.aeg ? tunnid() : '<p class="jutt">Laen …</p>'}<div class="teod"><a class="nupp" href="${KASITSI}" target="_blank" rel="noopener">Käivita ise</a><button type="button" class="nupp" data-s="varske">Kontrolli uuesti</button></div></section>
+    <section class="kaart"><div class="pr"><h2>Lehed</h2><small>${L ? L.n + ' kontrollitud' : ''}</small></div>${!L ? '<p class="jutt">Kontrollin …</p>' : L.katki.length ? L.katki.map(a => `<div class="r"><div><b>${esc(lehenimi(a))}</b><small>${esc(a)}</small></div>${markus('vig', 'Ei avane')}</div>`).join('') : `<div class="r"><div><b>Kõik lehed avanevad</b><small>eesti ja inglise keeles, koos mängu ja lukus lehtedega</small></div>${markus('ok', 'Korras')}</div>`}</section></div><div>
+    <section class="kaart"><h2>Andmed</h2>${A.length ? naha.map(a => `<div class="r"><div><b>${a.nimi}</b><small title="${esc(a.viga)}">${esc(a.jutt)}</small></div>${a.teadmata ? markus('hall', 'Ei tea') : a.viga ? markus('vig', 'Viga') : a.vana ? markus('hil', 'Hilineb') : markus('ok', 'Korras')}</div>`).join('') + (A.length > naha.length || koikAndmed ? `<div class="teod"><button type="button" class="nupp lai" data-s="koik">${koikAndmed ? 'Näita vähem' : `Näita kõiki ${A.length}`}</button></div>` : '') : `<p class="jutt">${avalik.aeg ? 'Seis tuleb pärast järgmist andmete uuendust.' : 'Laen …'}</p>`}</section>
+    <section class="kaart"><div class="pr"><h2>Vead külastajatel</h2><small>7 päeva</small></div>${V.length ? V.map((m, i) => `<div class="r viga"><b class="mitu">${m.n || m.teateid}×</b><div><b>${veanimi(m.v)}</b><small>${esc([...m.lehed].slice(0, 4).join(', '))}${m.seadmed.size ? '. ' + esc([...m.seadmed].slice(0, 3).join('; ')) : ''}. Viimati ${vanus(m.t)}${m.teateid ? `, kirjas ${mitu(m.teateid, 'teates', 'teates')}` : ''}</small><code>${esc(m.v)}</code><div class="teod"><button type="button" class="nupp lai" data-kv="${i}">Kopeeri Claude’ile</button>${m.teed.length ? `<button type="button" class="nupp" data-kv="${i}" data-eemalda>Eemalda</button>` : ''}</div></div></div>`).join('') : '<p class="jutt">Ühtegi viga ei ole.</p>'}</section></div></div>` };
+};
+TEOD.tervis = b => {
+  const { s, kv } = b.dataset; if (s === 'varske') { varskenda(true); return teata('Kontrollin uuesti.'); } if (s === 'koik') { koikAndmed = !koikAndmed; return naita(); }
+  if (kv) { const m = vearead()[+kv]; if (!m) return; if ('eemalda' in b.dataset) return D.update(D.ref(rtdb), Object.fromEntries(m.teed.map(t => [t, null]))).then(() => teata('Eemaldatud. Kui viga kordub, tuleb see tagasi.'), viga); kopeeri(`rebane.tech: külastajatel tekib lehel viga. Leia põhjus ja paku parandus.\n\nViga: ${m.v}\nLehed: ${[...m.lehed].join(', ')}\nSeadmed: ${[...m.seadmed].join('; ')}\nMitu korda 7 päeva jooksul: ${m.n || m.teateid}`); }
+};

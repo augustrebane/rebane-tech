@@ -607,18 +607,40 @@ def uudised():
     print('uudised:', len(R))
 
 
+# ---------- Haldusele: millal iga osa viimati õnnestus ----------
+def seisud(tulemus):
+    tee = os.path.join(VALJA, 'seis.json')
+    try:
+        R = json.load(open(tee, encoding='utf-8'))['read']
+    except (OSError, ValueError, KeyError):
+        R = {}
+    for nimi, viga in tulemus.items():
+        if viga:
+            R[nimi] = {**R.get(nimi, {}), 'viga': viga}
+            continue
+        R[nimi] = dict(aeg=int(time.time()))
+        fail = os.path.join(VALJA, {'vargus': 'vargused', 'hind': 'hinnad', 'tulevik': 'raie'}.get(nimi, nimi) + '.json')
+        kuni = os.path.exists(fail) and re.search(r'"kuni": ?"([^"]{4,10})"', open(fail, encoding='utf-8').read(400))
+        if kuni:
+            R[nimi]['kuni'] = kuni[1]
+    json.dump(dict(aeg=int(time.time()), read=R), open(tee, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
 if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
     nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kodu, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike, uudised]
-    vead = 0
+    vead, tulemus = 0, {}
     for f in {'tund': [rannailm, uudised], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
         try:
             f()
+            tulemus[f.__name__] = ''
         except Exception as e:
+            tulemus[f.__name__] = f'{type(e).__name__}: {e}'[:120]
             vead += mis != 'tund'      # tunnise vea pärast teadet ei tule, sest järgmine katse on tunni pärast ja kord päevas kontrollitakse niikuinii
             print(f'VIGA {f.__name__}: {type(e).__name__}: {e}')
+    seisud(tulemus)
     try:      # paar arvu avalehele
         D = lambda n: json.load(open(os.path.join(VALJA, n + '.json'), encoding='utf-8'))
         b = collections.defaultdict(lambda: [0, 0])

@@ -5,7 +5,7 @@
     "teated": {
       ".indexOn": "aeg",
       "$id": {
-        ".write": "!data.exists() && $id.matches(/^[A-Za-z0-9_-]{20}$/) && newData.hasChildren(['liik', 'tekst', 'epost', 'leht', 'koht', 'seade', 'vead', 'keel', 'pilt', 'seis', 'aeg', 'paev']) && newData.child('seis').val() === 'uus' && !newData.child('otsus').exists() && newData.child('aeg').val() === now && newData.child('pilt').val() === newData.parent().parent().child('pildid').child($id).exists() && newData.child('paev').val() === (now - now % 86400000) / 86400000 && newData.parent().parent().child('loendur').child('' + newData.child('paev').val()).child('viimane').val() === $id && root.child('loendur').child('' + newData.child('paev').val()).child('viimane').val() !== $id",
+        ".write": "!data.exists() && $id.matches(/^[A-Za-z0-9_-]{20}$/) && newData.hasChildren(['liik', 'tekst', 'epost', 'leht', 'koht', 'seade', 'vead', 'keel', 'pilt', 'seis', 'aeg', 'paev']) && root.child('juhtimine').child('tagasiside').val() !== false && newData.child('seis').val() === 'uus' && !newData.child('otsus').exists() && newData.child('aeg').val() === now && newData.child('pilt').val() === newData.parent().parent().child('pildid').child($id).exists() && newData.child('paev').val() === (now - now % 86400000) / 86400000 && newData.parent().parent().child('loendur').child('' + newData.child('paev').val()).child('viimane').val() === $id && root.child('loendur').child('' + newData.child('paev').val()).child('viimane').val() !== $id",
         "liik": { ".validate": "newData.val() === 'mure' || newData.val() === 'mote'" },
         "tekst": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 1500" },
         "epost": { ".validate": "newData.isString() && newData.val().length <= 120" },
@@ -19,6 +19,10 @@
         "aeg": { ".validate": "newData.isNumber()" },
         "paev": { ".validate": "newData.isNumber()" },
         "otsus": { ".validate": "newData.isNumber()" },
+        "markus": { ".validate": "data.parent().exists() && newData.isString() && newData.val().length <= 1000" },
+        "vastus": { ".validate": "data.parent().exists() && newData.isString() && newData.val().length <= 3000" },
+        "vastatud": { ".validate": "data.parent().exists() && newData.isNumber()" },
+        "sama": { ".validate": "data.parent().exists() && newData.isString() && newData.val().length <= 40" },
         "$muu": { ".validate": false }
       }
     },
@@ -45,6 +49,51 @@
         "en": { ".validate": "newData.isString() && newData.val().length <= 140" },
         "$muu": { ".validate": false }
       }
+    },
+    "vead": {
+      "$paev": {
+        "$id": {
+          ".write": "$paev === '' + (now - now % 86400000) / 86400000 && $id.matches(/^[a-z0-9]{8,14}$/) && newData.hasChildren(['v', 'leht', 'seade', 'n', 'aeg']) && newData.child('n').val() === (data.exists() ? data.child('n').val() : 0) + 1 && newData.child('aeg').val() === now && (!data.exists() || (newData.child('v').val() === data.child('v').val() && newData.child('leht').val() === data.child('leht').val())) && newData.parent().parent().parent().child('vigu').child($paev).child('viimane').val() === $id && newData.parent().parent().parent().child('vigu').child($paev).child('n').val() === (root.child('vigu').child($paev).exists() ? root.child('vigu').child($paev).child('n').val() : 0) + 1",
+          "v": { ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 280" },
+          "leht": { ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().beginsWith('/')" },
+          "seade": { ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 40" },
+          "n": { ".validate": "newData.isNumber()" },
+          "aeg": { ".validate": "newData.isNumber()" },
+          "$muu": { ".validate": false }
+        }
+      }
+    },
+    "vigu": {
+      "$paev": {
+        ".write": "$paev === '' + (now - now % 86400000) / 86400000 && newData.hasChildren(['n', 'viimane']) && newData.child('n').val() === (data.exists() ? data.child('n').val() : 0) + 1 && newData.child('n').val() <= 300 && newData.child('viimane').isString() && newData.parent().parent().child('vead').child($paev).child(newData.child('viimane').val()).child('aeg').val() === now",
+        "n": { ".validate": "newData.isNumber()" },
+        "viimane": { ".validate": "newData.isString()" },
+        "$muu": { ".validate": false }
+      }
+    },
+    "juhtimine": {
+      ".read": true,
+      "tagasiside": { ".validate": "newData.isBoolean()" },
+      "teade": {
+        "et": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 160" },
+        "en": { ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 160" },
+        "sees": { ".validate": "newData.isBoolean()" },
+        "kuni": { ".validate": "newData.isNumber()" },
+        "lehed": {
+          "$leht": { ".validate": "newData.val() === true" }
+        },
+        "$muu": { ".validate": false }
+      },
+      "kinni": {
+        "$leht": {
+          ".validate": "$leht.matches(/^[a-z]+$/)",
+          "et": { ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 160" },
+          "en": { ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 160" },
+          "aeg": { ".validate": "newData.isNumber()" },
+          "$muu": { ".validate": false }
+        }
+      },
+      "$muu": { ".validate": false }
     }
   }
 }
