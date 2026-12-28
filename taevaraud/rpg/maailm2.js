@@ -1,7 +1,7 @@
 'use strict';
 /* Taevaraud, teise saare (Päevasaar) alad, nimega kohad, ilm, heli, koletised alade kaupa ja teede pikkused.
    Paariline on maailm.js: see fail ainult lisab kirjeid tema tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
-   Laetakse pärast faile maailm-asustus.js ja maailm-kyla.js; ehitajad on failides maailm2-sadam.js, maailm2-valjas.js, maailm2-pank.js ja maailm2-sees.js.
+   Laetakse pärast faile maailm-asustus.js ja maailm-kyla.js; ehitajad on failides maailm2-sadam.js, maailm2-valjas.js, maailm2-pank.js, maailm2-tuhk.js ja maailm2-sees.js.
 
    Uued väljad ala andmetes (M.tee tulemus), mida teised loevad:
      ala.suurvari   Uint8Array(w · h), 1 = panga, torni või rehe suur vari: seal sul oma varju ei ole (mootor teeb maa tumedaks, R.vari.on loeb reeglit)
@@ -21,17 +21,22 @@ const lisa = (T, uued) => { for (const k in uued) if (!(k in T)) T[k] = uued[k];
    Tee läheb valgusele vastu: kaardil itta, ekraanil üles paremale. Linnupank, Kadakavälja neljas naaber, ja kõik tema taga ilmuvad kaardile lipuga peatykk6_labi; seni on pangatee kinni. */
 const A = (nimi, lyhi, tase, kaart, naabrid, v) => Object.assign({ nimi, lyhi, saar: 2, peatykk: 6, tase, sees: 0, teekivi: 1, naabrid, kui: { on: ['lopp'] } }, kaart ? { kaart } : null, v);
 const J2 = v => Object.assign({ peatykk: 7, kui: { on: ['lopp', 'peatykk6_labi'] } }, v);
+const J3 = v => Object.assign({ peatykk: 8, kui: { on: ['lopp', 'peatykk7_labi'] } }, v);
 lisa(M.alad = M.alad || {}, {
   ylesoit:    A('Öö ja päeva vahel', 'Siin on meres sirge joon.', [38, 38], null, [], { teekivi: 0 }),
-  sadam:      A('Õhtu sadam', 'Saarel on ainult üks õhtu ja see on sadama nimi.', [38, 38], [14, 60], ['kyla', 'kadakavali'], { rahulik: 1 }),
-  kadakavali: A('Kadakaväli', 'Siin on rohkem varje kui kadakaid.', [38, 39], [31, 56], ['sadam', 'uustalu', 'tuletorn', 'linnupank']),
-  tuletorn:   A('Tuletorn', 'Tuli süüdatakse siis, kui pimedaks läheb.', [39, 40], [22, 39], ['kadakavali'], { teekivi: 0, lisa: 1 }),
-  uustalu:    A('Uustalu', 'Kõik on kutsutud. Keegi ei taha esimesena koju minna.', [40, 42], [45, 67], ['kadakavali', 'ollekelder'], { boss: 'pillimees' }),
-  ollekelder: A('Õllekelder', 'Kõnest on jäänud ainult lõpusõnad.', [40, 41], [51, 77], ['uustalu'], { teekivi: 0, lisa: 1, sees: 1 }),
-  linnupank:  A('Linnupank', 'Linnud ei saa ööseks maha istuda.', [42, 43], [48, 40], ['kadakavali', 'ookoobas', 'valvemagi', 'lubadus'], J2()),
-  ookoobas:   A('Öökoobas', 'Laes on tähed. Need liiguvad.', [43, 45], [42, 27], ['linnupank'], J2({ sees: 1 })),
-  valvemagi:  A('Valvemägi', 'Siia ei ole kedagi maetud. Veel.', [45, 46], [62, 48], ['linnupank'], J2({ boss: 'kandja' })),
-  lubadus:    A('Laev Lubadus', 'Laev väljub õhtuse tuulega.', [43, 44], [60, 24], ['linnupank'], J2({ teekivi: 0, lisa: 1 }))
+  sadam:      A('Õhtu sadam', 'Saarel on ainult üks õhtu ja see on sadama nimi.', [38, 38], [11.2, 11.6], ['kyla', 'kadakavali'], { rahulik: 1 }),
+  kadakavali: A('Kadakaväli', 'Siin on rohkem varje kui kadakaid.', [38, 39], [27.9, 13.8], ['sadam', 'uustalu', 'tuletorn', 'linnupank']),
+  tuletorn:   A('Tuletorn', 'Tuli süüdatakse siis, kui pimedaks läheb.', [39, 40], [18.2, 11.9], ['kadakavali'], { teekivi: 0, lisa: 1 }),
+  uustalu:    A('Uustalu', 'Kõik on kutsutud. Keegi ei taha esimesena koju minna.', [40, 42], [34.4, 23.1], ['kadakavali', 'ollekelder'], { boss: 'pillimees' }),
+  ollekelder: A('Õllekelder', 'Kõnest on jäänud ainult lõpusõnad.', [40, 41], [31.4, 28.8], ['uustalu'], { teekivi: 0, lisa: 1, sees: 1 }),
+  linnupank:  A('Linnupank', 'Linnud ei saa ööseks maha istuda.', [42, 43], [34.9, 10.8], ['kadakavali', 'ookoobas', 'valvemagi', 'lubadus'], J2()),
+  ookoobas:   A('Öökoobas', 'Laes on tähed. Need liiguvad.', [43, 45], [35.3, 1.6], ['linnupank'], J2({ sees: 1 })),
+  valvemagi:  A('Valvemägi', 'Siia ei ole kedagi maetud. Veel.', [45, 46], [40.7, 14.8], ['linnupank', 'seisjad'], J2({ boss: 'kandja' })),
+  lubadus:    A('Laev Lubadus', 'Laev väljub õhtuse tuulega.', [43, 44], [42.2, 1.6], ['linnupank'], J2({ teekivi: 0, lisa: 1 })),
+  seisjad:    A('Seisjate tee', 'Iga järgmine on jõudnud natuke kaugemale.', [46, 48], [45.9, 14.6], ['valvemagi', 'laternakoda', 'lavi'], J3()),
+  laternakoda: A('Laternakoda', 'Siin tehti päike. Praak on alles.', [47, 48], [43.9, 21.2], ['seisjad'], J3({ teekivi: 0, lisa: 1, sees: 1 })),
+  lavi:       A('Lävi', 'Üle läve ei teretata.', [49, 50], [50.4, 13.3], ['seisjad'], J3({ boss: 'koit', lahti: K => M.kehtib({ yl: 'tuhk', etapp: ['lavi', 'koit', 'tuba', 'vastus'] }, K) || !!(K && K.edu && K.edu.lipud && K.edu.lipud.lopp2) }))      // lahti: enne seda sammu on väljapääs kinni, kuigi paik on kaardil näha
+
 });
 
 /* ---------- Kohad ---------- */
@@ -102,15 +107,42 @@ lisa(M.kohad = M.kohad || {}, {
   lubadus: {
     tekk: { n: 'Tekk', t: 'Purjed on üleval. Tuul lubas tulla õhtul.' },
     kajut: { n: 'Kapteni laud', t: 'Kaardil on kaks risti: kust ja kuhu. Need on ühes ja samas kohas.' }
+  },
+  seisjad: {
+    viit: { n: 'Teeviit', t: 'Viit näitab valguse poole. Peal on üks sõna: KINNI.' },
+    esimene: { n: 'Esimene seisja', t: 'Ta jõudis kuus sammu. Käsi on silmade ees, nagu läheks see kohe üle.' },
+    leib: { n: 'Kolmas seisja', t: 'Tal on leib kaenlas. Ta arvestas, et on lõunaks tagasi.' },
+    valge: { n: 'Valge maa', t: 'Siit edasi ei ole rohul värvi. Värv jäi sinna, kuhu paistis vähem.' },
+    koer: { n: 'Koer', t: 'Koer istub kullatud mehe kõrval. Teda ei ole keegi kullanud. Ta lihtsalt ei lähe ära.' },
+    isa: { n: 'Kõige kaugem seisja', t: 'Ühes peos on pajupill. Teine käsi on juba ukse poole.' },
+    sormused: { n: 'Sõrmuste kivi', t: 'Siin võeti sõrmused sõrmest. Loodeti, et kuld ei tunne neid siis ära.', saladus: 1 }
+  },
+  laternakoda: {
+    vorm: { n: 'Suur vorm', t: 'Vormi mahuks terve maja. Selles jahtus päike.' },
+    praak: { n: 'Praaginurk', t: 'Siin on laternad, mis ei tulnud välja. Kõik nad põlevad.' }
+  },
+  lavi: {
+    ots: { n: 'Maa ots', t: 'Sinu vari on siin pikem kui tee, mida mööda sa tulid.' },
+    riit: { n: 'Puuriit', t: 'Halud on laotud mereni. Kõik on lõhkunud üks mees.' },
+    rada: { n: 'Rada mereni', t: 'Siin käidi igal õhtul kellelegi vastu. Jäljed on ühe inimese omad.' },
+    lavi: { n: 'Lävi', t: 'Uks on tavaline, nagu igal talul. Kogu valgus tuleb sealt.' },
+    voodid: { n: 'Kaks voodit', t: 'Tuba on väike. Kahe voodi vahele mahub pink ja pingile supikauss.' },
+    kolle: { n: 'Kolle', t: 'Kolle on puhtaks pühitud. Tuhka siin ei ole.' },
+    kuub: { n: 'Võõras kuub', t: 'Kuub ripub varnas. Seda on igal kevadel tuulutatud.', saladus: 1 }
   }
 });
-/* Kohad, mille tekst looga muutub: { ala: { koht: [lipp, tekst] } }. Paneb paika V2.valmis; Valvemäel kehtib uus tekst kohe pärast matust */
-/* Paiga laadimislause pärast lippu: ala → [lipp, lause]. M.lyhi(id, K) annab õige lause (laadimine, paiga kaart, saare kaart) */
-M.LYHI_HILJEM = { valvemagi: ['villu_maetud', 'Siia on maetud üks mees. Muld jäi niiskeks.'] };
+/* Kohad, mille tekst looga muutub: { ala: { koht: [lipp, tekst] või loend selliseid paare, kehtib viimane sobiv } }. Paneb paika V2.valmis; Valvemäel kehtib uus tekst kohe pärast matust */
+/* Paiga laadimislause pärast lippu: ala → [lipp või loend lippe, mis peavad kõik olemas olema, lause]. M.lyhi(id, K) annab õige lause (laadimine, paiga kaart, saare kaart) */
+M.LYHI_HILJEM = { valvemagi: ['villu_maetud', 'Siia on maetud üks mees. Muld jäi niiskeks.'], seisjad: [[1, 2, 3, 4, 5, 6, 7].map(n => 'seisja' + n + '_koju'), 'Tee on tühi. Rohi on veel kaheksas kohas maas.'] };
 M.KOHT_HILJEM = {
   sadam: { sepikoda: ['peatykk7_labi', 'Ott taob ümber pööratud laeva all. Kõige suurem konks on nüüd kõrtsis ja selle küljes on supipada.'] },
   linnupank: { kingad: ['uni_labi', 'Kingad on reas, ninad väljapoole. Ühed on ninaga koopa poole.'] },
-  valvemagi: { haud: ['villu_maetud', 'Muld on niiske ja jääb niiskeks. Siia ei ole vaja kedagi valvama panna.'], kohtupuu: ['villu_maetud', 'Oks on alles. Köis on lahti harutatud ja läks takuks.'] }
+  valvemagi: { haud: ['villu_maetud', 'Muld on niiske ja jääb niiskeks. Siia ei ole vaja kedagi valvama panna.'], kohtupuu: ['villu_maetud', 'Oks on alles. Köis on lahti harutatud ja läks takuks.'] },
+  seisjad: { esimene: ['seisja1_koju', 'Siit läks keegi koju. Kuus sammu.'], leib: ['seisja3_koju', 'Maas on leivapuru. Linnud ei usu seda veel.'], koer: ['seisja5_koju', 'Maas on kaks lohku. Väiksem on sügavam.'], isa: ['seisja7_koju', 'Jäljed lähevad siit kodu poole. Vahed nende vahel on väga pikad.'] },
+  lavi: {
+    voodid: [['lopp2_mata', 'Ühes voodis magatakse. Teisel on tekk ikka nurgast tagasi pööratud.'], ['lopp2_kutsu', 'Mõlemad voodid on tegemata.']],
+    kolle: [['lopp2_mata', 'Tuhk on tasaseks silutud. All hõõgub veel.'], ['lopp2_kutsu', 'Tuhk on tasaseks silutud. All hõõgub veel.']], kuub: ['lopp2_kutsu', 'Varn on tühi.']
+  }
 };
 for (const a in M.kohad) for (const k in M.kohad[a]) M.kohad[a][k].id = k;
 
@@ -129,13 +161,19 @@ lisa(M.ILM = M.ILM || {}, {
   linnupank:  I([.32, .30, .25], V, [1.04, .84, .50], 1.45, [.80, .70, .52], .10, 'suled', 'paev', { vari: 1 }),
   valvemagi:  I([.28, .26, .21], V, [1.02, .82, .50], 1.30, [.74, .64, .46], .13, null, 'paev', { vari: 1 }),
   lubadus:    I([.31, .29, .24], V, [1.04, .84, .52], 1.30, [.80, .72, .56], .18, null, 'paev', { vari: 1 }),
-  ookoobas:   I([.052, .064, .104], [.3, -.6, .8], [.34, .44, .78], .16, [.09, .12, .22], .08, null, 'oo')
+  ookoobas:   I([.052, .064, .104], [.3, -.6, .8], [.34, .44, .78], .16, [.09, .12, .22], .08, null, 'oo'),
+  seisjad:    I([.34, .30, .20], V, [1.14, .84, .40], 1.65, [.90, .74, .44], .15, 'tolm', 'leitse', { vari: 1 }),
+  laternakoda: I([.10, .085, .055], [.38, -.92, .45], [1.05, .74, .32], .60, [.34, .25, .12], .08, 'sademed', 'leitse', { vari: 1 }),
+  lavi:       I([.36, .32, .22], V, [1.20, .90, .46], 1.90, [.95, .82, .52], .10, null, 'leitse', { vari: 1 })
 });
+/* Alad, mille maa ja seinad on pakkides pinnad4 ja seinad4 (kuld, leitsemaa, taresein) */
+M.TUHK4 = ['seisjad', 'laternakoda', 'lavi'];
 /* Kuhu ülesõidu ilm jõuab, kui päeva serv on üle paadi libisenud */
 M.PAEV2 = I([.30, .29, .24], V, P, 1.30, [.72, .68, .56], .08, 'oied', 'paev', { vari: 1 });
 lisa(M.HELI = M.HELI || {}, {
   ylesoit: { muusika: 'rand', taust: 'meri' }, sadam: { muusika: 'sadam', taust: 'meri' }, kadakavali: { muusika: 'paev', taust: 'tuul_ohuke' }, tuletorn: { muusika: 'paev', taust: 'meri' }, uustalu: { muusika: 'pulm', taust: 'tuul_ohuke' }, ollekelder: { muusika: 'pulm', taust: 'maja' },
-  linnupank: { muusika: 'paev', taust: 'meri' }, valvemagi: { muusika: 'katku', taust: 'tuul_ohuke' }, lubadus: { muusika: 'rand', taust: 'meri' }, ookoobas: { muusika: 'ookoobas', taust: 'koobas' }
+  linnupank: { muusika: 'paev', taust: 'meri' }, valvemagi: { muusika: 'katku', taust: 'tuul_ohuke' }, lubadus: { muusika: 'rand', taust: 'meri' }, ookoobas: { muusika: 'ookoobas', taust: 'koobas' },
+  seisjad: { muusika: 'leitse', taust: 'tuul_ohuke' }, laternakoda: { muusika: 'leitse', taust: 'koobas' }, lavi: { muusika: 'leitse', taust: 'meri' }
 });
 
 /* ---------- Koletised alade kaupa ja nende kambad (kujud nagu failis maailm-asustus.js) ---------- */
@@ -148,7 +186,8 @@ lisa(M.LIIGID = M.LIIGID || {}, {
   linnupank: [[4, 'linnuparv'], [3, 'unetu'], [1.5, 'kirstuvalvaja'], [1, 'peremeheta']],
   ookoobas: [[3, 'kasukakoi'], [3, 'luupainaja'], [2.5, 'uneskondija']],
   valvemagi: [[3.5, 'kirstuvalvaja'], [3, 'kaaren'], [2, 'unetu'], [1, 'kuldkagu']],
-  lubadus: [[3, 'uppunu'], [2, 'linnuparv']]
+  lubadus: [[3, 'uppunu'], [2, 'linnuparv']],
+  seisjad: [[4, 'kullatu'], [2, 'peremeheta'], [1.5, 'laternakratt'], [1, 'unetu']], laternakoda: [[3, 'laternakratt'], [3, 'raudkratt']], lavi: [[3, 'kullatu'], [2, 'laternakratt']]
 });
 lisa(M.KAMBAD = M.KAMBAD || {}, {
   unetu: { n: [4, 7], meel: ['seisab', 'seisab', 'rändab'] },
@@ -156,19 +195,22 @@ lisa(M.KAMBAD = M.KAMBAD || {}, {
   tuhahoidja: { n: [1, 1], kaasa: [['unetu', .6, [2, 3]]], meel: ['valvab'] },
   kuldkagu: { n: [1, 1], kaasa: [['unetu', 1, [3, 5]]], meel: ['seisab'] },      // kägu üksi ei tee midagi: tema „kuku" paneb võru kellelegi teisele
   peremeheta: { n: [2, 4], meel: ['varitseb'] },
-  linnuparv: { n: [2, 3], meel: ['rändab', 'seisab'] }, kirstuvalvaja: { n: [2, 3], meel: ['valvab'] }, kasukakoi: { n: [3, 5], meel: ['rändab', 'seisab'] }, uneskondija: { n: [2, 3], meel: ['rändab'] }
+  linnuparv: { n: [2, 3], meel: ['rändab', 'seisab'] }, kirstuvalvaja: { n: [2, 3], meel: ['valvab'] }, kasukakoi: { n: [3, 5], meel: ['rändab', 'seisab'] }, uneskondija: { n: [2, 3], meel: ['rändab'] },
+  kullatu: { n: [2, 4], meel: ['seisab'] }, laternakratt: { n: [1, 1], meel: ['rändab', 'valvab'] }
 });
-lisa(M.KAMBA_SUURUS = M.KAMBA_SUURUS || {}, { ylesoit: 1, kadakavali: .95, tuletorn: .95, uustalu: .9, ollekelder: .9, linnupank: .95, ookoobas: .9, valvemagi: .95, lubadus: .9 });
+lisa(M.KAMBA_SUURUS = M.KAMBA_SUURUS || {}, { ylesoit: 1, kadakavali: .95, tuletorn: .95, uustalu: .9, ollekelder: .9, linnupank: .95, ookoobas: .9, valvemagi: .95, lubadus: .9, seisjad: .95, laternakoda: .9, lavi: .9 });
 /* Varuks nimega koletised, kuni R.lugu.nimegaKoletised neid ei anna */
 lisa(M.NIMEGA = M.NIMEGA || {}, {
   kadakavali: { nimi: 'Niitja Andrus', t: 'unetu', koht: 'niitja' }, tuletorn: { nimi: 'Tulevaht Evert', t: 'tuhahoidja', kaasa: 'unetu', kaaslased: [2, 4], koht: 'torn' }, ollekelder: { nimi: 'Isamees', t: 'pulmaline', koht: 'laud' },
-  linnupank: { nimi: 'Eeslendaja', t: 'linnuparv', koht: 'pesad' }, valvemagi: { nimi: 'Valvaja Kustas', t: 'kirstuvalvaja', koht: 'pingid' }, lubadus: { nimi: 'Kapten Kohe', t: 'uppunu', koht: 'kajut' }, ookoobas: { nimi: 'Kasukaema', t: 'kasukakoi', koht: 'kasukad' }
+  linnupank: { nimi: 'Eeslendaja', t: 'linnuparv', koht: 'pesad' }, valvemagi: { nimi: 'Valvaja Kustas', t: 'kirstuvalvaja', koht: 'pingid' }, lubadus: { nimi: 'Kapten Kohe', t: 'uppunu', koht: 'kajut' }, ookoobas: { nimi: 'Kasukaema', t: 'kasukakoi', koht: 'kasukad' },
+  seisjad: { nimi: 'Kaheksas seisja', t: 'kullatu', koht: 'valge' }, laternakoda: { nimi: 'Viimane sell', t: 'laternakratt', koht: 'praak' }
 });
 /* Ülempiir pakkidest, kui ala ise ei ole veel teada (valmis ala puhul loetakse asjad ükshaaval) */
 lisa(M.PAKID = M.PAKID || {}, {
   ylesoit: ['yhis', 'soit', 'paev', 'rand'], sadam: ['yhis', 'sadam', 'paemajad', 'kodu', 'paev', 'rand', 'kyla', 'talud'], kadakavali: ['yhis', 'paev', 'talud', 'mets', 'kyla', 'kirik', 'katku'],
   tuletorn: ['yhis', 'paev', 'rand', 'talud', 'kyla'], uustalu: ['yhis', 'uustalu', 'paev', 'kyla', 'talud', 'mets'], ollekelder: ['yhis', 'uustalu', 'kyla', 'kirik'],
-  linnupank: ['yhis', 'pank', 'paev', 'talud', 'rand', 'kirik', 'katku', 'kyla'], ookoobas: ['yhis', 'pank', 'ussi', 'rand'], valvemagi: ['yhis', 'valvemagi', 'kirik', 'katku', 'paev', 'talud', 'kyla', 'rand'], lubadus: ['yhis', 'lubadus', 'pank', 'rand', 'sadam']
+  linnupank: ['yhis', 'pank', 'paev', 'talud', 'rand', 'kirik', 'katku', 'kyla'], ookoobas: ['yhis', 'pank', 'ussi', 'rand'], valvemagi: ['yhis', 'valvemagi', 'kirik', 'katku', 'paev', 'talud', 'kyla', 'rand'], lubadus: ['yhis', 'lubadus', 'pank', 'rand', 'sadam'],
+  seisjad: ['yhis', 'seisjad', 'laternakoda', 'paev', 'talud', 'rand', 'kyla'], laternakoda: ['yhis', 'laternakoda', 'rauakoda', 'kirik'], lavi: ['yhis', 'lavi', 'seisjad', 'paev', 'rand', 'kodu', 'talud', 'kyla']
 });
 
 /* ---------- Ühised ehitusvõtted (neid kasutavad maailm2-*.js) ----------
@@ -246,9 +288,9 @@ V2.valmis = (E, ala, lisad) => {
   return Object.assign(ala, lisad);
 };
 V2.valmisSees = (E, ala) => { V2.tekstid(ala.id, ala.kohad, E.o.K); return ala; };      // maa all: suurt varju ega varjude heitjaid ei ole
-const HEIDAB = ['paikesekell', 'tahvel', 'jarjekorratahvel', 'teekivi', 'kohtupuu', 'villuhaud', 'valguskott'];
+const HEIDAB = ['paikesekell', 'tahvel', 'jarjekorratahvel', 'teekivi', 'kohtupuu', 'villuhaud', 'valguskott', 'seisja', 'varn', 'koer'];
 /* Koha tekst pärast lippu (M.KOHT_HILJEM). kohad = E.kohad või ala.kohad */
-V2.tekstid = (id, kohad, K) => { const T = M.KOHT_HILJEM[id], l = K && K.edu && K.edu.lipud; if (T && l) for (const k in T) if (l[T[k][0]] && kohad[k]) kohad[k].t = T[k][1]; };
+V2.tekstid = (id, kohad, K) => { const T = M.KOHT_HILJEM[id], l = K && K.edu && K.edu.lipud; if (T && l) for (const k in T) if (kohad[k]) for (const [lipp, tekst] of Array.isArray(T[k][0]) ? T[k] : [T[k]]) if (l[lipp]) kohad[k].t = tekst; };
 /* Tegelase täpne koht: ainult siis, kui lugu ta siia toob (R.lugu.paigutus). Kas ta praegu näha on, otsustab loo tingimus */
 V2.tegelane = (E, id, x, y, suund, v) => { const q = ((R.lugu && R.lugu.paigutus) || []).find(z => z.ala === E.id && z.npc === id); if (!q || (q.hiljem && !M.kehtib(q.kui, E.o.K))) return null; const n = Object.assign({ id, x, y, suund }, v), b = E.i(x, y); E.npc.push(n); E.omanik[b] = E.omanik[b] || -1; return n; };
 /* Olekud, mis tulevad loost (hauaküngas, köieta puu, tühjad kotid): f(lipud, kasutatud) → { asja id või p: olek }. Kehtib kohe, sest objekti pildi vahetab mootor ise */
@@ -276,7 +318,9 @@ M.TEED = lisa(M.TEED || {}, {
   uustalu: { 'kadakavali ollekelder': 66, 'kadakavali *': 16, 'ollekelder *': 55 },
   linnupank: { 'kadakavali valvemagi': 115, 'kadakavali ookoobas': 89, 'kadakavali lubadus': 134, 'kadakavali *': 47, 'valvemagi ookoobas': 89, 'valvemagi lubadus': 100, 'valvemagi *': 70, 'ookoobas lubadus': 108, 'ookoobas *': 44, 'lubadus *': 88 },
   ookoobas: { 'linnupank *': 7 },
-  valvemagi: { 'linnupank seisjad': 125, 'linnupank *': 76, 'seisjad *': 51 }
+  valvemagi: { 'linnupank seisjad': 125, 'linnupank *': 76, 'seisjad *': 51 },
+  seisjad: { 'valvemagi lavi': 120, 'valvemagi laternakoda': 91, 'valvemagi *': 12, 'lavi laternakoda': 99, 'lavi *': 111, 'laternakoda *': 82 },
+  lavi: { 'seisjad *': 6 }
 });
 const seo0 = M.seo; M.seo = () => {
   if (seo0) seo0(); const K = R.koletised2 && R.koletised2.KAMBAD; if (K) Object.assign(M.KAMBAD, K);

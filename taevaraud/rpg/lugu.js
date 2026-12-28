@@ -346,7 +346,7 @@ L.lopud = {
     pealkiri: 'Hall hommik' },
   anna: {
     nimi: 'Anna oma nimi', valik: 'Anna talle oma nimi.', selgitus: 'Sinust saab nimetu. Su nime ei ole enam üheski raamatus.',
-    vaja: [], hoiatus: 'Kangelase nimi kaob jäädavalt. Mängida saad edasi, aga keegi ei tea enam, kuidas sind hüüti.',
+    vaja: [], hoiatus: 'Kangelase nimi kaob. Mängida saad edasi, aga keegi ei tea enam, kuidas sind hüüti.',
     read: [
       ['mina', '{nimi}. Võta see. Sa oled seda juba proovinud, aga siis sa võtsid. Nüüd ma annan.'],
       ['vanapaike', 'Kas sellel on vahe?'],
@@ -571,7 +571,7 @@ const saar = K => { const M = R.maailm, e = (K && K.edu) || {}; return M && M.sa
 L.sobib = (K, kui) => {
   if (!kui) return true;
   const e = (K && K.edu) || {}, l = e.lipud || {}, n = e.nimed || [];
-  if (kui.saar && kui.saar !== saar(K)) return false;
+  if (kui.saar && kui.saar !== saar(K)) return false; if (kui.voi && !kui.voi.some(k => L.sobib(K, k))) return false;      // voi: vähemalt üks neist tingimustest
   if (kui.yl) { const id = L.etapp(K, kui.yl); if (!id || (kui.etapp != null && !loend(kui.etapp).includes(id))) return false; }
   for (const f of loend(kui.on)) if (!l[f]) return false;
   for (const f of loend(kui.ei)) if (l[f]) return false;
@@ -609,9 +609,11 @@ L.jutudSaarel = L.jutudSaarel || {}; L.jutudAsemel = L.jutudAsemel || {};
 L.jutt = (K, npc, n) => {
   const p = L.peatykk(K), v = (q, k) => (q && q[k]) || [], lipud = (K && K.edu && K.edu.lipud) || {}, l = lipud.lopp, oma = v(L.jutudSaarel[saar(K)], npc), P = (L.jutudPeatykis && L.jutudPeatykis[npc]) || {}, A = L.jutudAsemel[npc] || {};
   const suurim = (q, kuni) => Math.max(0, ...Object.keys(q).map(Number).filter(k => k <= kuni)), vali = m => (m.length ? m[Math.min(m.length - 1, Math.floor((n == null ? Math.random() : n) * m.length))] : ''), nr = suurim(P, p), uus = suurim(A, lipud.villu_maetud ? Math.max(p, 8) : p);
+  /* Teine saar on läbi: seal räägivad kõik ainult uut juttu; Loojasaarel tuleb juurde rida selle lõpu järgi ja „kutsu“ järel kaovad laused, mille esimene lõpp jättis */
+  const l2 = L.jutudLopp2 && lipud.lopp2, T2 = l2 ? v(saar(K) === 2 ? L.jutudLopp2[l2 === 'jata' ? 'jata' : 'ohtu'] : v(L.jutudLopp2.kyla, l2), npc) : []; if (T2.length && saar(K) === 2) return vali(T2);
   if (oma.length) { const u = nr > 6 ? v(P, nr) : []; return vali(u.concat(u, oma)); }
   if (uus) { const u = nr > uus ? v(P, nr) : []; return vali(u.concat(u, v(A, uus))); }
-  const a = v(L.jutud, npc).filter(q => l !== 'anna' || !/\{nimi\}|su nime/.test(q)), b = v(P, nr).concat(l ? v(v(L.jutudLopp, l), npc) : []);
+  const a = v(L.jutud, npc).filter(q => l !== 'anna' || lipud.nimi_tagasi || !/\{nimi\}|su nime/.test(q)), b = v(P, nr).concat(T2, T2, l && !(l2 === 'kutsu' && l !== 'ytle') ? v(v(L.jutudLopp, l), npc) : []);
   return vali(l === 'ytle' && npc === 'miina' ? v(v(L.jutudLopp, l), npc) : b.concat(b, a));
 };
 /* Eliidi hüüdnimi: hyydnimi('kondine', rnd) → „Mats Luukõht", hyydnimi('rott', rnd) → „Tuhahammas". rnd annab juhuarvu 0–1 */

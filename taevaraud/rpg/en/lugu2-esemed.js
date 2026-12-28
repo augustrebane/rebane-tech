@@ -68,10 +68,28 @@ e('lopmatulong',
   'More thread came out than there was in the jumper. Kreet was not surprised. There was always more to Villu than met the eye, too.',
   'There is a knot at the other end of the thread. Kreet knows that, and unravels slowly, just in case.');
 e('kirstunael', 'Gold remembers no one.');
+/* 8. peatükk */
+e('aknaluuk',
+  'It took forty nails. The room went dark, but only behind the shutter.',
+  'The nail holes threw forty dots on the wall. The child counted them all every time before closing its eyes.',
+  'In the end the shutter was torn down. The light came in as before. The child asked where the stars had gone.');
+e('ohtupauk',
+  'One shot from the quay every evening. When they heard it, people put water on to boil and called the children.',
+  'The last time, the gunner stayed to wait for it to get dark. The finger is on the trigger. The finger is stiff.',
+  'In the end the gun went off by accident. The whole village looked at the door at once, and someone put the water on.');
+e('pimelatern',
+  'Truuta used to carry it when she put children to bed. She opened the shutter and the room went quiet.',
+  'For three years she kept the lantern under her bed and told no one. People steal what there is too little of.',
+  'There is nothing inside. Truuta knew that. In front of the children she still opened the shutter very carefully.');
+e('seisjasaapad',
+  'The boots were made for a long road. The road ended half a step in.',
+  'The soles are worn at the front and new at the back. The heels have not touched the ground for three years.',
+  'The owner came for them, looked at them and walked home barefoot. Bare feet know the way home.');
 
 /* ================= Pärand ================= */
 L.komplektid = Object.assign(L.komplektid || {}, {
-  pulmarong: { nimi: 'The Uustalu Wedding Party', lugu: 'First came the piper, then the bridal couple, then everyone whose shoes were whole. On the first round they sang, on the second they counted steps. Then the bride stepped out for a moment, and someone said: one more round until she’s back.' }
+  pulmarong: { nimi: 'The Uustalu Wedding Party', lugu: 'First came the piper, then the bridal couple, then everyone whose shoes were whole. On the first round they sang, on the second they counted steps. Then the bride stepped out for a moment, and someone said: one more round until she’s back.' },
+  ohtutoojad: { nimi: 'Bringers of Evening', lugu: 'They put out the lights in the evening. No one thanked them for the dark.' }
 });
 
 /* ================= Talud ja peremärgid ================= */

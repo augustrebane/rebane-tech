@@ -31,7 +31,8 @@ const KAIK = {
   koer: { hoog: .16, pidur: .13, poore: 12, nagu: .4 },
   // teine saar (koletised2.js): unetu tuigub, pulmaline astub tantsusammu, tuhahoidja on raske, peremeheta vari looklevalt
   unetu: { hoog: .3, pidur: .2, poore: 6.5, kaar: 1.1, rT: 1.25, rA: .3, rK: 2, lT: 2.9, lA: .15 }, pulmaline: { hoog: .2, pidur: .15, poore: 9, rT: .62, rA: .16, rK: 1 }, tuhahoidja: { hoog: .38, pidur: .22, poore: 3.6, kaar: .75, rT: 1.15, rA: .28, rK: 2 }, kuldkagu: { hoog: .2, pidur: .2, poore: 6, holjub: 1 }, peremeheta: { hoog: .2, pidur: .2, poore: 9, lT: 1.5, lA: .22 }, pillimees: { hoog: .24, pidur: .16, poore: 5 },
-  linnuparv: { hoog: .3, pidur: .34, poore: 7, holjub: 1 }, kirstuvalvaja: { hoog: .36, pidur: .18, poore: 0, rT: 1.05, rA: .22, rK: 2 }, kasukakoi: { hoog: .24, pidur: .28, poore: 9, rT: .9, rA: .3, rK: 1, lT: 1.1, lA: .3, holjub: 1 }, uneskondija: { hoog: .4, pidur: .3, poore: 4.5, rT: 1.5, rA: .3, rK: 1, lT: 3.1, lA: .22 }
+  linnuparv: { hoog: .3, pidur: .34, poore: 7, holjub: 1 }, kirstuvalvaja: { hoog: .36, pidur: .18, poore: 0, rT: 1.05, rA: .22, rK: 2 }, kasukakoi: { hoog: .24, pidur: .28, poore: 9, rT: .9, rA: .3, rK: 1, lT: 1.1, lA: .3, holjub: 1 }, uneskondija: { hoog: .4, pidur: .3, poore: 4.5, rT: 1.5, rA: .3, rK: 1, lT: 3.1, lA: .22 },
+  kullatu: { hoog: .34, pidur: .14, poore: 4, kaar: .8, rT: 1.3, rA: .45, rK: 2 }, laternakratt: { hoog: .22, pidur: .16, poore: 0, rT: .8, rA: .25, rK: 2 }, koit: { hoog: .3, pidur: .2, poore: 5, rT: 1.6, rA: .2, rK: 2 }
 };
 R.kaigud = KAIK;
 /* Kellel oma rida ei ole (uus koletis, kutsutud), käib kaalu järgi: kerge kohe, raske aegamisi */

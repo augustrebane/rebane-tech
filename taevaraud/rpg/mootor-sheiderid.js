@@ -34,7 +34,7 @@ layout(std140) uniform Paev {
   vec4 uPc;      // rgb taevavalgus suures varjus (jahe); w kui palju peegeldab hele maa valgust kujudele tagasi
   vec4 uPd;      // rgb leitse (avastamata maa ja kaugus); w kui tugevalt kaugus hajub
   vec4 uPe;      // päeva serv: xy suund päeva poole, z kaugus nullpunktist m, w 1 = serv on olemas
-  vec4 uPk[6];   // varjud: x, y, tugevus 0…1, veerg varjupildil
+  vec4 uPk[6];   // varjud: x, y, tugevus 0…1 (+ täisosa: kui palju suurem, 5% kaupa), veerg varjupildil (+ 8 × valguse suund 1…4096, kui see ei ole päikese oma: Koidu latern)
   vec4 uPf;      // xy: kui kaugele on vesi voolanud (m, ülesõit)
 };
 #endif
@@ -101,7 +101,7 @@ float serval(vec2 w) { return uPe.w > .5 ? smoothstep(-.22, .22, dot(w, uPe.xy) 
 float paevas(vec2 w, float z, vec2 k0, float ise) {
   float v = 0.; int n = int(uPa.y + .5);
   for (int i = 0; i < 6; i++) {
-    if (i >= n || ise > .5) break; vec4 h = uPk[i]; vec2 p = w - h.xy; float l = -dot(p, uKuuM.zw), u = p.x * uKuuM.w - p.y * uKuuM.z, L = l + z * uPb.w; if (uKuuM.w - uKuuM.z < 0.) u = -u;
+    if (i >= n || ise > .5) break; vec4 h = uPk[i]; vec2 p = w - h.xy, kk = uKuuM.zw; float nr = floor(h.w / 8. + .01), sk = 1. + floor(h.z + 1e-4) * .05; if (nr > .5) kk = vec2(cos(nr * .00153398), sin(nr * .00153398)); h.w -= nr * 8.; h.z = fract(h.z); p /= sk; float l = -dot(p, kk), u = p.x * kk.y - p.y * kk.x, L = l + z * uPb.w / sk; if (kk.y - kk.x < 0.) u = -u;
     if (h.z > .004 && l > -.25 && L > 0. && L < uPa.z && abs(u) < uPa.w * .5) { float x = (h.w + .5 + u / uPa.w) / 6.; v = max(v, textureLod(uHV, vec2(x, sqrt(L / uPa.z)), 0.).r * textureLod(uHV, vec2(x, sqrt(max(l - min(z, .35), 0.) / uPa.z)), 0.).g * h.z * mix(1., .66, smoothstep(.06, .95, L / uPa.z))); }      // jalgade juures on vari sügav ja kaugemal õrnem
   }
   float s = max(k0.g, 1. - serval(w)); SINI = v * (1. - s); TAEV0 = mix(uTaust.rgb, uPc.rgb, s); TAEV = mix(TAEV0, uPb.rgb, SINI); VABA = 1. - .88 * s - .45 * SINI; KUU0 = 1. - max(k0.r, s); return KUU0 * (1. - v);

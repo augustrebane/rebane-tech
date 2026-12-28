@@ -1,7 +1,8 @@
 /* Tehtud skriptiga rpg/inglise/tolge.js failist demo/rpg/koletised2.js. Ära muuda käsitsi. */
 'use strict';
 /* Taevaraud, teise saare koletised: unetu, pulmaline, tuhahoidja, kuldkägu ja peremeheta vari ning nende nimega sugulased (andrus, isamees, evert, pesatu, kolmkymmendyks; o.nid).
-   7. peatükk: linnuparv, kirstuvalvaja, kasukakoi ja uneskondija; nimega eeslendaja, kustas, kasukaema ja uppunu Kapten Kohe (jaotis faili lõpus).
+   7. peatükk: linnuparv, kirstuvalvaja, kasukakoi ja uneskondija; nimega eeslendaja, kustas, kasukaema ja uppunu Kapten Kohe.
+   8. peatükk: kullatu ja laternakratt; nimega kaheksas ja viimanesell (jaotis faili lõpus).
    Paariline on koletised.js (väljade seletus on seal): see fail ainult lisab kirjeid tema tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md). Varju reegel on failis sim-vari.js.
    Uued väljad: saar 2; varjus(S, o, dt) kutsutakse igal sammul seal, kus kehtib varju reegel (ka magavale); tantsib 1: käib tantsuringis (S.tantsuring); hanerida 1: rännakul käiakse üksteise järel mööda rada.
    R.koletised2: tabelite read teistele failidele (KAMBAD → maailm-asustus.js, HOLJUB → mootor.js, LIIGIOS → loot.js, INIMESED → lugu.js). */
@@ -21,9 +22,10 @@ R.koletised2 = {
   KAMBAD: {
     unetu: { n: [4, 7], meel: ['seisab', 'seisab', 'rändab'] }, pulmaline: { n: [5, 7], meel: ['seisab', 'rändab'] }, tuhahoidja: { n: [1, 1], kaasa: [['unetu', .5, [2, 3]]], meel: ['magab'] },
     kuldkagu: { n: [1, 1], kaasa: [['unetu', 1, [3, 5]]], meel: ['seisab'] }, peremeheta: { n: [2, 4], meel: ['varitseb'] },
-    linnuparv: { n: [2, 3], meel: ['seisab', 'rändab'] }, kirstuvalvaja: { n: [2, 3], meel: ['valvab'] }, kasukakoi: { n: [3, 5], meel: ['seisab'] }, uneskondija: { n: [2, 3], meel: ['rändab', 'seisab'] }
+    linnuparv: { n: [2, 3], meel: ['seisab', 'rändab'] }, kirstuvalvaja: { n: [2, 3], meel: ['valvab'] }, kasukakoi: { n: [3, 5], meel: ['seisab'] }, uneskondija: { n: [2, 3], meel: ['rändab', 'seisab'] },
+    kullatu: { n: [2, 4], meel: ['seisab'] }, laternakratt: { n: [1, 1], meel: ['rändab', 'valvab'] }
   },
-  HOLJUB: { kuldkagu: 2, linnuparv: 2, kasukakoi: 2 }, LIIGIOS: { unetu: 'unetut' }, INIMESED: ['unetu', 'pulmaline', 'tuhahoidja', 'kirstuvalvaja', 'uneskondija']
+  HOLJUB: { kuldkagu: 2, linnuparv: 2, kasukakoi: 2 }, LIIGIOS: { unetu: 'unetut' }, INIMESED: ['unetu', 'pulmaline', 'tuhahoidja', 'kirstuvalvaja', 'uneskondija', 'kullatu']
 };
 
 /* ==================== UNETU: tahab su varju ==================== */
@@ -322,6 +324,47 @@ const UPP = KO.uppunu, KOHE = UPP && Object.assign({}, UPP, {
   mote(S, o, dt, s) { const a = o.ai; if (a.puhkab > 0) { a.puhkab -= dt; o.cd.kohe = 2.4; return; } if (a.hoiked > 1) { a.hoiked = 0; S.lyok(o, 'kohe'); return; } if (a.hoiked || (!o.cd.kohe && D(S, o, s) < 3.4 && S.naeb(o, s))) { S.lyok(o, 'hoik'); return; } UPP.mote(S, o, dt, s); }
 });
 if (UPP && !UPP.loo) UPP.loo = (S, o) => { if (o.nid === 'kohe') o.def = KOHE; };
+
+/* ==================== 8. PEATÜKK ==================== */
+/* ==================== KULLATU: kuld on kõva seal, kuhu paistab valgus ==================== */
+/* Seisab poolel sammul nagu kuju, kuni oled nelja meetri kaugusel või teda lööd. Valguses kahju ×.35 (kõlab nagu kell), sinu varjus kuld praguneb: ×1,6 ja ta käib poole aeglasemalt. Iga kolmas löök on raske: tõstab käed ja langeb ettepoole. */
+const KUJU = 4, KULD = .35, PRAGU = 1.6, KUJUAEG = 9;
+kol('kullatu', { n: 'Gilded One', liik: 'raud', elu: 1.9, kahju: 2.2, kiirus: 1.9, r: .42, kaal: 6, kindel: 3, kaitse: 1, hingeline: 1, xp: 2, vaade: 5, vastu: { hing: 20, tuli: 20 }, vihje: 'Strike only in shadow. In the light the gold is hard; in your shadow it cracks.',
+  lyogid: {
+    kasi: { eel: .66, kestus: 1.3, kuju: 'koonus', r: 1.9, nurk: 85, kahju: .9, cd: .8, parast(S, o) { o.ai.n = (o.ai.n || 0) + 1; } },
+    raske: { n: 'eri', eel: .8, kestus: 1.9, kuju: 'riba', l: 3, w: 1.2, hoiatus: 1, kindel: 1, kahju: 1.6, touge: 5, cd: .8, parast(S, o) {
+      const a = o.ai; S.fx({ k: 'raputus', v: .25 }); if (o.nid !== 'kaheksas') { a.n = 0; return; } a.kukkus = (a.kukkus || 0) + 1; if (a.kukkus < 3) { o.cd.raske = .1; S.jatkub(o); return; } a.kukkus = a.n = 0; a.puhkab = 2.4;      // Kaheksas kukub kolm korda järjest ja on siis pehme ka valguses
+    } }
+  },
+  loo(S, o) { o.ai.kuju = 1; },
+  seisab: (S, o) => (o.ai.kuju ? 'uni' : 'seis'),
+  sai(S, o) { o.ai.kuju = 0; },
+  kaitseb(S, o, kes, k, i) {
+    if (!V.kehtib(S)) return 1; if (V.katab(S, o)) return PRAGU; if (o.ai.puhkab > 0) return 1.2;
+    if (!i.dot && S.aeg > (o._kt || 0)) { o._kt = S.aeg + .25; S.fx({ k: 'kolin', x: o.x, y: o.y, z: 1.3, id: o.id }); S.fx({ k: 'sade', x: o.x, y: o.y, z: 1.2, n: 5, v: 2.4 }); } return KULD;
+  },
+  varjus(S, o) { const p = V.katab(S, o); if (p !== !!o.pragu) { o.pragu = p ? 1 : 0; o.kuma = p ? [1, .62, .2] : null; if (p && o.arkvel && S.aeg > (o._pt || 0)) { o._pt = S.aeg + 1.2; S.fx({ k: 'pragu', x: o.x, y: o.y, z: 1.1, id: o.id }); } } o.hoog = p ? .5 : 1; },
+  mote(S, o, dt, s) {
+    const a = o.ai, d = D(S, o, s); if (a.kuju) { a.kujuT = (a.kujuT || 0) + dt; if (d > KUJU && a.kujuT < KUJUAEG) return; a.kuju = 0; } if (a.puhkab > 0) { a.puhkab -= dt; return; }
+    const raske = (a.n || 0) >= 2 || a.kukkus > 0; if (S.kallale(o, s, raske ? 2.4 : 1.5, raske ? !o.cd.raske : !o.cd.kasi, 2.6, .8, .12)) S.lyok(o, raske ? 'raske' : 'kasi');
+  } });
+
+/* ==================== LATERNAKRATT: tema valguses sul varju ei ole ==================== */
+/* Valgusvihk (def.viht, sim-vari.js) käib aeglaselt sinu järel: kes on selle sees, sellel ei ole varju ja langenu ei jää magama. Iga nelja sekundi järel kitsas kiir. Kui jõuad kolme meetri peale, taganeb. */
+const VIHUST = .62;
+kol('laternakratt', { n: 'Lantern kratt', liik: 'raud', elu: 1.5, kahju: 2, kiirus: 2.1, r: .4, kaal: 2.5, kindel: 1.6, kaitse: 1, xp: 1.8, vaade: 10, viht: { r: 7, nurk: 40 }, valgus: { r: 3, v: [1.2, .88, .42], h: 1.6 }, kuma: [.9, .6, .2], vastu: { tuli: 60, myrk: 100, pikne: -30, hing: 30 }, vihje: 'In its light you have no shadow and the fallen will not stay asleep. Step out of the beam or bring it down first.',
+  lyogid: {
+    kiir: { eel: .7, kestus: 1.3, kuju: 'riba', l: 9, w: .55, hoiatus: 1, kindel: 1, kahju: 1.2, liik: 'tuli', kaugelt: 1, torjumatu: 1, cd: 4, zet: -1, staatus: o => [['polet', 2, o.kahju * .15]], parast(S, o, t) {
+      const h = t.oht, a = o.ai; S.fx({ k: 'kiir', x: h.x, y: h.y, z: 1.5, x2: h.x + Math.cos(h.suund) * h.l, y2: h.y + Math.sin(h.suund) * h.l, z2: .3, w: .26, t: .35, varv: '#ffd06a' }); if (o.nid !== 'viimanesell') return;
+      a.n = (a.n || 0) + 1; if (a.n < 3) { o.cd.kiir = .25; return; } a.n = 0; S.hiljem(.45, () => { S._katkesta(o); o.viga = 3; a.jahe = S.aeg + 3; S._anim(o, 'viga', 0, 3); S.fx({ k: 'suits', x: o.x, y: o.y, z: 1.5, r: .7 }); }, o);      // Viimane sell: kolm kiirt järjest, siis ootab, kuni vorm jahtub
+    } }
+  },
+  loo(S, o) { o.immuun = { veri: 1 }; o.cd.kiir = 1.2 + S.rnd(); },
+  kaitseb: (S, o) => (o.ai.jahe > S.aeg ? 1.7 : 1),
+  mote(S, o, dt, s) {
+    const d = D(S, o, s), x0 = o.suund, naeb = S.naeb(o, s), n = Math.abs(vahe(x0, suund(o, s))); if (d < 9 && n < .22 && naeb && !o.cd.kiir && S.kord(o, 1)) { S.lyok(o, 'kiir', { suund: x0 }); return; }
+    if (d < 3) S.eemale(o, s.x, s.y, 1.25); else if (d > 6 || !naeb) S.astu(o, s.x, s.y, .9); else S.oota(o, s, 5.2, .45, .1); o.suund = x0; S.vaata(o, s.x, s.y, o.eliit ? VIHUST * 1.25 : VIHUST);
+  } });
 
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -96,6 +96,21 @@ R.PAKIASJAD = {
     mytsikirst: { k: 'lihtne puusärk kahel pakul, kaanel müts (1), rätik (2) või kaabu (3) ja põlev küünal', v: 3, a: [2, .8], h: .9, l: { r: 2.5, v: [1, .66, .32], h: 1, vir: .15 } }, istuja: { k: 'pingil istuv valvaja, selg valguse poole, käed süles, silmad lahti (1 mees, 2 naine)', v: 2, a: [.9, .6], h: 1.25 },
     tyhikirst: { k: 'mõõdu järgi ette tehtud tühi puusärk kahel pakul, kaas taga najal, põhjas laastud, üle serva mõõdulatt', a: [2, .9], h: .6 }
   },
+  /* 8. peatükk */
+  seisjad: {
+    seisja: { k: 'inimene üleni kullalehes, poolel sammul, käsi silmade ees, praos villane riie (1 mees, 2 naine, 3 vanamees kepiga, 4 mees leivaga); tyhi: kaks tallatud jälge rohus', v: 4, r: .34, h: 1.8, o: ['kuld', 'tyhi'] }, viitkinni: { k: 'puust teeviit, laud valguse poole, peal üks sõna: KINNI', r: .12, h: 1.8 },
+    koer: { k: 'istuv must-pruun talukoer, pea viltu', r: .3, h: .75 }, sormusekivi: { k: 'madal paekivi, peal reas kuldsed sõrmused ja kivi all kokku murtud leht', a: [1.3, .9], h: .7 }
+  },
+  laternakoda: {
+    hiigellatern: { k: 'mehekõrgune kuldlatern, klaasid heledad (2: viltu, üks klaas katki)', v: 2, a: [1.5, 1.5], h: 3, b: 1, l: { r: 7, v: [1, .80, .42], h: 1.7, vir: .06 } }, suurvorm: { k: 'maja suurune lahtine savist valuvorm, mille põhjas on ümmargune hõõguv õõs; raudvitsad ümber', a: [7, 4.6], h: 3.2, b: 1, l: { r: 11, v: [1, .62, .24], h: 1.4, vir: .08 } },
+    peegel_suur: { k: 'jalgadel seisev ümmargune lihvitud kuldpeegel', v: 1, a: [1.4, .7], h: 2.2, l: { r: 3, v: [1, .84, .5], h: 1.3, vir: .02 } }, laternakonks: { k: 'raudpost, mille konksu küljes ei ripu midagi', r: .14, h: 2.3 }
+  },
+  lavi: {
+    koduuks: { k: 'talumaja laudadest uks lävepaku ja piitadega, ülal kaks lõigatud nime; kinni: praost tuleb valgust, lahti: uks on seestpoolt valge', a: [3.4, .5], h: 2.9, b: 1, l: { r: 9, v: [1.3, 1.02, .58], h: 1.4, vir: .03 }, o: ['kinni', 'lahti'] },
+    voodi_koit: { k: 'puust talvoodi (1 tegemata, 2 tehtud ja tekk nurgast tagasi pööratud, 3 selles magab noor mees)', v: 3, a: [1.1, 2.1], h: .95 }, toakolle: { k: 'väike paest kolle müüriga, tyhi: puhtaks pühitud, tuhk: tasaseks silutud tuhk, all hõõgub', a: [1.7, 1], h: 2.1, l: { r: 2.4, v: [1, .6, .3], h: .5, vir: .15 }, o: ['tyhi', 'tuhk'] },
+    supilaud: { k: 'pikk pink kahe kausiga, ühel taldrik peal', a: [1.5, .5], h: .75 }, varn: { k: 'sõrestikust post varnaga: tyhi, kuuega (hall villane kuub) või laternaga (põlev kuldlatern)', r: .15, h: 2, o: ['tyhi', 'kuuega', 'laternaga'] }, mereriit: { k: 'pikk kõrge riit lõhutud halgudest', v: 2, a: [2.6, .9], h: 1.5 }
+  },
+  reinuvari: { reinuvari: { k: 'maas lamav mehe vari ilma omanikuta, kübar peas', m: 1, h: .05 } },
   lubadus: {
     mast: { k: 'laeva mast täies purjes, purjed liikumatud, raad piki x-telge (laev seisab piki y-telge)', r: .35, h: 9, b: 1 }, reeling: { k: 'laeva reeling, 2 m', s: 'xy', a: [2, .2], h: .9 }, rool: { k: 'laeva puust rool postil', r: .4, h: 1.4 }, kaptenilaud: { k: 'laud merekaardiga, peal kaks risti, sirkel ja küünal', a: [1.6, .9], h: .95 }
   },
@@ -126,11 +141,13 @@ R.PINNAD = {
   muru: 'sügisene muru, kohati pruun', kulu: 'kahvatu kulu', muda: 'märg muda jälgedega', tee: 'pinnastee vankrirööbastega', munakivi: 'munakivisillutis', pold: 'küntud põld vagudega', liiv: 'rannaliiv kivikestega', adru: 'adru ja klibu', meri: { k: 'tume merevesi', vesi: 1 },
   sammal: 'paks sammal', turvas: 'must turvas', rabavesi: { k: 'pruun rabavesi', vesi: 1 }, laudtee: 'niisked lauad', mets: 'okkad, oksad ja muld', lehed: 'langenud kaselehed', muld: 'kaevatud hauamuld', kiriku: 'kiriku kivipõrand', krypt: 'tumedad krüptiplaadid', koobas: 'niiske koopapõrand', juurepind: 'mulla sees põimuvad juured',
   parkett: 'kalasabaparkett, kriimuline', vaip: 'tume punane vaip mustriga', ruudud: 'must-valged kiviplaadid', tellis: 'tellispõrand', raudplaat: 'needitud raudplaadid', tuhk: 'tuhk ja söed', kruus: 'kaevanduse killustik', taevapind: 'must rauakoorik hõõguvate pragudega', klaas: 'sulanud ja tardunud liivaklaas', hall: 'härmatanud rohi',
-  paas: 'hele paeplaat, pragudes sammal', valgerohi: 'valgeks pleekinud madal rohi', klibu: 'hele paeklibu', savi: 'tallatud savipõrand'
+  paas: 'hele paeplaat, pragudes sammal', valgerohi: 'valgeks pleekinud madal rohi', klibu: 'hele paeklibu', savi: 'tallatud savipõrand',
+  leitsemaa: 'rohi ilma värvita, tippudes kuld', kuldpind: 'sile maapind, millel on õhuke kulunud kullakiht'
 };
 /* Seinad: õmbluseta tekstuur 512 × 333 pikslit, katab 4 m laiust ja 2,6 m kõrgust. Mootor joonistab seina kastina (kaks külge ja pealt). */
 R.SEINAD = {
-  kirikusein: 'lubjatud paekivi, krohv koorub', kryptsein: 'suured tumedad kiviplokid', palk: 'tahutud palkide sein, takku vahel', koopasein: 'märg kaljusein', turbasein: 'kihiline turbasein juurtega', juuresein: 'põimunud jämedad juured', tapeet: 'tumeroheline mustriga tapeet, all puitpaneel', tellissein: 'tahmane tellissein', raudsein: 'needitud raudplaadid', kaevur: 'kaljusein puutugedega', sulesein: 'raiutud paekivi, reljeefis näota inimesed', taevasein: 'must taevaraud hõõguvate pragudega', paesein: 'laotud paekivimüür, hele'
+  kirikusein: 'lubjatud paekivi, krohv koorub', kryptsein: 'suured tumedad kiviplokid', palk: 'tahutud palkide sein, takku vahel', koopasein: 'märg kaljusein', turbasein: 'kihiline turbasein juurtega', juuresein: 'põimunud jämedad juured', tapeet: 'tumeroheline mustriga tapeet, all puitpaneel', tellissein: 'tahmane tellissein', raudsein: 'needitud raudplaadid', kaevur: 'kaljusein puutugedega', sulesein: 'raiutud paekivi, reljeefis näota inimesed', taevasein: 'must taevaraud hõõguvate pragudega', paesein: 'laotud paekivimüür, hele',
+  kuldsein: 'tahmane müür, kivide vahel tardunud kuld', taresein: 'talutoa palksein seestpoolt, lubjatud'
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

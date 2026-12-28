@@ -213,7 +213,7 @@ Q.paranda = K => {
   n.kott = Array.isArray(K.kott) ? K.kott.filter(q => q && ese(q.e) && q.x >= 0 && q.y >= 0) : []; n.taaler = Math.floor(R.arv(K.taaler, 0, 1e9, 0)); n.raskus = Math.round(R.arv(K.raskus, 0, 2, 0)); n.aeg = R.arv(K.aeg, 0, 1e9, 0); if (K.viimati) n.viimati = R.arv(K.viimati, 0, 1e14, 0);
   n.joogid = { elu: Math.round(R.arv(K.joogid && K.joogid.elu, 0, Q.JOOKE, 0)), vagi: Math.round(R.arv(K.joogid && K.joogid.vagi, 0, Q.JOOKE, 0)) };
   const e = EDU(), k = (K.edu && typeof K.edu === 'object') ? K.edu : {}; for (const f in e) if (k[f] !== undefined && k[f] !== null && typeof k[f] === typeof e[f] && Array.isArray(k[f]) === Array.isArray(e[f])) e[f] = k[f]; for (const f in k) if (!(f in e)) e[f] = k[f]; n.edu = e;
-  if (e.lipud && e.lipud.lopp === 'anna' && !e.lipud.lopp2) n.nimi = '';      // kes oma nime ära andis, on ka pärast lehe avamist nimeta (kuni 1.27 sai ta siin klassi nime)
+  if (e.lipud && e.lipud.lopp === 'anna' && !e.lipud.nimi_tagasi) n.nimi = '';      // kes oma nime ära andis, on ka pärast lehe avamist nimeta (kuni 1.27 sai ta siin klassi nime)
   if (n.raskus && !(e.lipud && e.lipud.lopp)) n.raskus = 0;      // raskust saab valida alles pärast oma loo lõppu; kuni 1.19 sai seda kogemata muuta sõbra maailmas, kus lugu oli läbi
   return n;
 };

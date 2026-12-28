@@ -14,34 +14,34 @@ M.failid = ['rpg/maailm.js', 'rpg/maailm-ehitaja.js', 'rpg/maailm-asustus.js', '
    kaart [x, y] asukoht saare kaardil (0–100, x paremale, y alla; puudub = paik, kust ainult läbi sõidetakse: teda ei ole kaardil ega loendites, sealt koju ei saa), rahulik 1 = siin ei võidelda, boss = bossi id,
    saar 2 = teine saar (puudub = 1), kui { on: [lipp] } = millal paik mängus on (teisel saarel vaikimisi { on: ['lopp'] }) */
 M.alad = {
-  kyla:      { nimi: 'Koidu Village', lyhi: 'The last village where a fire burns.', peatykk: 0, tase: [1, 1], sees: 0, teekivi: 1, rahulik: 1, naabrid: ['rand', 'talud', 'raba'], kaart: [30, 52] },
-  rand:      { nimi: 'Seal Shore', lyhi: 'The sea brings back everything that was left in it.', peatykk: 1, tase: [1, 2], sees: 0, teekivi: 1, naabrid: ['kyla', 'laev'], kaart: [15, 60] },
-  talud:     { nimi: 'Empty Farms', lyhi: 'The doors are open. No one is home.', peatykk: 1, tase: [2, 4], sees: 0, teekivi: 1, naabrid: ['kyla', 'katkumagi', 'mets', 'kelder'], kaart: [41, 42] },
-  katkumagi: { nimi: 'Plague Hill', lyhi: 'More people were brought here than there was time to name.', peatykk: 1, tase: [4, 6], sees: 0, teekivi: 1, naabrid: ['talud', 'krypt'], kaart: [45, 27] },
-  krypt:     { nimi: 'St Martin’s Church', lyhi: 'The door was shut. From the outside.', peatykk: 1, tase: [6, 7], sees: 1, teekivi: 1, naabrid: ['katkumagi', 'krypt2'], kaart: [51, 18] },
-  krypt2:    { nimi: 'St Martin’s Crypt', lyhi: 'There is someone below who has not finished digging.', peatykk: 1, tase: [7, 8], sees: 1, teekivi: 0, naabrid: ['krypt'], kaart: [54, 14], boss: 'labidamees' },
-  raba:      { nimi: 'Misty Bog', lyhi: 'Step only on the boards. There are not boards everywhere.', peatykk: 2, tase: [8, 11], sees: 0, teekivi: 1, naabrid: ['kyla', 'uppunud', 'roosaar'], kaart: [36, 70] },
-  uppunud:   { nimi: 'Drowned Village', lyhi: 'The roofs still show above the water.', peatykk: 2, tase: [11, 13], sees: 0, teekivi: 1, naabrid: ['raba', 'ussipesa', 'veski'], kaart: [49, 80] },
-  ussipesa:  { nimi: 'Serpent King’s Den', lyhi: 'The belly of the bog. It is warm here.', peatykk: 2, tase: [13, 15], sees: 1, teekivi: 1, naabrid: ['uppunud'], kaart: [59, 88], boss: 'ussikuningas' },
-  mets:      { nimi: 'Crow Wood', lyhi: 'The wolf trails here are wider than the human ones.', peatykk: 3, tase: [15, 18], sees: 0, teekivi: 1, naabrid: ['talud', 'hiis', 'park', 'hundikoobas'], kaart: [57, 47] },
-  hiis:      { nimi: 'Silent Grove', lyhi: 'Birds sit on the branches and do not sing.', peatykk: 3, tase: [18, 20], sees: 0, teekivi: 1, naabrid: ['mets', 'juured', 'kabel'], kaart: [66, 34] },
-  juured:    { nimi: 'Roots of the Oak', lyhi: 'There is more tree below than above.', peatykk: 3, tase: [20, 22], sees: 1, teekivi: 1, naabrid: ['hiis'], kaart: [71, 27], boss: 'suurtamm' },
-  park:      { nimi: 'Manor Park', lyhi: 'The hedges grow by themselves. Someone clips them at night.', peatykk: 4, tase: [22, 25], sees: 0, teekivi: 1, naabrid: ['mets', 'mois', 'rauakoda', 'viinakook'], kaart: [72, 55] },
-  mois:      { nimi: 'Ash Manor', lyhi: 'There is a light in every window. Not one shadow moves.', peatykk: 4, tase: [25, 27], sees: 1, teekivi: 1, naabrid: ['park', 'rauakoda'], kaart: [79, 49] },
-  rauakoda:  { nimi: 'Ironworks', lyhi: 'The furnaces have not gone out for three years.', peatykk: 4, tase: [27, 30], sees: 1, teekivi: 1, naabrid: ['park', 'mois', 'kaevandus'], kaart: [84, 60], boss: 'tuhaparun' },
-  kaevandus: { nimi: 'The Mine', lyhi: 'A hundred men went down. The lamps came up.', peatykk: 5, tase: [30, 33], sees: 1, teekivi: 1, naabrid: ['rauakoda', 'sulg', 'saht'], kaart: [80, 71] },
-  sulg:      { nimi: 'Seal of the Seven', lyhi: 'The door was closed from the inside.', peatykk: 5, tase: [33, 36], sees: 1, teekivi: 1, naabrid: ['kaevandus', 'haud'], kaart: [73, 76] },
-  haud:      { nimi: 'The Sun’s Grave', lyhi: 'There is someone here who does not know who they are.', peatykk: 5, tase: [36, 38], sees: 1, teekivi: 1, naabrid: ['sulg'], kaart: [67, 68], boss: 'vanapaike' },
-  kaev:      { nimi: 'The Bottomless Well', lyhi: 'Every floor remembers some other place.', peatykk: 6, tase: [38, 60], sees: 1, teekivi: 0, naabrid: ['kyla'], kaart: [27, 46] },
+  kyla:      { nimi: 'Koidu Village', lyhi: 'The last village where a fire burns.', peatykk: 0, tase: [1, 1], sees: 0, teekivi: 1, rahulik: 1, naabrid: ['rand', 'talud', 'raba'], kaart: [13.2, 85.5] },
+  rand:      { nimi: 'Seal Shore', lyhi: 'The sea brings back everything that was left in it.', peatykk: 1, tase: [1, 2], sees: 0, teekivi: 1, naabrid: ['kyla', 'laev'], kaart: [9.7, 93] },
+  talud:     { nimi: 'Empty Farms', lyhi: 'The doors are open. No one is home.', peatykk: 1, tase: [2, 4], sees: 0, teekivi: 1, naabrid: ['kyla', 'katkumagi', 'mets', 'kelder'], kaart: [19.6, 67.2] },
+  katkumagi: { nimi: 'Plague Hill', lyhi: 'More people were brought here than there was time to name.', peatykk: 1, tase: [4, 6], sees: 0, teekivi: 1, naabrid: ['talud', 'krypt'], kaart: [13.2, 61.9] },
+  krypt:     { nimi: 'St Martin’s Church', lyhi: 'The door was shut. From the outside.', peatykk: 1, tase: [6, 7], sees: 1, teekivi: 1, naabrid: ['katkumagi', 'krypt2'], kaart: [8.9, 57] },
+  krypt2:    { nimi: 'St Martin’s Crypt', lyhi: 'There is someone below who has not finished digging.', peatykk: 1, tase: [7, 8], sees: 1, teekivi: 0, naabrid: ['krypt'], kaart: [6.5, 49.9], boss: 'labidamees' },
+  raba:      { nimi: 'Misty Bog', lyhi: 'Step only on the boards. There are not boards everywhere.', peatykk: 2, tase: [8, 11], sees: 0, teekivi: 1, naabrid: ['kyla', 'uppunud', 'roosaar'], kaart: [26.3, 67.5] },
+  uppunud:   { nimi: 'Drowned Village', lyhi: 'The roofs still show above the water.', peatykk: 2, tase: [11, 13], sees: 0, teekivi: 1, naabrid: ['raba', 'ussipesa', 'veski'], kaart: [33.8, 66.6] },
+  ussipesa:  { nimi: 'Serpent King’s Den', lyhi: 'The belly of the bog. It is warm here.', peatykk: 2, tase: [13, 15], sees: 1, teekivi: 1, naabrid: ['uppunud'], kaart: [38.3, 69.8], boss: 'ussikuningas' },
+  mets:      { nimi: 'Crow Wood', lyhi: 'The wolf trails here are wider than the human ones.', peatykk: 3, tase: [15, 18], sees: 0, teekivi: 1, naabrid: ['talud', 'hiis', 'park', 'hundikoobas'], kaart: [27.1, 55.2] },
+  hiis:      { nimi: 'Silent Grove', lyhi: 'Birds sit on the branches and do not sing.', peatykk: 3, tase: [18, 20], sees: 0, teekivi: 1, naabrid: ['mets', 'juured', 'kabel'], kaart: [24.5, 48] },
+  juured:    { nimi: 'Roots of the Oak', lyhi: 'There is more tree below than above.', peatykk: 3, tase: [20, 22], sees: 1, teekivi: 1, naabrid: ['hiis'], kaart: [21.2, 42.8], boss: 'suurtamm' },
+  park:      { nimi: 'Manor Park', lyhi: 'The hedges grow by themselves. Someone clips them at night.', peatykk: 4, tase: [22, 25], sees: 0, teekivi: 1, naabrid: ['mets', 'mois', 'rauakoda', 'viinakook'], kaart: [36.1, 48.8] },
+  mois:      { nimi: 'Ash Manor', lyhi: 'There is a light in every window. Not one shadow moves.', peatykk: 4, tase: [25, 27], sees: 1, teekivi: 1, naabrid: ['park', 'rauakoda'], kaart: [42.1, 44.7] },
+  rauakoda:  { nimi: 'Ironworks', lyhi: 'The furnaces have not gone out for three years.', peatykk: 4, tase: [27, 30], sees: 1, teekivi: 1, naabrid: ['park', 'mois', 'kaevandus'], kaart: [48.5, 42], boss: 'tuhaparun' },
+  kaevandus: { nimi: 'The Mine', lyhi: 'A hundred men went down. The lamps came up.', peatykk: 5, tase: [30, 33], sees: 1, teekivi: 1, naabrid: ['rauakoda', 'sulg', 'saht'], kaart: [53.3, 48.4] },
+  sulg:      { nimi: 'Seal of the Seven', lyhi: 'The door was closed from the inside.', peatykk: 5, tase: [33, 36], sees: 1, teekivi: 1, naabrid: ['kaevandus', 'haud'], kaart: [51.5, 54.8] },
+  haud:      { nimi: 'The Sun’s Grave', lyhi: 'There is someone here who does not know who they are.', peatykk: 5, tase: [36, 38], sees: 1, teekivi: 1, naabrid: ['sulg'], kaart: [44.9, 57.8], boss: 'vanapaike' },
+  kaev:      { nimi: 'The Bottomless Well', lyhi: 'Every floor remembers some other place.', peatykk: 6, tase: [38, 60], sees: 1, teekivi: 0, naabrid: ['kyla'], kaart: [13.2, 72.8] },
   // väikesed lisakohad, igaühes nimega koletis
-  laev:        { nimi: 'Wrecked Ship', lyhi: 'There is water and silence in the hold.', peatykk: 1, tase: [2, 3], sees: 1, teekivi: 0, lisa: 1, naabrid: ['rand'], kaart: [9, 66] },
-  kelder:      { nimi: 'Farm Cellar', lyhi: 'The hatch was nailed shut. From the inside.', peatykk: 1, tase: [3, 4], sees: 1, teekivi: 0, lisa: 1, naabrid: ['talud'], kaart: [38, 36] },
-  roosaar:     { nimi: 'Reed Island', lyhi: 'The reeds rustle even without wind.', peatykk: 2, tase: [10, 11], sees: 0, teekivi: 0, lisa: 1, naabrid: ['raba'], kaart: [28, 78] },
-  veski:       { nimi: 'Watermill', lyhi: 'The miller took his time weighing. He weighed it wrong.', peatykk: 2, tase: [12, 13], sees: 1, teekivi: 0, lisa: 1, naabrid: ['uppunud'], kaart: [56, 73] },
-  hundikoobas: { nimi: 'Wolf Cave', lyhi: 'There are no tooth marks on the bones.', peatykk: 3, tase: [17, 18], sees: 1, teekivi: 0, lisa: 1, naabrid: ['mets'], kaart: [52, 57] },
-  kabel:       { nimi: 'Chapel', lyhi: 'Built from the stones of the grove.', peatykk: 3, tase: [19, 20], sees: 1, teekivi: 0, lisa: 1, naabrid: ['hiis'], kaart: [61, 25] },
-  viinakook:   { nimi: 'Distillery', lyhi: 'Spirits were made here even in the famine.', peatykk: 4, tase: [24, 25], sees: 1, teekivi: 0, lisa: 1, naabrid: ['park'], kaart: [66, 60] },
-  saht:        { nimi: 'Collapsed Shaft', lyhi: 'A whole shift fell through here.', peatykk: 5, tase: [32, 33], sees: 1, teekivi: 0, lisa: 1, naabrid: ['kaevandus'], kaart: [88, 74] }
+  laev:        { nimi: 'Wrecked Ship', lyhi: 'There is water and silence in the hold.', peatykk: 1, tase: [2, 3], sees: 1, teekivi: 0, lisa: 1, naabrid: ['rand'], kaart: [4.2, 91.5] },
+  kelder:      { nimi: 'Farm Cellar', lyhi: 'The hatch was nailed shut. From the inside.', peatykk: 1, tase: [3, 4], sees: 1, teekivi: 0, lisa: 1, naabrid: ['talud'], kaart: [24.5, 62.7] },
+  roosaar:     { nimi: 'Reed Island', lyhi: 'The reeds rustle even without wind.', peatykk: 2, tase: [10, 11], sees: 0, teekivi: 0, lisa: 1, naabrid: ['raba'], kaart: [29.6, 76.5] },
+  veski:       { nimi: 'Watermill', lyhi: 'The miller took his time weighing. He weighed it wrong.', peatykk: 2, tase: [12, 13], sees: 1, teekivi: 0, lisa: 1, naabrid: ['uppunud'], kaart: [41.3, 64.4] },
+  hundikoobas: { nimi: 'Wolf Cave', lyhi: 'There are no tooth marks on the bones.', peatykk: 3, tase: [17, 18], sees: 1, teekivi: 0, lisa: 1, naabrid: ['mets'], kaart: [32, 59.3] },
+  kabel:       { nimi: 'Chapel', lyhi: 'Built from the stones of the grove.', peatykk: 3, tase: [19, 20], sees: 1, teekivi: 0, lisa: 1, naabrid: ['hiis'], kaart: [30.5, 42.8] },
+  viinakook:   { nimi: 'Distillery', lyhi: 'Spirits were made here even in the famine.', peatykk: 4, tase: [24, 25], sees: 1, teekivi: 0, lisa: 1, naabrid: ['park'], kaart: [36.8, 54.8] },
+  saht:        { nimi: 'Collapsed Shaft', lyhi: 'A whole shift fell through here.', peatykk: 5, tase: [32, 33], sees: 1, teekivi: 0, lisa: 1, naabrid: ['kaevandus'], kaart: [62.3, 37.9] }
 };
 
 /* ---------- Kohad ----------
@@ -339,10 +339,10 @@ M.teenija = (roll, saar) => (M.TEENIJAD[saar] || M.TEENIJAD[1])[roll] || '';
 /* Kas see paik on selle kangelase mängus olemas (kaart, loendid, teejuht, väljapääs) */
 const tingimus = (K, kui) => { if (R.lugu && R.lugu.sobib) return !!R.lugu.sobib(K, kui); const l = (K && K.edu && K.edu.lipud) || {}; return [].concat(kui.on || []).every(f => l[f]) && ![].concat(kui.ei || []).some(f => l[f]); };
 /* Paiga laadimislause: teisel saarel võib see looga muutuda (M.LYHI_HILJEM, maailm2.js) */
-M.lyhi = (A, K) => { const T = M.LYHI_HILJEM, l = K && K.edu && K.edu.lipud; if (T && l) for (const id in T) if (M.alad[id] === A && l[T[id][0]]) return T[id][1]; return (A && A.lyhi) || ''; };
+M.lyhi = (A, K) => { const T = M.LYHI_HILJEM, l = K && K.edu && K.edu.lipud; if (T && l) for (const id in T) if (M.alad[id] === A && [].concat(T[id][0]).every(n => l[n])) return T[id][1]; return (A && A.lyhi) || ''; };
 M.nahtav = (K, id) => { const A = M.alad[id], kui = A && (A.kui || (A.saar > 1 ? { on: ['lopp'] } : null)); return !!A && (!kui || tingimus(K, kui)); };
 /* Kas kangelane tohib sinna minna. Teisele saarele saab siis, kui pulmakutse on loetud; kes on seal juba käinud, pääseb alati tagasi */
-M.lahti = (K, id) => { if (M.saar(id) === 1) return !!M.alad[id]; if (!M.nahtav(K, id)) return false; const E = (K && K.edu) || {}; return !(R.lugu && R.lugu.kirjad && R.lugu.kirjad.pulmakutse) || !!(E.kaidud && E.kaidud[M.SAARED[2].kodu]) || (Array.isArray(E.loetud) && E.loetud.includes('pulmakutse')); };
+M.lahti = (K, id) => { if (M.saar(id) === 1) return !!M.alad[id]; if (!M.nahtav(K, id)) return false; const E = (K && K.edu) || {}; if (M.alad[id].lahti && !M.alad[id].lahti(K)) return false; return !(R.lugu && R.lugu.kirjad && R.lugu.kirjad.pulmakutse) || !!(E.kaidud && E.kaidud[M.SAARED[2].kodu]) || (Array.isArray(E.loetud) && E.loetud.includes('pulmakutse')); };
 /* Raskus kehtib seal, mille lugu on läbi: teisel saarel on see 0, kuni lipp lopp2 puudub */
 M.raskus = (K, id) => (M.saar(id) === 1 || (K && K.edu && K.edu.lipud && K.edu.lipud.lopp2) ? (K && K.raskus) || 0 : 0);
 /* Ala tasemed [algus, lõpp] nii, nagu neid näitavad kaart ja sildid. Teine saar tõuseb kangelasega kaasa: E.saabus2 on tase, millega ta sinna esimest korda jõudis,

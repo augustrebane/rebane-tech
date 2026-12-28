@@ -148,6 +148,15 @@ void main() {
   if (k == 17) {                                                                                                                              // lävi: tee ots, kust vajutades edasi saab. p.x piki läve, p.y edasi. Pehme hõõg üle tee, millest triivivad heledamad jutid edasi (samas suunas, kuhu tee läheb); kriipsu ei ole
     float ots = smoothstep(1., .38, abs(p.x) / vR.x), n = textureLod(uMyra, vec2(p.x * .21, p.y * .10 - T * .050 + v3.w), 0.).g, n2 = textureLod(uMyra, vec2(p.x * .55 + 7., p.y * .17 - T * .085), 0.).r, l = smoothstep(.34, .70, n * .62 + n2 * .38), y = p.y + .10, kf = exp(-ruut(y / (y < 0. ? .34 : .62))) * smoothstep(vR.y, vR.y * .6, abs(p.y)); A *= ots;
     o = uKorda > .5 ? vec4(C * A * v3.y * kf * (.50 + .85 * l), 0.) : vec4(C * A * v3.z * kf * (.045 + .22 * l * l), 0.); paeval(C, A * v3.y * kf * (.34 + .42 * l), 0.); return; }
+  if (k == 18) {                                                                                                                              // laternakrati valgusvihk: p.x piki vihku, v3.x nurk rad. Maa läheb selles heledamaks, serv on õhuke kuldne joon: seal sees varju ei ole
+    float R0 = vR.x, y = (abs(an) - v3.x * .5) * max(d, .01), e = smoothstep(.10, -.16, y) * smoothstep(.35, .95, d) * smoothstep(R0, R0 * .82, d), s = exp(-ruut(y / max(.030, fwidth(y) * .9))) * smoothstep(.6, 1.3, d) * smoothstep(R0, R0 * .80, d), g = e * (.72 + .38 * smoothstep(.30, .70, tera)) * mix(1., .62, d / R0); A *= toas(vK, vW);
+#ifdef PAEV
+    if (uKorda > .5) { o = vec4(mix(1. + C * A * g * 1.5, (1. + C * A * g * .55) * mix(vec3(1.), C * C * .55 + .06, s * A * .62), uPa.x), 1.); return; }
+    o = vec4(C * A * (g * mix(.10, .16, uPa.x) + s * mix(.45, .10, uPa.x)), 0.);
+#else
+    o = uKorda > .5 ? vec4(C * A * g * 1.5, 0.) : vec4(C * A * (g * .10 + s * .45), 0.);
+#endif
+    return; }
   if (k == 13) { vec2 b = vR - .5, q = abs(p) - b; x = length(max(q, 0.)) + min(max(q.x, q.y), 0.); u = p.x + b.x; pikk = b.x * 2.; }          // x: kaugus servast meetrites (sees miinus), u: teekond löögi algusest
   else { float R0 = vR.x - .5, r0 = v3.x; x = d - R0; if (r0 > 0.) x = max(x, r0 - d); u = d - r0; pikk = R0 - r0; if (k == 12) x = max(x, d * sin(clamp(abs(an) - v3.y * .5, -1.5708, 1.5708))); }
   C *= max(1., .165 / max(dot(C, LUM), .03));      // tume värv (bossi „valgus kaob“) valgustab maad vähe: suure ringi sees, kus serva ei näe, jäi hoiatus poole nõrgemaks kui enne
@@ -572,7 +581,7 @@ function loo(api) {
     const j = JALG[l], q = maha(j[0], x, y, r, r, juh() * TAU, t || j[6], j[1], j[2], j[3], j[4], j[5]); q.kasv = l === 'polenud' ? .02 : l === 'jaa' ? .25 : .10; return q;
   }
   /* Ohu hoiatus: f.t on aeg löögini. Pärast lööki hajub märk JARG sekundiga, katkestatud löögi oma (stopp) veel kiiremini */
-  const KULLAV = [1, .60, .15], UNEV = [.62, .78, 1];      // langenu kuld ja une valgus
+  const VIHUV = [1, .80, .42], KULDL = [1.5, 1.02, .34], KULLAV = [1, .60, .15], UNEV = [.62, .78, 1];      // langenu kuld ja une valgus
   function voru(liik, x, y, r, c, id) { const q = vota(voruV); q.on = 1; q.liik = liik; q.id = id || 0; q.x = q.sx = x; q.y = q.sy = y; q.r = q.siht = r; q.suund = 0; q.t = q.p = q.e = q.faas = q.vaba = 0; q.kestus = 1e9; q.ku = q.la = -1; q.kaua = 3; pc(q, c); q.seeme = juh(); return q; }
   const leiaVoru = (liik, id) => { for (const q of voruV) if (q.on && q.liik === liik && q.id === id && q.ku < 0 && q.la < 0) return q; return null; };
   function kuldne(id) { for (const q of kuldV) if (q.on && q.id === id) return q; const o = api.vis.get(id); if (!o) return null; const q = vota(kuldV); q.on = 1; q.id = id; q.x = o.x; q.y = o.y; q.z = o.z; q.r = .30 + .55 * o.r * o.m; q.h = .92 * o.m; q.m = o.m; q.t = q.e = q.tuleb = q.kuni = 0; q.seeme = juh(); return q; }
@@ -669,6 +678,28 @@ function loo(api) {
     koitolm(f) {      // kahvatu tiivatolm hõljub nii kaua, kui ta mõjub (t), ja vajub siis
       if (!(f = kohal(f))) return; const r = num(f.r, 1.5), t = piira(num(f.t, 1), .3, 4), n = hulk(6 + r * 5 * Math.min(t, 2)); for (let i = 0; i < n; i++) { const a = juh() * TAU, d = tuppa(f.x, f.y, a, Math.sqrt(juh()) * r * .85, .2), C = Math.cos(a), D = Math.sin(a); osa(f.x + C * d, f.y + D * d, vah(.15, .9), -D * .22, C * .22, vah(-.05, .10), vah(.8, 1.25), 0, .5, vah(.22, .32), vah(.46, .66), KOIV, api.paevane ? .46 : .26, KOIV, 1 + ((juh() * 3) | 0) + VA, juh() * TAU, vah(-.35, .35), 0, 0, Math.max(0, i / n - .4) / .6 * Math.max(0, t - .6)); }
       for (let i = 0, m = hulk(14 * Math.min(t, 2)); i < m; i++) { const a = juh() * TAU, d = tuppa(f.x, f.y, a, Math.sqrt(juh()) * r, .1); osa(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, vah(.3, 1.5), vah(-.15, .15), vah(-.15, .15), vah(-.30, -.08), vah(.8, 1.5), 0, .3, vah(.014, .024), .008, [1.5, 1.36, 1.05], .60, [.9, .8, .6], L.tapp + LI, 0, 0, 0, 0, i / m * Math.max(0, t - .5)); }
+    },
+    /* 8. peatükk */
+    kolin(f) {      // löök vastu kulda: lühike valge läige ja paar kullahelvest, kahju peaaegu ei ole
+      if (!(f = kohal(f))) return; const z = num(f.z, 1.3); valgus(f.x, f.y, z, 1.4, [1, .82, .45], .55, .16); for (let i = 0, n = hulk(5); i < n; i++) osa(f.x + vah(-.2, .2), f.y + vah(-.2, .2), z + vah(-.4, .3), vah(-1.2, 1.2), vah(-1.2, 1.2), vah(.6, 1.8), vah(.35, .6), 6, .8, vah(.018, .030), .010, KULDL, 1, [.9, .55, .14], L.tapp + LI, 0, 0, .01, 0);
+    },
+    pragu(f) {      // vari jõudis peale: kuldleht praguneb ja langeb helvestena maha
+      if (!(f = kohal(f))) return; const z = num(f.z, 1.1); for (let i = 0, n = hulk(15); i < n; i++) { const a = juh() * TAU, C = Math.cos(a), D = Math.sin(a); osa(f.x + C * .26, f.y + D * .26, z * vah(.4, 1.6), C * vah(.2, .9), D * vah(.2, .9), vah(-.2, .7), vah(.7, 1.3), 3.4, 1.6, vah(.045, .080), vah(.035, .055), [.95, .66, .20], 1, [.62, .40, .10], L.leht2 + VA, juh() * TAU, vah(-6, 6), .01, 1, juh() * .12); } tolmuring(f.x, f.y, .5, 5, .28, .22);
+    },
+    tukub(f) {      // boss tukub püsti: unine sinine hingus tõuseb nii kaua, kui uni kestab
+      if (!(f = kohal(f))) return; const t = num(f.t, 1.5); valgus(f.x, f.y, 1, 2.6, UNEV, .40, t); for (let i = 0, n = hulk(8 + t * 5); i < n; i++) { const a = juh() * TAU, d = vah(.1, .45); osa(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, vah(1.2, 1.8), vah(-.08, .08), vah(-.08, .08), vah(.22, .45), vah(1, 1.7), 0, .25, vah(.022, .036), .010, kor(UNEV, 1.8, cA), .75, kor(UNEV, .6, cB), L.tapp + LI, 0, 0, 0, 0, i / n * Math.max(0, t - .4)); }
+    },
+    koitlaheb(f) {      // ta ei lange, vaid pöördub ukse poole: soe valguslaine ja tolm jalgade juurest
+      if (!(f = kohal(f))) return; valguslaine(f.x, f.y, 4.2, KULLAV, 1.3, .9); valgus(f.x, f.y, 1, 3.2, KULLAV, .8, 1.4); tolmuring(f.x, f.y, 1.1, 10, .40, .28);
+    },
+    latern(f) {      // latern läheb kaarega käest varna (või varnast kätte); t = 0: jälle käes
+      const x2 = num(f.x2, f.x), y2 = num(f.y2, f.y), d = Math.hypot(x2 - f.x, y2 - f.y), T = piira(d / 16, .12, .45); if (d > .6) for (let i = 0; i < 7; i++) osa(f.x, f.y, 1.3, (x2 - f.x) / T, (y2 - f.y) / T, (f.t ? .9 : -.4) / T + 5 * T, T, 10, 0, .15 - i * .014, .13 - i * .013, KULDL, i ? .55 : 1, KULDL, L.tapp + LI, 0, 0, 0, 0, i * .012); valgus(x2, y2, 1.9, 5.5, KULLAV, 1.2, .5); valguslaine(x2, y2, 3.4, KULLAV, 1.1, .6, T); motid(x2, y2, 1.6, .4, 8, KULDL, .8, .5);
+    },
+    koputus(f) {      // kolm koputust: ukse kujuline valgus läheb iga korraga heledamaks (hoiatuse enda joonistab riba)
+      const n = piira(num(f.n, 1), 1, 3), l = num(f.l, 7), w = num(f.w, 3), s = num(f.suund, 0), C = Math.cos(s), D = Math.sin(s); for (let i = -1; i < 2; i++) valgus(f.x + C * i * l * .31, f.y + D * i * l * .31, .5, w * .95, KULLAV, .22 + .30 * n, .34); for (let i = 0, m = hulk(5 * n); i < m; i++) { const u = vah(-.5, .5) * l, v = (juh() < .5 ? -.5 : .5) * w; osa(f.x + C * u - D * v, f.y + D * u + C * v, .04, 0, 0, vah(.5, 1.3), vah(.3, .6), 0, .6, vah(.020, .034), .006, KULDL, 1, KULLAV, L.tapp + LI, 0, 0, 0, 0); } api.raputa(.05 * n, f.x, f.y);
+    },
+    valguslaine(f) {      // valgus läheb uksest üle terve väljaku; ohtlikud vöödid joonistab hoiatus (ring aukudega)
+      const r = num(f.r, 14); valgus(f.x, f.y, 1.4, 5, KULDL, 1.6, num(f.t, 1.75)); for (let i = 0; i < 3; i++) valguslaine(f.x, f.y, r, KULLAV, .8, num(f.t, 1.75), i * .22);
     },
     kuldvoru(f) { const q = kuldne(f.id); if (q) { q.kuni = Math.max(q.kuni, q.t + num(f.t, 4)); if (q.e < .2) q.tuleb = 0; } },
     tantsuring(f) {      // sama ringi uus sündmus (raadius kahaneb) ei tee teist ringi: olemasolev läheb sujuvalt uude mõõtu
@@ -978,6 +1009,10 @@ function loo(api) {
   }
   /* ---------- Olendite seisundid, eliidid, kontaktvarjud ---------- */
   function olendid(S, dt) {
+    if (S && S._vihud) for (const k of S._vihud) {      // laternakrati vihk (sim-vari.js): täpselt seal, kus vari ei loe
+      const q = api.vis.get(k.id), v = k.def && k.def.viht; if (!q || !v || k.surnud) continue; vpane(18, q.x, q.y, v.r, v.r, k.suund, 0, VIHUV, q.alfa * (1 - q.haju) * (.94 + .06 * Math.sin(api.aeg * 7 + q.seeme * 9)), v.nurk * Math.PI / 180, 0, 0, q.seeme);
+      if (juh() < dt * 9 * hulk(10) / 10) { const d = vah(1, v.r * .85), a = k.suund + vah(-.4, .4) * v.nurk * Math.PI / 180; osa(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d, vah(.2, 1.2), vah(-.08, .08), vah(-.08, .08), vah(-.06, .10), vah(1.2, 2.2), 0, .3, vah(.012, .020), .006, [2.2, 1.7, .8], .6, [1.2, .9, .4], L.tapp + LI, 0, 0, 0, 0); }
+    }
     const L2 = api.olL, me = S && S.me; for (let i = 0; i < L2.length; i++) {
       const q = L2[i]; if (!q.nahtav) continue; const a = q.alfa * q.labip * (1 - q.haju), rr = piira(q.r * 1.35, .28, 2.2) * (q.anim === 'surm' ? 1.5 : 1); mpane(0, q.x, q.y, rr, rr, 0, 0, HELE, (q.z > .4 ? .35 : q.helk ? .62 - .44 * q.yle : .62) * a, 0, 0, 0, 0); if (q.surnud) { if (q.haju > 0 && !q.helk) hajub(q, dt); continue; } const s = q.st, m = q.m, h = 1.75 * m;
       if (q.eliit > 0 && q.kes === 'kuri') {      // võimas vastane: õhuke valgusrõngas maas, mis heidab maale oma värvi

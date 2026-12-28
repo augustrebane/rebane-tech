@@ -3,7 +3,7 @@
 /* Taevaraud, teise saare koodeks: olendid, paigad, sündmused, inimesed ja laadimisvihjed.
    Paariline on lugu-koodeks.js: see fail ainult lisab kirjeid tema tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
    Olendil on kolm jagu: rahvajutt, mis temast sai, nõks võitluseks. Iga kirje ütleb midagi, mida mujal (dialoogis, kohas, esemel) ei öelda.
-   alates: 5 = pärast esimese saare lõppu, 6 = pärast 6. peatükki, 7 = pärast 7. peatükki; kui = lisatingimus: inimese kirje avaneb, kui temaga on räägitud. */
+   alates: 5 = pärast esimese saare lõppu, 6 = pärast 6. peatükki, 7 = pärast 7. peatükki, 8 = pärast 8. peatükki; kui = lisatingimus: inimese kirje avaneb, kui temaga on räägitud. */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 const L = R.lugu = R.lugu || {};
@@ -59,6 +59,20 @@ o('kandja', 'The Coffin Bearer', B,
   'Aadam is seventy-one and quarried limestone all his life. He knows exactly how much one back can carry. The coffin is a little heavier than that. That is why there are three steps and not four.',
   'The coffin covers his back, so strike from the front when he rests after the third step. Get between him and the light: in your shadow he sets the coffin down. Then stand still for two seconds. The other end is taken by the one who knows what Villu asked for.');
 
+/* 8. peatükk */
+o('kullatu', 'Gilded One', T,
+  'In the old days a rich man’s body was covered in gold so that it would not change. The family came to look and said yes, that is his face. They did not stay long.',
+  'This gold did not come off a brush. It simply settled on whoever walked towards the light for too long. Underneath there is a woollen coat, bread in the pocket and a foot still taking a step.',
+  'In the light a blow rings off the gold as off a bell. Stand on the side of the light: in your shadow the gold cracks, and then you strike. Every third blow falls forwards; step aside.');
+o('laternakratt', 'Lantern kratt', T2,
+  'A kratt did whatever it was told and then at once asked for more work. A clever master thought up the next job before handing out the last.',
+  'Its job was to light the way. Whose way, no one said. Now it lights everyone’s way, even when that way leads away from it.',
+  'In its beam you have no shadow, and whoever falls there gets up again. Step out of the beam or take it on first. It won’t let you come close, but it can’t see round corners.');
+o('koit', 'Koit', B,
+  'Children were told that two sweethearts tend the fire of the sky. One lights it in the morning, the other puts it out in the evening. They meet for a moment in summer, when the nights are shortest.',
+  'He opened the door so that the light would reach further. Then he went through the village, knocked at every door and asked if it was a bother. He believed the answer.',
+  'The third knock strikes, so step out of the door-shaped light. When the lantern hangs on a peg, stand between the peg and him. When his eyes fall shut, stand between him and the door and don’t move. No need to run. He has done all the running already.');
+
 /* ================= Paigad ================= */
 Object.assign(PG, {
   ylesoit: { nimi: 'Between Night and Day', tekst: 'Fish swim through this line and notice nothing. People turn the boat round once and look again.' },
@@ -70,7 +84,10 @@ Object.assign(PG, {
   linnupank: { nimi: 'Bird Cliff', tekst: 'The cliff has an echo, but it answers only birds. People it leaves waiting. The fishermen call out all the same, out of politeness.' },
   ookoobas: { nimi: 'Night Cave', tekst: 'Turnips used to be kept here in winter. They were carried out to make room for people. Now the turnips stand in the daylight and do not complain.' },
   valvemagi: { nimi: 'Wake Hill', tekst: 'The dead were brought here because this is the best place to see where the sun goes. Now it is the best place to see that it doesn’t.' },
-  lubadus: { nimi: 'The Promise', tekst: 'The captain promised his wife that this was the last voyage. She asked him to put the promise in writing. He wrote it on the stern, in big letters.' }
+  lubadus: { nimi: 'The Promise', tekst: 'The captain promised his wife that this was the last voyage. She asked him to put the promise in writing. He wrote it on the stern, in big letters.' },
+  seisjad: { nimi: 'The Standers’ Road', tekst: 'No one built this road. People simply walked towards the light so many times that the grass learned it. Tracks leading back have only now begun to appear.' },
+  laternakoda: { nimi: 'Lantern Foundry', tekst: 'Rings, spoons and bells were gathered here. The owners were given a receipt. The receipt said that everyone would get a day instead.' },
+  lavi: { nimi: 'The Threshold', tekst: 'The island ends in a farmhouse. Fishermen always knew that house. Its window had the first light of the morning, and by that light they weighed anchor.' }
 });
 
 /* ================= Sündmused ================= */
@@ -84,7 +101,11 @@ Object.assign(SU, {
   kohus: { nimi: 'The Court in the Tavern', aeg: '12 May 1708, in the afternoon', alates: 6, kui: { on: ['villu_sonad'] }, tekst: 'The oldest man who had his spectacles with him sat down as judge. Ott answered before the question was finished. The rope man waited outside the door to be asked as well. Then a ship came in, and he had to go to the quay.' },
   koputus: { nimi: 'Three Knocks', aeg: '12 May 1708, in the evening', alates: 7, tekst: 'There was a knock at every house at the same moment. The dogs did not bark. Afterwards everyone looked round their porch and said it must have been the door banging in the wind. There was no wind.' },
   koobas: { nimi: 'The Children Are Taken Underground', aeg: 'Mai 1708', alates: 6, kui: { on: ['villu_sonad'] }, tekst: 'When night failed to come for the third time, the children were taken into the cave. The parents promised to stay only until the child was asleep. The children fell asleep at once. A little later, so did the parents.' },
-  matus: { nimi: 'Villu Is Buried', aeg: 'November 1711', alates: 7, tekst: 'The island’s first burial since May 1708. No bell was rung, because the church bell is aboard the ship and the ship is waiting for wind. One verse was sung. There was no room for more in a single shadow.' }
+  matus: { nimi: 'Villu Is Buried', aeg: 'November 1711', alates: 7, tekst: 'The island’s first burial since May 1708. No bell was rung, because the church bell is aboard the ship and the ship is waiting for wind. One verse was sung. There was no room for more in a single shadow.' },
+  /* 8. peatükk */
+  seisjad: { nimi: 'Seven go to close the door', aeg: 'May to June 1708', alates: 7, tekst: 'They went one at a time, each to look for the one before. At home they always said it would only take a little while. No one was sent an eighth time. He went by himself.' },
+  latern: { nimi: 'A lantern is sent across the sea', aeg: 'Mai 1708', alates: 7, kui: { on: ['peatykk7_labi'] }, tekst: 'They cast for a whole week at the foundry, though there were no weeks any more. It was finished in the morning. All mornings were the same by then.' },
+  tuhk_maetakse: { nimi: 'The fire is banked under ash', aeg: 'November 1711', alates: 8, kui: { ei: ['lopp2_jata'] }, tekst: 'No one remembered what to do with the first evening. They ate supper twice, put out the light and lit it again so as to put it out once more. Then they fell asleep.' }
 });
 
 /* ================= Inimesed. Charlotte ja Rein on raamatus juba olemas, siin tuleb nende loole jätk ================= */
@@ -131,6 +152,13 @@ isik('ebba', 'Ebba the Shoe Keeper', [
   { alates: 6, kui: { on: ['uni_labi'] }, tekst: 'She knew the whole island by its shoes. Those who left the laces tied had promised to be back soon. Those who wiped their shoes clean first knew. Now the shoes are watched by whoever happens to be passing. All of them are still there.' }]);
 isik('jupp', 'Jupp', [
   { alates: 6, kui: { on: ['kott_labi'] }, tekst: 'He practised sitting three times. The first time the pot fell over, the second time the wheel rolled away. The third time he stayed sitting and asked Ingel whether this was rest now or whether it was work too.' }]);
+/* 8. peatükk */
+isik('jaagup', 'Jaagup', [
+  { alates: 7, kui: { on: ['seisja7_koju'] }, tekst: 'He finished carving the willow pipe on the way. At home he noticed that the boy was still the same height. He could not explain to anyone why that made him so glad.' }]);
+isik('truuta', 'Old Truuta', [
+  { alates: 7, kui: { on: ['joon_labi'] }, tekst: 'She gave the lantern away the day the chalk line disappeared. Under the bed there is an empty space now. She says it lets in a lovely cool draught.' }]);
+isik('rein', 'Hiiu Rein', [
+  { alates: 7, kui: { on: ['varjukaup_labi'] }, tekst: 'There are two partners now. The shadow keeps the books, because it does not say the sums out loud. Rein checks the figures and finds every time that they are right.' }]);
 
 /* ================= Laadimisvihjed: näha ainult siis, kui sõit läheb teisele saarele ================= */
 (L.laadimisvihjed2 = L.laadimisvihjed2 || []).push(
@@ -162,6 +190,15 @@ isik('jupp', 'Jupp', [
   'There is no point in striking the Coffin Bearer from behind. That is where the coffin is.',
   'Ott comes to Wake Hill only if Kreet sends him. Tell Kreet everything the rope man said in his sleep.',
   'By a coffin there is no laughing and no fighting. The first is easier to keep to.',
-  'Shoes are left with the toes pointing outwards. That way you can see who meant to come back.');
+  'Shoes are left with the toes pointing outwards. That way you can see who meant to come back.',
+  /* 8. peatükk */
+  'Strike a Gilded One only when your shadow is on it. Otherwise it just clangs.',
+  'In a lantern kratt’s beam you have no shadow. Step out or break the lantern.',
+  'A lantern kratt won’t let you come close. Strike from afar or drive it into a corner.',
+  'No one runs far against the light. Walk calmly and keep your shadow in front of you.',
+  'The third knock strikes. The first two give you time to step aside.',
+  'When the lantern is hung on a peg, change sides. The shadow falls elsewhere then.',
+  'You don’t run beside someone whose eyes are falling shut.',
+  'Ash does not put out a fire. Ash keeps it until morning.');
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);
