@@ -1,12 +1,12 @@
 'use strict';
-/* Taevaraud, teise saare esemete eriväed: 16 nimega eset (loot2.js) ja Uustalu pulmarong. Abid tulevad ühe reana failist loot-eri.js (L.eriabi), konksud on kirjas faili sim.js alguses.
+/* Taevaraud, teise saare esemete eriväed: 20 nimega eset (loot2.js), Uustalu pulmarong ja Õhtu toojad. Abid tulevad ühe reana failist loot-eri.js (L.eriabi), konksud on kirjas faili sim.js alguses.
    Paariline on loot-eri.js: see fail ainult lisab kirjeid tabelisse R.eri ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
    Iga vägi teeb täpselt seda, mida tema lause kaardil ütleb; lause iga poolt kontrollib f6-loot.js, osa „vaed2“. Vari ja langenu tõusmine on failis sim-vari.js (R.vari, S.rist). */
 (function (G) {
 const R = G.RPG = G.RPG || {}, L = R.loot = R.loot || {}, E = R.eri = R.eri || {}; if (!L.eriabi) return;
 const { F, jrk, sona, sek, kord, m, rk, oma, boom, otse, vagi, iga, paigal, lahimad } = L.eriabi, H = Math.hypot, num = v => (typeof v === 'number' && isFinite(v) ? v : 0), KULD = '#ffd27a', VANAD = new Set(Object.keys(E));
 /* Olendite nimed osastavas (L.teguTekst: „Tapa 6 kuldkägu“) */
-if (L.OSASTAV) Object.assign(L.OSASTAV, { unetu: 'unetut', pulmaline: 'pulmalist', tuhahoidja: 'tuhahoidjat', kuldkagu: 'kuldkägu', peremeheta: 'peremeheta varju', linnuparv: 'linnuparve', kirstuvalvaja: 'kirstuvalvajat', kasukakoi: 'kasukakoid', uneskondija: 'uneskõndijat' });
+if (L.OSASTAV) Object.assign(L.OSASTAV, { unetu: 'unetut', pulmaline: 'pulmalist', tuhahoidja: 'tuhahoidjat', kuldkagu: 'kuldkägu', peremeheta: 'peremeheta varju', linnuparv: 'linnuparve', kirstuvalvaja: 'kirstuvalvajat', kasukakoi: 'kasukakoid', uneskondija: 'uneskõndijat', kullatu: 'kullatut', laternakratt: 'laternakratti' });
 
 /* ================= Relvad ================= */
 /* Rist: kõik, kes seda vastast löövad, teevad rohkem kahju (tema kirjeldus saab uue kaitseb-kordaja, muu jääb samaks) ja langedes ta ei tõuse. Bossi rist maha ei pane: tema viimane sõna peab tulema kelleltki, kes seda seni ei julgenud. */
@@ -129,7 +129,47 @@ E.kirstunael = { kirjeldus: p => 'Seisa tapetu kõrval ' + (p[0] === 1 ? 'sekund
     let o = q.kes; if (!o || !o.surnud || o.maetud) { o = null; let d = 1.9; q.l = q.l.filter(z => z.surnud && !z.kaob && !z.maetud && z.surnud < 28); for (const z of q.l) { const e = H(z.x - me.x, z.y - me.y); if (e < d) { d = e; o = z; } } q.kes = o; q.paus = 0; return; }
     if (q.paus < p[0]) return; q.paus = 0; q.kes = null; o.maetud = 1; if (S.rist) S.rist(o); q.n = num(q.n) + 1; S.puhver('kirstunael', 1e9, [['kahjup', p[1]]], { max: p[2], sea: q.n, nimi: 'Maetud siia' }); S.fx({ k: 'tolm', x: o.x, y: o.y, z: .1, r: .7 }); S.fx({ k: 'laine', x: o.x, y: o.y, r: 1.1, varv: '#8d6a3c', t: .5 }); vagi(S, 'kirstunael');
   }, lopp(S) { S.puhver('kirstunael', 0); m(S, 'kirstunael').n = 0; } };
+/* ================= 8. peatükk ================= */
+/* Luuk läheb kinni, kui jalad on sekundi paigal (löömine luuki lahti ei tee), ja lahti kohe, kui astud */
+E.aknaluuk = { kirjeldus: p => 'Seisa sekund aega paigal ja luuk läheb kinni: lasud teevad ' + p[0] + '% vähem kahju, tõrjud ' + p[1] + '% sagedamini ja tõrjutud lööja jääb aeglaseks. Esimene samm teeb luugi lahti.',
+  samm(S, dt, p) {
+    const q = m(S, 'aknaluuk'), me = S.me; q.paus = me.surnud || me.syst || H(num(me.kx), num(me.ky)) > .35 ? 0 : num(q.paus) + dt; const kinni = q.paus >= 1; if (kinni === !!q.kinni) return; q.kinni = kinni;
+    if (kinni) { S.puhver('aknaluuk', 1e9, [['blokk', p[1]]], { nimi: 'Luuk on kinni' }); S.fx({ k: 'kilp', id: me.id, t: .4, varv: '#c8a070' }); } else S.puhver('aknaluuk', 0);
+  },
+  sai(S, kes, info, p) { const q = m(S, 'aknaluuk'); if (!q.kinni || info.dot) return; if (info.torje && kes && kes.kes === 'kuri') S.staatus(kes, 'aegl', 2.5, .4, S.me); if (!info.kaugelt) { if (info.torje) vagi(S, 'aknaluuk'); return; } info.n *= 1 - p[0] / 100; if (info.n < S.me.elu) info.surmav = 0; vagi(S, 'aknaluuk'); },
+  lopp(S) { S.puhver('aknaluuk', 0); m(S, 'aknaluuk').kinni = false; } };
+/* Laeng koguneb, kuni midagi ei lasta: loeb iga löök ja oskus. Uinunule (o.unes, sim-lahing.js) on järgmine löök kindel täppislöök; boss uinuma ei jää, vaid kaotab tasakaalu nagu uimastamisest */
+const VAIT = 4, laadis = S => { const q = m(S, 'ohtupauk'); if (num(q.t) >= VAIT) { q.pauk = 1; S.puhver('ohtupauk', 0); } q.t = 0; };
+E.ohtupauk = { kirjeldus: p => 'Kui püss on ' + VAIT + ' sekundit vait olnud, uinutab järgmine tabamus kõik ' + F(p[0]) + ' m ulatuses ' + F(p[1]) + ' sekundiks. Löök uinunu pihta on kindel täppislöök.',
+  samm(S, dt) { const q = m(S, 'ohtupauk'), enne = num(q.t); if (S.me.tegu || S.me.surnud) return; q.t = enne + dt; if (enne < VAIT && q.t >= VAIT) S.puhver('ohtupauk', 1e9, [], { nimi: 'Õhtupauk on laetud' }); },
+  lyok: laadis, loits(S, osk) { const o = R.oskused && R.oskused[osk]; if (!o || o.ryndab !== 0) laadis(S); },
+  tabas(S, o, info, p) {
+    const q = m(S, 'ohtupauk'); if (oma(info) || !q.pauk) return; q.pauk = 0; S.fx({ k: 'laine', x: o.x, y: o.y, r: p[0], varv: '#8fa6e8', t: .5 }); for (const z of S.lahedal(o.x, o.y, p[0], 'kuri')) if (S.staatus(z, 'uim', p[1], 1, S.me) && !z.boss) { z.unes = S.aeg + p[1]; S.fx({ k: 'uinub', x: z.x, y: z.y }); } vagi(S, 'ohtupauk');
+  }, lopp(S) { S.puhver('ohtupauk', 0); const q = m(S, 'ohtupauk'); q.t = q.pauk = 0; } };
+/* Luuk on kinni 3 s pärast viimast oskust. Tavaline löök seda lahti ei tee. Langenu, kes on siis 5 m sees, jääb magama nagu varjus (ainult seal, kus varju reegel kehtib, ja ainult enda seadme koletised) */
+const LUUK = 3, PIME = 5;
+E.pimelatern = { kirjeldus: p => 'Kui sa ' + LUUK + ' sekundit ühtegi oskust ei kasuta, läheb luuk kinni ja ' + PIME + ' m ulatuses on öö: vastased on seal ' + p[0] + '% aeglasemad. Järgmine ründav oskus teeb ' + p[1] + '% rohkem kahju ja luuk läheb lahti.',
+  samm(S, dt, p) {
+    const q = m(S, 'pimelatern'), me = S.me; if (me.surnud || S.kaart.rahulik) { q.t = 0; if (q.on) { q.on = 0; S.puhver('pimelatern', 0); } return; } if (!me.tegu || q.on) q.t = num(q.t) + dt; if (!(q.t >= LUUK)) return; if (!q.on) { q.on = 1; S.puhver('pimelatern', 1e9, [], { nimi: 'Natuke pimedat' }); }
+    if (!iga(S, q, dt, .25)) return; for (const o of S.lahedal(me.x, me.y, PIME, 'kuri')) if (!o.peidus && (o.arkvel || o.boss)) S.staatus(o, 'aegl', .6, p[0] / 100, me); if (!(q.fx > S.aeg)) { q.fx = S.aeg + 1; S.fx({ k: 'udu', x: me.x, y: me.y, r: PIME, t: 1.2, varv: '#1c2447' }); } if (S.pime) S.pime(me.x, me.y, PIME);
+  },
+  loits(S, osk, p, c) { const q = m(S, 'pimelatern'), o = R.oskused && R.oskused[osk]; if (o && o.ryndab === 0) return; q.t = 0; if (!q.on) return; q.on = 0; S.puhver('pimelatern', 0); if (!c) return; const k = 1 + p[1] / 100; c.korda = num(c.korda || 1) * k; if (o && o.kanal) S.hiljem(1, () => { const t = S.me.tegu; if (t && t === c.tegu && t.q) t.q.kk /= k; }); vagi(S, 'pimelatern'); },
+  lopp(S) { S.puhver('pimelatern', 0); const q = m(S, 'pimelatern'); q.on = q.t = 0; } };
+/* Lähim ärkvel vastane 12 m sees ütleb, kus on ees ja kus taga. Edasi mineku jõud jääb sekundiks alles, sest löögi ajal jalad seisavad */
+E.seisjasaapad = { kirjeldus: p => 'Lähima vastase poole liikudes ja sekund pärast seda saad ' + p[0] + '% vähem kahju ja teed ' + p[1] + '% rohkem. Taganedes oled ' + p[2] + '% aeglasem.',
+  samm(S, dt, p) {
+    const q = m(S, 'seisjasaapad'), me = S.me; let v = 0, l = 12; if (!me.surnud && !me.syst) for (const o of S.kurjad) if (o.arkvel && !o.surnud && !o.peidus) { const d = S.d(o, me); if (d < l) { l = d; const kx = num(me.kx), ky = num(me.ky), k = H(kx, ky); v = k < .35 ? 0 : ((o.x - me.x) * kx + (o.y - me.y) * ky) / (k * (H(o.x - me.x, o.y - me.y) || 1)); } }
+    if (v > .4) q.kuni = S.aeg + 1; const uus = v > .4 || (q.kuni > S.aeg && v > -.4) ? 1 : v < -.4 ? -1 : 0; if (v < -.4) q.kuni = 0; if (uus === num(q.n)) return; q.n = uus; if (uus > 0) { S.puhver('seisjasaapad', 1e9, [['kahjup', p[1]]], { nimi: 'Pool sammu edasi' }); vagi(S, 'seisjasaapad'); } else if (uus < 0) S.puhver('seisjasaapad', 1e9, [['liik', -p[2]]], { nimi: 'Kand ei tõuse' }); else S.puhver('seisjasaapad', 0);
+  },
+  sai(S, kes, info, p) { if (m(S, 'seisjasaapad').n > 0 && !info.dot) { info.n *= 1 - p[0] / 100; if (info.n < S.me.elu) info.surmav = 0; } },
+  lopp(S) { S.puhver('seisjasaapad', 0); m(S, 'seisjasaapad').n = 0; } };
 /* ================= Pärand ================= */
+/* Pikem vari kehtib ka varju reeglis: sim-vari.js loeb välja variK, sõbra seadmesse läheb see sõnumiga. Kus reeglit ei ole (Loojasaar), langeb sama suur vari ikka, aga seal annab see ainult kahju */
+E.par_vari = { kirjeldus: p => 'Sinu vari on ' + (p[0] === 50 ? 'poole' : p[0] + '%') + ' pikem ja laiem. Kes on sinu varjus, saab sinu löökidest ' + p[1] + '% rohkem kahju. See töötab ka Loojasaarel.',
+  algus(S, p) { if (R.vari && R.vari.suurus) R.vari.suurus(S, 1 + p[0] / 100); },
+  samm(S, dt, p) { const q = m(S, 'par_vari'); if (S.koos && R.vari && R.vari.suurus && iga(S, q, dt, 5)) R.vari.suurus(S, 1 + p[0] / 100); },      // kes hiljem mängu tuleb, saab ka teada
+  tabas(S, o, info, p) { if (oma(info) || !(info.n > 0) || !R.vari || !R.vari.alla || !R.vari.alla(S, o)) return; otse(S, o, info.n * p[1] / 100, info.liik); S.fx({ k: 'suits', x: o.x, y: o.y, z: .2, r: .5 }); vagi(S, 'par_vari'); },
+  lopp(S) { if (R.vari && R.vari.suurus) R.vari.suurus(S, 1); } };
 E.par_tants = { kirjeldus: p => 'Kuni sa seisma ei jää, annab iga sekund +' + p[0] + '% kahju ja +' + p[1] + '% liikumiskiirust, kuni kaksteist korda.',
   samm(S, dt, p) {
     const q = m(S, 'par_tants'), me = S.me; if (me.surnud || (H(num(me.kx), num(me.ky)) < .5 && !me.syst)) { q.paus = num(q.paus) + dt; if (q.paus > .5 && q.n) { q.n = q.t = 0; S.puhver('par_tants', 0); } return; }

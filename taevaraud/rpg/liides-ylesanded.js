@@ -58,6 +58,10 @@ U.osad.ylesanded = L => {
   L.ylSiin = q => { const s = q.siht || {}; if (!m.ala) return false; if (s.k === 'joua') return s.ala === m.ala.id; const k = koht(q); return !!k && k.valju == null; };
   /* kus ülesanne on: { a: sihtala, nimi, teada: 1, kui paik on kaardil, kaugus: mitu paika eemal (99 = ei tea), lahim: viimane teada paik sinna viival teel, lahimNimi } */
   L.ylKoht = q => { const s = q.siht || {}, A = alad(), a = s.ala || (L.leiaAla && L.leiaAla(s)) || null; if (!a || !A[a]) return { a: null, nimi: '', teada: 0, kaugus: 99, lahim: null, lahimNimi: '' }; const siin = m.ala && A[m.ala.id] ? m.ala.id : m.K.edu.ala, T = R.yl.teekond(siin, a), S = id => id === siin || !L.alaSeis || L.alaSeis(id) > 0, l = T.filter(S).pop() || null; return { a, nimi: A[a].nimi, teada: S(a) ? 1 : 0, kaugus: T.length ? T.length - 1 : 99, lahim: l, lahimNimi: l ? A[l].nimi : '' }; };
+  /* Käsil ülesannete asjad siin paigas (loe, kasuta): need on puudutamisel ja lähima asja valikul tähtsamad kui inimene, kes nende ees seisab. Muidu avaks haua ees seisev Ott iga kord oma jutu. */
+  let kasil = { t: -9, S: null, V: new Set() }; L.kasilAsjad = () => {
+    if (kasil.S === m.S && Math.abs(L.t - kasil.t) < .5) return kasil.V; const V = new Set(), P = (R.lugu && R.lugu.paigutus) || []; for (const q of L.ylesanded()) { const s = q.siht || {}, id = s.k === 'kasuta' ? s.obj : s.k === 'loe' ? (P.find(z => z.kiri && z.kiri === s.kiri) || {}).id : null; if (id && m.S && m.S.obj.some(o => o.id === id && !o.peidus)) V.add(id); } kasil = { t: L.t, S: m.S, V }; return V;
+  };
   L.jalgitav = V => (m.K && R.yl && R.yl.jalgitav ? R.yl.jalgitav(m.K, V || L.ylesanded()) : null);
 
   /* ---------- Leek HTML-ina ---------- */

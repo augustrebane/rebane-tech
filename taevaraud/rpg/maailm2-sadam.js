@@ -24,6 +24,7 @@ X.sadam = (rnd0, o) => {
   { const z = A.slice().reverse(), a = z[17], b = z[30], v = E.valja('kadakavali', a[0], a[1], { r: 2.2, teel: 1 }); v.tulek = { x: b[0], y: b[1] }; E.kohad.kadakavali = { x: b[0], y: b[1], r: 2 }; for (const p of z.slice(0, 18)) for (let u = -2; u <= 2; u++) for (let w = -2; w <= 2; w++) { const i = E.i(p[0] + u, p[1] + w); if (i >= 0 && !E.sein[i]) E.tee[i] = 1; } }
   // Kai: tekk ulatub varjust välja, otsas on ruumi järjekorra jaoks. Paat on valges kai kõrval, maabumislauast läheb tee koju
   E.laudtee([[30, 18], [30, 4]], { enne: 'y', lai: 4, nimi: 'kai' }); E.laudtee([[28, 4], [34, 4]], { enne: 'x', lai: 3, nimi: 'kai' }); { const p = E.P('laudtee'); E.kast(32, 8, 34, 10, i => { E.lahti[i] = E.tee[i] = 1; E.vesi[i] = 0; E.pind[i] = p; }); }
+  if (o.K && o.K.edu && o.K.edu.lipud && o.K.edu.lipud.peatykk6_labi) E.asi('reinuvari', REINU_VARI.x, REINU_VARI.y, { tapne: 1, teel: 1, jouga: 1, peal: 1, tunnus: 'reinu_vari' });      // siit saab varjuga rääkida (kõrvallugu varjukaup)
   E.asi('pulmapaat', 35, 8.6, { vette: 1, peegel: 1, tapne: 1, jouga: 1 }); { const v = E.valja('kyla', 33.5, 9, { r: .95 }); v.tulek = { x: 30.2, y: 10.2 }; E.kohad.kyla = { x: 30.2, y: 10.2, r: 2 }; } E.koht('kai', 30.6, 8.4, 4); E.koht('paat', 32.4, 9, 2.6);
   for (const [x, y] of [[27.6, 7.4], [27.6, 12.4], [27.6, 16.6], [32.5, 6.6], [32.5, 11.6], [32.5, 15.6], [26.6, 2.6], [35.4, 2.6]]) E.asi('kaipost', x, y, { vette: 1, tapne: 1 }); E.asi('jarjekorratahvel', 28.75, 6.2, { s: 'x', teel: 1, tapne: 1, jouga: 1, tunnus: 'jarjekord' }); E.asi('korv', 34.4, 4.4, { teel: 1 }); E.asi('tynn', 31.6, 14.6, { teel: 1, tapne: 1 });
   // Kai suu: Rein vasakul oma kraami ja sildiga, Hilja veimekirst paremal
@@ -55,7 +56,7 @@ X.sadam = (rnd0, o) => {
   E.kohad.koju = { x: 34, y: 30.4, r: 2 };
   // rahvas. Köiemees jääb kail seistes magama; Uku seisab täpselt varju serval ega astu üle
   const npc = (id, x, y, suund, v) => { const b = E.i(x, y); E.npc.push(Object.assign({ id, x, y, suund }, v)); E.omanik[b] = E.omanik[b] || -1; };
-  npc('koiemees', 28.45, 9.4, 7, { kunst: 'unetu' }); npc('uku', 28.5, 12.75, 7); npc('rein', 24.6, 19.6, 7); npc('hilja', 35.4, 20.2, 6); npc('charlotte', 34.45, 40.32, 7); npc('kreet', 32.6, 35.3, 7); npc('ott', 46, 23.6, 7); npc('ingel', 20.45, 32.45, 7); npc('truuta', 23.55, 33.28, 7); V2.tegelane(E, 'jupp', 20.4, 26.4, 7);      // Jupp Ingeli maja ees, lävest eemal, et teised uksest läbi pääseksid
+  npc('koiemees', 28.45, 9.4, 7, { kunst: 'unetu' }); npc('uku', 28.5, 12.75, 7); npc('rein', 24.6, 19.6, 7); npc('hilja', 35.4, 20.2, 6); npc('charlotte', 34.45, 40.32, 7); npc('kreet', 32.6, 35.3, 7); npc('ott', 46, 23.6, 7); npc('ingel', 20.45, 32.45, 7); npc('truuta', 23.55, 33.28, 7); V2.tegelane(E, 'jupp', 20.4, 26.4, 7); V2.tegelane(E, 'jaagup', 31.6, 12.9, 7, { kunst: 'unetu' });      // Jupp Ingeli maja ees, lävest eemal, et teised uksest läbi pääseksid
   // Peielaud (7. peatükk): kuni proua Charlotte'iga on rääkimata, seisavad kõik, kelle uksele koputati, tema kõrtsis laua ümber
   if (M.kehtib({ yl: 'muld', etapp: 'peied' }, o.K)) for (const [id, x, y, s] of [['kreet', 30.6, 39.3, 6], ['ott', 31.5, 39.35, 6], ['ingel', 32.4, 39.3, 6], ['hilja', 32.95, 38.1, 4], ['uku', 31.8, 37.42, 2]]) { const n = E.npc.find(q => q.id === id); if (n) { n.x = x; n.y = y; n.suund = s; } }
   // järjekord kai otsas: seisjad, kellega juttu ei ole
@@ -70,7 +71,7 @@ X.sadam = (rnd0, o) => {
   E.obj = E.obj.filter(b => { if (!b.tyhi) return true; const a = { p: b.p, x: b.x, y: b.y }; for (const v of ['v', 's', 'm', 'peegel']) if (b[v]) a[v] = b[v]; E.asjad.push(a); return false; });
   // panga suur vari: kogu küla kai valge otsani; lõhest tuleb teele valguslaik
   V2.vari(E, (x, y) => y > VALGE && y < PANK + 1.5 && !V2.laigus(x, y, LOHE[0], LOHE[1], PANK + .2, 7) && !(x > LOHE[0] && x < LOHE[1] && y > PANK - .2));
-  const ala = V2.valmis(E, E.lopeta({ kambad: 0, seinaH: 5.2 })); if (o.K && o.K.edu && o.K.edu.lipud && o.K.edu.lipud.peatykk6_labi) ala.varjud = (ala.varjud || []).concat(REINU_VARI); ala.lavastus = jaljed(ala); return ala;
+  const ala = V2.valmis(E, E.lopeta({ kambad: 0, seinaH: 5.2 })); if (o.K && o.K.edu && o.K.edu.lipud && o.K.edu.lipud.peatykk6_labi && !o.K.edu.lipud.varjukaup_labi) ala.varjud = (ala.varjud || []).concat(REINU_VARI); ala.lavastus = jaljed(ala); return ala;
 };
 /* Loost jääb kaile kaks jälge. Köiemees magab pärast esimest juttu püsti (pakk unetu, animatsioon uni). Pärast 6. peatükki on Reinu vari kai valges otsas ja kaupleb, Rein ise käib ilma (jutt uku_uks).
    Mõlemad ilmuvad ka siis, kui jutt käib samal ajal siinsamas: suurvari[0] on nurk keset merd ja selle muutus ütleb mootorile, et varjukaart tuleb uuesti teha. */
@@ -78,7 +79,8 @@ const REINU_VARI = { kunst: 'n_rein', x: 30.2, y: 12.2, suund: -Math.PI / 4, m: 
 const jaljed = ala => S => {
   M._v2.tegelased(S, ala); if (S.samme % 20) return; const L = S.K && S.K.edu && S.K.edu.lipud; if (!L) return;
   if (L.kai_tuttav) { const k = S.olendid.find(q => q.npc === 'koiemees'); if (k && k.anim.n !== 'uni') k.anim.n = 'uni'; }
-  if (L.peatykk6_labi && !(ala.varjud || []).includes(REINU_VARI)) { ala.varjud = (ala.varjud || []).concat(REINU_VARI); ala.suurvari[0] = ala.suurvari[0] ? 0 : 1; }
+  const seal = (ala.varjud || []).includes(REINU_VARI), peab = !!L.peatykk6_labi && !L.varjukaup_labi;      // 8. peatükis saavad nad poole peale kokku ja vari läheb tagasi
+  if (seal !== peab) { ala.varjud = peab ? (ala.varjud || []).concat(REINU_VARI) : ala.varjud.filter(v => v !== REINU_VARI); ala.suurvari[0] = ala.suurvari[0] ? 0 : 1; }
 };
 
 /* ===================================================================== Ülesõit =====================================================================

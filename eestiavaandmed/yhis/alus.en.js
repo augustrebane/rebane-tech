@@ -10,6 +10,16 @@ const vm = d => d < 1000 ? Math.round(d / 10) * 10 + '\u00a0m' : nf(d / 1000, 1)
 const lame = s => norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const norm = s => s.toLocaleLowerCase('et').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
 
+/** Tulpdiagramm näpu või hiire all: `vali(g)` saab tulba, mille kohal ollakse, `vali()` siis, kui valik kaob. Püsti libistades keritakse lehte, nooleklahvid viivad kõrvaltulbale. */
+function libista(svg, vali) {
+  const G = [...svg.querySelectorAll('g[tabindex]')]; let all = false, viimane;
+  const liigu = e => { const x = e.clientX; let m = null, d = Infinity; for (const g of G) { const r = g.querySelector('.pind').getBoundingClientRect(), k = Math.abs(x - r.left - r.width / 2); if (k < d) { d = k; m = g; } } if (m && m !== viimane) vali(viimane = m); };
+  svg.addEventListener('pointerdown', e => { if (!e.isPrimary) return; all = true; viimane = null; liigu(e); }); svg.addEventListener('pointermove', e => { if (e.isPrimary && (all || e.pointerType === 'mouse')) liigu(e); });
+  svg.addEventListener('pointerup', () => { all = false; }); svg.addEventListener('pointercancel', () => { all = false; vali(viimane = null); }); svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { all = false; vali(viimane = null); } });
+  svg.addEventListener('focusin', e => { const g = e.target.closest('g[tabindex]'); if (g) vali(viimane = g); }); svg.addEventListener('focusout', () => vali(viimane = null));
+  svg.addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key], g = n && G[G.indexOf(e.target) + n]; if (g) { e.preventDefault(); g.focus(); } });
+}
+
 // Andmed uuenevad harul „avaandmed"; kui sealt ei saa, siis lehe enda koopia
 const VARSKE = 'https://raw.githubusercontent.com/augustrebane/rebane-tech/avaandmed/', malu = {};
 const hangi = async (url, ms) => { const r = await fetch(url, ms ? { signal: AbortSignal.timeout(ms) } : {}); if (!r.ok) throw Error(url); return r.json(); };

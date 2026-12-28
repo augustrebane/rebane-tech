@@ -2,7 +2,7 @@
 /* Taevaraud, teise saare koodeks: olendid, paigad, sündmused, inimesed ja laadimisvihjed.
    Paariline on lugu-koodeks.js: see fail ainult lisab kirjeid tema tabelitesse ega muuda olemasolevaid (rpg/MAAILM2.md, rpg/saar2/JUHIS.md).
    Olendil on kolm jagu: rahvajutt, mis temast sai, nõks võitluseks. Iga kirje ütleb midagi, mida mujal (dialoogis, kohas, esemel) ei öelda.
-   alates: 5 = pärast esimese saare lõppu, 6 = pärast 6. peatükki, 7 = pärast 7. peatükki; kui = lisatingimus: inimese kirje avaneb, kui temaga on räägitud. */
+   alates: 5 = pärast esimese saare lõppu, 6 = pärast 6. peatükki, 7 = pärast 7. peatükki, 8 = pärast 8. peatükki; kui = lisatingimus: inimese kirje avaneb, kui temaga on räägitud. */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 const L = R.lugu = R.lugu || {};
@@ -58,6 +58,20 @@ o('kandja', 'Kirstukandja', B,
   'Aadam on seitsekümmend üks ja murdis eluaeg paasi. Ta teab täpselt, kui palju üks selg kannab. Kirst on sellest natuke raskem. Sellepärast on samme kolm, mitte neli.',
   'Kirst katab selja, seega löö eest, kui ta pärast kolmandat sammu puhkab. Jõua tema ja valguse vahele: sinu varjus paneb ta kirstu maha. Seisa siis kaks sekundit paigal. Teisest otsast võtab kinni see, kes teab, mida Villu palus.');
 
+/* 8. peatükk */
+o('kullatu', 'Kullatu', T,
+  'Rikka mehe surnukeha pandi vanasti kullaga üle, et ta ei muutuks. Omaksed käisid vaatamas ja ütlesid, et on küll tema nägu. Nad ei jäänud kauaks.',
+  'Kuld ei tulnud pintsliga. Kes liiga kaua valguse poole kõndis, selle peale see lihtsalt jäi. All on villane kuub, taskus leib, ja jalg on ikka astumas.',
+  'Valguse käes käib löök kullast üle nagu kellast. Seisa valguse pool: sinu varjus kuld praguneb ja siis löö. Iga kolmas löök kukub ettepoole, astu kõrvale.');
+o('laternakratt', 'Laternakratt', T2,
+  'Kratt tegi kõike, mida kästi, ja küsis siis kohe uut tööd. Tark peremees mõtles uue töö enne välja, kui vana andis.',
+  'Tema tööks anti teed valgustada. Kelle teed, seda ei öeldud. Nüüd valgustab ta igaühe teed, ka siis, kui see viib temast eemale.',
+  'Tema vihu sees sul varju ei ole ja kes seal langeb, see tõuseb uuesti. Astu vihust välja või võta ta kõige esimesena ette. Ligi ta ei lase, aga nurga taha ta ei näe.');
+o('koit', 'Koit', B,
+  'Lastele räägiti, et kaks armastajat hoiavad taevatuld. Üks süütab selle hommikul, teine kustutab õhtul. Kokku saavad nad korraks suvel, kui ööd on kõige lühemad.',
+  'Ta pani ukse lahti, et valgus kaugemale paistaks. Siis käis ta küla läbi, koputas igale uksele ja küsis, ega see sega. Ta uskus vastust.',
+  'Kolmas koputus lööb, seega astu ukse kujulisest valgusest välja. Kui latern ripub varnas, seisa varna ja tema vahele. Kui ta silmad vajuvad kinni, seisa tema ja ukse vahel ja ära liigu. Joosta ei ole vaja. Tema on juba kõik joostud.');
+
 /* ================= Paigad ================= */
 Object.assign(PG, {
   ylesoit: { nimi: 'Öö ja päeva vahel', tekst: 'Kalad ujuvad sellest joonest läbi ega pane midagi tähele. Inimesed sõidavad korra tagasi ja vaatavad uuesti.' },
@@ -69,7 +83,10 @@ Object.assign(PG, {
   linnupank: { nimi: 'Linnupank', tekst: 'Pangal on kaja, aga see vastab ainult lindudele. Inimesele jääb ta vastuse võlgu. Kalurid hõikavad ikka, viisakusest.' },
   ookoobas: { nimi: 'Öökoobas', tekst: 'Vanasti hoiti siin talvel kaalikaid. Need tõsteti välja, et inimestele ruumi teha. Kaalikad seisavad nüüd päeva käes ega kurda.' },
   valvemagi: { nimi: 'Valvemägi', tekst: 'Surnud toodi siia, sest siit on kõige paremini näha, kuhu päike läheb. Nüüd on siit kõige paremini näha, et ta ei lähe.' },
-  lubadus: { nimi: 'Laev Lubadus', tekst: 'Kapten lubas naisele, et see on viimane sõit. Naine palus lubaduse kirja panna. Kapten kirjutas selle ahtrisse, suurte tähtedega.' }
+  lubadus: { nimi: 'Laev Lubadus', tekst: 'Kapten lubas naisele, et see on viimane sõit. Naine palus lubaduse kirja panna. Kapten kirjutas selle ahtrisse, suurte tähtedega.' },
+  seisjad: { nimi: 'Seisjate tee', tekst: 'Seda teed ei ehitanud keegi. Siit mindi lihtsalt nii palju kordi valguse poole, et rohi õppis ära. Tagasi viivaid jälgi hakkas tekkima alles nüüd.' },
+  laternakoda: { nimi: 'Laternakoda', tekst: 'Siia koguti kokku sõrmused, lusikad ja kellad. Omanikele anti kviitung. Kviitungil oli kirjas, et kõik saavad selle asemel päeva.' },
+  lavi: { nimi: 'Lävi', tekst: 'Saar lõpeb talumajaga. Kalurid teadsid seda maja kogu aeg. Hommikul oli seal aknas esimene tuli ja selle järgi tõsteti ankur.' }
 });
 
 /* ================= Sündmused ================= */
@@ -83,7 +100,11 @@ Object.assign(SU, {
   kohus: { nimi: 'Kohus kõrtsis', aeg: '12. mai 1708, pärast lõunat', alates: 6, kui: { on: ['villu_sonad'] }, tekst: 'Kohtulauda istus kõige vanem mees, kellel olid prillid kaasas. Ott vastas enne, kui küsimus lõpuni jõudis. Köiemees ootas ukse taga, et temalt ka küsitaks. Siis tuli laev ja ta pidi kaile minema.' },
   koputus: { nimi: 'Kolm koputust', aeg: '12. mai 1708, õhtul', alates: 7, tekst: 'Koputati igas majas samal ajal. Koerad ei haukunud. Pärast rääkis igaüks kojas ringi vaadates, et tema uks olevat vist tuule käes kolksunud. Tuult ei olnud.' },
   koobas: { nimi: 'Lapsed viiakse maa alla', aeg: 'Mai 1708', alates: 6, kui: { on: ['villu_sonad'] }, tekst: 'Kui ööd ka kolmandal korral ei tulnud, viidi lapsed koopasse. Vanemad lubasid jääda ainult seniks, kuni laps magab. Lapsed jäid kohe magama. Vanemad natukese aja pärast ka.' },
-  matus: { nimi: 'Villu maetakse', aeg: 'November 1711', alates: 7, tekst: 'Saare esimene matus pärast 1708. aasta maikuud. Kella ei löödud, sest kirikukell on laeva pardal ja laev ootab tuult. Lauldi üks salm. Rohkem ei mahtunud ühe varju sisse.' }
+  matus: { nimi: 'Villu maetakse', aeg: 'November 1711', alates: 7, tekst: 'Saare esimene matus pärast 1708. aasta maikuud. Kella ei löödud, sest kirikukell on laeva pardal ja laev ootab tuult. Lauldi üks salm. Rohkem ei mahtunud ühe varju sisse.' },
+  /* 8. peatükk */
+  seisjad: { nimi: 'Seitse läheb ust kinni panema', aeg: 'Mai kuni juuni 1708', alates: 7, tekst: 'Nad läksid ühekaupa, igaüks eelmist otsima. Iga kord öeldi kodus, et see võtab ainult natuke aega. Kaheksandat enam ei saadetud. Ta läks ise.' },
+  latern: { nimi: 'Latern saadetakse üle mere', aeg: 'Mai 1708', alates: 7, kui: { on: ['peatykk7_labi'] }, tekst: 'Laternakojas valati terve nädal, kuigi nädalaid enam ei olnud. Valmis sai see hommikul. Kõik hommikud olid siis juba ühesugused.' },
+  tuhk_maetakse: { nimi: 'Tuli maetakse tuha alla', aeg: 'November 1711', alates: 8, kui: { ei: ['lopp2_jata'] }, tekst: 'Mida esimese õhtuga peale hakata, seda enam ei mäletatud. Söödi kaks korda õhtust, kustutati tuli ja süüdati uuesti, et veel kord kustutada. Siis jäädi magama.' }
 });
 
 /* ================= Inimesed. Charlotte ja Rein on raamatus juba olemas, siin tuleb nende loole jätk ================= */
@@ -130,6 +151,13 @@ isik('ebba', 'Kingavaht Ebba', [
   { alates: 6, kui: { on: ['uni_labi'] }, tekst: 'Kingade järgi tundis ta tervet saart. Kes jättis paelad kinni, lubas ruttu tagasi tulla. Kes pühkis kingad enne puhtaks, see teadis. Nüüd valvab kingi see, kes parajasti mööda läheb. Kõik on alles.' }]);
 isik('jupp', 'Jupp', [
   { alates: 6, kui: { on: ['kott_labi'] }, tekst: 'Istumist harjutas ta kolm korda. Esimesel korral kukkus pada ümber, teisel korral ratas veeres ära. Kolmandal korral jäi ta istuma ja küsis Ingelilt, kas nüüd on puhkus või on see ka töö.' }]);
+/* 8. peatükk */
+isik('jaagup', 'Jaagup', [
+  { alates: 7, kui: { on: ['seisja7_koju'] }, tekst: 'Pajupilli lõikas ta valmis juba teel. Kodus märkas ta, et poiss on endiselt sama pikk. Seda rõõmu ei osanud ta kellelegi seletada.' }]);
+isik('truuta', 'Vana Truuta', [
+  { alates: 7, kui: { on: ['joon_labi'] }, tekst: 'Laterna andis ta ära samal päeval, kui kriidijoon kadus. Voodi all on nüüd tühi koht. Ta ütleb, et sealt tõmbab mõnusalt jahedat.' }]);
+isik('rein', 'Hiiu Rein', [
+  { alates: 7, kui: { on: ['varjukaup_labi'] }, tekst: 'Neid on nüüd kaks osanikku. Raamatut peab vari, sest tema ei räägi summasid valjusti. Rein kontrollib arved üle ja leiab iga kord, et need on õiged.' }]);
 
 /* ================= Laadimisvihjed: näha ainult siis, kui sõit läheb teisele saarele ================= */
 (L.laadimisvihjed2 = L.laadimisvihjed2 || []).push(
@@ -161,6 +189,15 @@ isik('jupp', 'Jupp', [
   'Kirstukandjat ei tasu lüüa selja tagant. Seal on kirst.',
   'Ott tuleb Valvemäele ainult siis, kui Kreet ta saadab. Räägi Kreedale kõik, mida köiemees unes ütles.',
   'Kirstu juures ei naerda ega kakelda. Esimesest on kergem kinni pidada.',
-  'Kingad jäetakse ninaga väljapoole. Nii on näha, kes kavatses tagasi tulla.');
+  'Kingad jäetakse ninaga väljapoole. Nii on näha, kes kavatses tagasi tulla.',
+  /* 8. peatükk */
+  'Kullatut löö ainult siis, kui su vari on tema peal. Muidu kõliseb.',
+  'Laternakrati vihu sees sul varju ei ole. Astu välja või murra latern.',
+  'Laternakratt ei lase ligi. Löö kaugelt või aja ta nurka.',
+  'Vastu valgust ei jookse keegi kaugele. Käi rahulikult ja hoia vari enda ees.',
+  'Kolmas koputus lööb. Kahe esimese ajal jõuab kõrvale astuda.',
+  'Kui latern riputatakse varna, vaheta poolt. Vari langeb siis mujale.',
+  'Kelle silmad vajuvad kinni, selle kõrval ei joosta.',
+  'Tuhk ei kustuta tuld. Tuhk hoiab seda hommikuni.');
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

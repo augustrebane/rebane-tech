@@ -97,7 +97,7 @@ X.valvemagi = (rnd, o) => {
   const f = rnd() * 6, c = x => 94 + 1.1 * Math.sin(x * .12 + f) + .6 * Math.sin(x * .37 + f * 2); kallas(E, c, 84);
   const TE = { laius: 2.2, lahti: 8.5, pind: 'tee', serv: 'kulu', looge: .7, kare: 1.6 }, RA = { laius: 1.4, lahti: 7.5, pind: 'kulu', serv: null, looge: .9 }, jx = j(82, 34, 1);
   const A = E.rada([[0, 14], [10, 15], [24, 19], j(41, 17, 1), j(58, 20, 1), [74, 25], jx, [73, 42], j(54, 43, 1), j(36, 43, 1), [22, 49], [19.6, 59], [31, 66], [45, 66], [54, 69]], Object.assign({ pea: 1 }, TE)), B = E.rada([jx, j(90, 45, 1), j(88, 59, 1), [77, 67], [67, 71]], Object.assign({ nimi: 'kohtutee' }, RA)), D = E.rada([[68, 76], [78, 78], [90, 77], [104, 79]], Object.assign({ nimi: 'seisjate tee' }, TE, { laius: 1.8, lahti: 7 }));
-  M._v.varav(E, 'linnupank', A, 1); E.algus = { x: E.kohad.linnupank.x, y: E.kohad.linnupank.y }; M._v.varav(E, 'seisjad', D, 0, 5, { silt: 'Seisjate tee', lukus: 'Edasi on nii valge, et teed ei ole näha.' }); delete E.kohad.seisjad;
+  M._v.varav(E, 'linnupank', A, 1); E.algus = { x: E.kohad.linnupank.x, y: E.kohad.linnupank.y }; const edasi = !!(o.K && M.nahtav(o.K, 'seisjad')); M._v.varav(E, 'seisjad', D, 0, 5, edasi ? null : { silt: 'Seisjate tee', lukus: 'Edasi on nii valge, et teed ei ole näha.' }); if (!edasi) delete E.kohad.seisjad;      // 8. peatükis on tee lahti
   // Kirsturead: rida = [y, x0, x1]. Istuja on kirstust valguse pool, näoga kirstu poole
   E.lagend(46, 31, 24, 8, { hoia: 1, kare: .12 }); E.lagend(62, 53, 14, 6.4, { hoia: 1, kare: .12 });
   const kirst = (x, y, istub) => { const a = E.asi('mytsikirst', x, y, { v: rnd.t(1, 3), otsi: 0 }); if (a && istub) E.asi('istuja', a.x + rnd.v(-.4, .4), a.y + 1.3, { v: rnd.t(1, 2) }); return a; };
@@ -128,8 +128,9 @@ X.valvemagi = (rnd, o) => {
   E.lagend(HAUD.x, 91.4, 22, 2.4, { kare: .1 }); E.kast(0, 88, W, HH, (i, x, y) => { if (!E.vesi[i] && y + .5 > c(x) - .6) E.lahti[i] = 0; }); servakivid(E, c, 14, W - 3, []);
   V2.aar(E, { vaba: (x, y) => y > 62 || x > 78 }); E.aar(Object.assign({ vaba: (x, y) => !(y > 62 || x > 78), tihedus: .85 }, LAGE));      // mäe ots on lage ja kohtupuu üksi
   V2.hajuta(E, [[3, 'kadakas'], [2, 'kadakad'], [2, 'paas'], [1.6, 'rahn'], [2, 'kivid'], [2.4, 'rohi']], 26, { vahe: 5 }); M._v.rohi(E, 110); V2.valgeks(E, [[HAUD.x, HAUD.y, 15], [46, 31, 20], [33, 55, 8], [18, 23, 5]]); V2.vaade(E, 'valvemagi', ['teekivi']); V2.varjudeta(E, 12, { kast: { x0: 8, y0: 10, x1: 96, y1: 66 }, vahe: 5 }); for (const n of E.npc) { const b = E.i(n.x, n.y); if (E.omanik[b] === -1) E.omanik[b] = 0; }
-  // Kirstukandja on siin bossina, kui Kreedaga on räägitud, ja mitte siis, kui haua ääres seisavad Aadam, Kreet ja Ott (matus ja peielaud)
-  const kandja = !!lip.villu_sonad && !M.kehtib({ yl: 'muld', etapp: ['haud', 'peied'] }, o.K);
+  // Kirstukandja on siin bossina, kui Kreedaga on räägitud, ja mitte siis, kui haua ääres seisavad Aadam, Kreet ja Ott (matus ja peielaud).
+  // Pärast matust saab temaga uuesti võidelda alles siis, kui Seisjate teel on käidud: tee sinna läheb üle väljaku ja võidetud boss oleks 8. peatüki alguses mööda pääsmatult ees
+  const kaidud = (o.K && o.K.edu && o.K.edu.kaidud) || {}, kandja = !!lip.villu_sonad && (!maetud || !!kaidud.seisjad) && !M.kehtib({ yl: 'muld', etapp: ['haud', 'peied'] }, o.K);
   E.asusta(); const ala = V2.valmis(E, E.lopeta({ kambad: { arv: [12, 14] }, boss: () => { if (kandja) E.olend('kandja', HAUD.x + 4.6, HAUD.y - .6, { boss: 1, suund: 7, grupp: 900 }); }, rahu: { x0: HAUD.x - HAUD.r, y0: HAUD.y - HAUD.r, x1: HAUD.x + HAUD.r, y1: 96 }, seinaH: 3 }));
   V2.objektiks(ala, 'kohtupuu'); V2.objektiks(ala, 'villuhaud'); const seis = l => ({ villuhaud: l.villu_maetud ? 'kinni' : 'lahti', kohtupuu: l.villu_maetud ? 'koieta' : 'koiega' });
   ala.lavastus = (S, dt) => { V2.tegelased(S, ala); leinab(S, dt); if (S.samme % 10) return; V2.olekud(S.obj, S.K, seis); V2.tekstid(ala.id, ala.kohad, S.K); }; return ala;

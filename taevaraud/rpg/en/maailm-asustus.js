@@ -250,7 +250,7 @@ M.PAKID = { kyla: ['yhis', 'kyla', 'palkmaja', 'kodu', 'rand', 'talud'], rand: [
 /* Tegelase kunstipakk: n_<id>, kui loos (tegelased[id].kunst) või ala kirjes ei ole teist. n = tegelase id või ala.npc kirje */
 M.npcPakk = n => { const id = n && typeof n === 'object' ? n.id : n; return (n && n.kunst) || ((((R.lugu && R.lugu.tegelased) || {})[id] || {}).kunst) || 'n_' + id; };
 M.pakid = (id, ala) => {
-  const v = []; const pane = p => { if (p && !v.includes(p)) v.push(p); }; pane('yhis'); for (const p of ['pinnad1', 'pinnad2', 'seinad1', 'seinad2'].concat(M.saar(id) > 1 ? ['pinnad3', 'seinad3'] : [])) pane(p);      // teise saare maa ja sein ainult seal, kus neid vaja on
+  const v = []; const pane = p => { if (p && !v.includes(p)) v.push(p); }; pane('yhis'); for (const p of ['pinnad1', 'pinnad2', 'seinad1', 'seinad2'].concat(M.saar(id) > 1 ? ['pinnad3', 'seinad3'] : []).concat(M.TUHK4 && M.TUHK4.includes(id) ? ['pinnad4', 'seinad4'] : [])) pane(p);      // teise saare maa ja sein ainult seal, kus neid vaja on
   if (ala) { for (const L of [ala.asjad, ala.obj]) for (const a of L) pane((R.ASJAD[a.p] || {}).pakk); } else for (const p of M.PAKID[id] || []) pane(p);
   const boss = (M.alad[id] || {}).boss, liigid = new Set(ala ? ala.olendid.map(e => e.t) : []); if (!ala || boss) { for (const q of M.LIIGID[id] || []) liigid.add(q[1]); if (boss) liigid.add(boss); } if (ala) for (const q of ala.obj) for (const t of (q.andmed && q.andmed.valja) || []) liigid.add(t);
   for (const t of liigid) { const k = M.koletis(t); pane(k.kunst || t); for (const l of k.lisakunst || []) pane(l); } if (ala) for (const n of ala.npc) { pane(M.npcPakk(n)); if (n.kunst2) pane(n.kunst2); } return v;

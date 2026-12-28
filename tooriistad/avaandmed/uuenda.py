@@ -181,7 +181,7 @@ def vargus():
         if s == 1000:
             suured.add((x // 1000, y // 1000))
         liik, koht = r['SyndmusLiik'] or '', r['KohtLiik'] or ''
-        if r['ToimKpv'] <= alates or 'VARGUS' not in liik or re.search('KAUPLUS|TANKLA|INTERNET', koht):
+        if r['ToimKpv'] <= alates or 'VARGUS' not in liik or re.search('KAUPLUS|KAUBAMAJA|HULGILADU|TEENINDUS|TANKLA|INTERNET', koht):
             continue
         if s not in (500, 1000):
             ruuduta += 1
@@ -202,7 +202,7 @@ def vargus():
             k = km if km[1:] in suured else (500, x, y)
             v[k[0]][k] = sum(G.get(k, (0,)))
         med[kov] = [w for q in v.values() for w in (sorted(q.values())[len(q) // 2] if q else None, len(q))]
-    kirjuta('vargus', [[*k, *v] for k, v in sorted(G.items())], kuni, alates=alates, tavaline=med, ruuduta=round(100 * ruuduta / (ruuduta + len(kirjed)), 1))
+    kirjuta('vargused', [[*k, *v] for k, v in sorted(G.items())], kuni, alates=alates, tavaline=med, ruuduta=round(100 * ruuduta / (ruuduta + len(kirjed)), 1))
 
 
 # ---------- liiklusõnnetused ----------
@@ -555,20 +555,28 @@ def laadimine():
 def hind():
     import hind as H
     d = H.hinnad()
-    json.dump(d, open(os.path.join(VALJA, 'hind.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(d, open(os.path.join(VALJA, 'hinnad.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('hind', len(d['koht']) + len(d['asum']))
 
 
 def tulevik():
     import tulevik as U
     U.tulevik(VALJA)
+    for f in ('ehitised', 'suurimad'):      # üle-eestilist ehituste loendit enam ei ole, sest enamik neist oli ammu valmis
+        if os.path.exists(os.path.join(VALJA, f + '.json')): os.remove(os.path.join(VALJA, f + '.json'))
 
 
-def kant():
+def kodu():
     import kant as K
-    d = K.kant(MALU)
-    json.dump(d, open(os.path.join(VALJA, 'kant.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print('kant', len(d['peatused']) // 6)
+    tee = os.path.join(VALJA, 'kodu.json')
+    try: vana = json.load(open(tee, encoding='utf-8'))
+    except (OSError, ValueError): vana = {}
+    d, vead = K.kodu(vana, MALU)
+    json.dump(d, open(tee, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('kodu', len(d['peatused']) // 6, {k: len(v) // 3 for k, v in d['kohad'].items()})
+    for f in ('kant', 'hind', 'vargus'):      # nende asemel on nüüd kodu, hinnad ja vargused
+        if os.path.exists(os.path.join(VALJA, f + '.json')): os.remove(os.path.join(VALJA, f + '.json'))
+    if vead: raise RuntimeError('jäi vanaks: ' + '; '.join(vead))
 
 
 def liinid():
@@ -586,7 +594,7 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kant, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kodu, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike]
     vead = 0
     for f in {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
         try:

@@ -1303,6 +1303,7 @@ U.CSS = `
 .tr-ilm path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 .tr-ilm .teed .all{stroke:rgba(9,6,4,.62);stroke-width:5.6px}
 .tr-ilm .teed .kaidud{stroke:#d8bd8c;stroke-width:2.2px;opacity:.9}
+.tr-ilm .teed .laevatee{stroke:#9fc3d6;stroke-width:2.2px;stroke-dasharray:9 8;opacity:.8}
 .tr-ilm .teed .teada{stroke:#aeb8bf;stroke-width:2.4px;stroke-dasharray:.1 7.5}
 .tr-ilm .teed .kuldall{stroke:rgba(255,150,30,.34);stroke-width:9px}.tr-ilm .teed .kuldall.sini{stroke:rgba(70,140,255,.34)}
 .tr-ilm .teed .kuld{stroke:#ffd257;stroke-width:3.2px;stroke-dasharray:11 8;animation:trtee 1.3s linear infinite}.tr-ilm .teed .kuld.sini{stroke:#a9d0ff}
@@ -1404,6 +1405,7 @@ U.CSS = `
 .tr-kseletus{position:absolute;right:60px;top:62px;z-index:5;display:grid;gap:6px;padding:12px 16px 13px;background:#110e0b;border:1px solid var(--joon2);border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.8),0 6px 20px rgba(0,0,0,.6);font:500 15.5px/1.2 var(--f-sans);color:#e6d8b6;cursor:pointer}
 .tr.lai .tr-kseletus,.tr.madal .tr-kseletus{right:auto;top:auto;left:16px;bottom:72px}
 .tr.madal .tr-kseletus{left:8px;bottom:58px;grid-template-columns:auto auto;gap:4px 16px;padding:8px 12px}
+.tr-kseletus .allikas{grid-column:1/-1;font:500 13px/1.25 var(--f-tekst,inherit);color:#a99a80}
 .tr-kseletus>div{display:flex;align-items:center;gap:10px}
 .tr-kseletus .mini{width:24px;height:24px;flex:none;display:grid;place-items:center}
 .tr-kseletus .mini.kilp{height:27px}.tr-kseletus .mini.leek svg{width:18px;height:24px;animation:none}.tr-kseletus .mini.kolju svg{width:18px;height:19px}

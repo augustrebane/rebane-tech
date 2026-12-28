@@ -44,8 +44,12 @@ U.osad.sisend = L => {
   L.kuula(L.juur, 'gesturestart', e => e.preventDefault()); L.kuula(L.juur, 'dblclick', e => e.preventDefault());
 
   const maailma = (x, y) => { const M = m.M; if (!M || !M.maailma) return null; const w = M.maailma(x * L.z, y * L.z); return { x: w[0], y: w[1] }; };
+  /* inimene seisab käsil oleva ülesande asja ees: puudutus läheb asjale, kui see ei tabanud inimese nime ennast */
+  const eest = (v, x, y) => { const S = m.S, V = L.kasilAsjad ? L.kasilAsjad() : null, o = V && V.size && v && v.t === 'olend' ? S.olendid.find(q => q.id === v.id) : null; if (!o || o.kes !== 'npc' || !m.M || !m.M.vali) return v; const n = L.silt(x, y, 0); if (n && n.id === v.id) return v; let b = null; try { b = m.M.vali(x * L.z, y * L.z, { me: S.me, obj: S.obj.filter(q => V.has(q.id)) }); } catch (e) { U.viga(e); } return b || v; };
   /* mis on selle punkti all */
-  const vali = (x, y, varu) => { const a = L.silt(x, y, varu); if (a && a.t !== 'valja') return a; const M = m.M, S = m.S; let b = null; if (M && M.vali) try { b = M.vali(x * L.z, y * L.z, S) || null; } catch (e) { U.viga(e); } if (b && b.t === 'olend') return b; if (a || b) return a || b; const w = S && S.lavi && maailma(x, y), v = w && S.lavi(w.x, w.y); return v && v.silt ? { t: 'valja', id: v.id } : null; };      // viida või läve ees seisev vastane, inimene ja asi on tähtsam
+  L.vali = (x, y, varu) => vali(x, y, varu);      // testile
+  const vali = (x, y, varu) => eest(vali0(x, y, varu), x, y);
+  const vali0 = (x, y, varu) => { const a = L.silt(x, y, varu); if (a && a.t !== 'valja') return a; const M = m.M, S = m.S; let b = null; if (M && M.vali) try { b = M.vali(x * L.z, y * L.z, S) || null; } catch (e) { U.viga(e); } if (b && b.t === 'olend') return b; if (a || b) return a || b; const w = S && S.lavi && maailma(x, y), v = w && S.lavi(w.x, w.y); return v && v.silt ? { t: 'valja', id: v.id } : null; };      // viida või läve ees seisev vastane, inimene ja asi on tähtsam
   const olend = id => { const S = m.S; return S && S.olendid.find(o => o.id === id); };
   L.tegu = v => { const S = m.S; if (!v || !S) return false; L.heli('klops'); if (v.t === 'maas') return S.korja(v.id); if (v.t === 'valja') return S.valju ? S.valju(v.id) : false; return S.kasuta(v.id); };
   const koputus = (x, y) => { const v = vali(x, y, 18); if (!v) return; if (v.t === 'olend') { const o = olend(v.id); if (!o) return; if (o.kes === 'npc') L.tegu(v); else if (o.kes === 'kuri') { s.lukk = { id: o.id, t: .9 }; L.vaata(o); } return; } L.tegu(v); };

@@ -50,10 +50,13 @@
         koos mängides ei jää kord tõusnud ja siis langenud vastane sõbra ekraanil magajaks
    1.33 jälgija ei saada enam puudutamata teekivi juurde ega soovita kodust teekiviga edasi minna, kui kodu kivi on külm; abiekraan ütleb, kuidas Chrome ja Edge korraga taaskäivitada (chrome://restart, edge://restart)
    1.34 avaleht elab: pilved ja udu liiguvad, praos voolab kuumus, latern väreleb, kuub ja rohi käivad tuules, silmapiiri taha kukub vahel tähelend ja nimi hõõgub; nõrgal seadmel ja rahuliku liikumise seadega jääb pilt paigale; konto rida ei nihuta nuppe;
-        kes mängib ilma kontota, näeb avalehel ja enne esimest kangelast, et seis on ainult selles brauseris, ei tule teise seadmesse kaasa ja võib kustuda */
+        kes mängib ilma kontota, näeb avalehel ja enne esimest kangelast, et seis on ainult selles brauseris, ei tule teise seadmesse kaasa ja võib kustuda
+   1.35 8. peatükk „Peotäis tuhka": Seisjate tee, Laternakoda ja Lävi, kullatu ja laternakratt, boss Koit, uued leiud ning teise saare kolm lõppu
+   1.36 uus merekaart: mõlemad saared on ühel raudplaadist kaardil, Loojasaar Saaremaa ja Muhu, Päevasaar Hiiumaa kujuga, idas on mandri rannik; sakk „Meri" näitab kogu merd ja saarte vahel on laevatee, telefonis mahub kogu meri korraga ekraanile;
+        võidetud Kirstukandja ei seisa enam teel, kui 8. peatükis tuleb Valvemäelt esimest korda edasi minna (temaga saab uuesti võidelda pärast Seisjate teed); 8. peatükis on kullatute kambad väiksemad (2–4) ja löök nõrgem, valguses teeb neile viiendiku asemel kolmandiku kahjust, Koidu löök on viiendiku võrra nõrgem */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.34', aeg: '27.12.2026' };
+R.versioon = { nr: '1.36', aeg: '28.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

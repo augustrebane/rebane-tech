@@ -73,7 +73,8 @@ OSAD.lahing = {
       if (P.kylmveri && (st.aegl > 0 || st.jaat > 0)) k *= 1 + P.kylmveri.k / 100;
       if (P.kitsasvarav) k *= 1 + Math.min(6, this.umber(4.5)) * P.kitsasvarav.l / 100;
       if (P.verejanu) k *= 1 + P.verejanu.k / 100 * R.piira((1 - me.elu / me.eluMax) / .75, 0, 1);
-      if (otse && (info.krit === true || info.krit === 1 || (info.krit !== false && this.rnd() * 100 < A.krit + (info.kritL || 0)))) { krit = true; k *= A.kritk / 100; }
+      if (otse && siht.unes > this.aeg && info.osk !== 'eri') { siht.unes = 0; krit = true; k *= A.kritk / 100; }      // Õhtupaugu uinutatu
+      else if (otse && (info.krit === true || info.krit === 1 || (info.krit !== false && this.rnd() * 100 < A.krit + (info.kritL || 0)))) { krit = true; k *= A.kritk / 100; }
     } else if (oma && !minult) k *= 1 + m.kaaslK / 100;
     if (oma && siht.mark) k *= 1 + siht.mark.v / 100;
     if (st.jaat > 0) k *= 1.2; if (st.nork > 0) k *= 1.1; if (siht.murtud > 0) k *= 1.3;

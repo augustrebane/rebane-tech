@@ -67,10 +67,28 @@ e('lopmatulong',
   'Lõnga tuli rohkem, kui kampsunis oli. Kreet ei imestanud. Villut oli ka alati rohkem, kui paistis.',
   'Lõnga teises otsas on sõlm. Kreet teab seda ja harutab igaks juhuks aeglaselt.');
 e('kirstunael', 'Kuld ei mäleta kedagi.');
+/* 8. peatükk */
+e('aknaluuk',
+  'Naelu kulus nelikümmend. Toas läks pimedaks, aga ainult luugi taga.',
+  'Läbi naelaaukude paistis seinale nelikümmend täppi. Laps luges need iga kord üle, enne kui silmad kinni pani.',
+  'Viimaks kisti luuk eest ära. Valgus tuli sisse nagu ennegi. Laps küsis, kuhu tähed jäid.');
+e('ohtupauk',
+  'Iga õhtu üks pauk kailt. Selle peale pandi pliidile vesi ja hüüti lapsi.',
+  'Viimasel korral jäi laskja ootama, kuni pimedaks läheb. Sõrm on päästikul. Sõrm on kange.',
+  'Lõpuks läks püss lahti kogemata. Terve küla vaatas korraga ukse poole ja keegi pani vee tulele.');
+e('pimelatern',
+  'Sellega käis Truuta lapsi magama panemas. Tegi luugi lahti ja tuba läks vait.',
+  'Kolm aastat hoidis ta laternat voodi all ega rääkinud sellest kellelegi. Varastatakse ju seda, millest puudu on.',
+  'Seal sees ei ole midagi. Truuta teadis seda. Laste ees tegi ta luugi ikka väga ettevaatlikult lahti.');
+e('seisjasaapad',
+  'Saapad tehti pika tee jaoks. Tee lõppes poole sammu pealt.',
+  'Tallad on ees kulunud, taga uued. Kand ei ole kolm aastat maad puudutanud.',
+  'Omanik tuli neile järele, vaatas neid ja läks paljajalu koju. Paljajalu tunneb kodutee ära.');
 
 /* ================= Pärand ================= */
 L.komplektid = Object.assign(L.komplektid || {}, {
-  pulmarong: { nimi: 'Uustalu pulmarong', lugu: 'Kõige ees käis pillimees, siis pruutpaar, siis kõik, kellel olid terved kingad. Esimesel ringil lauldi, teisel loeti samme. Siis läks pruut korraks õue ja keegi ütles: käime seni veel ühe ringi.' }
+  pulmarong: { nimi: 'Uustalu pulmarong', lugu: 'Kõige ees käis pillimees, siis pruutpaar, siis kõik, kellel olid terved kingad. Esimesel ringil lauldi, teisel loeti samme. Siis läks pruut korraks õue ja keegi ütles: käime seni veel ühe ringi.' },
+  ohtutoojad: { nimi: 'Õhtu toojad', lugu: 'Nemad kustutasid õhtul tuled. Keegi ei tänanud neid selle eest, et pime oli.' }
 });
 
 /* ================= Talud ja peremärgid ================= */

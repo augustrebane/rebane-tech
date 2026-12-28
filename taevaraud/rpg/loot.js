@@ -577,7 +577,7 @@ L.kontrolliP = P => {
 /* ---------- Varu vana lehe vastu ----------
    Vana leht (kuni 1.28) viskab lugedes ära esemed ja märgid, mida ta ei tunne. Sellepärast on Päevasaare asjad salvestuses ka väljal seaded.varu: seadeid hoiab vana leht muutmata alles (kontole need ei lähe).
    L.varu(P) → välja sisu; L.varust(P, v) paneb puuduvad asjad oma kohale tagasi (enne kontrolli) ja tagastab nende arvu.
-   Leht 1.29 (salvestuse kood 2) kirjutab välja varu ise uuesti, ilma 7. peatüki asjadeta. Need (kirje väli kood: 3) on sellepärast ka väljal seaded.varu3: L.varu(P, 2) ja L.varust(P, v, 2) puudutavad ainult asju, mida kood 2 ei tunne. */
+   Leht 1.29 (salvestuse kood 2) kirjutab välja varu ise uuesti, ilma 7. peatüki asjadeta. Need (kirje väli kood: 3) on sellepärast ka väljal seaded.varu3: L.varu(P, 2) ja L.varust(P, v, 2) puudutavad ainult asju, mida kood 2 ei tunne. Samamoodi hoiab seaded.varu4 8. peatüki asju lehe 1.31–1.34 (kood 3) eest. */
 const saar2 = (T, id, kood) => !!id && (T[id] || {}).saar > 1 && ((T[id].kood || 2) > (kood || 0)), voorad = kood => e => !!e && (saar2(L.baasid, e.b, kood) || saar2(L.nimega, e.u, kood) || saar2(L.tykid, e.tk, kood));
 L.varu = (P, kood) => { const k = {}, m = {}, vooras = voorad(kood); for (const K of P.kangelased) { const s = {}; for (const p in K.varustus) if (vooras(K.varustus[p])) s[p] = K.varustus[p]; k[K.id] = { s, kott: K.kott.filter(q => vooras(q.e)), hoiul: ((K.edu || {}).hoiul || []).filter(vooras) }; } for (const id in P.marked) if (saar2(L.margid, id, kood)) m[id] = P.marked[id]; return { k, kast: P.aidakast.filter(q => vooras(q.e)), ootel: P.ootel.filter(vooras), m }; };
 L.varust = (P, v, kood) => {

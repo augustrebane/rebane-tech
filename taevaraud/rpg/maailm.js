@@ -13,34 +13,34 @@ M.failid = ['rpg/maailm.js', 'rpg/maailm-ehitaja.js', 'rpg/maailm-asustus.js', '
    kaart [x, y] asukoht saare kaardil (0–100, x paremale, y alla; puudub = paik, kust ainult läbi sõidetakse: teda ei ole kaardil ega loendites, sealt koju ei saa), rahulik 1 = siin ei võidelda, boss = bossi id,
    saar 2 = teine saar (puudub = 1), kui { on: [lipp] } = millal paik mängus on (teisel saarel vaikimisi { on: ['lopp'] }) */
 M.alad = {
-  kyla:      { nimi: 'Koidu küla', lyhi: 'Viimane küla, kus tuli põleb.', peatykk: 0, tase: [1, 1], sees: 0, teekivi: 1, rahulik: 1, naabrid: ['rand', 'talud', 'raba'], kaart: [30, 52] },
-  rand:      { nimi: 'Hülgerand', lyhi: 'Meri toob kõik tagasi, mis sinna jäi.', peatykk: 1, tase: [1, 2], sees: 0, teekivi: 1, naabrid: ['kyla', 'laev'], kaart: [15, 60] },
-  talud:     { nimi: 'Tühjad talud', lyhi: 'Uksed on lahti. Kedagi ei ole kodus.', peatykk: 1, tase: [2, 4], sees: 0, teekivi: 1, naabrid: ['kyla', 'katkumagi', 'mets', 'kelder'], kaart: [41, 42] },
-  katkumagi: { nimi: 'Katkumägi', lyhi: 'Siia toodi rohkem inimesi, kui jõuti nimetada.', peatykk: 1, tase: [4, 6], sees: 0, teekivi: 1, naabrid: ['talud', 'krypt'], kaart: [45, 27] },
-  krypt:     { nimi: 'Püha Mardi kirik', lyhi: 'Uks oli kinni. Väljastpoolt.', peatykk: 1, tase: [6, 7], sees: 1, teekivi: 1, naabrid: ['katkumagi', 'krypt2'], kaart: [51, 18] },
-  krypt2:    { nimi: 'Püha Mardi krüpt', lyhi: 'All on keegi, kes ei ole veel kaevamist lõpetanud.', peatykk: 1, tase: [7, 8], sees: 1, teekivi: 0, naabrid: ['krypt'], kaart: [54, 14], boss: 'labidamees' },
-  raba:      { nimi: 'Udusoo', lyhi: 'Astu ainult laudadele. Laudu ei ole igal pool.', peatykk: 2, tase: [8, 11], sees: 0, teekivi: 1, naabrid: ['kyla', 'uppunud', 'roosaar'], kaart: [36, 70] },
-  uppunud:   { nimi: 'Uppunud küla', lyhi: 'Katused paistavad veel välja.', peatykk: 2, tase: [11, 13], sees: 0, teekivi: 1, naabrid: ['raba', 'ussipesa', 'veski'], kaart: [49, 80] },
-  ussipesa:  { nimi: 'Ussikuninga pesa', lyhi: 'Raba kõht. Siin on soe.', peatykk: 2, tase: [13, 15], sees: 1, teekivi: 1, naabrid: ['uppunud'], kaart: [59, 88], boss: 'ussikuningas' },
-  mets:      { nimi: 'Varesemets', lyhi: 'Hundirajad on siin laiemad kui inimeste omad.', peatykk: 3, tase: [15, 18], sees: 0, teekivi: 1, naabrid: ['talud', 'hiis', 'park', 'hundikoobas'], kaart: [57, 47] },
-  hiis:      { nimi: 'Vaikne hiis', lyhi: 'Linnud istuvad okstel ega laula.', peatykk: 3, tase: [18, 20], sees: 0, teekivi: 1, naabrid: ['mets', 'juured', 'kabel'], kaart: [66, 34] },
-  juured:    { nimi: 'Tamme juured', lyhi: 'Maa all on rohkem puud kui maa peal.', peatykk: 3, tase: [20, 22], sees: 1, teekivi: 1, naabrid: ['hiis'], kaart: [71, 27], boss: 'suurtamm' },
-  park:      { nimi: 'Mõisapark', lyhi: 'Hekid kasvavad ise. Keegi pügab neid öösiti.', peatykk: 4, tase: [22, 25], sees: 0, teekivi: 1, naabrid: ['mets', 'mois', 'rauakoda', 'viinakook'], kaart: [72, 55] },
-  mois:      { nimi: 'Tuhamõis', lyhi: 'Igas aknas on tuli. Ükski vari ei liigu.', peatykk: 4, tase: [25, 27], sees: 1, teekivi: 1, naabrid: ['park', 'rauakoda'], kaart: [79, 49] },
-  rauakoda:  { nimi: 'Rauakoda', lyhi: 'Ahjud ei ole kolm aastat kustunud.', peatykk: 4, tase: [27, 30], sees: 1, teekivi: 1, naabrid: ['park', 'mois', 'kaevandus'], kaart: [84, 60], boss: 'tuhaparun' },
-  kaevandus: { nimi: 'Kaevandus', lyhi: 'Alla läks sada meest. Üles tulid lambid.', peatykk: 5, tase: [30, 33], sees: 1, teekivi: 1, naabrid: ['rauakoda', 'sulg', 'saht'], kaart: [80, 71] },
-  sulg:      { nimi: 'Seitsme pitser', lyhi: 'Uks suleti seestpoolt.', peatykk: 5, tase: [33, 36], sees: 1, teekivi: 1, naabrid: ['kaevandus', 'haud'], kaart: [73, 76] },
-  haud:      { nimi: 'Päikesehaud', lyhi: 'Siin on keegi, kes ei tea, kes ta on.', peatykk: 5, tase: [36, 38], sees: 1, teekivi: 1, naabrid: ['sulg'], kaart: [67, 68], boss: 'vanapaike' },
-  kaev:      { nimi: 'Põhjatu kaev', lyhi: 'Iga korrus mäletab mõnda teist kohta.', peatykk: 6, tase: [38, 60], sees: 1, teekivi: 0, naabrid: ['kyla'], kaart: [27, 46] },
+  kyla:      { nimi: 'Koidu küla', lyhi: 'Viimane küla, kus tuli põleb.', peatykk: 0, tase: [1, 1], sees: 0, teekivi: 1, rahulik: 1, naabrid: ['rand', 'talud', 'raba'], kaart: [13.2, 85.5] },
+  rand:      { nimi: 'Hülgerand', lyhi: 'Meri toob kõik tagasi, mis sinna jäi.', peatykk: 1, tase: [1, 2], sees: 0, teekivi: 1, naabrid: ['kyla', 'laev'], kaart: [9.7, 93] },
+  talud:     { nimi: 'Tühjad talud', lyhi: 'Uksed on lahti. Kedagi ei ole kodus.', peatykk: 1, tase: [2, 4], sees: 0, teekivi: 1, naabrid: ['kyla', 'katkumagi', 'mets', 'kelder'], kaart: [19.6, 67.2] },
+  katkumagi: { nimi: 'Katkumägi', lyhi: 'Siia toodi rohkem inimesi, kui jõuti nimetada.', peatykk: 1, tase: [4, 6], sees: 0, teekivi: 1, naabrid: ['talud', 'krypt'], kaart: [13.2, 61.9] },
+  krypt:     { nimi: 'Püha Mardi kirik', lyhi: 'Uks oli kinni. Väljastpoolt.', peatykk: 1, tase: [6, 7], sees: 1, teekivi: 1, naabrid: ['katkumagi', 'krypt2'], kaart: [8.9, 57] },
+  krypt2:    { nimi: 'Püha Mardi krüpt', lyhi: 'All on keegi, kes ei ole veel kaevamist lõpetanud.', peatykk: 1, tase: [7, 8], sees: 1, teekivi: 0, naabrid: ['krypt'], kaart: [6.5, 49.9], boss: 'labidamees' },
+  raba:      { nimi: 'Udusoo', lyhi: 'Astu ainult laudadele. Laudu ei ole igal pool.', peatykk: 2, tase: [8, 11], sees: 0, teekivi: 1, naabrid: ['kyla', 'uppunud', 'roosaar'], kaart: [26.3, 67.5] },
+  uppunud:   { nimi: 'Uppunud küla', lyhi: 'Katused paistavad veel välja.', peatykk: 2, tase: [11, 13], sees: 0, teekivi: 1, naabrid: ['raba', 'ussipesa', 'veski'], kaart: [33.8, 66.6] },
+  ussipesa:  { nimi: 'Ussikuninga pesa', lyhi: 'Raba kõht. Siin on soe.', peatykk: 2, tase: [13, 15], sees: 1, teekivi: 1, naabrid: ['uppunud'], kaart: [38.3, 69.8], boss: 'ussikuningas' },
+  mets:      { nimi: 'Varesemets', lyhi: 'Hundirajad on siin laiemad kui inimeste omad.', peatykk: 3, tase: [15, 18], sees: 0, teekivi: 1, naabrid: ['talud', 'hiis', 'park', 'hundikoobas'], kaart: [27.1, 55.2] },
+  hiis:      { nimi: 'Vaikne hiis', lyhi: 'Linnud istuvad okstel ega laula.', peatykk: 3, tase: [18, 20], sees: 0, teekivi: 1, naabrid: ['mets', 'juured', 'kabel'], kaart: [24.5, 48] },
+  juured:    { nimi: 'Tamme juured', lyhi: 'Maa all on rohkem puud kui maa peal.', peatykk: 3, tase: [20, 22], sees: 1, teekivi: 1, naabrid: ['hiis'], kaart: [21.2, 42.8], boss: 'suurtamm' },
+  park:      { nimi: 'Mõisapark', lyhi: 'Hekid kasvavad ise. Keegi pügab neid öösiti.', peatykk: 4, tase: [22, 25], sees: 0, teekivi: 1, naabrid: ['mets', 'mois', 'rauakoda', 'viinakook'], kaart: [36.1, 48.8] },
+  mois:      { nimi: 'Tuhamõis', lyhi: 'Igas aknas on tuli. Ükski vari ei liigu.', peatykk: 4, tase: [25, 27], sees: 1, teekivi: 1, naabrid: ['park', 'rauakoda'], kaart: [42.1, 44.7] },
+  rauakoda:  { nimi: 'Rauakoda', lyhi: 'Ahjud ei ole kolm aastat kustunud.', peatykk: 4, tase: [27, 30], sees: 1, teekivi: 1, naabrid: ['park', 'mois', 'kaevandus'], kaart: [48.5, 42], boss: 'tuhaparun' },
+  kaevandus: { nimi: 'Kaevandus', lyhi: 'Alla läks sada meest. Üles tulid lambid.', peatykk: 5, tase: [30, 33], sees: 1, teekivi: 1, naabrid: ['rauakoda', 'sulg', 'saht'], kaart: [53.3, 48.4] },
+  sulg:      { nimi: 'Seitsme pitser', lyhi: 'Uks suleti seestpoolt.', peatykk: 5, tase: [33, 36], sees: 1, teekivi: 1, naabrid: ['kaevandus', 'haud'], kaart: [51.5, 54.8] },
+  haud:      { nimi: 'Päikesehaud', lyhi: 'Siin on keegi, kes ei tea, kes ta on.', peatykk: 5, tase: [36, 38], sees: 1, teekivi: 1, naabrid: ['sulg'], kaart: [44.9, 57.8], boss: 'vanapaike' },
+  kaev:      { nimi: 'Põhjatu kaev', lyhi: 'Iga korrus mäletab mõnda teist kohta.', peatykk: 6, tase: [38, 60], sees: 1, teekivi: 0, naabrid: ['kyla'], kaart: [13.2, 72.8] },
   // väikesed lisakohad, igaühes nimega koletis
-  laev:        { nimi: 'Hukkunud laev', lyhi: 'Lastiruumis on vesi ja vaikus.', peatykk: 1, tase: [2, 3], sees: 1, teekivi: 0, lisa: 1, naabrid: ['rand'], kaart: [9, 66] },
-  kelder:      { nimi: 'Talukelder', lyhi: 'Luuk oli kinni naelutatud. Seestpoolt.', peatykk: 1, tase: [3, 4], sees: 1, teekivi: 0, lisa: 1, naabrid: ['talud'], kaart: [38, 36] },
-  roosaar:     { nimi: 'Pilliroosaar', lyhi: 'Pilliroog kahiseb ka tuuleta.', peatykk: 2, tase: [10, 11], sees: 0, teekivi: 0, lisa: 1, naabrid: ['raba'], kaart: [28, 78] },
-  veski:       { nimi: 'Vesiveski', lyhi: 'Mölder kaalus kaua. Kaalus valesti.', peatykk: 2, tase: [12, 13], sees: 1, teekivi: 0, lisa: 1, naabrid: ['uppunud'], kaart: [56, 73] },
-  hundikoobas: { nimi: 'Hundikoobas', lyhi: 'Luudel ei ole hambajälgi.', peatykk: 3, tase: [17, 18], sees: 1, teekivi: 0, lisa: 1, naabrid: ['mets'], kaart: [52, 57] },
-  kabel:       { nimi: 'Kabel', lyhi: 'Ehitatud hiie kividest.', peatykk: 3, tase: [19, 20], sees: 1, teekivi: 0, lisa: 1, naabrid: ['hiis'], kaart: [61, 25] },
-  viinakook:   { nimi: 'Viinaköök', lyhi: 'Siin aeti viina ka näljaajal.', peatykk: 4, tase: [24, 25], sees: 1, teekivi: 0, lisa: 1, naabrid: ['park'], kaart: [66, 60] },
-  saht:        { nimi: 'Varisenud šaht', lyhi: 'Siit kukkus läbi terve vahetus.', peatykk: 5, tase: [32, 33], sees: 1, teekivi: 0, lisa: 1, naabrid: ['kaevandus'], kaart: [88, 74] }
+  laev:        { nimi: 'Hukkunud laev', lyhi: 'Lastiruumis on vesi ja vaikus.', peatykk: 1, tase: [2, 3], sees: 1, teekivi: 0, lisa: 1, naabrid: ['rand'], kaart: [4.2, 91.5] },
+  kelder:      { nimi: 'Talukelder', lyhi: 'Luuk oli kinni naelutatud. Seestpoolt.', peatykk: 1, tase: [3, 4], sees: 1, teekivi: 0, lisa: 1, naabrid: ['talud'], kaart: [24.5, 62.7] },
+  roosaar:     { nimi: 'Pilliroosaar', lyhi: 'Pilliroog kahiseb ka tuuleta.', peatykk: 2, tase: [10, 11], sees: 0, teekivi: 0, lisa: 1, naabrid: ['raba'], kaart: [29.6, 76.5] },
+  veski:       { nimi: 'Vesiveski', lyhi: 'Mölder kaalus kaua. Kaalus valesti.', peatykk: 2, tase: [12, 13], sees: 1, teekivi: 0, lisa: 1, naabrid: ['uppunud'], kaart: [41.3, 64.4] },
+  hundikoobas: { nimi: 'Hundikoobas', lyhi: 'Luudel ei ole hambajälgi.', peatykk: 3, tase: [17, 18], sees: 1, teekivi: 0, lisa: 1, naabrid: ['mets'], kaart: [32, 59.3] },
+  kabel:       { nimi: 'Kabel', lyhi: 'Ehitatud hiie kividest.', peatykk: 3, tase: [19, 20], sees: 1, teekivi: 0, lisa: 1, naabrid: ['hiis'], kaart: [30.5, 42.8] },
+  viinakook:   { nimi: 'Viinaköök', lyhi: 'Siin aeti viina ka näljaajal.', peatykk: 4, tase: [24, 25], sees: 1, teekivi: 0, lisa: 1, naabrid: ['park'], kaart: [36.8, 54.8] },
+  saht:        { nimi: 'Varisenud šaht', lyhi: 'Siit kukkus läbi terve vahetus.', peatykk: 5, tase: [32, 33], sees: 1, teekivi: 0, lisa: 1, naabrid: ['kaevandus'], kaart: [62.3, 37.9] }
 };
 
 /* ---------- Kohad ----------
@@ -338,10 +338,10 @@ M.teenija = (roll, saar) => (M.TEENIJAD[saar] || M.TEENIJAD[1])[roll] || '';
 /* Kas see paik on selle kangelase mängus olemas (kaart, loendid, teejuht, väljapääs) */
 const tingimus = (K, kui) => { if (R.lugu && R.lugu.sobib) return !!R.lugu.sobib(K, kui); const l = (K && K.edu && K.edu.lipud) || {}; return [].concat(kui.on || []).every(f => l[f]) && ![].concat(kui.ei || []).some(f => l[f]); };
 /* Paiga laadimislause: teisel saarel võib see looga muutuda (M.LYHI_HILJEM, maailm2.js) */
-M.lyhi = (A, K) => { const T = M.LYHI_HILJEM, l = K && K.edu && K.edu.lipud; if (T && l) for (const id in T) if (M.alad[id] === A && l[T[id][0]]) return T[id][1]; return (A && A.lyhi) || ''; };
+M.lyhi = (A, K) => { const T = M.LYHI_HILJEM, l = K && K.edu && K.edu.lipud; if (T && l) for (const id in T) if (M.alad[id] === A && [].concat(T[id][0]).every(n => l[n])) return T[id][1]; return (A && A.lyhi) || ''; };
 M.nahtav = (K, id) => { const A = M.alad[id], kui = A && (A.kui || (A.saar > 1 ? { on: ['lopp'] } : null)); return !!A && (!kui || tingimus(K, kui)); };
 /* Kas kangelane tohib sinna minna. Teisele saarele saab siis, kui pulmakutse on loetud; kes on seal juba käinud, pääseb alati tagasi */
-M.lahti = (K, id) => { if (M.saar(id) === 1) return !!M.alad[id]; if (!M.nahtav(K, id)) return false; const E = (K && K.edu) || {}; return !(R.lugu && R.lugu.kirjad && R.lugu.kirjad.pulmakutse) || !!(E.kaidud && E.kaidud[M.SAARED[2].kodu]) || (Array.isArray(E.loetud) && E.loetud.includes('pulmakutse')); };
+M.lahti = (K, id) => { if (M.saar(id) === 1) return !!M.alad[id]; if (!M.nahtav(K, id)) return false; const E = (K && K.edu) || {}; if (M.alad[id].lahti && !M.alad[id].lahti(K)) return false; return !(R.lugu && R.lugu.kirjad && R.lugu.kirjad.pulmakutse) || !!(E.kaidud && E.kaidud[M.SAARED[2].kodu]) || (Array.isArray(E.loetud) && E.loetud.includes('pulmakutse')); };
 /* Raskus kehtib seal, mille lugu on läbi: teisel saarel on see 0, kuni lipp lopp2 puudub */
 M.raskus = (K, id) => (M.saar(id) === 1 || (K && K.edu && K.edu.lipud && K.edu.lipud.lopp2) ? (K && K.raskus) || 0 : 0);
 /* Ala tasemed [algus, lõpp] nii, nagu neid näitavad kaart ja sildid. Teine saar tõuseb kangelasega kaasa: E.saabus2 on tase, millega ta sinna esimest korda jõudis,

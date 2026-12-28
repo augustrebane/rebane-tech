@@ -28,7 +28,9 @@ const ehrRuut = (i, j) => { const k = i + '/' + j; if (!ehrRuudud.has(k)) ehrRuu
 }).catch(e => { ehrRuudud.delete(k); throw e; })); return ehrRuudud.get(k); };
 /** Tehnilised andmed lihtsamate sõnadega: „väike- või suurplokk, näiteks vaht, mull …“ on lihtsalt plokk. */
 const ehrNait = (E, k) => [...new Set((E.ehitiseTehnilisedNaitajad?.tehnilineNaitaja || []).filter(t => t.klKood === k).map(t => (t.nimetus || '').split(' (')[0].replace(/^väike- või suurplokk.*/, 'plokk').replace('elektriotseküte', 'elektriküte')).filter(t => t && t !== 'muu' && t !== 'puudub'))].slice(0, 3).join(', ');
-const ehrMark = E => { const k = (E.ehitiseEnergiamargised?.energiamargis || []).filter(q => q.energiaKlass && q.energiaValjastKp).sort((p, q) => q.energiaValjastKp.localeCompare(p.energiaValjastKp))[0]; return k ? `${k.energiaKlass.replace('ENERGIAKL_', '')} (${k.energiaValjastKp.slice(0, 4)})` : ''; };
+/** Energiamärgis kehtib kümme aastat, kui registris ei ole teist kuupäeva. */
+const margisKehtib = q => (q.energiaKehtibKuniKp || `${+q.energiaValjastKp.slice(0, 4) + 10}${q.energiaValjastKp.slice(4)}`).slice(0, 10) >= new Date().toISOString().slice(0, 10);
+const ehrMark = E => { const k = (E.ehitiseEnergiamargised?.energiamargis || []).filter(q => q.energiaKlass && q.energiaValjastKp && margisKehtib(q)).sort((p, q) => q.energiaValjastKp.localeCompare(p.energiaValjastKp))[0]; return k ? `${k.energiaKlass.replace('ENERGIAKL_', '')} (${k.energiaValjastKp.slice(0, 4)})` : ''; };
 const ehrMaja = kood => { if (!ehrMajad.has(kood)) ehrMajad.set(kood, ehrJark(async () => {
   const E = (await hangi(EHR + 'building/v3/buildingData?ehr_code=' + kood, 15000)).ehitis, A = E.ehitiseAndmed, P = E.ehitisePohiandmed, o = (A.taisaadress || '').split(', ').map(s => s.trim()), kaos = A.kaosIdPeamine || A.kaosKood || '';
   const kujud = (E.ehitiseKujud?.ruumikuju || []).map(k => k.geometry).filter(g => g?.type === 'Polygon').map(g => ({ type: 'Polygon', coordinates: g.coordinates.map(r => r.map(c => LEST.ll(c[0], c[1]))), kese: [0, 1].map(i => g.coordinates[0].reduce((s, c) => s + c[i], 0) / g.coordinates[0].length) }));
@@ -47,7 +49,7 @@ const ehrLoad = new Map(), ehrPaberid = kood => { if (!ehrLoad.has(kood)) ehrLoa
 const aastaidTagasi = n => { const d = new Date(); d.setFullYear(d.getFullYear() - n); return d.toLocaleDateString('sv-SE'); };
 async function ehrKinnitus(kood, pool) {
   const [h, p] = await Promise.all([ehrMaja(kood), ehrPaberid(kood)]); if (!h.tulekul || h.pool !== pool || p.kasutus) return null;
-  if (pool) { const a = h.algus || p.algus; return a >= aastaidTagasi(3) ? { t: 'Ehitus algas', p: a } : null; }
+  if (pool) { const a = h.algus || p.algus; return a > aastaidTagasi(0) ? { t: 'Ehitus algab', p: a, algab: true } : a >= aastaidTagasi(3) ? { t: 'Ehitus algas', p: a } : null; }
   const [t, a] = p.luba ? ['Ehitusluba anti', p.luba] : p.teatis ? ['Ehitusteatis esitati', p.teatis] : ['Ehitusluba taotleti', p.taotlus]; return a >= aastaidTagasi(2) ? { t, p: a } : null;
 }
 const lestis = g => (g.type === 'Polygon' ? g.coordinates : g.coordinates.flat()).map(r => r.map(c => LEST.xy(c[0], c[1]))), ringes = (R, x, y) => { let on = false; for (const P of R) for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) on = !on; return on; };
@@ -77,7 +79,13 @@ const ehrLink = kood => `https://livekluster.ehr.ee/ui/ehr/v1/building/${kood}`;
 
 /* Planeeringud */
 const tallinnas = b => b[2] > 24.5 && b[0] < 24.95 && b[3] > 59.33 && b[1] < 59.6;
-/** Tallinna register: planeeringud, mis on alles tegemisel. Ilma kastita kõik. */
-const TPR = b => 'https://gis.tallinn.ee/arcgis/rest/services/detailplaneeringud/Detailplaneeringute_alad_TPR/FeatureServer/0/query?' + new URLSearchParams({ where: "tyyp='menetletav'", outFields: 'objectid,nimetus,seisundi_nimi,seisundi_kp,eesmark,alustamiseaeg,lopetamiseaeg,avliik_nimi,link_sum_andmetele', outSR: 4326, geometryPrecision: 5, f: 'geojson', ...(b ? { geometry: b.map(v => v.toFixed(5)).join(), geometryType: 'esriGeometryEnvelope', inSR: 4326, spatialRel: 'esriSpatialRelIntersects' } : {}) });
+/** Tallinna register: vaikimisi planeeringud, mis on alles tegemisel. Ilma kastita kõik. */
+const TPR = (b, tyyp = 'menetletav') => 'https://gis.tallinn.ee/arcgis/rest/services/detailplaneeringud/Detailplaneeringute_alad_TPR/FeatureServer/0/query?' + new URLSearchParams({ where: `tyyp='${tyyp}'`, outFields: 'objectid,regnr,nimetus,seisundi_nimi,seisundi_kp,eesmark,alustamiseaeg,lopetamiseaeg,avliik_nimi,link_sum_andmetele', outSR: 4326, geometryPrecision: 5, f: 'geojson', ...(b ? { geometry: b.map(v => v.toFixed(5)).join(), geometryType: 'esriGeometryEnvelope', inSR: 4326, spatialRel: 'esriSpatialRelIntersects' } : {}) });
+/** Kehtivad planeeringud. Tallinna omad võtame linna registrist: riigi kihis on neist ainult pool ja mõni on juba kehtetu. Riigi kihist (`Pl`) jääb neile ainult kehtestamise päev. */
+async function kehtivadPlaanid(b, Pl) {
+  Pl = Pl.filter(f => f.geometry && !/^Planeering või selle osa on kehtetuks/.test(f.properties.planseis_vaste || '')); if (!tallinnas(b)) return { Pl };
+  const nr = f => `${f.properties.planviide} ${f.properties.plank_url}`.match(/tpr\.tallinn\.ee\S*?(DP\d+)/)?.[1], paev = new Map(Pl.map(f => [nr(f), f.properties.kehtestkp])), muu = Pl.filter(f => !nr(f));
+  try { return { Pl: [...muu, ...(await hangi(TPR(b, 'kehtiv'), 20000)).features.filter(f => f.geometry).map(f => { const p = f.properties; return { geometry: f.geometry, properties: { sys_id: 't' + p.objectid, plannim: p.nimetus, planeesm: p.eesmark, plank_url: p.link_sum_andmetele, osa: /^Osaliselt/.test(p.seisundi_nimi), kehtestkp: paev.get(p.regnr) || (p.seisundi_nimi === 'Kehtestatud' ? (p.seisundi_kp || '').split('.').reverse().join('-') : '') } }; })] }; } catch (e) { console.warn(e); return { Pl: muu, viga: true }; }
+}
 /** Kas punkt (L-EST97) on ala sees; ala nurgad on kraadides. */
 const alaSees = (g, x, y) => { let on = false; for (const r of g.type === 'Polygon' ? g.coordinates : g.type === 'MultiPolygon' ? g.coordinates.flat() : []) { const P = r.map(c => LEST.xy(c[0], c[1])); for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > y !== P[j][1] > y && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) on = !on; } return on; };
