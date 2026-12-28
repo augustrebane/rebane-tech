@@ -117,4 +117,5 @@ def main():
     print(len(nimed), 'objekti,', sum(1 for L in ruudud.values() for q in L if q[8]), 'looga,', len(ruudud), 'ruutu')
 
 
-main()
+if __name__ == '__main__':
+    main()
