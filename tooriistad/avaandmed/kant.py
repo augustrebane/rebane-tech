@@ -29,10 +29,9 @@ def lae(u, fail='', aeg=120):
     return b
 
 
-def peatused(malu=''):
-    z = zipfile.ZipFile(io.BytesIO(lae(GTFS, malu and os.path.join(malu, 'gtfs.zip')))); read = lambda n: csv.DictReader(io.TextIOWrapper(z.open(n), 'utf-8-sig'))
-    # Tavaline kolmapäev koolivaheajata: võtame järgmise nelja nädala kolmapäevadest selle, kus on kõige rohkem reise
-    tana = datetime.date.today(); K = [tana + datetime.timedelta(days=(2 - tana.weekday()) % 7 + 7 * i) for i in range(5)]
+def toopaev(z):
+    """Tavaline kolmapäev koolivaheajata: järgmise nelja nädala kolmapäevadest see, kus on kõige rohkem reise, ja selle päeva teenused."""
+    read = lambda n: csv.DictReader(io.TextIOWrapper(z.open(n), 'utf-8-sig')); tana = datetime.date.today(); K = [tana + datetime.timedelta(days=(2 - tana.weekday()) % 7 + 7 * i) for i in range(5)]
     paevad = {d.strftime('%Y%m%d'): set() for d in K}
     for r in read('calendar.txt'):
         if r['wednesday'] == '1':
@@ -41,8 +40,14 @@ def peatused(malu=''):
     if 'calendar_dates.txt' in z.namelist():
         for r in read('calendar_dates.txt'):
             if r['date'] in paevad: (paevad[r['date']].add if r['exception_type'] == '1' else paevad[r['date']].discard)(r['service_id'])
+    reis = collections.Counter(r['service_id'] for r in read('trips.txt')); paev = max(paevad, key=lambda d: sum(reis[s] for s in paevad[d])); return paev, paevad[paev]
+
+
+def peatused(malu=''):
+    z = zipfile.ZipFile(io.BytesIO(lae(GTFS, malu and os.path.join(malu, 'gtfs.zip')))); read = lambda n: csv.DictReader(io.TextIOWrapper(z.open(n), 'utf-8-sig'))
+    paev, teenused = toopaev(z)
     liin = {r['route_id']: (r['route_short_name'].strip(), {'0': 't', '2': 'r', '4': 'l', '11': 'b', '800': 'b', '900': 't', '109': 'r', '1000': 'l'}.get(r['route_type'], 'b')) for r in read('routes.txt')}
-    reis = [(r['trip_id'], r['service_id'], r['route_id']) for r in read('trips.txt')]; paev = max(paevad, key=lambda d: sum(s in paevad[d] for _, s, _ in reis)); T = {t: liin[l] for t, s, l in reis if s in paevad[paev] and l in liin}
+    T = {r['trip_id']: liin[r['route_id']] for r in read('trips.txt') if r['service_id'] in teenused and r['route_id'] in liin}
     N = collections.Counter(); LI = collections.defaultdict(set); TY = collections.defaultdict(set)
     rd = csv.reader(io.TextIOWrapper(z.open('stop_times.txt'), 'utf-8-sig')); pea = next(rd); a, b, c = pea.index('trip_id'), pea.index('stop_id'), pea.index('pickup_type') if 'pickup_type' in pea else -1
     for r in rd:

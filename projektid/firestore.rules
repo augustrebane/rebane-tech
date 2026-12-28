@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Omanik: ainult see Google'i konto. Kõik muu on vaikimisi kinni.
+    function omanik() {
+      return request.auth != null && request.auth.token.email == 'OMANIKU_EPOST' && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function mina(uid) { return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true; }
+    match /{koik=**} { allow read, write: if omanik(); }
+    // Lukus lehed: igaüks saab küsida ligipääsu ja näha ainult oma taotluse seisu
+    match /taotlused/{id} {
+      allow get: if request.auth != null && id.matches('[a-z]+_.+') && mina(id.split('_')[1]);
+      allow create: if mina(request.resource.data.uid) && id == request.resource.data.leht + '_' + request.auth.uid
+        && request.resource.data.leht is string && request.resource.data.leht.matches('[a-z]{3,20}') && exists(/databases/$(db)/documents/votmed/$(request.resource.data.leht))
+        && request.resource.data.keys().hasOnly(['uid', 'leht', 'nimi', 'epost', 'aeg', 'seis'])
+        && request.resource.data.epost == request.auth.token.email && request.resource.data.seis == 'ootab'
+        && request.resource.data.nimi is string && request.resource.data.nimi.size() <= 80 && request.resource.data.aeg == request.time;
+    }
+    // Lukus lehe võti: ainult sellele, kelle taotluse omanik on lubanud
+    match /votmed/{leht} {
+      allow get: if request.auth != null && request.auth.token.email_verified == true
+        && get(/databases/$(db)/documents/taotlused/$(leht + '_' + request.auth.uid)).data.seis == 'lubatud';
+    }
+  }
+}

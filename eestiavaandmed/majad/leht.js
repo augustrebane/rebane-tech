@@ -1,34 +1,38 @@
 // Kui vana on su kodukant: majade kujud ja kasutusele võtmise aastad tulevad otse Maa- ja Ruumiameti hoonete kihist, mis on seotud ehitisregistriga
-const KIHT = 'etak_tuletis:etak_ehr_hooned', VALJAD = 'ehr_gid,esmane_kasutus,taisaadress,kaos_nimetus_peamine,korgus_m,max_korruste_arv,seisund,shape';
+const VALJAD = 'ehr_gid,esmane_kasutus,taisaadress,kaos_nimetus_peamine,korgus_m,max_korruste_arv,seisund,shape';
 const R = 1000, ALGUS = 1850, TANA = new Date().getFullYear(), DX = .0125, DY = .0065, LAHI = 13.7, KALLE = 50; // ruut on umbes 730 × 730 m
 /* Tulevik on liuguril tänasest paremal. Valmimise aastat register ei tea, seepärast on seal kaks sammu: ehitamisel ja plaanis. */
-const LOPP = TANA + 50, SAMM = [0, TANA + 8, TANA + 28], TULEB = ['', '#35dba2', '#c4f7ff'], TULEKUL = ['', 'ehitamisel', 'plaanis'], UUS = 121300000; // EHR kood umbes aastast 2021: vanemad lõpetamata kirjed on enamasti ammu valmis majad
+const LOPP = TANA + 50, SAMM = [0, TANA + 8, TANA + 28], TULEB = ['', '#35dba2', '#c4f7ff'], TULEKUL = ['', 'ehitamisel', 'plaanis'];
 const NAIDE = { t: 'Tartu kesklinn', x: 659560, y: 6473530, naide: true };
-/* Üks järjestatud skaala: vanem on heledam ja soojem, uuem tumedam ja sinisem, et vahet näeks ka värvipime */
-const SKAALA = [[1880, '#fff0a8'], [1910, '#ffcb5c'], [1930, '#ff9d4d'], [1950, '#f7707a'], [1970, '#d661bb'], [1990, '#ab6ae8'], [2020, '#4f66e0']], HALL = '#414a78', MAAPIND = '#141a3c';
+const HALL = '#414a78', MAAPIND = '#141a3c';
 const VARV = ['interpolate', ['linear'], ['get', 'y'], ...SKAALA.flat()];
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), varvus = y => { const i = SKAALA.findIndex(s => s[0] >= y); if (i < 1) return i ? SKAALA.at(-1)[1] : SKAALA[0][1]; const [a, p] = SKAALA[i - 1], [b, q] = SKAALA[i], f = (y - a) / (b - a), P = rgb(p), Q = rgb(q); return `rgb(${P.map((v, k) => Math.round(v + (Q[k] - v) * f))})`; };
-let m, siin, nool, riba, kirjuta = () => {}, taide = {}, aeg = TANA, ruumis = true, katkes = false, jrk = 0, seis = null;
+let m, siin, nool, riba, kirjuta = () => {}, aeg = TANA, ruumis = true, katkes = false, jrk = 0, seis = null;
 const ruudud = new Map(), majad = new Map(), arvud = (n, uks, mitu) => `${nf(n)} ${n === 1 ? uks : mitu}`;
 const hash = () => { if (siin.naide) { if (location.hash) history.replaceState(null, '', location.pathname); } else history.replaceState(null, '', '#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), ...(kasitsi && aeg !== TANA ? [aeg > TANA ? 2100 : aeg] : [])].join('|'))); };
 
 /* Andmed ruutude kaupa: iga ruut on eraldi allikas, nii ei pea kaarti liigutades varasemaid maju uuesti arvutama */
-/** Sama aasta kümnetel naabritel tähendab, et register täideti korraga, mitte et kõik valmisid samal aastal (nimekiri: taide.json). */
-const taideAasta = (y, o) => !!(taide[o[1]]?.includes(y) || taide[o[1] + '|' + o[2]]?.includes(y));
-const NIMED = [[/kolme või enama korteriga/i, 'Kortermaja'], [/^Kahe korteriga/, 'Kahe korteriga maja'], [/^Üksikelamu/, 'Eramu'], [/abihoone$/, 'Abihoone'], [/^Kirik/, 'Kirik või palvemaja'], [/^Suvila/, 'Suvila']];
-const liigiNimi = t => { t = (t || '').replace(/^\d+ /, '').split(' (')[0]; const n = NIMED.find(r => r[0].test(t)); if (n) return n[1]; t = t.replace(/^Muu /, ''); return t && t[0].toUpperCase() + t.slice(1); };
 function loeMaja(f, q) {
   const id = +String(f.id).split('.').pop(), p = f.properties, g = f.geometry; if (!g || majad.has(id) || !p.korgus_m && /Kavand|Püstit/.test(p.seisund || '') && !(parseInt(p.ehr_gid) >= UUS)) return null; // ammu pooleli jäänud kirje
   const o = (p.taisaadress || '').split(', '), r = +p.esmane_kasutus, reg = r >= 1200 && r <= TANA ? r : 0, kahtlane = !!reg && taideAasta(reg, o), tulev = !reg && parseInt(p.ehr_gid) >= UUS ? /Püstit/.test(p.seisund || '') ? 1 : /Kavand/.test(p.seisund || '') ? 2 : 0 : 0, K = (g.type === 'Polygon' ? g.coordinates : g.coordinates[0])[0]; let lo = 0, la = 0; for (const c of K) { lo += c[0]; la += c[1]; }
-  const [x, y] = LEST.xy(lo / K.length, la / K.length), v = { id, q, x, y, reg, kahtlane, a: kahtlane ? 0 : reg, tulev, abi: /abihoone/.test(p.kaos_nimetus_peamine || ''), alates: tulev ? SAMM[tulev] : kahtlane ? 0 : reg, olemas: !tulev || !!p.korgus_m, t: o.at(-1) || 'Aadress puudub', liik: liigiNimi(p.kaos_nimetus_peamine), ehr: !!p.ehr_gid, n: 0 };
+  const [x, y] = LEST.xy(lo / K.length, la / K.length), v = { id, q, x, y, kood: parseInt(p.ehr_gid) || 0, reg, kahtlane, a: kahtlane ? 0 : reg, tulev, abi: /abihoone/.test(p.kaos_nimetus_peamine || ''), alates: tulev ? SAMM[tulev] : kahtlane ? 0 : reg, olemas: !tulev || !!p.korgus_m, t: o.at(-1) || 'Aadress puudub', liik: liigiNimi(p.kaos_nimetus_peamine), ehr: !!p.ehr_gid, n: 0 };
   majad.set(id, v); return { type: 'Feature', id, properties: { y: v.a, t: tulev, e: tulev && p.korgus_m || 0, k: tulev ? Math.max(p.korgus_m || 0, (p.max_korruste_arv || 1) * 3.2) : p.korgus_m || 4 }, geometry: g };
+}
+/* Ehitisregistrist need tulevased majad, mida hoonete kihis veel ei ole: kiht saab maja alles siis, kui see on kaardile joonistatud */
+const tulevad = new Map(); let tulevJrk = 0;
+/** `k`: ristkülik L-EST97 meetrites. */
+async function laeTulevad(k) {
+  const L = (await ehrTulemas(...k, kood => tulevad.has(kood))).filter(t => !tulevad.has(t.kood)); if (!L.length) return; const on = new Set([...majad.values()].filter(v => !v.ehrist && (v.tulev || v.reg)).map(v => v.kood)), q = { k: 'e' + ++tulevJrk, i: 0, j: 0, id: 'e' + tulevJrk, ehrist: true, majad: [] };
+  q.F = L.filter(t => !on.has(t.kood)).map(t => {
+    const id = t.kood, x = t.kujud.reduce((s, g) => s + g.kese[0], 0) / t.kujud.length, y = t.kujud.reduce((s, g) => s + g.kese[1], 0) / t.kujud.length, tulev = t.pool ? 1 : 2, v = { id, q, x, y, kood: id, ehrist: true, reg: 0, kahtlane: false, a: 0, tulev, abi: t.abi, alates: SAMM[tulev], olemas: false, t: t.t, liik: t.n, ehr: true, n: 0 };
+    tulevad.set(id, v); majad.set(id, v); q.majad.push(v); return { type: 'Feature', id, properties: { y: 0, t: tulev, e: 0, k: t.h || (t.k || 1) * 3.2 }, geometry: { type: 'MultiPolygon', coordinates: t.kujud.map(g => g.coordinates) } };
+  }); if (!q.F.length) return; ruudud.set(q.k, q); if (m) kaardile(q);
 }
 const voti = (i, j) => i + '/' + j;
 function laeRuut(i, j) {
   const k = voti(i, j); let q = ruudud.get(k); if (q) return q.ootab;
   q = { k, i, j, id: 'r' + k }; ruudud.set(k, q); laeb(1);
   q.ootab = (async () => {
-    const b = [i * DX, j * DY, (i + 1) * DX, (j + 1) * DY]; let F; try { F = await jarjekord(() => wfs(KIHT, b, { propertyName: VALJAD, count: 5000 }, 25000)); } catch (e) { ruudud.delete(k); throw e; } finally { laeb(-1); }
+    const b = [i * DX, j * DY, (i + 1) * DX, (j + 1) * DY]; let F; try { F = await jarjekord(() => wfs(HOONED, b, { propertyName: VALJAD, count: 5000 }, 25000)); } catch (e) { ruudud.delete(k); throw e; } finally { laeb(-1); }
     q.F = F.map(f => loeMaja(f, q)).filter(Boolean); q.majad = q.F.map(f => majad.get(f.id)); if (m) kaardile(q);
   })(); return q.ootab;
 }
@@ -38,14 +42,15 @@ const ruuduLoend = (b, sobib = () => true) => { const L = []; for (let i = Math.
 /** Ruudud, mida koha 1 km ring puudutab. */
 const ringiRuudud = k => { const [a, b] = LEST.ll(k.x - R, k.y - R), [c, d] = LEST.ll(k.x + R, k.y + R); return ruuduLoend([a, b, c, d], (i, j) => { const [x0, y0] = LEST.xy(i * DX, j * DY), [x1, y1] = LEST.xy((i + 1) * DX, (j + 1) * DY); return Math.hypot(Math.max(x0 - k.x, 0, k.x - x1), Math.max(y0 - k.y, 0, k.y - y1)) < R + 15; }); };
 async function laeVaade() {
-  if (!m || m.getZoom() < LAHI) return; const b = m.getBounds(), v = varu(0), W = m.getContainer(), nw = m.unproject([v.left, 0]), se = m.unproject([W.clientWidth, W.clientHeight - (lai.matches ? 0 : v.bottom - 40)]);
+  if (!m || m.getZoom() < LAHI) return; if (aeg > TANA) { const v = varu(0), W = m.getContainer(), a = LEST.xy(...m.unproject([v.left, W.clientHeight - (lai.matches ? 0 : v.bottom - 40)]).toArray()), c = LEST.xy(...m.unproject([W.clientWidth, W.clientHeight * .25]).toArray()); if ((c[0] - a[0]) * (c[1] - a[1]) < 8e6) laeTulevad([a[0], a[1], c[0], c[1]]).catch(console.warn); }
+  const b = m.getBounds(), v = varu(0), W = m.getContainer(), nw = m.unproject([v.left, 0]), se = m.unproject([W.clientWidth, W.clientHeight - (lai.matches ? 0 : v.bottom - 40)]);
   const L = ruuduLoend([Math.max(b.getWest(), nw.lng), Math.max(b.getSouth(), se.lat), se.lng, nw.lat]).slice(0, lai.matches ? 24 : 16).filter(([i, j]) => !ruudud.has(voti(i, j))); if (!L.length) return;
   const T = await Promise.allSettled(L.map(q => laeRuut(...q))); if (T.some(t => t.status === 'rejected') && !katkes) teade('Osa maju jäi laadimata. Liiguta kaarti, et proovida uuesti.'); korista();
 }
 /** Kaugemad ruudud lähevad minema, et telefoni mälu täis ei saaks. */
 function korista() {
   if (majad.size < 30000) return; const c = m.getCenter(), hoia = new Set(ringiRuudud(siin).map(q => voti(...q)));
-  for (const q of [...ruudud.values()].filter(q => q.F && !hoia.has(q.k)).sort((p, q) => Math.hypot(q.i * DX - c.lng, q.j * DY - c.lat) - Math.hypot(p.i * DX - c.lng, p.j * DY - c.lat))) { if (majad.size < 20000) break; for (const l of KIHID) if (m.getLayer(q.id + l)) m.removeLayer(q.id + l); if (m.getSource(q.id)) m.removeSource(q.id); for (const v of q.majad) { majad.delete(v.id); elus.delete(v); } ruudud.delete(q.k); }
+  for (const q of [...ruudud.values()].filter(q => q.F && !q.ehrist && !hoia.has(q.k)).sort((p, q) => Math.hypot(q.i * DX - c.lng, q.j * DY - c.lat) - Math.hypot(p.i * DX - c.lng, p.j * DY - c.lat))) { if (majad.size < 20000) break; for (const l of KIHID) if (m.getLayer(q.id + l)) m.removeLayer(q.id + l); if (m.getSource(q.id)) m.removeSource(q.id); for (const v of q.majad) { majad.delete(v.id); elus.delete(v); } ruudud.delete(q.k); }
 }
 
 /* Kaart: iga maja nähtavus on eraldi olek, nii et aega liigutades muutuvad ainult need majad, mis parajasti lisanduvad */
@@ -121,7 +126,8 @@ const piir = v => { const f = m.querySourceFeatures(v.q.id, { filter: ['==', ['i
 async function koht2(k, { lend = true } = {}) {
   siin = k; seis = null; katkes = false; const nr = ++jrk; hash(); naita(); document.querySelector('.sisu').scrollTop = 0; margi(lend);
   try { await Promise.all(ringiRuudud(k).map(q => laeRuut(...q))); } catch (e) { if (nr !== jrk) return; console.warn(e); katkes = true; return naita(); }
-  if (nr !== jrk) return; seis = kokku(k); naita(); return true;
+  if (nr !== jrk) return; seis = kokku(k); naita();
+  laeTulevad([k.x - R, k.y - R, k.x + R, k.y + R]).then(() => { if (nr === jrk) { const s = document.querySelector('.sisu'), y = s.scrollTop; seis = kokku(k); naita(); s.scrollTop = y; } }, console.warn); return true;
 }
 /** Uue koha juures kasvab kodukant algusest tänaseni ja sealt tulevikku. Kes ise liugurit puudutab, selle eest aega ei liiguta. */
 let algab = false, kasitsi = false; // kasitsi: aja valis inimene, siis läheb see ka lingile
@@ -142,7 +148,7 @@ function ruumi(on) { ruumis = on; for (const q of ruudud.values()) if (m.getSour
   $('ajad').style.setProperty('--tana', (TANA - ALGUS) / (LOPP - ALGUS)); let hashiks; riba = ajariba({ min: ALGUS, max: LOPP, puhkab: TANA, v: aeg, nimi: 'Aasta', tekst: v => v > TANA ? v < SAMM[2] ? 'Ehitamisel' : 'Plaanis' : `${v}. aasta`, margid: [[ALGUS, ALGUS], [1900, 1900], [1950, 1950], [TANA, 'täna'], [LOPP, 'tulevik']], mangi: 13, muutus: t => {
     if (!riba?.kaib() && t > TANA - 2 && t < TANA + 6) t = TANA; // sõrmega on tänast muidu raske tabada
     if (t > TANA && riba?.kaib() && seis && !seis.tulemas.length) return riba.sea(TANA); // siia pole midagi tulemas: jääme tänasesse
-    ajas(t); paised(); hele(); clearTimeout(hashiks); hashiks = setTimeout(hash, 400); } });
+    ajas(t); paised(); hele(); if (t > TANA && !riba?.kaib()) laeVaade(); clearTimeout(hashiks); hashiks = setTimeout(hash, 400); } });
   $('ajad').querySelector('.rada').insertAdjacentHTML('afterbegin', '<span id="tulbad" class="tulbad" role="img" aria-label="Majade arv kümnendite kaupa"></span>');
   { const T = $('tulbad'), sea = e => { const r = T.getBoundingClientRect(); riba.sea(Math.round(ALGUS + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (LOPP - ALGUS))); }; T.addEventListener('pointerdown', e => { e.stopPropagation(); T.setPointerCapture(e.pointerId); sea(e); }); T.addEventListener('pointermove', e => { if (T.hasPointerCapture(e.pointerId)) sea(e); }); }
   for (const n of ['pointerdown', 'keydown']) $('ajad').addEventListener(n, e => { algab = false; kasitsi = !e.target.closest('.mangi'); }, true);
@@ -164,7 +170,7 @@ function ruumi(on) { ruumis = on; for (const q of ruudud.values()) if (m.getSour
 })();
 /** Maja kaardil selles punktis: nähtavad kihid, tulevased majad välja arvatud. */
 function kohaMaja(p, r) {
-  const L = []; for (const q of ruudud.values()) if (m.getLayer(q.id + 'h')) L.push(...(ruumis ? [q.id + 'k'] : [q.id + 'v', q.id + 'h'])); if (!L.length) return null;
+  const L = []; for (const q of ruudud.values()) if (m.getLayer(q.id + 'h')) L.push(...(ruumis ? [q.id + 'k'] : [q.id + 't', q.id + 'v', q.id + 'h'])); if (!L.length) return null;
   const leia = p => m.queryRenderedFeatures(p, { layers: L }).map(f => majad.get(f.id)).filter(v => v && (v.tulev ? v.olemas || v.alates <= aeg : !v.a || v.a <= aeg)), otse = leia(p)[0]; if (otse || !r) return otse; // täpselt sõrme all, muidu lähim
   const [x, y] = LEST.xy(...m.unproject(p).toArray()); return leia([[p.x - r, p.y - r], [p.x + r, p.y + r]]).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
 }

@@ -112,7 +112,13 @@ async function looKaart(keskel, suum, asukoht, oo) {
     k.firstChild.addEventListener('click', () => leiaMind());
     m.addControl({ onAdd: () => k, onRemove: () => k.remove() }, 'top-right');
   }
-  await new Promise(r => m.once('style.load', r)); return m;
+  await new Promise(r => m.once('style.load', r)); viited(m); return m;
+}
+/** Kaardi allikad tõmbuvad viie sekundi pärast või kaarti liigutades väikeseks nupuks. Nii lubab ka OpenStreetMapi juhis; päris ära neid peita ei tohi. */
+function viited(m) {
+  const e = document.querySelector('.viited'); if (!e) return; const t = document.createElement('span'), b = document.createElement('button'), kokku = on => { clearTimeout(aeg); e.classList.toggle('kokku', on); b.setAttribute('aria-expanded', !on); }; let aeg;
+  t.append(...e.childNodes); b.type = 'button'; b.textContent = 'i'; b.title = 'Map sources'; b.setAttribute('aria-label', 'Map sources'); e.append(t, b);
+  b.addEventListener('click', () => kokku(!e.classList.contains('kokku'))); m.on('movestart', v => { if (v.originalEvent) kokku(true); }); m.on('click', () => kokku(true)); aeg = setTimeout(kokku, 5000, true);
 }
 const SIHIK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
 const meeles = { v(k) { try { return localStorage.getItem(k); } catch { return 'keelatud'; } }, sea(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* salvestus keelatud */ } } };
