@@ -37,6 +37,7 @@ LEHED = [
     ('saared', 'Saared'),
     ('parand', 'Pärand'),
     ('rahvastik', 'Eesti arvudes'),
+    ('palgakodu', 'Aastapalga kodu'),
     ('laadimine', 'Auto laadimine'),
     ('elekter', 'Elektri hind'),
     ('eksam', 'Sõidueksam'),
@@ -54,7 +55,7 @@ LEHED = [
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
-    'kodu': 'vanad majad rahvastik tulevik kula koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
+    'kodu': 'vanad majad palgakodu tulevik kula koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
     'tulevik': 'kodu majad hanked koolitee vaade vanad', 'majad': 'kodu vanad paike parand kula vanapilt',
     'paike': 'kodu majad vaade oo tulevik elekter', 'fotod': 'vanad vanapilt kosmos maapind kodu muistne',
     'maasees': 'maapind vesi varinad kodu muistne vaade', 'maapind': 'maasees vaade matk muistne fotod varinad',
@@ -66,9 +67,9 @@ SEOTUD = {k: v.split() for k, v in {
     'meri': 'laevad suplus saared vrakid tuletornid aike', 'matk': 'loomad linnud muistne moisad suplus maapind',
     'laevad': 'meri vrakid tuletornid saared kosmos linnud', 'linnud': 'loomad matk saared oo laevad suplus',
     'suplus': 'vesi meri saared matk laevad koolitee', 'saared': 'tuletornid meri laevad vrakid suplus linnud',
-    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'rahvastik': 'kodu nimed majad tulevik koolitee hanked', 'laadimine': 'elekter eksam hanked koolitee kodu matk',
-    'elekter': 'laadimine hanked paike aike vesi kodu', 'eksam': 'laadimine koolitee loomad hanked elekter kodu',
-    'hanked': 'tulevik elekter eksam laadimine rahvastik parand', 'muistne': 'parand moisad kula vabadussoda maapind matk',
+    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'rahvastik': 'palgakodu kodu nimed majad tulevik koolitee', 'palgakodu': 'rahvastik kodu majad tulevik elekter koolitee', 'laadimine': 'elekter eksam hanked koolitee kodu matk',
+    'elekter': 'laadimine palgakodu paike aike vesi hanked', 'eksam': 'laadimine koolitee loomad hanked elekter kodu',
+    'hanked': 'tulevik elekter eksam laadimine rahvastik palgakodu', 'muistne': 'parand moisad kula vabadussoda maapind matk',
     'moisad': 'parand kula muistne vanapilt raudteed nimed', 'raudteed': 'vanad vanapilt vabadussoda moisad ajaleht kula',
     'vabadussoda': 'ajaleht raudteed vrakid muistne parand nimed', 'vrakid': 'tuletornid laevad meri vabadussoda saared varinad',
     'tuletornid': 'vrakid saared laevad meri vaade parand', 'varinad': 'maasees maapind aike ajaleht vrakid synnipaev',

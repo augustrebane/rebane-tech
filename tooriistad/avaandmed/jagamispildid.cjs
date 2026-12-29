@@ -13,7 +13,7 @@ const L = {
   vanad: ['Vanad kaardid aastast 1900 tänaseni', 'Maps from 1900 to today'],
   tulevik: ['Uued majad, planeeringud ja suured ehitused', 'New houses, plans and big projects'],
   majad: ['Vaata, kuidas su kant maja maja haaval kasvas', 'See how your area grew house by house'],
-  paike: ['Majade varjud igal päeval ja kellaajal', 'Shadows of buildings on any day, at any time'],
+  paike: ['Majade ja puude varjud igal päeval', 'Shadows of buildings and trees on any day'],
   fotod: ['Aerofotod aastast 1939 tänaseni', 'Aerial photos from 1939 to today'],
   maasees: ['Kaeva läbi miljonite aastate vanuste kihtide', 'Dig through layers millions of years old'],
   maapind: ['Kraatrid, linnused ja kaevikud ilma metsata', 'Craters, hillforts and trenches without the forest'],
@@ -45,6 +45,7 @@ const L = {
   saared: ['Suured, nimetud ja kadunud saared', 'Large, unnamed and lost islands'],
   parand: ['Vanad talud, ohvrikivid ja metsavendade punkrid', 'Farms, sacred stones and bunkers'],
   rahvastik: ['Palk, töötus, haridus ja korteri hind Eesti valdades', 'Pay, unemployment, education and flat prices'],
+  palgakodu: ['Sinu vald ja Tallinn samas mõõtkavas', 'Your municipality and Tallinn at the same scale'],
   elekter: ['Elektri börsihind täna ja homme', 'The market price today and tomorrow'],
   laadimine: ['Elektriauto laadijad ja hinnad kogu Eestis', 'Chargers and prices across Estonia'],
   eksam: ['Sõidueksamid büroode ja autokoolide kaupa', 'Driving tests by office and school'],
@@ -70,7 +71,7 @@ const V = {
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {
-  ajaleht: [1100, 355, 30], eksam: [1340, 240, 0], elekter: [1160, 400, 0], hanked: [1230, 310, 25], nimed: [1400, 205, 105], synnipaev: [1200, 300, 150], vanapilt: [1500, 160, 0], virmalised: [2000, -160, 0],
+  ajaleht: [1100, 355, 30], eksam: [1340, 240, 0], elekter: [1160, 400, 0], palgakodu: [1500, 100, 105], hanked: [1230, 310, 25], nimed: [1400, 205, 105], synnipaev: [1200, 300, 150], vanapilt: [1500, 160, 0], virmalised: [2000, -160, 0],
 };
 // Esilehe lai kast: kaart üle kogu laiuse, tähtis koht keskel ülal ja tekst all. LAI = ainult see, mis erineb jagamispildist; LJ = kaardita lehe joonise laius, vasak serv ja ülemine serv
 const LAIUS = { px: 1200, py: 630, ruum: { left: 0, top: 0, right: 0, bottom: 330 } }, LAI = { kodu: { c: [26.727, 58.3778], z: 14.9, koht: [659300, 6474000] }, tulevik: { c: [24.752, 59.4245], z: 12.9 }, muistne: { c: [25.3, 59], z: 6.9 }, laadimine: { c: [24.74, 59.42], z: 10.3 }, meri: { c: [23.1, 58.75], z: 7.4 }, kosmos: { c: [24.9, 58.9], z: 6.9 } };

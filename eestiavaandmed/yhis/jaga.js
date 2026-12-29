@@ -19,13 +19,14 @@
     loomad: () => leia('.rohk.rebane p strong', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.rohk') : x),
     virmalised: () => leia('#info .fakt b', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.fakt') : x),
     synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && document.body.dataset.valitud ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
+    palgakodu: () => leia('#lause', /^(.+aastapalgaga.+)$/, t => t),
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Minu kodu lähedal on maa all ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
       if (!nyyd?.sook || !$('lisa')) return null; const n = kilomeetris(nyyd.sook), p = kilomeetris(nyyd.pood), kaugel = nyyd.pood[0];
       return [n > 1 ? `Minu kodust kilomeetri raadiuses on ${mitu(n, 'söögikoht', 'söögikohta')} ja ${mitu(p, 'toidupood', 'toidupoodi')}.` : `Minu kodust on lähima toidupoeni ${vm(kaugel.d)}.`, $('lisa')];
     },
   };
-  const VABA = ['kosmos', 'synnipaev']; // siin ei sõltu leid kohast
+  const VABA = ['kosmos', 'synnipaev', 'palgakodu']; // siin ei sõltu leid kohast
   function leid() {
     const l = Object.keys(LEIUD).find(k => NIMI.contains(k)), h = oma(); if (!h && !VABA.some(k => NIMI.contains(k))) return null;
     let r = null; try { r = l ? LEIUD[l]() : suur(); } catch { /* leht alles laadib */ } if (!r?.[0] || r[0].length > 130 || /…$/.test(r[0])) return null;
@@ -33,7 +34,7 @@
     const koht = h && h[0].split(',')[0].trim(); return koht && koht.length > 2 && r[0].includes(koht) ? null : r; // aadress ei tohi pildile jõuda
   }
   /** Link ilma kohata. Kuupäev (satelliidipilt, äikesepäev) jääb alles, sest see ei ütle inimese kohta midagi. */
-  const link = (kohaga, koik) => { const o = kohaga && oma(); if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
+  const link = (kohaga, koik) => { const o = kohaga && oma(); if (NIMI.contains('palgakodu') && !koik) return LEHT + location.hash; /* leius on valla nimi nagunii sees */ if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
   const pilt = s => new Promise((ok, ei) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ei; i.src = YHIS + s; });
   /** Pilt 1080 × 1350: öötaevas, leid suurelt, mets ja rebane, all küsimus lugejale. */
   async function joonista(tekst, koik) {

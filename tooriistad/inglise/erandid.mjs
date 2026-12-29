@@ -408,7 +408,20 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["jutuke = x => x[2]", "jutuke = x => x[3]"],
   ],
   [AVA + 'rahvastik/leht.js']: [
-    ["`${R.indexOf(i) + 1}. kohal ${R.length}-st`", "`${R.indexOf(i) + 1} of ${R.length}`"], ["<small>Eestis ${arv(q, e)}</small>", "<small>Estonia: ${arv(q, e)}</small>"], ["`${MAAK[D.mk[i]]} maakond, ${nf", "`${MAAK[D.mk[i]]} County, ${nf"], ["<h3>${m} maakond</h3>", "<h3>${m} County</h3>"], ["pikk: MAAK[D.mk[i]] + ' maakond'", "pikk: MAAK[D.mk[i]] + ' County'"],
+    ["`${R.indexOf(i) + 1}. kohal ${R.length}-st`", "`${R.indexOf(i) + 1} of ${R.length}`"], ["<small>Eestis ${arv(q, e)}</small>", "<small>Estonia: ${arv(q, e)}</small>"], ["`${MAAK[D.mk[i]]} maakond, ${nf", "`${MAAK[D.mk[i]]} County, ${nf"],
+  ],
+  [AVA + 'yhis/vallad.js']: [
+    ["<h3>${m} maakond</h3>", "<h3>${m} County</h3>"], ["pikk: MAAK[D.mk[i]] + ' maakond'", "pikk: MAAK[D.mk[i]] + ' County'"],
+  ],
+  [AVA + 'palgakodu/leht.js']: [
+    ["i < 0 ? 'Eesti' : D.ov[i];", "i < 0 ? 'Estonia' : D.ov[i];"], ["i < 0 ? 'Eestis' : { Tallinn: 'Tallinnas', 'Tartu linn': 'Tartus' }[D.ov[i]] || D.ov[i].replace(/ vald$/, ' vallas').replace(/ linn$/, ' linnas')", "'in ' + (i < 0 ? 'Estonia' : D.ov[i].replace(/ linn$/, ''))"],
+    ["`${suur(kus(minu))} müüdi <i>liiga vähe kortereid</i>, et hinda näidata`", "`Too <i>few flats</i> were sold ${kus(minu)} to show a price`"],
+    ["`${suur(kus(minu))} saab aastapalgaga ${minu < 0 ? 'keskmiselt ' : ''}<i>${m2(b)} korterit</i>`", "`${suur(kus(minu))} one year’s pay buys <i>${m2(b)} of a flat</i>${minu < 0 ? ' on average' : ''}`"],
+    ["`${suur(kus(minu))} saab aastapalgaga <i>${korda(q)}\u00a0korda suurema korteri</i> kui ${kus(teine)}`", "`${suur(kus(minu))} one year’s pay buys a flat <i>${korda(q)}\u00a0times the size</i> of one ${kus(teine)}`"],
+    ["`${suur(kus(minu))} saab aastapalgaga <i>${korda(1 / q)}\u00a0korda väiksema korteri</i> kui ${kus(teine)}`", "`${suur(kus(minu))} one year’s pay buys a flat <i>${korda(1 / q)}\u00a0times smaller</i> than ${kus(teine)}`"],
+    ["`${suur(kus(minu))} saab aastapalgaga <i>umbes sama suure korteri</i> nagu ${kus(teine)}`", "`${suur(kus(minu))} one year’s pay buys a flat of <i>about the same size</i> as ${kus(teine)}`"],
+    ["[`Korter ${KORTER}\u00a0m²`,", "[`${KORTER}\u00a0m² flat`,"], ["`${esc(D.ov[minu])}: ${koht}. kohal ${R.length}-st`", "`${esc(D.ov[minu])}: ${koht} of ${R.length}`"],
+    ["`<p class=\"mut\">Puudu on ${puudu} valda, kus müüdi aastaga alla kümne korteri: ${", "`<p class=\"mut\">Not shown: ${puudu} municipalities where fewer than ten flats were sold in a year: ${"],
   ],
   [AVA + 'nimed/leht.js']: [
     ["'jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis', 'juulis', 'augustis', 'septembris', 'oktoobris', 'novembris', 'detsembris'", "'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'"],
