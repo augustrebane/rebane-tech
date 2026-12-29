@@ -292,6 +292,8 @@ function ava(i, keri) {
 seoVaated = {
   /** Kas graafikute jaoks on piisavalt arve: vähemalt kaks ööpäeva. */
   valmis(T) { if (!T?.vaated || !T.alates) return false; if (T.aeg !== votaAndmed.aeg) { votaAndmed(T); votaAndmed.aeg = T.aeg; } return N >= VAHIM && P.length > 0; },
+  /** Avalehe kastidele: tänased ja eilsed külastused tundide kaupa, tänased lehed ja allikad. */
+  tana() { const a = (D - 1) * 24, o = kokku(a, N), reas = (R, n) => R.filter(r => r[1]).sort((x, y) => y[1] - x[1]).slice(0, n); return { pere: rida(a, N, 1).map(x => x.k), eile: ESIM <= a - 24 ? rida(a - 24, a, 1).map(x => x.k) : null, lehed: reas(o.p.map((n, i) => [P[i][0], n]), 5), allikad: reas(o.s.map((n, i) => [S[i][0], n]), 4) }; },
   naita(e, voti) {
     if (!$('.sakid', e)) { e.innerHTML = `<nav class="sakid" role="tablist" aria-label="SEO vaated">${K.map((k, i) => `<button type="button" role="tab" id="s-${k.id}" aria-controls="seovaade"><b>${i + 1}</b>${k.nimi}</button>`).join('')}</nav><section id="seovaade" role="tabpanel"></section><div id="seolisa"></div><p class="vmut seomark">Loetud on ainult need, kes lubasid, seega käib lehel tegelikult rohkem inimesi. Google’i arvud jõuavad siia mõne tunniga ja tänane arv kasvab veel.${stat?.tunnid?.peidetud ? ' Väga väikseid arve Google vahel ei näita.' : ''}</p>`; votme = '';
       const nav = $('.sakid', e); $$('button', nav).forEach((b, i) => b.onclick = () => ava(i, true)); nav.onkeydown = x => { const d = { ArrowRight: 1, ArrowLeft: -1 }[x.key]; if (d) { x.preventDefault(); ava((SEIS + d + K.length) % K.length, true); $$('button', nav)[SEIS].focus(); } }; }
