@@ -4,7 +4,7 @@
 const REPO = 'https://api.github.com/repos/augustrebane/rebane-tech/', TOORES = 'https://raw.githubusercontent.com/augustrebane/rebane-tech/avaandmed/', KASITSI = 'https://github.com/augustrebane/rebane-tech/actions/workflows/avaandmed.yml', TUND = 36e5, KEHTIB = 9e5;
 const SAGEDUS = { tund: [2.5 * TUND, 'peaks iga tund'], paev: [36 * TUND, 'peaks iga päev'], nadal: [8.5 * 24 * TUND, 'peaks kord nädalas'] };
 const ANDMED = [['rannailm', 'Vee temperatuur ja tuul', 'tund'], ['elekter', 'Elektri hind', 'paev'], ['hanked', 'Riigihanked', 'paev'], ['suplus', 'Supluskohad', 'paev'], ['aike', 'Äike', 'paev'], ['liinid', 'Bussid ja rongid', 'nadal'], ['kodu', 'Teenused kodu ümber', 'nadal'], ['hind', 'Kodude hinnad', 'nadal'], ['rahvastik', 'Omavalitsuste võrdlus', 'nadal'], ['vargus', 'Vargused', 'nadal'], ['onnetus', 'Liiklusõnnetused', 'nadal'], ['kool', 'Koolid', 'nadal'], ['tulevik', 'Planeeringud ja raied', 'nadal'], ['laadimine', 'Laadimiskohad', 'nadal'], ['vesi', 'Kraanivesi', 'nadal'], ['varju', 'Varjumiskohad', 'nadal'], ['eksam', 'Sõidueksam', 'nadal']];
-let avalik = { aeg: 0 }, laeb = null, koikAndmed = false; try { const x = JSON.parse(sessionStorage.getItem('haldus-seis')); if (x?.versioon === 2 && x.aeg <= Date.now()) avalik = x; } catch { /* sakis ei ole midagi */ }
+let avalik = { aeg: 0 }, laeb = null, koikAndmed = false; try { const x = JSON.parse(sessionStorage.getItem('haldus-seis')); if (x?.versioon === 3 && x.aeg <= Date.now()) avalik = x; } catch { /* sakis ei ole midagi */ }
 
 const json = (u, o) => fetch(u, { cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(15000), ...o }).then(r => r.ok ? r.json() : Promise.reject(Error(r.status)));
 /** Iga leht eesti ja inglise keeles: kas server annab lehe kätte. Kas kaart seal sees töötab, sellest räägivad külastajate vead. */
@@ -13,15 +13,18 @@ async function kontrolliLehti() {
   const yks = async () => { while (i < J.length) { const a = J[i++], proov = () => fetch(a, { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false); if (!await proov() && !await proov()) katki.push(a); } };
   await Promise.all(Array.from({ length: 8 }, yks)); return { n: J.length, katki };
 }
-/** Harud, kus valmis muudatused ootavad avaldamist: mis on seal, aga ei ole veel lehel. */
+/** Harud, kus midagi ootab avaldamist: iga haru kohta üks rida viimase muudatuse nimega. Loevad erinevad failid, mitte sammud, sest avaldatud töö jääb haru ajalukku alles. */
 const HARUD = ['toolaud', 'arendus'], muudatus = c => ({ id: c.sha, t: Date.parse(c.commit.committer.date), m: c.commit.message.split('\n')[0] });
-const ootavad = () => Promise.all(HARUD.map(h => json(REPO + 'compare/main...' + h).then(d => d.commits.filter(c => c.parents.length < 2).map(c => ({ ...muudatus(c), h })), e => { if (e.message !== '404') throw e; return []; }))).then(R => R.flat().sort((a, b) => b.t - a.t));
+const ootavad = () => Promise.all(HARUD.map(async h => {
+  const d = await json(REPO + `compare/main...${h}?per_page=1`).catch(e => { if (e.message !== '404') throw e; }), n = d?.files?.length; if (!n) return [];
+  const v = (await json(REPO + `commits?sha=${h}&per_page=10`)).find(c => c.parents.length < 2); return v ? [{ ...muudatus(v), h, n }] : [];
+})).then(R => R.flat().sort((a, b) => b.t - a.t));
 const talletaSeis = () => { try { sessionStorage.setItem('haldus-seis', JSON.stringify(avalik)); } catch { /* jääb ainult mällu */ } };
 /** Küsib avaliku seisu uuesti, kui see on vanem kui 15 minutit. */
 function varskenda(kohe) {
   if (laeb || !kohe && Date.now() - avalik.aeg < KEHTIB) { if (!laeb && !kordusAeg) kontrolliUuesti(); return laeb; }
   const osad = { seis: json(TOORES + 'seis.json?' + Date.now()), jooksud: json(REPO + 'actions/workflows/avaandmed.yml/runs?branch=main&per_page=60').then(d => d.workflow_runs.map(r => ({ t: Date.parse(r.created_at), ok: r.conclusion, kaib: r.status !== 'completed' }))), muudatused: json(REPO + 'commits?sha=main&per_page=100').then(d => d.filter(c => c.parents.length < 2).map(muudatus)), ootel: ootavad(), mang: json(REPO + 'commits?sha=main&path=taevaraud&per_page=8').then(d => d.map(muudatus)), kell: json(REPO + 'actions/workflows/kell.yml/runs?per_page=1').then(d => { const r = d.workflow_runs[0]; return { t: r ? Date.parse(r.created_at) : 0, ootab: !!r && r.status !== 'completed', ok: r?.conclusion || '' }; }), teenused: kontrolliTeenuseid(), avaldus: json(REPO + 'actions/runs?branch=main&event=dynamic&per_page=1').then(d => d.workflow_runs[0] && { t: Date.parse(d.workflow_runs[0].updated_at), ok: d.workflow_runs[0].conclusion, kaib: d.workflow_runs[0].status !== 'completed' }), lehed: kontrolliLehti() };
-  return laeb = Promise.allSettled(Object.entries(osad).map(async ([k, l]) => [k, await l])).then(R => { const uus = { aeg: Date.now(), versioon: 2 }; Object.keys(osad).forEach((k, i) => { uus[k] = R[i].status === 'fulfilled' ? R[i].value[1] : null; if (!uus[k]) console.warn(k, R[i].reason); }); avalik = uus; laeb = null; talletaSeis(); naita(); kontrolliUuesti(); });
+  return laeb = Promise.allSettled(Object.entries(osad).map(async ([k, l]) => [k, await l])).then(R => { const uus = { aeg: Date.now(), versioon: 3 }; Object.keys(osad).forEach((k, i) => { uus[k] = R[i].status === 'fulfilled' ? R[i].value[1] : null; if (!uus[k]) console.warn(k, R[i].reason); }); if (uus.ootel) uus.ootel = uus.ootel.filter(w => !uus.muudatused?.some(m => m.m === w.m)); avalik = uus; laeb = null; talletaSeis(); naita(); kontrolliUuesti(); });
 }
 
 /** Iga andmeosa: {nimi, korras, vana, viga, jutt}. Hilinejad ees. */
