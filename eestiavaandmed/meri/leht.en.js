@@ -91,15 +91,15 @@ const sea = (t, { liug = true } = {}) => { L = Math.max(-SKAALA.all, Math.min(SK
 /** Sujuv liikumine uue tasemeni liuguri skaalal, et väike ja suur muutus oleksid ühtlased. */
 const mine = (t, ms = 1500) => new Promise(ok => { cancelAnimationFrame(kaib); if (rahulik.matches) { sea(t); return ok(); } const a = asend(L), b = asend(t), t0 = performance.now(), samm = n => { const f = Math.min(1, (n - t0) / ms), e = f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2; sea(f < 1 ? tase(a + (b - a) * e) : t); if (f < 1) kaib = requestAnimationFrame(samm); else ok(); }; kaib = requestAnimationFrame(samm); });
 async function vali(k, { suum = 13, lend = true } = {}) {
-  siin = k; lugu = ''; nool?.remove(); nool = null; naita(); hash(); if (!m) return; const [lon, lat] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y);
-  nool = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, Math.max(suum, Math.min(16, m.getZoom())));
+  siin = k; lugu = ''; nool?.remove(); nool = null; naita(); hash(); const [lon, lat] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y);
+  if (m) nool = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (m && lend) lenda(m, k.x, k.y, Math.max(suum, Math.min(16, m.getZoom())));
   try { const h = await kohaKorgus(lon, lat); if (siin === k) { k.k = h; naita(); } } catch { teade('Could not get the height of this place right now. Try again soon.'); }
 }
 
 (async () => {
   $('linnad').innerHTML = LINNAD.map(([n, , , k], i) => `<button type="button" data-i="${i}"><b>${n}</b><span>${k} m</span></button>`).join(''); $('naited').innerHTML = LOOD.map((k, i) => `<button type="button" data-i="${i}">${k[0]}</button>`).join('');
   $('naited').onclick = e => { const k = LOOD[e.target.dataset.i]; if (!k) return; siin = null; nool?.remove(); nool = null; kirjuta(''); lugu = k[5]; const [x, y] = LEST.xy(k[1], k[2]); all(k[4]); document.querySelector('.sisu').scrollTop = 0; if (m) lenda(m, x, y, k[3]); mine(k[4]).then(kohal0); };
-  $('linnad').onclick = e => { const k = LINNAD[e.target.closest('[data-i]')?.dataset.i]; if (!k || !m) return; lugu = ''; const [x, y] = LEST.xy(k[1], k[2]); all(k[3] + 1); lenda(m, x, y, 11.5); mine(k[3] + 1).then(kohal0); };
+  $('linnad').onclick = e => { const k = LINNAD[e.target.closest('[data-i]')?.dataset.i]; if (!k) return; lugu = ''; const [x, y] = LEST.xy(k[1], k[2]); all(k[3] + 1); if (m) lenda(m, x, y, 11.5); mine(k[3] + 1).then(kohal0); };
   const s = $('liugur'); s.addEventListener('input', () => { cancelAnimationFrame(kaib); lugu = ''; const p = +s.value; sea(Math.abs(p) < .04 ? 0 : tase(p), { liug: false }); }); s.addEventListener('change', hash);
   s.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key]; if (!d) return; e.preventDefault(); cancelAnimationFrame(kaib); lugu = ''; sea(Math.round(L) + d); hash(); });
   for (const b of $('ajad').lastElementChild.children) b.style.left = `calc(16px + (100% - 32px) * ${((asend(+b.dataset.t) + 1) / 2).toFixed(4)})`;
@@ -110,7 +110,7 @@ async function vali(k, { suum = 13, lend = true } = {}) {
   const [t, x, y, h] = decodeURIComponent(location.hash.slice(1)).split('|'), algus = h !== undefined && isFinite(+h) ? +h : null; let koht0;
   if (+x && +y) { oma = true; koht0 = { t: t || 'Place on the map', x: +x, y: +y }; kirjuta(koht0.t); } else meenuta(k => { oma = true; koht0 = k; kirjuta(k.t); });
   if (algus !== null) L = Math.max(-SKAALA.all, Math.min(SKAALA.yles, algus)); sea(L); leheKoht(1);
-  const kaart = await avaKaart({ asukoht: siit, keskel: koht0 ? LEST.ll(koht0.x, koht0.y) : [25.2, 58.75], suum: koht0 ? 13 : 6.4 }); kaart.setMinZoom(4.8); kaart.setMaxBounds([[12, 51], [38, 65]]);
+  const kaart = await avaKaart({ asukoht: siit, keskel: koht0 ? LEST.ll(koht0.x, koht0.y) : [25.2, 58.75], suum: koht0 ? 13 : 6.4 }).catch(e => { if (koht0 && !siin) vali(koht0); throw e; }); kaart.setMinZoom(4.8); kaart.setMaxBounds([[12, 51], [38, 65]]);
   const v = varu(10); if (koht0) kaart.jumpTo({ center: LEST.ll(koht0.x, koht0.y), zoom: 13, padding: varu(20) }); else kaart.fitBounds([[21.6, 57.5], [28.3, 59.75]], { padding: v, duration: 0 });
   // (järve läbipaistvus .99: täiesti katvad pinnad joonistab kaart enne maad ja need jääksid selle alla)
   // Kaardi enda metsad ja pargid ära, teed ja majad jäävad vee alla paistma; järved on maa peal, meri nende kohal
