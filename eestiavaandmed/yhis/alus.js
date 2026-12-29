@@ -2,8 +2,9 @@
 // Pärast avaldamist võib brauseril olla osa faile vanad: siis on mõni nimi puudu või topelt. Laeme lehe ühe korra uuesti, enne kui külastaja jõuab midagi teha
 { const sega = t => { if (!/is not defined|can't find variable|already been declared|duplicate variable|redeclaration of|is not a function/i.test(t) || window.laebUuesti || performance.now() > 2e4 || navigator.onLine === false) return; try { const enne = +sessionStorage.getItem('sega') || 0; if (Date.now() - enne < 6e5) return; sessionStorage.setItem('sega', Date.now()); } catch { return; } window.laebUuesti = true; location.reload(); };
   addEventListener('error', e => { if (e.message && e.filename?.startsWith(location.origin)) sega(e.message); }); addEventListener('unhandledrejection', e => { if (String(e.reason?.stack).includes(location.origin)) sega(String(e.reason.message)); }); }
-// Vanem iPhone ei tunne neid kahte käsku
+// Vanem brauser ei tunne neid kolme käsku
 AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+URL.canParse ??= u => { try { return !!new URL(u); } catch { return false; } };
 AbortSignal.any ??= L => { const c = new AbortController(), katki = () => c.abort(); for (const s of L) if (s.aborted) katki(); else s.addEventListener('abort', katki, { once: true }); return c.signal; };
 // Poolik link (jagamisel lõigati lõpp ära) ei tohi lehte peatada
 try { decodeURIComponent(location.hash); } catch { let h = location.hash.replace(/(%[0-9a-f]{0,2})+$/i, ''); try { decodeURIComponent(h); } catch { h = ''; } history.replaceState(null, '', location.pathname + location.search + h); }
