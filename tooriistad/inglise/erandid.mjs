@@ -398,6 +398,9 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["Foto: <a href=\"https://commons", "Photo: <a href=\"https://commons"],
     ["jutuke = x => x[2]", "jutuke = x => x[3]"],
   ],
+  [AVA + 'rahvastik/leht.js']: [
+    ["`${R.indexOf(i) + 1}. kohal ${R.length}-st`", "`${R.indexOf(i) + 1} of ${R.length}`"], ["<small>Eestis ${arv(q, e)}</small>", "<small>Estonia: ${arv(q, e)}</small>"], ["`${MAAK[D.mk[i]]} maakond, ${nf", "`${MAAK[D.mk[i]]} County, ${nf"], ["pikk: MAAK[D.mk[i]] + ' maakond'", "pikk: MAAK[D.mk[i]] + ' County'"],
+  ],
   [AVA + 'nimed/leht.js']: [
     ["'jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis', 'juulis', 'augustis', 'septembris', 'oktoobris', 'novembris', 'detsembris'", "'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'"],
     ["${m === 1 ? 'mees' : 'meest'}`", "${m === 1 ? 'man' : 'men'}`"],

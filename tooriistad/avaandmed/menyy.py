@@ -33,6 +33,7 @@ LEHED = [
     ('suplus', 'Supluskohad', '<path d="M2 15.5c2.5 0 2.5-1.5 5-1.5s2.5 1.5 5 1.5 2.5-1.5 5-1.5 2.5 1.5 5 1.5V18c-2.5 0-2.5-1.5-5-1.5S14.5 18 12 18s-2.5-1.5-5-1.5S4.5 18 2 18zM2 20c2.5 0 2.5-1.5 5-1.5S9.5 20 12 20s2.5-1.5 5-1.5 2.5 1.5 5 1.5v2.3c-2.5 0-2.5-1.5-5-1.5s-2.5 1.5-5 1.5-2.5-1.5-5-1.5-2.5 1.5-5 1.5zM4.5 12.6l5-3.6-2.4-2.3 5-3 1.2 2-2.4 1.4 5.3 5.3c-1.7 0-2.3 1-4.2 1-2.2 0-2.6-1.5-5-1.5-1.1 0-1.8.3-2.5.7z"/><circle cx="17.5" cy="7.8" r="2.4"/>'),
     ('saared', 'Saared', '<path d="M2 19c2.5 0 2.5-1.5 5-1.5s2.5 1.5 5 1.5 2.5-1.5 5-1.5 2.5 1.5 5 1.5v2.5c-2.5 0-2.5-1.5-5-1.5s-2.5 1.5-5 1.5-2.5-1.5-5-1.5-2.5 1.5-5 1.5zM3.5 16.200C5.5 12.600 8.300 11 11 10.700L11 7.5H6.800L12 1.5l5.200 6H13v3.200c2.900.3 5.600 2 7.5 5.5-1.200-.3-1.900-.9-3.5-.9-2.5 0-2.5 1.5-5 1.5S9.5 15.300 7 15.300c-1.600 0-2.300.6-3.5.9z"/>'),
     ('parand', 'Pärand', '<path d="M4.3 5.7 5.9 4.1 12 10.2l6.1-6.1 1.6 1.6-6 6h-3.4zM9.7 13h4.6l2.2 9h-9z"/>'),
+    ('rahvastik', 'Eesti arvudes', '<path d="M7.500 3.500a3.200 3.200 0 1 1 0 6.400 3.200 3.200 0 0 1 0-6.400zm9 0a3.200 3.200 0 1 1 0 6.400 3.200 3.200 0 0 1 0-6.400zM2 20v-3.800a4.700 4.700 0 0 1 4.700-4.700h1.600a4.700 4.700 0 0 1 3 1.100V20zm10.700 0v-7.400a4.700 4.700 0 0 1 3-1.100h1.600a4.700 4.700 0 0 1 4.700 4.700V20z"/>'),
     ('laadimine', 'Auto laadimine', '<path fill-rule="evenodd" d="M5 3h8a2 2 0 0 1 2 2v7h1a2 2 0 0 1 2 2v3.5a1 1 0 0 0 2 0V10.300l-2.700-2.700 1.300-1.300 2.900 2.900A1.700 1.700 0 0 1 22 10.400v7.100a3 3 0 0 1-6 0V14h-1v7H3V5a2 2 0 0 1 2-2zm5.300 3L5.700 12.300h2.700L7.600 17l4.700-6.300H9.600z"/>'),
     ('elekter', 'Elektri hind', '<path d="M13.5 2 4 13.8h6.2L9 22l10-12.3h-6.7z"/>'),
     ('eksam', 'Sõidueksam', '<path fill-rule="evenodd" d="M4 11l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5a2 2 0 0 1 1 2v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 1-2zm2 0h12l-1-4H7z"/>'),
@@ -50,7 +51,7 @@ LEHED = [
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
-    'kodu': 'vanad majad maasees tulevik kula koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
+    'kodu': 'vanad majad rahvastik tulevik kula koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
     'tulevik': 'kodu majad hanked koolitee vaade vanad', 'majad': 'kodu vanad paike parand kula vanapilt',
     'paike': 'kodu majad vaade oo tulevik elekter', 'fotod': 'vanad vanapilt kosmos maapind kodu muistne',
     'maasees': 'maapind vesi varinad kodu muistne vaade', 'maapind': 'maasees vaade matk muistne fotod varinad',
@@ -62,13 +63,13 @@ SEOTUD = {k: v.split() for k, v in {
     'meri': 'laevad suplus saared vrakid tuletornid aike', 'matk': 'loomad linnud muistne moisad suplus maapind',
     'laevad': 'meri vrakid tuletornid saared kosmos linnud', 'linnud': 'loomad matk saared oo laevad suplus',
     'suplus': 'vesi meri saared matk laevad koolitee', 'saared': 'tuletornid meri laevad vrakid suplus linnud',
-    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'laadimine': 'elekter eksam hanked koolitee kodu matk',
+    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'rahvastik': 'kodu nimed majad tulevik koolitee hanked', 'laadimine': 'elekter eksam hanked koolitee kodu matk',
     'elekter': 'laadimine hanked paike aike vesi kodu', 'eksam': 'laadimine koolitee loomad hanked elekter kodu',
-    'hanked': 'tulevik elekter eksam laadimine koolitee parand', 'muistne': 'parand moisad kula vabadussoda maapind matk',
+    'hanked': 'tulevik elekter eksam laadimine rahvastik parand', 'muistne': 'parand moisad kula vabadussoda maapind matk',
     'moisad': 'parand kula muistne vanapilt raudteed nimed', 'raudteed': 'vanad vanapilt vabadussoda moisad ajaleht kula',
     'vabadussoda': 'ajaleht raudteed vrakid muistne parand nimed', 'vrakid': 'tuletornid laevad meri vabadussoda saared varinad',
     'tuletornid': 'vrakid saared laevad meri vaade parand', 'varinad': 'maasees maapind aike ajaleht vrakid synnipaev',
-    'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula synnipaev ajaleht vabadussoda moisad vanapilt',
+    'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula synnipaev ajaleht rahvastik moisad vanapilt',
     'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad',
 }.items()}
 KORD = {k: (k, n, p) for k, n, p in LEHED}

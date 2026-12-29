@@ -18,6 +18,7 @@ const L = {
   muistne: ['Who lived here before us?', 'Hillforts, stone graves and Stone Age villages'], moisad: ['Which manor was here?', 'Manors and their old German names'], vrakid: ['Which ships lie on the seabed?', 'Submarines, warships and sailing ships'],
   vabadussoda: ['Where were battles fought?', 'War of Independence sites 1918–1920'], tuletornid: ['Which lighthouse is nearest?', 'How old and how tall it is'], varinad: ['When did Estonia shake?', 'Earthquakes and meteorite craters'],
   raudteed: ['Where did trains once run?', 'Lost lines, stations and bridges'], vanapilt: ['What did this place look like?', 'An old photo and the same place now'], nimed: ['How many share your name?', 'Where they live and how old they are'],
+  rahvastik: ['What goes hand in hand?', 'Pay, unemployment, education and flat prices across Estonia'],
   ajaleht: ['What was in the paper that day?', 'Pick a day and open an old newspaper'],
 };
 (async () => {
