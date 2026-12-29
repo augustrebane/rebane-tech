@@ -1,7 +1,7 @@
 // Üks koht läbi aja: kaardid ja fotod tulevad Maa- ja Ruumiameti avalikust teenusest, iga vaate kohta üks pilt korraga.
 const WMS = 'https://kaart.maaamet.ee/wms/ajalooline?', VAHIM = 11.4; // sellest kaugemal ei ole vana kaart enam loetav
 const AJAD = [
-  { a: '1900', n: 'Tsaariaja kaart', kihid: 'kolmeverstakaart,kaheverstakaart,yheverstakaart', info: 'yheverstakaart_info', vahe: '1894–1922', t: 'Verstakaart. Nimed on vene keeles ja vanas kirjaviisis, mustad kastikesed on talud.' },
+  { a: '1900', n: 'Tsaariaja kaart', kihid: 'kolmeverstakaart,kaheverstakaart,yheverstakaart', info: 'yheverstakaart_info', vahe: '1866–1922', t: 'Verstakaart. Nimed on vene keeles ja vanas kirjaviisis, mustad kastikesed on talud.' },
   { a: '1935', n: 'Eesti Vabariigi kaart', kihid: 'ew_200T,ew_50T,ew_25T', info: 'ew_50T_info,ew_25T_info', vahe: '1923–1939', t: 'Talude nimed on siin eesti keeles. Kus täpset kaarti ei jõutud teha, näed üldisemat ja uduseks suurendatud kaarti.' },
   { a: '1950', n: 'Nõukogude kaart, varasem', kihid: 'nltopo_vanem_50T,nltopo_vanem_25T', info: 'nltopo_vanem_50T_info,nltopo_vanem_25T_info', vahe: 'esimesed sõjajärgsed aastakümned', t: 'Sõjajärgne maastik. Nimed on vene keeles.' },
   { a: '1980', n: 'Nõukogude kaart, hilisem', kihid: 'nltopo_uuem_50T,nltopo_uuem_25T', info: 'nltopo_uuem_50T_info,nltopo_uuem_25T_info', vahe: '1970.–1980. aastad', t: 'Uued linnaosad, kolhoosikeskused ja suured põllud. Nimed on vene keeles.' },
@@ -62,7 +62,7 @@ async function tekst() {
   const A = AJAD[aeg]; for (const kast of ['#ajad', '#ajapildid']) document.querySelectorAll(kast + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === aeg)); $('liugur').setAttribute('aria-valuetext', `${A.a}, ${A.n}`);
   $('ajanimi').textContent = A.n; $('ajalugu').textContent = A.t; $('aasta').textContent = A.vahe ? `Aeg: ${A.vahe}.` : ''; const nr = ++infoNr; if (!A.info || !siin) return;
   const [x, y] = [siin.x, siin.y].map(Math.round), k = A.info;
-  try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 50, y - 50, x + 50, y + 50].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = `Selle koha kaardileht on aastast ${a}.`; } catch { /* jääb üldine aeg */ }
+  try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 50, y - 50, x + 50, y + 50].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = (A.a === '1900' ? 'Selle koha täpsem kaardileht on aastast ' : 'Selle koha kaardileht on aastast ') + a + '.'; } catch { /* jääb üldine aeg */ }
 }
 /** Väikesed pildid samast kohast igal ajal. Tulevad ükshaaval, et suur kaart ei jääks nende taha ootama. */
 let pildiNr = 0, pildiKoht, ootaja; function ajapildid(k) {

@@ -1,9 +1,11 @@
 // Avaandmete lehtede jagamispildid (1200 × 630): eesti jagamine.jpg ja inglise jagamine.en.jpg.
-// Joonis on lehe pilt.svg (kaaned.py), pealkiri tuleb avaandmete loendi plaadilt, alapealkiri on siin.
-// Kasutus: node tooriistad/avaandmed/jagamispildid.cjs [leht …]   (vajab playwrighti)
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const R = path.join(__dirname, '../../'), A = R + 'eestiavaandmed/', loe = f => fs.readFileSync(f, 'utf8'), css = loe(A + 'yhis/stiil.css');
-const D = f => `data:${f.endsWith('svg') ? 'image/svg+xml' : 'font/woff2'};base64,` + fs.readFileSync(f).toString('base64');
+// Paremal on lehe päris kaart, vasakul kumab sama kaart lehe värvi alt läbi. Kaardita lehtedel on Eesti kaardi peal lehe joonis (pilt.svg).
+// Pealkiri tuleb avaandmete loendi plaadilt, alapealkiri on siin.
+// Kasutus: node tooriistad/avaandmed/jagamispildid.cjs [--uued] [leht …]   (vajab playwrighti ja võrku)
+// Pildistatud kaardid jäävad ajutisse kausta alles, --uued pildistab need uuesti. Kaardid võtavad umbes kaks minutit, pildid mõne sekundi.
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
+const R = path.join(__dirname, '../../'), A = R + 'eestiavaandmed/', KAUST = path.join(os.tmpdir(), 'rebane-jagamispildid'), loe = f => fs.readFileSync(f, 'utf8'), css = loe(A + 'yhis/stiil.css');
+const LIIK = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 // Alapealkirjades ei ole arve, mis iga päev muutuvad: pilt jääb vanaks
 const L = {
   kodu: ['Hinnad, transport, poed ja turvalisus', 'Prices, transport, shops and safety'],
@@ -47,28 +49,80 @@ const L = {
   eksam: ['Sõidueksamid büroode ja autokoolide kaupa', 'Driving tests by office and school'],
   hanked: ['Avatud riigihanked väikeettevõttele', 'Open public tenders in Estonia'],
 };
-// Nende joonis täidab juba terve pildi või on servani mõõdus, seda ei suurenda
-const TAIS = ['ajaleht', 'hanked', 'vanad', 'vanapilt', 'fotod', 'nimed', 'elekter', 'kosmos'];
+/** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
+const rahvastik = () => {
+  const J = f => JSON.parse(loe(A + f)), d = J('andmed/rahvastik.json'), p = J('rahvastik/piirid.json'), H = d.t.haridus.v, R = [...H].sort((a, b) => a - b), C = [[36, 48, 108], [56, 82, 156], [88, 124, 200], [136, 170, 228], [190, 212, 244], [240, 246, 255]];
+  const varv = v => { const u = Math.min(.9999, R.indexOf(v) / (R.length - 1)) * 5, i = Math.floor(u); return `rgb(${C[i].map((a, k) => Math.round(a + (C[i + 1][k] - a) * (u - i)))})`; }, joon = q => q.map(r => { let x = 0, y = 0, s = ''; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; s += (i ? 'L' : 'M') + x + ' ' + (2700 - y); } return s + 'z'; }).join('');
+  return `<svg viewBox="-3150 -840 7230 3796" width="1200" height="630"><rect x="-4000" y="-2000" width="9000" height="9000" fill="#232356"/><g transform="translate(0 34)" fill="#10143a">${d.ov.map(n => `<path d="${joon(p.k[n])}"/>`).join('')}</g><g stroke="#1b2256" stroke-width="7">${d.ov.map((n, i) => `<path d="${joon(p.k[n])}" fill="${varv(H[i])}"/>`).join('')}</g><path d="${joon(p.harju)}" fill="none" stroke="#ff9a5c" stroke-width="26" stroke-linejoin="round"/></svg>`;
+};
+// Kaardi vaade: keskpunkt [pikkus, laius] ja suum. Keskpunkt satub pildi parempoolse osa keskele. koht: 1 = lehel on valitud avalik näidisaadress, siit: täpsem aadress, p ja s: kalle ja pööre, eel: mida teha enne pildistamist, foto: pildista avatud fotot, joon: võrdluse joone koht, svg: kaart joonistatakse siin
+const EESTI = [25.3, 58.75], O = 'OpenStreetMap', MRA = 'Maa- ja Ruumiamet, ' + O;
+const V = {
+  muistne: { c: EESTI, z: 6.9 }, moisad: { c: EESTI, z: 6.9 }, parand: { c: EESTI, z: 6.9 }, raudteed: { c: EESTI, z: 7 }, vabadussoda: { c: EESTI, z: 6.9 },
+  vrakid: { c: [23.9, 59.1], z: 7.2 }, tuletornid: { c: [23.6, 58.85], z: 7 }, varinad: { c: [24.4, 58.8], z: 6.7 }, saared: { c: [22.8, 58.55], z: 8 }, suplus: { c: [25.2, 58.8], z: 7.1 }, vesi: { c: EESTI, z: 7.1 }, laadimine: { c: [24.64, 59.41], z: 10.2 },
+  loomad: { c: [25.2, 58.9], z: 7, a: O + ', GBIF' }, linnud: { c: [25.2, 58.9], z: 7, a: O + ', GBIF' }, maasees: { c: EESTI, z: 7, a: 'Keskkonnaagentuur, ' + O }, tulevik: { c: [24.752, 59.43], z: 13, siit: 'tulevik/#Tallinn|542900|6587500', a: MRA }, matk: { c: [25.8, 59.5], z: 9.4, a: 'RMK, ' + O },
+  meri: { c: [23.4, 58.9], z: 7.4 }, aike: { c: [24.87, 58.62], z: 6.95, siit: 'aike/#|||2019-06-13', a: 'Soome Ilmateenistus, ' + O }, laevad: { c: [24.6, 59.65], z: 8, a: 'Fintraffic, ' + O }, kosmos: { c: [24.6, 58.8], z: 7, a: 'NASA, ' + O }, oo: { c: [23.85, 59.1], z: 7.2, a: 'NASA, ' + O },
+  kula: { c: [25.88, 59.585], z: 11, siit: 'kula/#Käsmu|608900|6608400' }, kodu: { c: [26.6885, 58.3642], z: 13.9, koht: 1 }, koolitee: { c: [26.6935, 58.3638], z: 14.05, koht: 1 }, majad: { c: [26.7235, 58.3798], z: 14.9, p: 48, s: 8, koht: 1, a: MRA }, fotod: { c: [26.728, 58.379], z: 14.8, siit: 'fotod/#Tartu|659300|6474000', foto: 1948, a: MRA }, vanad: { c: [26.722, 58.378], z: 15, koht: 1, a: MRA },
+  paike: { c: [26.7215, 58.38095], z: 16.95, siit: 'paike/#Tartu|659184|6474417|2027-06-21|1080', a: MRA }, vaade: { c: [26.75, 57.95], z: 8.6, siit: 'vaade/#Suur Munamägi|682100|6401500', a: 'Mapterhorn, ' + O },
+  maapind: { c: [22.6693, 58.3727], z: 16.9, joon: 905, eel: () => { document.head.append(Object.assign(document.createElement('style'), { textContent: ':root { --x: 905px !important }' })); }, a: MRA },
+  rahvastik: { svg: rahvastik },
+};
+// Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
+const J = {
+  ajaleht: [1100, 355, 30], eksam: [1340, 240, 0], elekter: [1160, 400, 0], hanked: [1230, 310, 25], nimed: [1400, 205, 105], synnipaev: [1200, 300, 150], vanapilt: [1500, 160, 0], virmalised: [2000, -160, 0],
+};
 const pealkirjad = f => Object.fromEntries([...loe(f).matchAll(/<a href="(\w+)\/(?:en\.html)?"(?:(?!<\/a>)[\s\S])*?<h3>(.*?)<\/h3>/g)].map(m => [m[1], m[2]]));
 const KEELED = [['jagamine.jpg', pealkirjad(A + 'index.html')], ['jagamine.en.jpg', pealkirjad(A + 'en.html')]];
+
+/** Pildistab lehe päris kaardi ja sama vaate paljast aluskaardist, kus ei ole nimesid ega lehe enda kihte. */
+async function pildista(b, u, k) {
+  const { c, z, p: kalle = 0, s: poore = 0, koht, siit, eel, foto, svg } = V[k], x = await b.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce' }), p = await x.newPage(), valmis = () => p.waitForFunction(() => window.KK?.loaded(), null, { timeout: 30000 }), klops = n => p.screenshot({ path: `${KAUST}/${n}.png` });
+  if (svg) { await p.setContent('<style>body{margin:0}svg{display:block}</style>' + svg()); await klops(k); return x.close(); }
+  await x.addInitScript(koht => { localStorage.setItem('kaart-tuttav', '1'); localStorage.setItem('moot', '0'); if (koht) localStorage.setItem('koht', JSON.stringify({ x: 657296, y: 6472486, t: 'Nooruse tn 9, Tartu linn', nimi: 'Nooruse tn 9, Tartu linn', kov: 'Tartu linn', mk: 'Tartu maakond' })); }, !!koht);
+  await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });
+  await p.goto(u + 'eestiavaandmed/' + (siit || k + '/')); await valmis(); await p.waitForTimeout(koht || siit ? 3500 : 1800);
+  if (foto) { // sama koht vana aerofoto pealt
+    await p.evaluate(a => [...document.querySelectorAll('[data-f]')].find(e => e.textContent.includes(a)).click(), foto); for (let i = 0; i < 2; i++) { await p.waitForTimeout(2000); await p.evaluate(() => document.querySelector('#vaade [data-s="1"]').click()); } await p.waitForTimeout(3000);
+    await p.addStyleTag({ content: '#vaade > :not(img):not(canvas) { display: none !important }' }); await klops(k); await p.evaluate(() => document.getElementById('vaade').close());
+  }
+  await p.addStyleTag({ content: 'body > :not(#kaart), .maplibregl-control-container, .kohasilm { display: none !important } #kaart { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important } * { animation: none !important; transition: none !important }' });
+  const vaata = () => p.evaluate(([c, z, pitch, bearing]) => { KK.stop(); KK.setMaxBounds(null); KK.setMinZoom(3); KK.resize(); KK.jumpTo({ center: c, zoom: z, pitch, bearing, padding: { left: 500, top: 0, right: 0, bottom: 0 } }); }, [c, z, kalle, poore]);
+  await vaata(); await p.waitForTimeout(700); await vaata(); if (eel) await p.evaluate(eel); await valmis(); await p.waitForTimeout(kalle ? 5000 : 1500); if (!foto) await klops(k);
+  await p.evaluate(() => { for (const e of document.querySelectorAll('.maplibregl-marker, #kaart .maa')) e.style.display = 'none'; for (const l of KK.getStyle().layers) KK.setLayoutProperty(l.id, 'visibility', l.type !== 'symbol' && (!l.source || l.source === 'openmaptiles') ? 'visible' : 'none'); });
+  await p.waitForTimeout(500); await valmis(); await p.waitForTimeout(700); await klops(k + '-alus'); await x.close(); console.log('kaart', k);
+}
+
+/** Lehes: värvib aluskaardi lehe tooni. Aluskaardil on vesi sinine, mets roheline, teed valged ja majad maast veidi tumedamad. */
+async function varvi([allikas, toon]) {
+  const i = new Image(); i.src = allikas; await i.decode(); const e = document.getElementById('varv'), g = e.getContext('2d', { willReadFrequently: true }); e.width = 1200; e.height = 630; g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, 1200, 630);
+  const h = s => [1, 3, 5].map(n => parseInt(s.slice(n, n + 2), 16)), sega = (a, b, x) => a.map((v, n) => v + (b[n] - v) * x), maa = h(toon), hele = maa[0] * .3 + maa[1] * .59 + maa[2] * .11 > 150, tee = sega(maa, [255, 255, 255], hele ? .55 : .3), vesi = sega(maa, hele ? [150, 90, 0] : [8, 10, 34], hele ? .28 : .36), mets = sega(maa, hele ? [120, 120, 20] : [20, 60, 40], hele ? .22 : .3), maja = sega(maa, [255, 255, 255], .06);
+  const D = g.getImageData(0, 0, 1200, 630), d = D.data, c = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  for (let n = 0; n < d.length; n += 4) { const [r, k, s] = [d[n], d[n + 1], d[n + 2]], m = Math.min(r, k, s), w = c(s - r, 6, 55), f = c(k - s, 10, 34) * (1 - w), v = (1 - w) * (1 - f), t = c(m, 238.5, 251) * v, j = c(235.5 - m, 0, 8) * v; for (let q = 0; q < 3; q++) { let o = maa[q]; o += (maja[q] - o) * j; o += (tee[q] - o) * t; o += (mets[q] - o) * f; o += (vesi[q] - o) * w; d[n + q] = o; } }
+  g.putImageData(D, 0, 0);
+}
+/** Lehes: pealkiri kuni kolmel real, suurim kiri, mis veergu mahub. */
+async function mahuta() {
+  await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())); const h = document.querySelector('h1'); let px = 86; const sobib = () => h.scrollWidth <= h.clientWidth && h.offsetHeight <= Math.min(px * 3.1, 262);
+  do h.style.fontSize = px + 'px'; while (!sobib() && (px -= 2) > 48); const s = document.querySelector('p'); if (px <= 48 || s.offsetHeight > 90) throw Error('Tekst ei mahu: ' + h.textContent + ' ' + s.textContent);
+}
+
 (async () => {
-  const b = await chromium.launch(), font = D(R + 'font/bricolage.woff2'), rebane = D(R + 'favicon.svg'), valik = process.argv.slice(2), T = Object.keys(L).filter(k => !valik.length || valik.includes(k));
-  const yks = async () => {
-    const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-    for (let k; (k = T.shift());) for (const [n, [fail, P]] of KEELED.entries()) {
-      const v = css.match(new RegExp(`\\.${k} \\{ --v: (#\\w+)`))[1]; if (!P[k]) throw Error(`Pealkirja ei ole: ${k} ${fail}`);
-      await p.setContent(`<meta charset="utf-8"><style>@font-face{font-family:B;src:url(${font});font-weight:200 800}*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:B;color:#f6f7ff;background:${v};--p:${k === 'koolitee' ? '#7a4d00' : v}}.i{position:absolute;inset:0;width:1200px;height:630px;object-fit:cover;object-position:50% 0;transform-origin:50% 0}.h{background:linear-gradient(transparent var(--a,44%),color-mix(in srgb,var(--p) 78%,#0b0f2d) var(--l,78%))}.t{position:absolute;left:60px;right:60px;bottom:44px;display:grid;grid-template-columns:1fr auto;gap:14px 40px;align-items:end}h1{grid-column:1/3;font-size:88px;line-height:.98;letter-spacing:-.045em;font-weight:800;text-wrap:balance}p{font-size:33px;line-height:1.2;letter-spacing:-.01em;color:#e9ecfb}.m{display:flex;align-items:center;gap:12px;font-size:34px;line-height:1.2;font-weight:800;letter-spacing:-.035em}.m i{font-style:normal;color:#ffb888}.m img{width:46px;height:46px;margin:-3px 0}</style>
-<img class="i" id="joonis" src="${D(A + k + '/pilt.svg')}"><div class="i h"></div><div class="t"><h1>${P[k]}</h1><p>${L[k][n]}</p><div class="m"><img src="${rebane}"><span>rebane<i>.tech</i></span></div></div>`);
-      await p.evaluate(async tais => {
-        await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode()));
-        // Pealkiri mahub ühele reale kirjaga 88–74 px, muidu kahele reale; siis algab tume osa kõrgemalt
-        const h = document.querySelector('h1'); let px = 88; const yks = () => h.offsetHeight < px * 1.5; h.style.fontSize = px + 'px'; while (!yks() && px > 74) h.style.fontSize = (px -= 2) + 'px';
-        if (!yks()) { h.style.fontSize = '80px'; document.body.style.setProperty('--a', '34%'); document.body.style.setProperty('--l', '66%'); } else if (!tais) document.getElementById('joonis').style.scale = 1.14; // ühe rea kohal on ruumi, joonis võib olla suurem
-        const s = document.querySelector('p'); if (s.offsetHeight > 50) throw Error('Alapealkiri on liiga pikk: ' + s.textContent);
-      }, TAIS.includes(k));
-      await p.screenshot({ path: `${A}${k}/${fail}`, type: 'jpeg', quality: 88 });
+  const valik = process.argv.slice(2).filter(x => x[0] !== '-'), uued = process.argv.includes('--uued'), T = Object.keys(L).filter(k => !valik.length || valik.includes(k)); fs.mkdirSync(KAUST, { recursive: true });
+  const s = http.createServer((q, r) => { const a = decodeURIComponent(q.url.split('?')[0]), f = a.startsWith('/@/') ? path.join(KAUST, a.slice(3)) : path.join(R, a.endsWith('/') ? a + 'index.html' : a); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LIIK[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+  await new Promise(ok => s.listen(0, ok)); const u = `http://localhost:${s.address().port}/`, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), koik = (R, n, f) => Promise.all(Array.from({ length: n }, async () => { for (let k; (k = R.shift());) await f(k); }));
+  const puudu = k => V[k] && (uued || !fs.existsSync(`${KAUST}/${k}${V[k].svg ? '' : '-alus'}.png`)), P = T.filter(puudu); if (T.some(k => J[k] || V[k].svg) && !P.includes('moisad') && !fs.existsSync(KAUST + '/moisad-alus.png')) P.push('moisad'); // kaardita lehtede taga on sama Eesti kaart
+  await koik(P, 4, k => pildista(b, u, k));
+  await koik([...T], 3, async k => {
+    const v = css.match(new RegExp(`\\.${k} \\{ --v: (#\\w+)`))[1], hele = k === 'koolitee', kaart = V[k], p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto(u + 'privaatsus/');
+    for (const [n, [fail, H]] of KEELED.entries()) {
+      if (!H[k]) throw Error(`Pealkirja ei ole: ${k} ${fail}`); const [w, x, y] = J[k] || [];
+      await p.setContent(`<!doctype html><meta charset="utf-8"><style>@font-face{font-family:B;src:url(${u}font/bricolage.woff2);font-weight:200 800}*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:B;color:${hele ? '#1d1604' : '#f6f7ff'};background:${v}}.i{position:absolute;left:0;top:0;width:1200px;height:630px}
+.k{mask-image:linear-gradient(90deg,#000 42%,rgba(0,0,0,.92) 48%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.1) 62%,transparent 66%)}.k::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,${v},transparent 56%);opacity:.5}.d{position:absolute;mask:linear-gradient(90deg,transparent var(--a),#000 calc(var(--a) + 270px)),linear-gradient(transparent,#000 var(--u));mask-composite:intersect}
+.m{position:absolute;left:60px;top:48px;display:flex;align-items:center;gap:13px;font-size:36px;line-height:1.2;font-weight:800;letter-spacing:-.035em}.m img{width:50px;height:50px}.m i{font-style:normal;color:${hele ? '#8a3503' : '#ffc59a'}}.t{position:absolute;left:60px;top:112px;bottom:36px;width:570px;display:flex;flex-direction:column;justify-content:center}h1{width:570px;line-height:.99;letter-spacing:-.045em;font-weight:800;text-wrap:balance}p{margin-top:22px;width:470px;font-size:32px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance;opacity:.94}${'.j{position:absolute;top:0;bottom:0;width:5px;margin-left:-2.5px;background:#fff;box-shadow:0 0 10px rgba(10,20,40,.35)}.j::after{content:"";position:absolute;left:50%;top:78%;width:58px;height:58px;translate:-50% -50%;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%231c2733%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M9 7l-5 5 5 5M15 7l5 5-5 5%27/%3E%3C/svg%3E") center/32px no-repeat;box-shadow:0 4px 18px rgba(10,20,40,.4)}'}.o{position:absolute;right:16px;bottom:14px;font-size:15px;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.84);color:#17181a}</style>
+${kaart ? `<img class="i" src="${u}@/${k}.png">` : ''}<div class="i ${kaart ? 'k' : ''}"><canvas id="varv" class="i"></canvas></div>${kaart ? '' : `<img class="d" src="${u}eestiavaandmed/${k}/pilt.svg" style="width:${w}px;left:${x}px;top:${y}px;--a:${450 - x}px;--u:${Math.min(y, 60)}px">`}${kaart?.joon ? `<div class="j" style="left:${kaart.joon}px"></div>` : ''}<div class="m"><img src="${u}favicon.svg"><span>rebane<i>.tech</i></span></div><div class="t"><h1>${H[k]}</h1><p>${L[k][n]}</p></div><div class="o">© ${kaart?.a || O}</div>`);
+      await p.evaluate(varvi, [`${u}@/${kaart && !kaart.svg ? k : 'moisad'}-alus.png`, v]); await p.evaluate(mahuta); await p.screenshot({ path: `${process.env.VALJA ? process.env.VALJA + '/' + k + '-' : A + k + '/'}${fail}`, type: 'jpeg', quality: 86 });
     }
     await p.close();
-  };
-  await Promise.all([yks(), yks(), yks()]); await b.close(); console.log('Valmis', valik.length || Object.keys(L).length);
+  });
+  await b.close(); s.close(); console.log('Valmis', T.length);
 })();

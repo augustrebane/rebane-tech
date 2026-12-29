@@ -10,6 +10,6 @@ const LEHT = {
     return `<section class="tornid"><h2>The tallest towers side by side</h2>${rada(H.map(([i, h]) => { const y = 150 - h * 2.4; return `<button type="button" data-i="${i}"><svg viewBox="0 0 70 154" aria-hidden="true"><path class="valgus" d="M35 ${y + 7} 0 ${y - 3}v20zM35 ${y + 7}l35-10v20z"/><path d="M29 ${y + 14}h12l5 ${136 - y}H24z"/><path class="tuli" d="M30 ${y + 3}h10v9H30z"/><path d="M28 ${y + 3}l7-7 7 7zM27 ${y + 12}h16v3H27z"/></svg><b>${nf(h)} m</b><small>${esc(nimi(K[i]).replace(/ (tuletorn|lighthouse)$/i, ''))}</small></button>`; }), 'The tallest towers', 'tornirida')}</section>
 <h2>The oldest</h2><ul class="kohad">${V.map(([i, a]) => rida(i, nimi(K[i]), asukoht(K[i][4]), a)).join('')}</ul>`;
   },
-  juures: (k, L) => { const [i, d] = L[0], a = K[i][5]; return fakt('torn', varv(K[i][2]), vm(d), `The nearest is ${esc(K[i][3])}${a.a ? `, built in ${a.a}` : ''}.`); },
+  juures: (k, L) => { const [i, d] = L[0], a = K[i][5]; return fakt('torn', varv(K[i][2]), vm(d), `The nearest is ${esc(K[i][3])}${a.a ? `, built in ${a.q ? 'about ' : ''}${a.a}` : ''}.`); },
   koht: (r, d) => `<dl class="naitajad">${d.a ? `<div><dt>Present tower</dt><dd>${d.q ? 'around ' : ''}${d.a}</dd></div>` : ''}${d.e ? `<div><dt>First lighthouse here</dt><dd>${d.e}</dd></div>` : ''}${d.h ? `<div><dt>Tower height</dt><dd>${nf(d.h, 1)} m</dd></div>` : ''}${d.v ? `<div><dt>Light above sea level</dt><dd>${nf(d.v, 1)} m</dd></div>` : ''}</dl>`,
 };
