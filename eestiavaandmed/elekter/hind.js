@@ -9,8 +9,8 @@ const Hind = (() => {
   /** Kõik teadaolevad veerandtunnid reas: [algus, hind]. */
   const read = D => D.flatMap(([, t0, v]) => v.map((h, i) => [t0 + i * VEERAND, h])), praegune = P => { const t = nyyd(); return P.find(([a]) => a <= t && t < a + VEERAND); };
   const tavaline = D => kesk(D.filter(r => r[0] < tana()).slice(-30).flatMap(r => r[2]));
-  /** Kas hind on tavalisest odavam või kallim: [sõnad, noole joon]. */
-  const tase = (h, k) => h / k < .7 ? ['Odavam kui tavaliselt', 'M8 3v10M3.5 8.5 8 13l4.5-4.5'] : h / k > 1.3 ? ['Kallim kui tavaliselt', 'M8 13V3M3.5 7.5 8 3l4.5 4.5'] : ['Umbes sama mis tavaliselt', 'M3 6h10M3 10h10'];
+  /** Kas hind on viimase 30 päeva keskmisest odavam või kallim: [sõnad, noole joon]. */
+  const tase = (h, k) => h / k < .7 ? ['Odavam kui 30 päeva keskmine', 'M8 3v10M3.5 8.5 8 13l4.5-4.5'] : h / k > 1.3 ? ['Kallim kui 30 päeva keskmine', 'M8 13V3M3.5 7.5 8 3l4.5 4.5'] : ['Umbes 30 päeva keskmine', 'M3 6h10M3 10h10'];
   /** Odavaim ja kalleim järjestikune aeg alates praegusest veerandtunnist: { hea, halb }, kummaski { a, l, h }. Kui hindu nii pikalt ei ole, siis null. */
   function ajad(P, tunde) {
     const t = nyyd(), L = P.filter(([a]) => a + VEERAND > t), n = tunde * 4; if (L.length < n) return null;
