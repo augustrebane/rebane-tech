@@ -20,6 +20,9 @@
     virmalised: () => leia('#info .fakt b', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.fakt') : x),
     synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && document.body.dataset.valitud ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
     palgakodu: () => { const l = leia('#lause', /^(.+(?:aastapalgaga|pay buys).+)$/, t => t); return l && [l[0], $('vordlus')]; },
+    vihmapiisk: () => { const v = puhas($('alapealkiri')?.textContent).match(/^(?:Meri on kohe siin: )?(.+?) pärast jõuab piisk (.+)\.$/); return v && [`Minu kodu vihmapiisk jõuab ${v[2]} ${v[1]} pärast.`, document.querySelector('#info .teekond')]; },
+    bussiga: () => { const v = puhas($('pealkiri')?.textContent).match(/(\d+) minutiga jõuad kuni (.+) kaugusele/); return v && [`Minu kodust jõuab bussi ja rongiga ${v[1]} minutiga kuni ${v[2]} kaugusele.`, document.querySelector('#info .kohad')]; },
+    joulud: () => { const l = leia('#pealkiri', /Jõulud olid valged (.+)/, t => `Minu kodukohas olid jõulud valged ${t}.`); return l && [l[0], document.querySelector('#info .faktid')]; },
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Minu kodu lähedal on maa all ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
       if (!nyyd?.sook || !$('lisa')) return null; const n = kilomeetris(nyyd.sook), p = kilomeetris(nyyd.pood), kaugel = nyyd.pood[0];

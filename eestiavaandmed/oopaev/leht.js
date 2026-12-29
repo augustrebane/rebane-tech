@@ -39,7 +39,7 @@ function pealkiri() {
 }
 function paneel() {
   valitud = null; $('alapealkiri').textContent = 'Iga täpp kaardil on üks buss, tramm, rong või laev tööpäeva sõiduplaani järgi.';
-  $('info').innerHTML = `${siin ? tagasiNool('Kogu Eesti') : ''}${kolmik()}${ajanupud()}${siin ? `<h2 id="valjub">Järgmised väljumised lähedalt</h2><div id="valjumised"></div><h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'koolitee', 'tulevik', 'majad', 'paike', 'fotod'])}</div>` : `<p class="mut">Vajuta täpile, siis näed, kuhu see sõidab. Kirjuta aadress, siis näed lähimaid väljumisi.</p>${paevast()}`}`; pealkiri(); lahedalt(true); teele();
+  $('info').innerHTML = `${siin ? tagasiNool('Kogu Eesti') : ''}${kolmik()}${ajanupud()}${siin ? `<h2 id="valjub">Järgmised väljumised lähedalt</h2><div id="valjumised"></div><h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['bussiga', 'kodu', 'koolitee', 'tulevik', 'majad', 'paike'])}</div>` : `<p class="mut">Vajuta täpile, siis näed, kuhu see sõidab. Kirjuta aadress, siis näed lähimaid väljumisi.</p>${paevast()}`}`; pealkiri(); lahedalt(true); teele();
 }
 let viimati = 0; function lahedalt(kohe) { if (!siin || valitud || !$('valjumised')) return; const nyyd = performance.now(); if (!kohe && nyyd - viimati < 600) return; viimati = nyyd; $('valjub').textContent = `Lähimad väljumised pärast kella ${kell(t)}`; $('valjumised').innerHTML = valjumised(siin); }
 /** Valitud sõit: kõik peatused kellaaegadega. */
@@ -56,7 +56,7 @@ function kuju() {
 (async () => {
   let siitOk; const valmis = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ oo: true, asukoht: (...c) => valmis.then(() => siit(...c)) }); kaartP.catch(() => {});
   $('info').innerHTML = '<p class="ootab">Laen sõiduplaani …</p>'; try { S = await laePlaan(); valmista(); } catch (e) { return viga($('info'), e); } $('seis').textContent = kp(S.paev); let moodas;
-  riba = ajariba({ min: 0, max: 1439, samm: .2, v: t, nimi: 'Kellaaeg', tekst: v => kell(v), margid: [[0, '0.00'], [360, '6.00'], [720, '12.00'], [1080, '18.00']], mangi: 9, muutus: v => { t = v; moodas?.setAttribute('width', v / 1439 * 300); pealkiri(); lahedalt(); varsti(); } }); moodas = kuju(); moodas.setAttribute('width', t / 1439 * 300);
+  riba = ajariba({ min: 0, max: 1439, samm: .2, v: t, nimi: 'Kellaaeg', tekst: v => kell(v), margid: [[0, '0.00'], [360, '6.00'], [720, '12.00'], [1080, '18.00'], [1439, '24.00']].filter(r => innerWidth > 359 || r[0] % 720 !== 360), mangi: 9, muutus: v => { t = v; moodas?.setAttribute('width', v / 1439 * 300); pealkiri(); lahedalt(); varsti(); } }); moodas = kuju(); moodas.setAttribute('width', t / 1439 * 300);
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), algusesse = () => { siin = null; koduM?.remove(); koduM = null; paneel(); m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse);
   $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; const { b: n } = b.dataset; if (b.classList.contains('tagasi')) { if (valitud) { paneel(); varsti(); if (siin) lenda(m, siin.x, siin.y, 12.5); } else { kirjuta(''); ajalukku(location.pathname); algusesse(); } } else if (b.dataset.t) riba.sea(+b.dataset.t); else if (n) { riba.sea(Math.min(1439, B[n].a % 1440 + .01)); t = Math.min(1439, B[n].a % 1440 + .01); soit(B[n], true); } };

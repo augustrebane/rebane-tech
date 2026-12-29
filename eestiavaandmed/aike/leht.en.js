@@ -104,7 +104,7 @@ function naita() {
   else h = `<p class="suur">${D.ee ? `On ${kus} lightning hit the ground in Estonia ${kordi(D.ee)}.` : `On ${kus} no lightning hit the ground in Estonia.`}<small>${D.pilves ? `There ${D.pilves === 1 ? 'was one more flash' : `were ${nf(D.pilves)} more flashes`} inside the clouds. ` : ''}${D.ee ? 'Find your address to see how close it struck to your home.' : D.umber ? `In neighbouring countries and at sea it struck ${kordi(D.umber)}.` : ''}${veel}</small></p>`;
   if (D.ee > 20) { const a = tund(D.tihe); h += fakt('aeg', '#2f6fb0', `${kell(a).split(':')[0]}:00–${kell(a + 36e5).split(':')[0]}:00`, `was when the storm was fiercest: lightning hit the ground ${kordi(D.tihedus)}, about ${nf(D.tihedus / 60, D.tihedus < 120 ? 1 : 0)} times a minute.`); }
   if (D.tugevaim && Math.abs(D.tugevaim.ka) >= 20) h += fakt('valk', '#b5630c', `${nf(Math.abs(D.tugevaim.ka) * 1000)} amperes`, `was the current in the strongest lightning of the day, at ${kell(D.tugevaim.t)}. A socket at home carries 16 amperes. <button type="button" class="nupp vaikne vordle" id="tugevaim">Show on map</button>`);
-  const i = h.indexOf('</p>') + 4; $('juhtlause').innerHTML = h.slice(0, i); e.innerHTML = h.slice(i) + valikud() + (siin ? `<h2>More about this place</h2><div class="lingid">${siia(siin, ['vaade', 'oo', 'maapind', 'loomad'])}</div>` : '');
+  const i = h.indexOf('</p>') + 4; $('juhtlause').innerHTML = h.slice(0, i); e.innerHTML = h.slice(i) + valikud() + (siin ? `<h2>More about this place</h2><div class="lingid">${siia(siin, ['vaade', 'joulud', 'maapind', 'vihmapiisk'])}</div>` : '');
 }
 function margid() {
   koduMark?.remove(); valguMark?.remove(); koduMark = valguMark = null; if (!m) return; const L = siin && D && lahim(siin), q = L?.q;

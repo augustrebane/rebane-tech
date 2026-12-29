@@ -108,7 +108,7 @@ async function varvi() {
 let veeAll; const margid = kohalik => legend(m, [...(kohalik ? [['punkt', '#2b8f9e', 'Lower ground here'], ['punkt', '#f0e8bd', 'In between'], ['punkt', '#e06e29', 'Higher ground here']] : [['punkt', '#7fae5c', 'Lower ground'], ['punkt', '#ece88a', 'Higher ground'], ['punkt', '#c98a52', 'Highest ground']]), ['punkt', '#a9d6f5', 'Water']]);
 function koht2(k, { suum = 15.6, lend = true } = {}) {
   siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'What hides under the trees?'; $('alapealkiri').textContent = oma ? k.lugu || 'Photo on the left, ground without the forest on the right.' : 'Drag the line: the photo is on one side, the ground without the forest on the other.';
-  $('lugu').hidden = !k.lugu || oma; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); loige(k); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'loomad']);
+  $('lugu').hidden = !k.lugu || oma; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); loige(k); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'vihmapiisk']);
   if (!m) return; nool?.remove(); nool = k.lugu ? null : mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); // näidiskohas jääks märk just selle ette, mida vaadata
   if (lend) lenda(m, k.x, k.y, k.suum || Math.max(suum, Math.min(17, m.getZoom())));
 }
