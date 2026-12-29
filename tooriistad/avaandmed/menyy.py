@@ -57,6 +57,16 @@ LEHED = [
     ('ajaleht', 'Päev ajalehes'),
     ('kohanimed', 'Nimede lõpud'),
     ('parand', 'Pärand'),
+    ('emo', 'Lähim EMO'),
+    ('veri', 'Verevarud'),
+    ('gripp', 'Gripi vaktsiin'),
+    ('soeluuring', 'Sõeluuringud'),
+    ('eluiga', 'Aastad ees'),
+    ('synnitus', 'Sünnitushaiglad'),
+    ('synnikaal', 'Sünnikaal'),
+    ('vigastused', 'Kodused õnnetused'),
+    ('ravimid', 'Ravimikapp'),
+    ('puugid', 'Puugihaigused'),
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
@@ -81,6 +91,11 @@ SEOTUD = {k: v.split() for k, v in {
     'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula kohanimed synnipaev ajaleht rahvastik moisad',
     'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad', 'vihmapiisk': 'vesi suplus meri maapind matk kodu',
     'bussiga': 'oopaev kodu koolitee laadimine matk palgakodu', 'joulud': 'synnipaev aike virmalised kosmos matk paike',
+    'emo': 'veri synnitus vigastused bussiga kodu gripp', 'veri': 'emo ravimid soeluuring gripp eluiga synnitus',
+    'gripp': 'ravimid puugid veri emo soeluuring vigastused', 'soeluuring': 'eluiga veri ravimid gripp emo synnikaal',
+    'eluiga': 'soeluuring synnikaal ravimid nimed rahvastik synnipaev', 'synnitus': 'synnikaal emo nimed eluiga synnipaev rahvastik',
+    'synnikaal': 'synnitus synnipaev eluiga nimed soeluuring vigastused', 'vigastused': 'emo puugid ravimid loomad eluiga gripp',
+    'ravimid': 'eluiga gripp vigastused soeluuring veri puugid', 'puugid': 'loomad matk gripp vigastused emo ravimid',
     'kohanimed': 'kula nimed moisad muistne vanad parand', 'oopaev': 'bussiga rahvastik laevad raudteed koolitee kosmos',
 }.items()}
 LEHED = [(k, n, IKOONID[k]) for k, n in LEHED]
@@ -98,6 +113,7 @@ s = vana = open(tee, encoding='utf-8').read()
 for k in KORD:
     s, n = re.subn(rf'(<a href="{k}/" class="{k}[ "](?:(?!</a>).)*?<i>)<svg.*?</svg>(</i>)', lambda m: m[1] + svg(KORD[k][2]) + m[2], s, flags=re.S)
     assert n, f'esilehel puudub kast: {k}'
+s = re.sub(r'<i data-m="(\w+)">.*?</i>', lambda m: f'<i data-m="{m[1]}">{svg((IKOONID | MUUD_IKOONID)[m[1]])}</i>', s, flags=re.S)  # teemaplaadid
 jalus = iter(svg(MUUD_IKOONID[k]) for k in ('varske', 'lukk', 'allikad'))
 s = re.sub(r'<div class="teada">.*?</section>|<div class="teada">.*?<div class="mets">', lambda m: re.sub(r'<i><svg.*?</svg></i>', lambda _: f'<i>{next(jalus)}</i>', m[0], flags=re.S), s, flags=re.S)
 if s != vana:
