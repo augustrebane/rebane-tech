@@ -99,10 +99,15 @@ async function avaKaart({ keskel = [25.3, 58.7], suum = 6.4, asukoht, oo = false
   let kaardiga; const onKaart = new Promise(r => { kaardiga = r; }); if (asukoht) alusta(asukoht, onKaart);
   try { const m = await looKaart(keskel, suum, asukoht, oo); setTimeout(kaardiga, 0, m); return m; } catch (e) { kaardiga(null); throw e; }
 }
+/** Kui brauser ei anna kohe graafikat (videokaart tõrkus hetkeks), proovime korra uuesti. Vea tekstiks jääb brauseri enda põhjus, et see oleks vigade loendis loetav. */
+async function graafikaga(loo) {
+  try { return loo(); } catch { await new Promise(r => setTimeout(r, 1500)); $('kaart').replaceChildren(); }
+  try { return loo(); } catch (e) { let miks; try { miks = JSON.parse(e.message).statusMessage; } catch { /* põhjust ei öeldud */ } throw miks ? new Error('WebGL: ' + miks) : e; }
+}
 async function looKaart(keskel, suum, asukoht, oo) {
   const ei = (t, nupp = '') => { kaardita = t + nupp; vaikus(); document.querySelector('.viited')?.remove(); };
   let stiil; try { stiil = eestiStiil(await stiilP.catch(() => hangi(STIIL, 10000)), oo); } catch (e) { ei('Kaarti ei saanud laadida. Otsing ja andmed töötavad ka ilma kaardita.', ' <button type="button" onclick="location.reload()">Proovi uuesti</button>'); throw e; }
-  let m; try { m = puhasRaam(new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Suurenda', 'NavigationControl.ZoomOut': 'Vähenda', 'Map.Title': 'Kaart', 'Marker.Title': 'Koht kaardil' } })); } catch (e) { ei('Kaart ei avane, sest brauser ei luba siin graafikat kasutada. Arvutis aitab sageli, kui lülitad brauseri seadetes sisse graafikakiirenduse. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
+  let m; try { m = puhasRaam(await graafikaga(() => new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Suurenda', 'NavigationControl.ZoomOut': 'Vähenda', 'Map.Title': 'Kaart', 'Marker.Title': 'Koht kaardil' } }))); } catch (e) { ei('Kaart ei avane, sest brauser ei luba siin graafikat kasutada. Arvutis aitab sageli, kui lülitad brauseri seadetes sisse graafikakiirenduse. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
   m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   if (asukoht) {
     const k = document.createElement('div'); k.className = 'maplibregl-ctrl maplibregl-ctrl-group'; k.innerHTML = '<button type="button" class="siin" aria-label="Minu asukoht" title="Minu asukoht">' + SIHIK + '</button>';

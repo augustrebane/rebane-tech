@@ -78,3 +78,4 @@ Pärnu linn
 Rae vald
 Viimsi vald
 Loksa linn
+WebGL:

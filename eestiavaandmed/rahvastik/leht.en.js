@@ -79,10 +79,10 @@ function maali(u) {
     }
     c.globalAlpha = 1;
   }
-  if (u < .5) { if (tahtis >= 0 && !tel) nurk(tahtis, 1 - u * 2); } else { if (minu >= 0 && K[minu].on) ring(K[minu]); if (osutab >= 0 && K[osutab].on) silt(osutab); }
+  if (u < .5) { if (osutab >= 0 && !tel) nurk(osutab, 1 - u * 2); } else { if (minu >= 0 && K[minu].on) ring(K[minu]); if (osutab >= 0 && K[osutab].on) silt(osutab); }
 }
 const ring = k => { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(k.px, k.py, k.r + 3, 0, 7); c.stroke(); };
-/** Koha nimi ja mõlema teema arv kaardi vabas nurgas, kus need ei kata ühtegi valda. */
+/** Hiire all oleva koha nimi ja mõlema teema arv kaardi vabas nurgas, kus need ei kata ühtegi valda. */
 function nurk(i, tugevus) { c.globalAlpha = tugevus; kiri(D.ov[i], 6, 14, 'left', 800, 21, '#fff'); [Y, X].forEach((q, n) => { const w = kiri(TEEMA[q].n + ' ', 6, 42 + n * 24, 'left', 600, 16, '#c3cdea'); kiri(arv(q, V(q)[i]), 6 + w, 42 + n * 24, 'left', 800, 16, '#fff'); }); c.globalAlpha = 1; }
 /** Hiire all oleva koha nimi ja mõlema teema arv joonisel ringi kohal või all: seal, kus silt katab vähem teisi ringe. */
 function silt(i) {
