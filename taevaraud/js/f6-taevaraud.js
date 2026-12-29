@@ -8,7 +8,9 @@ const FAILID = ['alus', 'versioon', 'asjad', 'reeglid', 'oskused', 'koletised', 
   'mootor-sheiderid', 'mootor-tekstuurid', 'mootor-fx', 'mootor', 'heli', 'liides.css', 'liides-pildid', 'liides-avaelu', 'liides-ikoonid', 'liides', 'liides-hud', 'liides-ylesanded', 'liides-sildid', 'liides-sisend', 'liides-nupud', 'liides-ese', 'liides-lava', 'liides-kott', 'liides-kangelane', 'liides-kohamargid', 'liides-kohamargid2', 'liides-saar', 'liides-kaart', 'liides-paik', 'liides-raamat', 'liides-kyla', 'liides-sepp', 'liides-konto', 'liides-koos', 'liides-ekraanid', 'mang'];
 /* DEMO: veebis (demoleht, rebane.tech) saab mängida ainult esimest saart, peatükid 1–5. Hilisemate peatükkide lugu ja paigad jäävad laadimata; kangelase salvestuses ei muutu midagi, esemed ja vastased laetakse kõik, et varem kogutu alles jääks.
    Täisversioon: leht avatakse failist (testid, tulevane Steami rakendus) või window.RPG_DEMO = 0 enne seda skripti; window.RPG_DEMO = 1 lülitab demo sisse ka failist avades (test f6-demo.js). */
-const DEMO = window.RPG_DEMO = window.RPG_DEMO === undefined ? (location.protocol === 'file:' ? 0 : 1) : +!!window.RPG_DEMO, DEMOFAILID = FAILID.filter(f => !/^(lugu|maailm)[2-9]/.test(f)), LAETAVAD = DEMO ? DEMOFAILID : FAILID;
+const DEMO = window.RPG_DEMO = window.RPG_DEMO === undefined ? (location.protocol === 'file:' ? 0 : 1) : +!!window.RPG_DEMO;
+/* Leht võib loendisse (failid) oma faile lisada, näiteks rebane.tech kontode kaardid: valik tehakse alles laadides, et lisatud fail tuleks nii DEMO-s kui ka täisversioonis */
+const laetavad = demo => FAILID.filter(f => !demo || !/^(lugu|maailm)[2-9]/.test(f));
 /* Vanad mängijad: leht, kus enne DEMO-t oli täisversioon, annab enne seda skripti DEMO alguse aja window.RPG_VANAD = Date.UTC(…). Kellel on enne seda mängitud kangelane (selles brauseris või kontol), see saab täisversiooni edasi.
    Märk jääb seisu: K.edu.vana käib kangelasega kontole kaasa, seaded.vana jääb seadmesse, kui kangelane kustutatakse (rpg/mang.js, loeProfiil). Selline leht vajab ka teise saare faile. */
 const VANAD = DEMO ? +window.RPG_VANAD || 0 : 0; if (!VANAD) window.RPG_VANAD = 0;
@@ -28,7 +30,7 @@ let laadija = {}, laetud = null, laetudDemo = null, jarg = Promise.resolve();
 const lae = f => laadija[f] || (laadija[f] = new Promise((ok, ei) => { const L = laadija, s = document.createElement('script'); s.src = 'rpg/' + (laetud === 'en' && EN.has(f) ? 'en/' : '') + f + '.js'; s.async = false; s.onload = ok; s.onerror = () => { delete L[f]; ei(new Error((laetud === 'en' ? 'a file did not load: ' : 'fail jäi laadimata: ') + f)); }; document.head.appendChild(s); }));
 /* Pildipakk, mille laadimine jäi eelmisel mängul pooleli, registreerib end veel temale (enne.pakk); uus mäng küsib oma pakid ise. */
 /* Kõik moodulid ühes keeles. Enne uue keele laadimist oodatakse poolelioleva laadimise lõppu, muidu läheksid keeled segi. */
-const laeKeel = (keel, demo) => { const t = jarg.then(() => { window.RPG_DEMO = demo; if (laetud !== keel || laetudDemo !== demo) { laetud = keel; laetudDemo = demo; laadija = {}; const enne = window.RPG; window.RPG = enne && enne.pakk ? { pakk: enne.pakk } : undefined; } return Promise.allSettled((demo ? DEMOFAILID : FAILID).map(lae)); }); jarg = t; return t.then(v => { const m = v.find(q => q.status === 'rejected'); if (m) throw m.reason; }); };
+const laeKeel = (keel, demo) => { const t = jarg.then(() => { window.RPG_DEMO = demo; if (laetud !== keel || laetudDemo !== demo) { laetud = keel; laetudDemo = demo; laadija = {}; const enne = window.RPG; window.RPG = enne && enne.pakk ? { pakk: enne.pakk } : undefined; } return Promise.allSettled(laetavad(demo).map(lae)); }); jarg = t; return t.then(v => { const m = v.find(q => q.status === 'rejected'); if (m) throw m.reason; }); };
 const INGLISE = {
   idea: 'An old-school 2.5D RPG: loot, listen to the stories of things, and find the names that someone took away.',
   how: DEMO ? 'DEMO · action loot RPG' : 'action loot RPG',
@@ -37,7 +39,7 @@ const INGLISE = {
 };
 
 Arcade.add({
-  id: 'taevaraud', no: 'VI', versioon: ((window.RPG || {}).versioon || {}).nr, big: true, lai: true, name: 'Taevaraud', group: 'Täismängud', failid: LAETAVAD, esile: 1, kaas: window.RPG_KAAS,
+  id: 'taevaraud', no: 'VI', versioon: ((window.RPG || {}).versioon || {}).nr, big: true, lai: true, name: 'Taevaraud', group: 'Täismängud', failid: FAILID, esile: 1, kaas: window.RPG_KAAS,
   idea: 'Vanakooli RPG 2,5D-vaates: rüüsta, kuula esemete lugusid ja leia üles nimed, mille keegi ära viis.',
   how: DEMO ? 'DEMO · rüüstamis-RPG' : 'rüüstamis-RPG',
   intro: 'Sügis 1711, aasta pärast katku. Loojasaarel ei tõuse enam päike ja surnud ei leia koju, sest keegi ei mäleta nende nimesid. Vali kangelane, võitle, kogu esemeid ja loe nende lugusid: raud mäletab, mille inimene unustab. Mängitav nii telefonis kui ka arvutis.' + (DEMO ? ' DEMO-s on terve esimene saar, peatükid 1–5.' : ''),

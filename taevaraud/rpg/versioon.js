@@ -60,7 +60,7 @@
    1.39 härmatanu tuleb ärganuna sinu juurde (enne jäi ta mõne meetri kaugusele seisma ega löönud)
    1.40 veebis on DEMO: mängida saab esimest saart (peatükid 1–5); lõpus tuleb teade „Peatselt saadavalt Steamis“. Varasemate kangelaste seis jääb alles
    1.41 koos mängides saab esemeid sõpradele anda („Pane sõbrale maha“) ja lõpu näeb ka külaline; kangelane pöördub sujuvamalt; esemete värvidel on selge järjekord ja astmemärgid; DEMO avalehel ja lõpus on teise saare teeser
-   1.42 kes mängis enne DEMO-t, saab mõlemat saart edasi mängida (leht annab DEMO alguse aja: window.RPG_VANAD); DEMO mängija kuuleb põhjust, kui sõber on teisel saarel; avaleht mahub kitsasse vaatesse ka siis, kui lehel on oma kontonupp; kontolt tulnud vana kangelane avab täisversiooni kohe */
+   1.42 kes mängis enne DEMO-t, saab mõlemat saart edasi mängida (leht annab DEMO alguse aja: window.RPG_VANAD); DEMO mängija kuuleb põhjust, kui sõber on teisel saarel; avaleht mahub kitsasse vaatesse ka siis, kui lehel on oma kontonupp; kontolt tulnud vana kangelane avab täisversiooni kohe; lehe enda lisatud failid (kontonupp) tulevad ka vanale mängijale */
 (function (G) {
 const R = G.RPG = G.RPG || {};
 R.versioon = { nr: '1.42', aeg: '29.12.2026' };
