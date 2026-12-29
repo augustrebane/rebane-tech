@@ -122,7 +122,7 @@ R.mang.loo = (kont, env, o) => {
   /* Kaardi pilt ja kangelase suured pildid laetakse ette siis, kui mäng juba käib: kaart ja kott avanevad kohe terava pildiga */
   let etteT = 0; const ette = () => { clearTimeout(etteT); etteT = setTimeout(() => { const L = mang.L; if (elus && L) ohutu('liides', () => { if (L.pakid2) L.pakid2(); Promise.resolve(L.kaardiPakk && L.kaardiPakk(mang.ala ? MA.saar(mang.ala.id) : 1)).then(() => L.lai && L.lavaEtte && L.lavaEtte()).catch(() => 0); }); }, 3500); };
   mang.mine = async (id, koht, lisa) => {
-    const K = mang.K; if (!K || vahetus || !elus) return false; lisa = lisa || {}; const W = lisa.koos || null; if (koos && koos.kylas && !W) { ohutu('liides', () => mang.L.koosTeade('teed')); return false; }      // külas viib teed võõrustaja
+    const K = mang.K; if (!K || vahetus || !elus) return false; lisa = lisa || {}; const W = lisa.koos || null; if (koos && koos.kylas && !W) { if (koos.valik && koos.valik.ala === id) koos.kaasa(); else ohutu('liides', () => mang.L.koosTeade('valjub', { ala: id })); return false; }      // külast viib tee oma maailma või võõrustaja järel
     vahetus = 1; if (koos && !W) koos.lahkub(id); const J = lisa.jaetud || null; koju = null; if (K.edu.nael && K.edu.nael.ala === id && !lisa.nael) { delete K.edu.nael; jaetud = null; }      // tuli ise jala tagasi: nael tuleb maast välja
     mang.olek = 'laeb'; const L = mang.L; ohutu('liides', () => { L.sulge(); L.laeb(0, lisa.tekst || (alaTunnus(id).nimi || '') + (id === 'kaev' && K.edu.kaev && K.edu.kaev.korrus > 1 ? ', ' + R.jrk(K.edu.kaev.korrus, 'floor') : ''), { ala: id, vihje: lisa.vihje }); }); ohutu('heli', () => H.muusika('laadimine', 0)); await hetk(); await hetk();
     try {
@@ -204,7 +204,7 @@ R.mang.loo = (kont, env, o) => {
       koju = null; mang.olek = 'surm'; ohutu('heli', () => H.muusika('surm', 0)); mang.salvesta(true);
     },
     objekt(e, K, S, L) {
-      if (koos && koos.kylas && (e.tegu === 'kasuta' || e.tegu === 'mine' || e.p === 'teekivi' || /^teekivi/.test(e.id || '')) && e.p !== 'aidakast' && !(e.andmed && e.andmed.ava)) return L.koosTeade(e.tegu === 'kasuta' && e.p !== 'teekivi' ? 'lugu' : 'teed');
+      if (koos && koos.kylas && (e.tegu === 'kasuta' || e.tegu === 'mine' || e.p === 'teekivi' || /^teekivi/.test(e.id || '')) && e.p !== 'aidakast' && !(e.andmed && e.andmed.ava)) return e.tegu === 'kasuta' && e.p !== 'teekivi' ? L.koosTeade('lugu') : L.koosTeade('valjub', { ala: mang.ala.id });
       if (e.tegu === 'raagi') return mang.raagi(e.npc || (e.andmed && e.andmed.npc) || e.id);
       if (e.tegu === 'loe') { const kiri = e.kiri || (e.andmed && e.andmed.kiri); if (kiri) { if (!K.edu.loetud.includes(kiri)) K.edu.loetud.push(kiri); L.ava('kiri', { id: kiri, nimi: e.silt }) || L.ava('raamat', { kiri }); mang.salvesta(); } return; }
       if (e.tegu === 'mine') { const a = e.andmed || {}; if (a.ala) mang.mine(a.ala, a.koht); return; }
@@ -298,7 +298,7 @@ R.mang.loo = (kont, env, o) => {
   mang.L = R.liides.loo(kont, mang); ohutu('heli', () => { if (seaded().muusika === false && H.muusikaSees) H.muusikaSees(false); if (seaded().heli === false) H.sees(false); });      // selles järjekorras: kui mõlemad on väljas, ei ärka helimasin hetkekski
   konto = mang.konto = ohutu('konto', () => (R.konto && R.konto.loo ? R.konto.loo(mang, { loeProfiil, disk, salvesta() { must = true; kirjuta(); } }) : null));
   koos = mang.koos = ohutu('koos', () => (R.koos && R.koos.loo && R.koos.olemas() ? R.koos.loo(mang, { viga }) : null)) || null;
-  mang.valmis = (async () => { ohutu('liides', () => mang.L.laeb(0, 'Taevaraud')); await M.lae(['yhis', 'avapilt'], k => ohutu('liides', () => mang.L.laeb(typeof k === 'number' ? k : 0))).catch(e => viga('laadimine', e)); if (elus) { mang.olek = 'avaleht'; ohutu('heli', () => { H.taust('avaleht'); H.muusika('avaleht', 0); }); } })();
+  mang.valmis = (async () => { ohutu('liides', () => mang.L.laeb(0, 'Taevaraud')); await M.lae(['yhis', 'avapilt'], k => ohutu('liides', () => mang.L.laeb(typeof k === 'number' ? k : 0))).catch(e => viga('laadimine', e)); if (elus && mang.L.kaardiPildid) await Promise.race([Promise.resolve().then(() => mang.L.kaardiPildid()).catch(() => null), new Promise(ok => setTimeout(ok, 6000))]);      /* avalehe taust on kaart: aeglase võrguga ilmub see hiljem */ if (elus) { mang.olek = 'avaleht'; ohutu('heli', () => { H.taust('avaleht'); H.muusika('avaleht', 0); }); } })();
   return mang;
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = R;

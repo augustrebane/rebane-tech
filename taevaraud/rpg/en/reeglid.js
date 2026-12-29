@@ -64,7 +64,7 @@ Q.KLASS = {
   sulane: { n: 'Farmhand', kelle: 'a farmhand', pohi: 'joud', om: { joud: 20, osav: 12, tark: 8, visa: 18 }, elu0: 50, eluT: 11, eluV: 4.5, vagi0: 100, vagiT: 2.5, lyok: 8, tapp: 4, liik: 4.9,
     relvad: ['koot', 'vikat', 'kirves', 'mook'], vasak: ['kilp'], harud: ['rehepeks', 'kivimyyr', 'raev'], esimene: 'koot', kirjeldus: 'A broad man who has threshed other people’s grain all his life. Gathers power with blows.' },
   kytt: { n: 'Hunter', kelle: 'a hunter', pohi: 'osav', om: { joud: 12, osav: 20, tark: 12, visa: 14 }, elu0: 54, eluT: 10.3, eluV: 4.4, vagi0: 100, vagiT: 5, lyok: 5, tapp: 3, liik: 5.2,
-    relvad: ['vibu', 'amb', 'pyss', 'nuga'], vasak: ['nuga'], harud: ['vibu', 'pyynised', 'jalitus'], esimene: 'vibu', kirjeldus: 'A woman who knows a trail even in the dark. Moves, shoots and leaves traps behind.' },
+    relvad: ['vibu', 'amb', 'pyss', 'nuga'], vasak: ['nuga'], harud: ['vibu', 'pyynised', 'jalitus'], esimene: 'vibu', kirjeldus: 'A woman with a bow who knows a trail even in the dark. Moves, shoots and leaves traps behind.' },
   noid: { n: 'Witch', kelle: 'a witch', pohi: 'tark', om: { joud: 8, osav: 12, tark: 22, visa: 12 }, elu0: 53, eluT: 7.5, eluV: 3.6, vagi0: 110, vagiT: 8, lyok: 4, tapp: 2, liik: 4.9,
     relvad: ['sau', 'sirp'], vasak: ['raamat', 'latern'], harud: ['tulepikne', 'vesiudu', 'hinged'], esimene: 'sau', kirjeldus: 'An old man whose words are feared. His power returns fastest by itself.' }
 };

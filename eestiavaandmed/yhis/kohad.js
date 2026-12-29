@@ -5,9 +5,9 @@ let K = [], m, siin = null, valitud = null, nool, koduMark, ryhm = '', nimekiri 
 const X = 0, Y = 1, R = 2, NIMI = 3, KUS = 4, LISA = 5, tolgi = s => s, ainsus = i => LEHT.ryhmad[i][1], varv = i => LEHT.ryhmad[i][2];
 const nimi = r => tolgi(r[NIMI]), liik = r => tolgi(r[LISA]?.l || ainsus(r[R])), kaugus = (r, k) => Math.hypot(r[X] - k.x, r[Y] - k.y), sobib = r => ryhm === '' || r[R] === +ryhm;
 /** „Reigi küla" või merel „Lähim maa: Reigi küla, 20 km". */
-const asukoht = s => { const [a, km] = String(s || '').split('|'); return km ? `Lähim maa: ${tolgi(a)}, ${nf(km, 1)} km` : tolgi(a); };
+const MAA = ['Lähim maa:', 'lähim maa:'], asukoht = (s, sees) => { const [a, km] = String(s || '').split('|'); return km ? `${MAA[+!!sees]} ${tolgi(a)}, ${nf(km, 1)} km` : tolgi(a); };
 const rida = (i, b, s, u) => `<li><button type="button" data-i="${i}"><b>${esc(b)}</b><small>${esc(s)}</small><u>${u}</u></button></li>`;
-const kohad = L => `<ul class="kohad">${L.map(([i, d]) => { const r = K[i], l = liik(r), n = nimi(r); return rida(i, n, [l.toLowerCase() === n.toLowerCase() ? '' : l, asukoht(r[KUS])].filter(Boolean).join(', '), vm(d)); }).join('')}</ul>`;
+const kohad = L => `<ul class="kohad">${L.map(([i, d]) => { const r = K[i], l = liik(r), n = nimi(r); const sama = l.toLowerCase() === n.toLowerCase(); return rida(i, n, [sama ? '' : l, asukoht(r[KUS], !sama)].filter(Boolean).join(', '), vm(d)); }).join('')}</ul>`;
 const lahimad = (k, v = -1, f = sobib) => { const L = []; for (let i = 0; i < K.length; i++) if (i !== v && f(K[i])) L.push([i, kaugus(K[i], k)]); return L.sort((a, b) => a[1] - b[1]); };
 const juhuNupp = () => K.some(r => r[LISA]?.w || LEHT.lood) ? `<div class="kiibid"><button type="button" data-k="juhu">${LEHT.juhu || 'Juhuslik koht'}</button></div>` : '';
 
@@ -28,9 +28,9 @@ function umbrus(k, lend = true) {
   siin = k; valitud = null; jrk++; document.body.classList.remove('koht-lahti'); LEHT.valitud?.(null); nool?.remove(); nool = null; $('valik').hidden = false; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|')));
   if (m) { koduMark?.remove(); koduMark = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) { const l = lahimad(k)[0]; if (l) mahutaKohad(m, [[k.x, k.y], K[l[0]]]); else lenda(m, k.x, k.y, 9); } }
   const L = lahimad(k), raadius = LEHT.raadius || 10, sees = L.filter(l => l[1] < raadius * 1000).length, esimesed = ryhm === '' && LEHT.ryhmad.length > 1 && !LEHT.yhes ? LEHT.ryhmad.map((_, i) => lahimad(k, -1, r => r[R] === i)[0]).filter(Boolean).filter(([i]) => !(LEHT.peida || []).includes(K[i][R])) : null;
-  pealkiri(k.t, sees ? `${raadius} km sees: ${nf(sees)} ${sees === 1 ? LEHT.nimetus[0] : LEHT.nimetus[1]}.` : `${raadius} km sees ei ole ühtegi.`);
-  read.innerHTML = tagasiRida('algus', 'Kõik kohad') + (LEHT.juures?.(k, L) || '') + (esimesed ? `<h2>Sulle lähim</h2><ul class="kohad lahim-ryhm">${esimesed.sort((a, b) => a[1] - b[1]).map(([i, d]) => { const r = K[i], n = nimi(r), l = liik(r); return `<li><button type="button" data-i="${i}" style="--r:${varv(r[R])}"><b><i></i>${esc(ainsus(r[R]))}</b><small>${esc([n === l && l.toLowerCase() === ainsus(r[R]).toLowerCase() ? '' : n, asukoht(r[KUS])].filter(Boolean).join(', '))}</small><u>${vm(d)}</u></button></li>`; }).join('')}</ul>` : '');
-  $('info').innerHTML = pildirida(L.filter(l => l[1] < raadius * 3000), 'Lähimad pildid') + `<h2>${esimesed ? 'Kõik lähedal' : 'Lähedal'}</h2>${kohad(L.slice(0, nimekiri))}${L.length > nimekiri ? '<button type="button" class="nupp vaikne veelnupp" data-k="veel">Näita veel</button>' : ''}<div class="lingid">${siia(k, LEHT.siia)}</div>`;
+  pealkiri(k.t, sees ? `Kuni ${raadius} km kaugusel on ${nf(sees)} ${sees === 1 ? LEHT.nimetus[0] : LEHT.nimetus[1]}.` : `Kuni ${raadius} km kaugusel ei ole ühtegi.`);
+  read.innerHTML = tagasiRida('algus', 'Kõik kohad') + (LEHT.juures?.(k, L) || '') + (esimesed ? `<h2>Lähim igast liigist</h2><ul class="kohad lahim-ryhm">${esimesed.sort((a, b) => a[1] - b[1]).map(([i, d]) => { const r = K[i], n = nimi(r), l = liik(r); return `<li><button type="button" data-i="${i}" style="--r:${varv(r[R])}"><b><i></i>${esc(ainsus(r[R]))}</b><small>${esc((x => [x, asukoht(r[KUS], x)])(n === l && l.toLowerCase() === ainsus(r[R]).toLowerCase() ? '' : n).filter(Boolean).join(', '))}</small><u>${vm(d)}</u></button></li>`; }).join('')}</ul>` : '');
+  $('info').innerHTML = pildirida(L.filter(l => l[1] < raadius * 3000), 'Lähimad pildid') + `<h2>Lähimad kohad</h2>${kohad(L.slice(0, nimekiri))}${L.length > nimekiri ? '<button type="button" class="nupp vaikne veelnupp" data-k="veel">Näita veel</button>' : ''}<div class="lingid">${siia(k, LEHT.siia)}</div>`;
   if (nimekiri === 8) document.querySelector('.sisu').scrollTop = 0;
 }
 async function vali(i, { lend = true } = {}) {
@@ -39,7 +39,7 @@ async function vali(i, { lend = true } = {}) {
   $('info').innerHTML = tagasiRida('tagasi', siin ? siin.t : 'Kõik kohad')
     + `<div id="pilt" class="pildikoht">${LEHT.pildid || d.p ? '<p class="mut">Laen pilti …</p>' : ''}</div>${LEHT.koht?.(r, d) || ''}<div id="viki">${d.w ? '<p class="mut">Laen lugu …</p>' : ''}</div>`
     + `<div class="lingid">${LEHT.siht?.(r) ?? !LEHT.merel ? `<a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">${NOOL}Juhata kohale</a>` : ''}${siia({ t: n, ...k }, LEHT.siia.slice(0, 3))}</div>`
-    + (d.m ? `<p class="mut"><a href="https://register.muinas.ee/public.php?menuID=monument&action=view&id=${d.m}" target="_blank" rel="noopener">Mälestis nr ${d.m} registris</a></p>` : '') + `<h2>Lähedal</h2>${kohad(lahimad(k, i, () => true).slice(0, 5))}${juhuNupp()}`;
+    + (d.m ? `<p class="mut"><a href="https://register.muinas.ee/public.php?menuID=monument&action=view&id=${d.m}" target="_blank" rel="noopener">Mälestis nr ${d.m} registris</a></p>` : '') + `<h2>Teised lähedal</h2>${kohad(lahimad(k, i, () => true).slice(0, 5))}${juhuNupp()}`;
   document.querySelector('.sisu').scrollTop = 0; margi(lend);
   const uuesti = `<button type="button" class="nupp vaikne" data-i="${i}">Proovi uuesti</button>`, pane = (id, L, veaks) => L.then(h => { if (nr === jrk) $(id).innerHTML = h; }, e => { console.warn(e); if (nr === jrk) $(id).innerHTML = veaks; });
   if (LEHT.pildid || d.p) pane('pilt', pildid(LEHT.pildid?.(d) || [[d.p, '']], n).then(h => { setTimeout(() => LEHT.avatud?.(r, d)); return h; }), `<p class="mut">Pilti ei saanud praegu laadida.</p>${LEHT.pildid ? uuesti : ''}`); if (d.w) pane('viki', viki(d.w), `<p>Lugu ei saanud praegu laadida.</p>${uuesti} <a href="${vikiLink(d.w)}" target="_blank" rel="noopener">Loe Vikipeediast</a>`);
@@ -59,7 +59,7 @@ const juhu = () => { const L = K.map((r, i) => i).filter(i => sobib(K[i]) && (LE
 async function otsiKohta(q) {
   const n = lame(q), V = []; let A = null; try { A = await aadressid(q); } catch { /* kohti saab otsida ka siis, kui aadressiteenus ei vasta */ }
   if (n.length > 1) K.forEach((r, i) => { const s = lame([nimi(r), r[LISA]?.s, r[LISA]?.l].filter(Boolean).join(' ')), k = s.indexOf(n); if (k >= 0) V.push([(k ? s[k - 1] === ' ' ? 1 : 2 : 0) + (r[LISA]?.w ? 0 : .5) + s.length / 200, i]); });
-  const P = V.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([, i]) => ({ t: nimi(K[i]), pikk: [liik(K[i]), asukoht(K[i][KUS]), K[i][LISA]?.s].filter(Boolean).join(', '), i })); if (!A && !P.length) throw Error('otsing');
+  const P = V.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([, i]) => ({ t: nimi(K[i]), pikk: [liik(K[i]), asukoht(K[i][KUS], 1), K[i][LISA]?.s].filter(Boolean).join(', '), i })); if (!A && !P.length) throw Error('otsing');
   return /\d/.test(q) ? [...P.slice(0, 2), ...(A || []).slice(0, 6)] : [...P.slice(0, 4), ...(A || []).slice(0, 5)];
 }
 const punktid = () => FC(K.flatMap((r, i) => sobib(r) ? [punkt(r[X], r[Y], { i, r: r[R], n: nimi(r), j: r[LISA]?.w ? 0 : 1, s: LEHT.suurus?.(r) || 7, e: ryhm !== '' || !LEHT.esil || LEHT.esil(r) ? 1 : 0 })] : []));
@@ -67,7 +67,7 @@ const punktid = () => FC(K.flatMap((r, i) => sobib(r) ? [punkt(r[X], r[Y], { i, 
 (async () => {
   let siitOk; const siitP = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ asukoht: (...c) => siitP.then(f => f(...c)) }); kaartP.catch(() => {}); // kaart ei oota andmeid
   $('info').innerHTML = '<p class="ootab">Laen kohti …</p>'; try { const [d] = await Promise.all([hangi('kohad.json'), LEHT.enne?.()]); K = d.k; SEIS = d.seis; } catch (e) { return viga($('info'), e); }
-  if ($('seis')) $('seis').textContent = `Andmed on võetud ${kp(SEIS)}.`; const G = LEHT.ryhmad; $('valik').hidden = G.length < 2;
+  if ($('seis')) $('seis').textContent = `Andmed on seisuga ${kp(SEIS)}.`; const G = LEHT.ryhmad; $('valik').hidden = G.length < 2;
   $('ryhm').innerHTML = `<option value="">Kõik (${nf(K.length)})</option>` + G.map((g, i) => `<option value="${i}">${g[0]} (${nf(K.filter(r => r[R] === i).length)})</option>`).join('');
   avaleht(false);
   kirjuta = otsing($('otsi'), $('vasted'), otsiKohta, k => { leheKoht(1); nimekiri = 8; if (k.i !== undefined) { siin = null; koduMark?.remove(); vali(k.i); } else umbrus(k); }, () => { nimekiri = 8; koguEesti(); });

@@ -9,12 +9,12 @@ const majaMark = k => { kodu = k?.maja && k.x ? k : null; koduMark?.remove(); ko
 const punktid = () => FC(D.filter(x => x.xy).map(x => punkt(...x.xy, { i: x.i, t: x.t, halb: +halb(x) })));
 function naita(x, lend = true) {
   valitud = x; const pahad = Object.entries(x.a).filter(([, a]) => !a[3]), asula = x.p[0].split(',')[0];
-  $('pealkiri').textContent = pahad.length ? 'The latest test failed' : 'The latest tests were OK'; $('alapealkiri').textContent = x.n + (x.p.length === 1 && !x.n.includes(asula.split(' ')[0]) ? ', ' + asula : '');
+  $('pealkiri').textContent = pahad.length ? 'A sample did not meet the requirements' : 'The latest samples met the requirements'; $('alapealkiri').textContent = x.n + (x.p.length === 1 && !x.n.includes(asula.split(' ')[0]) ? ', ' + asula : '');
   $('leht').dataset.olek = pahad.length ? 'failed' : 'korras';
   $('info').innerHTML = (valik.length > 1 ? `<p class="mut">There are several water supplies here. Pick yours:</p><div class="kiibid">${valik.map(y => `<button type="button" data-i="${y.i}" aria-pressed="${y === x}">${esc(y.n)}</button>`).join('')}</div>` : '')
     + `<div class="rohk">${pahad.length ? `<p><strong>Did not meet the limits: ${esc(pahad.map(b => nimi(b[0]).replace(/^[A-Z](?![. ])/, c => c.toLowerCase())).join(', '))}.</strong></p>` : ''}<p style="margin:0">Water is supplied by ${esc(x.k)}. Users: about ${nf(x.t)}. Tests in the last two years: ${nf(x.c)}, the latest on ${kp(x.l)}. If an indicator has a date, its latest test is older.</p></div>`
-    + Object.keys(NORM).filter(k => x.a[k]).map(k => { const [d, v, u, ok] = x.a[k], [piir, t] = NORM[k], q = arv(v), w = piir ? Math.min(100, q / piir * 100) : q > 0 ? 100 : 0; return `<div class="lahter ${ok ? 'korras' : 'halb'}"><p class="pea"><b>${esc(nimi(k))}</b><span>${koma(v)} ${piir ? yhik(u) : ''}</span></p>${piir ? `<div class="riba"><s style="width:${w}%"></s></div>` : ''}<p class="mut">${piir ? `Limit ${nf(piir, 1)} ${yhik(u)}. ` : ''}${t}${d === x.l ? '' : ` Tested ${kp(d)}.`}</p></div>`; }).join('')
-    + (x.b.length ? `<h2>Earlier failures</h2><ul>${x.b.map(b => `<li>${kp(b[0])}: ${esc(nimi(b[1]))} ${koma(b[2])} ${yhik(b[3])}${b[4] > 1 ? `, in total ${b[4]} tests` : ''}</li>`).join('')}</ul><p class="mut">If there were several failures on one day, the worst is shown. If the same indicator is OK above, a later test was clean.</p>` : '<p>No failures in the tests of the last two years.</p>');
+    + Object.keys(NORM).filter(k => x.a[k]).map(k => { const [d, v, u, ok] = x.a[k], [piir, t] = NORM[k], q = arv(v), w = piir ? Math.min(100, q / piir * 100) : q > 0 ? 100 : 0; return `<div class="lahter ${ok ? 'korras' : 'halb'}"><p class="pea"><b>${esc(nimi(k))}</b><span>${koma(v)} ${piir ? yhik(u) : ''}</span></p>${piir ? `<div class="riba"><s style="width:${w}%"></s></div>` : ''}<p class="mut">${piir ? `Limit ${nf(piir, 1)} ${yhik(u)}. ` : ''}${t}${ok && piir && q > piir ? ' The result is slightly above the limit, but the Health Board judged the sample compliant.' : ''}${d === x.l ? '' : ` Tested ${kp(d)}.`}</p></div>`; }).join('')
+    + (x.b.length ? `<h2>Earlier samples that failed</h2><ul>${x.b.map(b => `<li>${kp(b[0])}: ${esc(nimi(b[1]))} ${koma(b[2])} ${yhik(b[3])}${b[4] > 1 ? `, in total ${b[4]} tests` : ''}</li>`).join('')}</ul><p class="mut">If there were several bad samples on the same day, the worst result is shown. If the same indicator has a tick above, a later sample already met the requirements.</p>` : '<p>All samples from the last two years met the requirements.</p>');
   if (m) { m.setFilter('valitud', ['==', ['get', 'i'], x.i]); if (x.xy && lend) kodu ? m.fitBounds([[Math.min(kodu.x, x.xy[0]), Math.min(kodu.y, x.xy[1])], [Math.max(kodu.x, x.xy[0]), Math.max(kodu.y, x.xy[1])]].map(p => LEST.ll(...p)), { padding: varu(80), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 }) : lenda(m, ...x.xy, Math.max(10.5, m.getZoom())); }
 }
 /** Veevärgid, mis annavad vett selles asulas; kui otsiti tervet linna või valda, siis kõik sealsed. */
@@ -24,22 +24,23 @@ function asulas(k) {
   return [...new Set([...taps, ...terve])].sort((x, y) => y.t - x.t).slice(0, 8);
 }
 function otsitud(k, kirjuta) {
+  if (!k.v && !k.asula && !k.kov && k.x) return void kohal(...LEST.ll(k.x, k.y)).then(z => otsitud({ ...k, asula: z?.asula, kov: z?.kov || '?', mk: z?.mk }, kirjuta), e => viga($('info'), e)); // teiselt lehelt tulnud kohal ei ole asula nime kaasas
   onKoht(k); ajalukku('#' + encodeURIComponent(k.v ? k.v.n : [k.asula || k.t, k.kov || '', k.mk || ''].join('|'))); ajalugu.kohad.set(ajalugu.koht, k); majaMark(k.v ? null : k); if (k.v) { valik = [k.v]; return naita(k.v); }
   valik = asulas(k); if (kirjuta) kirjuta(k.t);
   if (valik.length) return naita(valik[0]);
   delete $('leht').dataset.olek; $('pealkiri').textContent = 'No tests for this place'; $('alapealkiri').textContent = k.t;
   const L = D.filter(x => x.xy).map(x => [Math.hypot(x.xy[0] - k.x, x.xy[1] - k.y), x]).sort((a, b) => a[0] - b[0]).slice(0, 3);
-  $('info').innerHTML = `<div class="rohk"><p style="margin:0">The water here probably comes from a private well. Owners must have well water tested themselves.</p></div><p>Nearest public water supplies:</p><div class="kiibid">${L.map(([d, x]) => `<button type="button" data-i="${x.i}">${esc(x.n)}, ${vm(d)}</button>`).join('')}</div>`; if (m) lenda(m, k.x, k.y, 10);
+  $('info').innerHTML = `<div class="rohk"><p style="margin:0">The data has no public water supply serving this place. The water probably comes from a private well. The owner has to have well water tested in a laboratory.</p></div><p>Nearest public water supplies:</p><div class="kiibid">${L.map(([d, x]) => `<button type="button" data-i="${x.i}">${esc(x.n)}, ${vm(d)}</button>`).join('')}</div>`; if (m) lenda(m, k.x, k.y, 10);
 }
 (async () => {
   let a; try { a = await andmed('vesi'); } catch (e) { return viga($('info'), e); }
   D = a.read; const v = D.filter(halb).length;
-  $('seis').textContent = `Latest test in the data: ${kp(a.kuni)}. Updated ${kp(a.seis)}.`;
+  $('seis').textContent = `The latest test was taken on ${kp(a.kuni)}. Data as of ${kp(a.seis)}.`;
   $('info').innerHTML = `<div class="rohk"><p style="margin:0">The map shows ${nf(D.length)} water supplies. For ${nf(v)} of them, the latest test of some indicator did not meet the limits.</p></div>`;
   const algusse = algvaade(), kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = norm(q), O = D.filter(x => norm(x.n).includes(n)).slice(0, 2).map(x => ({ t: x.n, pikk: 'Water supply', v: x })); return [...await aadressid(q).catch(e => { if (!O.length) throw e; return []; }), ...O].slice(0, 9); }, k => { leheKoht(1); otsitud(k); }, () => { valik = []; valitud = null; majaMark(); if (m) m.setFilter('valitud', ['==', ['get', 'i'], -1]); algusse(m); });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(x => x.i == b.dataset.i)); };
-  const algus = decodeURIComponent(location.hash.slice(1)).split('|');
-  if (algus[1]) { const k = { t: algus[0], asula: algus[0], kov: algus[1], mk: algus[2] }; valik = asulas(k); if (valik.length) { kirjuta(k.t); naita(valik[0]); } } else if (algus[0]) { const x = D.find(x => x.n === algus[0]); if (x) { kirjuta(x.n); otsitud({ t: x.n, v: x }); } }
+  const algus = decodeURIComponent(location.hash.slice(1)).split('|'), L0 = lingiKoht();
+  if (L0) { kirjuta(L0.t); otsitud(L0); } else if (algus[1]) { const k = { t: algus[0], asula: algus[0], kov: algus[1], mk: algus[2] }; valik = asulas(k); if (valik.length) { kirjuta(k.t); naita(valik[0]); } } else if (algus[0]) { const x = D.find(x => x.n === algus[0]); if (x) { kirjuta(x.n); otsitud({ t: x.n, v: x }); } }
   ajalugu.taasta = h => { const k = ajalugu.kohad.get(h); if (k) { kirjuta(k.t); otsitud(k); } return k; };
   meenuta(k => otsitud(k, kirjuta));
   const siit = (lon, lat) => kaardilt(lon, lat, k => otsitud(k, kirjuta));
@@ -48,7 +49,7 @@ function otsitud(k, kirjuta) {
   // Kaugelt on linnanimed punktide peal, lähemal on punktid nimede peal
   for (const [id, muu, all] of [['vesi', { maxzoom: 8.5 }, nimedeAlla(m)], ['vesi-lahi', { minzoom: 8.5 }]]) m.addLayer({ id, ...muu, type: 'circle', source: 'vesi', layout: { 'circle-sort-key': ['get', 'halb'] }, paint: { 'circle-color': ['case', ['==', ['get', 'halb'], 1], '#d9481f', '#0b6e84'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['max', 3, ['min', 16, ['/', ['sqrt', ['get', 't']], 26]]], 11, ['max', 9, ['min', 26, ['/', ['sqrt', ['get', 't']], 14]]]], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, .8, 10, 2.5] } }, all);
   m.addLayer({ id: 'valitud', type: 'circle', source: 'vesi', filter: ['==', ['get', 'i'], -1], paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 20, 11, 32], 'circle-stroke-color': '#f2701c', 'circle-stroke-width': 4 } });
-  legend(m, [['punkt', '#0b6e84', 'Latest tests OK'], ['punkt', '#d9481f', 'Some indicator did not meet the limits'], ['punkt suurus', '#0b6e84', 'Bigger dot: more users'], ['voru', '#f2701c', 'Chosen water supply'], ['kodu', '#f2701c', 'Chosen place']]);
+  legend(m, [['punkt', '#0b6e84', 'The latest samples met the requirements'], ['punkt', '#d9481f', 'Some indicator did not meet the limits'], ['punkt suurus', '#0b6e84', 'Bigger dot: more users'], ['voru', '#f2701c', 'Chosen water supply'], ['kodu', '#f2701c', 'Chosen place']]);
   osutab(m, 'vesi'); osutab(m, 'vesi-lahi'); m.on('click', e => { const f = vajutatud(m, e.point, ['vesi', 'vesi-lahi']); if (!f) return siit(e.lngLat.lng, e.lngLat.lat); { majaMark(); const x = D.find(x => x.i === f.properties.i); kirjuta(x.p[0].split(',')[0]); leheKoht(1); otsitud({ t: x.p[0].split(',')[0], v: x }); } });
   if (kodu) majaMark(kodu); if (valitud) naita(valitud); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();

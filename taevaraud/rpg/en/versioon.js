@@ -61,10 +61,13 @@
    1.39 härmatanu tuleb ärganuna sinu juurde (enne jäi ta mõne meetri kaugusele seisma ega löönud)
    1.40 veebis on DEMO: mängida saab esimest saart (peatükid 1–5); lõpus tuleb teade „Peatselt saadavalt Steamis“. Varasemate kangelaste seis jääb alles
    1.41 koos mängides saab esemeid sõpradele anda („Pane sõbrale maha“) ja lõpu näeb ka külaline; kangelane pöördub sujuvamalt; esemete värvidel on selge järjekord ja astmemärgid; DEMO avalehel ja lõpus on teise saare teeser
-   1.42 kes mängis enne DEMO-t, saab mõlemat saart edasi mängida (leht annab DEMO alguse aja: window.RPG_VANAD); DEMO mängija kuuleb põhjust, kui sõber on teisel saarel; avaleht mahub kitsasse vaatesse ka siis, kui lehel on oma kontonupp; kontolt tulnud vana kangelane avab täisversiooni kohe; lehe enda lisatud failid (kontonupp) tulevad ka vanale mängijale */
+   1.42 kes mängis enne DEMO-t, saab mõlemat saart edasi mängida (leht annab DEMO alguse aja: window.RPG_VANAD); DEMO mängija kuuleb põhjust, kui sõber on teisel saarel; avaleht mahub kitsasse vaatesse ka siis, kui lehel on oma kontonupp; kontolt tulnud vana kangelane avab täisversiooni kohe; lehe enda lisatud failid (kontonupp) tulevad ka vanale mängijale
+   1.43 müts ei värele enam seisva kangelase peas (kõige rohkem paistis see nõial); kütt seisab avalehel ja kangelast valides nii, et vibu on näha, ja kirjeldus ütleb seda ka; koos mängimise aken ütleb kohe, et teed ja lugu juhib see, kes kutsus
+   1.44 koos mängides võib igaüks olla oma kaardil: sõber läheb kaasa ainult siis, kui tahab, oma maailmas reisib ja teeb ülesandeid ise ning aknast saab iga sõbra juurde minna; kogemust ja saaki saab ainult see, kes on võitluse lähedal
+   1.45 uus avaleht: taustaks on saare kaart, millel on näha, kus iga kangelane parasjagu on; valitud kangelase juurde sõidab vaade ja viib helendav rada; DEMO teade on arvutis kaardi peal; kangelast lohistades ei teki tema ümber enam kuldset raami; versiooni number on loetav ka kangelase peal; klaviatuuriga valituna on ta jalgade all helendav ring; koos mängides kordab otsija oma teadet, kuni võõrustaja vastab (vales järjekorras saabunud teade jättis sõbra leidmata); puudutus ülesande asjal läheb asjale ka siis, kui maas oleva eseme nimi seda katab; telefonis jõuab nupu puudutus pärast kirjutamist kohale (sõbra kood, bossi nimi) */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.42', aeg: '29.12.2026' };
+R.versioon = { nr: '1.45', aeg: '29.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -88,8 +88,8 @@ function kokku(k) {
 }
 function vastus(r) {
   if (!r.L.length) return 'There are no buildings within 1 km.'; if (r.A.length < 5) return 'The register knows the age of almost none of the houses here.'; const [a, b] = r.vahemik;
-  if (b - a > 30) return `Half of the houses ${siin.naide ? 'in central Tartu' : 'here'} are older than ${r.pool}.`; // nii pikk vahemik ei ütle midagi
-  const kelle = siin.naide ? 'in central Tartu' : 'here'; return a === ALGUS ? `Most houses ${kelle} are older than ${b + 10}.` : `Most houses ${kelle} date from ${umbes(a, b)}.`;
+  if (b - a > 30) return `Half of the houses ${siin.naide ? 'in central Tartu' : 'here'} were built before ${r.pool}.`; // nii pikk vahemik ei ütle midagi
+  const kelle = siin.naide ? 'in central Tartu' : 'here'; return a === ALGUS ? `Most houses ${kelle} were built before ${b + 10}.` : `Most houses ${kelle} date from ${umbes(a, b)}.`;
 }
 function paised() {
   const plaanis = seis?.tulemas.some(p => p[1].tulev === 2), tulekul = seis?.tulemas.length; $('aasta').hidden = aeg === TANA || aeg > TANA && !tulekul; $('aasta').textContent = aeg <= TANA ? aeg : plaanis && aeg >= SAMM[2] ? 'Planned' : 'Under construction';
@@ -110,7 +110,7 @@ function naita() {
   if (!seis) { e.innerHTML = '<p>Loading houses …</p>'; return; } const r = seis, n = r.L.length, teadmata = n - r.A.length;
   if (!n) { e.innerHTML = '<div class="rohk"><p style="margin:0">Choose a place with houses, or move the map and tap a house.</p></div>'; return; }
   const h = !siin.naide && siin.maja !== false && koduMaja(r), V = [...r.A].sort((p, q) => p[1].a - q[1].a || p[0] - q[0]), osa = r.vahemik && Math.round(r.vahemik[2] / r.A.length * 100);
-  const kodu = h ? fakt('kodu', h.a ? 'linear-gradient(205deg,#ff9a4a,#f2701c 55%,#d65a0c)' : HALL, h.reg && !h.kahtlane ? h.reg : 'Year unknown', h.a ? `is the year when the house at ${esc(h.t)} was first taken into use.` : h.tulev ? `The register says the house at ${esc(h.t)} is still ${TULEKUL[h.tulev]}.` : h.kahtlane ? `The register gives ${h.reg} for ${esc(h.t)}, but a great many neighbours have the same year there. The real age is probably different.` : `The register does not give the age of the house at ${esc(h.t)}.`) : '', suur = `<p class="suur">${vastus(r)}<small>There ${arvud(n, 'building', 'buildings').replace(/^/, n === 1 ? 'is ' : 'are ')} within 1 km. We know the year for ${nf(r.A.length)}${r.A.length >= 5 && r.vahemik[1] - r.vahemik[0] <= 30 ? `, and ${osa}% of them are from that time` : r.A.length >= 5 ? ', and the answer is about them' : ''}. The rest are grey on the map.</small></p>`;
+  const kodu = h ? fakt('kodu', h.a ? 'linear-gradient(205deg,#ff9a4a,#f2701c 55%,#d65a0c)' : HALL, h.reg && !h.kahtlane ? h.reg : 'Year unknown', h.a ? `is the year when the house at ${esc(h.t)} was first taken into use. Source: building register.` : h.tulev ? `The register says the house at ${esc(h.t)} is still ${TULEKUL[h.tulev]}.` : h.kahtlane ? `The register gives ${h.reg} for ${esc(h.t)}, but a great many neighbours have the same year there. The real age is probably different.` : `The register does not give the age of the house at ${esc(h.t)}.`) : '', suur = `<p class="suur">${vastus(r)}<small>There ${arvud(n, 'building', 'buildings').replace(/^/, n === 1 ? 'is ' : 'are ')} within 1 km. The building register gives the year for ${nf(r.A.length)} of them${r.A.length >= 5 && r.vahemik[1] - r.vahemik[0] <= 30 ? `, and ${osa}% of them are from that time` : r.A.length >= 5 ? ', and the answer is about them' : ''}. The rest are grey on the map.</small></p>`;
   e.innerHTML = (h?.a ? kodu + suur : suur + kodu)
     + (V.length ? `<h2>Oldest according to the register</h2><ul class="kohad aastad">${V.slice(0, 3).map(rida).join('')}</ul>` : '') + (V.length > 6 ? `<h2>Newest</h2><ul class="kohad aastad">${V.slice(-3).reverse().map(rida).join('')}</ul>` : '')
     + (r.tulemas.length ? `<h2>Coming up</h2><ul class="kohad aastad">${r.tulemas.slice(0, 4).map(tuleRida).join('')}</ul>${r.tulemas.length > 4 ? `<p class="mut">The register lists ${nf(r.tulemas.length)} upcoming buildings here. Drag time into the future to see them on the map.</p>` : ''}` : '')
@@ -120,7 +120,7 @@ function naita() {
 /** Mis maja see on: silt kaardil ja valge piir ümber maja. */
 function maja(v, lend) {
   const ll = LEST.ll(v.x, v.y), t = [v.t, v.tulev ? TULEKUL[v.tulev] : v.a ? String(v.a) : v.kahtlane ? `${v.reg} in the register, but that is probably wrong: a great many neighbours have the same year` : 'no year in the register'].join(': ') + '.' + (v.liik ? ` ${v.liik}.` : ''); if (v.alates > aeg) riba.sea(v.tulev ? LOPP : TANA);
-  if (!m) return teade(t); piir(v); if (lend) lenda(m, v.x, v.y, Math.max(16, m.getZoom())); hypikaken(m, ll, t); hypik.on('close', () => allikas(m, 'piir', FC([])));
+  if (!m) return teade(t); piir(v); if (lend) lenda(m, v.x, v.y, Math.max(16, m.getZoom())); hypikaken(m, ll, t); if (v.a) hypik.setHTML(`<b>${esc(v.t)}: ${v.a}</b><small class="majasilt">${v.liik ? esc(v.liik) + '. ' : ''}Source: building register</small>`); hypik.on('close', () => allikas(m, 'piir', FC([])));
 }
 const piir = v => { const f = m.querySourceFeatures(v.q.id, { filter: ['==', ['id'], v.id] }); allikas(m, 'piir', FC(f.map(x => ({ type: 'Feature', properties: {}, geometry: x.geometry })))); };
 

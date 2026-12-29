@@ -97,7 +97,7 @@ def keskkoht(f):
 
 def muistne():
     R = ['Linnused', 'Kalmed ja kääpad', 'Kiviaja kohad', 'Muistsed külad', 'Kultusekivid', 'Ohvrikohad ja hiied', 'Vanad kalmistud ja kabelid', 'Muud leiukohad']
-    SOBIB = [(2, r'kiviaja|kiviaeg'), (0, r'linnus|linnam|kindlustatud|maalinn'), (6, r'kalmistu|kalmstu|kirik|kabel|surnuaed'), (1, r'kalm|kääb|kääp|žalnik|zalnik|haud|matus'), (3, r'asula|asukoht|küla|elamu'), (4, r'kultusekiv|lohukiv|märkidega kivi'), (5, r'ohvri|hiie|hiis|püha|liukivi|rahvapärim|kultuse|ristimets'), (7, r'')]
+    SOBIB = [(2, r'kiviaja|kiviaeg'), (1, r'kääbaskalmistu'), (0, r'linnus|linnam|kindlustatud|maalinn'), (6, r'kalmistu|kalmstu|kirik|kabel|surnuaed'), (1, r'kalm|kääb|kääp|žalnik|zalnik|haud|matus'), (3, r'asula|asukoht|küla|elamu'), (4, r'kultusekiv|lohukiv|märkidega kivi'), (5, r'ohvri|hiie|hiis|püha|liukivi|rahvapärim|kultuse|ristimets'), (7, r'')]
     linnad = [(r['nimi'], float(r['x']), float(r['y'])) for r in KULT if r['alamgrupp'] == 'linnus']
     K = []
     for f in MAL:
@@ -161,7 +161,7 @@ def vabadussoda():
         x, y = keskkoht(f)
         k = kus(x, y)
         nimi = re.sub(r'\s*\([^)]*\)$', '', w.n) if w else ''
-        r = 0 if re.search(r'lahing|dessan', n + nimi, re.I) else 2 if re.search(r'matmis|haud|kalmistu', n, re.I) else 1
+        r = 0 if re.search(r'lahing|dessan', n + nimi, re.I) and nimi != 'Orava Vabadussõja mälestussammas' else 2 if re.search(r'matmis|haud|kalmistu', n, re.I) else 1
         if not nimi or re.fullmatch(r'Vabadussõja mälestus(sammas|märk)', nimi):
             nimi = n if not re.fullmatch(r'Vabadussõja mälest[a-z]*(sammas|märk).*', n) else re.sub(r'( linn| küla| alevik| alev)?$', '', k) + '|' + 'Vabadussõja mälestussammas'
         nimi = nimi.replace('|', ' ')
@@ -236,9 +236,9 @@ def xy(lon, lat):
 # Praegune torn ja esimene tuletorn samas kohas: aastad on loetud Vikipeedia artiklitest; mida seal ei ole, jääb tühjaks
 TORNID = {'Kõpu tuletorn': (1531, 0), 'Keri tuletorn': (1858, 1724), 'Vormsi tuletorn': (1864, 0), 'Norrby ülemine tuletorn': (1935, 0), 'Norrby alumine tuletorn': (1935, 0), 'Naissaare tuletorn': (1960, 1788), 'Tahkuna tuletorn': (1875, 0),
     'Kihnu tuletorn': (1865, 0), 'Sõrve tuletorn': (1960, 1646), 'Suurupi ülemine tuletorn': (1760, 0), 'Vilsandi tuletorn': (1809, 0), 'Mehikoorma tuletorn': (1938, 0), 'Loode tuletorn': (1955, 0), 'Abruka tuletorn': (1931, 1897), 'Narva-Jõesuu tuletorn': (1957, 1808),
-    'Ruhnu tuletorn': (1877, 0), 'Ristna tuletorn': (1874, 0), 'Osmussaare tuletorn': (1954, 0), 'Pakri tuletorn': (1889, 1724), 'Anseküla tuletorn': (1953, 0), 'Virtsu tuletorn': (2026, 1866), 'Juminda tuletorn': (1937, 0), 'Mohni tuletorn': (1871, 1806), 'Ninaküla tuletorn': (1938, 0),
+    'Ruhnu tuletorn': (1877, 1646), 'Ristna tuletorn': (1874, 0), 'Osmussaare tuletorn': (1954, 1765), 'Pakri tuletorn': (1889, 1724), 'Anseküla tuletorn': (1953, 0), 'Virtsu tuletorn': (2026, 1866), 'Juminda tuletorn': (1937, 0), 'Mohni tuletorn': (1871, 1806), 'Ninaküla tuletorn': (1938, 0),
     'Sõru ülemine tuletorn': (1934, 0), 'Sõru alumine tuletorn': (1934, 0), 'Sõmeri tuletorn': (1954, 0), 'Paralepa alumine tuletorn': (1934, 0), 'Paralepa ülemine tuletorn': (1934, 0), 'Hiiessaare alumine tuletorn': (1953, 1876), 'Laidunina tuletorn': (1907, 0), 'Manilaiu tuletorn': (1933, 0),
-    'Tallinna alumine tuletorn': (1806, 0), 'Tallinna ülemine tuletorn': (1896, 1835), 'Viimsi ülemine tuletorn': (1939, 1914), 'Sorgu tuletorn': (1904, 0), 'Käsmu tuletorn': (1892, 0), 'Pakri vana tuletorn': (1760, 1724), 'Vaindloo tuletorn': (1871, 0), 'Suurupi alumine tuletorn': (1885, 0),
+    'Tallinna alumine tuletorn': (1806, 0), 'Tallinna ülemine tuletorn': (1896, 1835), 'Viimsi ülemine tuletorn': (1939, 1914), 'Sorgu tuletorn': (1904, 0), 'Käsmu tuletorn': (1892, 0), 'Pakri vana tuletorn': (1760, 1724), 'Vaindloo tuletorn': (1871, 0), 'Suurupi alumine tuletorn': (1859, 0),
     'Paslepa ülemine tuletorn': (1935, 0), 'Paslepa alumine tuletorn': (1935, 0), 'Rukkirahu tuletorn': (1940, 0), 'Prangli loode tuletorn': (1960, 0), 'Emmaste alumine tuletorn': (1935, 0), 'Letipea tuletorn': (1951, 0), 'Kaavi tuletorn': (1954, 0), 'Harilaiu tuletorn': (1940, 0), 'Ihasalu päevamärk': (1938, 0),
     'Pöörilaiu tuletorn': (1939, 0), 'Sääretüki tuletorn': (1954, 0), 'Kiipsaare tuletorn': (1933, 0), 'Viirelaiu tuletorn': (1881, 1857), 'Kübassaare tuletorn': (1924, 1915), 'Vergi tuletorn': (1936, 1924)}
 

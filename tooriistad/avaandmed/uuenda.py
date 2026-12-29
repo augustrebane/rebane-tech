@@ -599,6 +599,22 @@ def aike():
     print('aike', A.aike(VALJA, lae)[0])
 
 
+def joulud():
+    """Lume paksus jõululaupäeval (24. detsembril) Keskkonnaagentuuri ilmajaamades, sentimeetrites. Rida: [jaam, x, y, [aasta kaupa; null = ei mõõdetud]]."""
+    KA = 'https://keskkonnaandmed.envir.ee/'
+    A = json.loads(lae(KA + 'f_kliima_paev?element_kood=eq.DSND&kuu=eq.12&paev=eq.24&select=jaam_kood,jaam_nimi,aasta,vaartus&order=aasta', 'joulud.json'))
+    kus, nimed, V = {}, {}, collections.defaultdict(dict)
+    for r in json.loads(lae(KA + 'f_kliima_jaam_vaatlus?element_kood=eq.DSND&select=jaam_kood,pikkuskraad,laiuskraad', 'joulujaamad.json')):
+        if r['pikkuskraad'] and r['laiuskraad']:
+            kus[r['jaam_kood']] = lest(r['pikkuskraad'], r['laiuskraad'])      # viimane rida on praegune asukoht
+    for r in A:
+        if r['vaartus'] is not None and 0 <= r['vaartus'] < 200 and r['jaam_kood'] in kus:
+            V[r['jaam_kood']][r['aasta']] = round(r['vaartus']); nimed[r['jaam_kood']] = r['jaam_nimi']
+    a, b = min(min(v) for v in V.values()), max(max(v) for v in V.values())
+    L = sorted([nimed[k], *map(round, kus[k]), [v.get(y) for y in range(a, b + 1)]] for k, v in V.items())
+    kirjuta('joulud', L, f'{b}-12-24', aastad=[a, b])
+
+
 # ---------- Haldusele: millal iga osa viimati õnnestus ----------
 def seisud(tulemus):
     tee = os.path.join(VALJA, 'seis.json')
@@ -641,7 +657,7 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud], [hanked, elekter, suplus, rannailm, aike]
     vead, tulemus = 0, {}
     osad = kaes([rannailm], paev, nadal) if mis == 'aeg' else {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]
     if os.environ.get('GITHUB_OUTPUT'):

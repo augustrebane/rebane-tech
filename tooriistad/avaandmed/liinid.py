@@ -5,7 +5,7 @@ liinid.json: {paev, nimed: [...], peatused: [x, y, nime nr, ...], liinid: [[numb
   peatused: numbrid loendis `peatused`, samuti vahena eelmisest. joon on [faili number, koht failis].
 liinijoon-<n>.json: {paev, jooned: [[x, y, x, y, ...], ...]}, L-EST97 meetrites, esimene punkt täis, teised vahena eelmisest. Lähestikused liinid on samas failis.
 """
-import collections, csv, io, json, os, re, statistics, sys, zipfile
+import collections, csv, datetime, io, json, os, re, statistics, sys, zipfile
 from kant import GTFS, lae, lest, nimi, toopaev
 
 LIIK = {'0': 't', '900': 't', '2': 'r', '109': 'r', '4': 'l', '1000': 'l', '11': 'k', '800': 'k'}      # muu on buss
@@ -33,9 +33,23 @@ def minut(s):
     h, m, sek = s.split(':'); return int(h) * 60 + int(m) + (int(sek) >= 30)
 
 
+def praamid(z, paev, S, reisid, R):
+    """Praamide plaan avaldatakse nädala kaupa ja võib valitud päeva kohta veel puududa. Siis võtame liini teenused lähimast kolmapäevast, mil see sõidab."""
+    PR = {r['route_id'] for r in csv.DictReader(io.TextIOWrapper(z.open('routes.txt'), 'utf-8-sig')) if LIIK.get(r['route_type']) == 'l'} & set(R); TE = collections.defaultdict(set)
+    for r in reisid:
+        if r['route_id'] in PR: TE[r['route_id']].add(r['service_id'])
+    puudu = {k: v for k, v in TE.items() if not v & S}; d0 = datetime.datetime.strptime(paev, '%Y%m%d'); lisa = set()
+    K = {r['service_id']: r for r in csv.DictReader(io.TextIOWrapper(z.open('calendar.txt'), 'utf-8-sig')) if r['wednesday'] == '1'}
+    for v in puudu.values():
+        for n in (-1, 1, -2, 2, -3, 3, -4, 4):
+            d = (d0 + datetime.timedelta(days=7 * n)).strftime('%Y%m%d'); on = {s for s in v if s in K and K[s]['start_date'] <= d <= K[s]['end_date']}
+            if on: lisa |= on; break
+    return lisa
+
+
 def liinid(malu='', failis=130000):
     z = zipfile.ZipFile(io.BytesIO(lae(GTFS, malu and os.path.join(malu, 'gtfs.zip')))); read = lambda n: csv.DictReader(io.TextIOWrapper(z.open(n), 'utf-8-sig'))
-    paev, S = toopaev(z); R = {r['route_id']: (r['route_short_name'].strip(), LIIK.get(r['route_type'], 'b'), r['route_long_name'].strip()) for r in read('routes.txt')}; T = {r['trip_id']: r for r in read('trips.txt') if r['service_id'] in S and r['route_id'] in R}
+    paev, S = toopaev(z); R = {r['route_id']: (r['route_short_name'].strip(), LIIK.get(r['route_type'], 'b'), r['route_long_name'].strip()) for r in read('routes.txt')}; reisid = [r for r in read('trips.txt') if r['route_id'] in R]; S |= praamid(z, paev, S, reisid, R); T = {r['trip_id']: r for r in reisid if r['service_id'] in S}
     P = {r['stop_id']: (lest(float(r['stop_lon']), float(r['stop_lat'])), nimi(r['stop_name'])) for r in read('stops.txt') if 57.4 < float(r['stop_lat'] or 0) < 59.9 and 21.4 < float(r['stop_lon'] or 0) < 28.4}
     rd = csv.reader(io.TextIOWrapper(z.open('stop_times.txt'), 'utf-8-sig')); pea = next(rd); a, b, c, d = (pea.index(k) for k in ('trip_id', 'stop_id', 'stop_sequence', 'departure_time')); A = collections.defaultdict(list)
     for r in rd:

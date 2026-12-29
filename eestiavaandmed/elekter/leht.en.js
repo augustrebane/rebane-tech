@@ -20,11 +20,11 @@ function graafik() {
     const h = X[i], laius = Math.max(3, Math.min(24, w - 2)), x0 = V + i * w + (w - laius) / 2, y0 = y(0), y1 = y(h), k = Math.max(1.5, Math.abs(y1 - y0)), n = Math.min(4, laius / 2, k), s = h >= 0 ? -1 : 1, e = SVG('g', { tabindex: i ? -1 : 0, role: 'img', 'aria-label': `${aeg(x)}: ${s1(x.h)} cents` }); if (onTana && x.t + 3600 <= t) e.classList.add('moodas'); else if (x.t <= t && t < x.t + 3600) e.classList.add('nyyd');
     e.append(SVG('rect', { class: 'pind', x: V + i * w, y: U, width: w, height: H - U - A, fill: 'transparent' }), SVG('path', { class: 'tulp', d: `M${x0} ${y0}v${s * (k - n)}q0 ${s * n} ${n} ${s * n}h${laius - 2 * n}q${n} 0 ${n} ${-s * n}v${-s * (k - n)}z` })); e.vali = () => silt(V + (i + .5) * w, x, e); g.append(e);
     if (W >= 600 && (x === mi || x === ma)) g.append(kirjuta(Math.max(V + 14, Math.min(W - 14, V + (i + .5) * w)), h >= 0 ? y1 - 7 : y1 + 15, s1(x.h), { class: 'arv', 'text-anchor': 'middle' }));
-    if (i % (W < 600 ? 6 : 3) === 0) g.append(kirjuta(V + i * w + w / 2, H - 6, kellaaeg(x.t).slice(0, 2), { 'text-anchor': 'middle' }));
+    if (i % (W < 600 ? 6 : 3) === 0) g.append(kirjuta(V + i * w + w / 2, H - 6, kellaaeg(x.t).split(':')[0], { 'text-anchor': 'middle' }));
   });
   f.replaceChildren(g); libista(g, e => e ? e.vali() : peida()); $('nyydmark').hidden = !onTana;
   const arv = (nimi, v, all) => `<div><dt>${nimi}</dt><dd><b>${s1(v)}</b> cents</dd><dd>${all}</dd></div>`;
-  $('kokkuv').innerHTML = arv('Cheapest', mi.h, aeg(mi)) + arv('Priciest', ma.h, aeg(ma)) + arv('Average', tavaline(), `${mahub ? '<i></i>' : ''}30 days`);
+  $('kokkuv').innerHTML = arv('Cheapest', mi.h, aeg(mi)) + arv('Priciest', ma.h, aeg(ma)) + arv('Average', tavaline(), `${mahub ? '<i></i>' : ''}last 30 days`);
 }
 const peida = () => { $('graafik').querySelector('.silt')?.remove(); $('graafik').querySelector('.sees')?.classList.remove('sees'); $('graafikukast').classList.remove('loeb'); };
 function silt(x, r, e) {
@@ -50,7 +50,7 @@ function kuu() {
   R.forEach((r, i) => { const l = Math.max(3, Math.min(16, w - 2)), a = y(Math.max(0, X[i])), b = y(Math.min(0, X[i])), e = SVG('g', { tabindex: i ? -1 : 0, role: 'img', 'aria-label': `${paevake(r.d)}: ${s1(r.h)} cents` }); if (r === R.at(-1) && r.d === tana()) e.classList.add('nyyd'); e.append(SVG('rect', { class: 'pind', x: i * w, y: 0, width: w, height: H - 26, fill: 'transparent' }), SVG('rect', { class: 'tulp', x: i * w + (w - l) / 2, y: a, width: l, height: Math.max(2, b - a), rx: Math.min(3, l / 2) })); e.vali = () => { $('kuulause').innerHTML = `${paevake(r.d)}: the average price was <b>${s1(r.h)} cents</b>.`; e.classList.add('sees'); }; g.append(e); });
   g.append(SVG('line', { x1: 0, x2: W, y1: y(0), y2: y(0), class: 'null' })); for (const [i, x, k] of [[0, 0, 'start'], [Math.floor(R.length / 2), W / 2, 'middle'], [R.length - 1, W, 'end']]) { const t = SVG('text', { x, y: H - 6, 'text-anchor': k }); t.textContent = paevake(R[i].d); g.append(t); }
   f.replaceChildren(g); $('kuulause').innerHTML = algul; libista(g, e => { f.querySelector('.sees')?.classList.remove('sees'); if (e) e.vali(); else $('kuulause').innerHTML = algul; });
-  const T = Array.from({ length: 24 }, (_, h) => [h, kesk(D.filter(r => r[0] < tana()).slice(-30).map(r => kesk(r[2].slice(h * 4, h * 4 + 4))))]).sort((a, b) => a[1] - b[1]), kl = h => `${String(h).padStart(2, '0')}–${String(h + 1).padStart(2, '0')}`; $('kellalause').textContent = `Over the month, the cheapest hour was ${kl(T[0][0])} (${s1(T[0][1])} cents) and the most expensive ${kl(T.at(-1)[0])} (${s1(T.at(-1)[1])} cents).`;
+  const T = Array.from({ length: 24 }, (_, h) => [h, kesk(D.filter(r => r[0] < tana()).slice(-30).map(r => kesk(r[2].slice(h * 4, h * 4 + 4))))]).sort((a, b) => a[1] - b[1]), kl = h => `${h}:00–${h + 1}:00`; $('kellalause').textContent = `Over the month, the cheapest hour was ${kl(T[0][0])} (${s1(T[0][1])} cents) and the most expensive ${kl(T.at(-1)[0])} (${s1(T.at(-1)[1])} cents).`;
 }
 /** Tabelis on iga hinna kõrval riba, sama mõõduga mõlemal päeval. */
 function tabel() {
@@ -64,7 +64,7 @@ function paevad() {
 }
 function koik() { paevad(); praegu(); graafik(); odavaim(); maksab(); kuu(); tabel(); }
 (async () => {
-  let a; try { a = await andmed('elekter'); } catch (e) { for (const x of document.querySelectorAll('.rida, .kast')) x.hidden = true; return viga($('praegu'), e); } D = a.read; P = Hind.read(D); $('seis').textContent = `Updated ${kp(a.seis)}.`;
+  let a; try { a = await andmed('elekter'); } catch (e) { for (const x of document.querySelectorAll('.rida, .kast')) x.hidden = true; return viga($('praegu'), e); } D = a.read; P = Hind.read(D); $('seis').textContent = `Data as of ${kp(a.seis)}.`;
   $('paevad').onclick = e => { if (e.target.dataset.d) { paev = e.target.dataset.d; paevad(); graafik(); } };
   $('kestus').innerHTML = [1, 2, 3, 4, 6, 8].map(n => `<button type="button" data-n="${n}" aria-label="${n} ${n === 1 ? 'hour' : 'hours'}" aria-pressed="${n === tunde}">${n}</button>`).join(''); $('kestus').onclick = e => { if (!e.target.dataset.n) return; tunde = +e.target.dataset.n; for (const b of $('kestus').children) b.setAttribute('aria-pressed', b === e.target); odavaim(); };
   $('km').onchange = koik; if (matchMedia('(min-width: 900px)').matches) $('tabel').open = true; koik(); let l = innerWidth; addEventListener('resize', () => { if (innerWidth !== l) { l = innerWidth; graafik(); kuu(); } }); document.addEventListener('pointerdown', e => { if (!$('graafik').contains(e.target)) peida(); });

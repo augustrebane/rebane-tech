@@ -23,7 +23,7 @@ html.oo{color-scheme:dark;--aar:max(16px,4vw,calc(50vw - 620px))}
 .joon{position:relative}
 /* järjestus */
 .jrk{position:relative}.jrk button{position:absolute;inset-inline:0;top:0;height:50px;padding:0 0 0 42px;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .3s}
-.jrk .mk{position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:rgba(223,230,245,.12)}.jrk .mk svg{width:18px;height:18px;fill:#fff}
+.jrk .mk{position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:rgba(223,230,245,.12);color:#fff}.jrk .mk svg{width:21px;height:21px;fill:currentColor}
 .jrk p{display:flex;justify-content:space-between;gap:10px;font-size:.9688rem;font-weight:650;line-height:26px;white-space:nowrap}.jrk p span:first-child{overflow:hidden;text-overflow:ellipsis}.jrk p em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 .jrk u{display:block;height:8px;border-radius:99px;background:var(--v,#e8743b);transition:width .55s cubic-bezier(.2,.8,.2,1),background .3s;min-width:4px}
 .jrk button.ei{opacity:.4}.jrk button.on .mk{background:#c4561b}

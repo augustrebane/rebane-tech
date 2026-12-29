@@ -78,3 +78,5 @@ Pärnu linn
 Rae vald
 Viimsi vald
 Loksa linn
+WebGL:
+Elva|Keila|Tapa|Kiviõli|Antsla|Loksa|Lihula|Karksi-Nuia|Abja-Paluoja|Võhma|Suure-Jaani|Kehra|Tamsalu

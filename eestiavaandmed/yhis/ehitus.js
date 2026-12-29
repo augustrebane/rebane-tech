@@ -68,7 +68,7 @@ async function praegused(T) {
     } }
   }));
 }
-const suurelt = t => t[0].toLocaleUpperCase('et') + t.slice(1), praeguTekst = p => `praegu on samal kohal ${p.n[0].toLocaleLowerCase('et') + p.n.slice(1)}${p.a ? ` aastast ${p.a}` : ''}`;
+const suurelt = t => t[0].toLocaleUpperCase('et') + t.slice(1), praeguTekst = p => `praegu on samal kohal ${p.n[0].toLocaleLowerCase('et') + p.n.slice(1)}${p.a ? `, registri järgi aastast ${p.a}` : ''}`;
 /** Pooleli ja plaanis hooned ristkülikus (L-EST97). `on` ütleb, millised koodid on juba olemas ja mida pole vaja küsida. */
 async function ehrTulemas(x0, y0, x1, y1, on = () => false) {
   const R = []; for (let i = Math.floor(x0 / RUUT); i * RUUT < x1; i++) for (let j = Math.floor(y0 / RUUT); j * RUUT < y1; j++) R.push(ehrRuut(i, j));

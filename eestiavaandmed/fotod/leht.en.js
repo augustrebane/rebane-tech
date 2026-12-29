@@ -15,7 +15,7 @@ async function uuedKohal(k) { const [lo, la] = LEST.ll(k.x, k.y); let O = []; fo
 const kaugus = k => f => ({ ...f, k: Math.hypot(f.x - k.x, f.y - k.y) });
 /** Igast aastast kõige lähem foto. */
 const aastati = L => Object.values(L.reduce((o, f) => { if (!o[f.a] || f.k < o[f.a].k) o[f.a] = f; return o; }, {})).sort((a, b) => a.a - b.a);
-const pildid = (L, algus) => `<ul class="pildid">${L.map((f, i) => `<li${f.u ? ' class="varviline"' : ''}><button type="button" data-f="${algus + i}"><img src="${f.t}" alt="" loading="lazy" width="100" height="100"><b>${f.a}</b><small>${vm(f.k)}</small></button></li>`).join('')}</ul>`;
+const pildid = (L, algus) => `<ul class="pildid">${L.map((f, i) => `<li${f.u ? ' class="varviline"' : ''}><button type="button" data-f="${algus + i}"><img src="${f.t}" alt="" loading="lazy" width="100" height="100"><b>${f.a}</b><small>${vm(f.k)} away</small></button></li>`).join('')}</ul>`;
 async function vali(k) {
   const mitu = ++jrk; kodu = k; if (!k.naide) ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); margi(true);
   $('pealkiri').textContent = k.naide ? 'What does your home look like from above?' : k.t; $('alapealkiri').textContent = k.naide ? `For example ${k.t}. Type your own address.` : 'Tap a photo to enlarge it and zoom in.';

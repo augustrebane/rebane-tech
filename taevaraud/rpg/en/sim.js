@@ -22,7 +22,7 @@
            S.me.tegu.vahem (0…1) vähendab kahju tegevuse ajal. Olendi väli oluline = 1: tähtis siht (näiteks poeg, kelle boss muidu ära sööb). */
 (function (G) {
 const R = G.RPG = G.RPG || {}, Q = R.reeglid = R.reeglid || {}, OSAD = R.simOsad = R.simOsad || {};
-const PI = Math.PI, TAU = PI * 2, H = Math.hypot, KRAAD = PI / 180, KAIB = 30, LENDAB = 2, VEEL = 22, LAVI = 1.1;
+const PI = Math.PI, TAU = PI * 2, H = Math.hypot, KRAAD = PI / 180, KAIB = 30, LENDAB = 2, VEEL = 22, LAVI = 1.1, OSALEB = 40;
 const vahe = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 const num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
 R.sim = R.sim || {};
@@ -348,10 +348,12 @@ class Sim {
     this.teata({ k: 'surm', x: o.x, y: o.y, t: o.t, liik: o.liik, eliit: o.langenud ? Math.min(o.eliit, 2) : o.eliit, nimi: o.nimi, id: o.id, kes: o.langenud ? 'tousnu' : o.kes, nid: o.nid || null, boss: o.boss, xp, krit: inf ? inf.krit : 0 }); if (!(o.kaas && o.def.tous)) this.fx({ k: o.liik === 'raud' ? 'sade' : o.liik === 'nimetu' || o.def && o.def.hingeline ? 'hing' : 'veri', x: o.x, y: o.y, z: .8, suund: kes ? Math.atan2(o.y - kes.y, o.x - kes.x) : 0, n: 12, r: .8 });
     this._anim(o, 'surm', 0, .9); o.st = {}; o.stt = {}; o.peidus = 0; if (o.valgus && !o.boss) o.valgus = null;
     if (!nukk) { if (o.def && o.def.surm) o.def.surm(this, o, kes); for (const l of o.lisa) if (l.surm) l.surm(this, o, kes); }
-    if (kuri) { if (o.annab) this._annab(o.annab, o); if (!o.kutsutud) { this.lisaXp(xp); this._saak(o); } if (o.boss) { this.boss = this.boss === o ? null : this.boss; for (const k of this.kurjad) if (k.kutsutud && !k.surnud) { k.hukub = 1; if (!k.nukk) this.hukuta(k); } for (const a of this.alad) if (a.kuri) a.otsas = 1; this.teata({ k: 'boss', id: o.t, jark: -1, lopp: 1, x: o.x, y: o.y }); } if ((o.eliit > 1 || o.boss)) this.teata({ k: 'peatus', t: o.boss ? .35 : .12 }); this._langes(o); }
+    if (kuri) { if (o.annab) this._annab(o.annab, o); if (!o.kutsutud && this.osaline(o)) { this.lisaXp(xp); this._saak(o); } if (o.boss) { this.boss = this.boss === o ? null : this.boss; for (const k of this.kurjad) if (k.kutsutud && !k.surnud) { k.hukub = 1; if (!k.nukk) this.hukuta(k); } for (const a of this.alad) if (a.kuri) a.otsas = 1; this.teata({ k: 'boss', id: o.t, jark: -1, lopp: 1, x: o.x, y: o.y }); } if ((o.eliit > 1 || o.boss)) this.teata({ k: 'peatus', t: o.boss ? .35 : .12 }); this._langes(o); }
   }
   /* Bossi kutsutud sureb kohe pärast teda (k.hukub). Kui ta sel hetkel sõbra kätte läks, teeb seda uus omanik. */
   hukuta(k) { this.hiljem(.2 + this.rnd() * .6, () => { if (!k.surnud && !k.nukk) { k.elu = 0; this._sure(k, null, null); } }); }
+  /* Koos mängides saab kogemuse ja saagi see, kes on võitluse lähedal: paiga teises servas seisja ei saa midagi. Boss loeb kogu paigas. */
+  osaline(o) { return !this.koos || !!o.boss || R.kaugus(o.x, o.y, this.me.x, this.me.y) <= OSALEB; }
   lisaXp(n) { const t = Q.lisaXp(this.K, n); if (t > 0) { this._arvuta(); this.me.elu = this.me.eluMax; this.me.vagi = this.me.vagiMax; this.teata({ k: 'tase', tase: this.K.tase }); this.fx({ k: 'sammas', x: this.me.x, y: this.me.y, h: 5, t: 1.4, varv: '#ffd27a' }); this.fx({ k: 'laine', x: this.me.x, y: this.me.y, r: 4, varv: '#ffd27a', t: .7 }); } return t; }
   _saak(o) { if (!R.loot || !R.loot.langetus) return; let s = null; try { s = R.loot.langetus({ t: o.t, liik: o.liik, tase: o.tase, eliit: o.eliit, boss: o.boss, nid: o.nid || null, K: this.K, raskus: this.raskus, rnd: this.rnd, leid: this.A.leid }); } catch (e) { Q.viga = e; } if (Array.isArray(s)) this._puista(s, o.x, o.y); }
   _mSurm(kes) { const me = this.me; me.surnud = 1e-4; me.tegu = null; me.syst = null; me.tee = null; me.puhverOsk = null; me.kest = null; me.peegel = null; me.st = {}; me.stt = {}; me.z = 0; me.joob.elu = me.joob.vagi = 0; this.puhvrid.length = 0; this._vaja = 1; this._anim(me, 'surm', 0, 1); this.teata({ k: 'minusurm', kes: kes ? kes.t : null, nimi: kes ? kes.nimi || (kes.def || {}).n : '', x: me.x, y: me.y }); }

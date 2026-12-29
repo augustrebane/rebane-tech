@@ -1,17 +1,18 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Supluskohad: Terviseameti andmed. Värv näitab viimast proovi, klass kogu hooaega.
-const VARV = { 1: '#1874b5', 0: '#d9481f', '-1': '#6b757b' }, SILT = { 1: 'Latest test OK', 0: 'The latest test failed', '-1': 'No tests' };
+const VARV = { 1: '#1874b5', 0: '#d9481f', '-1': '#6b757b' }, SILT = { 1: 'Latest sample met the requirements', 0: 'Latest sample did not meet the requirements', '-1': 'No tests' };
 let D, A, I, m, valitud, kodu, koduMark, nool, kirjuta = () => {};
+const SIIN = 10000; // kaugema jaama temperatuuri ei näita selle ranna omana
 const olek = r => r.p.length ? r.p[0][3] : -1, asu = r => [...new Set(r.a.split(', '))].filter(s => s !== r.n).join(', '), koma = s => esc(String(s).replace('.', ',')) || '–';
-const punktid = () => FC(D.filter(r => r.xy).map(r => punkt(...r.xy, { i: r.i, o: olek(r), n: r.n, t: (v => v ? kraad(v[1].t) : '')(vesi(r)) })));
-const kohad = L => `<ul class="kohad">${L.map(([d, r]) => `<li><button type="button" data-i="${r.i}"><b>${esc(r.n)}</b><small>${SILT[olek(r)]}${r.p.length ? ', ' + kp(r.p[0][0]) : ''}${(v => v ? `<br>Water now ${kraad(v[1].t)}` : '')(vesi(r))}</small><u>${vm(d)}</u></button></li>`).join('')}</ul>`;
+const punktid = () => FC(D.filter(r => r.xy).map(r => punkt(...r.xy, { i: r.i, o: olek(r), n: r.n, t: (v => v && v[0] < SIIN ? kraad(v[1].t) : '')(vesi(r)) })));
+const kohad = L => `<ul class="kohad">${L.map(([d, r]) => `<li><button type="button" data-i="${r.i}"><b>${esc(r.n)}</b><small>${SILT[olek(r)]}${r.p.length ? ', ' + kp(r.p[0][0]) : ''}${(v => v ? `<br>Water ${v[0] < SIIN ? 'now' : vm(v[0]) + ' away'} ${kraad(v[1].t)}` : '')(vesi(r))}</small><u>${vm(d)}</u></button></li>`).join('')}</ul>`;
 /** Lähim jaam, mis mõõdab sama veekogu (meri, sama järv või jõgi), ja lähim tuulejaam. Üle nelja tunni vanu andmeid ei näita. */
 const TUUL = ['North wind', 'North-east wind', 'East wind', 'South-east wind', 'South wind', 'South-west wind', 'West wind', 'North-west wind'], kraad = t => `${nf(Math.abs(t) < .05 ? 0 : t, 1).replace('-', '−')} °C`;
 const jaam = (r, sobib, piir) => I && r.xy && I.read.filter(sobib).map(j => [Math.hypot(r.xy[0] - j.xy[0], r.xy[1] - j.xy[1]), j]).filter(([d]) => d < piir).sort((a, b) => a[0] - b[0])[0];
 const vesi = r => jaam(r, j => j.v && (r.l === 'meri' ? j.v === 'meri' : j.v !== 'meri' && lame(r.v).startsWith(lame(j.v)) && (j.v !== 'Pärnu' || r.l === 'jõgi')), 45000);
 function praegu(r) {
   const V = vesi(r), T = jaam(r, j => j.u !== undefined, 60000); if (!I || !V && !T) return '';
-  const kus = ([d, j]) => `<small>${esc(j.n)}, ${vm(d)}</small>`, kell = new Date(I.aeg * 1000).toLocaleTimeString('en-GB', { timeZone: 'Europe/Tallinn', hour: '2-digit', minute: '2-digit' });
+  const kus = ([d, j]) => `<small>${esc(j.n)}, ${vm(d)}</small>`, kell = new Date(I.aeg * 1000).toLocaleTimeString('en-GB', { timeZone: 'Europe/Tallinn', hour: 'numeric', minute: '2-digit' });
   return `<h2>Water and wind now</h2><div class="praegu">${V ? `<div class="rohk"><b>${kraad(V[1].t)}</b><span>${r.l === 'meri' ? 'Sea water' : 'Water temperature'}</span>${kus(V)}</div>` : ''}${T ? `<div class="rohk"><b>${T[1].k === undefined || !T[1].u ? '' : `<svg viewBox="0 0 24 24" aria-hidden="true" style="rotate:${T[1].k + 180}deg"><path d="M12 2.500l6.500 18-6.500-4-6.500 4z"/></svg>`}${nf(T[1].u)} m/s</b><span>${T[1].k === undefined || !T[1].u ? 'Wind' : TUUL[Math.round(T[1].k / 45) % 8]}${T[1].p > T[1].u ? `, gusts ${nf(T[1].p)}` : ''}</span>${kus(T)}</div>` : ''}</div><p class="mut">${V ? '' : 'The temperature of this water is not measured. '}Data from the nearest station at ${kell}. It may differ at the beach.</p>`;
 }
 /** Alguses ja kaardil: kui soe on praegu merevesi. */
@@ -38,14 +39,14 @@ function margi(lend) {
 }
 /** Aadressi juures näitab lähimaid kohti nimekirjana ja kaardil. */
 function umbrus(k) {
-  kodu = k; valitud = null; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); delete $('leht').dataset.olek; const L = lahimad(k, 8), hea = L.find(([, r]) => olek(r) === 1); $('pealkiri').textContent = k.t; $('alapealkiri').textContent = hea ? `Nearest place where the latest test was OK: ${hea[1].n}, ${vm(hea[0])}.` : 'Nearest swimming spots.';
+  kodu = k; valitud = null; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); delete $('leht').dataset.olek; const L = lahimad(k, 8), hea = L.find(([, r]) => olek(r) === 1); $('pealkiri').textContent = k.t; $('alapealkiri').textContent = hea ? `Nearest place where the latest sample met the requirements: ${hea[1].n}, ${vm(hea[0])}.` : 'Nearest swimming spots.';
   $('info').innerHTML = `${tagasiNool('All swimming places')}<h2>Nearest swimming spots</h2>${kohad(L)}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return;
   const P = [[k.x, k.y], ...L.slice(0, 3).map(([, r]) => r.xy)], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 });
 }
 (async () => {
   try { [A, I] = await Promise.all([andmed('suplus'), andmed('rannailm').catch(() => null)]); } catch (e) { return viga($('info'), e); } if (I && Date.now() / 1000 - I.aeg > 4 * 3600) I = null; D = A.read; const korras = D.filter(r => olek(r) === 1).length, viga1 = D.filter(r => olek(r) === 0);
-  $('seis').textContent = `The latest test was taken on ${kp(A.kuni)}, data updated ${kp(A.seis)}.`;
-  $('info').innerHTML = `<div class="rohk"><p style="margin:0">The map shows ${nf(D.length)} swimming spots. ${nf(korras)} places had a good latest test${viga1.length ? `, ${nf(viga1.length)} failed` : ''}.</p></div>${meri()}`;
+  $('seis').textContent = `The latest test was taken on ${kp(A.kuni)}. Data as of ${kp(A.seis)}.`;
+  $('info').innerHTML = `<div class="rohk"><p style="margin:0">The map shows ${nf(D.length)} swimming places. The latest sample met the requirements at ${nf(korras)}${viga1.length ? ` and did not at ${nf(viga1.length)}` : ''}.</p></div>${meri()}`;
   const otsi = async q => { const n = lame(q), O = D.filter(r => lame(`${r.n} ${r.v}`).includes(n)).sort((a, b) => lame(b.n).startsWith(n) - lame(a.n).startsWith(n)).slice(0, 5).map(r => ({ t: r.n, pikk: [r.v !== r.n && r.v, asu(r)].filter(Boolean).join(', '), r })); return [...O, ...(await aadressid(q).catch(e => { if (!O.length) throw e; return []; })).slice(0, 6)]; };
   const algusse = algvaade(), algusesse = () => { kodu = valitud = null; margi(); algusse(m); }, rand = i => { const r = D.find(r => r.i === +i); if (r) { if (!kodu) kirjuta(r.n); naita(r); } return r; };
   kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.r) { kodu = null; naita(k.r); } else umbrus(k); }, algusesse); ajalugu.taasta = h => /^\d+$/.test(h) && rand(h);

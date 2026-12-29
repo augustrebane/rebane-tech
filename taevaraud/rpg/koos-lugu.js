@@ -1,7 +1,7 @@
 'use strict';
 /* Taevaraud: ühine lugu koos mängides. Leping: rpg/LEPING.md, jaotis 16. Ülesannete mootor ise on failis yl.js.
 
-   KES MIDA TEEB. Juhib võõrustaja: tema räägib, valib ja kasutab loo asju. Külalisel on ees võõrustaja loo koopia ja tema enda lugu on kõrval (Z.kylalugu failis koos-mang.js).
+   KES MIDA TEEB. Igaüks on oma maailma võõrustaja (1.44: sõbrad võivad olla eri kaartidel); see fail käib nende kohta, kes on samas maailmas. Seal juhib võõrustaja: tema räägib, valib ja kasutab loo asju. Külalisel on ees võõrustaja loo koopia ja tema enda lugu on kõrval (Z.kylalugu failis koos-mang.js).
    Siin läheb edasi ka see enda lugu, aga ainult siis, kui külaline on samas paigas ja tema enda ülesanne ootab täpselt sama sammu. Muidu ei muutu midagi: selle sammu teeb ta hiljem ise.
      Võõrustaja ütleb (kindel sõnum „loos": paiga järjenumber, mis, id): 'algas' (jutt algab), 'jutt' (jutt on lõpuni räägitud), 'kiri' (luges kirja), 'asi' (kasutas loo asja).
      Külalise enda seade teab ise: paika jõudmine, vastase ja bossi surm, kiri, mille ta ise luges, ja jutt, mille ta ise tegelasega rääkis. Tegelased vastavad igaühele tema enda loo järgi,

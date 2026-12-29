@@ -19,13 +19,17 @@
     loomad: () => leia('.rohk.rebane p strong', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.rohk') : x),
     virmalised: () => leia('#info .fakt b', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.fakt') : x),
     synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && document.body.dataset.valitud ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
+    palgakodu: () => { const l = leia('#lause', /^(.+(?:aastapalgaga|pay buys).+)$/, t => t); return l && [l[0], $('vordlus')]; },
+    vihmapiisk: () => { const v = puhas($('alapealkiri')?.textContent).match(/^(?:Meri on kohe siin: )?(.+?) pärast jõuab piisk (.+)\.$/); return v && [`Minu kodu vihmapiisk jõuab ${v[2]} ${v[1]} pärast.`, document.querySelector('#info .teekond')]; },
+    bussiga: () => { const v = puhas($('pealkiri')?.textContent).match(/(\d+) minutiga jõuad kuni (.+) kaugusele/); return v && [`Minu kodust jõuab bussi ja rongiga ${v[1]} minutiga kuni ${v[2]} kaugusele.`, document.querySelector('#info .kohad')]; },
+    joulud: () => { const l = leia('#pealkiri', /Jõulud olid valged (.+)/, t => `Minu kodukohas olid jõulud valged ${t}.`); return l && [l[0], document.querySelector('#info .faktid')]; },
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Minu kodu lähedal on maa all ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
       if (!nyyd?.sook || !$('lisa')) return null; const n = kilomeetris(nyyd.sook), p = kilomeetris(nyyd.pood), kaugel = nyyd.pood[0];
-      return [n > 1 ? `Minu kodust kilomeetri raadiuses on ${mitu(n, 'söögikoht', 'söögikohta')} ja ${mitu(p, 'toidupood', 'toidupoodi')}.` : `Minu kodust on lähima toidupoeni ${vm(kaugel.d)}.`, $('lisa')];
+      return [n > 1 ? `Minu kodust kuni 1 km kaugusel on ${mitu(n, 'söögikoht', 'söögikohta')} ja ${mitu(p, 'toidupood', 'toidupoodi')}.` : `Minu kodust on lähima toidupoeni ${vm(kaugel.d)}.`, $('lisa')];
     },
   };
-  const VABA = ['kosmos', 'synnipaev']; // siin ei sõltu leid kohast
+  const VABA = ['kosmos', 'synnipaev', 'palgakodu']; // siin ei sõltu leid kohast
   function leid() {
     const l = Object.keys(LEIUD).find(k => NIMI.contains(k)), h = oma(); if (!h && !VABA.some(k => NIMI.contains(k))) return null;
     let r = null; try { r = l ? LEIUD[l]() : suur(); } catch { /* leht alles laadib */ } if (!r?.[0] || r[0].length > 130 || /…$/.test(r[0])) return null;
@@ -33,7 +37,7 @@
     const koht = h && h[0].split(',')[0].trim(); return koht && koht.length > 2 && r[0].includes(koht) ? null : r; // aadress ei tohi pildile jõuda
   }
   /** Link ilma kohata. Kuupäev (satelliidipilt, äikesepäev) jääb alles, sest see ei ütle inimese kohta midagi. */
-  const link = (kohaga, koik) => { const o = kohaga && oma(); if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
+  const link = (kohaga, koik) => { const o = kohaga && oma(); if (NIMI.contains('palgakodu') && !koik) return LEHT + location.hash; /* leius on valla nimi nagunii sees */ if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
   const pilt = s => new Promise((ok, ei) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ei; i.src = YHIS + s; });
   /** Pilt 1080 × 1350: öötaevas, leid suurelt, mets ja rebane, all küsimus lugejale. */
   async function joonista(tekst, koik) {
@@ -80,7 +84,8 @@
   const nupp = (k, t) => `<button type="button" class="${k}" data-jaga>${MARK}${t}</button>`, teised = document.querySelector('nav.teised'), jalus = document.querySelector('.jalus');
   if (teised) teised.insertAdjacentHTML('beforebegin', nupp('nupp vaikne jagaleht', 'Jaga seda lehte')); else if (jalus?.querySelector('nav')) jalus.querySelector('nav').insertAdjacentHTML('beforeend', nupp('jagalink', 'Jaga')); else jalus?.insertAdjacentHTML('afterbegin', `<p>${nupp('nupp vaikne jagaleht', 'Jaga seda lehte')}</p>`);
   // Jagatud lingiga tulija ei tea, et teemasid on rohkem: näitame seda kohe lehe alguses
-  if (jagatud && $('alapealkiri')) { $('alapealkiri').insertAdjacentHTML('afterend', `<a class="koikteemad" href="${KOIK.endsWith('.html') ? '../en.html' : '../'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Vaata kõiki teemasid</span></a>`); window.leheKoht?.(+document.querySelector('.leht')?.dataset.koht || 0); }
+  // typeof: vahekaardil, mis avati enne uuendust, võib alus.js olla vanem ja seda nime mitte tunda
+  if (typeof jagatud !== 'undefined' && jagatud && $('alapealkiri')) { $('alapealkiri').insertAdjacentHTML('afterend', `<a class="koikteemad" href="${KOIK.endsWith('.html') ? '../en.html' : '../'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Vaata kõiki teemasid</span></a>`); window.leheKoht?.(+document.querySelector('.leht')?.dataset.koht || 0); }
   // Leiu alla tuleb nupp siis, kui inimene on oma koha valinud. Leht joonistab end sageli üle, seega vaatame iga muutuse järel uuesti.
   let ootab = false; const sea = () => { ootab = false; const l = leid(), n = document.querySelector('.jagaleid'); if (!l) return n?.remove(); if (l[1].nextElementSibling === n && n) return; n?.remove(); l[1].insertAdjacentHTML('afterend', nupp('jagaleid', 'Jaga oma leidu')); };
   const ala = document.querySelector('.sisu') || document.querySelector('main') || document.body; new MutationObserver(() => { if (!ootab) { ootab = true; requestAnimationFrame(sea); } }).observe(ala, { childList: true, subtree: true, characterData: true }); addEventListener('hashchange', sea); sea();

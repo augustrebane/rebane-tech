@@ -18,7 +18,7 @@ function kiht(k) {
   if (k && !m.getLayer('liik')) m.addLayer({ id: 'liik', type: 'circle', source: 'liik', 'source-layer': 'occurrence', paint: { 'circle-color': '#e0621c', 'circle-opacity': .8, 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, .3, 11, 1.2], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['min', 6, ['+', 1.8, ['*', .5, ['ln', ['get', 'total']]]]], 12, ['min', 13, ['+', 4, ['ln', ['get', 'total']]]]] } }, nimedeAlla(m));
   if (!k && !m.getLayer('koik')) m.addLayer({ id: 'koik', type: 'fill', source: 'koik', 'source-layer': 'occurrence', paint: { 'fill-color': '#e0621c', 'fill-opacity': ['min', .52, ['+', .05, ['*', .062, ['ln', ['get', 'total']]]]], 'fill-outline-color': 'rgba(255,255,255,.35)' } }, nimedeAlla(m));
   for (const [id, on] of [['liik', !!k], ['koik', !k]]) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-  legend(m, [k ? ['punkt', '#e0621c', 'Seen here; a bigger dot means more sightings'] : ['kuusnurk', '#e0621c', 'Darker: more animals seen here'], kodu && ['ring', '#b8480f', 'Two kilometres from the chosen place'], kodu && ['kodu', '#f2701c', 'Chosen place']]);
+  legend(m, [k ? ['punkt', '#e0621c', 'Seen here; a bigger dot means more sightings'] : ['kuusnurk', '#e0621c', 'Darker: more animals seen here'], kodu && ['ring', '#b8480f', 'Within 2 km'], kodu && ['kodu', '#f2701c', 'Chosen place']]);
 }
 function loend() {
   const O = L.filter(r => !ryhm || r[0].r === ryhm), mituR = r => L.filter(x => x[0].r === r).length;
@@ -29,7 +29,7 @@ async function vali(k) {
   try {
     const v = koik[k.x + '|' + k.y] ??= liigid(siin()).catch(e => { delete koik[k.x + '|' + k.y]; throw e; }), d = await v; if (nr !== jrk) return;
     const C = d.filter(c => +c.name !== 2436436); L = C.map(c => [S[c.name], c.count]).filter(r => r[0]?.n); const reb = L.find(r => r[0].k === REBANE);
-    $('alapealkiri').textContent = C.length ? `Within two kilometres: ${liike(C.length)} of animals, birds and insects seen.` : 'No sightings are recorded within two kilometres.';
+    $('alapealkiri').textContent = C.length ? `Within 2 km since 2000: ${liike(C.length)} of animals, birds and insects seen.` : 'No sightings are recorded within 2 km.';
     $('info').innerHTML = `<div class="rohk rebane"><img src="/favicon.svg" width="44" height="44" alt=""><p>${reb ? `<strong>A fox has been seen here ${korda(reb[1])}.</strong>` : '<strong>No fox has been recorded here.</strong> That does not mean it never visits.'}</p></div>${L.length ? `<h2>Who is seen here?</h2>${L.length < C.length ? `<p class="mut">The list shows ${nf(L.length)} species that have an English or Estonian name.</p>` : ''}<div id="loend"></div>` : ''}`; $('info').insertAdjacentHTML('beforeend', `<h2 class="veel">More about this place</h2><div class="lingid">${siia(k, ['fotod', 'vanad', 'parand', 'suplus'])}</div>`); if (L.length) loend();
   } catch (e) { console.error(e); if (nr === jrk) { $('alapealkiri').textContent = ''; $('info').innerHTML = '<p>Sightings could not be loaded. Please try again soon.</p><button type="button" class="nupp vaikne" data-uuesti>Try again</button>'; } }
 }
@@ -41,7 +41,7 @@ async function naita(s) {
   try {
     const [E, K] = await Promise.all([hulk({ speciesKey: s.k, facet: 'month', facetLimit: 12 }), kodu ? hulk({ speciesKey: s.k, ...siin(), facet: 'year', facetLimit: 60 }) : null]); if (nr !== jrk) return;
     const kuu = Array(12).fill(0); for (const c of E.facets[0]?.counts || []) kuu[c.name - 1] = c.count; const max = Math.max(...kuu, 1), viimane = K && Math.max(0, ...(K.facets[0]?.counts || []).map(c => +c.name));
-    $('arvud').innerHTML = (K ? `<div class="fakt"><b>${nf(K.count)}</b><p>${K.count === 1 ? 'sighting' : 'sightings'} near your place${viimane ? `, the last one in ${viimane}` : ''}.</p></div>` : '') + `<div class="fakt"><b>${nf(E.count)}</b><p>${E.count === 1 ? 'sighting' : 'sightings'} in all of Estonia since 2000. The map shows where.</p></div>`
+    $('arvud').innerHTML = (K ? `<div class="fakt"><b>${nf(K.count)}</b><p>${K.count === 1 ? 'sighting' : 'sightings'} within 2 km${viimane ? `, the last one in ${viimane}` : ''}.</p></div>` : '') + `<div class="fakt"><b>${nf(E.count)}</b><p>${E.count === 1 ? 'sighting' : 'sightings'} in all of Estonia since 2000. The map shows where.</p></div>`
       + (E.count > 11 ? `<h2>When is it seen?</h2><ol class="kuud">${kuu.map((n, i) => `<li title="${KUUD[i]}: ${nf(n)}"><span>${nf(n)}</span><s style="height:${Math.max(2, n / max * 84)}px"></s><small>${KUUD[i]}</small></li>`).join('')}</ol><p class="mut">Sightings by month in all of Estonia.</p>` : '');
   } catch (e) { console.error(e); if (nr === jrk) $('arvud').innerHTML = '<p>Sightings could not be loaded. Please try again soon.</p>'; }
 }

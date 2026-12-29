@@ -3,8 +3,9 @@
 // Pärast avaldamist võib brauseril olla osa faile vanad: siis on mõni nimi puudu või topelt. Laeme lehe ühe korra uuesti, enne kui külastaja jõuab midagi teha
 { const sega = t => { if (!/is not defined|can't find variable|already been declared|duplicate variable|redeclaration of|is not a function/i.test(t) || window.laebUuesti || performance.now() > 2e4 || navigator.onLine === false) return; try { const enne = +sessionStorage.getItem('sega') || 0; if (Date.now() - enne < 6e5) return; sessionStorage.setItem('sega', Date.now()); } catch { return; } window.laebUuesti = true; location.reload(); };
   addEventListener('error', e => { if (e.message && e.filename?.startsWith(location.origin)) sega(e.message); }); addEventListener('unhandledrejection', e => { if (String(e.reason?.stack).includes(location.origin)) sega(String(e.reason.message)); }); }
-// Vanem iPhone ei tunne neid kahte käsku
+// Vanem brauser ei tunne neid kolme käsku
 AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+URL.canParse ??= u => { try { return !!new URL(u); } catch { return false; } };
 AbortSignal.any ??= L => { const c = new AbortController(), katki = () => c.abort(); for (const s of L) if (s.aborted) katki(); else s.addEventListener('abort', katki, { once: true }); return c.signal; };
 // Poolik link (jagamisel lõigati lõpp ära) ei tohi lehte peatada
 try { decodeURIComponent(location.hash); } catch { let h = location.hash.replace(/(%[0-9a-f]{0,2})+$/i, ''); try { decodeURIComponent(h); } catch { h = ''; } history.replaceState(null, '', location.pathname + location.search + h); }
@@ -13,7 +14,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const nf = (n, d = 0) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: d });
 const pct = x => Math.round(x * 100) + '%';
 const kp = d => { const [y, m, k] = d.split('-'); const M = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m - 1]; return k ? `${+k} ${M} ${y}` : `${M} ${y}`; };
-const vm = d => d < 1000 ? Math.round(d / 10) * 10 + '\u00a0m' : nf(d / 1000, 1) + '\u00a0km';
+const vm = d => d < 1000 ? Math.round(d / 10) * 10 + '\u00a0m' : nf(d / 1000, d < 1e5 ? 1 : 0) + '\u00a0km';
 /** Täpitähtedeta kuju: „Kasmu" leiab ka Käsmu. */
 const lame = s => norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const norm = s => s.toLocaleLowerCase('et').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -151,6 +152,16 @@ document.addEventListener('click', e => { const a = e.target.closest?.('[data-ke
   });
   addEventListener('pageshow', e => { if (e.persisted) lase(); });
 }
+
+// L-EST97 <-> WGS84 (Lamberti kooniline projektsioon, GRS80)
+globalThis.LEST = (() => {
+  const a = 6378137, f = 1 / 298.257222101, e = Math.sqrt(2 * f - f * f), R = Math.PI / 180, m = p => Math.cos(p) / Math.sqrt(1 - (e * Math.sin(p)) ** 2), t = p => Math.tan(Math.PI / 4 - p / 2) / ((1 - e * Math.sin(p)) / (1 + e * Math.sin(p))) ** (e / 2);
+  const p1 = 58 * R, p2 = (59 + 1 / 3) * R, p0 = 57.51755393055556 * R, n = Math.log(m(p1) / m(p2)) / Math.log(t(p1) / t(p2)), F = m(p1) / (n * t(p1) ** n), r0 = a * F * t(p0) ** n;
+  return {
+    ll(x, y) { const dx = x - 500000, dy = r0 - (y - 6375000), T = (Math.hypot(dx, dy) / (a * F)) ** (1 / n), o = Math.atan2(dx, dy); let p = Math.PI / 2 - 2 * Math.atan(T); for (let i = 0; i < 6; i++) p = Math.PI / 2 - 2 * Math.atan(T * ((1 - e * Math.sin(p)) / (1 + e * Math.sin(p))) ** (e / 2)); return [o / n / R + 24, p / R]; },
+    xy(lon, lat) { const r = a * F * t(lat * R) ** n, o = n * (lon - 24) * R; return [500000 + r * Math.sin(o), 6375000 + r0 - r * Math.cos(o)]; },
+  };
+})();
 
 /** Laadija võimsus kilovattides. Pistik ilma võimsuseta: tavaline Type 2 annab kuni 22 kW, teiste kohta ei tea. */
 const kwOn = r => r.kw || (r.p.length && r.p.every(p => p[0] === 'Type 2') ? 22 : 0);
