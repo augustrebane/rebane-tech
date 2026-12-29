@@ -59,10 +59,11 @@ R.KAHJU = {
   myrk:  { n: 'Poison',  om: 'poison damage', varv: '#a5d95c' },
   hing:  { n: 'Soul',  om: 'soul damage', varv: '#caa4ff' }
 };
+/* Järjekord on kehvemast paremaks: hall, sinine, lilla, roheline, kuldne, hõõguvpunane. Sama järjekorda näitavad astmemärgid (sildil ja kaardil h rombi), seega ei pea seda ainult värvist aru saama. */
 R.HARULDUS = [
   { n: 'Common',   varv: '#cfc9bb' },
   { n: 'Patterned',  varv: '#79aefc' },
-  { n: 'Mighty',     varv: '#ffdc6b' },
+  { n: 'Mighty',     varv: '#c79cf7' },
   { n: 'Heirloom',    varv: '#66d58f' },
   { n: 'Named',    varv: '#eda544' },
   { n: 'Sky-iron', varv: '#ff7354' }

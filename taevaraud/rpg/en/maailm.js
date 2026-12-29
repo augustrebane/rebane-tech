@@ -308,6 +308,7 @@ M.HOMMIK = {
 };
 /* Teisel saarel on oma valgus: seda esimese saare lõpp ei muuda */
 M.ilm = (id, o) => {
+  if (M.alad[id] && M.alad[id].talv) return R.koopia(M.ILM[id]); if (id === 'kyla' && M.talvel && M.talvel(o && o.K)) return R.koopia(M.ILM.kylatalv);      // 9. peatükk: talve ei soojenda ükski lõpp
   const q = R.koopia(M.ILM[(o && o.ilme) || id] || M.ILM.kelder), l = o && o.K && M.saar(id) === 1 ? M.hommik(o.K) : ''; if (!l) return q; const h = R.koopia(M.HOMMIK[l]); if (id === 'kyla') return Object.assign(q, h);
   // päike on tagasi ka mujal: välialad jäävad oma nägu, aga valgus on soojem ja udu hõredam (vanadel aegadel, raskusel 1–2, on jälle hämar)
   if (M.alad[id] && !M.alad[id].sees && !o.raskus) { const s = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k); q.taust = s(q.taust, h.taust, .45); q.varv = s(q.varv, h.varv, .55); q.tugevus = q.tugevus * .5 + h.tugevus * .65; q.suund = h.suund; q.udu.tihedus *= .6; q.udu.v = s(q.udu.v, h.udu.v, .4); if (q.sadu === 'vihm') q.sadu = null; } return q;
@@ -344,13 +345,15 @@ M.nahtav = (K, id) => { const A = M.alad[id], kui = A && (A.kui || (A.saar > 1 ?
 /* Kas kangelane tohib sinna minna. Teisele saarele saab siis, kui pulmakutse on loetud; kes on seal juba käinud, pääseb alati tagasi */
 M.lahti = (K, id) => { if (M.saar(id) === 1) return !!M.alad[id]; if (!M.nahtav(K, id)) return false; const E = (K && K.edu) || {}; if (M.alad[id].lahti && !M.alad[id].lahti(K)) return false; return !(R.lugu && R.lugu.kirjad && R.lugu.kirjad.pulmakutse) || !!(E.kaidud && E.kaidud[M.SAARED[2].kodu]) || (Array.isArray(E.loetud) && E.loetud.includes('pulmakutse')); };
 /* Raskus kehtib seal, mille lugu on läbi: teisel saarel on see 0, kuni lipp lopp2 puudub */
-M.raskus = (K, id) => (M.saar(id) === 1 || (K && K.edu && K.edu.lipud && K.edu.lipud.lopp2) ? (K && K.raskus) || 0 : 0);
+/* Kas ala tõuseb kangelasega kaasa: teine saar ja 9. peatüki talv */
+M.touseb = id => M.saar(id) > 1 || !!(M.alad[id] && M.alad[id].talv);
+M.raskus = (K, id) => (M.alad[id] && M.alad[id].talv ? (K && K.edu && K.edu.lipud && K.edu.lipud.peatykk9_labi && K.raskus) || 0 : M.saar(id) === 1 || (K && K.edu && K.edu.lipud && K.edu.lipud.lopp2) ? (K && K.raskus) || 0 : 0);
 /* Ala tasemed [algus, lõpp] nii, nagu neid näitavad kaart ja sildid. Teine saar tõuseb kangelasega kaasa: E.saabus2 on tase, millega ta sinna esimest korda jõudis,
    ja ükski paik ei ole sellest rohkem kui ühe võrra madalam. raskus: kui see on juba teada (koos mängides ütleb selle võõrustaja). Bossi tase on ala ülemine. */
 M.saabub = K => { const V = Object.values((K && K.varustus) || {}).filter(e => e && e.t > 0); return Math.max((K && K.tase) || 1, V.length ? Math.round(V.reduce((s, e) => s + e.t, 0) / V.length) : 0); };      // tase või seljas olevate asjade keskmine tase (Põhjatust kaevust saab asju kuni 60. tasemeni)
-M.saabus = (K, id) => { if (M.saar(id) > 1 && K && K.edu && !K.edu.saabus2) K.edu.saabus2 = M.saabub(K); };      // esimene kord üle mere: tase jääb meelde
+M.saabus = (K, id) => { if (M.saar(id) > 1 && K && K.edu && !K.edu.saabus2) K.edu.saabus2 = M.saabub(K); if (M.alad[id] && M.alad[id].talv && K && K.edu && !K.edu.saabus3) K.edu.saabus3 = M.saabub(K); };      // esimene kord üle mere: tase jääb meelde
 M.tasemed = (K, id, raskus) => {
-  const t = (M.alad[id] || {}).tase || [1, 1]; if (M.saar(id) === 1) return t.slice(); const r = raskus === undefined || raskus === null ? M.raskus(K, id) : raskus, s = Math.floor(((K && K.edu && K.edu.saabus2) || M.saabub(K)) - 1);
+  const t = (M.alad[id] || {}).tase || [1, 1]; if (!M.touseb(id)) return t.slice(); const r = raskus === undefined || raskus === null ? M.raskus(K, id) : raskus, s = Math.floor(((K && K.edu && K.edu[M.saar(id) > 1 ? 'saabus2' : 'saabus3']) || M.saabub(K)) - 1);
   return t.map(a => (r ? Math.round((r > 1 ? 56 : 50) + (a - 38) / 2) : Math.max(a, s)));
 };
 /* Kus kangelane seisab, kui mäng avatakse: välialal sealsamas, koopas ja majas selle saare kodus. Pooleli jäänud ülesõit algab otsast. */

@@ -52,10 +52,21 @@
         kes mängib ilma kontota, näeb avalehel ja enne esimest kangelast, et seis on ainult selles brauseris, ei tule teise seadmesse kaasa ja võib kustuda
    1.35 8. peatükk „Peotäis tuhka": Seisjate tee, Laternakoda ja Lävi, kullatu ja laternakratt, boss Koit, uued leiud ning teise saare kolm lõppu
    1.36 uus merekaart: mõlemad saared on ühel raudplaadist kaardil, Loojasaar Saaremaa ja Muhu, Päevasaar Hiiumaa kujuga, idas on mandri rannik; sakk „Meri" näitab kogu merd ja saarte vahel on laevatee, telefonis mahub kogu meri korraga ekraanile;
-        võidetud Kirstukandja ei seisa enam teel, kui 8. peatükis tuleb Valvemäelt esimest korda edasi minna (temaga saab uuesti võidelda pärast Seisjate teed); 8. peatükis on kullatute kambad väiksemad (2–4) ja löök nõrgem, valguses teeb neile viiendiku asemel kolmandiku kahjust, Koidu löök on viiendiku võrra nõrgem */
+        võidetud Kirstukandja ei seisa enam teel, kui 8. peatükis tuleb Valvemäelt esimest korda edasi minna (temaga saab uuesti võidelda pärast Seisjate teed); 8. peatükis on kullatute kambad väiksemad (2–4) ja löök nõrgem, valguses teeb neile viiendiku asemel kolmandiku kahjust, Koidu löök on viiendiku võrra nõrgem
+   1.37 kelle relv on teisele saarele jõudes tasemest vähemalt 10 maha jäänud, saab proua Charlotte'ilt haruldase relva ja joogid täis (nõrga ambuga kütt suri Kadakaväljal ikka ja jälle)
+   1.38 9. peatükk „Peotäis lund“ (Suur külm): esimesel saarel on talv, meri kannab. Uued paigad on Hülgerand lumes, Lumised talud, Kinnikülmunud soo ja Laev jääs; igaüks jätab lumme jäljed ja kannulkäija tuleb nende järgi (põige katkestab raja);
+        uued on ka härmatanu, kes seisab lumekujuna, kaks nimega vastast, boss Ukse taha jäänu, kaks kõrvallugu, neli nimega eset, bossi oma muusika ja lume, jää ning tuisu helid; Päevasaare nimega esemed on kangelase seljas oma värvi;
+        koos mängides näeb ja kuuleb ka sõber, et Koit või Ukse taha jäänu jäi tukkuma, vaatama või lakkas löömast; ülesande asja saab puudutada ka siis, kui inimene seisab selle ees, ja ülesandel „leia mitu“ samuti
+   1.39 härmatanu tuleb ärganuna sinu juurde (enne jäi ta mõne meetri kaugusele seisma ega löönud)
+   1.40 veebis on DEMO: mängida saab esimest saart (peatükid 1–5); lõpus tuleb teade „Peatselt saadavalt Steamis“. Varasemate kangelaste seis jääb alles
+   1.41 koos mängides saab esemeid sõpradele anda („Pane sõbrale maha“) ja lõpu näeb ka külaline; kangelane pöördub sujuvamalt; esemete värvidel on selge järjekord ja astmemärgid; DEMO avalehel ja lõpus on teise saare teeser
+   1.42 kes mängis enne DEMO-t, saab mõlemat saart edasi mängida (leht annab DEMO alguse aja: window.RPG_VANAD); DEMO mängija kuuleb põhjust, kui sõber on teisel saarel; avaleht mahub kitsasse vaatesse ka siis, kui lehel on oma kontonupp; kontolt tulnud vana kangelane avab täisversiooni kohe; lehe enda lisatud failid (kontonupp) tulevad ka vanale mängijale
+   1.43 müts ei värele enam seisva kangelase peas (kõige rohkem paistis see nõial); kütt seisab avalehel ja kangelast valides nii, et vibu on näha, ja kirjeldus ütleb seda ka; koos mängimise aken ütleb kohe, et teed ja lugu juhib see, kes kutsus
+   1.44 koos mängides võib igaüks olla oma kaardil: sõber läheb kaasa ainult siis, kui tahab, oma maailmas reisib ja teeb ülesandeid ise ning aknast saab iga sõbra juurde minna; kogemust ja saaki saab ainult see, kes on võitluse lähedal
+   1.45 uus avaleht: taustaks on saare kaart, millel on näha, kus iga kangelane parasjagu on; valitud kangelase juurde sõidab vaade ja viib helendav rada; DEMO teade on arvutis kaardi peal; kangelast lohistades ei teki tema ümber enam kuldset raami; versiooni number on loetav ka kangelase peal; klaviatuuriga valituna on ta jalgade all helendav ring; koos mängides kordab otsija oma teadet, kuni võõrustaja vastab (vales järjekorras saabunud teade jättis sõbra leidmata); puudutus ülesande asjal läheb asjale ka siis, kui maas oleva eseme nimi seda katab; telefonis jõuab nupu puudutus pärast kirjutamist kohale (sõbra kood, bossi nimi) */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.36', aeg: '28.12.2026' };
+R.versioon = { nr: '1.45', aeg: '29.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -23,13 +23,14 @@ const MIKS = {
   aken: ['Mõlemad aknad on samas brauseris.', 'Need kirjutaksid teineteise salvestuse üle. Ava teine aken teises seadmes või teises brauseris.'],
   versioon: ['Teil on mängust eri versioonid.', 'Laadige leht kõigis seadmetes uuesti ja proovige siis.'],
   luba: ['Sa näed seda lehte, aga kaasa mängida ei saa.', 'Lehe omanik peab andma sulle õiguse kaasa teha.'],
+  demo: ['Sõber on Päevasaarel.', 'DEMO-s on ainult esimene saar. Koos saate mängida siis, kui sõber on Loojasaarel tagasi.'],
   viga: ['Ühendus katkes.', 'Proovi uuesti.'], kadus: ['Ühendus sõbraga katkes.', 'Kõik, mis kangelane leidis, on alles.'], lahkus: ['Koos mängimine lõppes.', 'Kõik, mis kangelane leidis, on alles.']
 };
 /* Leht, millel on oma kontod (window.Konto): seal ei ole Claude'i jagamisõigusi ja koos mängida saab igaüks, kes on sisse logitud */
 const MIKS_OMA = { pole: ['Koos mängimiseks ei saanud ühendust.', 'Kontrolli internetiühendust ja proovi uuesti.'], luba: ['Koos mängimise ühendus suleti.', 'Logi uuesti sisse ja proovi siis.'] };
 const kontota = () => { const q = G.Konto; return !!(q && q.sees && q.valmis && !q.kasutaja); }, miksi = m => (G.Konto && MIKS_OMA[m]) || MIKS[m];
 /* seisu sõna märgil ja pikemalt aknas */
-const SEISUD = { laeb: ['tuleb', 'tuleb kohe'], eemal: ['eemal', 'mäng on peidus'], katkes: ['ühenduseta', 'ühendust ei ole'], langes: ['langenud', 'on langenud'] };
+const SEISUD = { laeb: ['tuleb', 'tuleb kohe'], eemal: ['eemal', 'mäng on peidus'], katkes: ['ühenduseta', 'ühendust ei ole'], langes: ['langenud', 'on langenud'], mujal: ['mujal', 'teisel kaardil'] };
 /* Märgi raudrõngas: serv, raud, tume soon elurõnga jaoks. Joonistatakse üks kord ja antakse stiilile pildina (neljakordne tihedus). */
 const RONGAS = () => { const q = document.createElement('canvas'), c = q.getContext('2d'); q.width = q.height = 192; c.scale(4, 4); c.translate(24, 24); const ring = (r, v, w) => { c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.strokeStyle = v; c.lineWidth = w; c.stroke(); }, g = c.createLinearGradient(0, -22, 0, 22); ['#a4aab3', '#5b5f67', '#2a2c31', '#646871'].forEach((v, i) => g.addColorStop(i / 3, v)); ring(19.4, '#0a0706', 5.6); ring(22.6, '#070504', 2.4); ring(22.3, g, 1.9); ring(16.7, 'rgba(0,0,0,.75)', 1); return 'url("' + q.toDataURL() + '")'; };
 const ELU = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19.4" pathLength="100"/></svg>', NOOL = '<svg viewBox="-32 -32 64 64" aria-hidden="true"><path d="M31.500 0L22.500-7.200V7.200z"/></svg>';
@@ -47,6 +48,9 @@ U.osad.koos = L => {
     const k = K0(), T = (m.S && m.S.teised) || [], V = (k && k.sobrad) || []; for (const id of [...kohad.keys()]) if (!V.some(z => z.id === id)) kohad.delete(id); for (const z of V) if (!kohad.has(z.id)) { const on = [...kohad.values()]; let i = 0; while (on.includes(i) && i < VARVID.length - 1) i++; kohad.set(z.id, i); }
     return V.map(z => { const o = T.find(q => q.pid === z.id) || null; return { id: z.id, s: z.s, nimi: nimi(z), klass: z.klass, tase: num(z.tase), valimus: o || z.valimus || null, varv: L.sobraVarv(z.id), o, elu: o ? piira(o.elu / (o.eluMax || 1), 0, 1) : 1, seis: !o || z.olek === 'laeb' ? 'laeb' : z.vait ? 'katkes' : o.eemal ? 'eemal' : o.surnud ? 'langes' : '' }; });
   };
+  /* Seltskond teistel kaartidel: nimi, tase ja paik (k.selts), kuju ega elu neist ei tea */
+  const paigaNimi = id => ((R.maailm && R.maailm.alad && R.maailm.alad[id]) || {}).nimi || '';
+  L.sobradMujal = () => { const k = K0(), V = (k && k.selts) || [], S = (k && k.sobrad) || []; return V.filter(z => !z.siin && !S.some(q => q.nimi === z.nimi && q.klass === z.klass)).map(z => ({ id: 's' + z.o, o1: z.o, nimi: nimi(z), klass: z.klass, tase: num(z.tase), valimus: null, varv: '#c9b486', o: null, elu: 1, seis: 'mujal', paik: paigaNimi(z.ala), kylas: z.kylas === 'sina' ? '' : z.kylas })); };
   /* Nägu on mängukuju pea ja õlad. Pildid laeb mäng siis, kui sõber on maailmas; kuni neid ei ole, näitab märk klassi relva. */
   const naod = new Map(), koopia = c => { const q = U.pildid.louend(c.width, c.height); q.getContext('2d').drawImage(c, 0, 0); q.style.width = q.style.height = '100%'; return q; };      // valmis näod: sama sõber on nii märgil kui ka aknas
   const naguks = (el, q, px, ise) => {
@@ -64,7 +68,8 @@ U.osad.koos = L => {
   const SONUM = {
     avab: ['ootab', 'Loon ühendust', 'Selleks võib kuluda mõni sekund.'], otsib: kood => ['ootab', 'Otsin mängu ' + kood, 'Sõbral peab kutse lahti olema.'], vigane: ['viga', 'Koodis on 8 tähte ja numbrit.', 'Vaata kood üle ja proovi uuesti.'],
     ootab: ['ootab', 'Ootan sõpru', 'Võid seni edasi mängida, aga hoia mäng ekraanil lahti. Nad ilmuvad sinu kõrvale.'], kadus: ['viga', MIKS.kadus[0], 'Kutse on lahti ja sama koodiga saab ta tagasi tulla.'], katkes: ['viga', MIKS.viga[0], 'Ootan, kuni see taastub.'],
-    juhin: ['koos', 'Teed juhatad sina', 'Kui lähed teise paika, tulevad sõbrad kaasa. Lugu läheb edasi sinul ja sõbral, kellel on sama samm pooleli.'], juhib: n => ['koos', 'Teed juhatab ' + n, 'Kogemus, esemed ja raha jäävad sulle. Sinu enda lugu läheb edasi siis, kui teete koos sammu, mis on ka sinul pooleli.'],
+    juhin: ['koos', 'Oled oma maailmas', 'Siin reisid ja teed ülesandeid ise. Kui lähed edasi, valib iga sõber, kas ta tuleb kaasa.'], juhib: n => ['koos', 'Oled külas. Siin juhatab teed ' + n, 'Kogemus, esemed ja raha jäävad sulle. Oma ülesandeid teed oma maailmas ja tagasi saad igal ajal.'],
+    valik: (n, paik) => ['koos', n + ' läks edasi' + (paik ? ': ' + paik : ''), 'Mine kaasa või oma maailma. Senikaua oled siin üksi.'], eraldi: ['koos', 'Oled oma maailmas', 'Sõbrad on teistel kaartidel. Mine nende juurde või mängi omal käel edasi.'],
     logi: ['palve', 'Koos mängimiseks logi enne sisse.', 'Seda saab teha avalehel. Kangelased lähevad kontole kaasa.'], logiSiin: ['palve', 'Koos mängimiseks logi enne sisse.', 'Kangelased lähevad kontole kaasa.'], logiKood: ['palve', 'Koos mängimiseks logi enne sisse.', 'Kangelased lähevad kontole kaasa ja sõbra kood jääb meelde.']
   };
   /* Sõnumi ruum on ette varutud: selle paigutuse kõik sõnumid on samas ruudus nähtamatult (tekst tuleb stiilist). Nii on ruum alati pikima sõnumi järgi, ükskõik mis keeles ja kui suure kirjaga. */
@@ -78,19 +83,25 @@ U.osad.koos = L => {
   const sea = (el, voti, fn) => { if (el._voti === voti) return; el._voti = voti; el.replaceChildren(...[].concat(fn() || []).filter(Boolean)); };
   /* Neli kohta: võõrustaja ees, siis teised tuleku järjekorras, mina omal kohal; vaba koht on null */
   const mangijad = k => {
-    const K = m.K || (k.roll === 'k' && m.profiil.kangelased[mitmes()]) || null, me = m.S && m.S.me, V = L.sobrad().map(q => Object.assign(q, { voor: k.roll === 'k' && q.id === 'v' }));
+    const K = m.K || (k.roll === 'k' && m.profiil.kangelased[mitmes()]) || null, me = m.S && m.S.me, V = L.sobrad().map(q => Object.assign(q, { voor: k.roll === 'k' && q.id === 'v', laks: k.valik ? 1 : 0 }));
     V.splice(k.roll === 'v' ? 0 : 1, 0, { id: 'mina', mina: 1, voor: k.roll === 'v', nimi: K ? K.nimi || '———' : '', klass: K && K.klass, tase: K ? K.tase : 0, valimus: R.reeglid && R.reeglid.kunst && K ? R.reeglid.kunst(K) : null, varv: '#f3dfb4', elu: me ? piira(me.elu / (me.eluMax || 1), 0, 1) : 1, seis: me && me.surnud ? 'langes' : '' });
-    while (V.length < R.koos.MAX) V.push(null); return V.slice(0, R.koos.MAX);
+    V.push(...L.sobradMujal()); while (V.length < R.koos.MAX) V.push(null); return V.slice(0, R.koos.MAX);
   };
-  const kohaks = () => { const r = { nagu: h('span.nagu'), elu: h('span.elu', { html: ELU }), mis: h('span.mis'), kes: h('div'), v: null, e: -1 }; r.el = h('li', h('span.tr-sobramark', r.nagu, r.elu, r.mis, h('i.voor', { 'aria-hidden': 'true' }, U.ik('lipp'))), r.kes); r.ring = r.elu.querySelector('circle'); return r; };
+  const kohaks = () => { const r = { nagu: h('span.nagu'), elu: h('span.elu', { html: ELU }), mis: h('span.mis'), kes: h('div'), v: null, e: -1 }; r.el = h('li', h('span.tr-sobramark', r.nagu, r.elu, r.mis, h('i.voor', { 'aria-hidden': 'true' }, U.ik('lipp'))), r.kes, r.mine = h('span.mine')); r.ring = r.elu.querySelector('circle'); return r; };
   const taidaKoht = (r, q) => {
-    const voti = q ? [q.id, q.nimi, q.klass, q.tase, q.seis, q.voor, q.varv].join('|') : 'vaba';
+    const voti = q ? [q.id, q.nimi, q.klass, q.tase, q.seis, q.voor, q.varv, q.paik, q.kylas, q.laks].join('|') : 'vaba';
     if (r.v !== voti) {
-      r.v = voti; r.el.className = q ? klassid(q.seis, q.mina && 'mina', q.voor && 'voor') : 'vaba'; r.el.style.setProperty('--c', q ? q.varv : '#9b8d72'); const ik = q && { langes: 'kolju', eemal: 'eemal', katkes: 'katkes' }[q.seis]; r.mis.replaceChildren(ik ? U.ik(ik) : '');
+      r.mine.replaceChildren(...(q && q.o1 ? [L.nupp('Mine juurde', () => juurde(q), { kindel: 1, klass: 'vaike' })] : []));
+      r.v = voti; r.el.className = q ? klassid(q.seis, q.mina && 'mina', q.voor && 'voor') : 'vaba'; r.el.style.setProperty('--c', q ? q.varv : '#9b8d72'); const ik = q && { langes: 'kolju', eemal: 'eemal', katkes: 'katkes', mujal: 'uks' }[q.seis]; r.mis.replaceChildren(ik ? U.ik(ik) : '');
       if (!q) { r.nagu._s = null; r.nagu.replaceChildren(U.ik('pluss')); r.kes.replaceChildren(h('span', 'vaba koht')); r.e = -1; return; }
-      const silt = q.mina && q.voor ? 'sina, võõrustaja' : q.seis ? SEISUD[q.seis][1] : q.voor ? 'võõrustaja' : q.mina ? 'sina' : ''; r.kes.replaceChildren(h('b', q.nimi), h('span', klass(q).replace(/ (?=\d+$)/, '\u00a0')), h('small', silt || '\u00a0'));
+      const silt = q.o1 ? (q.kylas ? 'külas: ' + q.kylas : q.paik || 'teisel kaardil') : q.laks ? 'läks edasi' : q.mina && q.voor ? 'sinu maailm' : q.seis ? SEISUD[q.seis][1] : q.voor ? 'tema maailm' : q.mina ? 'sina' : ''; r.kes.replaceChildren(h('b', q.nimi), h('span', klass(q).replace(/ (?=\d+$)/, '\u00a0')), h('small', silt || '\u00a0'));
     }
     if (!q) return; naguks(r.nagu, q, 54, q.mina); const e = q.seis === 'langes' ? 0 : Math.round(q.elu * 100); if (r.e !== e) { r.e = e; r.ring.style.strokeDashoffset = 100 - e; }
+  };
+  /* Sõbra juurde: mitte keset võitlust. Minu külalised jäävad siis oma maailma, seda küsime enne. */
+  const juurde = q => {
+    const k = K0(), mine = () => { if (k.juurde(q.o1)) { L.heli('klops'); if (aknas()) L.sulge(); teata('Lähed: ' + q.nimi + '.', { kestus: 2600 }); } else { L.heli('ei'); teata(q.nimi + ' ei ole praegu leitav. Proovi hetke pärast uuesti.', { liik: 'ei' }); } }; if (!k || !k.juurde) return;
+    if (L.ohtLahedal || (m.S && m.S.boss && !m.S.boss.surnud)) { L.heli('ei'); teata('Võitluse ajal minna ei saa.', { liik: 'ei' }); return; } if (k.roll === 'v' && k.sobrad.length) L.kysi('Lähed sõbra juurde?', 'Sinu külalised lähevad siis oma maailma. Seltskond jääb alles.', 'Lähen', mine); else mine();
   };
   L.paneelid.koos = { nimi: 'Mängi koos', ikoon: 'koos', ekraanil: 1, tee(O) {
     const F = L.raam(O, {}), k = K0(), mangus = !!m.K && !L.ekraaniNimi; F.sisu.classList.add('tr-koossisu'); let laad = '', hoiatus = false, osad = {};
@@ -105,12 +116,12 @@ U.osad.koos = L => {
     /* mida praegu öelda: [laad, pealkiri, selgitus, märk]; null = teadet ei ole */
     const sonum = () => {
       const p = kinni(), o = k ? k.olek : 'ei', side = t => ['viga', ...t.slice(-2), 'katkes']; if (p === 'pole') return side(miksi('pole'));
-      if (o === 'avab') return SONUM.avab; if (o === 'otsib') return SONUM.otsib(R.koos.koodina(k.kood)); if (o === 'ootab') return k.miks === 'kadus' ? side(SONUM.kadus) : SONUM.ootab; if (o === 'katkes') return side(SONUM.katkes);
-      if (o !== 'ei') return k.roll === 'v' ? SONUM.juhin : SONUM.juhib(nimi(k.voorustaja || k.sober)); if (p === 'kontota') return mangus ? SONUM.logi : sisestus ? SONUM.logiKood : SONUM.logiSiin; if (hoiatus) return SONUM.vigane;
+      if (o === 'avab') return SONUM.avab; if (o === 'otsib') return SONUM.otsib(R.koos.koodina(k.kood)); if (o === 'ootab') return L.sobradMujal().length ? (['demo', 'tais', 'eiLeia', 'kadus'].includes(k.miks) ? ['viga', ...miksi(k.miks)] : SONUM.eraldi) : k.miks === 'kadus' ? side(SONUM.kadus) : SONUM.ootab; if (o === 'katkes') return side(SONUM.katkes);
+      if (k && k.valik) return SONUM.valik(nimi(k.valik.kes), paigaNimi(k.valik.ala)); if (o !== 'ei') return k.roll === 'v' ? SONUM.juhin : SONUM.juhib(nimi(k.voorustaja || k.sober)); if (p === 'kontota') return mangus ? SONUM.logi : sisestus ? SONUM.logiKood : SONUM.logiSiin; if (hoiatus) return SONUM.vigane;
       const t = miksi(k.miks); if (t) return ['pole', 'viga', 'kadus', 'lahkus'].includes(k.miks) ? side(t) : ['viga', t[0], t[1]]; return p === 'karm' || (p === 'tyhi' && m.profiil.kangelased.length) ? ['viga', MIKS.karm[0], mangus ? MIKS.karm[1] : ''] : null;
     };
-    const voimalikud = () => (laad === 'kohad' ? (k.roll === 'v' ? [SONUM.ootab, SONUM.kadus, SONUM.juhin] : [SONUM.juhib('')]).concat([SONUM.katkes]) : [SONUM.avab, SONUM.otsib(''), SONUM.vigane].concat(Object.keys(MIKS).map(q => ['viga', ...miksi(q)]), !G.Konto ? [] : mangus ? [SONUM.logi] : [SONUM.logiSiin, SONUM.logiKood]));
-    const faktid = () => h('ul.tr-koosfaktid', [['koos', 'Kuni neli mängijat, üks maailm', 'igaüks oma seadmes ja oma kangelasega'], ['kolju', 'Vastased on ühised', 'mida rohkem teid on, seda tugevamad'], ['kott', 'Saak on igaühel oma', 'kes langeb, tõuseb sõbra kõrval']].map(([ik, a, b]) => h('li', U.ik(ik), h('div', h('b', a), h('span', b)))));
+    const voimalikud = () => (laad === 'kohad' ? (k.roll === 'v' ? [SONUM.ootab, SONUM.kadus, SONUM.juhin, SONUM.eraldi] : [SONUM.juhib(''), SONUM.valik('', '')]).concat([SONUM.katkes]) : [SONUM.avab, SONUM.otsib(''), SONUM.vigane].concat(Object.keys(MIKS).map(q => ['viga', ...miksi(q)]), !G.Konto ? [] : mangus ? [SONUM.logi] : [SONUM.logiSiin, SONUM.logiKood]));
+    const faktid = () => h('ul.tr-koosfaktid', [['koos', 'Kuni neli mängijat', 'igaüks võib olla omal kaardil ja minna sõbra juurde, kui tahab'], ['kolju', 'Vastased on ühised', 'mida rohkem teid on, seda tugevamad'], ['kott', 'Saak on igaühel oma', 'kes langeb, tõuseb sõbra kõrval']].map(([ik, a, b]) => h('li', U.ik(ik), h('div', h('b', a), h('span', b)))));
     const pool = (ik, nimi, tekst, ...teod) => h('section.tr-koospool', ik ? h('span.mark', { 'aria-hidden': 'true' }, U.ik(ik)) : null, h('h3', nimi), tekst ? h('p', tekst) : null, ...teod);
     const ehita = () => {
       const fookus = document.activeElement === sis ? [sis.selectionStart, sis.selectionEnd] : null; osad = { sonum: h('div') }; teade.replaceChildren(osad.sonum, ...varu(voimalikud())); leht.className = klassid('tr-koosleht', laad, laad === 'pooled' ? mangus ? 'mangus' : 'avalehel' : '');
@@ -124,9 +135,10 @@ U.osad.koos = L => {
     const taida = () => {
       const q = sonum(), p = kinni(), o = k ? k.olek : 'ei', link = k && k.kood ? R.koos.link(k.kood) : ''; sea(osad.sonum, q ? q.join('|') : '', () => q && h('div.tr-koosteade', { klass: q[0], role: 'status' }, q[0] === 'ootab' ? h('i.ring', { 'aria-hidden': 'true' }) : U.ik(q[3] || { viga: 'hoiatus', palve: 'lukk', koos: 'lipp' }[q[0]]), h('div', h('b', q[1]), q[2] ? h('span', q[2]) : null, q[0] === 'palve' && !mangus && L.kontorida ? L.kontorida() : null)));
       if (laad === 'kohad') {
-        const V = mangijad(k), vabu = V.filter(z => !z).length, ootab = o === 'ootab'; V.forEach((z, i) => taidaKoht(osad.kohad[i], z));
+        const V = mangijad(k), vabu = V.filter(z => !z).length, ootab = o === 'ootab' && vabu === R.koos.MAX - 1; V.forEach((z, i) => taidaKoht(osad.kohad[i], z));
         leht.classList.toggle('ootab', ootab); osad.kutse.classList.toggle('suur', ootab); sea(osad.kutse, [ootab, vabu, k.kood, link].join('|'), () => (ootab ? [h('p', link ? 'Saada link sõpradele. Nad logivad sisse, valivad kangelase ja vajutavad „Liitu“. Koodi saab ka käsitsi sisestada.' : 'Saada see kood sõpradele. Nad avavad Taevaraua, valivad „Mängi koos“ ja sisestavad koodi.'), koodirida(k.kood), koodinupud(k.kood, link, 1)] : !vabu ? null : [h('p', h('b', 'Vabu kohti: ' + vabu), h('span', link ? 'Sama lingi või koodiga saab veel tulla.' : 'Sama koodiga saab veel tulla.')), koodirida(k.kood), koodinupud(k.kood, link, 0)]));
-        sea(osad.jalg, String(ootab), () => L.nupp(ootab ? 'Tühista kutse' : 'Lõpeta koos mängimine', () => k.lopeta(), { kindel: 1, klass: 'vaikne' })); return;
+        /* lõpetamine on alati esimene ja samas kohas; külas on kõrval tee oma maailma ja, kui võõrustaja läks edasi, tema järel */
+        sea(osad.jalg, [ootab, !!k.kylas, !!k.valik, !!k.kaasas].join(), () => [L.nupp(ootab ? 'Tühista kutse' : 'Lõpeta koos mängimine', () => k.lopeta(), { kindel: 1, klass: 'vaikne' }), k.omasse && k.kylas ? h('button.tr-koosalati', { role: 'switch', 'aria-checked': String(!!k.kaasas), onclick: L.klops(() => { L.heli('klops'); k.kaasas = !k.kaasas; uuenda(); }) }, h('i', { 'aria-hidden': 'true' }), 'Lähen alati ise kaasa') : null, k.omasse && k.kylas ? L.nupp('Oma maailma', () => { k.omasse(); L.sulge(); }, { kindel: 1 }) : null, k.valik ? L.nupp('Lähen kaasa', () => { k.kaasa(); L.sulge(); }, { pea: 1, kindel: 1 }) : null]); return;
       }
       /* pooled: ootamise ajal on nupu asemel samas kohas ja sama suur „Katkesta" */
       const katkesta = () => L.nupp('Katkesta', () => k.lopeta(), { kindel: 1 }), l = liitub(), v = kutsub(), tekst = l ? R.koos.koodina(k.kood) : sisestus;
@@ -157,14 +169,14 @@ U.osad.koos = L => {
   const eemalOn = (r, o) => { const p = L.ekr(o.x, o.y, .9), v = r.valjas ? 26 : -8, all = L.puude ? 0 : 96; return p[0] < v || p[0] > L.W - v || p[1] < v || p[1] > L.H - v - all; };
   const uuendaRida = (r, q, i) => {
     const S = m.S, o = q.o, elus = !!o && !q.seis; r.el.style.setProperty('--c', q.varv); r.valjas = elus ? eemalOn(r, o) : false; const d = o ? R.kaugus(o.x, o.y, S.me.x, S.me.y) : 0; if (r.valjas && Math.abs(d - r.kaug) > 3.4) r.kaug = Math.max(5, Math.round(d / 5) * 5);
-    const seis = q.ootab ? '' : q.seis ? SEISUD[q.seis][0] : r.valjas ? r.kaug + '\u00a0m' : 'tase ' + q.tase, k = klassid('tr-sober', q.seis, r.valjas && 'kaugel', elus && q.elu < .3 && 'hada', q.ootab && 'ootab'); if (r.k !== k) { r.k = k; r.el.className = k; const ik = { langes: 'kolju', eemal: 'eemal', katkes: 'katkes' }[q.seis]; r.mis.replaceChildren(ik ? U.ik(ik) : ''); }
+    const seis = q.ootab ? '' : q.seis === 'mujal' ? q.paik || SEISUD.mujal[0] : q.seis ? SEISUD[q.seis][0] : r.valjas ? r.kaug + '\u00a0m' : 'tase ' + q.tase, k = klassid('tr-sober', q.seis, r.valjas && 'kaugel', elus && q.elu < .3 && 'hada', q.ootab && 'ootab'); if (r.k !== k) { r.k = k; r.el.className = k; const ik = { langes: 'kolju', eemal: 'eemal', katkes: 'katkes', mujal: 'uks' }[q.seis]; r.mis.replaceChildren(ik ? U.ik(ik) : ''); }
     naguks(r.nagu, q, 34); if (r.s !== seis) { r.s = seis; r.seis.textContent = seis; } tekstiks(r.nimi, q.nimi, laad === 'loend' ? q.seis + laad : laad); const silt = q.pikk || q.nimi + ', ' + (q.seis ? SEISUD[q.seis][1] : seis); if (r.silt !== silt) { r.silt = silt; r.el.setAttribute('aria-label', silt); }
     const e = q.seis === 'langes' || q.ootab ? 0 : Math.round(q.elu * 100); if (r.e !== e) { r.e = e; r.ring.style.strokeDashoffset = 100 - e; }
     if (r.valjas) { const p = R.geo.ekraanil(o.x - S.me.x, o.y - S.me.y, 0), n = Math.atan2(p[1], p[0]) * 180 / Math.PI; r.a = r.a === null ? n : r.a + ((n - r.a) % 360 + 540) % 360 - 180; r.nool.style.transform = 'rotate(' + r.a.toFixed(0) + 'deg)'; } else r.a = null; paika(r, i);
   };
   L.igal(dt => {
     t0 -= dt; if (t0 > 0) return; t0 = .1; const k = K0(), naita = !!k && !!m.K && !!m.S && !L.ekraaniNimi && k.olek !== 'ei'; if (riba.hidden === naita) { riba.hidden = !naita; L.juur.classList.toggle('koosriba', naita); } if (!naita) { if (read.size) { for (const r of read.values()) r.el.remove(); read.clear(); } if (k && k.olek === 'ei') kohad.clear(); return; }
-    const V = L.sobrad(); if (!V.length) { const t = OOTAN[k.olek] || OOTAN.laeb; V.push({ id: '?', nimi: t[laad === 'loend' ? 1 : 0], pikk: t[1], klass: '', varv: '#a9d3e6', ootab: 1, elu: 0, seis: '', o: null }); }
+    const V = L.sobrad().concat(L.sobradMujal()).slice(0, R.koos.MAX - 1); if (!V.length) { const t = OOTAN[k.olek] || OOTAN.laeb; V.push({ id: '?', nimi: t[laad === 'loend' ? 1 : 0], pikk: t[1], klass: '', varv: '#a9d3e6', ootab: 1, elu: 0, seis: '', o: null }); }
     for (const [id, r] of read) if (!V.some(q => q.id === id)) { read.delete(id); r.el.classList.add('laheb'); r.el.tabIndex = -1; setTimeout(() => r.el.remove(), 320); } V.forEach((q, i) => uuendaRida(read.get(q.id) || uusRida(q), q, i));
     const n = V.length * samm; if (laiusN !== n) { laiusN = n; if (laad === 'rida') { riba.style.width = n + 'px'; } else riba.style.height = n + 'px'; }
   });
@@ -177,25 +189,36 @@ U.osad.koos = L => {
   };
 
   /* ---------- Teated ---------- */
-  const olnud = new Set(), HELE = '#8fdcff'; let omad = [], tiitel = 0;
+  const olnud = new Set(), HELE = '#8fdcff'; let omad = [], tiitel = 0, eseT = -9999;
   /* sõpradest kuni kaks teadet korraga: uuem lükkab vanema ära */
   const teata = (tekst, o) => { omad = omad.filter(e => e.isConnected && !e.classList.contains('lahkub')); while (omad.length > 1) omad.shift().remove(); const e = L.teade(tekst, Object.assign({ ikoon: 'koos', varv: HELE, kestus: 3000 }, o)); omad.push(e); return e; };
   const naeb = () => L.elus && m.K && !L.ekraaniNimi, aknas = () => !!(L.paneel() && L.paneel().nimi === 'koos');
+  /* Võõrustaja läks edasi: küsime ühe korra ja mitte keset võitlust. Kes vastab „Jään siia“, leiab mõlemad teed aknast „Mängi koos“. */
+  let valikuks = '', valikKinni = null; const valikuLopp = () => { if (valikKinni) { const f = valikKinni; valikKinni = null; f(); } };
+  L.igal(() => {
+    const k = K0(), v = k && k.valik, voti = v ? (v.kes && v.kes.s) + '|' + v.ala : ''; if (voti !== valikuks) { valikuLopp(); if (!voti) { valikuks = ''; return; } } if (!voti || voti === valikuks || !naeb() || L.avatud || L.kaardid.length || m.olek !== 'mang' || L.ohtLahedal || L.lukus()) return; valikuks = voti; const p = paigaNimi(v.ala);
+    valikKinni = L.kysi(nimi(v.kes) + ' läks edasi', (p ? 'Uus paik on ' + p + '. ' : '') + 'Kui jääd siia, saad hiljem järele minna või oma maailma: vajuta sõbra märgile.', 'Lähen kaasa', () => { valikKinni = null; k.kaasa(); }, { ei: 'Jään siia' });
+  });
+  let valjubT = -9999; const valjub = ala => { const k = K0(), t = performance.now(); if (!k || !k.omasse || t - valjubT < 2500 || L.kaardid.length || L.avatud) return; valjubT = t; const n = nimi(k.voorustaja || k.sober); if (L.ohtLahedal) { teata('Võitluse ajal minna ei saa.', { liik: 'ei' }); return; } L.kysi('Lähed oma maailma?', 'Siin juhatab teed ' + n + '. Oma maailmas reisid ja teed ülesandeid ise. Sõbra juurde saad igal ajal tagasi.', 'Oma maailma', () => { valjubT = performance.now(); k.omasse(ala); }, { ei: 'Jään siia' }); };
   L.koosMuutus = (olek, vana) => { if (olek === 'ei') olnud.clear(); if (aknas()) L.uuenda(); t0 = 0; if (olek !== 'koos' || vana === 'koos' || vana === 'katkes') return; if (!olnud.size && K0().roll === 'k') L.heli('leid2'); if (aknas() && !olnud.size) L.sulge(); };
   /* Esimest korda kohal: tiitel üle ekraani. Kui mitu sõpra tuleb korraga või on võitlus, piisab teatest. Paika vahetades tulevad nad vaikselt järele. */
   const kohale = z => { const v = z.id + '|' + z.s; if (olnud.has(v)) return; olnud.add(v); setTimeout(() => { if (!naeb()) return; const k = K0(), n = nimi(z), t = performance.now(); L.heli('leid2'); if (k && k.roll === 'v' && t - tiitel > 4000 && !L.ohtLahedal) { tiitel = t; L.loosung(n, 'Tuli sinu maailma. ' + klass(z) + '.', { lyhike: 1 }); } else teata(n + ' on kohal.', { varv: L.sobraVarv(z.id) }); }, 200); };
   L.koosTeade = (mis, q) => {
     /* külalise enda lugu läks kaasa (koos-lugu.js): ülesande, mitte sõbra uudis */
     if (mis === 'omalugu') { if (q && q.tekst) { L.heli(q.liik === 'valmis' ? 'leid3' : q.liik === 'uus' ? 'leid2' : 'leid1'); L.teade(q.tekst, { pilt: L.leegiEl ? L.leegiEl(q.pea) : null, varv: q.pea ? '#ffd98c' : '#a9cdf8', kestus: 6200 }); } return; }
+    if (mis === 'ese') { const t = performance.now(); if (t - eseT < 900) return; eseT = t; L.heli('riie'); teata(nimi(q.sober) + ' pani maha: ' + U.esenimi(q.ese) + '.', { varv: U.varv(q.ese), kestus: 3600 }); return; }
+    if (mis === 'valik') { L.heli('leid1'); return; } if (mis === 'valjub') { valjub(q && q.ala); return; } if (mis === 'laksoma') { teata(nimi(q) + ' läks oma maailma.', { kestus: 3200 }); return; }
     if (mis === 'versioon') { teata('Keegi tahtis tulla, aga tal on mängust teine versioon. Laadige leht mõlemad uuesti.', { liik: 'ei', kestus: 5200 }); return; }
     const k = K0(), voor = (k && k.voorustaja) || (k && k.sober), s = q && q.nimi !== undefined ? q : (q && q.sober) || voor, n = nimi(s), varv = s && s.id ? L.sobraVarv(s.id) : HELE;
     if (mis === 'lopp') {
-      const t = miksi(q.miks); if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (aknas()) L.uuenda(); }      // sama kood on tagasi tulles juba ees
+      const t = miksi(q.miks); if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais', 'demo'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (aknas()) L.uuenda(); }      // sama kood on tagasi tulles juba ees
       if (q.ootab) { if (!aknas()) teata('Ühendus sõbraga katkes. Sama koodiga saab ta tagasi tulla.', { liik: 'ei', kestus: 5000 }); return; }
       if (q.miks === 'ise') { if (q.kylas) teata('Oled tagasi oma maailmas.', { kestus: 3200 }); } else if (t && m.K && !aknas()) teata(q.miks === 'lahkus' ? n + ' lõpetas koos mängimise.' : t[0], { liik: q.miks === 'lahkus' ? '' : 'ei', kestus: 4200 }); return; }
+    if (mis === 'omasse') { const t = miksi(q.miks), e = ['demo', 'tais', 'eiLeia', 'sama', 'aken'].includes(q.miks); if (!aknas() || q.miks !== 'ise') teata(e && t ? t[0] : (q.miks === 'laks' ? n + ' läks teise maailma. ' : q.miks === 'lahkus' ? n + ' lõpetas koos mängimise. ' : q.miks === 'kadus' ? 'Ühendus katkes: ' + n + '. ' : '') + 'Oled oma maailmas, seltskond on alles.', { liik: e || q.miks === 'kadus' ? 'ei' : '', kestus: 4200 }); return; }
+    if (mis === 'demo1') { teata(n + ' ei saa teisele saarele kaasa tulla: tal on DEMO. Loojasaarel saab ta sama koodiga tagasi.', { liik: 'ei', kestus: 6000 }); return; }
     if (mis === 'lahkus1') teata(q.miks === 'lahkus' ? n + ' lõpetas koos mängimise.' : 'Ühendus katkes: ' + n + '. Sama koodiga saab ta tagasi tulla.', { liik: q.miks === 'lahkus' ? '' : 'ei', kestus: 4200 });
     else if (mis === 'saabus') kohale(q); else if (mis === 'leitud') { if (k && k.roll === 'v') teata(n + ' on teel sinu maailma.', { kestus: 3600 }); else if (q && q.id !== 'v') teata(n + ' on teel siia.', { kestus: 3600 }); }
-    else if (mis === 'vahetub') teata(nimi(voor) + ' läheb edasi. Lähed kaasa.', { kestus: 2600 }); else if (mis === 'teed') teata('Teed juhatab ' + nimi(voor) + '. Lähed temaga kaasa.', { kestus: 2800 }); else if (mis === 'lugu') teata('See on osa võõrustaja loost. Selle teeb ' + nimi(voor) + ' ise.', { kestus: 3200 });
+    else if (mis === 'vahetub') { if (m.olek !== 'lopp') teata(nimi(voor) + ' läheb edasi. Lähed kaasa.', { kestus: 2600 }); } else if (mis === 'lugu') teata('See on osa võõrustaja loost. Selle teeb ' + nimi(voor) + ' ise.', { kestus: 3200 });
     else if (mis === 'langes') { teata(n + ' langes.', { liik: 'ei' }); L.heli('ei'); } else if (mis === 'tousis') teata(n + ' tõusis.', { varv, kestus: 2200 }); else if (mis === 'tase') teata(n + ' jõudis tasemele ' + num(s && s.tase) + '.', { varv: '#e2b44c', kestus: 3200 });
   };
   /* Külalisele ei ütle juhtkood eraldi, et ka teine külaline jõudis kohale: vaatame loendist. Need, kes olid enne mind, uudist ei tee. */
@@ -206,7 +229,7 @@ U.osad.koos = L => {
      ja külaline, keda teised aidata ei saa (side on maas või kõik langesid), saab mõne sekundi pärast minna tagasi oma maailma. */
   L.koosSurm = () => {
     const k = K0(), seob = () => !!k && (k.kaib || (k.kylas && k.olek !== 'ei')); if (!seob()) return null;
-    const t = h('p.tr-surmkoos'), nupp = L.nupp('Tõuse sõbra kõrval', () => { const q = k.saabTousta(); if (!seob() || (q.molemad && k.roll === 'v')) { if (m.elusta) m.elusta(); } else if (q.saab) k.touse(); }, { pea: 1, kindel: 1 }), silt = nupp.querySelector('span'), koju = L.nupp('Tagasi oma maailma', () => k.lopeta(), { kindel: 1 }), el = h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:10px' }, nupp, t, koju); koju.style.visibility = 'hidden'; let vana = '', oli = 0, ootab = 0, kordi = 0;
+    const t = h('p.tr-surmkoos'), nupp = L.nupp('Tõuse sõbra kõrval', () => { const q = k.saabTousta(); if (!seob() || (q.molemad && k.roll === 'v')) { if (m.elusta) m.elusta(); } else if (q.saab) k.touse(); }, { pea: 1, kindel: 1 }), silt = nupp.querySelector('span'), koju = L.nupp('Tagasi oma maailma', () => { if (!(k.omasse && k.omasse())) k.lopeta(); }, { kindel: 1 }), el = h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:10px' }, nupp, t, koju); koju.style.visibility = 'hidden'; let vana = '', oli = 0, ootab = 0, kordi = 0;
     const samm1 = () => {
       if (el.isConnected) oli = 1; else if (oli || kordi++ > 4) return; setTimeout(samm1, 200); const q = k.saabTousta(), kaib = seob(), o = Math.ceil(q.oota), juht = !kaib || k.roll === 'v', V = L.sobrad(), elus = V.filter(z => z.o && !z.seis).map(z => z.nimi), kinni = kaib && !juht && q.molemad; ootab = kinni ? ootab + 1 : 0; koju.style.visibility = ootab > (k.olek === 'laeb' && koju.style.visibility ? 50 : 25) ? '' : 'hidden'; koju.style.display = juht ? 'none' : '';      // võõrustaja laeb uut paika: ootame kauem, aga välja pääseb ka siis
       const v = [kaib, q.saab, o, q.molemad, q.eemal, k.olek, elus.join(), q.kelle && q.kelle.id].join('|'); if (v === vana) return; vana = v; const lukus = kaib && (q.molemad ? !juht : !q.saab);

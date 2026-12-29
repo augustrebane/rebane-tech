@@ -29,9 +29,6 @@
   #stage { position:fixed; inset:0; overflow:hidden; }
   noscript { position:absolute; inset:0; display:grid; place-items:center; padding:24px; color:#d9cdb4; font:500 17px/1.5 Georgia, serif; text-align:center; }
   .kontota .tr-konto small { display:none; }      /* kontod on väljas (konto/seaded.js): sisselogimisest juttu ei tee */
-  /* Avaekraani märge on siin, mitte kaustas rpg/, sest mängu uuendus kirjutab selle kausta üle */
-  .tr .tr-avapea .tr-motto::after { content:'Demo. Täisversioon tuleb Steami.'; display:block; width:max-content; max-width:100%; margin-top:10px; padding:5px 13px 6px; border:1px solid rgba(255,212,135,.45); border-radius:4px; background:rgba(10,7,5,.62); color:#ffd487; font:600 15px/1.25 var(--f-sans, sans-serif); letter-spacing:.01em; text-shadow:none; }
-  html[lang=en] .tr .tr-avapea .tr-motto::after { content:'Demo. Full version coming to Steam.'; }
   h1 { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
 </style>
 </head>
@@ -43,6 +40,7 @@
 <script src="konto/konto.js"></script>
 <script>document.documentElement.classList.toggle('kontota', !Konto.sees);</script>
 <script src="kest.js"></script>
+<script>window.RPG_VANAD = 1798584694000;</script><!-- DEMO algus: kes mängis enne seda hetke, saab mõlemat saart edasi mängida. Pärast avaldamist seda arvu ei muudeta. -->
 <script src="js/f6-taevaraud.js"></script>
 <script>Arcade.alusta();</script>
 </body>

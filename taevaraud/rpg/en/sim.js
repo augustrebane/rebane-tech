@@ -22,7 +22,7 @@
            S.me.tegu.vahem (0…1) vähendab kahju tegevuse ajal. Olendi väli oluline = 1: tähtis siht (näiteks poeg, kelle boss muidu ära sööb). */
 (function (G) {
 const R = G.RPG = G.RPG || {}, Q = R.reeglid = R.reeglid || {}, OSAD = R.simOsad = R.simOsad || {};
-const PI = Math.PI, TAU = PI * 2, H = Math.hypot, KRAAD = PI / 180, KAIB = 30, LENDAB = 2, VEEL = 22, LAVI = 1.1;
+const PI = Math.PI, TAU = PI * 2, H = Math.hypot, KRAAD = PI / 180, KAIB = 30, LENDAB = 2, VEEL = 22, LAVI = 1.1, OSALEB = 40;
 const vahe = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 const num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
 R.sim = R.sim || {};
@@ -148,7 +148,7 @@ class Sim {
     this._voogT -= dt; if (this._voogT <= 0 && (Math.floor(me.x) !== this.ruum.vx || Math.floor(me.y) !== this.ruum.vy || this._voogUus)) { this._voogT = .18; this._voogUus = 0; let m = this.sobrad.length > 1 ? 12 : 0; for (const o of this.kurjad) if (o.arkvel) m = Math.max(m, 12, Math.abs(o.x - me.x), Math.abs(o.y - me.y)); if (m) this.ruum.vooKoht(me.x, me.y, Math.min(30, Math.ceil(m) + 8)); else { this.ruum.vx = -1; } }      // väli ulatub kaugeima ärkvel olendini ja natuke üle
     this._zet = 0; this._zetK = 0; for (const o of this.kurjad) if (o.tegu) { if (o.tegu.zet > 0) this._zet += o.tegu.zet; else if (o.tegu.zet) this._zetK++; } else { const q = o.ai.tk; if (q && (q.jk > this.aeg || q.jl > this.aeg)) this._zet += o.def.zet || 1; }      // löögijada vahe ja hetk pärast lööki: koht on kinni
     for (let i = 0; i < this.olendid.length; i++) { const o = this.olendid[i]; if (o !== me) this._olendSamm(o, dt); }
-    this._lahuta(dt); this._ohud(dt); this._lasud(dt); this._alad(dt); this._puhvrid(dt); this._hilised(dt); this._maas(dt); this._kohad(dt); this._vari(dt); if (this.kaart.lavastus) this.kaart.lavastus(this, dt); if (this.samme % 30 === 0) this._korista();
+    this._lahuta(dt); this._ohud(dt); this._lasud(dt); this._alad(dt); this._puhvrid(dt); this._hilised(dt); this._maas(dt); this._kohad(dt); this._vari(dt); this._jalg(dt); if (this.kaart.lavastus) this.kaart.lavastus(this, dt); if (this.samme % 30 === 0) this._korista();
     for (const e of this._eri) if (e.x.samm) e.x.samm(this, dt, e.p); if (this.koos) this.koos.samm(dt);
     if (me.muundus) { me.muundus.t -= dt; if (me.muundus.t <= 0) { me.muundus = null; me.kunst = this._kunst; this._vaja = 1; } else if (me.kunst !== me.muundus.kunst) { me.kunst = me.muundus.kunst; this._vaja = 1; } }
   }
@@ -311,11 +311,13 @@ class Sim {
   _maas(dt) {
     const me = this.me, r = this.A.korje; for (let i = this.maas.length - 1; i >= 0; i--) { const m = this.maas[i]; if (!m) continue; m.t += dt; if (m.ese || me.surnud || m.t < .45) continue; const dx = me.x - m.x, dy = me.y - m.y, d = H(dx, dy); if (m.jook && (this.K.joogid[m.jook] || 0) >= Q.JOOKE) continue; if (d < .5) this._korja(m); else if (d < r && (m.lendab || this.naeb(me, m))) { m.lendab = 1; const k = Math.min(d, 9 * dt); m.x += dx / d * k; m.y += dy / d * k; } else m.lendab = 0; }
   }
+  /* Mängija paneb eseme kotist enda kõrvale maha; koos mängides näevad ja saavad seda korjata ka sõbrad */
+  viska(e) { const me = this.me, a = this.rnd() * TAU, x = me.x + Math.cos(a) * 1.1, y = me.y + Math.sin(a) * 1.1, v = this.ruum.lahivaba(x, y, KAIB, 4), p = v && this.ruum.naeb(me.x, me.y, v.x, v.y) ? v : { x: me.x, y: me.y }, m = this.maha(e, p.x, p.y, me.x, me.y); if (m && this.koos) this.koos.jaga(m); return m; }
   _korja(m) {
-    const K = this.K; if (!this.maas.includes(m)) return false; const e = { k: 'korjas', id: m.id, x: m.x, y: m.y };
+    const K = this.K; if (!this.maas.includes(m)) return false; if (m.vork) { if (!this.koos) return false; if (!R.loot.mahub(K, m.ese)) { this.teata({ k: 'kottTais', id: m.id }); return false; } this.koos.palu(m); return true; } const e = { k: 'korjas', id: m.id, x: m.x, y: m.y };
     if (m.taaler) { const n = Math.max(1, Math.round(m.taaler * (1 + Math.max(-90, this.A.raha) / 100))); K.taaler = num(K.taaler) + n; e.taaler = n; } else if (m.jook) { if ((K.joogid[m.jook] || 0) >= Q.JOOKE) return false; K.joogid[m.jook] = (K.joogid[m.jook] || 0) + 1; e.jook = m.jook; } else if (m.mark) e.mark = m.mark; else if (m.tooraine) { e.tooraine = m.tooraine; e.n = m.n; }
     else if (m.ese) { let ok = false; if (R.loot && R.loot.kotti) try { ok = !!R.loot.kotti(K, m.ese); } catch (er) { Q.viga = er; } if (!ok) { this.teata({ k: 'kottTais', id: m.id }); return false; } e.ese = m.ese; }
-    this.maas.splice(this.maas.indexOf(m), 1); this.teata(e); this.konks('korjas', e, undefined); return true;
+    this.maas.splice(this.maas.indexOf(m), 1); if (m.jagan && this.koos) this.koos.eseOtsas(m); this.teata(e); this.konks('korjas', e, undefined); return true;
   }
   /* Väljapääs on nagu uks: edasi läheb ainult see, kes vajutab (nimi, lävi maas, klahv F või telefoni suur nupp; vt valju). Ainult kõndides ei vahetu maailm kunagi.
      Tee otsas on lävi, LAVI meetrit väljapääsu keskkohast: kaugemale kangelane ei kõnni ega libise (kaart.taga = maa väljapääsu taga). */
@@ -346,10 +348,12 @@ class Sim {
     this.teata({ k: 'surm', x: o.x, y: o.y, t: o.t, liik: o.liik, eliit: o.langenud ? Math.min(o.eliit, 2) : o.eliit, nimi: o.nimi, id: o.id, kes: o.langenud ? 'tousnu' : o.kes, nid: o.nid || null, boss: o.boss, xp, krit: inf ? inf.krit : 0 }); if (!(o.kaas && o.def.tous)) this.fx({ k: o.liik === 'raud' ? 'sade' : o.liik === 'nimetu' || o.def && o.def.hingeline ? 'hing' : 'veri', x: o.x, y: o.y, z: .8, suund: kes ? Math.atan2(o.y - kes.y, o.x - kes.x) : 0, n: 12, r: .8 });
     this._anim(o, 'surm', 0, .9); o.st = {}; o.stt = {}; o.peidus = 0; if (o.valgus && !o.boss) o.valgus = null;
     if (!nukk) { if (o.def && o.def.surm) o.def.surm(this, o, kes); for (const l of o.lisa) if (l.surm) l.surm(this, o, kes); }
-    if (kuri) { if (o.annab) this._annab(o.annab, o); if (!o.kutsutud) { this.lisaXp(xp); this._saak(o); } if (o.boss) { this.boss = this.boss === o ? null : this.boss; for (const k of this.kurjad) if (k.kutsutud && !k.surnud) { k.hukub = 1; if (!k.nukk) this.hukuta(k); } for (const a of this.alad) if (a.kuri) a.otsas = 1; this.teata({ k: 'boss', id: o.t, jark: -1, lopp: 1, x: o.x, y: o.y }); } if ((o.eliit > 1 || o.boss)) this.teata({ k: 'peatus', t: o.boss ? .35 : .12 }); this._langes(o); }
+    if (kuri) { if (o.annab) this._annab(o.annab, o); if (!o.kutsutud && this.osaline(o)) { this.lisaXp(xp); this._saak(o); } if (o.boss) { this.boss = this.boss === o ? null : this.boss; for (const k of this.kurjad) if (k.kutsutud && !k.surnud) { k.hukub = 1; if (!k.nukk) this.hukuta(k); } for (const a of this.alad) if (a.kuri) a.otsas = 1; this.teata({ k: 'boss', id: o.t, jark: -1, lopp: 1, x: o.x, y: o.y }); } if ((o.eliit > 1 || o.boss)) this.teata({ k: 'peatus', t: o.boss ? .35 : .12 }); this._langes(o); }
   }
   /* Bossi kutsutud sureb kohe pärast teda (k.hukub). Kui ta sel hetkel sõbra kätte läks, teeb seda uus omanik. */
   hukuta(k) { this.hiljem(.2 + this.rnd() * .6, () => { if (!k.surnud && !k.nukk) { k.elu = 0; this._sure(k, null, null); } }); }
+  /* Koos mängides saab kogemuse ja saagi see, kes on võitluse lähedal: paiga teises servas seisja ei saa midagi. Boss loeb kogu paigas. */
+  osaline(o) { return !this.koos || !!o.boss || R.kaugus(o.x, o.y, this.me.x, this.me.y) <= OSALEB; }
   lisaXp(n) { const t = Q.lisaXp(this.K, n); if (t > 0) { this._arvuta(); this.me.elu = this.me.eluMax; this.me.vagi = this.me.vagiMax; this.teata({ k: 'tase', tase: this.K.tase }); this.fx({ k: 'sammas', x: this.me.x, y: this.me.y, h: 5, t: 1.4, varv: '#ffd27a' }); this.fx({ k: 'laine', x: this.me.x, y: this.me.y, r: 4, varv: '#ffd27a', t: .7 }); } return t; }
   _saak(o) { if (!R.loot || !R.loot.langetus) return; let s = null; try { s = R.loot.langetus({ t: o.t, liik: o.liik, tase: o.tase, eliit: o.eliit, boss: o.boss, nid: o.nid || null, K: this.K, raskus: this.raskus, rnd: this.rnd, leid: this.A.leid }); } catch (e) { Q.viga = e; } if (Array.isArray(s)) this._puista(s, o.x, o.y); }
   _mSurm(kes) { const me = this.me; me.surnud = 1e-4; me.tegu = null; me.syst = null; me.tee = null; me.puhverOsk = null; me.kest = null; me.peegel = null; me.st = {}; me.stt = {}; me.z = 0; me.joob.elu = me.joob.vagi = 0; this.puhvrid.length = 0; this._vaja = 1; this._anim(me, 'surm', 0, 1); this.teata({ k: 'minusurm', kes: kes ? kes.t : null, nimi: kes ? kes.nimi || (kes.def || {}).n : '', x: me.x, y: me.y }); }
