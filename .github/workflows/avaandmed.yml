@@ -1,5 +1,5 @@
-# Uuendab lehtede rebane.tech/eestiavaandmed andmeid. Mis kunagi vana on, otsustab uuenda.py („aeg“): vee temperatuur iga tund,
-# hanked, supluskohad, äike ja elektri hind iga päev, muu kord nädalas.
+# Uuendab lehtede rebane.tech/eestiavaandmed andmeid. Mis kunagi vana on, otsustab uuenda.py („aeg“): vee temperatuur ja verevarud iga tund,
+# hanked, supluskohad, äike, elektri hind ja gripi vaktsiin iga päev, muu kord nädalas.
 # GitHub jätab ajakava kordi vahele, seepärast käivitab iga kord lõpus kella (kell.yml), mis kutsub umbes tunni pärast järgmise korra.
 # Ajakava on varuks, kui see ahel katkeb. Failid lähevad harule „avaandmed", kust lehed neid loevad. Haru main ei muutu.
 name: Avaandmed
