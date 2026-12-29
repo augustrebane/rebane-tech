@@ -86,8 +86,12 @@ export const ERANDID = {
   ],
   [AVA + 'elekter/hind.js']: [[".replace(/^[-−](0,0+)$/, '$1')", ".replace(/^[-−](0\\.0+)$/, '$1')"]],
   [AVA + 'tana.js']: [
-    [".toLocaleLowerCase('et')}, siis ${s(o.hea.h)} senti.`", ".replace(/^[TY]/, c => c.toLowerCase())}, at ${s(o.hea.h)} cents.`"],
-    ["`Päev on ${Math.floor(k / 60)} h ${k % 60} min pikk, homme ${", "`The day is ${Math.floor(k / 60)} h ${k % 60} min long, tomorrow ${"],
+    ["h < 6 ? 'öösel' : h < 11 ? 'hommikul' : h < 17 ? 'päeval' : 'õhtul'", "h < 6 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'"],
+    ["`Pane pesu käima ${kunas(a)} kell ${kl(a)}.`", "`Do the laundry ${kunas(a)} at ${kl(a)}.`"],
+    ["`${kunas(b) === 'täna' ? 'Täna' : 'Homme'} ${osaPaevast(b)} maksab elekter ${palju} rohkem.`", "`Electricity costs ${palju} more ${kunas(b) === 'today' ? 'this' : 'tomorrow'} ${osaPaevast(b)}.`"],
+    ["=== Hind.tana() ? 'täna' : 'homme'", "=== Hind.tana() ? 'today' : 'tomorrow'"],
+    ["`Homme on päev ${m} ${m === 1 ? 'minut' : 'minutit'} ${d > 0 ? 'pikem' : 'lühem'}`", "`Tomorrow is ${m} ${m === 1 ? 'minute' : 'minutes'} ${d > 0 ? 'longer' : 'shorter'}`"],
+    ["`${senti(nyyd[1])} senti`", "`${senti(nyyd[1])} cents`"], ["`${senti(o[q].h)} senti`", "`${senti(o[q].h)} cents`"],
     ["`kell ${a}–${b}` : `kell ${a} paiku`", "`${a}–${b}` : `around ${a}`"],
   ],
   [AVA + 'elekter/leht.js']: [

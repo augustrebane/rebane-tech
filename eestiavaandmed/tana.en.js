@@ -4,43 +4,87 @@ const TANA_EN = document.documentElement.lang === 'en', TANA_V = document.curren
 /** Laeb koodifaili üks kord. Tõlgitud failidel on inglise lehel oma variant. */
 const laeKood = (tee, tolgitud) => koodid[tee] ??= new Promise((ok, ei) => document.head.append(Object.assign(document.createElement('script'), { src: tee + (tolgitud && TANA_EN ? '.en.js' : '.js') + TANA_V, onload: ok, onerror: () => { delete koodid[tee]; ei(Error(tee)); } })));
 const laeKaardiabi = () => laeKood('yhis/kaart', true);
+/* Üks pilt: mäe kõrgus on elektri hind, taevas on valge ja pime aeg, rebane istub praeguse kellaaja kohal. Pealkiri ütleb, mida täna teha. */
 const Tana = (() => {
-  let koht = null, nr = 0, tehtud = 0, viimane = null;
-  const NOOL = (d, t, kl = '') => `<span class="tase ${kl}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${t}</span>`, LINNUKE = 'M3 8.5 6.5 12 13 4.5', RIST = 'M4 4l8 8M12 4l-8 8', KRIIPS = 'M3 8h10';
-  const sea = (id, suur, all, margis = '') => { const e = $(id); e.querySelector('b').innerHTML = suur; e.querySelector('p').innerHTML = margis + `<span>${all}</span>`; e.classList.remove('ootab'); };
-  const viga = (id, all) => sea(id, '–', all);
+  const H = 36e5, HELE = '#7df0c3'; let koht = null, nr = 0, tehtud = 0, viimane = null, laius = 0, louend, A = {}; // A: hinnad P, odavaim ja kalleim aeg o, tase, päevad, virmalised
+  const kast = () => $('t-pilt'), rida = (id, t) => { const e = $(id); e.querySelector('span').textContent = t; e.classList.remove('ootab'); };
+  const segu = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const skaala = (L, x) => { if (x <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (x < L[i][0]) return segu(L[i - 1][1], L[i][1], (x - L[i - 1][0]) / (L[i][0] - L[i - 1][0])); return L.at(-1)[1]; };
+  const senti = v => Hind.arv(v / 10 * Hind.KM), kl = t => Hind.kellaaeg(t / 1000), kunas = t => Hind.kuup(t / 1000) === Hind.tana() ? 'today' : 'tomorrow';
+  const osaPaevast = t => { const h = +kl(t).slice(0, 2); return h < 6 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; };
+
+  /** Mida täna teha: millal on elekter odav ja millal kallis. */
+  function lause() {
+    const { P, o, virm } = A, ees = virm?.v === 2 ? `Täna öösel näeb virmalisi, ${virm.millal}. ` : ''; if (!P) return ees || 'Prices could not be loaded right now.'; if (!o) return ees + 'Homsed elektri hinnad tulevad pärastlõunal.';
+    const a = o.hea.a * 1000, b = o.halb.a * 1000, korda = o.hea.h > 4 ? o.halb.h / o.hea.h : 9, kohe = a <= Date.now(); if (korda < 1.25) return ees + 'Elekter maksab lähiajal kogu aeg peaaegu ühepalju.';
+    const palju = korda >= 4 && korda < 9 ? 'üle nelja korra' : korda >= 3 && korda < 4 ? 'üle kolme korra' : korda >= 2 && korda < 3 ? 'üle kahe korra' : korda >= 9 ? 'palju' : korda >= 1.5 ? 'üle pooleteise korra' : 'veidi';
+    return ees + (kohe ? 'Pane pesu käima kohe.' : `Do the laundry ${kunas(a)} at ${kl(a)}.`) + ' ' + (b <= Date.now() ? 'Praegu on elekter kõige kallim.' : `Electricity costs ${palju} more ${kunas(b) === 'today' ? 'this' : 'tomorrow'} ${osaPaevast(b)}.`);
+  }
+  function joonista() {
+    const { P, o, la, lo } = A, e = kast(), W = laius = e.clientWidth, T = Date.now(); if (!W || la === undefined) return; $('t-lause').textContent = 'P' in A ? lause() : 'Loading …';
+    const tel = W < 700, HH = tel ? 350 : 360, lopp = P ? P.at(-1)[0] * 1000 + 9e5 : T + 20 * H, t1 = Math.min(lopp, T + 31 * H), t0 = Math.min(T - (tel ? 4 : 2) * H, t1 - 14 * H), x = t => (t - t0) / (t1 - t0) * W, korg = t => paike(t, la, lo).korgus, hor = HH - 118, n1 = v => v.toFixed(1);
+    // Taevas päikese kõrguse järgi
+    const st = [], gl = []; for (let i = 0; i <= 60; i++) { const k = korg(t0 + (t1 - t0) * i / 60), s = (i / 60).toFixed(3); st.push(`<stop offset="${s}" stop-color="${skaala([[-14, '#141a48'], [-7, '#232356'], [-3, '#453a78'], [1, '#6f86c4'], [6, '#6b9cd6']], k)}"/>`); gl.push(`<stop offset="${s}" stop-color="#ffb27a" stop-opacity="${Math.max(0, 1 - Math.abs(k + .5) / 6).toFixed(2)}"/>`); }
+    let tahed = ''; for (let i = 0; i < (tel ? 44 : 100); i++) { const r = k => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); }, X = r(1) * W, on = Math.min(1, Math.max(0, (-6 - korg(t0 + (t1 - t0) * X / W)) / 4)); if (on) tahed += `<circle cx="${n1(X)}" cy="${n1(8 + r(2) * (HH - 200))}" r="${(.7 + (i % 3) * .45).toFixed(1)}" fill="#fff" opacity="${((.35 + (i % 4) / 7) * on).toFixed(2)}"/>`; }
+    const sildid = [], takistus = []; // sildid ei tohi üksteist ega rebast katta
+    louend ||= document.createElement('canvas').getContext('2d'); const S1 = tel ? 17 : 20, S2 = tel ? 13 : 14.5, lai = (t, s, w) => { louend.font = `${w} ${s}px Bricolage, system-ui`; return louend.measureText(t).width; };
+    const silt = (X, Y, a, b, vars) => {
+      const w = Math.max(lai(a, S1, 800), lai(b, S2, 600)) / 2 + 5, cx = Math.max(w + 6, Math.min(W - w - 6, X)); let y = Y; const katab = () => takistus.some(q => cx - w < q[2] && cx + w > q[0] && y - S1 < q[3] && y + S2 + 8 > q[1]); while (katab() && y > S1 + 6) y -= 6; if (katab()) return false;
+      takistus.push([cx - w, y - S1, cx + w, y + S2 + 8]); sildid.push((vars ? `<path d="M${n1(vars[0])} ${n1(vars[1])}V${n1(y + S2 + 10)}" stroke="${vars[2]}" stroke-width="2"/>` : '') + `<g text-anchor="middle" fill="#fff"><text x="${n1(cx)}" y="${n1(y)}" font-weight="800" font-size="${S1}" letter-spacing="-.4">${a}</text><text x="${n1(cx)}" y="${n1(y + (tel ? 17 : 19))}" opacity=".9" font-size="${S2}" font-weight="600">${b}</text></g>`); return true;
+    };
+    // Mägi: tunni keskmine hind
+    let magi = '', yAt = () => HH - 60, R = tel ? 70 : 92; const xn = Math.max(R * .5, x(T));
+    if (P) {
+      const tund = []; for (let t = Math.floor(t0 / H) * H; t < t1; t += H) { const V = P.filter(p => p[0] * 1000 >= t && p[0] * 1000 < t + H).map(p => p[1]); if (V.length) tund.push([t + H / 2, Hind.kesk(V)]); }
+      const mx = Math.max(40, ...tund.map(r => r[1])), yy = v => HH - 46 - Math.max(-.12, v / mx) * (tel ? 118 : 138), hea = o ? o.hea.h : 0, halb = o ? Math.max(o.halb.h, hea * 1.6, hea + 20) : mx, varv = v => skaala([[hea, '#46b58c'], [(hea + halb) / 2, '#f0b454'], [halb, '#e0621c']], v);
+      const Q = [[t0 - H, tund[0][1]], ...tund, [t1 + H, tund.at(-1)[1]]].map(([t, v]) => [x(t), yy(v)]); let d = `M${n1(Q[0][0])} ${n1(Q[0][1])}`; for (let i = 1; i < Q.length; i++) { const m = n1((Q[i - 1][0] + Q[i][0]) / 2); d += `C${m} ${n1(Q[i - 1][1])} ${m} ${n1(Q[i][1])} ${n1(Q[i][0])} ${n1(Q[i][1])}`; }
+      yAt = X => { for (let i = 1; i < Q.length; i++) if (X <= Q[i][0]) { const k = (X - Q[i - 1][0]) / (Q[i][0] - Q[i - 1][0]); return Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * k * k * (3 - 2 * k); } return Q.at(-1)[1]; };
+      const ps = tund.map(([t, v]) => `<stop offset="${Math.max(0, Math.min(1, x(t) / W)).toFixed(3)}" stop-color="${varv(v)}"/>`).join('');
+      magi = `<linearGradient id="t-hind">${ps}</linearGradient><path d="${d}V${HH}H0z" fill="url(#t-hind)"/><path d="${d}V${HH}H0z" fill="url(#t-alla)"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`;
+    } else magi = `<path d="M0 ${HH - 60}H${W}V${HH}H0z" fill="#171b42"/>`;
+    const yn = yAt(xn); takistus.push([xn - R * .5, yn - R + 6, xn + R * .5, yn]);
+    if (P) {
+      const nyyd = P.find(([t]) => t * 1000 <= T && T < t * 1000 + 9e5), onKohe = q => o && o[q].a * 1000 <= T, kesk = q => x((o[q].a + o[q].l) * 500);
+      if (nyyd) silt(xn, yn - R - (tel ? 24 : 26), `${senti(nyyd[1])} cents`, onKohe('hea') ? 'praegu, odavaim' : onKohe('halb') ? 'praegu, kalleim' : 'praegu');
+      if (o && o.halb.h / Math.max(1, o.hea.h) >= 1.25) for (const [q, nimi, v] of [['hea', 'odavaim', HELE], ['halb', 'kalleim', '#fff']]) if (!onKohe(q)) { const X = kesk(q), Y = yAt(X); if (silt(X, Y - 52, `${senti(o[q].h)} cents`, `${nimi}, ${kl(o[q].a * 1000)}`, [X, Y, v])) sildid.push(`<circle cx="${n1(X)}" cy="${n1(Y)}" r="5.5" fill="${v}"/>`); }
+    }
+    // Päike keskpäeval: tänane või homne, kui see pildile mahub
+    let kaar = ''; const S = A.paevad?.find(p => { const k = x((p.tous + p.loojang) / 2); return k > 60 && k < W - 60 && p.loojang > T; });
+    if (S) { const k = (S.tous + S.loojang) / 2, F = Math.min(tel ? 9 : 11, (hor - 112) / korg(k)), yk = t => hor - 6 - korg(t) * F, cy = yk(k), r = tel ? 15 : 19; let d = ''; for (let t = Math.max(S.tous, t0); t <= Math.min(S.loojang, t1); t += 6e5) d += (d ? 'L' : 'M') + n1(x(t)) + ' ' + n1(yk(t)); kaar = `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><circle cx="${n1(x(k))}" cy="${n1(cy)}" r="${r * 1.8}" fill="#ffe08a" opacity=".3"/><circle cx="${n1(x(k))}" cy="${n1(cy)}" r="${r}" fill="#ffd66b"/>`; takistus.push([x(k) - r, cy - r, x(k) + r, cy + r]); silt(x(k), cy - (tel ? 50 : 60), `${kl(Math.ceil(S.tous / 6e4) * 6e4)}–${kl(Math.floor(S.loojang / 6e4) * 6e4)}`, 'valge aeg'); }
+    const telg = []; for (let t = Math.ceil(t0 / H) * H; t < t1; t += H) { const h = +kl(t).slice(0, 2); if (h % (tel ? 6 : 3) === 0 && x(t) > 26 && x(t) < W - 26) telg.push(`<text x="${n1(x(t))}" y="${HH - 14}">${h ? String(h).padStart(2, '0') : 'südaöö'}</text>`); }
+    const q = A.virm?.v ? [A.virm.alg, A.virm.lpp].map(x) : null, virm = q ? `<linearGradient id="t-virm" x2="0" y2="1"><stop stop-color="#5fe3b0" stop-opacity="0"/><stop offset="1" stop-color="#5fe3b0" stop-opacity="${A.virm.v === 2 ? .6 : .3}"/></linearGradient><path d="M${n1(q[0] - 70)} ${hor}Q${n1((q[0] * 3 + q[1]) / 4)} 30 ${n1((q[0] + q[1]) / 2)} 70T${n1(q[1] + 70)} ${hor}z" fill="url(#t-virm)"/>` : '';
+    e.innerHTML = `<svg width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}"><defs><linearGradient id="t-taevas">${st.join('')}</linearGradient><linearGradient id="t-koit">${gl.join('')}</linearGradient><linearGradient id="t-alt" x2="0" y2="1"><stop offset=".3" stop-color="#000"/><stop offset=".72" stop-color="#fff"/></linearGradient><mask id="t-mask"><rect width="${W}" height="${HH}" fill="url(#t-alt)"/></mask><linearGradient id="t-yla" x2="0" y2="1"><stop stop-color="#0b0f2d" stop-opacity=".55"/><stop offset=".55" stop-color="#0b0f2d" stop-opacity="0"/></linearGradient><linearGradient id="t-alla" x2="0" y2="1"><stop offset=".45" stop-color="#0b0f2d" stop-opacity="0"/><stop offset="1" stop-color="#0b0f2d" stop-opacity=".72"/></linearGradient></defs><rect width="${W}" height="${HH}" fill="url(#t-taevas)"/><rect width="${W}" height="${HH}" fill="url(#t-koit)" mask="url(#t-mask)"/><rect width="${W}" height="${HH}" fill="url(#t-yla)"/>${tahed}${virm}${kaar}${magi}<g fill="#fff" opacity=".88" font-size="13.5" font-weight="600" text-anchor="middle">${telg.join('')}</g><image href="yhis/rebane.webp" x="${n1(xn - R * .5)}" y="${n1(yn - R + 7)}" width="${R}" height="${R}" preserveAspectRatio="xMidYMax meet"/>${sildid.join('')}</svg>`;
+  }
 
   async function elekter(n) {
     try {
       const [a] = await Promise.all([(location.hostname === 'rebane.tech' ? hangi(VARSKE + 'elekter.json', 5000) : Promise.reject()).catch(() => hangi('andmed/elekter.json')), laeKood('elekter/hind', true)]); if (n !== nr) return;
-      const P = Hind.read(a.read), r = Hind.praegune(P), s = v => Hind.arv(v / 10 * Hind.KM), o = Hind.ajad(P, 2); if (!r) return viga('t-elekter', 'There is no current price.');
-      const [t, nool] = Hind.tase(r[1], Hind.tavaline(a.read)); sea('t-elekter', `${s(r[1])} <small>cents</small>`, o ? `Cheapest two hours: ${Hind.aeg(o.hea).replace(/^[TY]/, c => c.toLowerCase())}, at ${s(o.hea.h)} cents.` : 'Tomorrow\'s prices arrive in the afternoon.', NOOL(nool, t));
-    } catch (e) { console.warn(e.message); if (n === nr) viga('t-elekter', 'Prices could not be loaded right now.'); }
+      const P = Hind.read(a.read), r = Hind.praegune(P); A.P = r ? P : null; A.o = r && Hind.ajad(P, 2); rida('t-elekter', r ? `Elekter on praegu ${Hind.tase(r[1], Hind.tavaline(a.read))[0].toLowerCase()}` : 'Praegust elektri hinda ei ole');
+    } catch (e) { console.warn(e.message); if (n !== nr) return; A.P = null; rida('t-elekter', 'Elektri hindu ei saanud laadida'); }
+    joonista();
   }
   function paikene(la, lo) {
-    const aeg = new Intl.DateTimeFormat('en-GB', { timeZone: AJAVOOND, hour: '2-digit', minute: '2-digit' }), nyyd = Date.now(), [h, mi] = osad(nyyd), louna = nyyd - (h * 60 + mi - 780) * 6e4, A = paevOn(louna, la, lo), B = paevOn(louna + 864e5, la, lo); if (!A || !B) return viga('t-paike', 'The sun times could not be calculated.');
-    const d = Math.round((B.pikkus - A.pikkus) / 6e4), k = Math.round(A.pikkus / 6e4), mitu = Math.abs(d), pikk = `The day is ${Math.floor(k / 60)} h ${k % 60} min long, tomorrow ${d ? `${mitu}\u00a0${mitu === 1 ? 'minute' : 'minutes'} ${d > 0 ? 'longer' : 'shorter'}` : 'the same length'}.`;
-    // esimene ja viimane terve minut, mil päike on üleval, nagu päikese lehel
-    const [t, sona] = nyyd < A.tous ? [A.tous, 'Sunrise'] : nyyd < A.loojang ? [A.loojang, 'Sunset'] : [B.tous, 'Sunrise tomorrow']; sea('t-paike', aeg.format((sona === 'Päike loojub' ? Math.floor : Math.ceil)(t / 6e4) * 6e4), pikk, NOOL(sona === 'Päike loojub' ? 'M8 3v10M3.5 8.5 8 13l4.5-4.5' : 'M8 13V3M3.5 7.5 8 3l4.5 4.5', sona));
+    const nyyd = Date.now(), [h, mi] = osad(nyyd), louna = nyyd - (h * 60 + mi - 780) * 6e4, E = paevOn(louna, la, lo), B = paevOn(louna + 864e5, la, lo); A.la = la; A.lo = lo; A.paevad = [E, B].filter(Boolean); if (!E || !B) return rida('t-paike', 'Päikese aega ei saanud arvutada');
+    const d = Math.round((B.pikkus - E.pikkus) / 6e4), m = Math.abs(d); rida('t-paike', d ? `Tomorrow is ${m} ${m === 1 ? 'minute' : 'minutes'} ${d > 0 ? 'longer' : 'shorter'}` : 'Homme on päev sama pikk');
   }
   async function taevas(n, k) {
-    try { await laeKaardiabi(); await Promise.all([laeKood('yhis/maastik'), laeKood('oo/taevas', true), laeKood('virmalised/mudel')]); await laeKood('virmalised/ood'); } catch (e) { console.warn(e.message); if (n === nr) for (const id of ['t-paike', 't-virmalised']) viga(id, 'The data could not be loaded right now.'); return; }
-    if (n !== nr) return; const [lo, la] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y); paikene(la, lo);
+    try { await laeKaardiabi(); await Promise.all([laeKood('yhis/maastik'), laeKood('oo/taevas', true), laeKood('virmalised/mudel'), laeKood('elekter/hind', true)]); await laeKood('virmalised/ood'); } catch (e) { console.warn(e.message); if (n === nr) { rida('t-paike', 'Päikese aega ei saanud arvutada'); rida('t-virmalised', 'Virmaliste andmeid ei saanud laadida'); $('t-lause').textContent = 'The data could not be loaded right now.'; } return; }
+    if (n !== nr) return; const [lo, la] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y); paikene(la, lo); joonista();
     const D = pimeAeg(Date.now(), la, lo, -9); // NOAA suur fail kehtib ainult praeguse tunni kohta, päeval ei ole seda vaja
     const [, W] = await Promise.all([laeRiba(!!D && D.algus - Date.now() < 2 * TUND), pilved([[la, lo]]).catch(e => (console.warn(e.message), null))]); if (n !== nr) return;
-    if (!OVAAL && !KP) return viga('t-virmalised', 'NOAA is not responding.'); const o = ooded(lo, la, W, 1)[0]; if (!o.teada) return viga('t-virmalised', 'There is no forecast for this night yet.');
-    const a = taistund(o.alg), b = taistund(o.lpp), millal = o.lpp > o.alg ? `${a}–${b}` : `around ${a}`, all = !o.v ? { valge: 'The night is too light.', nork: 'The aurora stays too far north.', pilves: 'The sky is cloudy.' }[o.miks] : W ? `The best time is ${millal}.` : `If the sky is clear, the best time is ${millal}.`;
-    sea('t-virmalised', ['No', 'Maybe', 'Yes'][o.v], all, NOOL([RIST, KRIIPS, LINNUKE][o.v], 'Tonight', ['ei', 'voib', 'jah'][o.v]));
+    const o = OVAAL || KP ? ooded(lo, la, W, 1)[0] : null; if (!o?.teada) return rida('t-virmalised', 'Virmaliste ennustust praegu ei ole');
+    const a = taistund(o.alg), b = taistund(o.lpp), millal = o.lpp > o.alg ? `${a}–${b}` : `around ${a}`; A.virm = { v: o.v, alg: o.alg, lpp: o.lpp, millal: 'parim aeg on ' + millal };
+    rida('t-virmalised', !o.v ? { valge: 'Virmaliste jaoks on öö liiga valge', nork: 'Virmalisi täna öösel ei näe', pilves: 'Virmalised jäävad täna öösel pilvede taha' }[o.miks] : o.v === 1 ? `Virmalisi võib täna näha ${millal}` : `Virmalisi näeb täna öösel ${millal}`); joonista();
   }
   /** Näitab osa siis, kui koht on valitud. `oma`: kas see on inimese enda aadress või mujalt valitud koht. */
   function naita(k, oma) {
     const e = $('tana'); e.hidden = !k; viimane = k && [k, oma]; if (!k) { koht = null; nr++; return; } $('r-tana').textContent = oma ? 'Today at your home' : 'Today in this place'; $('t-paev').textContent = new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Tallinn', weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()) + (k.umbes ? `. The location is approximate, off by up to ${vm(k.umbes)}. Type your address for an exact answer.` : '');
     const v = k.x + '|' + k.y; const veerand = Math.floor(Date.now() / 9e5); if (v === koht && veerand === tehtud) return; // elektri hind muutub iga veerandtunni järel
-     const n = ++nr; if (v !== koht) for (const x of e.querySelectorAll('.tanased a')) { x.classList.add('ootab'); x.querySelector('b').textContent = '…'; x.querySelector('p').innerHTML = '<span>Loading …</span>'; }
+    const n = ++nr; if (v !== koht) { A = 'P' in A ? { P: A.P, o: A.o } : {}; for (const x of e.querySelectorAll('.tanaread a')) x.classList.add('ootab'); }
     koht = v; tehtud = veerand; elekter(n); taevas(n, k);
   }
   /** Vaatab andmed üle, kui inimene tuleb lehele tagasi või leht on kaua lahti. */
   const uuenda = () => { if (viimane && !document.hidden) naita(...viimane); };
-  document.addEventListener('visibilitychange', uuenda); setInterval(uuenda, 6e4);
+  document.addEventListener('visibilitychange', uuenda); setInterval(uuenda, 6e4); new ResizeObserver(() => { if (kast().clientWidth !== laius) joonista(); }).observe(kast()); document.fonts?.ready.then(() => { if (laius) joonista(); });
   return { naita };
 })();
