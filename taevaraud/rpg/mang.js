@@ -58,7 +58,7 @@ let mootorita = 0;                        // mitu korda järjest mootor ei käiv
 R.mang = R.mang || {};
 R.mang.loeProfiil = loeProfiil;
 R.mang.loo = (kont, env, o) => {
-  if (!R.vari || !R.maailm.alad.sadam || !R.loot.baasid.koot5 || !R.maailm.alad.valvemagi || !R.loot.nimega.kirstunael || !R.koletised.kandja || !R.loot.nimega.ellisall || !R.koletised.ukseta) throw new Error('Leht on vanem kui mängu failid.');      // vana avatud leht laeb uued failid oma vana loendi järgi
+  if (!R.vari || (!G.RPG_DEMO && (!R.maailm.alad.sadam || !R.maailm.alad.valvemagi)) || !R.loot.baasid.koot5 || !R.loot.nimega.kirstunael || !R.koletised.kandja || !R.loot.nimega.ellisall || !R.koletised.ukseta) throw new Error('Leht on vanem kui mängu failid.');      // vana avatud leht laeb uued failid oma vana loendi järgi
   o = o || {};
   const disk = env && env.disk || { load: () => null, save() {} };
   const mang = { profiil: loeProfiil(disk.load()), K: null, S: null, ala: null, M: null, H: null, L: null, olek: 'laeb', vead: [], paus: false, kont, aeg: 0, suum: 0 };

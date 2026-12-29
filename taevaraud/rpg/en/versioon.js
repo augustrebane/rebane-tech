@@ -57,10 +57,12 @@
    1.37 kelle relv on teisele saarele jõudes tasemest vähemalt 10 maha jäänud, saab proua Charlotte'ilt haruldase relva ja joogid täis (nõrga ambuga kütt suri Kadakaväljal ikka ja jälle)
    1.38 9. peatükk „Peotäis lund“ (Suur külm): esimesel saarel on talv, meri kannab. Uued paigad on Hülgerand lumes, Lumised talud, Kinnikülmunud soo ja Laev jääs; igaüks jätab lumme jäljed ja kannulkäija tuleb nende järgi (põige katkestab raja);
         uued on ka härmatanu, kes seisab lumekujuna, kaks nimega vastast, boss Ukse taha jäänu, kaks kõrvallugu, neli nimega eset, bossi oma muusika ja lume, jää ning tuisu helid; Päevasaare nimega esemed on kangelase seljas oma värvi;
-        koos mängides näeb ja kuuleb ka sõber, et Koit või Ukse taha jäänu jäi tukkuma, vaatama või lakkas löömast; ülesande asja saab puudutada ka siis, kui inimene seisab selle ees, ja ülesandel „leia mitu“ samuti */
+        koos mängides näeb ja kuuleb ka sõber, et Koit või Ukse taha jäänu jäi tukkuma, vaatama või lakkas löömast; ülesande asja saab puudutada ka siis, kui inimene seisab selle ees, ja ülesandel „leia mitu“ samuti
+   1.39 härmatanu tuleb ärganuna sinu juurde (enne jäi ta mõne meetri kaugusele seisma ega löönud)
+   1.40 veebis on DEMO: mängida saab esimest saart (peatükid 1–5); lõpus tuleb teade „Peatselt saadavalt Steamis“. Varasemate kangelaste seis jääb alles */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.38', aeg: '29.12.2026' };
+R.versioon = { nr: '1.40', aeg: '29.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

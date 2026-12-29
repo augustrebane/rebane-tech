@@ -5,6 +5,9 @@ set -euo pipefail
 siia="$(cd "$(dirname "$0")/.." && pwd)/taevaraud"; sealt="$1/demo"
 [ -f "$sealt/js/f6-taevaraud.js" ] || { echo "Mängu ei leidnud: $sealt"; exit 1; }
 rm -rf "$siia/rpg"; mkdir -p "$siia/js"; cp "$sealt/js/f6-taevaraud.js" "$siia/js/"; cp -r "$sealt/rpg" "$siia/rpg"; rm -rf "$siia/rpg/liides-naidis.js" "$siia/rpg/en/liides-naidis.js" "$siia/rpg/kunst/__pycache__"
+# Veebis on DEMO ehk esimene saar (peatükid 1–5): hilisemate peatükkide lugu ja paiku mäng siin ei laadi, seepärast neid siia ei panda.
+grep -q 'RPG_DEMO' "$siia/js/f6-taevaraud.js" || { echo "Selles versioonis DEMO-t ei ole"; exit 1; }
+find "$siia/rpg" -maxdepth 2 \( -name 'lugu[2-9]*.js' -o -name 'maailm[2-9]*.js' \) -delete
 cp "$1/rpg/koos/tuba-firebase.js" "$siia/konto/tuba.js"; cp "$1/rpg/koos/tuba-reeglid.json" "$siia/../firebase/database.rules.json"      # koos mängimise ühendus ja selle andmebaasi reeglid
 python3 - "$siia/rpg" <<'P'
 import sys

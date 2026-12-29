@@ -25,7 +25,7 @@ kol('kannulkaija', { n: 'Heel-walker', liik: 'surnu', jalgne: 1, elu: 1.05, kahj
   surm(S, o) { if (o.nid === 'viimanereis') for (const k of S.kurjad) if (k.isa === o.id && !k.surnud) { k.hukub = 1; if (!k.nukk) S.hukuta(k); } },
   mote(S, o, dt, s) {
     if (o.nid === 'viimanereis' && !(o.cd.rada > 0)) S._kolmrada(o);
-    if (!J.kehtib(S) || s.kes === 'kaaslane') { if (S.kallale(o, s, 1.5, !o.cd.kasi)) S.lyok(o, o.cd.haare ? 'kasi' : 'haare'); return; }
+    if (!J.kehtib(S) || s.kes === 'kaaslane') { if (S.kallale(o, s, 1.5, !o.cd.kasi, 2.2, .8, .2)) S.lyok(o, o.cd.haare ? 'kasi' : 'haare'); return; }
     const k = J.jargi(S, o, s, 1.6); if (k !== 'kohal') return; o.eksinud = 0; S.vaata(o, s.x, s.y, 7); if (!S.kord(o)) return; if (!o.cd.haare && !(s.st && s.st.kinni > 0)) S.lyok(o, 'haare'); else if (!o.cd.kasi) S.lyok(o, 'kasi');
   } });
 
@@ -56,7 +56,7 @@ kol('harmatanu', { n: 'The Rimed', liik: 'koolnu', kuju: 1, elu: 2.1, kahju: 3.4
   mote(S, o, dt, s) {
     const a = o.ai; if (a.kohe) { a.kohe = 0; S.lyok(o, 'pudeneb', { siht: s }); return; }
     if (a.jaas > 0) { if ((a.jaas -= dt) <= 0) { this.lahti(S, o); return; } o.elu = Math.min(o.eluMax, o.elu + o.eluMax * .008 * dt); if (!o.cd.pudeneb && S.d(o, s) < 6) S.lyok(o, 'pudeneb', { siht: s }); return; }
-    if (S.d(o, s) < 4 && S.naeb(o, s) && !o.cd.hingus && S.kord(o)) { S.lyok(o, 'hingus'); return; } if (S.kallale(o, s, 1.6, !o.cd.kaisutab)) S.lyok(o, 'kaisutab');
+    if (S.d(o, s) < 4 && S.naeb(o, s) && !o.cd.hingus && S.kord(o)) { S.lyok(o, 'hingus'); return; } if (S.kallale(o, s, 1.6, !o.cd.kaisutab, 2.4, .8, .12)) S.lyok(o, 'kaisutab');
   } });
 
 /* ==================== UKSE TAHA JÄÄNU: 9. peatüki boss ==================== */
