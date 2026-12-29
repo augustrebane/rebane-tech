@@ -51,9 +51,20 @@ function lohista() {
   return () => { if (rahulik.matches || nihe !== null) return vahe(.37); const t0 = performance.now(), samm = t => { const f = Math.min(1, (t - t0) / 1300), e = 1 - (1 - f) ** 3; vahe(.97 - .6 * e); if (f < 1) kaib = requestAnimationFrame(samm); }; samm(t0); };
 }
 
+/** Lõige läänest itta: kui kõrge on maapind selles kohas ja selle ümber. Väikese kraatri juures on lõige lühem, muidu jääks auk nägemata. */
+let loigeNr = 0, loigeKoht, ootaja; function loige(k) {
+  const v = Math.round(k.x) + ',' + Math.round(k.y); if (v === loigeKoht) return; loigeKoht = v; const nr = ++loigeNr, e = $('loige'), n = 200, kylg = k.suum ? Math.round(Math.max(400, Math.min(2400, 400 * 2 ** (16.2 - k.suum))) / 200) * 200 : 1000; ootaja?.disconnect();
+  const kast = p => `<h2>Lõige läbi selle koha</h2><div class="rohk">${p}</div>`; e.innerHTML = kast('<p>Laen kõrgusi …</p>');
+  ootaja = kuiPaistab(e, async () => {
+    let V; try { V = await korgusvork(...LEST.ll(k.x, k.y), kylg, n); } catch { if (nr === loigeNr) { e.innerHTML = ''; loigeKoht = null; } return; } if (nr !== loigeNr) return;
+    const H = Array.from({ length: n }, (_, i) => (V.H[(n / 2 - 1) * n + i] + V.H[n / 2 * n + i]) / 2), siin = (H[n / 2 - 1] + H[n / 2]) / 2, a = Math.min(...H), b = Math.max(...H), vahe = Math.max(b - a, 6), alus = (a + b - vahe) / 2 - vahe * .14, W = 380, K = 104, Y = h => K - (h - alus) / (vahe * 1.34) * K, tee = H.map((h, i) => (i / (n - 1) * W).toFixed(1) + ' ' + Y(h).toFixed(1)).join('L');
+    e.innerHTML = kast(`<p>${siin < .3 ? 'Siin on vesi või merega ühel kõrgusel maa.' : `Maapind on siin umbes <b>${nf(siin)} m</b> merepinnast kõrgemal.`} ${b - a < 2 ? 'Ümbrus on peaaegu tasane.' : `Lõike kõrgeim koht on ${nf(Math.max(0, b))} m ja madalaim ${nf(Math.max(0, a))} m merepinnast.`}</p><div class="joonis" role="img" aria-label="Maapinna kõrguste joon läänest itta"><svg viewBox="0 0 ${W} ${K}" preserveAspectRatio="none" aria-hidden="true"><path class="maa" d="M0 ${K}L${tee}L${W} ${K}Z"/><path class="serv" d="M${tee}"/></svg><s class="kodu" style="top:${(Y(siin) / K * 100).toFixed(1)}%"></s><u hidden></u><output hidden></output></div><p class="teljed"><span>${kylg / 2} m läänes</span><span>${kylg / 2} m idas</span></p><p class="mut">Kõrgusvahed on joonisel suuremaks venitatud.</p>`);
+    joonisel(e.querySelector('.joonis'), n, i => `${nf(Math.max(0, H[i]), b - a < 12 ? 1 : 0)} m`);
+  });
+}
 function koht2(k, { suum = 15.6, lend = true } = {}) {
   siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'Mis on puude all peidus?'; $('alapealkiri').textContent = oma ? k.lugu || 'Vasakul foto, paremal maapind ilma metsata.' : 'Lohista joont: ühel pool on foto, teisel maapind ilma metsata.';
-  $('lugu').hidden = !k.lugu || oma; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'loomad']);
+  $('lugu').hidden = !k.lugu || oma; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); loige(k); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'loomad']);
   if (!m) return; nool?.remove(); nool = k.lugu ? null : mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); // näidiskohas jääks märk just selle ette, mida vaadata
   if (lend) lenda(m, k.x, k.y, k.suum || Math.max(suum, Math.min(17, m.getZoom())));
 }

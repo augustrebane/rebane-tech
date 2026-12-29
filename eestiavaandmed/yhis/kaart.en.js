@@ -164,6 +164,8 @@ function tutvustus() {
   d.addEventListener('click', e => { const r = d.getBoundingClientRect(), t = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) ? 'kinni' : e.target.closest('[data-t]')?.dataset.t; if (!t) return; d.close(); if (t === 'siin') leiaMind(); if (t === 'otsi') $('otsi').focus(); });
   document.body.append(d); d.showModal(); d.focus({ preventScroll: true });
 }
+/** Kutsub `f` üks kord siis, kui element esimest korda ekraanile jõuab. */
+const kuiPaistab = (e, f) => { const o = new IntersectionObserver(K => { if (K.some(k => k.isIntersecting)) { o.disconnect(); f(); } }); o.observe(e); return o; };
 const tagasiNool = (t, lisa = '') => `<button type="button" class="tagasi"${lisa}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(t)}</button>`;
 /** Sama koht teistel kaartidel. Märgid on siinsamas (SIIA_MARK), sest „Vaata ka" loendis on ainult kuus lehte. */
 const NOOL = '<i class="juhata"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3 10.8l7.2 3L13.2 21z"/></svg></i>';

@@ -60,13 +60,20 @@ function vali(i, kiirelt) {
 }
 /** Praeguse aja nimi ja seletus; kaardilehe täpse aasta küsib kaarditeenuselt. */
 async function tekst() {
-  const A = AJAD[aeg]; document.querySelectorAll('#ajad button').forEach((b, i) => b.setAttribute('aria-pressed', i === aeg)); $('liugur').setAttribute('aria-valuetext', `${A.a}, ${A.n}`);
+  const A = AJAD[aeg]; for (const kast of ['#ajad', '#ajapildid']) document.querySelectorAll(kast + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === aeg)); $('liugur').setAttribute('aria-valuetext', `${A.a}, ${A.n}`);
   $('ajanimi').textContent = A.n; $('ajalugu').textContent = A.t; $('aasta').textContent = A.vahe ? `Time: ${A.vahe}.` : ''; const nr = ++infoNr; if (!A.info || !siin) return;
   const [x, y] = [siin.x, siin.y].map(Math.round), k = A.info;
   try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 50, y - 50, x + 50, y + 50].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = `The map sheet of this place is from ${a}.`; } catch { /* jääb üldine aeg */ }
 }
+/** Väikesed pildid samast kohast igal ajal. Tulevad ükshaaval, et suur kaart ei jääks nende taha ootama. */
+let pildiNr = 0, pildiKoht, ootaja; function ajapildid(k) {
+  const [x, y] = [k.x, k.y].map(Math.round), v = x + ',' + y; if (v === pildiKoht) return; pildiKoht = v; const nr = ++pildiNr, e = $('ajapildid'); ootaja?.disconnect();
+  e.innerHTML = AJAD.map((A, i) => `<button type="button" data-i="${i}" aria-pressed="${i === aeg}" aria-label="${A.a}: ${A.n}"><img alt="" width="360" height="240"><u></u><b>${A.a}</b></button>`).join('');
+  const P = { request: 'GetMap', bbox: [x - 480, y - 320, x + 480, y + 320].join(), width: 360, height: 240, format: 'image/jpeg' };
+  ootaja = kuiPaistab(e, async () => { for (const [i, b] of [...e.children].entries()) { if (nr !== pildiNr) return; const g = b.firstChild; await new Promise(z => { g.onload = () => { g.classList.add('valmis'); b.classList.remove('tyhi'); z(); }; g.onerror = () => { b.classList.add('tyhi'); z(); }; setTimeout(z, 6000); g.src = i === VIIMANE ? paring(P, 'EESTIFOTO').replace('/ajalooline?', '/fotokaart?') : paring(P, AJAD[i].kihid); }); } });
+}
 function koht2(k, { suum = 14.6, lend = true } = {}) {
-  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'What was here before?'; $('alapealkiri').textContent = oma ? 'Drag the time to see what was here before.' : `For example ${k.t}. Drag the time or type your address.`; hash(); tekst(); $('lingid').innerHTML = siia(k, ['maapind', 'fotod', 'parand', 'loomad']);
+  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'What was here before?'; $('alapealkiri').textContent = oma ? 'Drag the time to see what was here before.' : `For example ${k.t}. Drag the time or type your address.`; hash(); tekst(); ajapildid(k); $('lingid').innerHTML = siia(k, ['maapind', 'fotod', 'parand', 'loomad']);
   if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, Math.max(suum, Math.min(16.5, m.getZoom())));
 }
 const naide = ([t, lon, lat]) => { const [x, y] = LEST.xy(lon, lat); return { t, x, y }; };
@@ -74,6 +81,7 @@ const naide = ([t, lon, lat]) => { const [x, y] = LEST.xy(lon, lat); return { t,
 (async () => {
   $('ajad').lastElementChild.innerHTML = AJAD.map(a => `<button type="button">${a.a}</button>`).join('');
   $('ajad').lastElementChild.onclick = e => { const i = [...$('ajad').lastElementChild.children].indexOf(e.target); if (i >= 0) vali(i); };
+  $('ajapildid').onclick = e => { const b = e.target.closest('button'); if (b) { leheKoht(0); vali(+b.dataset.i); } };
   const l = $('liugur'); l.max = VIIMANE; l.value = liug = aeg;
   l.addEventListener('input', () => { cancelAnimationFrame(joon2); liug = +l.value; lae(Math.floor(liug)); lae(Math.ceil(liug)); const i = Math.round(liug); if (i !== aeg) { aeg = i; tekst(); } naitaAega(); });
   l.addEventListener('change', () => vali(Math.round(+l.value)));

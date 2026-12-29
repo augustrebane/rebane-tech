@@ -15,6 +15,12 @@ async function korgusvork(lon, lat, kylg, n) {
   for (let j = 0; j < n; j++) { const fy = (Y + w * (j + .5) / n) * N * 512 - .5, y0 = Math.floor(fy), b = fy - y0; for (let i = 0; i < n; i++) { const fx = (X + w * (i + .5) / n) * N * 512 - .5, x0 = Math.floor(fx), a = fx - x0; H[j * n + i] = (v(x0, y0) * (1 - a) + v(x0 + 1, y0) * a) * (1 - b) + (v(x0, y0 + 1) * (1 - a) + v(x0 + 1, y0 + 1) * a) * b; } }
   return { H, n, samm: kylg / n, X, Y, w, nurgad: [[mercLo(X), mercLa(Y)], [mercLo(X + w), mercLa(Y)], [mercLo(X + w), mercLa(Y + w)], [mercLo(X), mercLa(Y + w)]], ruut: (lo, la) => [Math.floor((mercX(lo) - X) / w * n), Math.floor((mercY(la) - Y) / w * n)], ll: (i, j) => [mercLo(X + w * (i + .5) / n), mercLa(Y + w * (j + .5) / n)] };
 }
+/** Kõrguste joonisel näitab sõrm või hiir ühte kohta: `tekst(i)` annab sildi, `n` on punktide arv. */
+function joonisel(e, n, tekst, lase = () => {}) {
+  const u = e.querySelector('u'), o = e.querySelector('output'), ara = () => { u.hidden = o.hidden = true; lase(); };
+  const liigu = ev => { const r = e.getBoundingClientRect(), f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); u.hidden = o.hidden = false; u.style.left = o.style.left = f * 100 + '%'; o.style.translate = `${-f * 100}% 0`; o.textContent = tekst(Math.round(f * (n - 1))); };
+  e.addEventListener('pointerdown', liigu); e.addEventListener('pointermove', liigu); e.addEventListener('pointerleave', ara); e.addEventListener('pointercancel', ara);
+}
 /** Mis on ruudustiku kohast (ci, cj) näha. `silm`: silma kõrgus maapinnast, `katted`: mets ja majad meetrites (võib puududa). Maa kumerus ja valguse murdumine on arvestatud. */
 function vaatevali({ H, n, samm }, ci, cj, silm, katted) {
   const nah = new Uint8Array(n * n), S = H[cj * n + ci] + silm, R = Math.max(ci, cj, n - ci, n - cj) * 1.42; let kaugus = 0, kaugI = -1; nah[cj * n + ci] = 1;

@@ -2750,3 +2750,17 @@ Koolid, hinnad ja kaugused võivad seepärast olla valed. Kirjuta oma aadress v�
 Siinset korteri hinda ei ole => No flat price for this place
 : aasta jooksul müüdi alla viie korteri, nii vähese puhul amet hinda ei avalda. => : fewer than five flats were sold in a year, and the agency does not publish a price for so few.
 maksis korteri ruutmeeter tavaliselt => a square metre of flat usually cost
+Lõige läbi selle koha => A slice through this place
+Lõike kõrgused: => Heights in the slice:
+, Eestis Maa- ja Ruumiameti mõõdetud kõrgused. Su seade küsib need otse Mapterhornist, seega näeb ka see teenus, millist kohta vaatad. => , in Estonia heights measured by the Land and Spatial Development Board. Your device asks for them directly from Mapterhorn, so that service also sees which place you are viewing.
+Laen kõrgusi … => Loading heights …
+Siin on vesi või merega ühel kõrgusel maa. => This is water, or land at sea level.
+Maapind on siin umbes => The ground here is about
+merepinnast kõrgemal. => above sea level.
+Ümbrus on peaaegu tasane. => The area around it is almost flat.
+Lõike kõrgeim koht on => The highest point of the slice is
+Maapinna kõrguste joon läänest itta => Ground height line from west to east
+m läänes => m to the west
+Kõrgusvahed on joonisel suuremaks venitatud. => Height differences are stretched in the drawing.
+Sama koht kuuel ajal => The same place at six times
+m idas => m to the east
