@@ -10,7 +10,7 @@
    KONTROLL on sama mis üksi mängides: jutu ja asja tingimus (kui), ühekordsus, valikute tee (E.pooleli), kas tegelane või asi on selles paigas. Bossi jutt loeb ainult siis, kui boss langes ka külalise enda loos.
      Kui varasemate valikute järel on kummalgi sama sammu kohta eri jutt (holst_raamat_vaba ja holst_raamat_raud), käib külalise loos tema enda oma. Uue ülesande saab ta siis, kui tema enda loos on eeldused täidetud.
      Valik jõuab külaliseni jutu kaudu, kuhu see viib. Võrgust tuleb ainult id; tasu, tekst ja järgmine samm on alati külalise enda andmetest. Seega ei saa võõrustaja anda midagi, mida külalise lugu ei anna, ega sama asja kaks korda.
-   SEE EI LÄHE EDASI: viimane otsus (selle teeb igaüks oma maailmas) ja asukoht (E.ala, E.kord, E.kaidud, E.teekivid, E.kohad, E.nael). Jutud, mis lugu ei muuda, jäävad kuulmata: neid saab kodus ise kuulata.
+   SEE EI LÄHE EDASI: viimane otsus (selle teeb igaüks ise; esimese saare lõppu näeb külaline kohe pärast bossi langemist, mang.js, teise saare oma oma maailmas) ja asukoht (E.ala, E.kord, E.kaidud, E.teekivid, E.kohad, E.nael). Jutud, mis lugu ei muuda, jäävad kuulmata: neid saab kodus ise kuulata.
    KÕNEMULLID. Kui külaline on kuuldekaugusel, näeb ta võõrustaja vestluse ridu oma keeles.
 
    g = R.koos.omalugu({ mang, kell, lugu() → Z.kylalugu objekt või null, nr() → paiga järjenumber, voor() → olen võõrustaja ja sõpru on, teata(nr, mis, id), sober() → võõrustaja kangelane siin, teade(mis, andmed), viga(kus, e) })
@@ -52,7 +52,7 @@ const raagitud = (K, id, M) => R.yl.tee(K, DL()[id].tegu, M).concat(R.yl.naidatu
 /* ---------- Teade: üks lause sellest, mis külalise enda loos juhtus ---------- */
 const arv = n => (R.liides && R.liides.arv ? R.liides.arv(n) : String(n));
 const lause = (K, q) => {
-  const y = on(YL(), q.id) ? YL()[q.id] : null, e = y && y.etapid.find(z => z.id === q.etapp), edasi = e ? LG().tekst(K, e.lyhi || e.tekst) + ((e.siht || {}).k === 'lipp' ? ' You make this decision alone, in your own world.' : '') : '';
+  const y = on(YL(), q.id) ? YL()[q.id] : null, e = y && y.etapid.find(z => z.id === q.etapp), edasi = e ? LG().tekst(K, e.lyhi || e.tekst) + ((e.siht || {}).k === 'lipp' ? (e.siht.lipp === 'lopp' ? ' Everyone makes this decision for themselves.' : ' You make this decision alone, in your own world.') : '') : '';
   switch (q.liik) {
     case 'uus': return 'In your story too: new quest “' + q.nimi + '”. ' + edasi;
     case 'etapp': return 'In your story too: “' + q.nimi + '”. ' + edasi;

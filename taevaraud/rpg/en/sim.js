@@ -148,7 +148,7 @@ class Sim {
     this._voogT -= dt; if (this._voogT <= 0 && (Math.floor(me.x) !== this.ruum.vx || Math.floor(me.y) !== this.ruum.vy || this._voogUus)) { this._voogT = .18; this._voogUus = 0; let m = this.sobrad.length > 1 ? 12 : 0; for (const o of this.kurjad) if (o.arkvel) m = Math.max(m, 12, Math.abs(o.x - me.x), Math.abs(o.y - me.y)); if (m) this.ruum.vooKoht(me.x, me.y, Math.min(30, Math.ceil(m) + 8)); else { this.ruum.vx = -1; } }      // väli ulatub kaugeima ärkvel olendini ja natuke üle
     this._zet = 0; this._zetK = 0; for (const o of this.kurjad) if (o.tegu) { if (o.tegu.zet > 0) this._zet += o.tegu.zet; else if (o.tegu.zet) this._zetK++; } else { const q = o.ai.tk; if (q && (q.jk > this.aeg || q.jl > this.aeg)) this._zet += o.def.zet || 1; }      // löögijada vahe ja hetk pärast lööki: koht on kinni
     for (let i = 0; i < this.olendid.length; i++) { const o = this.olendid[i]; if (o !== me) this._olendSamm(o, dt); }
-    this._lahuta(dt); this._ohud(dt); this._lasud(dt); this._alad(dt); this._puhvrid(dt); this._hilised(dt); this._maas(dt); this._kohad(dt); this._vari(dt); if (this.kaart.lavastus) this.kaart.lavastus(this, dt); if (this.samme % 30 === 0) this._korista();
+    this._lahuta(dt); this._ohud(dt); this._lasud(dt); this._alad(dt); this._puhvrid(dt); this._hilised(dt); this._maas(dt); this._kohad(dt); this._vari(dt); this._jalg(dt); if (this.kaart.lavastus) this.kaart.lavastus(this, dt); if (this.samme % 30 === 0) this._korista();
     for (const e of this._eri) if (e.x.samm) e.x.samm(this, dt, e.p); if (this.koos) this.koos.samm(dt);
     if (me.muundus) { me.muundus.t -= dt; if (me.muundus.t <= 0) { me.muundus = null; me.kunst = this._kunst; this._vaja = 1; } else if (me.kunst !== me.muundus.kunst) { me.kunst = me.muundus.kunst; this._vaja = 1; } }
   }
@@ -311,11 +311,13 @@ class Sim {
   _maas(dt) {
     const me = this.me, r = this.A.korje; for (let i = this.maas.length - 1; i >= 0; i--) { const m = this.maas[i]; if (!m) continue; m.t += dt; if (m.ese || me.surnud || m.t < .45) continue; const dx = me.x - m.x, dy = me.y - m.y, d = H(dx, dy); if (m.jook && (this.K.joogid[m.jook] || 0) >= Q.JOOKE) continue; if (d < .5) this._korja(m); else if (d < r && (m.lendab || this.naeb(me, m))) { m.lendab = 1; const k = Math.min(d, 9 * dt); m.x += dx / d * k; m.y += dy / d * k; } else m.lendab = 0; }
   }
+  /* Mängija paneb eseme kotist enda kõrvale maha; koos mängides näevad ja saavad seda korjata ka sõbrad */
+  viska(e) { const me = this.me, a = this.rnd() * TAU, x = me.x + Math.cos(a) * 1.1, y = me.y + Math.sin(a) * 1.1, v = this.ruum.lahivaba(x, y, KAIB, 4), p = v && this.ruum.naeb(me.x, me.y, v.x, v.y) ? v : { x: me.x, y: me.y }, m = this.maha(e, p.x, p.y, me.x, me.y); if (m && this.koos) this.koos.jaga(m); return m; }
   _korja(m) {
-    const K = this.K; if (!this.maas.includes(m)) return false; const e = { k: 'korjas', id: m.id, x: m.x, y: m.y };
+    const K = this.K; if (!this.maas.includes(m)) return false; if (m.vork) { if (!this.koos) return false; if (!R.loot.mahub(K, m.ese)) { this.teata({ k: 'kottTais', id: m.id }); return false; } this.koos.palu(m); return true; } const e = { k: 'korjas', id: m.id, x: m.x, y: m.y };
     if (m.taaler) { const n = Math.max(1, Math.round(m.taaler * (1 + Math.max(-90, this.A.raha) / 100))); K.taaler = num(K.taaler) + n; e.taaler = n; } else if (m.jook) { if ((K.joogid[m.jook] || 0) >= Q.JOOKE) return false; K.joogid[m.jook] = (K.joogid[m.jook] || 0) + 1; e.jook = m.jook; } else if (m.mark) e.mark = m.mark; else if (m.tooraine) { e.tooraine = m.tooraine; e.n = m.n; }
     else if (m.ese) { let ok = false; if (R.loot && R.loot.kotti) try { ok = !!R.loot.kotti(K, m.ese); } catch (er) { Q.viga = er; } if (!ok) { this.teata({ k: 'kottTais', id: m.id }); return false; } e.ese = m.ese; }
-    this.maas.splice(this.maas.indexOf(m), 1); this.teata(e); this.konks('korjas', e, undefined); return true;
+    this.maas.splice(this.maas.indexOf(m), 1); if (m.jagan && this.koos) this.koos.eseOtsas(m); this.teata(e); this.konks('korjas', e, undefined); return true;
   }
   /* Väljapääs on nagu uks: edasi läheb ainult see, kes vajutab (nimi, lävi maas, klahv F või telefoni suur nupp; vt valju). Ainult kõndides ei vahetu maailm kunagi.
      Tee otsas on lävi, LAVI meetrit väljapääsu keskkohast: kaugemale kangelane ei kõnni ega libise (kaart.taga = maa väljapääsu taga). */

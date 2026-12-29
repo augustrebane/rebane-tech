@@ -5,7 +5,7 @@
    k.olek    'ei' | 'avab' (otsib ühendust) | 'ootab' (võõrustaja ootab sõpru) | 'otsib' (külaline otsib võõrustajat) | 'laeb' | 'koos' | 'katkes' (teised on vait)
    k.roll    '' | 'v' võõrustaja | 'k' külaline · k.kaib: ühendus mõne sõbraga on olemas, maailm ei seisa ka siis, kui aken on lahti · k.kylas: mängija on teise maailmas
    k.kood    kutse kood; kutse on lahti kogu mängu aja, kuni Z.MAX mängijat on koos · k.sobrad [{ id, nimi, klass, tase, olek: 'laeb' | 'koos' }] · k.sober neist esimene
-   k.miks    viimase lõpu põhjus: 'pole' (ühendust siin ei ole), 'karm', 'eiLeia', 'tais', 'sama' (sama kangelane kahes seadmes), 'aken' (mitu akent samas brauseris), 'versioon', 'lahkus', 'kadus', 'luba', 'viga', 'ise'
+   k.miks    viimase lõpu põhjus: 'pole' (ühendust siin ei ole), 'karm', 'eiLeia', 'tais', 'sama' (sama kangelane kahes seadmes), 'aken' (mitu akent samas brauseris), 'versioon', 'lahkus', 'kadus', 'luba', 'demo' (võõrustaja on teisel saarel, siin on DEMO), 'viga', 'ise'
              Kui sõber kaob sõnagi ütlemata (leht laeti uuesti, aku sai tühjaks), jääb kutse lahti ja sama koodiga saab tagasi tulla; kui kedagi enam ei ole, on olek jälle 'ootab', miks 'kadus'
    k.kutsu() · k.liitu(kood, kangelase nr) · k.lopeta() · k.touse() pärast surma lähima sõbra kõrvale · k.saabTousta() → { saab, oota (s), molemad (kõik on maas), kelle }
    k.lahkub(ala) ja k.saabus() kutsub mang.mine · k.katki() enne avalehele minekut või sulgemist: külalise lugu on kohe tagasi · k.samm(dt) iga kaader
@@ -124,9 +124,9 @@ Z.loo = (mang, o) => {
   /* Liige läheb ära. miks: 'lahkus' (ütles ise), 'kadus' (jäi vait), 'uus' (tuli uue lehega: temast teistele ei räägi) */
   function eemalda(id, miks) {
     const z = liikmed.get(id); if (!z) return; liikmed.delete(id); oeldud.set(z.peer + '|' + z.s, 'kadus'); if (side) side.eemalda(id); if (seos) seos.eemalda(id); if (k.roll !== 'v') { muutus(); return; }
-    if (side) side.teata('lahkus', id, miks); for (const q of liikmed.values()) q.alused.delete(id); if (liikmed.size) { if (z.valimus && miks !== 'uus') liides('koosTeade', 'lahkus1', { nimi: z.nimi, klass: z.klass, tase: z.tase, miks }); if (!kohalolijad().length && k.olek !== 'laeb') sea('laeb'); else muutus(); proovi(); return; }
+    if (side) side.teata('lahkus', id, miks); for (const q of liikmed.values()) q.alused.delete(id); if (liikmed.size) { if (z.valimus && miks === 'demo') liides('koosTeade', 'demo1', z); else if (z.valimus && miks !== 'uus') liides('koosTeade', 'lahkus1', { nimi: z.nimi, klass: z.klass, tase: z.tase, miks }); if (!kohalolijad().length && k.olek !== 'laeb') sea('laeb'); else muutus(); proovi(); return; }
     /* viimane sõber läks: kutse jääb lahti ainult siis, kui ta ise ei lõpetanud */
-    if (miks === 'lahkus') { lopeta('lahkus', false, z); return; } seosLahti(); if (side) { side.lahti(); side = null; } if (miks === 'uus' || !z.valimus) { sea('ootab'); return; } sea('ootab', 'kadus'); liides('koosTeade', 'lopp', { miks: 'kadus', sober: z, ootab: 1 }); kohal(loend());
+    if (miks === 'lahkus') { lopeta('lahkus', false, z); return; } seosLahti(); if (side) { side.lahti(); side = null; } if (miks === 'demo' && z.valimus) liides('koosTeade', 'demo1', z); if (miks === 'uus' || miks === 'demo' || !z.valimus) { sea('ootab'); if (miks === 'demo') kohal(loend()); return; } sea('ootab', 'kadus'); liides('koosTeade', 'lopp', { miks: 'kadus', sober: z, ootab: 1 }); kohal(loend());
   }
   k.kutsu = async () => { if (k.olek !== 'ei' || !mang.K) return false; if (mang.K.karm) { sea('ei', 'karm'); return false; } const minu = ++kord; k.roll = 'v'; k.kood = Z.uusKood(); k.miks = ''; valitud = null; tahti = 0; sea('avab'); if (!(await astu(minu))) return false; if (k.olek === 'avab') sea('ootab'); return true; };
   k.liitu = async (kood, i) => {
@@ -138,7 +138,7 @@ Z.loo = (mang, o) => {
   /* ---------- Sõnumid ---------- */
   function saab(liik, a, vanus, id) {
     const q = a[0], z = liikmed.get(id), voor = k.roll === 'v'; if (!z) return;
-    if (liik === 'lopp') { if (voor) eemalda(id, !z.valimus ? 'uus' : q === 'kadus' || q === 'eiLeia' ? 'kadus' : 'lahkus'); else if (id === 'v') lopeta(['versioon', 'sama', 'aken', 'tais', 'kadus'].includes(q) ? q : 'lahkus'); return; }
+    if (liik === 'lopp') { if (voor) eemalda(id, !z.valimus ? 'uus' : q === 'kadus' || q === 'eiLeia' ? 'kadus' : q === 'demo' ? 'demo' : 'lahkus'); else if (id === 'v') lopeta(['versioon', 'sama', 'aken', 'tais', 'kadus'].includes(q) ? q : 'lahkus'); return; }
     if (liik === 'tere') {
       if (z.valimus || (!voor && id !== 'v')) return; const keela = miks => { if (voor) { side.hyvasti(miks, z.s); eemalda(id, 'uus'); oeldud.set(z.peer + '|' + z.s, miks); } else lopeta(miks); }; if (!onObj(q) || q.v !== versioon()) { keela('versioon'); return; } if (q.p !== R.rasi('tere|' + k.kood + '|' + z.s)) { keela('eiLeia'); return; }      // tõend, et ta teab koodi: kutse märk on toas kõigile näha
       if (voor) for (const y of tuntud()) if ((y.isik === q.i || y.seade === q.d) && side.vaikus(y.id) > (y.lahkusT ? 500 : Math.min(Z.KADU, 1500))) eemalda(y.id, 'uus');      // leht laeti uuesti: vana on juba vait ja tema koht läheb uuele
@@ -149,8 +149,8 @@ Z.loo = (mang, o) => {
     if (!z.valimus) return;
     if (id === 'v') {      // võõrustaja sõnad külalisele
       if (liik === 'liige') { if (onObj(q) && /^[a-u]$|^[w-z]$/.test(q.id) && q.id !== side.id && typeof q.p === 'string' && typeof q.s === 'string' && !liikmed.has(q.id) && liikmed.size < Z.MAX - 1) { const y = kirja({ id: q.id, peer: q.p.slice(0, 80), s: q.s.slice(0, 40), olek: 'laeb', alused: new Set(), nr: -1, hoitud: [], labi: 0, lahkusT: 0 }, q); liikmed.set(q.id, y); side.lisa(y.peer, y.s, q.id); side.utle('v', 'alus', q.id); if (seos) { side.utle(q.id, 'valmis', nr, Z.valimus(mang.S), Math.round(mang.S.me.x * 100) / 100, Math.round(mang.S.me.y * 100) / 100); liides('koosTeade', 'leitud', y); } muutus(); } return; }
-      if (liik === 'lahkus') { const y = liikmed.get(q); if (y && q !== 'v') { eemalda(q); if (a[1] !== 'uus') liides('koosTeade', 'lahkus1', { nimi: y.nimi, klass: y.klass, tase: y.tase, miks: a[1] === 'lahkus' ? 'lahkus' : 'kadus' }); } return; }
-      if (liik === 'maailm') { const W = maailmaks(q); if (W) laeMaailm(W).catch(e => { vigane('maailm', e); lopeta('viga'); }); else lopeta('viga'); return; }
+      if (liik === 'lahkus') { const y = liikmed.get(q); if (y && q !== 'v') { eemalda(q); if (a[1] !== 'uus') liides('koosTeade', 'lahkus1', { nimi: y.nimi, klass: y.klass, tase: y.tase, miks: a[1] === 'lahkus' || a[1] === 'demo' ? 'lahkus' : 'kadus' }); } return; }
+      if (liik === 'maailm') { const W = maailmaks(q); if (W) laeMaailm(W).catch(e => { vigane('maailm', e); lopeta('viga'); }); else lopeta(G.RPG_DEMO && onObj(q) && !Object.prototype.hasOwnProperty.call(R.maailm.alad, q.id) ? 'demo' : 'viga'); return; }
       if (liik === 'algseis') { if (seos && onObj(q) && q.nr === nr) { seos.votaAlgseis(q); const n = onObj(q.n) ? q.n : {}; for (const y of liikmed.values()) { if (y.id === 'v') { y.olek = 'koos'; continue; } if (Object.prototype.hasOwnProperty.call(n, y.id)) { y.labi = num(n[y.id]); if (y.nr < nr) y.nr = nr; y.olek = 'koos'; } const H = y.hoitud; y.hoitud = []; for (const e of H) if (e.nr === nr && e.n > y.labi && seos) seos.saab(e.liik, e.a, (kell() - e.t) / 1000 + e.vanus, y.id); } G.RPG_KUTSE = ''; sea('koos'); } return; }
       if (liik === 'loos') { if (omalugu) omalugu.saab(a); return; }
       if (liik === 'lugu') { if (lugu && onObj(q)) { lugu.uuenda(q); try { if (R.yl && R.yl.uuenda) R.yl.uuenda(mang.K, mang); } catch (e) { vigane('lugu', e); } liides('uuenda'); } return; }
@@ -164,7 +164,7 @@ Z.loo = (mang, o) => {
     if (voor) { if (seos && z.olek === 'koos') seos.saab(liik, a, vanus, id); return; } if (seos && seos.valmis) { if (num((side.osaline(id) || {}).sees) > z.labi) seos.saab(liik, a, vanus, id); } else if (z.hoitud.length < 3000) z.hoitud.push({ liik, a, vanus, nr: z.nr, n: num((side.osaline(id) || {}).sees), t: kell() });
   }
   const liikmeKiri = z => ({ id: z.id, p: z.peer, s: z.s, n: z.nimi, k: z.klass, w: z.valimus, i: z.isik, d: z.seade });
-  const andmed = () => ({ nr, andmed: id => { const z = liikmed.get(id); return z && z.valimus ? { nimi: z.nimi, klass: z.klass, valimus: z.valimus, x: z.x, y: z.y } : null; }, tegu: (mis, id, v) => { const z = liikmed.get(id); if (!z) return; if (mis === 'tase') z.tase = v; liides('koosTeade', mis, z); } });
+  const andmed = () => ({ nr, andmed: id => { const z = liikmed.get(id); return z && z.valimus ? { nimi: z.nimi, klass: z.klass, valimus: z.valimus, x: z.x, y: z.y } : null; }, tegu: (mis, id, v) => { const z = liikmed.get(id); if (!z) return; if (mis === 'tase') z.tase = v; liides('koosTeade', mis, mis === 'ese' ? { sober: z, ese: v } : z); } });
   const seosLahti = () => { const s = seos; seos = null; if (s) try { s.lahti(); } catch (e) { vigane('lahti', e); } };
   /* Võõrustaja: kes on laadinud ja kelle jaoks teised juba sõnumeid hoiavad, see saab algseisu ja on kohal */
   function proovi() {
@@ -186,6 +186,7 @@ Z.loo = (mang, o) => {
     ootel = W; if (laeb) return; laeb = true; const minu = kord;
     try {
       while (ootel && minu === kord) {
+        if (mang.olek === 'lopp') { await new Promise(f => setTimeout(f, 250)); continue; }      // külaline loeb oma lõppu: uus paik ootab, kuni ta valmis saab
         W = ootel; ootel = null; nr = W.nr; seosLahti(); if (!mang.K) { const P = mang.profiil, i = P.kangelased.findIndex(q => q.id === valitud.id), K = P.kangelased[i]; if (!K || K.karm) { lopeta('viga'); return; } valitud = K; if (i > 0) { P.kangelased.splice(i, 1); P.kangelased.unshift(K); } K.viimati = Date.now(); mang.K = K; }      // profiilist id järgi: konto võis ootamise ajal kõik kangelased uutega asendada, siis läheks vanaga mängitu kaduma
         if (!lugu) { mang.salvesta(true); lugu = Z.kylalugu(mang.K, W.edu); } else lugu.uuenda(W.edu); sea('laeb'); let ok = false; for (let i = 0; i < 40 && !ok && minu === kord && !ootel; i++) { ok = await mang.mine(W.id, W.koht, { koos: W }); if (!ok) await new Promise(f => setTimeout(f, 250)); }
         if (minu !== kord) return; if (ootel) continue; if (!ok) { lopeta('viga'); return; } const v = liikmed.get('v'); if (!v) return;
@@ -200,12 +201,13 @@ Z.loo = (mang, o) => {
   /* ---------- Lõpp ---------- */
   function lopeta(miks, vaikselt, kes) {
     if (omalugu) omalugu.kohe();
-    const oli = k.olek, kylas = !!lugu; kord++; if (oli === 'ei' && !side && !tuba) return; seosLahti(); const s = side, t = tuba, sober = kes || k.sober, mitu = tuntud().length; side = null; tuba = null; for (const f of lahtiF) try { f(); } catch (e) { /* juba kinni */ } lahtiF = []; if (s) { s.lahti(); if (['ise', 'versioon', 'sama', 'aken', 'kadus', 'viga', 'eiLeia'].includes(miks)) for (const ms of [0, 140, 320]) setTimeout(() => s.hyvasti(miks), ms); } if (t) setTimeout(() => { try { const r = t.leave(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* tuba on juba läinud */ } }, 520);
+    const oli = k.olek, kylas = !!lugu; kord++; if (oli === 'ei' && !side && !tuba) return; seosLahti(); const s = side, t = tuba, sober = kes || k.sober, mitu = tuntud().length; side = null; tuba = null; for (const f of lahtiF) try { f(); } catch (e) { /* juba kinni */ } lahtiF = []; if (s) { s.lahti(); if (['ise', 'versioon', 'sama', 'aken', 'kadus', 'viga', 'eiLeia', 'demo'].includes(miks)) for (const ms of [0, 140, 320]) setTimeout(() => s.hyvasti(miks), ms); } if (t) setTimeout(() => { try { const r = t.leave(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* tuba on juba läinud */ } }, 520);
     const kood = k.roll === 'k' ? k.kood : ''; k.roll = ''; k.kood = ''; valitud = null; ootel = null; nr = 0; liikmed.clear(); if (kylas) { const S = mang.S; if (S && S.synd.length && mang.jaga) mang.jaga(S.synd.splice(0)); lugu.lopp(); lugu = null; }      // ootel sündmused enne, kui oma lugu on jälle ees: sõbra maailma boss ei tohi sinna jõuda
     sea('ei', miks); if (!vaikselt) liides('koosTeade', 'lopp', { miks, sober, mitu, kylas, kood });
-    if (kylas && !vaikselt && mang.K) { const K = mang.K, kuhu = R.maailm.jatkab(K); const proovi1 = n => { if (mang.K !== K || lugu) return; if (laeb) { setTimeout(() => proovi1(n), 250); return; } mang.mine(kuhu, null).then(ok => { if (!ok && n < 40) setTimeout(() => proovi1(n + 1), 250); }).catch(e => vigane('koju', e)); }; proovi1(0); }      // külaline läheb tagasi oma maailma
+    if (kylas && !vaikselt && mang.K) { const K = mang.K, kuhu = R.maailm.jatkab(K); const proovi1 = n => { if (mang.K !== K || lugu) return; if (laeb) { setTimeout(() => proovi1(n), 250); return; } if (mang.olek === 'lopp') return;      /* loeb oma lõppu: sealt viib koju mang.parastLoppu */ mang.mine(kuhu, null).then(ok => { if (!ok && n < 40) setTimeout(() => proovi1(n + 1), 250); }).catch(e => vigane('koju', e)); }; proovi1(0); }      // külaline läheb tagasi oma maailma
     mang.salvesta(true);
   }
+  k.omas = f => (lugu && R.yl && R.yl.omas ? R.yl.omas(lugu.K, lugu.oma, mang.ala ? mang.ala.id : '', f) : f());
   k.lopeta = () => lopeta('ise');
   k.katki = () => { if (k.olek !== 'ei') lopeta('ise', true); };
 

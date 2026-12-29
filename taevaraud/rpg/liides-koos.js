@@ -23,6 +23,7 @@ const MIKS = {
   aken: ['Mõlemad aknad on samas brauseris.', 'Need kirjutaksid teineteise salvestuse üle. Ava teine aken teises seadmes või teises brauseris.'],
   versioon: ['Teil on mängust eri versioonid.', 'Laadige leht kõigis seadmetes uuesti ja proovige siis.'],
   luba: ['Sa näed seda lehte, aga kaasa mängida ei saa.', 'Lehe omanik peab andma sulle õiguse kaasa teha.'],
+  demo: ['Sõber on Päevasaarel.', 'DEMO-s on ainult esimene saar. Koos saate mängida siis, kui sõber on Loojasaarel tagasi.'],
   viga: ['Ühendus katkes.', 'Proovi uuesti.'], kadus: ['Ühendus sõbraga katkes.', 'Kõik, mis kangelane leidis, on alles.'], lahkus: ['Koos mängimine lõppes.', 'Kõik, mis kangelane leidis, on alles.']
 };
 /* Leht, millel on oma kontod (window.Konto): seal ei ole Claude'i jagamisõigusi ja koos mängida saab igaüks, kes on sisse logitud */
@@ -177,7 +178,7 @@ U.osad.koos = L => {
   };
 
   /* ---------- Teated ---------- */
-  const olnud = new Set(), HELE = '#8fdcff'; let omad = [], tiitel = 0;
+  const olnud = new Set(), HELE = '#8fdcff'; let omad = [], tiitel = 0, eseT = -9999;
   /* sõpradest kuni kaks teadet korraga: uuem lükkab vanema ära */
   const teata = (tekst, o) => { omad = omad.filter(e => e.isConnected && !e.classList.contains('lahkub')); while (omad.length > 1) omad.shift().remove(); const e = L.teade(tekst, Object.assign({ ikoon: 'koos', varv: HELE, kestus: 3000 }, o)); omad.push(e); return e; };
   const naeb = () => L.elus && m.K && !L.ekraaniNimi, aknas = () => !!(L.paneel() && L.paneel().nimi === 'koos');
@@ -187,15 +188,17 @@ U.osad.koos = L => {
   L.koosTeade = (mis, q) => {
     /* külalise enda lugu läks kaasa (koos-lugu.js): ülesande, mitte sõbra uudis */
     if (mis === 'omalugu') { if (q && q.tekst) { L.heli(q.liik === 'valmis' ? 'leid3' : q.liik === 'uus' ? 'leid2' : 'leid1'); L.teade(q.tekst, { pilt: L.leegiEl ? L.leegiEl(q.pea) : null, varv: q.pea ? '#ffd98c' : '#a9cdf8', kestus: 6200 }); } return; }
+    if (mis === 'ese') { const t = performance.now(); if (t - eseT < 900) return; eseT = t; L.heli('riie'); teata(nimi(q.sober) + ' pani maha: ' + U.esenimi(q.ese) + '.', { varv: U.varv(q.ese), kestus: 3600 }); return; }
     if (mis === 'versioon') { teata('Keegi tahtis tulla, aga tal on mängust teine versioon. Laadige leht mõlemad uuesti.', { liik: 'ei', kestus: 5200 }); return; }
     const k = K0(), voor = (k && k.voorustaja) || (k && k.sober), s = q && q.nimi !== undefined ? q : (q && q.sober) || voor, n = nimi(s), varv = s && s.id ? L.sobraVarv(s.id) : HELE;
     if (mis === 'lopp') {
-      const t = miksi(q.miks); if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (aknas()) L.uuenda(); }      // sama kood on tagasi tulles juba ees
+      const t = miksi(q.miks); if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais', 'demo'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (aknas()) L.uuenda(); }      // sama kood on tagasi tulles juba ees
       if (q.ootab) { if (!aknas()) teata('Ühendus sõbraga katkes. Sama koodiga saab ta tagasi tulla.', { liik: 'ei', kestus: 5000 }); return; }
       if (q.miks === 'ise') { if (q.kylas) teata('Oled tagasi oma maailmas.', { kestus: 3200 }); } else if (t && m.K && !aknas()) teata(q.miks === 'lahkus' ? n + ' lõpetas koos mängimise.' : t[0], { liik: q.miks === 'lahkus' ? '' : 'ei', kestus: 4200 }); return; }
+    if (mis === 'demo1') { teata(n + ' ei saa teisele saarele kaasa tulla: tal on DEMO. Loojasaarel saab ta sama koodiga tagasi.', { liik: 'ei', kestus: 6000 }); return; }
     if (mis === 'lahkus1') teata(q.miks === 'lahkus' ? n + ' lõpetas koos mängimise.' : 'Ühendus katkes: ' + n + '. Sama koodiga saab ta tagasi tulla.', { liik: q.miks === 'lahkus' ? '' : 'ei', kestus: 4200 });
     else if (mis === 'saabus') kohale(q); else if (mis === 'leitud') { if (k && k.roll === 'v') teata(n + ' on teel sinu maailma.', { kestus: 3600 }); else if (q && q.id !== 'v') teata(n + ' on teel siia.', { kestus: 3600 }); }
-    else if (mis === 'vahetub') teata(nimi(voor) + ' läheb edasi. Lähed kaasa.', { kestus: 2600 }); else if (mis === 'teed') teata('Teed juhatab ' + nimi(voor) + '. Lähed temaga kaasa.', { kestus: 2800 }); else if (mis === 'lugu') teata('See on osa võõrustaja loost. Selle teeb ' + nimi(voor) + ' ise.', { kestus: 3200 });
+    else if (mis === 'vahetub') { if (m.olek !== 'lopp') teata(nimi(voor) + ' läheb edasi. Lähed kaasa.', { kestus: 2600 }); } else if (mis === 'teed') teata('Teed juhatab ' + nimi(voor) + '. Lähed temaga kaasa.', { kestus: 2800 }); else if (mis === 'lugu') teata('See on osa võõrustaja loost. Selle teeb ' + nimi(voor) + ' ise.', { kestus: 3200 });
     else if (mis === 'langes') { teata(n + ' langes.', { liik: 'ei' }); L.heli('ei'); } else if (mis === 'tousis') teata(n + ' tõusis.', { varv, kestus: 2200 }); else if (mis === 'tase') teata(n + ' jõudis tasemele ' + num(s && s.tase) + '.', { varv: '#e2b44c', kestus: 3200 });
   };
   /* Külalisele ei ütle juhtkood eraldi, et ka teine külaline jõudis kohale: vaatame loendist. Need, kes olid enne mind, uudist ei tee. */

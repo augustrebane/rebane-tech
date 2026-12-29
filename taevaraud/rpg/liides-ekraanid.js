@@ -99,7 +99,8 @@ U.osad.ekraanid = L => {
   /* juhtkoodi olek → ekraan */
   let olek0 = null, surmaandmed = {}; L.on('minusurm', e => { surmaandmed = { kes: e.kes, nimi: e.nimi, K: m.K }; });
   L.olekuKontroll = () => {
-    const o = m.olek; if (o === olek0) return; olek0 = o; if (o === 'mang') { if (L.ekraaniNimi && L.ekraaniNimi !== 'tanu') L.ekraan(null); } else if (o === 'avaleht') { if (!['avaleht', 'uus', 'proloog', 'tanu'].includes(L.ekraaniNimi)) L.ekraan('avaleht'); } else if (o === 'laeb') { if (L.ekraaniNimi !== 'laeb') L.ekraan('laeb'); }
+    const o = m.olek; if (o === olek0 && !(o === 'mang' && L.ekraaniNimi === 'laeb')) return; olek0 = o;      /* laadimine võis alata ja lõppeda ilma ühegi kaadrita (aken oli peidus): siis on olek sama, aga laadimisekraan ees */
+    if (o === 'mang') { if (L.ekraaniNimi && L.ekraaniNimi !== 'tanu') L.ekraan(null); } else if (o === 'avaleht') { if (!['avaleht', 'uus', 'proloog', 'tanu'].includes(L.ekraaniNimi)) L.ekraan('avaleht'); } else if (o === 'laeb') { if (L.ekraaniNimi !== 'laeb') L.ekraan('laeb'); }
     else if (o === 'surm') setTimeout(() => { if (L.elus && m.olek === 'surm') L.ekraan('surm', surmaandmed); }, 1500); else if (o === 'lopp') { if (L.ekraaniNimi !== 'lopp' && L.ekraaniNimi !== 'lopp2') L.ekraan('lopp'); }
   };
 
@@ -111,7 +112,7 @@ U.osad.ekraanid = L => {
   /* Nimi, tunnuslause ja raudne kiri. px = tähe kõrgus */
   const nimekiri = (O, px, o) => {
     const lp = h('div.tr-logo'), eel = U.pildid.EEL.logo, pane = () => { if (eel) { U.tyhjenda(lp).append(h('img', { src: eel, alt: 'Taevaraud', draggable: 'false', style: 'height:' + Math.round(px * 1.3) + 'px;width:auto;display:block' }), O.nimi === 'avaleht' ? h('i', { 'aria-hidden': 'true', style: '--l:url(' + eel + ')' }) : null); return; } const d = U.dpr(), q = logo('Taevaraud', Math.round(px * d)), c = U.koopia(q.c); c.style.width = q.w / d + 'px'; c.style.height = q.h / d + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Taevaraud'); U.tyhjenda(lp).append(c); }; pane();
-    if (U.fondid && !O.font && !eel) { O.font = 1; U.fondid.then(on => { if (on && ek === O) { logoP = null; pane(); } }); } return h('div.tr-avapea', o || null, lp, h('p.tr-motto', 'Raud mäletab, mille inimene unustab.'));
+    if (U.fondid && !O.font && !eel) { O.font = 1; U.fondid.then(on => { if (on && ek === O) { logoP = null; pane(); } }); } return h('div.tr-avapea', o || null, lp, G.RPG_DEMO ? (O.nimi === 'avaleht' ? demoRiba() : h('span.tr-demo', 'DEMO')) : null, h('p.tr-motto', 'Raud mäletab, mille inimene unustab.'));
   };
   /* Arvutis on avalehel ja uue kangelase ekraanil sama ülesehitus: vasakul veerg, paremal seisab kangelane pildi ees. Tagastab veeru elemendi */
   const veeruga = (O, kes) => {
@@ -131,9 +132,9 @@ U.osad.ekraanid = L => {
       const fookus = nimed.contains(document.activeElement); nimed.replaceChildren(...m.profiil.kangelased.map(K => { const on = K.id === valitud;
         return h('div.tr-reake', { klass: on ? 'valitud' : '' }, h('button.tr-kangelane', { 'aria-pressed': String(on), ondblclick: () => { if (ek === O) alusta(K); }, onclick: L.klops(() => { if (K.id === valitud) { L.heli('ava'); alusta(K); return; } valitud = K.id; L.heli('klops'); read(); if (O.kuju) O.kuju.uuenda(); }, { kindel: 1 }) }, h('div.tr-kirik', U.pildid.nimePilt(K.nimi || '', 4, K.nimi ? null : { v: 'must' })), h('div', h('h3', K.nimi || '———'), andmed(K))), on ? L.nupp('', () => veel(K), { ikoon: 'veel', ruut: 1, silt: 'Rohkem: ' + (K.nimi || 'see kangelane'), klass: 'vaikne' }) : null); }));
       const e = nimed.querySelector('.valitud>button'); if (e && fookus) e.focus({ preventScroll: true }); naita();
-    }, naita = () => { const e = nimed.querySelector('.valitud'); if (!e || !nimed.clientHeight) return; const a = e.getBoundingClientRect(), b = nimed.getBoundingClientRect(); if (a.top < b.top - 1) nimed.scrollTop -= (b.top - a.top) / L.z + 4; else if (a.bottom > b.bottom + 1) nimed.scrollTop += (a.bottom - b.bottom) / L.z + 4; },
+    }, naita = () => { const e = nimed.querySelector('.valitud'); if (!e || !nimed.clientHeight) return; const a = e.getBoundingClientRect(), b = nimed.getBoundingClientRect(); if (a.top < b.top - 1 || a.height >= b.height) nimed.scrollTop -= (b.top - a.top) / L.z + 4; else if (a.bottom > b.bottom + 1) nimed.scrollTop += (a.bottom - b.bottom) / L.z + 4; },
     /* kõik kangelased ei mahu ära: read lähevad madalamaks; valitud rida on alati näha */
-    mahuta = () => { O.el.classList.remove('kitsik'); nimed.classList.remove('tihe'); nimed.classList.toggle('tihe', nimed.scrollHeight > nimed.clientHeight + 1); const r = nimed.querySelector('.valitud'); if (r && nimed.clientHeight < r.offsetHeight) O.el.classList.add('kitsik'); naita(); };
+    mahuta = () => { O.el.classList.remove('kitsik'); nimed.classList.remove('tihe'); nimed.classList.toggle('tihe', nimed.scrollHeight > nimed.clientHeight + 1); const r = nimed.querySelector('.valitud'); const a = O.el.querySelector('.tr-avasees'); if ((r && nimed.clientHeight < r.offsetHeight) || (a && a.scrollHeight > a.clientHeight + 1)) O.el.classList.add('kitsik'); naita(); };
     const tee = () => {
       const HK = m.profiil.kangelased, rohti = L.madal, lai = L.lai; if (!kes()) { let t = -1; valitud = null; for (const K of HK) if (num(K.viimati) > t) { t = num(K.viimati); valitud = K.id; } }
       U.tyhjenda(O.el); taustaks(O.el, 'oo', HK.length ? .08 : 0); O.el.dataset.laad = lai ? 'veeruga' : ''; read();
@@ -156,6 +157,9 @@ U.osad.ekraanid = L => {
 
   /* Proovilink (#paevasaar): avalehe asemel tuleb kohe klassi valik ja kangelane on valmis (rpg/proov.js) */
   L.igal(() => { if (G.RPG_PROOV && m.proov && L.ekraaniNimi === 'avaleht' && !L.paneel() && !L.lukus()) { const p = G.RPG_PROOV; G.RPG_PROOV = 0; L.ekraan('uus', { proov: p }); } });
+
+  /* Veebi DEMO ja vana mängija: tema kangelased tulid kontolt alles nüüd, seega laeme täisversiooni (avalehel, kui ühtegi akent ees ei ole) */
+  let taisT = 0; L.igal(() => { if (!taisT && G.RPG_DEMO && G.RPG_VANAD && m.tais && !m.K && L.ekraaniNimi === 'avaleht' && !L.paneel() && !L.kaardid.length && !L.hetk && m.profiil.seaded.vana) { taisT = 1; m.salvesta(true); const f = m.tais; setTimeout(f, 0); } });
 
   /* ---------- Uus kangelane. andmed.proov: valmis kangelane, kellega saab Päevasaart kohe proovida ---------- */
   let klass0 = 'sulane', karm0 = false;
@@ -220,9 +224,9 @@ U.osad.ekraanid = L => {
   /* saar 2: teise saare lõpp. Valik on jutus tehtud; ekraan küsib üle, laseb „kutsu“ puhul sõna kirjutada ja jutustab */
   L.lopp = (v, saar) => { if (saar === 2) m.olek = 'lopp'; L.ekraan(saar === 2 ? 'lopp2' : 'lopp', { valik: v }); };
   EK.lopp = O => {
-    const LL = LG().lopud || {}, YT = LL.ytle || LL.nimi, K = m.K, B = (LG().bossid || {}).vanapaike || {}, LAAD = { sulge: 'hall', anna: 'kuld', ytle: 'puna' }; let valesid = 0;
+    const omas = f => (m.omas ? m.omas(f) : f()), LL = LG().lopud || {}, YT = LL.ytle || LL.nimi, K = m.K, B = (LG().bossid || {}).vanapaike || {}, LAAD = { sulge: 'hall', anna: 'kuld', ytle: 'puna' }; let valesid = 0;
     const vali = () => {
-      U.tyhjenda(O.el); O.mote = vali; taustaks(O.el, 'oo', .66); const nimed = (K.edu && K.edu.nimed) || [], vaja = (LL.sulge || {}).vaja || [], teada = vaja.filter(n => nimed.includes(n)).length, kast = h('div.tr-kerib', { style: 'width:min(100%,560px);display:flex;flex-direction:column;gap:11px;max-height:100%' }); O.el.append(h('div.tr-sees', { style: 'justify-content:center;gap:14px;padding:16px' }, kast)); { const J = LG().lopuJutt || []; kast.append(h('p.tr-lugu.tr-ilmub', { style: 'font-style:italic' }, U.jutumargid((J[J.length - 1] || [])[1] || B.tekstParast || ''))); }
+      U.tyhjenda(O.el); O.mote = vali; taustaks(O.el, 'oo', .66); const nimed = omas(() => K.edu && K.edu.nimed) || [], vaja = (LL.sulge || {}).vaja || [], teada = vaja.filter(n => nimed.includes(n)).length, kast = h('div.tr-kerib', { style: 'width:min(100%,560px);display:flex;flex-direction:column;gap:11px;max-height:100%' }); O.el.append(h('div.tr-sees', { style: 'justify-content:center;gap:14px;padding:16px' }, kast)); { const J = LG().lopuJutt || []; kast.append(h('p.tr-lugu.tr-ilmub', { style: 'font-style:italic' }, U.jutumargid((J[J.length - 1] || [])[1] || B.tekstParast || ''))); }
       const valik = (x, o) => kast.append(h('button.tr-kangelane.tr-ilmub', { style: 'min-height:86px;padding:10px 14px;animation-delay:' + o.viide + 's' + (o.lukus ? ';filter:grayscale(.8) brightness(.62)' : ''), onclick: L.klops(() => { if (o.lukus) { L.heli('ei'); L.teade(o.lukus, { liik: 'ei' }); return; } L.heli('klops'); o.fn(); }, { kindel: 1 }) }, h('div', h('h3', { style: 'color:' + (o.varv || '#fbeed6') }, x.nimi), h('p', { style: 'font-size:16px' }, x.selgitus), o.lisa ? h('p', { style: 'color:#ffcf7d' }, o.lisa) : null)));
       if (LL.sulge) valik(LL.sulge, { viide: .8, lukus: teada < vaja.length ? LL.sulge.puudu : null, lisa: 'Nimesid teada: ' + teada + '\u00a0/\u00a0' + vaja.length, fn: () => L.kysi(LL.sulge.nimi + '?', LL.sulge.valik, 'Ütle nimed', () => alusta('sulge', 1), {}) }); if (LL.anna) valik(LL.anna, { viide: 1.1, fn: () => L.kysi(LL.anna.nimi + '?', LL.anna.hoiatus, 'Anna nimi', () => alusta('anna', 1), { oht: 1 }) }); if (YT) valik(YT, { viide: 1.4, varv: '#ff9a6a', fn: kysi }); L.ekraaniKlahv = () => false;
     };
@@ -231,10 +235,10 @@ U.osad.ekraanid = L => {
     };
     /* tekstid arvutatakse enne, kui nimi kaob (lõpp „anna") */
     const alusta = (v, kutsu) => {
-      const x = v === 'ytle' ? YT : LL[v], id = v === 'ytle' && !LL.ytle ? 'nimi' : v, vana = K.nimi, asenda = s => String(s).replace(/\{nimi\}/g, vana || '———'), read = (x.read || []).map(q => [q[0], asenda(q[1])]), epi = (LG().epiloog ? LG().epiloog(K, id) : x.epiloog || []).map(q => [q[0], asenda(q[1])]); if (kutsu && m.lopp) m.lopp(v); U.tyhjenda(O.el); O.mote = null; taustaks(O.el, 'oo', .62); L.heli('leid5');
+      const x = v === 'ytle' ? YT : LL[v], id = v === 'ytle' && !LL.ytle ? 'nimi' : v, vana = K.nimi, asenda = s => String(s).replace(/\{nimi\}/g, vana || '———'), read = (x.read || []).map(q => [q[0], asenda(q[1])]), epi = (LG().epiloog ? omas(() => LG().epiloog(K, id)) : x.epiloog || []).map(q => [q[0], asenda(q[1])]); if (kutsu && m.lopp) m.lopp(v); U.tyhjenda(O.el); O.mote = null; taustaks(O.el, 'oo', .62); L.heli('leid5');
       jutustus(O, { read, tekst: s => (s === '{nimi}' ? vana || '———' : s), lopp: () => { U.tyhjenda(O.el); taustV = ''; taustaks(O.el, LAAD[v], LAAD[v] === 'hall' ? .36 : .3); jutustus(O, { read: epi, tekst: s => (s === '{nimi}' ? (v === 'anna' ? '———' : vana) || '———' : s), lopp: () => tiitel(x, v, vana) }); } });
     };
-    const tiitel = (x, v, vana) => { U.tyhjenda(O.el); taustaks(O.el, LAAD[v], .2); const s = 7, c = U.pildid.nimePilt(vana || '', s); c.style.cssText = 'width:125px;height:125px;box-shadow:0 6px 30px #000'; if (v === 'anna') { const e = performance.now(), samm = t => { if (!c.isConnected) return; const k = piira((t - e - 1200) / 6000, 0, 1); U.pildid.nimePilt(vana || '', s, { c, alles: 1 - k }); if (k < 1) requestAnimationFrame(samm); }; requestAnimationFrame(samm); } const b = L.nupp('Edasi', () => L.ekraan('tanu', { lopust: 1 }), { pea: 1, kindel: 1 }); b.style.minWidth = '200px'; O.el.append(h('div.tr-sees', { style: 'justify-content:center;gap:20px;padding:24px;text-align:center' }, c, h('h2.tr-ilmub', { style: 'font:700 clamp(46px,14vmin,92px)/1 var(--f-pealk);color:#fff3dc;text-shadow:0 2px 6px #000,0 0 44px rgba(0,0,0,.8)' }, x.pealkiri), b)); L.ekraaniKlahv = () => false; };
+    const tiitel = (x, v, vana) => { U.tyhjenda(O.el); taustaks(O.el, LAAD[v], .2); const s = 7, c = U.pildid.nimePilt(vana || '', s); c.style.cssText = 'width:125px;height:125px;box-shadow:0 6px 30px #000'; if (v === 'anna') { const e = performance.now(), samm = t => { if (!c.isConnected) return; const k = piira((t - e - 1200) / 6000, 0, 1); U.pildid.nimePilt(vana || '', s, { c, alles: 1 - k }); if (k < 1) requestAnimationFrame(samm); }; requestAnimationFrame(samm); } const tanu = () => L.ekraan('tanu', { lopust: 1 }), b = L.nupp('Edasi', () => (G.RPG_DEMO ? L.demoKaart(tanu) : tanu()), { pea: 1, kindel: 1 }); b.style.minWidth = '200px'; O.el.append(h('div.tr-sees', { style: 'justify-content:center;gap:20px;padding:24px;text-align:center' }, c, h('h2.tr-ilmub', { style: 'font:700 clamp(46px,14vmin,92px)/1 var(--f-pealk);color:#fff3dc;text-shadow:0 2px 6px #000,0 0 44px rgba(0,0,0,.8)' }, x.pealkiri), b)); L.ekraaniKlahv = () => false; };
     O.v = L.W + 'x' + L.H; const v = O.andmed.valik, JU = LG().lopuJutt || [];
     if (v === 'nimi' || v === 'ytle') kysi(); else if (v || !JU.length) vali(); else { taustaks(O.el, 'oo', .7); jutustus(O, { read: [['jutustaja', B.tekstParast || '']].concat(JU).filter(q => q[1]), lopp: vali }); }
   };
@@ -292,7 +296,7 @@ U.osad.ekraanid = L => {
           h('div.tr-pausmina', h('div.tr-kirik', U.pildid.nimePilt(K.nimi || '', 8, K.nimi ? null : { v: 'must' })), h('div', h('h3', K.nimi || '———'), h('p', (R.KLASSID[K.klass] || '') + ', tase ' + K.tase + (kuhu(K) ? ', ' + kuhu(K) : '')), h('p.tr-vaike', 'Mängitud ' + U.aeg(K.aeg)), L.kontorida ? L.kontorida() : null)));
       },
       seaded() { const v = VEERUD.map(V => V.map(ryhm)), r = raskus(); if (r) v[0].unshift(r); if (L.kontorida) v[kaks ? 0 : 1].push(L.kontorida(1)); return [tagasi('Seaded'), h('div.tr-seadevaade', kaks ? v.map(V => h('div', V)) : v), R.versioon ? h('p.tr-versioon', 'Taevaraud. ' + R.versioon.tekst, h('br'), 'Kaardi rannajoon: © OpenStreetMapi kaastöölised, ODbL') : null]; },
-      abi() { return [tagasi('Abi'), h('dl.tr-abiread', ABI().map(([a, b]) => h('div', h('dt', h('kbd.tr-klahvike', a)), h('dd', b)))), h('div.tr-nupud', { style: 'justify-content:center;margin-top:20px' }, L.nupp('Näita õpetusi uuesti', () => { L.pane('vihjed', true); L.vihjedUuesti(); L.sulge(); L.teade('Vihjed on jälle sees.', {}); }, { klass: 'tr-kohane' }))]; }
+      abi() { return [tagasi('Abi'), h('dl.tr-abiread', ABI().map(([a, b]) => h('div', h('dt', h('kbd.tr-klahvike', a)), h('dd', b)))), h('h4.tr-pealk', { style: 'margin-top:22px' }, 'Esemed kehvemast paremaks'), h('div.tr-esemeastmed', R.HARULDUS.map((q, i) => h('div', { style: 'color:' + q.varv }, U.aste(i), q.n))), h('div.tr-nupud', { style: 'justify-content:center;margin-top:20px' }, L.nupp('Näita õpetusi uuesti', () => { L.pane('vihjed', true); L.vihjedUuesti(); L.sulge(); L.teade('Vihjed on jälle sees.', {}); }, { klass: 'tr-kohane' }))]; }
     };
     const uuenda = () => { const sc = F.sisu.scrollTop; U.tyhjenda(F.sisu); F.sisu.dataset.vaade = vaade; if (mangus) F.h2.textContent = { menyy: 'Menüü', seaded: 'Seaded', abi: 'Abi' }[vaade]; F.sisu.append(...[].concat(VAATED[vaade]()).filter(Boolean)); F.sisu.scrollTop = sc; };
     /* Esc ja sakk „Menüü" viivad alavaatest tagasi menüüsse */
@@ -301,9 +305,26 @@ U.osad.ekraanid = L => {
 
   /* ---------- Peatükikaart: iga peatükk algab korra oma tiitliga. Väli kaart ütleb, mis paigas (teise saare esimene sadamas, mitte kohe pärast esimest lõppu) ---------- */
   L.ptkKaart = (nr, valmis) => { const p = (LG().peatykid || []).find(q => q.nr === nr); if (!p) return; L.hetk = 'peatykk'; L.lukusta(700); L.vabasta(); L.heli('leid4'); const kinni = () => { if (!kiht.isConnected) return; kiht.remove(); L.hetk = null; L.hetkeKlahv = null; L.lukusta(200); if (valmis) valmis(); }, kiht = h('div.tr-kiht.tr-aratund.tr-ptkkaart', { onclick: L.klops(kinni) }, h('p.nr', R.jrk(nr, 'peatükk')), h('h2', p.nimi), h('i.voo'), h('p.tr-lugu', U.jutumargid(p.tekst)), L.nupp('Edasi', kinni, { pea: 1, kindel: 1, heli: null })); if (!L.puude) kiht.lastChild.append(h('kbd.tr-klahvike', { 'aria-hidden': 'true' }, '␣')); L.hetkeKlahv = () => { if (!L.lukus()) kinni(); }; L.kiht.kaardid.append(kiht); };
+  /* ---------- DEMO: teise saare teeser. Kolm mängu enda pilti, igaühe all üks lause; pilt vahetub ise või puudutades. Kui pildipakk ei tule kohale, jääb tekst ---------- */
+  const TEESER = ['Üle mere on saar, kus päike ei looju.', 'Saarel on ainult üks õhtu ja see on sadama nimi.', 'Pulm on kestnud kolm aastat. Keegi ei taha esimesena koju minna.'];
+  const teeserPildid = () => (R.teeser ? Promise.resolve(R.teeser) : R.lae([(R.kunstiTee || 'rpg/kunst/') + 'teeser.js']).then(() => R.teeser || [], () => []));
+  const teeser = () => {
+    const alla = h('p.tr-teeserlause', TEESER[0]), tapid = h('span.tapid', { 'aria-hidden': 'true' }, TEESER.map(() => h('i'))), raam = h('button.tr-teeserpilt', { 'aria-label': 'Järgmine pilt', onclick: e => { e.stopPropagation(); if (e.detail) raam.blur(); L.heli('klops'); mine(nr + 1); } }, tapid), el = h('div.tr-teeser', raam, alla); let nr = 0, t = 0, pildid = [];
+    const mine = n => { nr = n % TEESER.length; pildid.forEach((q, i) => q.classList.toggle('on', i === nr)); [...tapid.children].forEach((q, i) => q.classList.toggle('on', i === nr)); alla.textContent = TEESER[nr]; clearTimeout(t); t = setTimeout(() => { if (el.isConnected) mine(nr + 1); }, 6000); };
+    teeserPildid().then(v => { if (!v.length) { el.classList.add('pildita'); return; } pildid = v.map(s => h('img', { src: s, alt: '', draggable: 'false' })); raam.prepend(...pildid); mine(nr); }); mine(0); return el;
+  };
+  const demoLeht = (o, valmis) => {
+    L.hetk = 'peatykk'; L.lukusta(700); L.vabasta(); const kinni = () => { if (!kiht.isConnected) return; kiht.remove(); L.hetk = null; L.hetkeKlahv = null; L.lukusta(200); if (valmis) valmis(); };
+    const kiht = h('div.tr-kiht.tr-aratund.tr-ptkkaart.tr-demokaart', { role: 'dialog', 'aria-label': o.pealkiri }, teeser(), h('div.tr-demotekst', h('p.nr', o.nr), h('h2', o.pealkiri), h('i.voo'), h('p.tr-lugu', o.tekst), L.nupp(o.nupp, kinni, { pea: 1, kindel: 1, heli: null }))); L.hetkeKlahv = () => { if (!L.lukus()) kinni(); }; L.kiht.kaardid.append(kiht);
+  };
+  /* Avalehelt: mis DEMO-s on ja mis tuleb */
+  L.demoInfo = () => { L.heli('ava'); demoLeht({ nr: 'Tuleb täisversioonis', pealkiri: 'Teine saar: Päevasaar', tekst: 'DEMO-s on terve esimene saar: peatükid 1–5, kolm kangelast ja koos mängimine kuni neljakesi. Täisversioon on peatselt saadaval Steamis.', nupp: 'Tagasi' }); };
+  const demoRiba = () => { const pilt = h('i.pilt', { 'aria-hidden': 'true', style: 'background-image:url(' + U.pildid.EEL.teeser + ')' }); return h('button.tr-demoriba', { onclick: L.klops(() => L.demoInfo(), { kindel: 1 }) }, h('span.tr-demo', 'DEMO'), h('span.kiri', h('b', 'Terve esimene saar'), h('small', 'Vaata, mis tuleb edasi')), pilt); };
+  /* DEMO lõpp: kohe pärast esimese saare lõppu; kes oli lõpus juba enne demot, näeb seda kaarti korra saarele tulles. demoLabi 2: nägi kaarti koos teeseriga (1.41) */
+  L.demoKaart = valmis => { if (m.K && m.K.edu) { const pane = () => { m.K.edu.demoLabi = 2; }; if (m.omas) m.omas(pane); else pane(); L.salvesta(); } L.heli('leid4'); demoLeht({ nr: 'DEMO on läbi', pealkiri: 'Peatselt saadavalt Steamis', tekst: 'Täisversioonis ootab teine saar, Päevasaar. Kangelane ja tema asjad jäävad alles ning esimesel saarel saab edasi mängida.', nupp: 'Edasi' }, valmis); };
   /* peatükk, mille kaart selles paigas veel tuleb; jutt, mis avaneb ise (R.yl), ootab selle ära */
   L.ptkOotel = () => { const K = m.K; if (!K || !m.S || !LG().peatykk || (m.koos && m.koos.kylas)) return null; const n = LG().peatykk(K), p = num(K.edu.ptkNahtud) < n && (LG().peatykid || []).find(q => q.nr === n); return p && (!p.kaart || (m.ala && m.ala.id === p.kaart)) ? p : null; };
-  let ptT = 0; L.igal(dt => { if (!m.K || !m.S || L.avatud || (m.koos && m.koos.kylas)) { ptT = 0; return; } ptT += dt; if (ptT < 1.1) return; ptT = 0; if (L.ohtLahedal || (m.S.me && m.S.me.surnud)) return; const p = L.ptkOotel(); if (p) { m.K.edu.ptkNahtud = p.nr; L.salvesta(); L.ptkKaart(p.nr); } });
+  let ptT = 0; L.igal(dt => { if (!m.K || !m.S || L.avatud || (m.koos && m.koos.kylas)) { ptT = 0; return; } ptT += dt; if (ptT < 1.1) return; ptT = 0; if (L.ohtLahedal || (m.S.me && m.S.me.surnud)) return; const p = L.ptkOotel(); if (p) { m.K.edu.ptkNahtud = p.nr; L.salvesta(); L.ptkKaart(p.nr); } else if (G.RPG_DEMO && m.K.edu.lipud && m.K.edu.lipud.lopp && !(m.K.edu.demoLabi > 1)) L.demoKaart(); });
 
   /* ---------- Ülesannete ja kohtade teated (R.yl): liik 'uus' | 'etapp' | 'loendur' | 'valmis' | 'nimi' | 'koht' ---------- */
   L.ylesandeTeade = e => {

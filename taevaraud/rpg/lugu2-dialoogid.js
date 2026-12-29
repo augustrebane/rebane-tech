@@ -73,6 +73,11 @@ d('charlotte_tere', 'charlotte', { kui: { yl: 'pulm', etapp: 'charlotte' }, taht
   ['mina', 'Miks siin õhtut ei tule?'],
   ['charlotte', 'Uustalus peetakse pulma. Lepiti kokku, et tantsitakse õhtuni, ja pill mängib siiani. Rahvas ütleb, et enne ei saa päev otsa, kui pulm otsa saab.'],
   ['charlotte', 'Mina ei ütle midagi. Mina pean järjekorda. Pruut müüb kail vöid, küsige temalt.'] ]);
+/* Kelle relv on tasemest kõvasti maha jäänud, sureks Kadakaväljal ikka ja jälle: ta saab uue ja joogid täis. Teised seda juttu ei näe. */
+d('charlotte_relv', 'charlotte', { kui: { on: ['charlotte_tuttav'], ei: ['charlotte_relv', 'peatykk6_labi'], vanaRelv: 10 }, tahtsus: 100, tegu: { lipp: 'charlotte_relv', anna: { ese: 'relv', joogid: 1 } } }, [
+  ['charlotte', 'Selle relvaga te Kadakaväljast läbi ei lähe.'],
+  ['charlotte', 'Üks mees jättis oma siia ukse kõrvale ja läks vöid vaatama. See oli kolm aastat tagasi.'],
+  ['charlotte', 'Võtke see. Joogid on leti all, võtke need ka.'] ]);
 d('hilja_tere', 'hilja', { kui: { yl: 'pulm', etapp: 'hilja' }, tahtsus: 100, tegu: { ava: 'pood' } }, [
   ['hilja', 'Tere, võta vöö, võta kaks, nimi on Hilja, siin ei ole kunagi hilja, ainult mina olen.'],
   ['mina', 'Kelle pulm Uustalus on?'],

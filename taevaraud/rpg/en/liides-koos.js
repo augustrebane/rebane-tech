@@ -24,6 +24,7 @@ const MIKS = {
   aken: ['Both windows are in the same browser.', 'They would overwrite each other’s saves. Open the second player on another device or in another browser.'],
   versioon: ['You have different versions of the game.', 'Reload the page on every device and try again.'],
   luba: ['You can see this page, but you cannot join in.', 'The owner of the page has to give you permission to take part.'],
+  demo: ['Your friend is on Päevasaar.', 'The DEMO has only the first island. You can play together when your friend is back on Loojasaar.'],
   viga: ['The connection was lost.', 'Try again.'], kadus: ['The connection to your friend was lost.', 'Everything your hero found is still there.'], lahkus: ['Playing together has ended.', 'Everything your hero found is still there.']
 };
 /* Leht, millel on oma kontod (window.Konto): seal ei ole Claude'i jagamisõigusi ja koos mängida saab igaüks, kes on sisse logitud */
@@ -178,7 +179,7 @@ U.osad.koos = L => {
   };
 
   /* ---------- Teated ---------- */
-  const olnud = new Set(), HELE = '#8fdcff'; let omad = [], tiitel = 0;
+  const olnud = new Set(), HELE = '#8fdcff'; let omad = [], tiitel = 0, eseT = -9999;
   /* sõpradest kuni kaks teadet korraga: uuem lükkab vanema ära */
   const teata = (tekst, o) => { omad = omad.filter(e => e.isConnected && !e.classList.contains('lahkub')); while (omad.length > 1) omad.shift().remove(); const e = L.teade(tekst, Object.assign({ ikoon: 'koos', varv: HELE, kestus: 3000 }, o)); omad.push(e); return e; };
   const naeb = () => L.elus && m.K && !L.ekraaniNimi, aknas = () => !!(L.paneel() && L.paneel().nimi === 'koos');
@@ -188,15 +189,17 @@ U.osad.koos = L => {
   L.koosTeade = (mis, q) => {
     /* külalise enda lugu läks kaasa (koos-lugu.js): ülesande, mitte sõbra uudis */
     if (mis === 'omalugu') { if (q && q.tekst) { L.heli(q.liik === 'valmis' ? 'leid3' : q.liik === 'uus' ? 'leid2' : 'leid1'); L.teade(q.tekst, { pilt: L.leegiEl ? L.leegiEl(q.pea) : null, varv: q.pea ? '#ffd98c' : '#a9cdf8', kestus: 6200 }); } return; }
+    if (mis === 'ese') { const t = performance.now(); if (t - eseT < 900) return; eseT = t; L.heli('riie'); teata('' + nimi(q.sober) + ' dropped: ' + U.esenimi(q.ese) + '.', { varv: U.varv(q.ese), kestus: 3600 }); return; }
     if (mis === 'versioon') { teata('Someone tried to join, but they have a different version of the game. You should both reload the page.', { liik: 'ei', kestus: 5200 }); return; }
     const k = K0(), voor = (k && k.voorustaja) || (k && k.sober), s = q && q.nimi !== undefined ? q : (q && q.sober) || voor, n = nimi(s), varv = s && s.id ? L.sobraVarv(s.id) : HELE;
     if (mis === 'lopp') {
-      const t = miksi(q.miks); if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (aknas()) L.uuenda(); }      // sama kood on tagasi tulles juba ees
+      const t = miksi(q.miks); if (q.kood && ['eiLeia', 'kadus', 'viga', 'tais', 'demo'].includes(q.miks)) { sisestus = R.koos.koodina(q.kood); if (aknas()) L.uuenda(); }      // sama kood on tagasi tulles juba ees
       if (q.ootab) { if (!aknas()) teata('The connection to your friend was lost. The same code brings them back.', { liik: 'ei', kestus: 5000 }); return; }
       if (q.miks === 'ise') { if (q.kylas) teata('You are back in your own world.', { kestus: 3200 }); } else if (t && m.K && !aknas()) teata(q.miks === 'lahkus' ? '' + n + ' stopped playing together.' : t[0], { liik: q.miks === 'lahkus' ? '' : 'ei', kestus: 4200 }); return; }
+    if (mis === 'demo1') { teata('' + n + ' cannot come along to the second island: they have the DEMO. On Loojasaar they can rejoin with the same code.', { liik: 'ei', kestus: 6000 }); return; }
     if (mis === 'lahkus1') teata(q.miks === 'lahkus' ? '' + n + ' stopped playing together.' : 'Connection lost: ' + n + '. The same code brings them back.', { liik: q.miks === 'lahkus' ? '' : 'ei', kestus: 4200 });
     else if (mis === 'saabus') kohale(q); else if (mis === 'leitud') { if (k && k.roll === 'v') teata('' + n + ' is on the way to your world.', { kestus: 3600 }); else if (q && q.id !== 'v') teata('' + n + ' is on the way here.', { kestus: 3600 }); }
-    else if (mis === 'vahetub') teata('' + nimi(voor) + ' is moving on. You go along.', { kestus: 2600 }); else if (mis === 'teed') teata('' + nimi(voor) + ' leads the way. You go along.', { kestus: 2800 }); else if (mis === 'lugu') teata('This is part of the host’s story. ' + nimi(voor) + ' has to do it.', { kestus: 3200 });
+    else if (mis === 'vahetub') { if (m.olek !== 'lopp') teata('' + nimi(voor) + ' is moving on. You go along.', { kestus: 2600 }); } else if (mis === 'teed') teata('' + nimi(voor) + ' leads the way. You go along.', { kestus: 2800 }); else if (mis === 'lugu') teata('This is part of the host’s story. ' + nimi(voor) + ' has to do it.', { kestus: 3200 });
     else if (mis === 'langes') { teata('' + n + ' has fallen.', { liik: 'ei' }); L.heli('ei'); } else if (mis === 'tousis') teata('' + n + ' has risen.', { varv, kestus: 2200 }); else if (mis === 'tase') teata('' + n + ' reached level ' + num(s && s.tase) + '.', { varv: '#e2b44c', kestus: 3200 });
   };
   /* Külalisele ei ütle juhtkood eraldi, et ka teine külaline jõudis kohale: vaatame loendist. Need, kes olid enne mind, uudist ei tee. */
