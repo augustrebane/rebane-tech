@@ -151,6 +151,16 @@ document.addEventListener('click', e => { const a = e.target.closest?.('[data-ke
   addEventListener('pageshow', e => { if (e.persisted) lase(); });
 }
 
+// L-EST97 <-> WGS84 (Lamberti kooniline projektsioon, GRS80)
+globalThis.LEST = (() => {
+  const a = 6378137, f = 1 / 298.257222101, e = Math.sqrt(2 * f - f * f), R = Math.PI / 180, m = p => Math.cos(p) / Math.sqrt(1 - (e * Math.sin(p)) ** 2), t = p => Math.tan(Math.PI / 4 - p / 2) / ((1 - e * Math.sin(p)) / (1 + e * Math.sin(p))) ** (e / 2);
+  const p1 = 58 * R, p2 = (59 + 1 / 3) * R, p0 = 57.51755393055556 * R, n = Math.log(m(p1) / m(p2)) / Math.log(t(p1) / t(p2)), F = m(p1) / (n * t(p1) ** n), r0 = a * F * t(p0) ** n;
+  return {
+    ll(x, y) { const dx = x - 500000, dy = r0 - (y - 6375000), T = (Math.hypot(dx, dy) / (a * F)) ** (1 / n), o = Math.atan2(dx, dy); let p = Math.PI / 2 - 2 * Math.atan(T); for (let i = 0; i < 6; i++) p = Math.PI / 2 - 2 * Math.atan(T * ((1 - e * Math.sin(p)) / (1 + e * Math.sin(p))) ** (e / 2)); return [o / n / R + 24, p / R]; },
+    xy(lon, lat) { const r = a * F * t(lat * R) ** n, o = n * (lon - 24) * R; return [500000 + r * Math.sin(o), 6375000 + r0 - r * Math.cos(o)]; },
+  };
+})();
+
 /** Laadija võimsus kilovattides. Pistik ilma võimsuseta: tavaline Type 2 annab kuni 22 kW, teiste kohta ei tea. */
 const kwOn = r => r.kw || (r.p.length && r.p.every(p => p[0] === 'Type 2') ? 22 : 0);
 /** Hind selles laadijas: { a: odavaim, b: kalleim, k: registreerimata kasutajale } eurot kWh kohta. Kui võimsust ei tea, siis kogu hinnakirja vahemik. */

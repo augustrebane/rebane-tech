@@ -2857,3 +2857,13 @@ Vali koht loendist või kaardilt. Seni näed Eesti keskmist ning väikseimat ja 
 elanikku. Punkt on see koht, kriips on Eesti keskmine. => residents. The dot is this place, the line is the average for Estonia.
 
 viimased 12 kuud => last 12 months
+Vali oma vald või linn => Pick your municipality
+Vali koht => Pick a place
+Vaheta kohta => Change place
+Kirjuta nime algus => Start typing a name
+Kirjuta valla või linna nime algus => Type the start of a municipality name
+Sellise nimega valda või linna ei ole. => No municipality has that name.
+Otsin sinu asukohta … => Finding your location …
+Sa ei ole praegu Eestis. Vali koht loendist. => You are not in Estonia right now. Pick a place from the list.
+Asukoha kasutamine on brauseris keelatud. Vali koht loendist. => Location is blocked in your browser. Pick a place from the list.
+Asukohta ei õnnestunud määrata. Vali koht loendist. => We could not find your location. Pick a place from the list.
