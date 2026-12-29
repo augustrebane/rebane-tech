@@ -114,19 +114,24 @@ function kaardita(pealkiri, tekst, nupp = '') {
   const e = document.createElement('div'); e.className = 'kaardita'; e.innerHTML = '<div role="status"></div>'; $('kaart').after(e);
   e.firstChild.innerHTML = `<img src="../yhis/rebane.webp" width="660" height="655" alt=""><div><h2>${pealkiri}</h2><p>${tekst}</p></div>${nupp && `<button type="button" onclick="location.reload()">${nupp}</button>`}`;
 }
-/** Seade võtab lahtiselt kaardilt vahel graafika ära (mälu saab otsa, teine rakendus on ees). Kaart jääb siis tühjaks ka pärast seda, kui graafika tagasi tuleb.
-    Kui leht oli taustal, laeb see end tagasi tulles ise uuesti (kuni korra kümne minuti jooksul), muidu ütleme, mis juhtus, ja anname nupu. Koht on aadressis alles. */
-function valvaGraafikat(m) {
-  let kadus = false, ette = -1e9;
-  const nupuga = () => kaardita('The map disappeared for a moment', 'The device\'s graphics crashed. The page itself keeps working and your chosen place is kept.', 'Open the map again');
-  const ise = () => { try { if (Date.now() - (+sessionStorage.getItem('graafika') || 0) < 6e5) return nupuga(); sessionStorage.setItem('graafika', Date.now()); } catch { return nupuga(); } window.laebUuesti = true; location.reload(); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; ette = performance.now(); if (kadus) ise(); });
-  m.on('webglcontextlost', () => { kadus = true; if (document.hidden) return; if (performance.now() - ette < 3000) ise(); else nupuga(); });
+/** Kas brauser annab praegu graafikat? */
+const graafikaOn = () => { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; };
+/** Seadme graafika jooksis kokku. Brauser paneb kaardi siis kuni kaheks minutiks kinni ja uuesti laadimine ei aita, seepärast ootame ise, kuni graafika tagasi tuleb.
+    Siis laeb leht end uuesti (kuni korra kümne minuti jooksul ja ainult siis, kui inimene ei ole vahepeal midagi teinud), muidu anname nupu. Koht on aadressis alles. Kui kolme minutiga abi ei ole, läheb viga vigade loendisse. */
+let graafikaLukus = false;
+async function ootaGraafikat(viga) {
+  if (graafikaLukus) return; graafikaLukus = true; let teeb = !!document.activeElement?.matches('input, textarea, select'), sees = 0, oodatud = 0; for (const s of ['pointerdown', 'keydown', 'wheel']) addEventListener(s, () => { teeb = true; }, { passive: true, capture: true });
+  const paus = ms => new Promise(r => { const t = setTimeout(r, ms); if (document.hidden) document.addEventListener('visibilitychange', () => { clearTimeout(t); setTimeout(r, 100); }, { once: true }); });
+  if (viga) teade(); else await paus(300);
+  function teade() { sees = 1; kaardita('The map will be back soon', 'The device\'s graphics crashed. The map will be ready again in about two minutes. Search and data keep working meanwhile.'); }
+  while (document.hidden || !graafikaOn()) { if (!sees && !document.hidden) teade(); if (!document.hidden && (oodatud += 3) > 180) { kaardita('The map cannot open right now', 'Reload the page from the browser menu. Search and data work without the map too.', 'Try again'); if (viga) throw viga; return; } await paus(3000); }
+  let hiljuti = true; try { hiljuti = Date.now() - (+sessionStorage.getItem('graafika') || 0) < 6e5; sessionStorage.setItem('graafika', Date.now()); } catch { /* mälu on kinni: laseme inimesel ise valida */ }
+  if (teeb || hiljuti) return kaardita('The map is ready again', 'Your chosen place is kept.', 'Open the map'); window.laebUuesti = true; location.reload();
 }
 async function looKaart(keskel, suum, asukoht, oo) {
   let stiil; try { stiil = eestiStiil(await stiilP.catch(() => hangi(STIIL, 10000)), oo); } catch (e) { kaardita('The map could not be loaded', 'Search and data work without the map.', 'Try again'); throw e; }
-  let m; try { m = puhasRaam(await graafikaga(() => new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, pixelRatio: navigator.deviceMemory <= 4 ? Math.min(devicePixelRatio, 2) : undefined, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Zoom in', 'NavigationControl.ZoomOut': 'Zoom out', 'Map.Title': 'Map', 'Marker.Title': 'Place on the map' } }))); } catch (e) { if (/blocked/.test(e.message)) kaardita('The map cannot open right now', 'The device\'s graphics crashed and the browser has switched them off here for a while. If the button does not help at once, reload the page from the browser menu.', 'Try again'); else kaardita('The map cannot open', 'The browser does not allow graphics here. On a computer, turning on graphics acceleration in the browser settings often helps. Search and data work without the map.'); throw e; }
-  valvaGraafikat(m); m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  let m; try { m = puhasRaam(await graafikaga(() => new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, pixelRatio: navigator.deviceMemory <= 4 ? Math.min(devicePixelRatio, 2) : undefined, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Zoom in', 'NavigationControl.ZoomOut': 'Zoom out', 'Map.Title': 'Map', 'Marker.Title': 'Place on the map' } }))); } catch (e) { if (/blocked/.test(e.message)) { ootaGraafikat(new Error(e.message)); e.name = 'AbortError'; } else kaardita('The map cannot open', 'The browser does not allow graphics here. On a computer, turning on graphics acceleration in the browser settings often helps. Search and data work without the map.'); throw e; }
+  m.on('webglcontextlost', () => ootaGraafikat()); m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   if (asukoht) {
     const k = document.createElement('div'); k.className = 'maplibregl-ctrl maplibregl-ctrl-group'; k.innerHTML = '<button type="button" class="siin" aria-label="My location" title="My location">' + SIHIK + '</button>';
     k.firstChild.addEventListener('click', () => leiaMind());

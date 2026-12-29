@@ -113,19 +113,24 @@ function kaardita(pealkiri, tekst, nupp = '') {
   const e = document.createElement('div'); e.className = 'kaardita'; e.innerHTML = '<div role="status"></div>'; $('kaart').after(e);
   e.firstChild.innerHTML = `<img src="../yhis/rebane.webp" width="660" height="655" alt=""><div><h2>${pealkiri}</h2><p>${tekst}</p></div>${nupp && `<button type="button" onclick="location.reload()">${nupp}</button>`}`;
 }
-/** Seade võtab lahtiselt kaardilt vahel graafika ära (mälu saab otsa, teine rakendus on ees). Kaart jääb siis tühjaks ka pärast seda, kui graafika tagasi tuleb.
-    Kui leht oli taustal, laeb see end tagasi tulles ise uuesti (kuni korra kümne minuti jooksul), muidu ütleme, mis juhtus, ja anname nupu. Koht on aadressis alles. */
-function valvaGraafikat(m) {
-  let kadus = false, ette = -1e9;
-  const nupuga = () => kaardita('Kaart kadus korraks ära', 'Seadme graafika jooksis kokku. Leht ise töötab edasi ja valitud koht jääb alles.', 'Ava kaart uuesti');
-  const ise = () => { try { if (Date.now() - (+sessionStorage.getItem('graafika') || 0) < 6e5) return nupuga(); sessionStorage.setItem('graafika', Date.now()); } catch { return nupuga(); } window.laebUuesti = true; location.reload(); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; ette = performance.now(); if (kadus) ise(); });
-  m.on('webglcontextlost', () => { kadus = true; if (document.hidden) return; if (performance.now() - ette < 3000) ise(); else nupuga(); });
+/** Kas brauser annab praegu graafikat? */
+const graafikaOn = () => { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; };
+/** Seadme graafika jooksis kokku. Brauser paneb kaardi siis kuni kaheks minutiks kinni ja uuesti laadimine ei aita, seepärast ootame ise, kuni graafika tagasi tuleb.
+    Siis laeb leht end uuesti (kuni korra kümne minuti jooksul ja ainult siis, kui inimene ei ole vahepeal midagi teinud), muidu anname nupu. Koht on aadressis alles. Kui kolme minutiga abi ei ole, läheb viga vigade loendisse. */
+let graafikaLukus = false;
+async function ootaGraafikat(viga) {
+  if (graafikaLukus) return; graafikaLukus = true; let teeb = !!document.activeElement?.matches('input, textarea, select'), sees = 0, oodatud = 0; for (const s of ['pointerdown', 'keydown', 'wheel']) addEventListener(s, () => { teeb = true; }, { passive: true, capture: true });
+  const paus = ms => new Promise(r => { const t = setTimeout(r, ms); if (document.hidden) document.addEventListener('visibilitychange', () => { clearTimeout(t); setTimeout(r, 100); }, { once: true }); });
+  if (viga) teade(); else await paus(300);
+  function teade() { sees = 1; kaardita('Kaart tuleb varsti tagasi', 'Seadme graafika jooksis kokku. Kaart on jälle valmis umbes kahe minuti pärast. Otsing ja andmed töötavad seni edasi.'); }
+  while (document.hidden || !graafikaOn()) { if (!sees && !document.hidden) teade(); if (!document.hidden && (oodatud += 3) > 180) { kaardita('Kaart ei avane praegu', 'Laadi leht brauseri menüüst uuesti. Otsing ja andmed töötavad ka ilma kaardita.', 'Proovi uuesti'); if (viga) throw viga; return; } await paus(3000); }
+  let hiljuti = true; try { hiljuti = Date.now() - (+sessionStorage.getItem('graafika') || 0) < 6e5; sessionStorage.setItem('graafika', Date.now()); } catch { /* mälu on kinni: laseme inimesel ise valida */ }
+  if (teeb || hiljuti) return kaardita('Kaart on jälle valmis', 'Valitud koht jääb alles.', 'Ava kaart'); window.laebUuesti = true; location.reload();
 }
 async function looKaart(keskel, suum, asukoht, oo) {
   let stiil; try { stiil = eestiStiil(await stiilP.catch(() => hangi(STIIL, 10000)), oo); } catch (e) { kaardita('Kaarti ei saanud laadida', 'Otsing ja andmed töötavad ka ilma kaardita.', 'Proovi uuesti'); throw e; }
-  let m; try { m = puhasRaam(await graafikaga(() => new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, pixelRatio: navigator.deviceMemory <= 4 ? Math.min(devicePixelRatio, 2) : undefined, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Suurenda', 'NavigationControl.ZoomOut': 'Vähenda', 'Map.Title': 'Kaart', 'Marker.Title': 'Koht kaardil' } }))); } catch (e) { if (/blocked/.test(e.message)) kaardita('Kaart ei avane praegu', 'Seadme graafika jooksis kokku ja brauser pani selle siin ajutiselt kinni. Kui nupp kohe ei aita, laadi leht brauseri menüüst uuesti.', 'Proovi uuesti'); else kaardita('Kaart ei avane', 'Brauser ei luba siin graafikat kasutada. Arvutis aitab sageli, kui lülitad brauseri seadetes sisse graafikakiirenduse. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
-  valvaGraafikat(m); m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  let m; try { m = puhasRaam(await graafikaga(() => new maplibregl.Map({ container: 'kaart', style: stiil, center: keskel, zoom: suum, pixelRatio: navigator.deviceMemory <= 4 ? Math.min(devicePixelRatio, 2) : undefined, minZoom: 5, maxZoom: 18, maxBounds: [[6, 48], [44, 67]], attributionControl: false, dragRotate: false, pitchWithRotate: false, locale: { 'NavigationControl.ZoomIn': 'Suurenda', 'NavigationControl.ZoomOut': 'Vähenda', 'Map.Title': 'Kaart', 'Marker.Title': 'Koht kaardil' } }))); } catch (e) { if (/blocked/.test(e.message)) { ootaGraafikat(new Error(e.message)); e.name = 'AbortError'; } else kaardita('Kaart ei avane', 'Brauser ei luba siin graafikat kasutada. Arvutis aitab sageli, kui lülitad brauseri seadetes sisse graafikakiirenduse. Otsing ja andmed töötavad ka ilma kaardita.'); throw e; }
+  m.on('webglcontextlost', () => ootaGraafikat()); m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   if (asukoht) {
     const k = document.createElement('div'); k.className = 'maplibregl-ctrl maplibregl-ctrl-group'; k.innerHTML = '<button type="button" class="siin" aria-label="Minu asukoht" title="Minu asukoht">' + SIHIK + '</button>';
     k.firstChild.addEventListener('click', () => leiaMind());
