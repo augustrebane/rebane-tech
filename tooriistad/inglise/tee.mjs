@@ -83,7 +83,7 @@ function leht(fail) {
   let et = fs.readFileSync(fail, 'utf8').replace(LINK, ''); if (!et.includes('data-keel')) console.warn('Keele nuppu ei ole: ' + tee);
   et = et.replace(LD, ''); et = et.replace(/(<link rel="canonical"[^>]*>\n?)/, (x) => x.trimEnd() + '\n' + alt); fs.writeFileSync(fail, et); // struktuurandmed lisame lõpus, et neid ei tõlgitaks
   let en = tolgi(fail).replace('<html lang="et"', '<html lang="en"').replace('content="et_EE"', 'content="en_GB"').replace(`<link rel="canonical" href="${url}">`, `<link rel="canonical" href="${url}en.html">`).replace(`property="og:url" content="${url}"`, `property="og:url" content="${url}en.html"`);
-  if (tee) en = en.replace(/\/jagamine\.jpg(\?v=\d+)?"/g, '/jagamine.en.jpg"');
+  if (tee) en = en.replace(/\/jagamine\.jpg(\?v=\d+)?"/g, '/jagamine.en.jpg$1"');
   if (tee) { fs.writeFileSync(fail, ld(et)); en = ld(en, true); }
   fs.writeFileSync(path.join(kaust, 'en.html'), en.replace('<!doctype html>', '<!doctype html>\n<!-- Selle faili teeb tooriistad/inglise/tee.mjs; muuda faili index.html ja sõnastikku. -->'));
 }
