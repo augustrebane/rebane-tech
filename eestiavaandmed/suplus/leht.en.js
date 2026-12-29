@@ -2,9 +2,10 @@
 // Supluskohad: Terviseameti andmed. Värv näitab viimast proovi, klass kogu hooaega.
 const VARV = { 1: '#1874b5', 0: '#d9481f', '-1': '#6b757b' }, SILT = { 1: 'Latest test OK', 0: 'The latest test failed', '-1': 'No tests' };
 let D, A, I, m, valitud, kodu, koduMark, nool, kirjuta = () => {};
+const SIIN = 10000; // kaugema jaama temperatuuri ei näita selle ranna omana
 const olek = r => r.p.length ? r.p[0][3] : -1, asu = r => [...new Set(r.a.split(', '))].filter(s => s !== r.n).join(', '), koma = s => esc(String(s).replace('.', ',')) || '–';
-const punktid = () => FC(D.filter(r => r.xy).map(r => punkt(...r.xy, { i: r.i, o: olek(r), n: r.n, t: (v => v ? kraad(v[1].t) : '')(vesi(r)) })));
-const kohad = L => `<ul class="kohad">${L.map(([d, r]) => `<li><button type="button" data-i="${r.i}"><b>${esc(r.n)}</b><small>${SILT[olek(r)]}${r.p.length ? ', ' + kp(r.p[0][0]) : ''}${(v => v ? `<br>Water now ${kraad(v[1].t)}` : '')(vesi(r))}</small><u>${vm(d)}</u></button></li>`).join('')}</ul>`;
+const punktid = () => FC(D.filter(r => r.xy).map(r => punkt(...r.xy, { i: r.i, o: olek(r), n: r.n, t: (v => v && v[0] < SIIN ? kraad(v[1].t) : '')(vesi(r)) })));
+const kohad = L => `<ul class="kohad">${L.map(([d, r]) => `<li><button type="button" data-i="${r.i}"><b>${esc(r.n)}</b><small>${SILT[olek(r)]}${r.p.length ? ', ' + kp(r.p[0][0]) : ''}${(v => v ? `<br>Water ${v[0] < SIIN ? 'now' : vm(v[0]) + ' away'} ${kraad(v[1].t)}` : '')(vesi(r))}</small><u>${vm(d)}</u></button></li>`).join('')}</ul>`;
 /** Lähim jaam, mis mõõdab sama veekogu (meri, sama järv või jõgi), ja lähim tuulejaam. Üle nelja tunni vanu andmeid ei näita. */
 const TUUL = ['North wind', 'North-east wind', 'East wind', 'South-east wind', 'South wind', 'South-west wind', 'West wind', 'North-west wind'], kraad = t => `${nf(Math.abs(t) < .05 ? 0 : t, 1).replace('-', '−')} °C`;
 const jaam = (r, sobib, piir) => I && r.xy && I.read.filter(sobib).map(j => [Math.hypot(r.xy[0] - j.xy[0], r.xy[1] - j.xy[1]), j]).filter(([d]) => d < piir).sort((a, b) => a[0] - b[0])[0];

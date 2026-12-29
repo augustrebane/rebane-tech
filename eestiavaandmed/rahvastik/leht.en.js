@@ -6,10 +6,10 @@ const TEEMA = {
   tulu: { n: 'Pay', y: '€', s: 'Monthly income from work per earner', k: 0, ules: 'higher the pay', alla: 'lower the pay' },
   tootus: { n: 'Joblessness', y: '%', s: 'Share of 15 to 64-year-olds registered as unemployed', k: 1, ules: 'higher the unemployment', alla: 'lower the unemployment' },
   haridus: { n: 'Graduates', y: '%', s: 'Share of 25 to 64-year-olds with higher education', k: 0, ules: 'more graduates there are', alla: 'fewer graduates there are' },
-  hind: { n: 'Flat price', y: '€/m²', s: 'Typical price per square metre of flats sold', k: 0, ules: 'more expensive the flats', alla: 'cheaper the flats' },
+  hind: { n: 'Flat price', y: '€/m²', s: 'Price per square metre of flats sold: half cost more, half less', k: 0, ules: 'more expensive the flats', alla: 'cheaper the flats' },
   lapsed: { n: 'Children', y: '%', s: 'Share of residents under 15', k: 0, ules: 'more children there are', alla: 'fewer children there are' },
   eakad: { n: 'Older people', y: '%', s: 'Share of residents aged 65 and over', k: 0, ules: 'more older people there are', alla: 'fewer older people there are' },
-  muutus: { n: 'Pop. growth', y: '%', s: 'Change in population since 2018', k: 1, mark: 1, ules: 'faster the population grows', alla: 'faster the population shrinks' },
+  muutus: { n: 'Pop. growth', y: '%', s: 'Change in population since 2022', k: 1, mark: 1, ules: 'faster the population grows', alla: 'faster the population shrinks' },
   eramu: { n: 'Houses', y: '%', s: 'Share of residents living in a detached house', k: 0, ules: 'more people live in houses', alla: 'fewer people live in houses' },
   yksi: { n: 'Living alone', y: '%', s: 'Share of adults living alone', k: 0, ules: 'more people live alone', alla: 'fewer people live alone' },
 }, TEEMAD = Object.keys(TEEMA), PAARID = [['haridus', 'tihedus'], ['tulu', 'lapsed'], ['hind', 'haridus'], ['tootus', 'tihedus'], ['yksi', 'eakad'], ['muutus', 'eakad']];
@@ -150,7 +150,7 @@ function siin() {
 const lingist = () => { const [y, x] = location.hash.slice(1).split('-'); return TEEMA[y] && TEEMA[x] && x !== y ? [y, x] : null; };
 const kerima = id => $(id).scrollIntoView({ block: 'start', behavior: vaikne.matches ? 'auto' : 'smooth' });
 Promise.all([andmed('rahvastik'), hangi('piirid.json')]).then(([d, p]) => {
-  D = d; N = D.ov.length; const lahti = q => { let x = 0, y = 0; return q.map((v, i) => i % 2 ? y += v : x += v); }; // kujundis on esimene punkt ja edasi vahed
+  D = d; N = D.ov.length; TEEMA.muutus.s = TEEMA.muutus.s.replace('2022', D.aeg.algus); const lahti = q => { let x = 0, y = 0; return q.map((v, i) => i % 2 ? y += v : x += v); }; // kujundis on esimene punkt ja edasi vahed
   D.ov.forEach((n, i) => { const kuju = (p.k[n] || []).map(lahti), B = kuju[0] || [0, 0]; let A = 0, x = 0, y = 0; for (let j = 0; j < B.length; j += 2) { const k = (j + 2) % B.length, q = B[j] * B[k + 1] - B[k] * B[j + 1]; A += q; x += (B[j] + B[k]) * q; y += (B[j + 1] + B[k + 1]) * q; } K.push({ kuju, kesk: A ? [x / 3 / A, y / 3 / A] : [B[0], B[1]], in: D.in[i], mk: D.mk[i] }); });
   const xs = K.flatMap(k => k.kuju.flatMap(q => q.filter((_, i) => !(i % 2)))), ys = K.flatMap(k => k.kuju.flatMap(q => q.filter((_, i) => i % 2))), o = L => L.reduce((m, v) => [Math.min(m[0], v), Math.max(m[1], v)], [1e9, -1e9]), [xa, xb] = o(xs), [ya, yb] = o(ys); P = { harju: p.harju.map(lahti), w: xb - xa, h: yb - ya, x: (xa + xb) / 2, y: (ya + yb) / 2 };
   $('y').innerHTML = $('x').innerHTML = TEEMAD.map(q => `<option value="${q}">${T(q).n}</option>`).join('');

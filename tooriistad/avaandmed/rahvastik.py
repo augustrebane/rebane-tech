@@ -43,8 +43,13 @@ class Tabel:
         return s.w[i] if isinstance(s.w, list) else s.w.get(str(i))
 
 
+# Liitunud vallad: vanemates tabelites on nad eraldi, siis loeme nad kokku. Muidu paistaks Jõhvi vald 2025. aasta sügisel hüppeliselt kasvanud
+LIITUNUD = {'Jõhvi vald': ['Toila vald']}
+
+
 def arvud(kaust):
-    rahvas = Tabel('RV0291U', Aasta=lambda v: [v[0], v[-1]]); algus, nyyd = rahvas.silt['Aasta']
+    # Aastast 2022 loeb Statistikaamet elanikke uue metoodika järgi, varasemaga võrreldes kahaneksid väikesed saared näiliselt kolmandiku võrra
+    rahvas = Tabel('RV0291U', Aasta=lambda v: ['2022', v[-1]]); algus, nyyd = rahvas.silt['Aasta']
     piir = json.load(open(os.path.join(SIIN, '../../eestiavaandmed/rahvastik/piirid.json'), encoding='utf-8'))['mk']; ov, mk = sorted(piir), [piir[n] for n in sorted(piir)]
     if puudu := [n for n in ov if n not in rahvas.kohad]: raise RuntimeError('omavalitsuste nimed on muutunud, tee piirid uuesti: ' + ', '.join(puudu))
     EE, W, V = 'Kogu Eesti', {}, {}
@@ -53,12 +58,19 @@ def arvud(kaust):
         """f(koht) annab (lugeja, nimetaja, kordaja)."""
         r = {}
         for n in ov + [EE]:
-            try: a, b, k = f(n); r[n] = (a, b, k) if a is not None and b else None
-            except KeyError: r[n] = None
+            osad = []
+            for q in [n] + LIITUNUD.get(n, []):
+                try: a, b, k = f(q)
+                except KeyError: continue
+                except TypeError:      # liitunud vallal uuemaid arve enam ei ole
+                    if q == n: raise
+                    continue
+                if a is not None and b: osad.append((a, b, k))
+            r[n] = (sum(o[0] for o in osad), sum(o[1] for o in osad), osad[0][2]) if osad else None
         V[teema] = r
 
     lisa('tihedus', lambda n: (rahvas.v(n, Aasta=nyyd, Näitaja='1'), rahvas.v(n, Aasta=nyyd, Näitaja='2'), 1))
-    lisa('muutus', lambda n: (rahvas.v(n, Aasta=nyyd, Näitaja='1') - rahvas.v(n, Aasta=algus, Näitaja='1'), rahvas.v(n, Aasta=algus, Näitaja='1'), 100))
+    lisa('muutus', lambda n: ((rahvas.v(n, Aasta=nyyd, Näitaja='1') or 0) - rahvas.v(n, Aasta=algus, Näitaja='1'), rahvas.v(n, Aasta=algus, Näitaja='1'), 100))
     vanus = Tabel('RV0282U', Aasta=lambda v: v[-1:], Sugu=['1']); VR = vanus.silt['Vanuserühm']
     ryhm = lambda muster: [c for c, n in VR.items() if re.match(muster, n)]
     laps, eakas, too = ryhm(r'(0-4|5-9|10-14)$'), ryhm(r'(65-|7\d-|80-84|85 ja)'), ryhm(r'(1[5-9]|[2-5]\d|6[0-4])-'); assert (len(laps), len(eakas), len(too)) == (3, 5, 10), VR
@@ -79,6 +91,7 @@ def arvud(kaust):
     hinnad = json.load(open(os.path.join(kaust, 'hinnad.json'), encoding='utf-8')); hk = hinnad['kov']      # rida: [tehinguid, mediaan €/m², …]; alla kümne tehinguga aastat ei näita
     lisa('hind', lambda n: (hk[n][0] * hk[n][1], hk[n][0], 1) if n != EE and hk[n][0] >= 10 else (None, 0, 1))
 
+    if uued := [n for n, c in rahvas.kohad.items() if re.search(r' vald$', n) and rahvas.v(n, Aasta=algus, Näitaja='1') and not rahvas.v(n, Aasta=nyyd, Näitaja='1') and n not in sum(LIITUNUD.values(), [])]: raise RuntimeError('vallad on liitunud, täienda LIITUNUD: ' + ', '.join(uued))
     T = {}
     for t, r in V.items():
         koma = 0 if t in ('tulu', 'hind') else 1; puudu = [n for n in ov if not r[n]]

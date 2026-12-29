@@ -28,7 +28,7 @@ export const ERANDID = {
     ["[`${Math.max(1, Math.round(720 / P))} min`, 'tagant'] : [nf(t.length), t.length === 1 ? 'kord päevas' : 'korda päevas']", "[`${Math.max(1, Math.round(720 / P))} min`, 'between departures'] : [nf(t.length), t.length === 1 ? 'departure a day' : 'departures a day']"],
     [", kokku ${mitu(L.length, 'liin', 'liini')}</button>", ", ${mitu(L.length, 'liin', 'liini')} in total</button>"],
     ["`Peatusest ${esc(liiniPeatus(s))}, ${vm(s.d)}${jalgsi(s.d)}. Tööpäeval esimene ${kell(s.t[0])} ja viimane ${kell(s.t.at(-1))}, kokku ${mitu(s.t.length, 'väljumine', 'väljumist')}.`", "`From ${esc(liiniPeatus(s))}, ${vm(s.d)}${jalgsi(s.d)}. On weekdays the first is at ${kell(s.t[0])} and the last at ${kell(s.t.at(-1))}, ${nf(s.t.length)} in total.`"],
-    [" ? `, ${mitu(z.k, 'korrus', 'korrust')}` : ''}.${h ? ` Sama vanas majas maksab korteri ruutmeeter siin ${nf(h)} €.` : ''}`", " ? `, ${nf(z.k)} storeys` : ''}.${h ? ` In a building of this age a flat costs ${nf(h)} € per square metre here.` : ''}`"],
+    [" ? `, ${mitu(z.k, 'korrus', 'korrust')}` : ''}.${h ? ` Sama vanas majas maksab korteri ruutmeeter siin ${nf(h)} €.` : ''} Allikas: ehitisregister.`", " ? `, ${nf(z.k)} storeys` : ''}.${h ? ` In a building of this age a flat costs ${nf(h)} € per square metre here.` : ''} Source: building register.`"],
     ["`1 km ringis on pooleli ${mitu(n, 'maja', 'maja')} ja plaanis ${nf(p)}.` : n ? `1 km ringis on pooleli ${mitu(n, 'maja', 'maja')}.` : p ? `1 km ringis on plaanis ${mitu(p, 'maja', 'maja')}.`", "`Within 1 km: ${nf(n)} under construction, ${nf(p)} planned.` : n ? `Within 1 km: ${nf(n)} under construction.` : p ? `Within 1 km: ${nf(p)} planned.`"],
   ],
   [AVA + 'kodu/leht.js']: [
@@ -64,6 +64,7 @@ export const ERANDID = {
     ['">hinnakirjast</a>, vaatasime ', '">price list</a>, checked '],
   ],
   [AVA + 'suplus/leht.js']: [
+    ["`<br>Vesi ${v[0] < SIIN ? 'praegu' : vm(v[0]) + ' kaugusel'} ${kraad(v[1].t)}`", "`<br>Water ${v[0] < SIIN ? 'now' : vm(v[0]) + ' away'} ${kraad(v[1].t)}`"],
     ["${esc(s)}.</strong>", "${{ 'väga hea': 'excellent', 'hea': 'good', 'piisav': 'sufficient', 'halb': 'poor' }[s] || esc(s)}.</strong>"],
   ],
   [AVA + 'vesi/leht.js']: [
@@ -87,7 +88,10 @@ export const ERANDID = {
   [AVA + 'elekter/hind.js']: [[".replace(/^[-−](0,0+)$/, '$1')", ".replace(/^[-−](0\\.0+)$/, '$1')"]],
   [AVA + 'tana.js']: [
     ["h < 6 ? 'öösel' : h < 11 ? 'hommikul' : h < 17 ? 'päeval' : 'õhtul'", "h < 6 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'"],
-    ["`Pane pesu käima ${kunas(a)} kell ${kl(a)}.`", "`Do the laundry ${kunas(a)} at ${kl(a)}.`"],
+    ["onKohe('hea') ? 'praegu, odavaim' : onKohe('halb') ? 'praegu, kalleim' : 'praegu'", "onKohe('hea') ? 'now, cheapest' : onKohe('halb') ? 'now, dearest' : 'now'"], ["[['hea', 'odavaim', HELE], ['halb', 'kalleim', '#fff']]", "[['hea', 'cheapest', HELE], ['halb', 'dearest', '#fff']]"],
+    ["`Täna on valge kell ${valgeAeg(A.paevad[0])}.`", "`Daylight today: ${valgeAeg(A.paevad[0])}.`"],
+    ["korda >= 9 ? 'palju' : ", "korda >= 9 ? 'much' : "], [": 'veidi'", ": 'slightly'"],
+    ["`Pane pesu käima ${osaPaevast(a) === 'öösel' && a - Date.now() < 12 * H ? 'öösel' : kunas(a)} kell ${kl(a)}.`", "`Do the laundry ${osaPaevast(a) === 'night' && a - Date.now() < 12 * H ? 'tonight' : kunas(a)} at ${kl(a)}.`"],
     ["`${kunas(b) === 'täna' ? 'Täna' : 'Homme'} ${osaPaevast(b)} maksab elekter ${palju} rohkem.`", "`Electricity costs ${palju} more ${kunas(b) === 'today' ? 'this' : 'tomorrow'} ${osaPaevast(b)}.`"],
     ["=== Hind.tana() ? 'täna' : 'homme'", "=== Hind.tana() ? 'today' : 'tomorrow'"],
     ["`Homme on päev ${m} ${m === 1 ? 'minut' : 'minutit'} ${d > 0 ? 'pikem' : 'lühem'}`", "`Tomorrow is ${m} ${m === 1 ? 'minute' : 'minutes'} ${d > 0 ? 'longer' : 'shorter'}`"],
@@ -253,7 +257,7 @@ export const ERANDID = {
     [".replace('umbes ', '')", ".replace('about ', '')"],
     [", mis on su kohast ${vm(d)} kaugusel`", " ${vm(d)} from your place`"],
     ["<b>Kaev lõpeb ${meeter(w.pohi)} sügavusel.</b>", "<b>The well ends at ${meeter(w.pohi)}.</b>"],
-    ["`${meeter(w.pohi)} sügav kaev${w.aasta ? `, puuritud ${w.aasta}` : ''}.`", "`Well ${meeter(w.pohi)} deep${w.aasta ? `, drilled in ${w.aasta}` : ''}.`"],
+    ["`${meeter(w.pohi)} sügav kaev${w.aasta > 1800 && w.aasta <= new Date().getFullYear() ? `, puuritud ${w.aasta}` : ''}.`", "`Well ${meeter(w.pohi)} deep${w.aasta > 1800 && w.aasta <= new Date().getFullYear() ? `, drilled in ${w.aasta}` : ''}.`"],
     ["<b>${meeter(P[i][3])} sügav kaev</b>", "<b>Well ${meeter(P[i][3])} deep</b>"],
   ],
   [AVA + 'yhis/ehitus.js']: [
@@ -262,7 +266,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
 /** Tehnilised andmed lihtsamate`],
     ["t !== 'muu' && t !== 'puudub'))]", "t !== 'muu' && t !== 'puudub').map(inglise))]"],
     ["[[/kolme või enama korteriga|^korter(maja|elamu)/i, 'Kortermaja'], [/^Kahe korteriga/, 'Kahe korteriga maja'], [/^Üksikelamu|^uus üksikelamu/i, 'Eramu'], [/abihoone$/i, 'Kuur või abihoone'], [/^Kirik/, 'Kirik või palvemaja'], [/^Suvila/, 'Suvila'], [/^Muu põllu/, 'Põllumajandushoone'], [/^Lasteho/, 'Lasteaed'], [/^Põhikooli või g/, 'Kool'], [/^Energeetika/, 'Alajaam või muu tehnohoone']]", "[[/kolme või enama korteriga|^korter(maja|elamu)/i, 'Block of flats'], [/kahe korteriga/i, 'House with two flats'], [/üksikelamu/i, 'Private house'], [/abihoone$/i, 'Shed or outbuilding'], [/^Kirik/, 'Church or prayer house'], [/suvila/i, 'Summer cottage'], [/^Kaksikelamu/, 'Semi-detached house'], [/^Ridaelamu/, 'Terraced house'], [/hulgiladu|terminal|laohoone|hoidla/i, 'Warehouse'], [/garaaž|parkimismaja/i, 'Garage'], [/büroo|ärihoone/i, 'Office building'], [/loomakasvatus/i, 'Livestock building'], [/põllumajandusmasin/i, 'Farm machinery shed'], [/põllu-|teravili|teravilja/i, 'Farm building'], [/kohvik|restoran|toitlustus/i, 'Café or restaurant'], [/hotell|hostel|majutus|puhke|külaliste/i, 'Hotel or guest house'], [/kaubandus|kiosk|turu-/i, 'Shop'], [/lasteaed|lasteasutus|lasteaia|lastehoi/i, 'Nursery school'], [/ülikooli|kutseõppe/i, 'University or college'], [/kooli |koolkodu/i, 'School'], [/teadus|haridus|õppe/i, 'Education or research building'], [/raamatukogu/i, 'Library'], [/muuseum/i, 'Museum or gallery'], [/teater|kino/i, 'Theatre, cinema or concert hall'], [/klubi|rahvamaja|meelelahutus|tantsusaal|kasiino/i, 'Club or community centre'], [/spordi|võimla|ujula|maneež|lasketiir/i, 'Sports building'], [/haigla|arstiabi|tervishoiu|sanatoorium/i, 'Hospital or clinic'], [/veterinaar/i, 'Veterinary clinic'], [/ühiselamu/i, 'Hall of residence'], [/hooldekodu|lastekodu|tugikodu|noortekodu|varjupaik|päevakeskus|rehabilitatsiooni/i, 'Care home or social centre'], [/katlamaja|energeetika|alajaam/i, 'Boiler house or energy building'], [/kaevumaja|veepuhast/i, 'Water supply building'], [/reovee|jäätme/i, 'Waste or sewage building'], [/bensiinijaam/i, 'Petrol station'], [/sõidukite/i, 'Vehicle service building'], [/bussijaam|lennujaam|sadama|transpordi/i, 'Transport building'], [/side|raadio/i, 'Communications building'], [/tööstus|kaevandamise/i, 'Industrial building'], [/pääste/i, 'Rescue service building'], [/ajalooline|muinsus/i, 'Historic building'], [/ilu- ja|teenindus/i, 'Service building']]"],
-    ["`praegu on samal kohal ${p.n[0].toLocaleLowerCase('et') + p.n.slice(1)}${p.a ? ` aastast ${p.a}` : ''}`", "`now on the same site: ${p.n[0].toLowerCase() + p.n.slice(1)}${p.a ? ` from ${p.a}` : ''}`"],
+    ["`praegu on samal kohal ${p.n[0].toLocaleLowerCase('et') + p.n.slice(1)}${p.a ? `, registri järgi aastast ${p.a}` : ''}`", "`now on the same site: ${p.n[0].toLowerCase() + p.n.slice(1)}${p.a ? `, from ${p.a} according to the register` : ''}`"],
     ["if (n) return n[1]; t = t.replace(/^Muu /, '');", "if (n) return n[1]; return t ? 'Special building' : 'Building';"],
   ],
   [AVA + 'majad/leht.js']: [
@@ -470,8 +474,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["`${l.n} raudtee`", "`${l.n} railway`"],
     ["'Hästi säilinud', 'Suurem osa on alles', 'Osaliselt alles', 'Vähe on alles', 'Näha on ainult jäljed', 'Hävinud, jälgi ei ole näha'", "'Well preserved', 'Mostly preserved', 'Partly preserved', 'Little remains', 'Only traces remain', 'Destroyed, no traces visible'"],
     ["['kuni 1997', 14", "['until 1997', 14"],
-    ["['alates 1896', 49", "['from 1896', 49"],
-    ["['alates 1905', 57", "['from 1905', 57"],
+    ["['1896 kuni umbes 2001', 49", "['1896 to about 2001', 49"],
     ["`Nii kaugelt läks kunagi ${liiniNimi(l)} (${LUGU[l.n][0]}).`", "`The ${liiniNimi(l)} (${LUGU[l.n][0]}) once ran this far away.`"],
     ["<div class=\"kiibid\"><button type=\"button\" data-l=\"${LIINID.indexOf(l)}\">Vaata seda raudteed<", "<div class=\"kiibid\"><button type=\"button\" data-l=\"${LIINID.indexOf(l)}\">See this railway<"],
     ["['endine raudtee koht', 'raudteega seotud kohta']", "['railway place', 'railway places']"],
@@ -493,7 +496,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
   [AVA + 'tuletornid/leht.js']: [
     ["nimi(K[i]).replace(/ tuletorn$/, '')", "nimi(K[i]).replace(/ (tuletorn|lighthouse)$/i, '')"],
     ["['tuletorn', 'tuletorni']", "['lighthouse', 'lighthouses']"],
-    ["`, valmis ${a.a}`", "`, built in ${a.a}`"],
+    ["`, valmis ${a.q ? 'umbes ' : ''}${a.a}`", "`, built in ${a.q ? 'about ' : ''}${a.a}`"],
     ["d.q ? 'umbes ' : ''", "d.q ? 'around ' : ''"],
   ],
   [AVA + 'varinad/leht.js']: [

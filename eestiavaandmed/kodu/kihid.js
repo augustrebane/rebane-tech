@@ -55,7 +55,7 @@ async function vanused(r) {
       const [mx, my] = LEST.xy(K.reduce((s, c) => s + c[0], 0) / K.length, K.reduce((s, c) => s + c[1], 0) / K.length), d = Math.hypot(mx - x, my - y), j = vanus(a); return d > R ? null : { kood: parseInt(p.ehr_gid), n: o.at(-1), a, j: j < 0 ? 7 : j, liik: liigiNimi(p.kaos_nimetus_peamine), k: +p.max_korruste_arv || 0, x: mx, y: my, d, g: f.geometry }; }).filter(Boolean);
   } catch (e) { console.warn(e); r.majad = null; } if (r === nyyd && jagu === 'maja') { joonista(); kaart(false); }
 }
-const majaTekst = (z, r) => { const h = r.hind?.korter?.v[z.j]; return `${z.n}: ${z.a}. ${z.liik}${z.k > 1 ? `, ${mitu(z.k, 'korrus', 'korrust')}` : ''}.${h ? ` Sama vanas majas maksab korteri ruutmeeter siin ${nf(h)} €.` : ''}`; };
+const majaTekst = (z, r) => { const h = r.hind?.korter?.v[z.j]; return `${z.n}: ${z.a}. ${z.liik}${z.k > 1 ? `, ${mitu(z.k, 'korrus', 'korrust')}` : ''}.${h ? ` Sama vanas majas maksab korteri ruutmeeter siin ${nf(h)} €.` : ''} Allikas: ehitisregister.`; };
 /** Asumi keskpunkt ja korteri hind; ainult Tallinnas ja Tartus. */
 const asumid = () => P.map(([n, k, v]) => { const Q = []; let x = 0, y = 0; for (let i = 0; i < v.length; i += 2) Q.push([x += v[i], y += v[i + 1]]); let s = 0, cx = 0, cy = 0; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const q = Q[j][0] * Q[i][1] - Q[i][0] * Q[j][1]; s += q; cx += (Q[j][0] + Q[i][0]) * q; cy += (Q[j][1] + Q[i][1]) * q; } return { n, h: (D?.asum[k] || D?.kov[k])?.[1], Q, x: cx / 3 / s, y: cy / 3 / s }; }).filter(a => a.h);
 function majadKaardile(r) {
