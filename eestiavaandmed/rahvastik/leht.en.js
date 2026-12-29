@@ -4,13 +4,13 @@
 const TEEMA = {
   tihedus: { n: 'Density', y: 'per km²', s: 'People per square kilometre', k: 0, log: 1, ules: 'more densely people live', alla: 'more sparsely people live' },
   tulu: { n: 'Pay', y: '€', s: 'Monthly income from work per earner', k: 0, ules: 'higher the pay', alla: 'lower the pay' },
-  tootus: { n: 'Unemployment', y: '%', s: 'Share of 15 to 64-year-olds registered as unemployed', k: 1, ules: 'higher the unemployment', alla: 'lower the unemployment' },
-  haridus: { n: 'Higher education', y: '%', s: 'Share of 25 to 64-year-olds with higher education', k: 0, ules: 'more people with higher education there are', alla: 'fewer people with higher education there are' },
+  tootus: { n: 'Joblessness', y: '%', s: 'Share of 15 to 64-year-olds registered as unemployed', k: 1, ules: 'higher the unemployment', alla: 'lower the unemployment' },
+  haridus: { n: 'Graduates', y: '%', s: 'Share of 25 to 64-year-olds with higher education', k: 0, ules: 'more graduates there are', alla: 'fewer graduates there are' },
   hind: { n: 'Flat price', y: '€/m²', s: 'Typical price per square metre of flats sold', k: 0, ules: 'more expensive the flats', alla: 'cheaper the flats' },
   lapsed: { n: 'Children', y: '%', s: 'Share of residents under 15', k: 0, ules: 'more children there are', alla: 'fewer children there are' },
   eakad: { n: 'Older people', y: '%', s: 'Share of residents aged 65 and over', k: 0, ules: 'more older people there are', alla: 'fewer older people there are' },
-  muutus: { n: 'Population change', y: '%', s: 'Change in population since 2018', k: 1, mark: 1, ules: 'faster the population grows', alla: 'faster the population shrinks' },
-  eramu: { n: 'Living in houses', y: '%', s: 'Share of residents living in a detached house', k: 0, ules: 'more people live in houses', alla: 'fewer people live in houses' },
+  muutus: { n: 'Pop. growth', y: '%', s: 'Change in population since 2018', k: 1, mark: 1, ules: 'faster the population grows', alla: 'faster the population shrinks' },
+  eramu: { n: 'Houses', y: '%', s: 'Share of residents living in a detached house', k: 0, ules: 'more people live in houses', alla: 'fewer people live in houses' },
   yksi: { n: 'Living alone', y: '%', s: 'Share of adults living alone', k: 0, ules: 'more people live alone', alla: 'fewer people live alone' },
 }, TEEMAD = Object.keys(TEEMA), PAARID = [['haridus', 'tihedus'], ['tulu', 'lapsed'], ['hind', 'haridus'], ['tootus', 'tihedus'], ['yksi', 'eakad'], ['muutus', 'eakad']];
 const MAAK = ['Harju', 'Hiiu', 'Ida-Viru', 'Jõgeva', 'Järva', 'Lääne', 'Lääne-Viru', 'Põlva', 'Pärnu', 'Rapla', 'Saare', 'Tartu', 'Valga', 'Viljandi', 'Võru'];
@@ -60,14 +60,14 @@ function maali(u) {
     for (const i of new Set([minu, tahtis])) if (i >= 0) { rada(i); c.strokeStyle = '#17181a'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); }
     c.globalAlpha = 1;
   }
-  const l = tel ? 4 : 10, r = W - (tel ? 6 : 14), y0 = 32, y1 = H - 46;
+  const l = tel ? 4 : 10, r = W - (tel ? 6 : 14), y0 = 26, y1 = H - 26;
   K.forEach(k => { const [mx, my] = kaart(...k.kesk); k.px = vahel(mx, vahel(l, r, k.x), u); k.py = vahel(my, vahel(y1, y0, k.y), u); k.r = Math.max(tel ? 3.4 : 5, Math.sqrt(k.in) * (tel ? .036 : .058)); });
   if (u > 0) {
     c.globalAlpha = u; c.strokeStyle = 'rgba(223,230,245,.16)'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { const y = vahel(y1, y0, i / 4); c.beginPath(); c.moveTo(l, y); c.lineTo(r, y); c.stroke(); }
     // Sirge, mis läheb ringide vahelt läbi
     let n = 0, sx = 0, sy = 0, xy = 0, xx = 0; for (const k of K) if (k.on) { n++; sx += k.x; sy += k.y; xy += k.x * k.y; xx += k.x * k.x; } const t = (n * xy - sx * sy) / (n * xx - sx * sx), b = (sy - t * sx) / n;
     if (Math.abs(S.r) >= .2) { c.save(); c.beginPath(); c.rect(l, y0, r - l, y1 - y0); c.clip(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.setLineDash([7, 7]); c.lineWidth = 2; c.beginPath(); c.moveTo(l, vahel(y1, y0, b)); c.lineTo(r, vahel(y1, y0, b + t)); c.stroke(); c.restore(); }
-    const f = tel ? 13 : 14, [xa, xb] = otsad(X); kiri('↑ ' + TEEMA[Y].n, l, 12, 'left', 600, f, '#c3cdea'); kiri(TEEMA[X].n + ' →', r, H - 10, 'right', 600, f, '#c3cdea'); kiri(arv(X, xa), l, y1 + 15, 'left', 600, f, '#c3cdea'); kiri(arv(X, xb), r, y1 + 15, 'right', 600, f, '#c3cdea');
+    const f = tel ? 13 : 14, [xa, xb] = otsad(X); kiri('↑ ' + TEEMA[Y].n, l, 10, 'left', 700, f, '#fff'); const v = kiri(arv(X, xa), l, H - 10, 'left', 600, f, '#c3cdea'), p = kiri(arv(X, xb), r, H - 10, 'right', 600, f, '#c3cdea'); kiri(TEEMA[X].n + ' →', (l + v + r - p) / 2, H - 10, 'center', 700, f, '#fff');
     for (const k of [...K].sort((p, q) => q.r - p.r)) { if (!k.on) continue; c.globalAlpha = Math.min(1, u * 2) * .88; c.fillStyle = k.mk ? MUJAL : HARJU; c.beginPath(); c.arc(k.px, k.py, k.r, 0, 7); c.fill(); c.strokeStyle = '#10163a'; c.lineWidth = 1; c.stroke(); }
     if (u > .85) {
       c.globalAlpha = (u - .85) / .15; const pandud = [], suur = tel ? 12.5 : 14;
@@ -104,8 +104,8 @@ function naita(kohe) {
   S = seos(X, Y); const r = S.r, a = Math.abs(r), x = T(X), y = T(Y), ruum = V(Y).some(v => v == null);
   $('lause').innerHTML = a < .2 ? `${x.n} and ${y.n.toLowerCase()} <i>do not go hand in hand</i>` : `The ${x.ules}, the <i>${r > 0 ? y.ules : y.alla}</i>`;
   $('tugevus').textContent = a < .2 ? 'Almost no link' : a < .4 ? 'Weak link' : a < .6 ? 'Moderate link' : a < .8 ? 'Strong link' : 'Very strong link'; $('mootur').style.width = Math.max(3, a * 100) + '%';
-  $('y').value = Y; $('x').value = X; for (const [id, v] of [['harju', 'h'], ['mujal', 'm']]) { const [a, b] = arv(Y, D.t[Y][v]).split('\u00a0'); $(id).innerHTML = a + (b ? ` <small>${b}</small>` : ''); } $('seletus').textContent = `${y.s} (${aeg(Y)}). Based on ${S.n} municipalities. A link does not mean that one causes the other.`;
-  const [v1, v2] = otsad(Y); $('skaala').innerHTML = joonis ? `<span><i class="tapp" style="--t:${HARJU}"></i>Harju County</span><span><i class="tapp" style="--t:${MUJAL}"></i>rest of Estonia</span><span>Bigger circle: more residents</span>` : `<span>${arv(Y, v1)}</span><i></i><span>${arv(Y, v2)}</span><span><i class="tapp joon" style="--t:${HARJU}"></i>Harju County</span>${ruum ? '<span class="hall">Grey: too few sales</span>' : ''}`;
+  $('y').value = Y; $('x').value = X; for (const [id, v] of [['harju', 'h'], ['mujal', 'm']]) { const [a, b] = arv(Y, D.t[Y][v]).split('\u00a0'); $(id).innerHTML = a + (b ? ` <small>${b}</small>` : ''); } $('seletus').textContent = `${y.s} (${aeg(Y)}, ${S.n} municipalities). A link does not mean that one causes the other.${joonis ? ' Bigger circle: more residents.' : ruum ? ' Grey: too few sales.' : ''}`;
+  const [v1, v2] = otsad(Y); $('skaala').innerHTML = joonis ? `<span><i class="tapp" style="--t:${HARJU}"></i>Harju County</span><span><i class="tapp" style="--t:${MUJAL}"></i>rest of Estonia</span>` : `<span>${arv(Y, v1)}</span><i></i><span>${arv(Y, v2)}</span><span><i class="tapp joon" style="--t:${HARJU}"></i>Harju County</span>`;
   pilt.setAttribute('aria-label', joonis ? `Chart by municipality: ${y.n} and ${x.n}. ${$('lause').textContent}.` : `Map of Estonia by municipality: ${y.n}. The figures are in the ranking below.`);
   tabel(); sihid(kohe);
 }

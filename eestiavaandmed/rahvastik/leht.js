@@ -4,13 +4,13 @@ const TEEMA = {
   tihedus: { n: 'Tihedus', y: 'in/km²', s: 'Inimesi ühel ruutkilomeetril', k: 0, log: 1, ules: 'tihedamalt elatakse', alla: 'hõredamalt elatakse' },
   tulu: { n: 'Palk', y: '€', s: 'Tööga saadud tulu kuus ühe saaja kohta', k: 0, ules: 'suurem on palk', alla: 'väiksem on palk' },
   tootus: { n: 'Töötus', y: '%', s: 'Kui suur osa 15–64-aastastest on töötuna arvel', k: 1, ules: 'suurem on töötus', alla: 'väiksem on töötus' },
-  haridus: { n: 'Kõrgharidus', y: '%', s: 'Kui suurel osal 25–64-aastastest on kõrgharidus', k: 0, ules: 'rohkem on kõrgharitud inimesi', alla: 'vähem on kõrgharitud inimesi' },
+  haridus: { n: 'Kõrgharidus', y: '%', s: 'Kui suurel osal 25–64-aastastest on kõrgharidus', k: 0, ules: 'rohkem on kõrgharituid', alla: 'vähem on kõrgharituid' },
   hind: { n: 'Korteri hind', y: '€/m²', s: 'Müüdud korterite ruutmeetri keskmine hind', k: 0, ules: 'kallimad on korterid', alla: 'odavamad on korterid' },
   lapsed: { n: 'Lapsed', y: '%', s: 'Kui suur osa elanikest on alla 15-aastased', k: 0, ules: 'rohkem on lapsi', alla: 'vähem on lapsi' },
   eakad: { n: 'Eakad', y: '%', s: 'Kui suur osa elanikest on vähemalt 65-aastased', k: 0, ules: 'rohkem on eakaid', alla: 'vähem on eakaid' },
-  muutus: { n: 'Rahvaarvu muutus', y: '%', s: 'Kui palju on rahvaarv muutunud aastast 2018', k: 1, mark: 1, ules: 'kiiremini rahvaarv kasvab', alla: 'kiiremini rahvaarv kahaneb' },
-  eramu: { n: 'Eramajas elamine', y: '%', s: 'Kui suur osa elanikest elab eramajas', k: 0, ules: 'rohkem elatakse eramajades', alla: 'vähem elatakse eramajades' },
-  yksi: { n: 'Üksi elamine', y: '%', s: 'Kui suur osa täiskasvanutest elab üksi', k: 0, ules: 'rohkem on üksi elajaid', alla: 'vähem on üksi elajaid' },
+  muutus: { n: 'Elanike kasv', y: '%', s: 'Kui palju on rahvaarv muutunud aastast 2018', k: 1, mark: 1, ules: 'kiiremini rahvaarv kasvab', alla: 'kiiremini rahvaarv kahaneb' },
+  eramu: { n: 'Eramajad', y: '%', s: 'Kui suur osa elanikest elab eramajas', k: 0, ules: 'rohkem elatakse eramajades', alla: 'vähem elatakse eramajades' },
+  yksi: { n: 'Üksi elajad', y: '%', s: 'Kui suur osa täiskasvanutest elab üksi', k: 0, ules: 'rohkem on üksi elajaid', alla: 'vähem on üksi elajaid' },
 }, TEEMAD = Object.keys(TEEMA), PAARID = [['haridus', 'tihedus'], ['tulu', 'lapsed'], ['hind', 'haridus'], ['tootus', 'tihedus'], ['yksi', 'eakad'], ['muutus', 'eakad']];
 const MAAK = ['Harju', 'Hiiu', 'Ida-Viru', 'Jõgeva', 'Järva', 'Lääne', 'Lääne-Viru', 'Põlva', 'Pärnu', 'Rapla', 'Saare', 'Tartu', 'Valga', 'Viljandi', 'Võru'];
 const HARJU = '#ff9a5c', MUJAL = '#7cc4ff', VARVID = [[36, 48, 108], [56, 82, 156], [88, 124, 200], [136, 170, 228], [190, 212, 244], [240, 246, 255]]; // kaardi värv: väike arv on tume, suur hele
@@ -59,14 +59,14 @@ function maali(u) {
     for (const i of new Set([minu, tahtis])) if (i >= 0) { rada(i); c.strokeStyle = '#17181a'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); }
     c.globalAlpha = 1;
   }
-  const l = tel ? 4 : 10, r = W - (tel ? 6 : 14), y0 = 32, y1 = H - 46;
+  const l = tel ? 4 : 10, r = W - (tel ? 6 : 14), y0 = 26, y1 = H - 26;
   K.forEach(k => { const [mx, my] = kaart(...k.kesk); k.px = vahel(mx, vahel(l, r, k.x), u); k.py = vahel(my, vahel(y1, y0, k.y), u); k.r = Math.max(tel ? 3.4 : 5, Math.sqrt(k.in) * (tel ? .036 : .058)); });
   if (u > 0) {
     c.globalAlpha = u; c.strokeStyle = 'rgba(223,230,245,.16)'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { const y = vahel(y1, y0, i / 4); c.beginPath(); c.moveTo(l, y); c.lineTo(r, y); c.stroke(); }
     // Sirge, mis läheb ringide vahelt läbi
     let n = 0, sx = 0, sy = 0, xy = 0, xx = 0; for (const k of K) if (k.on) { n++; sx += k.x; sy += k.y; xy += k.x * k.y; xx += k.x * k.x; } const t = (n * xy - sx * sy) / (n * xx - sx * sx), b = (sy - t * sx) / n;
     if (Math.abs(S.r) >= .2) { c.save(); c.beginPath(); c.rect(l, y0, r - l, y1 - y0); c.clip(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.setLineDash([7, 7]); c.lineWidth = 2; c.beginPath(); c.moveTo(l, vahel(y1, y0, b)); c.lineTo(r, vahel(y1, y0, b + t)); c.stroke(); c.restore(); }
-    const f = tel ? 13 : 14, [xa, xb] = otsad(X); kiri('↑ ' + TEEMA[Y].n, l, 12, 'left', 600, f, '#c3cdea'); kiri(TEEMA[X].n + ' →', r, H - 10, 'right', 600, f, '#c3cdea'); kiri(arv(X, xa), l, y1 + 15, 'left', 600, f, '#c3cdea'); kiri(arv(X, xb), r, y1 + 15, 'right', 600, f, '#c3cdea');
+    const f = tel ? 13 : 14, [xa, xb] = otsad(X); kiri('↑ ' + TEEMA[Y].n, l, 10, 'left', 700, f, '#fff'); const v = kiri(arv(X, xa), l, H - 10, 'left', 600, f, '#c3cdea'), p = kiri(arv(X, xb), r, H - 10, 'right', 600, f, '#c3cdea'); kiri(TEEMA[X].n + ' →', (l + v + r - p) / 2, H - 10, 'center', 700, f, '#fff');
     for (const k of [...K].sort((p, q) => q.r - p.r)) { if (!k.on) continue; c.globalAlpha = Math.min(1, u * 2) * .88; c.fillStyle = k.mk ? MUJAL : HARJU; c.beginPath(); c.arc(k.px, k.py, k.r, 0, 7); c.fill(); c.strokeStyle = '#10163a'; c.lineWidth = 1; c.stroke(); }
     if (u > .85) {
       c.globalAlpha = (u - .85) / .15; const pandud = [], suur = tel ? 12.5 : 14;
@@ -103,8 +103,8 @@ function naita(kohe) {
   S = seos(X, Y); const r = S.r, a = Math.abs(r), x = T(X), y = T(Y), ruum = V(Y).some(v => v == null);
   $('lause').innerHTML = a < .2 ? `${x.n} ja ${y.n.toLowerCase()} <i>ei käi käsikäes</i>` : `Mida ${x.ules}, seda <i>${r > 0 ? y.ules : y.alla}</i>`;
   $('tugevus').textContent = a < .2 ? 'Seost peaaegu ei ole' : a < .4 ? 'Nõrk seos' : a < .6 ? 'Keskmine seos' : a < .8 ? 'Tugev seos' : 'Väga tugev seos'; $('mootur').style.width = Math.max(3, a * 100) + '%';
-  $('y').value = Y; $('x').value = X; for (const [id, v] of [['harju', 'h'], ['mujal', 'm']]) { const [a, b] = arv(Y, D.t[Y][v]).split('\u00a0'); $(id).innerHTML = a + (b ? ` <small>${b}</small>` : ''); } $('seletus').textContent = `${y.s} (${aeg(Y)}). Võrreldud on ${S.n} omavalitsust. Seos ei tähenda, et üks põhjustab teist.`;
-  const [v1, v2] = otsad(Y); $('skaala').innerHTML = joonis ? `<span><i class="tapp" style="--t:${HARJU}"></i>Harjumaa</span><span><i class="tapp" style="--t:${MUJAL}"></i>mujal Eestis</span><span>Suurem ring: rohkem elanikke</span>` : `<span>${arv(Y, v1)}</span><i></i><span>${arv(Y, v2)}</span><span><i class="tapp joon" style="--t:${HARJU}"></i>Harjumaa</span>${ruum ? '<span class="hall">Hall: liiga vähe tehinguid</span>' : ''}`;
+  $('y').value = Y; $('x').value = X; for (const [id, v] of [['harju', 'h'], ['mujal', 'm']]) { const [a, b] = arv(Y, D.t[Y][v]).split('\u00a0'); $(id).innerHTML = a + (b ? ` <small>${b}</small>` : ''); } $('seletus').textContent = `${y.s} (${aeg(Y)}, ${S.n} omavalitsust). Seos ei tähenda, et üks põhjustab teist.${joonis ? ' Suurem ring: rohkem elanikke.' : ruum ? ' Hall: liiga vähe tehinguid.' : ''}`;
+  const [v1, v2] = otsad(Y); $('skaala').innerHTML = joonis ? `<span><i class="tapp" style="--t:${HARJU}"></i>Harjumaa</span><span><i class="tapp" style="--t:${MUJAL}"></i>mujal Eestis</span>` : `<span>${arv(Y, v1)}</span><i></i><span>${arv(Y, v2)}</span><span><i class="tapp joon" style="--t:${HARJU}"></i>Harjumaa</span>`;
   pilt.setAttribute('aria-label', joonis ? `Joonis omavalitsuste kaupa: ${y.n} ja ${x.n}. ${$('lause').textContent}.` : `Eesti kaart omavalitsuste kaupa: ${y.n}. Arvud on allpool edetabelis.`);
   tabel(); sihid(kohe);
 }
