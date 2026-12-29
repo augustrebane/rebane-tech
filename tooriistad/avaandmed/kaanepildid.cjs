@@ -1,6 +1,6 @@
-// Avaandmete kaardiplaadi pilt (pilt.webp 1000 × 545) ja jagamispilt (jagamine.jpg 1200 × 630).
-// Kasutus: node tooriistad/avaandmed/kaanepildid.cjs [leht …]   (vajab playwrighti ja kohalikku serverit pordil 8099; pildi teeb veebivormingusse python3 + Pillow)
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+// Avaandmete lehtede jagamispildid (jagamine.jpg 1200 × 630). Esilehe kastide pildid teeb kaaned.py.
+// Kasutus: node tooriistad/avaandmed/kaanepildid.cjs [leht …]   (vajab playwrighti ja kohalikku serverit pordil 8099)
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../../'), A = R + 'eestiavaandmed/', css = fs.readFileSync(A + 'yhis/stiil.css', 'utf8');
 const D = f => `data:${f.endsWith('svg') ? 'image/svg+xml' : 'font/woff2'};base64,` + fs.readFileSync(f).toString('base64');
 // leht: [pealkiri, alapealkiri, kaardi keskpunkt, suum] või [pealkiri, alapealkiri, joonistus(laius, kõrgus)]
@@ -19,15 +19,7 @@ const rahvastik = (w, h) => {
   const [vx, vy, vw, vh] = w > 1000 ? [-2480, -725, 8234, 4323] : [-513, 90, 4936, 2690];
   return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"><rect x="-2000" y="-2000" width="9000" height="9000" fill="#232356"/><g transform="translate(0 34)" fill="#10143a">${d.ov.map(n => `<path d="${joon(p.k[n])}"/>`).join('')}</g><g stroke="#1b2256" stroke-width="7">${d.ov.map((n, i) => `<path d="${joon(p.k[n])}" fill="${varv(V[i])}"/>`).join('')}</g><path d="${joon(p.harju)}" fill="none" stroke="#ff9a5c" stroke-width="26" stroke-linejoin="round"/></svg>`;
 };
-// Elektri hinna päev: kogu kõver on pildi ülemises pooles, sest alumise katab plaadi tekst. Odavad tunnid on rohelised.
-const elekter = (w, h) => {
-  const P = [.3, .2, .14, .1, .12, .24, .46, .74, .93, .86, .66, .44, .2, .05, .02, .07, .26, .56, .84, 1, .92, .74, .55, .4], y = p => 222 - p * 178, odav = p => p < .1;
-  return `<svg viewBox="0 0 1000 545" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a41b4"/><stop offset="1" stop-color="#332d86"/></linearGradient></defs><rect width="1000" height="545" fill="url(#t)"/>
-<path d="M0 44h1000M0 133h1000M0 222h1000" stroke="#fff" stroke-opacity=".13" stroke-width="2"/>${P.map((p, i) => `<rect x="${5 + i * 41.5}" y="${y(p)}" width="29" height="600" rx="9" fill="${odav(p) ? '#7df0c3' : '#a9a2ff'}"/>`).join('')}
-<g transform="translate(600.5 104)"><path d="M0 74 17 50a50 50 0 1 0-34 0z" fill="#7df0c3"/><path transform="translate(-30 -31) scale(2.5)" d="M13.5 2 4 13.8h6.200L9 22l10-12.3h-6.7z" fill="#1b1a52"/></g></svg>`;
-};
 const L = {
-  elekter: [, , elekter], // jagamispilt on eraldi tehtud
   rahvastik: ['Mis käib käsikäes?', 'Palk, töötus, haridus ja korteri hind Eesti valdades', rahvastik],
   muistne: ['Kes elas siin enne meid?', 'Linnused, kivikalmed ja kiviaja külad', [25.2, 58.75], 6.9], moisad: ['Milline mõis siin oli?', 'Mõisad ja nende saksakeelsed nimed', [25.2, 58.75], 6.9],
   vrakid: ['Mis laevad on merepõhjas?', 'Allveelaevad, sõjalaevad ja purjekad', [23.7, 59.15], 7.1], vabadussoda: ['Kus siin peeti lahinguid?', 'Vabadussõja paigad 1918–1920', [25.2, 58.75], 6.9],
@@ -50,8 +42,7 @@ const L = {
     const s = await p.screenshot(); await p.close(); return s;
   };
   await Promise.all(Object.entries(L).filter(([k]) => !valik.length || valik.includes(k)).map(async ([k, [h1, t, c]]) => {
-    const v = css.match(new RegExp(`\\.${k} \\{ --v: (#\\w+)`))[1], [a, j] = await Promise.all([pilt(k, 1000, 545), h1 && pilt(k, 1200, 630)]);
-    execFileSync('python3', ['-c', 'import sys,io;from PIL import Image;Image.open(io.BytesIO(sys.stdin.buffer.read())).convert("RGB").save(sys.argv[1],quality=78,method=6)', `${A}${k}/pilt.webp`], { input: a }); if (!h1) return console.log(k, 'ainult plaat');
+    const v = css.match(new RegExp(`\\.${k} \\{ --v: (#\\w+)`))[1], j = await pilt(k, 1200, 630);
     const p = await b.newPage({ viewport: { width: 1200, height: 630 } }), joonis = typeof c === 'function';
     await p.setContent(`${stiil}<style>body{width:1200px;height:630px;color:#fff;background:${v}}.i{position:absolute;inset:0;width:1200px;height:630px}.m{position:absolute;left:64px;top:54px;display:flex;align-items:center;gap:18px;font-size:36px;letter-spacing:-.035em;font-weight:800}.m i{font-style:normal;color:#ffd9bd}.m img{width:52px}.t{position:absolute;left:64px;top:232px;width:530px}h1{font-size:${h1.length > 27 ? 72 : 82}px;line-height:1;letter-spacing:-.04em;font-weight:800;text-wrap:balance}.t p{margin-top:26px;font-size:32px;line-height:1.25;width:440px;text-wrap:balance}.o{position:absolute;right:22px;bottom:16px;font-size:16px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.8);color:#17181a}</style>
 <img class="i" ${joonis ? 'style="left:260px"' : ''} src="data:image/png;base64,${j.toString('base64')}"><div class="i" style="background:linear-gradient(90deg,${v} ${joonis ? '46%' : '40%'},transparent ${joonis ? '60%' : '68%'})"></div><div class="m"><img src="${rebane}"><span>rebane<i>.tech</i></span></div><div class="t"><h1>${h1}</h1><p>${t}</p></div>${joonis ? '' : '<div class="o">© OpenStreetMap</div>'}`);
