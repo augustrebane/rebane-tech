@@ -6,7 +6,7 @@ Pärast seda: node tooriistad/avaandmed/jagamispildid.cjs --kastid, node tooriis
 Pilt on 1000 × 545, aga näha on ainult ülemine osa: alla umbes y = 235 tuleb teksti kast. Väikeses kastis paistab keskmine riba x = 290–710.
 Reegel: taust ja maastik lehe värvi toonides, peategelane kreemikas, valgus oranž või kollane. Pildid on joonistused, mitte andmed.
 """
-import json, math, os, random, re, sys
+import json, math, os, random, re, subprocess, sys
 
 AVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed')
 KREEM, VALGE, ORANZ, TULI, KOLLANE, OO = '#fff1dc', '#ffffff', '#ff9a5c', '#e0621c', '#ffd65c', '#0b0f2d'
@@ -248,6 +248,18 @@ def hanked(L):
     t += ring(362, 74, 26, '#3fae7c') + joon('M350 75l9 9 16-18', '#fff', 7)
     # luup
     return t + joon('M614 168l52 52', OO, 24, opacity='.3') + joon('M612 164l54 54', TULI, 20) + ring(570, 122, 54, '#dff1ff', opacity='.5') + ring(570, 122, 54, 'none', stroke=KREEM, stroke_width=13) + ring(570, 122, 47, 'none', stroke=L.t(.4), stroke_width=3) + joon('M538 112a34 34 0 0 1 22-22', '#fff', 7) + tekst('€', 572, 146, 66, L.t(.3))
+
+
+@pilt
+def palgakodu(L):
+    # kaks põhiplaani samas mõõtkavas, joonistab lehe enda kood
+    kood = open(os.path.join(AVA, 'palgakodu/leht.js'), encoding='utf-8').read()
+    kood = kood[kood.index('const kast = '):kood.index('/** Joonistab mõlemad korterid')]
+    s, plaanid = 36, json.loads(subprocess.run(['node', '-e', kood + "process.stdout.write(JSON.stringify([7.4, 29].map(A => { const p = plaan(A); return [p.W, p.H, p.T.map(([a, b, w, h, l, m]) => `<g transform=\"translate(${a} ${b})\"><rect x=\".05\" y=\".05\" width=\"${w - .1}\" height=\"${h - .1}\" fill=\"${PORAND[l]}\"/>${m}</g>`).join('')]; })))"], capture_output=True, text=True, check=True).stdout)
+    t = L.taevas('#141a4a', '#4a3a78', 240) + L.tahed(40, 200) + L.kuma(560, 130, 330, ORANZ, .5) + L.mets(214, '#241f55', h=(40, 78)) + kast(0, 212, 1000, 340, L.t(.35))
+    for (w, h, sisu), x, v in zip(plaanid, (318, 462), ('#7cc4ff', ORANZ)):
+        t += ovaal(x + w * s / 2, 214, w * s * .6, 9, OO, opacity='.4') + g(kast(-.16, -.16, round(w + .32, 3), round(h + .32, 3), v, .14), sisu, transform=f'translate({x} {n(212 - h * s)}) scale({s})')
+    return re.sub(r'\d+\.\d{3,}', lambda m: n(round(float(m[0]), 2)) if float(m[0]) > 9.9 else f'{float(m[0]):.3f}'.rstrip('0').rstrip('.'), t)
 
 
 if __name__ == '__main__':

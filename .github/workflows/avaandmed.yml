@@ -49,6 +49,13 @@ jobs:
         run: python3 tooriistad/avaandmed/uuenda.py "$OSA" "$RUNNER_TEMP/uus"
         env:
           OSA: ${{ github.event_name == 'schedule' && 'aeg' || inputs.osa || 'koik' }}
+      - name: Vaata, kas kõik töötab (halduse vigade ajalugu)
+        if: always() && steps.uuenda.outputs.osi != '0'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node tooriistad/avaandmed/valve.mjs "$RUNNER_TEMP/uus"
+        env:
+          UUENDUS: ${{ steps.uuenda.outcome }}
       - name: Avalda andmed
         if: github.ref == 'refs/heads/main' && steps.uuenda.outputs.osi != '0'
         run: |
