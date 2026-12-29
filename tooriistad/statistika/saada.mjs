@@ -35,8 +35,13 @@ async function kylastused() {
     { dateRanges: vahemik('13daysAgo', '7daysAgo'), metrics: m('activeUsers') },
     { dateRanges: vahemik('6daysAgo'), dimensions: m('pagePath'), metrics: m('screenPageViews'), orderBys: jarjest('screenPageViews'), limit: 100 },
     { dateRanges: vahemik('6daysAgo'), dimensions: m('sessionSource'), metrics: m('sessions'), orderBys: jarjest('sessions'), limit: 50 }] });
+  // Lisaread eraldi päringuna: kui see ei õnnestu, jäävad põhiarvud ikka alles
+  const lisa = await kysi(`https://analyticsdata.googleapis.com/v1beta/properties/${VARA}:batchRunReports`, { requests: [
+    { dateRanges: vahemik('6daysAgo'), dimensions: m('deviceCategory'), metrics: m('activeUsers'), orderBys: jarjest('activeUsers'), limit: 10 },
+    { dateRanges: vahemik('6daysAgo'), dimensions: m('countryId'), metrics: m('activeUsers'), orderBys: jarjest('activeUsers'), limit: 20 },
+    { dateRanges: vahemik('6daysAgo'), dimensions: m('landingPage'), metrics: m('sessions'), orderBys: jarjest('sessions'), limit: 20, dimensionFilter: { filter: { fieldName: 'sessionSource', stringFilter: { matchType: 'CONTAINS', value: 'google' } } } }] }).then(d => d.reports.map(r => (r.rows || []).map(x => [x.dimensionValues[0].value.slice(0, 200), +x.metricValues[0].value])), () => []);
   const read = i => (reports[i].rows || []).map(x => [x.dimensionValues?.[0]?.value ?? '', ...x.metricValues.map(v => +v.value)]), P = new Map(read(0)), [, inimesi = 0, aeg = 0, vaatamisi = 0] = read(1)[0] || [];
-  return { paevad: Array.from({ length: 14 }, (_, i) => kp(13 - i)).map(p => [p, P.get(p.replace(/-/g, '')) || 0]), inimesi, enne: read(2)[0]?.[1] || 0, vaatamisi, kestus: inimesi ? Math.round(aeg / inimesi) : 0, lehed: read(3).map(([l, n]) => [l.slice(0, 200), n]), allikad: read(4).map(([a, n]) => [a.slice(0, 80), n]) };
+  return { paevad: Array.from({ length: 14 }, (_, i) => kp(13 - i)).map(p => [p, P.get(p.replace(/-/g, '')) || 0]), inimesi, enne: read(2)[0]?.[1] || 0, vaatamisi, kestus: inimesi ? Math.round(aeg / inimesi) : 0, lehed: read(3).map(([l, n]) => [l.slice(0, 200), n]), allikad: read(4).map(([a, n]) => [a.slice(0, 80), n]), ...(lisa.length ? { seadmed: lisa[0], riigid: lisa[1], googlest: lisa[2] } : {}) };
 }
 /** Search Console: 28 viimast päeva, mille andmed on valmis (Google hilineb kaks kuni kolm päeva), ja võrdluseks eelmised 28. */
 async function otsing() {
