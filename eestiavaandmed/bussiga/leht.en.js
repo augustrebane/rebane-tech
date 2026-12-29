@@ -63,7 +63,7 @@ function joonistaTee() {
 }
 function kaardile(raami) {
   if (!m) return; const k = tulemus.k; allikas(m, 'peatused', FC(tulemus.T.map(r => punkt(S.P[r.p][0], S.P[r.p][1], { p: r.p, m: r.min })))); koduM?.remove(); koduM = mark(m, k.x, k.y, { ikoon: k.naide ? 'buss' : 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); joonistaTee();
-  if (raami) { const L = tulemus.T.filter(r => r.min <= Math.max(60, lubatud)).map(r => [S.P[r.p][0], S.P[r.p][1]]); mahutaKohad(m, L.length > 3 ? [...L, [k.x, k.y]] : [[k.x - 4000, k.y - 4000], [k.x + 4000, k.y + 4000]], { maxZoom: 12 }); }
+  if (raami) { const L = tulemus.T.filter(r => r.min <= Math.max(60, lubatud)).map(r => [S.P[r.p][0], S.P[r.p][1]]); mahutaKohad(m, L.length > 3 ? [...L, [k.x, k.y]] : [[k.x - 4000, k.y - 4000], [k.x + 4000, k.y + 4000]], { maxZoom: 12, padding: varu(64) }); }
 }
 function joonista() {
   reljeef(m, '../yhis/reljeef-oo.webp', { kuni: [9.5, 11.5] }); const N = nimedeAlla(m), px = km => ['interpolate', ['exponential', 2], ['zoom'], 6, km * .795, 11, km * 25.4], varv = ['step', ['get', 'm'], VARV[0][1], ...VARV.slice(0, -1).flatMap(([a], i) => [a + 1, VARV[i + 1][1]])];

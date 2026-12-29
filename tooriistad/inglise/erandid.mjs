@@ -573,7 +573,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
   [AVA + 'joulud/leht.js']: [
     ["`${a}. aastal oli jõululaupäeval lund ${V.length === L.length ? `kõigis ${L.length} ilmajaamas` : `${V.length} ilmajaamas ${L.length}-st`}. Kõige paksem oli lumi ${P.n} jaamas: ${cm(lund(P, a))}.` : `${a}. aastal ei olnud jõululaupäeval lund üheski ilmajaamas.`", "`On Christmas Eve ${a} there was snow at ${V.length === L.length ? `all ${L.length} weather stations` : `${V.length} of ${L.length} weather stations`}. It was deepest at ${P.n}: ${cm(lund(P, a))}.` : `On Christmas Eve ${a} there was no snow at any weather station.`"],
     ["`Jõulud olid valged ${n} aastal ${M}-st`", "`Christmas was white in ${n} of ${M} years`"],
-    ["`Nii mõõtis ${j.n} ilmajaam, ${A0}–${A1}.` : `Nii mõõtis lähim ilmajaam ${j.n}, mis on ${vm(d)} kaugusel.`", "`Measured at the ${j.n} weather station, ${A0}–${A1}.` : `Measured at the nearest weather station, ${j.n}, ${vm(d)} away.`"],
+    ["`Nii mõõtis ${j.n} ilmajaam aastatel ${A0}–${A1}.` : `Nii mõõtis aastatel ${A0}–${A1} lähim ilmajaam ${j.n}, mis on ${vm(d)} kaugusel.`", "`Measured at the ${j.n} weather station, ${A0}–${A1}.` : `Measured ${A0}–${A1} at the nearest weather station, ${j.n}, ${vm(d)} away.`"],
     ["cm(v) + ' lund'", "cm(v) + ' of snow'"],
     ["${valgeid(j, A0, pool)} aastal ${pool - A0 + 1}-st", "${valgeid(j, A0, pool)} of ${pool - A0 + 1} years"],
     ["${valgeid(j, pool + 1, A1)} aastal ${A1 - pool}-st", "${valgeid(j, pool + 1, A1)} of ${A1 - pool} years"],
