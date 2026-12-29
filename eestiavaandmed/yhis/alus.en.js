@@ -73,8 +73,8 @@ const fookusesse = () => { const e = $('pealkiri'); if (e && !document.querySele
 document.addEventListener('click', e => { if (e.detail === 0 && e.target.closest?.('.sisu button')) setTimeout(() => { if (document.activeElement === document.body) fookusesse(); }, 60); });
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
 function otsing(inp, ul, otsi, vali, algus) {
-  // Otsingu lõpus on alati rebane (avalehele); täidetud otsingus on selle ees tühjendamise nupp
-  inp.insertAdjacentHTML('afterend', '<a class="reb" href="/en.html" aria-label="rebane.tech" title="rebane.tech"><img src="/favicon.svg" alt="" width="30" height="30"></a><button type="button" class="tyhjaks" aria-label="Clear search" title="Clear search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>');
+  // Täidetud otsingu lõpus on ainult tühjendamise nupp; tagasi viib nupp riba alguses
+  inp.insertAdjacentHTML('afterend', '<button type="button" class="tyhjaks" aria-label="Clear search" title="Clear search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>');
   const kuulda = document.createElement('p'); kuulda.className = 'peidus'; kuulda.setAttribute('role', 'status'); inp.parentNode.after(kuulda);
   let L = [], k = 0, viimane = inp.value, jrk = 0, aeg, leitud = '', kohe = false;
   const kast = inp.parentNode, lahti = () => !ul.hidden, kinni = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };

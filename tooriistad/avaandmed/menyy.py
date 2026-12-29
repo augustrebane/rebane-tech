@@ -138,6 +138,10 @@ if s != vana:
 # Pikad sõnad võivad kitsas telefonis poolituda; inglise vaste on sõnastikus sama kujuga
 POOLITUS = {n: n.replace(a, a + '&shy;') for n, a in (('Nakkushaigused', 'Nakkus'), ('Sünnitushaiglad', 'Sünnitus'), ('Puugihaigused', 'Puugi'), ('Operatsioonid', 'Operat'), ('Kooliõpilaste uni', 'Kooli'), ('Vabadussõda', 'Vabadus'))}
 KEEL = '<a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>'
+# Otsinguriba algus: nool ja rebane on üks suur nupp, mis viib tagasi selle teema juurde, kus leht esilehel on. Avalehele viib rebane lehe lõpus (.kodumark)
+TEEMA = {k: t for t, sisu in re.findall(r'<section class="ryhm teema"[^>]* id="(\w+)"(.*?)</section>', s, re.S) for k in re.findall(r'<a href="(\w+)/"', sisu)}
+assert set(TEEMA) == set(KORD), f'lehel puudub teema: {set(KORD) ^ set(TEEMA)}'
+TAGASI = '<a class="teemale" href="../#{}" aria-label="Tagasi teemade juurde" title="Tagasi teemade juurde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img src="/favicon.svg" alt="" width="30" height="30"></a>'
 for k, nimi, _ in LEHED:
     tee = os.path.join(SIIN, k, 'index.html')
     if not os.path.exists(tee):
@@ -146,6 +150,9 @@ for k, nimi, _ in LEHED:
     s = vana = open(tee, encoding='utf-8').read()
     teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{POOLITUS.get(n, n)}</a>' for a, n, p in (KORD[x] for x in SEOTUD[k])) + KOIK
     s = re.sub(r'(<nav class="teised"[^>]*><h2>[^<]*</h2><div>).*?(</div>)', lambda m: m[1] + teised + m[2], s, flags=re.S)
+    s, n = re.subn(r'(<div class="otsi klaas[^>]*>)<a .*?</a>', lambda m: m[1] + TAGASI.format(TEEMA[k]), s, count=1, flags=re.S)
+    assert n, f'otsinguriba puudub: {k}'
+    s = re.sub(r'<a class="reb" href="/".*?</a>', '', s, flags=re.S)
     s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
     if s != vana:
         open(tee, 'w', encoding='utf-8').write(s)
