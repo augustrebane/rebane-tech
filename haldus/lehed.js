@@ -10,6 +10,8 @@ const LEHED = [
   { nimi: 'Omaniku lehed', r: [['projektid', 'Projektide töölaud', '/projektid/'], ['sisselogimine', 'Sisselogimine', '/sisselogimine/']] },
   { nimi: 'Abilehed', r: [['privaatsus', 'Privaatsus', '/privaatsus/'], ['mangupriv', 'Mängu privaatsus', '/taevaraud/privaatsus/']] },
 ];
+/** Avaandmete lehed samades rühmades nagu avaandmete esilehel. */
+const TEEMAD = [['Sinu kodukoht', 'kodu vanad tulevik majad paike fotod maasees maapind vaade koolitee loomad vesi kula'], ['Ajalugu ja lood', 'vanapilt muistne moisad ajaleht nimed raudteed vabadussoda vrakid tuletornid varinad'], ['Taevas ja ilm', 'virmalised kosmos oo aike synnipaev'], ['Meri ja loodus', 'meri matk laevad linnud suplus saared parand'], ['Veel kasulikku', 'rahvastik elekter laadimine eksam hanked']];
 const KOIK = LEHED.flatMap(g => g.r), SULETAVAD = LEHED.filter(g => g.kinni).flatMap(g => g.r);
 /** Aadress tavaliseks nimeks; inglise leht saab lisa „(EN)“. */
 const lehenimi = l => { const t = String(l || '').replace(/(index|en)\.html$/, ''), r = KOIK.find(x => x[2] === t); return (r ? r[1] : t.replace(/^\/|\/$/g, '') || 'Avaleht') + (/\ben\.html$/.test(l) ? ' (EN)' : ''); };
