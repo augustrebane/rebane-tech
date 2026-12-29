@@ -72,3 +72,9 @@ EMODnet Bathymetry
 NASA Black Marble
 ^kaardid portreed$
 ^tutvustus klaas inimeselugu$
+Tartu linn
+Narva linn
+Pärnu linn
+Rae vald
+Viimsi vald
+Loksa linn
