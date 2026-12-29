@@ -59,7 +59,7 @@ function kohaRida() {
   e.innerHTML = `<b>${esc(siin.t)}</b><p>${n ? `Within 10 km of here this bird was recorded ${n === 1 ? 'once' : nf(n) + ' times'} in 2010–2026.` : 'This bird has not been recorded within 10 km of here. It may well visit, but nobody has reported it.'}</p><p class="mut">${N.length === LINNUD.length ? 'All the birds on this page have been seen near here.' : N.length ? `Of these ${LINNUD.length} birds, ${N.length} have been seen here. Missing: ${puudu.map(q => q.n.toLowerCase()).join(', ')}.` : ''}</p>`;
 }
 const praeguLause = () => { const o = olek(L, TANA), kp1 = sona(TANA, KUUL); if (L.praegu) return `Now, on ${kp1}, ${L.praegu(TANA)}.`; if (o === 'eemal') { const n = ootel(L); return `Now, on ${kp1}, it is ${kus(L, TANA)}. The first ones can be expected ${n > 20 ? `in about ${Math.round(n / 7)} weeks` : n > 1 ? `in about ${n} days` : 'as soon as tomorrow'}.`; } return `Now, on ${kp1}, ${o === 'siin' ? `it is ${L.siin || 'in Estonia'}` : o === 'saabub' ? 'is its arrival time' : 'is its departure time'}.`; };
-const rasi = () => history.replaceState(null, '', '#' + encodeURIComponent([siin?.t || '', siin ? Math.round(siin.x) : '', siin ? Math.round(siin.y) : '', L.l.replace(' ', '_'), D].join('|')));
+const rasi = () => ajalukku('#' + encodeURIComponent([siin?.t || '', siin ? Math.round(siin.x) : '', siin ? Math.round(siin.y) : '', L.l.replace(' ', '_'), D].join('|')));
 /** Valib linnu. `keri`: too tema nupp nähtavale. */
 function lind(q, { keri = true } = {}) {
   L = q; punktid = kohad(L.l); laePuhver(); $('vastus0').innerHTML = `<p class="suur">${L.n} ${L.s}<small>${praeguLause()}${L.lisa ? ' ' + L.lisa : ''}</small></p>`; if ($('triip')) triip($('triip'), L.l); graafik(); naita(); kohaRida();
@@ -83,7 +83,7 @@ const laeAndmed = async () => { try { A = await hangi('linnud.json', 20000); lah
 
 (async () => {
   $('info').innerHTML = `<div id="linnuriba" role="group" aria-label="Pick a bird">${LINNUD.map((q, i) => `<button type="button" data-l="${i}">${q.n}</button>`).join('')}</div><div id="vastus0" aria-live="polite"></div><div id="valik"></div><div id="koht" class="rohk" hidden></div><h2>When is it noticed?</h2><div id="graafik"></div><p class="mut">The higher the line, the more often it has been recorded compared with other birds. <span id="kaardil"></span></p><div id="praegu"></div><h2>The birds’ year</h2><div id="kalender"></div>`;
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }); const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }, () => { siin = null; nool?.remove(); kohaRida(); if (!m) return; if (m.getSource('ring')) allikas(m, 'ring', FC([])); margid(); m.fitBounds([[21.7, 57.5], [28.2, 59.75]], { padding: varu(8), duration: rahulik.matches ? 0 : 700 }); }); const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
   const [t, x, y, l, d] = decodeURIComponent(location.hash.slice(1)).split('|'); let koht0; if (+x && +y) { koht0 = { t: t || 'Place on the map', x: +x, y: +y }; kirjuta(koht0.t); } else meenuta(k => { koht0 = k; kirjuta(k.t); });
   const algLind = LINNUD.find(q => q.l.replace(' ', '_') === l), algPaev = +d >= 1 && +d <= 365 ? Math.round(+d) : 0; if (algPaev) D = algPaev; else if (algLind) D = tipp(algLind);
   await laeAndmed();

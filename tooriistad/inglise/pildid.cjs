@@ -15,6 +15,10 @@ const L = {
   laevad: ['What ship is that?', 'Ships around Estonia right now'], virmalised: ['Northern lights tonight?', 'The answer for your own place'], oo: ['How dark is it above your home?', 'Find the nearest place to see the Milky Way'],
   aike: ['Where did lightning strike?', 'Watch thunder cross Estonia'], kosmos: ['What did Estonia look like that day?', 'A satellite picture of every day since 2000'], linnud: ['When do the birds return?', 'The map shows when each one arrives'],
   eksam: ['Where do people pass the test?', 'Driving tests by office and school'], hanked: ['Which tender suits me?', 'Open public tenders in Estonia'],
+  muistne: ['Who lived here before us?', 'Hillforts, stone graves and Stone Age villages'], moisad: ['Which manor was here?', 'Manors and their old German names'], vrakid: ['Which ships lie on the seabed?', 'Submarines, warships and sailing ships'],
+  vabadussoda: ['Where were battles fought?', 'War of Independence sites 1918–1920'], tuletornid: ['Which lighthouse is nearest?', 'How old and how tall it is'], varinad: ['When did Estonia shake?', 'Earthquakes and meteorite craters'],
+  raudteed: ['Where did trains once run?', 'Lost lines, stations and bridges'], vanapilt: ['What did this place look like?', 'An old photo and the same place now'], nimed: ['How many share your name?', 'Where they live and how old they are'],
+  ajaleht: ['What was in the paper that day?', 'Pick a day and open an old newspaper'],
 };
 (async () => {
   const b = await chromium.launch(), font = D(R + 'font/bricolage.woff2'), rebane = D(R + 'favicon.svg');

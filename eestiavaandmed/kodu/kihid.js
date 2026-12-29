@@ -18,7 +18,7 @@ const liiniMark = g => `<i class="liin" style="--c:${LIINID[g.liik][1]};--o:${LI
 const liiniPeatus = s => LI.nimed[LI.P[s.l.p[s.k]][2]];
 function liinideOsa(r) {
   if (r.liinid === null) return '<h2>Liinid</h2><p class="mut">Liinide andmeid ei saanud praegu laadida.</p>'; if (!r.liinid) return '<h2>Liinid</h2><p class="mut">Laen liine …</p>'; if (!r.liinid.length) return ''; const L = r.liinid;
-  return `<h2>Liinid ja kuhu need sõidavad</h2><ul class="kohad liinid">${L.slice(0, liine).map(g => { const [a, b] = tihedus(g.S[0].t); return `<li><button type="button" data-liin="${esc(g.k)}">${liiniMark(g)}<span>${g.S.slice(0, 2).map(s => `<b>→ ${esc(s.siht)}</b>`).join('')}<small>${esc(liiniPeatus(g.S[0]))}, ${vm(g.d)}</small></span><u><strong>${a}</strong>${b}</u></button></li>`; }).join('')}</ul>${L.length > liine ? `<button type="button" class="nupp vaikne laius" data-liine>Näita veel, kokku ${mitu(L.length, 'liin', 'liini')}</button>` : ''}`;
+  return `<h2>Liinid ja kuhu need sõidavad</h2><ul class="kohad liinid">${L.slice(0, liine).map(g => { const [a, b] = tihedus(g.S[0].t); return `<li><button type="button" data-liin="${esc(g.k)}">${liiniMark(g)}<span>${g.S.slice(0, 2).map(s => `<b>→ ${esc(s.siht)}</b>`).join('')}<small>${esc(liiniPeatus(g.S.find(s => s.d === g.d)))}, ${vm(g.d)}</small></span><u><strong>${a}</strong>${b}</u></button></li>`; }).join('')}</ul>${L.length > liine ? `<button type="button" class="nupp vaikne laius" data-liine>Näita veel, kokku ${mitu(L.length, 'liin', 'liini')}</button>` : ''}`;
 }
 /** Üks liin: millal sõidab ja kuhu jõuab. */
 function liiniVaade(r) {

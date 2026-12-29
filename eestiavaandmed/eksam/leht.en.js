@@ -9,16 +9,16 @@ function joonista() {
   $('teed').innerHTML = B.map(x => { const p = x.ok / x.n * 78; return `<button type="button" data-b="${esc(x.b)}" aria-pressed="${x.b === buroo}"><em>${esc(x.b)}</em><span class="soit ${x.n < 20 ? 'vahe' : ''}"><s style="width:${p}%"></s>${p > 14 ? `<span style="position:absolute;left:${p}%;top:0">${car}</span>` : ''}<u style="left:${p}%">${pct(x.ok / x.n)} <small>${nf(x.n)}</small></u></span></button>`; }).join('');
   const koik = summa(x => x.b === buroo), me = summa(x => x.b === buroo && (!kool || x.k === kool)), f = me.n - me.ok;
   $('vigadeh').textContent = buroo + ': why tests are failed';
-  $('kokkuv').textContent = (kool ? kool + ': ' : '') + `${nf(me.n)} tests, passed ${pct(me.ok / me.n)}.` + (kool ? ` The office average is ${pct(koik.ok / koik.n)}.` : '') + (me.n < 20 ? ' There are few tests, so the percentage may be random.' : '');
+  const arv = (nimi, v) => `<div><dt>${nimi}</dt><dd><b>${v}</b></dd></div>`; $('kokkuv').innerHTML = arv('Passed', pct(me.ok / me.n)) + arv('Tests', nf(me.n)) + (kool ? arv('Office average', pct(koik.ok / koik.n)) : ''); $('vahe').hidden = me.n >= 20;
   const rida = (n, v, w, i) => `<div class="lahter"><p class="pea"><span>${esc(n)}</span><span>${v}</span></p><div class="riba"><s style="width:${w}%"></s>${i ? `<i style="left:${i}%"></i>` : ''}</div></div>`;
   $('vead').innerHTML = f ? Object.entries(me.v).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, n]) => rida(VEAD[k] || k, `<b>${pct(n / f)}</b>`, n / f * 100)).join('') + '<p class="mut">Share of failed tests. One test can have several reasons.</p>' : '<p>There are no failed tests here.</p>';
   $('koolid').innerHTML = D.filter(x => x.b === buroo && x.k && x.n >= 20).sort((a, b) => b.n - a.n).slice(0, 14).map(x => rida(x.k, `<b>${pct(x.ok / x.n)}</b> (${nf(x.n)})`, x.ok / x.n * 100, koik.ok / koik.n * 100)).join('') || '<p>No driving school has 20 tests here.</p>';
 }
 const kuu = s => new Date(s + '-15').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 andmed('eksam').then(a => {
-  D = a.read; $('periood').textContent = `Category B driving tests, ${kuu(a.alates)} to ${kuu(a.kuni)}. The numbers count tests, not people: one person can appear several times. The small number after the percentage is the number of tests.`; $('seis').textContent = `Updated ${kp(a.seis)}.`;
+  D = a.read; $('periood').textContent = `Category B driving tests, ${kuu(a.alates)} to ${kuu(a.kuni)}.`; $('seis').textContent = `Updated ${kp(a.seis)}.`;
   $('kool').innerHTML = '<option value="">All driving schools</option>' + [...new Set(D.map(x => x.k).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'et')).map(k => `<option>${esc(k)}</option>`).join('');
   $('kool').onchange = e => { kool = e.target.value; joonista(); };
-  $('teed').onclick = e => { const b = e.target.closest('button'); if (b) { buroo = b.dataset.b; joonista(); [...$('teed').children].find(x => x.dataset.b === buroo)?.focus({ preventScroll: true }); } };
+  $('teed').onclick = e => { const b = e.target.closest('button'); if (b) { buroo = b.dataset.b; joonista(); [...$('teed').children].find(x => x.dataset.b === buroo)?.focus({ preventScroll: true }); const v = $('vigadeh'); if (v.getBoundingClientRect().top > innerHeight - 160) v.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); /* telefonis on vastus nimekirja all */ } };
   joonista();
-}).catch(e => viga($('teed'), e));
+}).catch(e => { for (const x of document.querySelectorAll('.kaks, .pais .rida, .seletus')) x.hidden = true; viga($('teed'), e); });

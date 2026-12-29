@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logi sisse | rebane.tech</title>
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0f2d"><meta name="haldus" content="1">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/font/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Omaniku sisselogimine halduse ja projektide töölaua jaoks. Kes on omanik, otsustab andmebaas (haldus/database.rules.json), mitte see leht. -->
+<style>
+@font-face{font-family:Bricolage;src:url(/font/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--aar:max(20px,5vw,calc(50vw - 520px))}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:#151a3f}
+body{position:relative;display:flex;flex-direction:column;min-height:100dvh;margin:0;padding:max(14px,env(safe-area-inset-top)) var(--aar) 0;color:#f3f6ff;background:linear-gradient(#0b0f2d,#232356 58%,#51407a);font:450 1.0625rem/1.45 Bricolage,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:absolute;inset:0;background:radial-gradient(1.2px 1.2px at 22px 34px,#fff,transparent),radial-gradient(1px 1px at 128px 92px,rgba(255,255,255,.8),transparent),radial-gradient(1.5px 1.5px at 214px 26px,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 290px 140px,rgba(255,255,255,.7),transparent);background-size:340px 190px;-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
+body>*{position:relative}h1,p{margin:0}svg{display:block;flex:none}
+:focus-visible{outline:3px solid #8ec5ff;outline-offset:3px}
+.mark{align-self:flex-start;display:flex;align-items:center;gap:9px;min-height:48px;color:inherit;text-decoration:none;font-size:1.375rem;font-weight:800;letter-spacing:-.035em}.mark i{font-style:normal;color:#ff9a5c}
+main{z-index:1;margin:auto 0;padding:28px 0 min(62vw,320px);max-width:440px}
+h1{font-size:clamp(2.75rem,8vw,4.5rem);line-height:.95;font-weight:800;letter-spacing:-.045em}#jutt{margin-top:14px;font-size:1.125rem;color:#cdd5ee;text-wrap:pretty}
+.google{display:inline-flex;align-items:center;gap:12px;min-height:54px;margin-top:24px;padding:0 24px 0 16px;border:0;border-radius:99px;color:#1a2148;background:#fff;box-shadow:0 10px 30px rgba(3,6,22,.4);font:650 1.0625rem/1.2 Bricolage,system-ui,sans-serif;cursor:pointer;transition:translate .2s,box-shadow .3s;-webkit-tap-highlight-color:transparent}.google svg{width:22px;height:22px}.google:disabled{opacity:.65;cursor:default}.google:active{translate:0 1px}
+#vale{margin-top:18px;padding:14px 18px;border-radius:22px;background:rgba(16,22,58,.86);box-shadow:inset 0 0 0 1px rgba(255,180,171,.45)}
+#valik{display:grid;gap:10px;margin-top:22px}#valik a{display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 18px;border-radius:22px;color:inherit;text-decoration:none;background:rgba(16,22,58,.86);box-shadow:inset 0 0 0 1px rgba(223,230,245,.16),0 10px 30px rgba(3,6,22,.4);transition:box-shadow .3s}#valik svg{width:26px;height:26px;fill:none;stroke:#ff9a5c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#valik b{display:block;font-size:1.125rem;font-weight:750;letter-spacing:-.02em}#valik small{font-size:.9375rem;color:#cdd5ee}#valik a>svg:last-child{width:20px;height:20px;margin-left:auto;stroke:#c3cdea}
+#valja{justify-self:start;min-height:44px;padding:0 4px;border:0;background:none;color:#cdd5ee;font:600 .9375rem Bricolage,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.reb{position:absolute;right:max(5vw,calc(50vw - 540px));bottom:clamp(20px,2.6vw,38px);width:auto;height:min(54vw,420px)}.maa{position:absolute;left:0;right:0;bottom:0;height:clamp(46px,6vw,84px);background:#151a3f;border-radius:58% 42% 0 0/100% 74% 0 0}
+@media(hover:hover){.google:hover{box-shadow:0 0 0 3px rgba(255,138,69,.55),0 10px 30px rgba(3,6,22,.4)}#valik a:hover{box-shadow:inset 0 0 0 1px #ff8a45,0 8px 22px -8px rgba(255,138,69,.6)}}
+@media(min-width:900px){main{padding-bottom:120px}}
+@media(max-height:560px) and (max-width:899px){.reb{height:min(34vw,150px)}main{padding-bottom:170px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<span class="maa"></span><img class="reb" src="/eestiavaandmed/yhis/rebane.webp" width="660" height="655" alt="">
+<a class="mark" href="/" aria-label="rebane.tech, avaleht"><img src="/favicon.svg" width="30" height="30" alt=""><span>rebane<i>.tech</i></span></a>
+<main><h1 id="pealkiri">Logi sisse</h1><p id="jutt" role="status">Laen …</p>
+<button type="button" class="google" id="sisse" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M45 24.500c0-1.600-.1-2.700-.4-4H24v7.300h12c-.2 2-1.500 4.900-4.400 6.900l6.700 5.200c4.200-3.800 6.700-9.300 6.700-15.400z"/><path fill="#34a853" d="M24 46c5.900 0 10.900-2 14.500-5.300l-6.900-5.300c-1.900 1.300-4.300 2.200-7.600 2.200-5.800 0-10.700-3.800-12.500-9.100l-7 5.400C8.100 41.100 15.500 46 24 46z"/><path fill="#fbbc05" d="M11.500 28.400A13.600 13.600 0 0 1 11.500 19.600l-7-5.500a22 22 0 0 0 0 19.800z"/><path fill="#ea4335" d="M24 10.400c4.100 0 6.900 1.800 8.500 3.300l6.200-6C34.900 4.100 29.900 2 24 2 15.500 2 8.100 6.900 4.500 14.100l7 5.500c1.800-5.300 6.700-9.200 12.500-9.200z"/></svg><span>Logi sisse Google’iga</span></button>
+<p id="vale" role="alert" hidden></p>
+<div id="valik" hidden>
+<a href="/haldus/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/></svg><span><b>Haldus</b><small>Külastajate teated ja uuendused</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="/projektid/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="9" rx="2"/><rect x="13" y="4" width="7" height="5" rx="2"/><rect x="4" y="15" width="7" height="5" rx="2"/><rect x="13" y="11" width="7" height="9" rx="2"/></svg><span><b>Projektid</b><small>Projektide töölaud</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<button type="button" id="valja">Logi välja</button></div></main>
+<script src="/projektid/seaded.js?v=fa5e2aba"></script><script src="/tagasiside/seaded.js?v=898c3235"></script><script src="leht.js?v=02fa8385"></script>
+</body>
+</html>

@@ -21,7 +21,7 @@ function kuu(aeg, la, lo) {
 }
 /** Kohalik täheaeg kraadides. */
 const tahetund = (aeg, lo) => (((18.697374558 + 24.06570982441908 * (aeg - Date.UTC(2000, 0, 1, 12)) / 864e5) * 15 + lo) % 360 + 360) % 360;
-const kuuNimi = k => k.osa > .97 ? 'full moon' : k.osa < .03 ? 'waxing crescent' : k.osa > .56 ? (k.kasvab ? 'almost full, waxing moon' : 'waning, still large moon') : k.osa > .44 ? 'poolkuu' : k.kasvab ? 'thin waxing moon' : 'thin waning moon';
+const kuuNimi = k => k.osa > .97 ? 'full moon' : k.osa < .03 ? 'new moon' : k.osa > .56 ? (k.kasvab ? 'almost full, waxing moon' : 'waning, still large moon') : k.osa > .44 ? 'poolkuu' : k.kasvab ? 'thin waxing moon' : 'thin waning moon';
 
 /** Lähim öö alates ajast `t`, kui päike on allpool kõrgust `piir`: { algus, lopp }. Kui 24 tunni jooksul nii pimedaks ei lähe, siis null. */
 function pimeAeg(t, la, lo, piir) {
@@ -31,6 +31,8 @@ function pimeAeg(t, la, lo, piir) {
 }
 /** Järgmine kuupäev, mil läheb jälle pimedaks (suvel). */
 const pimedusTuleb = (t, la, lo, piir) => { for (let i = 0; i < 200; i++) { const p = pimeAeg(t + i * 864e5, la, lo, piir); if (p && p.lopp - p.algus > TUND) return p; } return null; };
+/** Päikese tõus ja loojang ümber keskpäeva `t`: serv on silmapiiril (−0,833°). */
+const paevOn = (t, la, lo) => { const a = pimeAeg(t - 864e5, la, lo, -.833), b = pimeAeg(t, la, lo, -.833); return a && b ? { tous: a.lopp, loojang: b.algus, pikkus: b.algus - a.lopp } : null; };
 /** Millal kuu ajavahemikus tõuseb ja loojub: [{ t, touseb }]. */
 const kuuMuutus = (a, b, la, lo) => { const M = [], f = t => kuu(t, la, lo).korgus + .6 > 0; for (let t = a; t < b; t += 6e5) if (f(t) !== f(t + 6e5)) M.push({ t: t + 3e5, touseb: f(t + 6e5) }); return M; };
 

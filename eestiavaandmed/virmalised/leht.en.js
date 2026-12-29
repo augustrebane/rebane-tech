@@ -2,38 +2,11 @@
 // Kas täna näeb virmalisi: NOAA virmaliste ovaal ja Kp prognoos, pilved Open-Meteost, päike ja kuu arvutatakse siin
 const KOHAD = [['Tallinn', 24.75, 59.43], ['Paldiski', 24.05, 59.35], ['Käsmu', 25.92, 59.6], ['Rakvere', 26.36, 59.35], ['Kunda', 26.54, 59.5], ['Jõhvi', 27.42, 59.36], ['Narva', 28.19, 59.38], ['Iisaku', 27.31, 59.1], ['Mustvee', 26.94, 58.85], ['Haapsalu', 23.54, 58.94], ['Nõva', 23.68, 59.22], ['Rapla', 24.79, 59.01], ['Märjamaa', 24.43, 58.9], ['Paide', 25.56, 58.89], ['Aegviidu', 25.61, 59.28], ['Väike-Maarja', 26.25, 59.13], ['Jõgeva', 26.39, 58.75], ['Põltsamaa', 25.97, 58.65], ['Vändra', 25.04, 58.65], ['Virtsu', 23.51, 58.57], ['Pärnu', 24.5, 58.39], ['Häädemeeste', 24.5, 58.09], ['Viljandi', 25.6, 58.36], ['Kilingi-Nõmme', 24.96, 58.15], ['Tõrva', 25.93, 58], ['Tartu', 26.72, 58.38], ['Kallaste', 27.16, 58.66], ['Räpina', 27.46, 58.1], ['Otepää', 26.5, 58.06], ['Valga', 26.05, 57.78], ['Võru', 27, 57.84], ['Värska', 27.64, 57.96], ['Kärdla', 22.75, 59], ['Ristna', 22.06, 58.94], ['Orissaare', 23.08, 58.56], ['Kihelkonna', 22.03, 58.36], ['Kuressaare', 22.49, 58.25], ['Sõrve', 22.06, 57.91], ['Ruhnu', 23.25, 57.8]];
 const NAIDE = { t: 'Käsmu', x: 609000, y: 6608800, naide: true }, VASTUS = [['ei', 'No'], ['voib', 'Maybe'], ['jah', 'Yes']], TUGEVUS = ['The aurora stays far in the north', 'The aurora is weak', 'The aurora is visible to the eye', 'The aurora is strong'], VASTU = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-let m, siin, nool, selgeM, oma = false, kirjuta = () => {}, riba, OVAAL, KP, W, W0, OOD = [], valitud = 0, tund = 0, laeb = true, nr = 0;
-const hash = () => { if (oma) history.replaceState(null, '', '#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y)].join('|'))); };
+let m, siin, nool, selgeM, oma = false, kirjuta = () => {}, riba, W, W0, OOD = [], valitud = 0, tund = 0, laeb = true, nr = 0;
+const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y)].join('|'))); };
 const pikk = k => k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y);
 
-/* Andmed. Iga allikas võib eraldi puududa, vastus tehakse sellest, mis on */
-const NOAA = 'https://services.swpc.noaa.gov/';
-async function laeRiba() {
-  const [o, k] = await Promise.allSettled([hangi(NOAA + 'json/ovation_aurora_latest.json', 20000), hangi(NOAA + 'products/noaa-planetary-k-index-forecast.json', 15000)]);
-  OVAAL = o.value?.coordinates ? { t: Date.parse(o.value['Forecast Time']), V: ribaNoaa(o.value) } : null; KP = k.value?.length ? k.value.map(r => ({ t: Date.parse((r.time_tag ?? r[0]).replace(' ', 'T') + 'Z'), kp: +(r.kp ?? r[1]) })).filter(r => r.t && isFinite(r.kp)) : null; if (!KP?.length) KP = null;
-  if (KP && [0, 6, 12, 18].some(h => kpAjal(Date.now() + h * TUND) === null)) await tekstist();
-}
-/** Pärast südaööd (UTC) jääb NOAA tabelisse kuni ööpäevane auk, siis täidame selle NOAA tekstilise kolme päeva prognoosiga. */
-async function tekstist() {
-  try {
-    const r = await fetch(NOAA + 'text/3-day-forecast.txt', { signal: AbortSignal.timeout(12000) }); if (!r.ok) return; const s = await r.text(), v = s.match(/:Issued: (\d{4}) (\w{3})/), p = s.match(/\n\s+(\w{3}) +(\d\d?) +\w{3} +\d\d? +\w{3} +\d\d?\s*\n(?=00-03UT)/); if (!v || !p) return;
-    const t0 = Date.parse(`${p[1]} ${p[2]} ${+v[1] + (v[2] === 'Dec' && p[1] === 'Jan')} 00:00 UTC`), uued = []; for (const [, h, rida] of s.matchAll(/\n(\d\d)-\d\dUT(.*)/g)) (rida.match(/\d\.\d\d/g) || []).slice(0, 3).forEach((kp, i) => uued.push({ t: t0 + (i * 24 + +h) * TUND, kp: +kp }));
-    KP = [...KP, ...uued.filter(u => u.t && !KP.some(k => k.t === u.t))].sort((a, b) => a.t - b.t);
-  } catch (e) { console.warn(e.message); }
-}
-const kpAjal = t => { const r = KP?.findLast(k => k.t <= t); return r && t - r.t < 3 * TUND ? r.kp : null; };
-const ribad = new Map(), ribaAjal = t => { const k = Math.round(t / TUND); if (!ribad.has(k)) { const kp = kpAjal(t); ribad.set(k, OVAAL && Math.abs(t - OVAAL.t) <= TUND ? OVAAL.V : kp === null ? null : ribaKp(kp, t)); } return ribad.get(k); };
-
-/* Kolm ööd: iga tunni kohta virmaliste tugevus, pilved ja päikese kõrgus selles kohas */
-function arvuta() {
-  const [lo, la] = pikk(siin), K = vaateKaal(lo, la); OOD = []; let t = Date.now(); ribad.clear();
-  for (let i = 0; i < 3; i++) {
-    let D = pimeAeg(t, la, lo, -9); if (D && i === 0 && D.lopp - t < 27e5) D = pimeAeg(D.lopp + TUND, la, lo, -9);
-    if (!D) { let k = Math.floor(t / TUND) * TUND, p = k; for (let x = k; x < k + 24 * TUND; x += TUND) if (paike(x, la, lo).korgus < paike(p, la, lo).korgus) p = x; D = { algus: p - 2 * TUND, lopp: p + 2 * TUND, valge: true }; }
-    const a = Math.max(Math.floor(D.algus / TUND), i ? 0 : Math.floor(Date.now() / TUND)) * TUND, b = Math.ceil(D.lopp / TUND) * TUND, H = []; for (let x = a; x <= b; x += TUND) { const V = ribaAjal(x); H.push({ t: x, n: V ? nahtavus(V, K) : null, c: pilvAjal(W0, 0, x), p: paike(x, la, lo).korgus }); }
-    const T = H.filter(h => h.n !== null); OOD.push({ D, a, b, H, pooleli: !i && D.algus < Date.now() && !D.valge, teada: T.length >= Math.min(H.length, 3), ...(T.length ? ooVastus(T) : { v: 0, n: 0 }) }); t = D.lopp + 2 * TUND;
-  }
-}
+const arvuta = () => { OOD = ooded(...pikk(siin), W0); };
 const ooNimi = (o, i) => i === 0 ? 'tonight' : 'in the night before ' + VASTU[nadalapaevNr(o.b)], nadalapaevNr = t => new Date(new Date(t).toLocaleString('en-US', { timeZone: AJAVOOND })).getDay();
 const vahemik = o => o.lpp > o.alg ? `${taistund(o.alg)}–${taistund(o.lpp)}` : `around\u00a0${taistund(o.alg)}`;
 const kuhu = la => la === null ? 'the Arctic Ocean, far to the north' : la >= 70 ? 'northern Norway' : la >= 66 ? 'Lapland' : la >= 64 ? 'Oulu' : la >= 62 ? 'central Finland' : la >= 60 ? 'southern Finland' : 'Estonia';
@@ -146,12 +119,12 @@ const naitaVaadet = (v, kohe) => { m?.fitBounds(VAADE[v], { padding: { ...varu(l
 function pilguKaar([lo, la]) { const P = []; for (let a = -64; a <= 64; a += 2) { const d = 800 / 6371, r = a * KRAAD, f = la * KRAAD, y = Math.asin(Math.sin(f) * Math.cos(d) + Math.cos(f) * Math.sin(d) * Math.cos(r)); P.push([lo + Math.atan2(Math.sin(r) * Math.sin(d) * Math.cos(f), Math.cos(d) - Math.sin(f) * Math.sin(y)) / KRAAD, y / KRAAD]); } return FC([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: P } }]); }
 
 /** Seab valitud öö: liugur läheb praegusele tunnile või selle öö parimale tunnile. */
-function valiOo(i) { valitud = i; const o = OOD[i]; if (!o) return; tund = o.pooleli ? 0 : Math.max(0, Math.min((o.b - o.a) / TUND, ((o.parim?.t ?? o.a) - o.a) / TUND)); kirjelda(); if ($('ajad').hidden) return; teeRiba(); madal(); }
-const madal = () => { const a = $('ajad'), e = a.hidden ? $('alapealkiri') : a, h = Math.ceil(e.getBoundingClientRect().bottom - leht.getBoundingClientRect().top + 8); if (h > 60) leht.dataset.madal = h; };
+function valiOo(i) { valitud = i; const o = OOD[i]; if (!o) return; tund = o.pooleli ? 0 : Math.max(0, Math.min((o.b - o.a) / TUND, ((o.parim?.t ?? o.a) - o.a) / TUND)); kirjelda(); if ($('ajad').hidden) return; teeRiba(); }
 function koikValmis() { arvuta(); kuma.uuenda(); valiOo(0); }
 async function vali(k, { lend = true } = {}) {
   siin = k; const nr2 = ++nr, [lo, la] = pikk(k); hash(); $('lingid').innerHTML = siia(k, ['oo', 'paike', 'vaade', 'loomad']);
   if (m) { nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); allikas(m, 'kaar', pilguKaar([lo, la])); if (lend) naitaVaadet('riba'); }
+  if (!laeb) $('alapealkiri').textContent = `${k.t}. Checking the clouds …`;
   W0 = null; try { W0 = await pilved([[la, lo]]); } catch (e) { console.warn(e.message); } if (nr2 !== nr) return; if (!laeb) koikValmis();
 }
 /** Laeb kõik andmed uuesti. */
@@ -162,7 +135,7 @@ async function laeKoik() {
 let laetud = 0;
 
 (async () => {
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(1); vali(k); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(1); vali(k); }, () => { oma = false; vali(NAIDE); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); oma = true; leheKoht(1); vali(k); });
   const [t, x, y] = decodeURIComponent(location.hash.slice(1)).split('|'); siin = NAIDE; if (+x && +y) { oma = true; siin = { t: t || 'Place on the map', x: +x, y: +y }; kirjuta(siin.t); } else meenuta(k => { oma = true; siin = k; kirjuta(k.t); });
   $('info').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.oo) { valiOo(+b.dataset.oo); document.querySelector('.sisu').scrollTop = 0; $('info').querySelector(`[data-oo="${valitud}"]`)?.focus({ preventScroll: true }); } else if ('uuesti' in b.dataset) { W0 = null; laeKoik(); } else if ('clear' in b.dataset && selgeM) { leheKoht(0); const s = selgeM.koht, [x2, y2] = LEST.xy(s.lo, s.la); lenda(m, x2, y2, 8.4); } });

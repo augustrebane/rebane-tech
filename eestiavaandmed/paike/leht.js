@@ -140,7 +140,7 @@ function aasta() {
   $('aasta').hidden = false; $('kuud').innerHTML = L.map((q, k) => `<li${q.d.slice(5, 7) === paevK.slice(5, 7) ? ' class="see"' : ''} aria-label="21. ${KUUD[k]}: ${q.kokku ? kestus(q.kokku) : 'päikest ei ole'}"><b>${q.kokku ? nf(q.kokku / 60, q.kokku < 60 ? 1 : 0) : 0}</b><i style="--p:${((q.looj - q.tous) / yla * 104).toFixed(0)}px"><s style="height:${(q.kokku / (q.looj - q.tous) * 100).toFixed(1)}%"></s></i><span>${LYH[k][0].toUpperCase()}</span></li>`).join('');
   $('aastajutt').textContent = hea.kokku ? 'Mitu tundi paistab päike siia iga kuu 21. päeval. Kogu tulp on päeva pikkus valges.' : 'Siia ei paista päike ühelgi kuul. Proovi täppi nihutada.';
 }
-const hash = () => { if (oma) history.replaceState(null, '', '#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), paevK === tana() ? '' : paevK, Math.round(minut), ...(hoitud && tapp ? LEST.xy(tapp.lon, tapp.lat).map(v => v.toFixed(1)) : [])].join('|'))); };
+const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), paevK === tana() ? '' : paevK, Math.round(minut), ...(hoitud && tapp ? LEST.xy(tapp.lon, tapp.lat).map(v => v.toFixed(1)) : [])].join('|'))); };
 /** Näidatav hetk läheneb liuguri omale sujuvalt, ka siis kui liugur hüppab. */
 function liigu() { kaib = 0; const v = minut - naha; naha = rahulik.matches || Math.abs(v) < .4 ? minut : naha + v * .28; m?.triggerRepaint(); hamar(); hetkeks(); if (naha !== minut) kaib = requestAnimationFrame(liigu); }
 let hamus = -1; const hamar = () => { const o = +(.5 * (1 - sujuv(-7, 3, paikeNyyd().korgus))).toFixed(2); if (m?.getLayer('hamar') && o !== hamus) m.setPaintProperty('hamar', 'background-opacity', hamus = o); };

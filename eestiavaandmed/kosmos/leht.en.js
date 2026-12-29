@@ -50,7 +50,7 @@ let hoiab, peal, tulekul, laadimised = 0;
 function kihiks(i, s) {
   const id = `p-${i}-${s}`; if (!m || peal === id && !tulekul || tulekul === id) return; if (tulekul) { eemalda(tulekul); tulekul = null; } if (peal === id) return;
   const oma = ++laadimised, t0 = performance.now(), saak = onnestus, viga0 = luhtus; tulekul = id; pildiViga = false; $('ajad').classList.add('laeb'); const ootab = setTimeout(() => { if (oma === laadimised) teade('Loading the picture …', 20000); }, 1500);
-  m.addSource(id, { type: 'raster', tiles: [`gibs://${s}/${i}/{z}/{y}/{x}`], tileSize: devicePixelRatio > 1.3 && !navigator.connection?.saveData ? 128 : 256, minzoom: 3, maxzoom: 9, bounds: [12, 54, 37, 63.5] });
+  eemalda(id); m.addSource(id, { type: 'raster', tiles: [`gibs://${s}/${i}/{z}/{y}/{x}`], tileSize: devicePixelRatio > 1.3 && !navigator.connection?.saveData ? 128 : 256, minzoom: 3, maxzoom: 9, bounds: [12, 54, 37, 63.5] });
   m.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': peal ? .002 : 0, 'raster-opacity-transition': { duration: rahulik.matches ? 0 : 750 }, 'raster-fade-duration': 0 } }, 'piir-vari');
   const vaata = () => {
     if (oma !== laadimised) { clearTimeout(ootab); return; } const aeg = performance.now() - t0; if (!(m.isSourceLoaded(id) && aeg > 120) && aeg < 15000) return void setTimeout(vaata, 60);
@@ -106,7 +106,7 @@ function teisedAastad() {
   if (aastad0 !== d) { aastad0 = d; $('aastad').innerHTML = Array.from({ length: kuup(TANA).getUTCFullYear() - 1999 }, (_, n) => { const y = 2000 + n, k = nr(`${y}-${d}`); if (!(k >= 0 && k <= TANA) || iso(k).slice(5) !== d) return ''; const c = pilves(k); return `<button type="button" data-p="${k}" aria-label="${y}: ${typeof c === 'number' ? ilmaks(c) : 'no picture'}">${typeof c === 'number' ? ilm(c) : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v2H6z"/></svg>'}${y}</button>`; }).join(''); }
   for (const b of $('aastad').children) b.setAttribute('aria-pressed', +b.dataset.p === praegu);
 }
-const rasi = () => { if (puudutud || siin) history.replaceState(null, '', '#' + encodeURIComponent([siin?.t || '', siin ? Math.round(siin.x) : '', siin ? Math.round(siin.y) : '', iso(praegu)].join('|'))); };
+const rasi = () => { if (puudutud || siin) ajalukku('#' + encodeURIComponent([siin?.t || '', siin ? Math.round(siin.x) : '', siin ? Math.round(siin.y) : '', iso(praegu)].join('|'))); };
 /** Näitab päeva. `s`: kindel satelliit; `rahu`: pilt laetakse alles siis, kui lohistamine peatub. */
 function paev(i, { s, rahu } = {}) {
   i = Math.max(0, Math.min(TANA, i)); if (i !== praegu || s) sat = s || parim(i) || ''; praegu = i; aastaRiba(); const a = i - nr(kuup(i).getUTCFullYear() + '-01-01'); if (riba && riba.v() !== a) { const r = $('ajad').querySelector('input'); r.value = a; } if (document.activeElement !== $('kuupaev') || !rahu) $('kuupaev').value = iso(i); $('ette').disabled = i >= TANA; $('taha').disabled = i <= 0;
@@ -137,14 +137,14 @@ function synna(v) {
   $('paevarida').innerHTML = `<button type="button" id="taha" aria-label="Previous day" title="Previous day">${nool(-1)}</button><input id="kuupaev" type="date" min="2000-02-24" max="${iso(TANA)}" aria-label="Date"><button type="button" id="ette" aria-label="Next day" title="Next day">${nool(1)}</button>`; $('paevarida').addEventListener('click', e => e.stopPropagation());
   $('info').innerHTML = `<div id="seis"></div><div id="valik"></div><div id="koht" class="rohk" hidden></div><div class="rida"><h2>Most beautiful days</h2><button type="button" id="mangi" class="nupp vaikne">Play all</button></div><div id="ilusad">${VALIK.map(([d, , t], n) => `<button type="button" data-v="${n}" aria-pressed="false"><i style="background-position:${n % 4 / 3 * 100}% ${Math.floor(n / 4) / 2 * 100}%"></i><b>${t}</b><span>${sona(nr(d))}</span></button>`).join('')}</div>
     <h2>Your birthday</h2><label class="synna">When were you born?<input id="synna" type="date" min="1900-01-01" max="${iso(TANA)}"></label><div id="synnivastus" aria-live="polite"></div><h2 id="samaPaev"></h2><div id="aastad"></div><div id="aastalugu" class="fakt"></div>`;
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }); const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }, () => { siin = null; nool1?.remove(); naita(); if (m) tervik(700); }); const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
   const [t, x, y, d] = decodeURIComponent(location.hash.slice(1)).split('|'); let koht0; if (+x && +y) { koht0 = { t: t || 'Place on the map', x: +x, y: +y }; kirjuta(koht0.t); } else meenuta(k => { koht0 = k; kirjuta(k.t); });
   const dn = /^\d{4}-\d\d-\d\d$/.test(d || '') ? nr(d) : NaN, algus = dn >= 0 && dn <= TANA; if (algus) puudutud = true;
   const [K, P] = await Promise.allSettled([hangi('paevad.json', 15000), hangi('piir.json', 15000)]); A = K.value || null; M = P.value || null; if (!A) A = { t: '', a: '', n: '', auk: { t: [], a: [], n: [] } };
   riba = ajariba({ min: 0, max: 365, v: 0, nimi: 'Day of the year', tekst: v => sona(nr(kuup(praegu).getUTCFullYear() + '-01-01') + v), margid: [[0, 'Jan'], [90, 'Apr'], [181, 'July'], [273, 'Oct'], [364, 'Dec']], muutus: v => { if (praegu < 0) return; const i = nr(kuup(praegu).getUTCFullYear() + '-01-01') + v; if (i === praegu) return; if (i > TANA) return paev(TANA); kasutas(); yles(); paev(i, { rahu: true }); } });
   $('ajad').querySelector('.rada').insertAdjacentHTML('afterbegin', '<canvas id="triip" aria-hidden="true"></canvas>');
   if (algus) paev(dn); else valiPaev(0); if (koht0) { siin = koht0; [siin.lon, siin.lat] = LEST.ll(siin.x, siin.y); naita(); }
-  $('leht').dataset.madal = Math.ceil($('ajad').getBoundingClientRect().bottom - $('leht').getBoundingClientRect().top + 4); leheKoht(1);
+  leheKoht(1);
   const samm = q => { kasutas(); yles(); paev(praegu + q); }; $('taha').onclick = () => samm(-1); $('ette').onclick = () => samm(1);
   $('kuupaev').addEventListener('change', e => { const v = e.target.value, i = v ? nr(v) : NaN; if (!(i >= 0 && i <= TANA)) { teade(i < 0 ? 'Pictures begin on 24 February 2000.' : i > TANA ? 'That day is still to come.' : 'Pick a date.'); e.target.value = iso(praegu); return; } kasutas(); yles(); paev(i); });
   $('info').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { v, p, s, o } = b.dataset; if (b.id === 'mangi') { puudutud = true; if (!lai.matches && !mangib) leheKoht(0); return mangi(); } if (b.dataset.t === 'uuesti') { pildiViga = false; naita(); return kihiks(praegu, sat); }

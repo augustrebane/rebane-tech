@@ -87,7 +87,7 @@ let tulbaMalu = null; function tulbad() {
 }
 
 /* Jutt */
-const hash = () => { const o = siin ? [siin.t, Math.round(siin.x), Math.round(siin.y)] : ['', '', '']; if (paev !== VAIKIMISI) o.push(paev); history.replaceState(null, '', siin || paev !== VAIKIMISI ? '#' + encodeURIComponent(o.join('|')) : location.pathname); };
+const hash = () => { const o = siin ? [siin.t, Math.round(siin.x), Math.round(siin.y)] : ['', '', '']; if (paev !== VAIKIMISI) o.push(paev); ajalukku(siin || paev !== VAIKIMISI ? '#' + encodeURIComponent(o.join('|')) : location.pathname); };
 /** Lähim löök. Väga ebatäpse kohaga löögid (üle 2 km) jäävad vahele, kui täpsemaid on. */
 const lahim = k => { const [lon, lat] = LEST.ll(k.x, k.y), c = Math.cos(lat * Math.PI / 180); let b = null, d = 1e9, kymme = 0, jame = D.maha.every(q => q.tapsus > 2); for (const q of D.maha) { const v = Math.hypot((q.lon - lon) * c * 111.32, (q.lat - lat) * 111.32) * 1000; if (v < 1e4 && q.uus) kymme++; if (v < d && (jame || q.tapsus <= 2)) { d = v; b = q; } } return b && { q: b, d, kymme }; };
 function paiseJutt() {
@@ -141,7 +141,7 @@ function valiKoht(k, vaatle = true) { siin = k; hash(); if (D) naita(); margid()
   // Telefonis muutub kuupäev rattast keerates mitu korda, seepärast küsime alles siis, kui valik on paigal
   const vota = () => { clearTimeout(viivitus); const i = $('paev'), p = i?.value; if (!p || p === paev) { if (i && !p) i.value = paev; return; } if (p < ESIMENE || p > tana()) { i.value = paev; return teade(`Pick a day from ${+ESIMENE.slice(0, 4)} up to today.`); } leheKoht(1); document.querySelector('.sisu').scrollTop = 0; valiPaev(p); };
   $('lugu').addEventListener('change', e => { if (e.target.id === 'paev') { clearTimeout(viivitus); viivitus = setTimeout(vota, 900); } }); $('lugu').addEventListener('focusout', e => { if (e.target.id === 'paev') vota(); }); $('lugu').addEventListener('keydown', e => { if (e.target.id === 'paev' && e.key === 'Enter') vota(); });
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); valiKoht(k); }); $('otsi').parentNode.querySelector('.tyhjaks').addEventListener('click', () => { if (siin) { valiKoht(null); hash(); } });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); valiKoht(k); }, () => { if (siin) valiKoht(null); });
   try { viimased = (await andmed('aike')).paevad.slice(0, 6); paev = VAIKIMISI = (viimased.find(p => p[1] >= SUUR) || viimased[0])[0]; } catch (e) { console.warn(e); } // ilma nimekirjata avaneb vana hea näidispäev
   let h = []; try { h = decodeURIComponent(location.hash.slice(1)).split('|'); } catch { /* vigane link */ } if (+h[1] && +h[2]) { siin = { t: h[0] || 'Place on the map', x: +h[1], y: +h[2] }; kirjuta(siin.t); } if (/^\d{4}-\d\d-\d\d$/.test(h[3]) && Date.parse(h[3]) && h[3] >= ESIMENE && h[3] <= tana()) paev = h[3];
   meenuta(k => { siin = k; kirjuta(k.t); }); paiseJutt(); const andmed0 = valiPaev(paev, { vaatle: false }), siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); valiKoht(k); }); addEventListener('resize', tulbad);

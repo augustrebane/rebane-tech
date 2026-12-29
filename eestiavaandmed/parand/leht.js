@@ -16,19 +16,19 @@ async function lahimad(k, n, v = -1) {
   L.sort((a, b) => a[0] - b[0]); const read = await Promise.all(L.slice(0, n).map(async ([, d, i]) => [i, await andmed1(i), d])); return { kokku, lugusid, read: read.sort((a, b) => a[2] - b[2]), veel: L.length > n };
 }
 async function umbrus(k, lend = true) {
-  document.querySelector('.umbrus')?.remove(); siin = k; valitud = null; nool?.remove(); nool = null; const nr = ++jrk; $('pealkiri').textContent = k.t; $('valik').hidden = false; $('info').innerHTML = '<p>Laen …</p>'; if (k.x) history.replaceState(null, '', '#' + encodeURIComponent(['', Math.round(k.x), Math.round(k.y), k.t].join('|')));
+  siin = k; valitud = null; nool?.remove(); nool = null; const nr = ++jrk; $('pealkiri').textContent = k.t; $('valik').hidden = false; $('info').innerHTML = '<p>Laen …</p>'; if (k.x) ajalukku(kohaAadress(k));
   if (m) { koduMark?.remove(); koduMark = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, 13); }
   let r; try { r = await lahimad(k, nimekiri); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   $('alapealkiri').textContent = r.kokku ? `3 km sees on ${nf(r.kokku)} ${r.kokku === 1 ? 'koht' : 'kohta'}${r.lugusid ? `, ${nf(r.lugusid)} looga` : ''}.` : '3 km sees sellist kohta ei ole.';
-  $('info').innerHTML = (r.read.length ? `<h2>Lähedal</h2>${kohad(r.read)}` : '<p>30 km sees sellist kohta ei ole.</p>') + `${r.veel ? '<button type="button" class="nupp vaikne veelnupp" data-k="veel">Näita veel</button>' : ''}<div class="lingid">${siia(k, ['vanad:1935', 'fotod'])}</div>`;
+  $('esiosa').innerHTML = tagasiNool('Kõik kohad', ' data-k="algus"'); $('info').innerHTML = (r.read.length ? `<h2>Lähedal</h2>${kohad(r.read)}` : '<p>30 km sees sellist kohta ei ole.</p>') + `${r.veel ? '<button type="button" class="nupp vaikne veelnupp" data-k="veel">Näita veel</button>' : ''}<div class="lingid">${siia(k, ['vanad:1935', 'fotod'])}</div>`;
   if (nimekiri === 8) document.querySelector('.sisu').scrollTop = 0;
 }
 async function vali(i, { lend = true } = {}) {
-  document.querySelector('.umbrus')?.remove(); valitud = i; const nr = ++jrk, k = { x: X[i], y: Y[i] }; leheKoht(1); $('info').innerHTML = '<p>Laen …</p>';
-  let d, r; try { d = await andmed1(i); if (nr !== jrk) return; history.replaceState(null, '', `#${ruut20(i)[0]}.${d[0]}`); r = await lahimad(k, 5, i); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
-  $('valik').hidden = true; $('pealkiri').textContent = d[1]; $('alapealkiri').textContent = [liik(i), d[2]].filter(Boolean).join('. '); const [lon, lat] = LEST.ll(k.x, k.y);
-  $('info').innerHTML = (siin ? `<button type="button" class="tagasi" data-k="tagasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(siin.t)}</button>` : '')
-    + (d[4] ? `<p class="lugu">${esc(d[4])}</p>` : '') + (d[5] ? `<div class="rohk"><p style="margin:0">${d[4] ? '<strong>Kohapeal:</strong> ' : ''}${esc(d[5])}</p></div>` : '') + (!d[4] && !d[5] ? `<p>${loodus(i) ? 'See on riikliku kaitse all.' : 'Selle koha lugu ei ole kirja pandud.'}</p>` : '')
+  valitud = i; const nr = ++jrk, k = { x: X[i], y: Y[i] }; leheKoht(1); $('info').innerHTML = '<p>Laen …</p>';
+  let d, r; try { d = await andmed1(i); if (nr !== jrk) return; ajalukku(`#${ruut20(i)[0]}.${d[0]}`); r = await lahimad(k, 5, i); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
+  $('valik').hidden = true; $('esiosa').innerHTML = ''; $('pealkiri').textContent = d[1]; $('alapealkiri').textContent = [liik(i), d[2]].filter(Boolean).join('. '); const [lon, lat] = LEST.ll(k.x, k.y);
+  $('info').innerHTML = tagasiNool(siin ? siin.t : 'Kõik kohad', ' data-k="tagasi"')
+    + (d[4] ? `<p class="lugu" lang="et">${esc(d[4])}</p>` : '') + (d[5] ? `<div class="rohk"><p style="margin:0">${d[4] ? '<strong>Kohapeal:</strong> ' : ''}<span lang="et">${esc(d[5])}</span></p></div>` : '') + (!d[4] && !d[5] ? `<p>${loodus(i) ? 'See on riikliku kaitse all.' : 'Selle koha lugu ei ole kirja pandud.'}</p>` : '')
     + (d[3] ? `<p>${SEIS[d[3]]}.</p>` : '') + `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">${NOOL}Juhata kohale</a>${siia({ t: d[1], x: k.x, y: k.y }, ['vanad:1935'])}</div>`
     + `<h2>Lähedal</h2>${kohad(r.read)}<div class="kiibid"><button type="button" data-k="juhu">Juhuslik lugu</button></div>`;
   document.querySelector('.sisu').scrollTop = 0; margi(d[1], lend);
@@ -51,21 +51,23 @@ async function nimesildid() {
 }
 
 (async () => {
+  let siitOk; const siitP = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ asukoht: (...c) => siitP.then(f => f(...c)) }); kaartP.catch(() => {}); // kaart ei oota andmeid
   $('info').innerHTML = '<p>Laen kohti …</p>'; try { K = await hangi('kaart.json'); } catch (e) { return viga($('info'), e); }
   algused = []; for (const [r, p] of Object.entries(K.p)) { algused.push([r, N]); N += p.length / 4; } X = new Int32Array(N); Y = new Int32Array(N); T = new Uint8Array(N); S = new Uint8Array(N);
   for (const [r, a] of algused) { const [cx, cy] = r.split('-').map(v => v * K.ruut), p = K.p[r]; for (let j = 0, i = a; j < p.length; j += 4, i++) { X[i] = cx + p[j]; Y[i] = cy + p[j + 1]; T[i] = p[j + 2]; S[i] = p[j + 3]; } } K.p = null;
   const arv = K.ryhmad.map(() => 0); let lugusid = 0; for (let i = 0; i < N; i++) { arv[rm(i)]++; if (S[i] & 1) lugusid++; }
   $('seis').textContent = `Andmed on võetud ${kp(K.seis)}.`; $('ryhm').innerHTML = `<option value="">Kõik (${nf(N)})</option><option value="lugu">Ainult looga kohad (${nf(lugusid)})</option>` + K.ryhmad.map((r, i) => `<option value="${i}">${r} (${nf(arv[i])})</option>`).join('');
   $('info').innerHTML = `<div class="rohk"><p style="margin:0">Vanad talud, veskid, kõrtsid, ohvrikivid, põlispuud ja metsavendade punkrid. ${nf(lugusid)} kohal on kirja pandud lugu.</p></div><div class="kiibid"><button type="button" data-k="juhu">Juhuslik lugu</button></div>`;
-  kirjuta = otsing($('otsi'), $('vasted'), otsiKohta, k => { leheKoht(1); nimekiri = 8; if (k.i !== undefined) { siin = null; koduMark?.remove(); vali(k.i); } else umbrus(k); });
-  $('info').onclick = e => { const b = e.target.closest('[data-i], [data-k]'); if (!b) return; if (b.dataset.i) vali(+b.dataset.i); else if (b.dataset.k === 'juhu') { siin = null; koduMark?.remove(); kirjuta(''); juhu().catch(() => teade('Lugu ei õnnestunud laadida. Proovi uuesti.')); } else if (b.dataset.k === 'veel') { nimekiri += 12; umbrus(siin, false); } else if (b.dataset.k === 'tagasi') umbrus(siin); };
+  const algusse = algvaade(), algusesse = () => { siin = valitud = null; ++jrk; nimekiri = 8; koduMark?.remove(); nool?.remove(); nool = null; $('valik').hidden = false; $('esiosa').innerHTML = ''; algusse(m); }, lingist = h => { if (!/^\d+-\d+\.-?\d+$/.test(h)) return false; const [r, id] = h.split('.'), a = algused.find(x => x[0] === r); if (a) laeRuut(r).then(L => { const j = L.findIndex(d => d[0] === +id); if (j >= 0) vali(a[1] + j); }).catch(e => viga($('info'), e)); return !!a; };
+  kirjuta = otsing($('otsi'), $('vasted'), otsiKohta, k => { leheKoht(1); nimekiri = 8; if (k.i !== undefined) { siin = null; koduMark?.remove(); vali(k.i); } else umbrus(k); }, algusesse);
+  $('esiosa').onclick = $('info').onclick = e => { const b = e.target.closest('[data-i], [data-k]'); if (!b) return; if (b.dataset.i) vali(+b.dataset.i); else if (b.dataset.k === 'juhu') { siin = null; koduMark?.remove(); kirjuta(''); juhu().catch(() => teade('Lugu ei õnnestunud laadida. Proovi uuesti.')); } else if (b.dataset.k === 'veel') { nimekiri += 12; umbrus(siin, false); } else if (b.dataset.k === 'tagasi' && siin) umbrus(siin); else { kirjuta(''); ajalukku(location.pathname); algusesse(); } };
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); nimekiri = 8; umbrus(k); });
   $('ryhm').onchange = () => { ryhm = $('ryhm').value; nimekiri = 8; if (m) { m.getSource('kohad').setData(punktid()); nimesildid(); } if (siin) umbrus(siin, false); };
-  const h = decodeURIComponent(location.hash.slice(1)), q = h.split('|');
-  if (+q[1] && +q[2]) { const k = { t: q[3] || 'Koht kaardil', x: +q[1], y: +q[2] }; kirjuta(k.t); umbrus(k); }
-  else if (/^\d+-\d+\.-?\d+$/.test(h)) { const [r, id] = h.split('.'), a = algused.find(x => x[0] === r); if (a) laeRuut(r).then(L => { const j = L.findIndex(d => d[0] === +id); if (j >= 0) vali(a[1] + j); }).catch(e => viga($('info'), e)); }
+  ajalugu.taasta = lingist; const h = decodeURIComponent(location.hash.slice(1)), q = h.split('|');
+  if (+q[1] && +q[2]) { const k = { t: q[0] || q[3] || 'Koht kaardil', x: +q[1], y: +q[2] }; kirjuta(k.t); umbrus(k); } // varem oli nimi lingi lõpus
+  else lingist(h);
   meenuta(k => { kirjuta(k.t); umbrus(k); });
-  m = await avaKaart({ asukoht: siit });
+  siitOk(siit); m = await kaartP;
   m.addSource('kohad', { type: 'geojson', cluster: true, clusterRadius: 58, clusterMaxZoom: 11, data: punktid() }); allikas(m, 'nimed', FC([]));
   const vaba = ['!', ['has', 'point_count']];
   m.addLayer({ id: 'hulk', type: 'circle', source: 'kohad', filter: ['has', 'point_count'], paint: { 'circle-color': LUGU, 'circle-radius': ['step', ['get', 'point_count'], 18, 100, 22, 1000, 27], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });

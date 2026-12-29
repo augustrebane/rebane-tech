@@ -1,0 +1,29 @@
+# Kell: ootab umbes tunni ja kutsub andmete järgmise uuenduse (avaandmed.yml). Ootamise teeb GitHubi keskkond „tunnine“ (Settings, Environments: Wait timer 50),
+# nii ei hoia ootamine ühtegi masinat kinni. Kui ooteaega ei ole seatud, ootab kell ise: avalikul repol on see tasuta.
+name: Kell
+on:
+  workflow_dispatch:
+    inputs:
+      algus:
+        description: Millal kell käima pandi (sekundid)
+        required: true
+permissions:
+  actions: write
+concurrency:
+  group: kell
+  cancel-in-progress: true
+jobs:
+  oota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    environment: tunnine
+    steps:
+      - name: Kutsu järgmine uuendus
+        run: |
+          case "$ALGUS" in ''|*[!0-9]*) echo "Vale algus"; exit 1;; esac
+          moodas=$(( $(date +%s) - ALGUS )); if [ "$moodas" -lt 0 ]; then echo "Vale algus"; exit 1; fi
+          if [ "$moodas" -lt 3000 ]; then sleep $(( 3000 - moodas )); fi
+          gh workflow run avaandmed.yml -R "$GITHUB_REPOSITORY" --ref main -f osa=aeg
+        env:
+          ALGUS: ${{ inputs.algus }}
+          GH_TOKEN: ${{ github.token }}

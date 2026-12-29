@@ -10,15 +10,15 @@
     ['link', 'Kopeeri link', '#4a4f8f', joon('M10 14a4 4 0 0 0 5.700 0l3.600-3.600a4 4 0 0 0-5.700-5.700L12.300 6M14 10a4 4 0 0 0-5.700 0l-3.600 3.600a4 4 0 0 0 5.700 5.700l1.300-1.300')],
     ['pilt', 'Salvesta pilt', '#7b3f7f', joon('M12 4v11M7.500 10.800 12 15.300l4.500-4.500M4.500 19.500h15')],
   ];
-  const rada = () => { try { return decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return []; } }, oma = () => { const h = rada(); return +h[1] && +h[2] ? h : null; }, puhas = t => (t || '').replace(/\s+/g, ' ').trim();
-  const suur = () => { const e = document.querySelector('main .suur, .sisu .suur'); return e && [puhas([...e.childNodes].filter(n => n.nodeName !== 'SMALL').map(n => n.textContent).join('')), e]; }, leia = (s, re, f) => { const e = document.querySelector(s), l = e?.textContent.match(re); return l && [f(puhas(l[1])), e]; };
+  const rada = () => { try { return decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return []; } }, AVALEHT = NIMI.contains('ava'), KOIK = LEHT.replace(/[^/]+\/(en\.html)?$/, '$1'), oma = () => { if (AVALEHT) { const k = valitudKoht(); return k && [k.t, Math.round(k.x), Math.round(k.y)]; } const h = rada(); return +h[1] && +h[2] ? h : null; }, puhas = t => (t || '').replace(/\s+/g, ' ').trim();
+  const suur = () => { const e = document.querySelector(':is(main, .sisu) .suur:not([data-viga])'); return e && [puhas([...e.childNodes].filter(n => n.nodeName !== 'SMALL').map(n => n.textContent).join('')), e]; }, leia = (s, re, f) => { const e = document.querySelector(s), l = e?.textContent.match(re); return l && [f(puhas(l[1])), e]; };
   /** Lehe leid ühe lausega ja element, mille järele nupp läheb. Lehel, mida siin ei ole, on leid klassis „suur". */
   const LEIUD = {
     oo: () => { const l = leia('#alapealkiri', /umbes ([\d\s.,]*\d)/, n => `Minu kodu kohal paistab selgel ööl umbes ${n} tähte.`); return l && [l[0], $('taevajutt')]; },
     meri: () => leia('#koht p', /umbes (\d+) m merepinnast/, n => `Minu kodu on umbes ${n} m merepinnast kõrgemal.`),
     loomad: () => leia('.rohk.rebane p strong', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.rohk') : x),
     virmalised: () => leia('#info .fakt b', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.fakt') : x),
-    synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && location.hash ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('p') : x) : null,
+    synnipaev: () => /soojem hetk/.test($('vastus')?.textContent) && document.body.dataset.valitud ? leia('#vastus .praegu b', /(.+)/, t => `Minu sünnipäeval oli õues kuni ${t}.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Minu kodu lähedal on maa all ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
       if (!nyyd?.sook || !$('lisa')) return null; const n = kilomeetris(nyyd.sook), p = kilomeetris(nyyd.pood), kaugel = nyyd.pood[0];
@@ -33,10 +33,10 @@
     const koht = h && h[0].split(',')[0].trim(); return koht && koht.length > 2 && r[0].includes(koht) ? null : r; // aadress ei tohi pildile jõuda
   }
   /** Link ilma kohata. Kuupäev (satelliidipilt, äikesepäev) jääb alles, sest see ei ütle inimese kohta midagi. */
-  const link = kohaga => { if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
+  const link = (kohaga, koik) => { const o = kohaga && oma(); if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
   const pilt = s => new Promise((ok, ei) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ei; i.src = YHIS + s; });
   /** Pilt 1080 × 1350: öötaevas, leid suurelt, mets ja rebane, all küsimus lugejale. */
-  async function joonista(tekst) {
+  async function joonista(tekst, koik) {
     const L = 1080, K = 1350, c = Object.assign(document.createElement('canvas'), { width: L, height: K }), x = c.getContext('2d'), v = getComputedStyle(document.body).getPropertyValue('--v').trim() || '#e0621c', kiri = (s, k = 800) => `${k} ${s}px Bricolage, system-ui, sans-serif`;
     const [mets, reb, mark] = await Promise.all([pilt('mets.svg'), pilt('rebane.webp'), pilt('../../favicon.svg'), document.fonts.load(kiri(40)), document.fonts.load(kiri(40, 600))]);
     const g = x.createLinearGradient(0, 0, 0, 1010); g.addColorStop(0, '#0b0f2d'); g.addColorStop(.55, '#232356'); g.addColorStop(1, '#51407a'); x.fillStyle = g; x.fillRect(0, 0, L, K);
@@ -45,35 +45,42 @@
     x.drawImage(mets, 260, 0, 1040, 300, 0, 772, L, 312); x.fillStyle = '#0b0e2b'; x.fillRect(0, 1072, L, K - 1072); x.drawImage(reb, 700, 738, 330, 327.5);
     x.drawImage(mark, 66, 60, 84, 84); x.textBaseline = 'alphabetic'; x.letterSpacing = '-1.5px'; x.font = kiri(46); x.fillStyle = '#fff'; x.fillText('rebane', 166, 118); const w = x.measureText('rebane').width; x.fillStyle = '#ff9a5c'; x.fillText('.tech', 166 + w, 118);
     const read = (t, s, lai) => { x.font = kiri(s); x.letterSpacing = -s * .035 + 'px'; const R = ['']; for (const u of t.split(/ (?!(?:%|°|m|km|€)(?:$|[ .,]))/)) { const p = R.at(-1) ? R.at(-1) + ' ' + u : u; if (x.measureText(p).width > lai && R.at(-1)) R.push(u); else R[R.length - 1] = p; } return R; };
-    const suured = tekst || KYSIMUS; let s = 118, R; do { s -= 4; R = read(suured, s, 948); } while (s > 52 && (R.length * s * 1.08 > 500 || R.some(r => x.measureText(r).width > 948)));
+    const suured = tekst || (koik ? 'Mis su kodu ümber toimub?' : KYSIMUS); let s = 118, R; do { s -= 4; R = read(suured, s, 948); } while (s > 52 && (R.length * s * 1.08 > 500 || R.some(r => x.measureText(r).width > 948)));
     let y = 216 + Math.max(0, 520 - R.length * s * 1.08) * .42 + s * .8; x.fillStyle = '#fff'; for (const r of R) { x.fillText(r, 66, y); y += s * 1.08; }
-    const alla = tekst ? KYSIMUS : 'Vaata oma kodukohta'; let q = 62, Q; do { q -= 2; Q = read(alla, q, 948); } while (q > 40 && Q.length > 2); y = 1128 + (Q.length < 2 ? 40 : 14); x.fillStyle = '#fff'; for (const r of Q) { x.fillText(r, 66, y); y += q * 1.1; }
-    x.font = kiri(36, 600); x.letterSpacing = '-.5px'; x.fillStyle = '#ff9a5c'; x.fillText(LEHT.replace('https://', '').replace(/(en\.html|\/)$/, '').replace(/\/$/, ''), 66, 1290);
+    const alla = tekst && !koik ? KYSIMUS : 'Vaata oma kodukohta'; let q = 62, Q; do { q -= 2; Q = read(alla, q, 948); } while (q > 40 && Q.length > 2); y = 1128 + (Q.length < 2 ? 40 : 14); x.fillStyle = '#fff'; for (const r of Q) { x.fillText(r, 66, y); y += q * 1.1; }
+    x.font = kiri(36, 600); x.letterSpacing = '-.5px'; x.fillStyle = '#ff9a5c'; x.fillText((koik ? KOIK : LEHT).replace('https://', '').replace(/(en\.html|\/)$/, '').replace(/\/$/, ''), 66, 1290);
     return new Promise(ok => c.toBlob(ok, 'image/jpeg', .9));
   }
-  let kast, fail, url, tekst = '';
+  let kast, fail, url, tekst = '', koik = false, pildinr = 0;
   const kohaga = () => !!kast.querySelector('input')?.checked, teata = t => { kast.querySelector('[role=status]').textContent = t; };
-  function ava() {
-    const l = leid(); tekst = l ? l[0] : ''; kast?.remove(); kast = document.createElement('dialog'); kast.className = 'tutvustus klaas jagakast'; kast.setAttribute('aria-labelledby', 'jaga-pealkiri');
-    kast.innerHTML = `<button type="button" class="sulge" data-t="sulge" aria-label="Sulge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="jaga-pealkiri">${tekst ? 'Jaga oma leidu' : 'Jaga seda lehte'}</h2><div class="jagapilt"></div>
-      ${oma() ? '<label class="linnuke"><input type="checkbox" role="switch"><span>Lisa lingile minu koht<small>Muidu ei näe keegi, mis aadressi sa vaatasid.</small></span></label>' : ''}
+  /** Pilt vastab valikule: üks vaade või kõik teemad. */
+  function maali() {
+    const see = kast, nr = ++pildinr; joonista(tekst, koik).then(b => { if (see !== kast || !see.open || nr !== pildinr) return; if (url) URL.revokeObjectURL(url); fail = new File([b], 'rebane-tech.jpg', { type: 'image/jpeg' }); url = URL.createObjectURL(b); see.querySelector('.jagapilt').innerHTML = `<img src="${url}" width="1080" height="1350" alt="${esc(tekst || KYSIMUS)}">`; see.querySelector('[data-t=pilt]').disabled = false; }).catch(() => see.querySelector('.jagapilt')?.remove());
+  }
+  /** `kohe`: inimene vajutas nuppu „Jaga koos aadressiga", linnuke on siis juba peal. */
+  function ava(kohe) {
+    const l = leid(), o = oma(); koik = false; tekst = l ? l[0] : ''; kast?.remove(); kast = document.createElement('dialog'); kast.className = 'tutvustus klaas jagakast'; kast.setAttribute('aria-labelledby', 'jaga-pealkiri');
+    kast.innerHTML = `<button type="button" class="sulge" data-t="sulge" aria-label="Sulge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="jaga-pealkiri">${kohe ? 'Jaga seda kohta' : tekst ? 'Jaga oma leidu' : 'Jaga seda lehte'}</h2>${o && !AVALEHT ? '<div class="jagavalik" role="group" aria-label="Mida jagad?"><button type="button" data-t="vaade" aria-pressed="true">See vaade</button><button type="button" data-t="koik" aria-pressed="false">Kõik teemad</button></div>' : ''}<div class="jagapilt"></div>
+      ${o ? `<label class="linnuke"><input type="checkbox" role="switch"${kohe ? ' checked' : ''}><span>Lisa lingile see koht<small>${o[0] ? `<b>${esc(o[0])}</b>. ` : ''}Muidu ei näe keegi, mis aadressi sa vaatasid.</small></span></label>` : ''}
       <button type="button" class="nupp jagapea" data-t="jaga" hidden>${MARK}Jaga</button><div class="jagaread">${KANALID.map(([t, silt, v, i]) => `<button type="button" data-t="${t}"${t === 'pilt' ? ' disabled' : ''}><i style="background:${v}">${i}</i>${silt}</button>`).join('')}</div><p class="mut" role="status">Facebook näitab lingi juures lehe enda pilti. Kui tahad seda pilti, salvesta see ja lisa postitusse.</p>`;
     document.body.append(kast); kast.addEventListener('click', vajutus); kast.addEventListener('close', () => { kast.remove(); if (url) URL.revokeObjectURL(url); url = fail = null; }); kast.tabIndex = -1; kast.showModal(); kast.focus();
-    const see = kast; if (navigator.share) kast.querySelector('[data-t=jaga]').hidden = false;
-    joonista(tekst).then(b => { if (see !== kast || !see.open) return; fail = new File([b], 'rebane-tech.jpg', { type: 'image/jpeg' }); url = URL.createObjectURL(b); see.querySelector('.jagapilt').innerHTML = `<img src="${url}" width="1080" height="1350" alt="${esc(tekst || KYSIMUS)}">`; see.querySelector('[data-t=pilt]').disabled = false; }).catch(() => see.querySelector('.jagapilt').remove());
+    if (navigator.share) kast.querySelector('[data-t=jaga]').hidden = false; maali();
   }
   async function vajutus(e) {
-    if (e.target === kast) return kast.close(); const t = e.target.closest('[data-t]')?.dataset.t, u = link(kohaga()), jutt = [tekst, KYSIMUS].filter(Boolean).join(' ');
+    if (e.target === kast) return kast.close(); const t = e.target.closest('[data-t]')?.dataset.t, u = link(kohaga(), koik), jutt = [tekst, kohaga() && (koik || AVALEHT) ? 'Vaata, mida avaandmed selle koha kohta räägivad.' : koik ? 'Vaata oma kodukohta.' : KYSIMUS].filter(Boolean).join(' ');
     if (t === 'sulge') kast.close();
+    else if (t === 'vaade' || t === 'koik') { if (koik === (t === 'koik')) return; koik = !koik; for (const b of kast.querySelectorAll('.jagavalik button')) b.setAttribute('aria-pressed', (b.dataset.t === 'koik') === koik); maali(); }
     else if (t === 'facebook') open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u), '_blank', 'noopener');
     else if (t === 'whatsapp') open('https://wa.me/?text=' + encodeURIComponent(`${jutt} ${u}`), '_blank', 'noopener');
     else if (t === 'link') { try { await navigator.clipboard.writeText(u); teata('Link on kopeeritud.'); } catch { teata(u); } }
     else if (t === 'pilt' && url) { Object.assign(document.createElement('a'), { href: url, download: 'rebane-tech.jpg' }).click(); teata('Pilt on alla laaditud.'); }
     else if (t === 'jaga') { const f = fail && navigator.canShare?.({ files: [fail] }); try { await navigator.share({ ...(f ? { files: [fail] } : {}), title: KYSIMUS, text: f ? `${jutt} ${u}` : jutt, ...(f ? {} : { url: u }) }); } catch (v) { if (v.name !== 'AbortError') teata('Jagada ei saanud. Kopeeri link või salvesta pilt.'); } }
   }
-  document.addEventListener('click', e => { if (e.target.closest?.('[data-jaga]')) ava(); });
+  document.addEventListener('click', e => { const n = e.target.closest?.('[data-jaga]'); if (n) ava(n.dataset.jaga === 'koht'); });
   const nupp = (k, t) => `<button type="button" class="${k}" data-jaga>${MARK}${t}</button>`, teised = document.querySelector('nav.teised'), jalus = document.querySelector('.jalus');
   if (teised) teised.insertAdjacentHTML('beforebegin', nupp('nupp vaikne jagaleht', 'Jaga seda lehte')); else if (jalus?.querySelector('nav')) jalus.querySelector('nav').insertAdjacentHTML('beforeend', nupp('jagalink', 'Jaga')); else jalus?.insertAdjacentHTML('afterbegin', `<p>${nupp('nupp vaikne jagaleht', 'Jaga seda lehte')}</p>`);
+  // Jagatud lingiga tulija ei tea, et teemasid on rohkem: näitame seda kohe lehe alguses
+  if (jagatud && $('alapealkiri')) { $('alapealkiri').insertAdjacentHTML('afterend', `<a class="koikteemad" href="${KOIK.endsWith('.html') ? '../en.html' : '../'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Vaata kõiki teemasid</span></a>`); window.leheKoht?.(+document.querySelector('.leht')?.dataset.koht || 0); }
   // Leiu alla tuleb nupp siis, kui inimene on oma koha valinud. Leht joonistab end sageli üle, seega vaatame iga muutuse järel uuesti.
   let ootab = false; const sea = () => { ootab = false; const l = leid(), n = document.querySelector('.jagaleid'); if (!l) return n?.remove(); if (l[1].nextElementSibling === n && n) return; n?.remove(); l[1].insertAdjacentHTML('afterend', nupp('jagaleid', 'Jaga oma leidu')); };
   const ala = document.querySelector('.sisu') || document.querySelector('main') || document.body; new MutationObserver(() => { if (!ootab) { ootab = true; requestAnimationFrame(sea); } }).observe(ala, { childList: true, subtree: true, characterData: true }); addEventListener('hashchange', sea); sea();

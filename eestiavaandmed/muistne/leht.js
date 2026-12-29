@@ -1,0 +1,8 @@
+// Muistsed kohad: arheoloogiamälestised kultuurimälestiste registrist (yhis/kohad.js teeb kaardi ja otsingu)
+const SELGITUS = ['Linnus oli kindlustatud koht künkal või soos. Vallid ja kraavid on mõnes kohas siiani näha.', 'Siia maeti surnuid, enamasti kivide või mullakuhja alla. Mõnes kalmes on kümneid matuseid.', 'Siin elasid või matsid inimesed kiviajal, enne kui Eestis metalli tunti. Enamasti ei ole maa peal midagi näha.', 'Siin oli kunagi küla või elamu. Põllult on leitud savinõude kilde ja põlenud kive.', 'Kivi, millesse on tehtud väikesed lohud. Miks neid tehti, ei ole kindlalt teada.', 'Rahvas on pidanud seda kohta pühaks. Siia toodi ohvriande või käidi abi otsimas.', 'Vana matmispaik või kabeli koht, mida kirik ametlikult enam ei kasuta.', 'Muistsed põllud, rauasulatuskohad, pelgupaigad ja muud jäljed.'];
+const LEHT = {
+  ikoon: 'linnus', varv: '#7a5a12', nimetus: ['muistne koht', 'muistset kohta'], raadius: 5, siia: ['parand', 'vanad:1935', 'maapind', 'moisad'], juhu: 'Juhuslik lugu',
+  ryhmad: [['Linnused', 'Linnus', '#b3261e'], ['Kalmed ja kääpad', 'Kalme', '#6b4e9b'], ['Kiviaja kohad', 'Kiviaja koht', '#17181a'], ['Muistsed külad', 'Muistne küla', '#b0760f'], ['Lohukivid', 'Lohukivi', '#2a7a8c'], ['Ohvrikohad ja hiied', 'Püha koht', '#2f7d3a'], ['Vanad matmispaigad', 'Vana matmispaik', '#6c7a89'], ['Muud leiukohad', 'Muu leiukoht', '#a5623c']], peida: [7],
+  algus: K => `${nf(K.length)} kohta, kus elati, maeti ja ohverdati enne kirjalikku aega. Kirjuta oma aadress ja vaata, kui kaugel on lähim linnus, kalme ja kiviaja koht.`,
+  koht: r => `<div class="rohk"><p style="margin:0">${SELGITUS[r[2]]}</p></div>`,
+};

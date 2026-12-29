@@ -1,6 +1,6 @@
 """Kodu ümbrus: ühistranspordi peatused tööpäeva väljumistega (riiklik sõiduplaan, GTFS) ning kinnitatud poed ja teenused (kohad.py).
 
-Kuju: {seis, paev, peatused: [x, y, nimi, liigid, väljumisi, "liinid"], kohad: {liik: [x, y, nimi]}}; x ja y on L-EST97 meetrites, x on vahena eelmisest reast.
+Kuju: {seis, paev, peatused: [x, y, nimi, liigid, väljumisi, "liinid"], seisud: {liik: kuupäev}, kohad: {liik: [x, y, nimi]}}; x ja y on L-EST97 meetrites, x on vahena eelmisest reast.
 """
 import collections, csv, datetime, io, json, math, os, re, sys, urllib.request, zipfile
 
@@ -77,7 +77,7 @@ def lahti(v, n):
 
 def kodu(vana, malu=''):
     """vana: eelmise korra fail; sealt jääb alles see, mida allikas seekord ei andnud. Tagastab uue faili ja vigade loendi."""
-    from kohad import kohad
+    from kohad import SEIS, kohad
     vead, paev, P = [], vana.get('paev'), vana.get('peatused')
     try:
         p, L = peatused(malu)
@@ -86,7 +86,7 @@ def kodu(vana, malu=''):
     except Exception as e:
         vead.append(f'peatused ({type(e).__name__}: {e})')
         if not P: raise
-    K, v = kohad({k: lahti(q, 3) for k, q in vana.get('kohad', {}).items()}, malu); return {'seis': datetime.date.today().isoformat(), 'paev': paev, 'peatused': P, 'kohad': {k: vahed(q) for k, q in K.items()}}, vead + v
+    K, v = kohad({k: lahti(q, 3) for k, q in vana.get('kohad', {}).items()}, malu); return {'seis': datetime.date.today().isoformat(), 'paev': paev, 'peatused': P, 'seisud': {**vana.get('seisud', {}), **SEIS}, 'kohad': {k: vahed(q) for k, q in K.items()}}, vead + v
 
 
 if __name__ == '__main__':

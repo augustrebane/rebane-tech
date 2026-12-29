@@ -12,7 +12,7 @@ const KOHAD = [['Lasnamäe', 24.8349, 59.4352], ['Õismäe', 24.6465, 59.4128], 
 const VIIMANE = AJAD.length - 1, pilt = AJAD.map(() => ({}));
 let m, siin, nool, oma = false, aeg = 1, liug, vaade, kirjuta = () => {}, infoNr = 0;
 /** Aadressiribale läheb ainult inimese enda valitud koht: nii jääb esimesel korral tutvustus alles. */
-const hash = () => { if (oma) history.replaceState(null, '', '#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), AJAD[aeg].a].join('|'))); };
+const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), AJAD[aeg].a].join('|'))); };
 
 /** Kaardi vaade L-EST koordinaatides, natuke varuga; `v` on võti, mille järgi teame, kas pilt on selle vaate oma. */
 function arvutaVaade() {
@@ -80,7 +80,7 @@ const naide = ([t, lon, lat]) => { const [x, y] = LEST.xy(lon, lat); return { t,
   $('naited').innerHTML = KOHAD.map((k, i) => `<button type="button" data-i="${i}">${k[0]}</button>`).join('');
   $('naited').onclick = e => { const k = KOHAD[e.target.dataset.i]; if (k) { kirjuta(k[0]); leheKoht(0); oma = true; koht2(naide(k), { suum: 14 }); } };
   // Koha valimisel läheb telefonis leht alla: aja riba jääb näha ja kaardile jääb rohkem ruumi
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(0); koht2(k); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(0); koht2(k); }, () => { oma = false; koht2(naide(KOHAD[0])); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); oma = true; leheKoht(0); koht2(k); });
   const algus = decodeURIComponent(location.hash.slice(1)).split('|'), kindel = +algus[1] && +algus[2]; if (AJAD.some(a => a.a === algus[3])) { aeg = AJAD.findIndex(a => a.a === algus[3]); l.value = liug = aeg; }
   if (kindel) { oma = true; siin = { t: algus[0] || 'Koht kaardil', x: +algus[1], y: +algus[2] }; if (algus[0]) kirjuta(algus[0]); } else { siin = naide(KOHAD[0]); meenuta(k => { oma = true; siin = k; kirjuta(k.t); }); }

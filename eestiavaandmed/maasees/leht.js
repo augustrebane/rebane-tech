@@ -44,7 +44,7 @@ const ELU = {
   A: '<path d="M3 43 22 12l9 13 7-10 23 28z"/><path d="M16 22l6 4 5-6M33 22l5 4 5-4"/>',
 };
 let P = [], m, siin, kaev, jrk = 0, nool, kirjuta = () => {}, naideOn = false; const kaevud = new Map();
-const kaugus = (x, y, i) => Math.hypot(P[i][0] - x, P[i][1] - y), hash = t => history.replaceState(null, '', '#' + encodeURIComponent(t.join('|')));
+const kaugus = (x, y, i) => Math.hypot(P[i][0] - x, P[i][1] - y), hash = t => ajalukku('#' + encodeURIComponent(t.join('|')));
 /** Parim kaev koha jaoks: sügav kaev räägib rohkem, aga iga kaks kilomeetrit kaugemal peab olema peaaegu kolm korda sügavam. */
 function lahedal(x, y) {
   const L = []; for (let i = 0; i < P.length; i++) { const d = kaugus(x, y, i); if (d < 30000 && P[i][3] > 3) L.push([i, d]); } L.sort((a, b) => a[1] - b[1]); if (!L.length) return null;
@@ -73,7 +73,7 @@ function loige(k) {
   return `<div class="kaeve"><div class="moot"><div><b id="syg">0 m</b><span><strong id="syg-n"></strong><small id="syg-v"></small></span></div><div class="skaala" id="liugur" role="slider" tabindex="0" aria-label="Sügavus" aria-valuemin="0" aria-valuemax="${Math.round(k.pohi)}" aria-valuenow="0">${k.K.map(q => `<i style="flex:${(q.b - q.a).toFixed(2)};background:${valimus(q)[0]}"></i>`).join('')}<u id="syg-u"></u></div><small id="syg-k"></small></div>
   <div class="loige">${pilt(k)}<ol id="kihid"><svg class="kivid" aria-hidden="true"></svg>${k.K.map(q => {
     const uus = q.v && q.v.a !== aeg; if (uus) aeg = q.v.a; const A = uus && AJAD[aeg], tume = hele(valimus(q)[0]) < .2, lugu = OSA[q.t] && !lood.has(q.t) ? (lood.add(q.t), OSA[q.t]) : '', van = vanuseks(q.v);
-    return `<li class="${tume ? 'tume' : ''}" style="min-height:${Math.round(Math.max(58, (q.b - q.a) * s))}px" data-a="${q.a}" data-b="${q.b}">${A ? `<div class="ajastu">${ELU[aeg] ? `<svg viewBox="-1 0 66 48" aria-hidden="true">${ELU[aeg]}</svg>` : ''}<h3>${A.n}</h3><small>${aeg === 'Q' ? 'viimased 2,6 miljonit aastat' : aeg === 'A' ? '1,6–1,9 miljardit aastat tagasi' : `${A.v[0]}–${A.v[1]} miljonit aastat tagasi`}</small><p>${LUGU[aeg]}</p></div>` : ''}<div class="kiht"><b>${esc(q.n)}</b><small>${meeter(q.b - q.a)} paks${van && !(aeg === 'A' && uus) ? `, ${van}` : ''}</small>${lugu ? `<p>${lugu}</p>` : ''}</div><i class="syg">${meeter(q.b)}</i></li>`; }).join('')}</ol></div></div>`;
+    return `<li class="${tume ? 'tume' : ''}" style="min-height:${Math.round(Math.max(58, (q.b - q.a) * s))}px" data-a="${q.a}" data-b="${q.b}">${A ? `<div class="ajastu">${ELU[aeg] ? `<svg viewBox="-1 0 66 48" aria-hidden="true">${ELU[aeg]}</svg>` : ''}<h2>${A.n}</h2><small>${aeg === 'Q' ? 'viimased 2,6 miljonit aastat' : aeg === 'A' ? '1,6–1,9 miljardit aastat tagasi' : `${A.v[0]}–${A.v[1]} miljonit aastat tagasi`}</small><p>${LUGU[aeg]}</p></div>` : ''}<div class="kiht"><b>${esc(q.n)}</b><small>${meeter(q.b - q.a)} paks${van && !(aeg === 'A' && uus) ? `, ${van}` : ''}</small>${lugu ? `<p>${lugu}</p>` : ''}</div><i class="syg">${meeter(q.b)}</i></li>`; }).join('')}</ol></div></div>`;
 }
 /** Joonistab kihtide kuju pärast seda, kui teksti kõrgus on teada: piirid on kergelt lainelised. */
 function maali(k) {
@@ -142,7 +142,7 @@ function kaardile(k, w, lend) {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen kaeve …</p>'; let koht0 = null; const h = decodeURIComponent(location.hash.slice(1)).split('|'), siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); if (P.length) vali(k); else koht0 = k; });
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); if (P.length) vali(k); else koht0 = k; }); document.querySelector('.tyhjaks').addEventListener('click', () => { if (P.length) naide(); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); if (P.length) vali(k); else koht0 = k; }, () => { if (P.length) naide(); });
   if (+h[1] && +h[2]) { koht0 = { t: h[0] || 'Koht kaardil', x: +h[1], y: +h[2], kaev: h[3] === 'kaev' }; if (!koht0.kaev) kirjuta(koht0.t); } else meenuta(k => { koht0 = k; kirjuta(k.t); });
   const andmed = hangi('puur.json', 30000), kaart = avaKaart({ asukoht: siit, keskel: koht0 ? LEST.ll(koht0.x, koht0.y) : [25.2, 58.75], suum: koht0 ? 12.5 : 6.4 }).catch(() => null);
   try { const A = await andmed; for (let i = 0, x = 0; i < A.length; i += 4) { x += A[i]; P.push([x, A[i + 1] + 6370000, A[i + 2], A[i + 3]]); } } catch (e) { return viga($('info'), e); }

@@ -1,4 +1,4 @@
-"""Kirjutab avaandmete lehtede ühise menüü („Vaata ka" ja ülariba) kõigile lehtedele ühest nimekirjast.
+"""Kirjutab avaandmete lehtede ühise menüü („Vaata ka" ja keelenupp) kõigile lehtedele ühest nimekirjast.
 
 Kasutus: python3 tooriistad/avaandmed/menyy.py   (pärast uue lehe lisamist siia nimekirja)
 Pärast seda: node tooriistad/inglise/tee.mjs     (ingliskeelsed lehed)
@@ -37,9 +37,47 @@ LEHED = [
     ('elekter', 'Elektri hind', '<path d="M13.5 2 4 13.8h6.2L9 22l10-12.3h-6.7z"/>'),
     ('eksam', 'Sõidueksam', '<path fill-rule="evenodd" d="M4 11l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5a2 2 0 0 1 1 2v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 1-2zm2 0h12l-1-4H7z"/>'),
     ('hanked', 'Hankeradar', '<path fill-rule="evenodd" d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h4a1 1 0 0 1 1 1v4H3V8a1 1 0 0 1 1-1zm2 0h4V5h-4zM3 14h7v2h4v-2h7v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
+    ('muistne', 'Muistsed kohad', '<path d="M3 20c.6-5 2.600-8.500 5-9.500V6h2v2h1V6h2v2h1V6h2v4.500c2.400 1 4.400 4.500 5 9.500zm8-6v4h2v-4z"/>'),
+    ('moisad', 'Mõisad', '<path fill-rule="evenodd" d="M12 3 3 8v2h18V8zM5 11h2.500v7H5zm5.750 0h2.500v7h-2.500zm5.750 0H19v7h-2.500zM3 19h18v2H3z"/>'),
+    ('raudteed', 'Kadunud raudteed', '<path fill-rule="evenodd" d="M8 3h8a3 3 0 0 1 3 3v8.500a3 3 0 0 1-2.600 3L18.500 21H16l-1.300-2H9.300L8 21H5.500l2.100-3.500a3 3 0 0 1-2.600-3V6a3 3 0 0 1 3-3zm-.5 3.500V11h9V6.500zm1 6.500a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600zm7 0a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z"/>'),
+    ('vabadussoda', 'Vabadussõda', '<path d="M9.800 2h4.400l-.9 6.700L20 7.800v4.400l-6.700-.9.900 10.700H9.800l.9-10.700-6.700.9V7.800l6.700.9z"/>'),
+    ('vrakid', 'Laevavrakid', '<path d="M10.500 2 12.400 1.500 14 7.500l4.500 2-5.800 1.200.9 3.300 7.400-2-2.500 6.500c-1.500 0-2-.7-3.500-.7s-2 .7-3.500.7-2-.7-3.500-.7-2 .7-3.500.7L3.500 16l7.200-1.700zM2 20c2.500 0 2.500-1 5-1s2.500 1 5 1 2.500-1 5-1 2.500 1 5 1v2.300c-2.500 0-2.500-1-5-1s-2.500 1-5 1-2.500-1-5-1-2.500 1-5 1z"/>'),
+    ('tuletornid', 'Tuletornid', '<path fill-rule="evenodd" d="M9.500 6.500 12 3l2.500 3.500v2h1v2h-.8L16 20h1.500v2h-11v-2H8l1.300-9.500h-.8v-2h1zm1.300 7-.3 2.300h3l-.3-2.300zM2 5l5 1.500v1.500L2 8zm20 0-5 1.500v1.500l5 0z"/>'),
+    ('varinad', 'Maavärinad', '<path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M2.500 12.500h3L8 6l4 13 3.500-15 2.800 8.500h3.200"/>'),
+    ('vanapilt', 'Vana pilt', '<path fill-rule="evenodd" d="M4 4h16a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 20 20H4a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 4 4zm.700 2.200v11.600H11V6.200zm8.300 0v7.600l2-2.600 4.300 5.300V6.200z"/>'),
+    ('nimed', 'Nime lugu', '<path fill-rule="evenodd" d="M4 4.500h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zm4.500 3.300a2.400 2.400 0 1 0 0 4.800 2.400 2.400 0 0 0 0-4.800zM4.500 16.700h8c0-2-1.600-3.200-4-3.200s-4 1.200-4 3.200zM14.500 8.500V10H20V8.500zm0 3.500v1.500H20V12z"/>'),
+    ('ajaleht', 'Päev ajalehes', '<path fill-rule="evenodd" d="M3 4h14v3h4v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm14 5v9h2V9zM5.500 6.500V9.500h9v-3zm0 5v1.500h4V11.500zm0 3v1.500h4V14.500zm5.500-3V16h3.500v-4.500z"/>'),
 ]
+# „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
+SEOTUD = {k: v.split() for k, v in {
+    'kodu': 'vanad majad maasees tulevik kula koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
+    'tulevik': 'kodu majad hanked koolitee vaade vanad', 'majad': 'kodu vanad paike parand kula vanapilt',
+    'paike': 'kodu majad vaade oo tulevik elekter', 'fotod': 'vanad vanapilt kosmos maapind kodu muistne',
+    'maasees': 'maapind vesi varinad kodu muistne vaade', 'maapind': 'maasees vaade matk muistne fotod varinad',
+    'vaade': 'maapind tuletornid matk paike oo kodu', 'koolitee': 'kodu tulevik eksam loomad laadimine suplus',
+    'loomad': 'linnud matk koolitee saared eksam kodu', 'vesi': 'suplus maasees kodu elekter meri linnud',
+    'kula': 'nimed moisad muistne vanad ajaleht parand', 'virmalised': 'oo kosmos aike synnipaev paike vaade',
+    'kosmos': 'virmalised fotod oo aike laevad saared', 'oo': 'virmalised kosmos paike vaade linnud matk',
+    'aike': 'synnipaev virmalised varinad kosmos elekter meri', 'synnipaev': 'ajaleht nimed aike virmalised vanapilt varinad',
+    'meri': 'laevad suplus saared vrakid tuletornid aike', 'matk': 'loomad linnud muistne moisad suplus maapind',
+    'laevad': 'meri vrakid tuletornid saared kosmos linnud', 'linnud': 'loomad matk saared oo laevad suplus',
+    'suplus': 'vesi meri saared matk laevad koolitee', 'saared': 'tuletornid meri laevad vrakid suplus linnud',
+    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'laadimine': 'elekter eksam hanked koolitee kodu matk',
+    'elekter': 'laadimine hanked paike aike vesi kodu', 'eksam': 'laadimine koolitee loomad hanked elekter kodu',
+    'hanked': 'tulevik elekter eksam laadimine koolitee parand', 'muistne': 'parand moisad kula vabadussoda maapind matk',
+    'moisad': 'parand kula muistne vanapilt raudteed nimed', 'raudteed': 'vanad vanapilt vabadussoda moisad ajaleht kula',
+    'vabadussoda': 'ajaleht raudteed vrakid muistne parand nimed', 'vrakid': 'tuletornid laevad meri vabadussoda saared varinad',
+    'tuletornid': 'vrakid saared laevad meri vaade parand', 'varinad': 'maasees maapind aike ajaleht vrakid synnipaev',
+    'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula synnipaev ajaleht vabadussoda moisad vanapilt',
+    'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad',
+}.items()}
+KORD = {k: (k, n, p) for k, n, p in LEHED}
+for k in KORD:
+    L = SEOTUD.get(k, [])
+    assert len(L) == len(set(L)) == 6 and k not in L and set(L) <= set(KORD), f'SEOTUD: {k} vajab kuut teist lehte'
+    assert sum(k in v for v in SEOTUD.values()) >= 2, f'SEOTUD: lehele {k} viitab liiga vähe lehti'
 svg = lambda p: f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
-KOIK = '<a href="../"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></i>Kõik lehed</a>'
+KOIK = '<a href="../" class="koik"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></i>Kõik lehed</a>'
 
 KEEL = '<a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>'
 for k, nimi, _ in LEHED:
@@ -48,11 +86,28 @@ for k, nimi, _ in LEHED:
         print('puudub', k)
         continue
     s = vana = open(tee, encoding='utf-8').read()
-    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in LEHED if a != k) + KOIK
+    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in (KORD[x] for x in SEOTUD[k])) + KOIK
     s = re.sub(r'(<nav class="teised"[^>]*><h2>[^<]*</h2><div>).*?(</div>)', lambda m: m[1] + teised + m[2], s, flags=re.S)
-    riba = '<a href="../">Avaandmed</a>' + ''.join(f'<a href="../{a}/"{" aria-current=page" if a == k else ""}>{n}</a>' for a, n, _ in LEHED) + KEEL
-    s = re.sub(r'(<nav class="tee".*?</b></a>).*?(</nav>)', lambda m: m[1] + riba + m[2], s, flags=re.S)
     s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
     if s != vana:
         open(tee, 'w', encoding='utf-8').write(s)
         print('uuendatud', k)
+
+# sitemap.xml: iga lehe viimase muutmise päev. Andmefailid ei loe, muidu muutuks kuupäev iga päev ka siis, kui leht on sama
+import datetime, subprocess
+JUUR = os.path.join(SIIN, '..')
+git = lambda *a: subprocess.run(['git', '-C', JUUR, *a], capture_output=True, text=True).stdout.strip()
+
+
+def muudetud(tee):
+    kaust, en = os.path.split(tee)
+    F = [os.path.join(kaust, f) for f in (['en.html'] if en == 'en.html' else ['index.html'])] + ([os.path.join(kaust, 'leht.js')] if os.path.exists(os.path.join(JUUR, kaust, 'leht.js')) else [])
+    return datetime.date.today().isoformat() if git('status', '--porcelain', '--', *F) else git('log', '-1', '--format=%cs', '--', *F)
+
+
+kaart = os.path.join(JUUR, 'sitemap.xml')
+s = vana = open(kaart, encoding='utf-8').read()
+s = re.sub(r'<loc>https://rebane\.tech/([^<]*)</loc>(?:<lastmod>[^<]*</lastmod>)?', lambda m: m[0].split('</loc>')[0] + '</loc>' + (lambda k: f'<lastmod>{k}</lastmod>' if k else '')(muudetud(m[1])), s)
+if s != vana:
+    open(kaart, 'w', encoding='utf-8').write(s)
+    print('uuendatud sitemap.xml')

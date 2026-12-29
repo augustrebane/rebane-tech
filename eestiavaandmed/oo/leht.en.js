@@ -8,7 +8,7 @@ const KLASS = [['very bright', 'No Milky Way', 'Only the brighter stars are visi
 const PIMEDAD = [['Soomaa', 25.032, 58.431], ['Männikjärve raba', 26.247, 58.876], ['Ähijärv', 26.505, 57.713], ['Loona', 22.020, 58.333], ['Kõpu', 22.200, 58.916], ['Ristna', 22.055, 58.940], ['Peraküla', 23.624, 59.208], ['Põõsaspea neem', 23.508, 59.229], ['Keemu', 23.674, 58.746], ['Penijõe', 23.815, 58.713], ['Haeska', 23.666, 58.803], ['Mukri raba', 24.984, 58.728], ['Tuhu raba', 23.910, 58.569], ['Nigula raba', 24.656, 58.006], ['Kabli rand', 24.447, 58.014], ['Altja', 26.110, 59.580], ['Kauksi rand', 27.273, 58.995], ['Remniku', 27.528, 59.028], ['Paganamaa', 26.835, 57.598], ['Suur Munamägi', 27.060, 57.714], ['Sõrve säär', 22.055, 57.910], ['Panga pank', 22.290, 58.569], ['Koguva', 23.084, 58.595], ['Tahkuna', 22.586, 59.091], ['Kassari', 22.830, 58.791], ['Järvselja', 27.313, 58.262], ['Mehikoorma', 27.471, 58.236], ['Virtsu', 23.539, 58.574], ['Nohipalo', 27.348, 57.956], ['Avinurme', 26.863, 58.985], ['Simuna', 26.401, 59.045], ['Kalma rand', 26.957, 58.880], ['Kurgja', 25.258, 58.664], ['Kivi-Vigala', 24.366, 58.713], ['Vastse-Roosa', 26.661, 57.573], ['Rumpo', 23.263, 58.973, 1], ['Kihnu', 23.971, 58.097, 1], ['Ruhnu', 23.260, 57.801, 1]];
 const NAITED = [['Tallinn Old Town', 24.745, 59.439], ['Tartu city centre', 26.722, 58.380], ['Otepää', 26.497, 58.058], ['Käsmu', 25.919, 59.604], ['Soomaa', 25.032, 58.431], ['Kõpu lighthouse', 22.200, 58.916]];
 let m, siin, nool, pimeM, oma = false, kirjuta = () => {}, HEL, W, koht2, vaade = 0, nr = 0, vaadatud;
-const hash = () => { if (oma) history.replaceState(null, '', '#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y)].join('|'))); };
+const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y)].join('|'))); };
 const pikk = k => k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y);
 
 /** Mitu korda on taevas pea kohal loomulikust heledam (tehisvalgus jagatud loodusliku taustaga), ruutude vahel sujuvalt. */
@@ -91,10 +91,10 @@ function naita() {
   $('vordlus').innerHTML = [siin.naide ? siin.t : 'Your place', v2.t].map((t, j) => `<button type="button" data-v="${j}" aria-pressed="${j === vaade}">${esc(t)}</button>`).join('');
   $('taevajutt').textContent = `${V.t}: about ${umbes(vaade ? n2 : n)} stars. ${A.D ? `This is how the sky looks ${Math.abs(A.t - Date.now()) < 6e4 ? 'now' : 'today at ' + kell(A.t)}` : `The nights are light at the moment. This is how the sky will look on ${paev(A.t)}`}, if there are no clouds and no moon. Drag the picture to look around.`; $('taevas').setAttribute('aria-label', `Starry sky: ${V.t}, about ${umbes(vaade ? n2 : n)} stars. Use the arrow keys to look around.`);
   taevas.vaata(pikk(V), A.t, vaade ? a2.z : z, kumad(V), vaadatud !== siin); vaadatud = siin;
-  const vi = vaade ? a2.i : i; $('skaala').innerHTML = KLASS.map(([t, , , varv, kiri], j) => `<li style="--v:${varv};--k:${kiri}"${j === vi ? ' class="siin"' : ''}>${j === vi ? `<b>${t}</b>` : ''}</li>`).join(''); $('skaala').setAttribute('aria-label', `Darkness of the sky: ${KLASS[vi][0]}. Level ${vi + 1} of six, where six is the darkest.`);
+  const vi = vaade ? a2.i : i; $('skaala').innerHTML = KLASS.map(([t, , , varv, kiri], j) => `<i style="--v:${varv};--k:${kiri}"${j === vi ? ' class="siin"' : ''}>${j === vi ? `<b>${t}</b>` : ''}</i>`).join(''); $('skaala').setAttribute('aria-label', `Darkness of the sky: ${KLASS[vi][0]}. Level ${vi + 1} of six, where six is the darkest.`);
   const F = [fakt('taht', '#5a4aa8', tee, `${jutt} ${z >= 1 ? `Overhead the sky is about ${nf(1 + z, z < 4 ? 1 : 0)} times brighter than without any lights.` : z >= .1 ? `Overhead, lights make the sky about ${nf(Math.round(z * 20) * 5)}% brighter.` : 'Lights make the sky here hardly any brighter.'}`)];
   F.push(i === 5 ? fakt('kuu', '#2f3a80', 'No need to look for a better place', 'Go outside, turn off the lights and let your eyes get used to the dark for 15 minutes.') : fakt('kuu', '#2f3a80', `Nearest truly dark place: ${koht2.t}`, `It is ${nf(koht2.km)} km away. There you can see about ${umbes(n2)} stars${n2 > n * 1.9 ? `, ${nf(n2 / n, n2 / n < 3 ? 1 : 0)} times more` : n2 < n * 1.15 ? '. The difference is small' : ''}. <button type="button" class="nupp vaikne vaike" data-pime>Show on map</button>`));
-  F.push(taneOo(p)); $('info').innerHTML = F.join(''); $('lingid').innerHTML = siia(siin, ['virmalised', 'paike', 'vaade', 'loomad']); madal();
+  F.push(taneOo(p)); $('info').innerHTML = F.join(''); $('lingid').innerHTML = siia(siin, ['virmalised', 'paike', 'vaade', 'loomad']);
 }
 /** Täna öösel: millal on pime, selge ja kuuta. */
 function taneOo([lo, la]) {
@@ -106,7 +106,6 @@ function taneOo([lo, la]) {
   const seal = arvud(siin).i < 5 && H.filter(h => sel(h.c2)).length > H.filter(h => sel(h.c)).length + 2 ? ` ${koht2.t}: the sky is clearer there tonight.` : '';
   return fakt('pilv', '#4a5f8c', !H.length ? 'The night is almost over' : hea.length ? `Look tonight ${vah(hea)}` : selge.length ? `Clear tonight ${vah(selge)}` : 'Cloudy tonight', (hea.length ? 'That is when the sky is clear and there is no moon. ' : '') + pj + kj + seal);
 }
-const madal = () => { const h = Math.ceil($('alapealkiri').getBoundingClientRect().bottom - leht.getBoundingClientRect().top + 10); if (h > 50) leht.dataset.madal = h; };
 
 /* Kaart */
 function kaardile(lend = true) {
@@ -126,7 +125,7 @@ async function laeAndmed() {
 }
 
 (async () => {
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(1); vali(k); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(1); vali(k); }, () => { oma = false; vali(NAIDE); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); oma = true; leheKoht(1); vali(k); }), naide = ([t, lon, lat]) => { const [x, y] = LEST.xy(lon, lat); return { t, x, y, lon, lat }; };
   const [t, x, y] = decodeURIComponent(location.hash.slice(1)).split('|'); siin = NAIDE; if (+x && +y) { oma = true; siin = { t: t || 'Place on the map', x: +x, y: +y }; kirjuta(siin.t); } else meenuta(k => { oma = true; siin = k; kirjuta(k.t); });
   $('naited').innerHTML = NAITED.map((k, i) => `<button type="button" data-i="${i}">${k[0]}</button>`).join(''); $('naited').addEventListener('click', e => { const k = NAITED[e.target.dataset.i]; if (!k) return; oma = true; kirjuta(k[0]); document.querySelector('.sisu').scrollTop = 0; leheKoht(1); vali(naide(k)); });

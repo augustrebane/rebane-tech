@@ -12,7 +12,7 @@ const KOHAD = [
   ['Aidu quarry', 27.1000, 59.3300, 13.6, 'Banks and canals left by oil shale mining.'],
 ];
 let m, r, siin, nool, oma = false, osa = .5, kirjuta = () => {};
-const hash = () => { if (oma) history.replaceState(null, '', '#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y)].join('|'))); };
+const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y)].join('|'))); };
 
 /* Maapinna paanid: ameti 256 px paanidest joonistatakse kaardi jaoks pööratud 512 px paan */
 const X0 = 40500, Y0 = 5993000, KULG = devicePixelRatio > 1.2 ? 768 : 512, varamu = new Map();
@@ -53,7 +53,7 @@ function lohista() {
 }
 
 function koht2(k, { suum = 15.6, lend = true } = {}) {
-  siin = k; $('info').innerHTML = oma ? '' : $('info').innerHTML; $('pealkiri').textContent = oma ? k.t : 'What hides under the trees?'; $('alapealkiri').textContent = oma ? k.lugu || 'Photo on the left, ground without the forest on the right.' : 'Drag the line: the photo is on one side, the ground without the forest on the other.';
+  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'What hides under the trees?'; $('alapealkiri').textContent = oma ? k.lugu || 'Photo on the left, ground without the forest on the right.' : 'Drag the line: the photo is on one side, the ground without the forest on the other.';
   $('lugu').hidden = !k.lugu || oma; $('lugu').innerHTML = k.lugu ? `<b>${esc(k.t)}</b> ${esc(k.lugu)}` : ''; hash(); $('lingid').innerHTML = siia(k, ['vanad', 'fotod', 'parand', 'loomad']);
   if (!m) return; nool?.remove(); nool = k.lugu ? null : mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); // näidiskohas jääks märk just selle ette, mida vaadata
   if (lend) lenda(m, k.x, k.y, k.suum || Math.max(suum, Math.min(17, m.getZoom())));
@@ -64,7 +64,7 @@ const naide = ([t, lon, lat, suum, lugu]) => { const [x, y] = LEST.xy(lon, lat);
   const intro = lohista(); vahe(.5);
   $('naited').innerHTML = KOHAD.map((k, i) => `<button type="button" data-i="${i}">${k[0]}</button>`).join('');
   $('naited').onclick = e => { const k = KOHAD[e.target.dataset.i]; if (k) { kirjuta(k[0]); leheKoht(0); oma = true; koht2(naide(k)); document.querySelector('.sisu').scrollTop = 0; } };
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(0); koht2(k); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(0); koht2(k); }, () => { oma = false; koht2(naide(KOHAD[0])); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); oma = true; leheKoht(0); koht2(k); });
   const algus = decodeURIComponent(location.hash.slice(1)).split('|');
   if (+algus[1] && +algus[2]) { oma = true; siin = KOHAD.map(naide).find(k => k.t === algus[0]) || { t: algus[0] || 'Place on the map', x: +algus[1], y: +algus[2] }; kirjuta(siin.t); } else { siin = naide(KOHAD[0]); meenuta(k => { oma = true; siin = k; kirjuta(k.t); }); }

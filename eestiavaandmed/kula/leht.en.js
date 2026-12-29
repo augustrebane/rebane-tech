@@ -19,17 +19,17 @@ async function otsiKyla(q) {
   return A.filter((r, i) => A.findIndex(z => z[1] === r[1]) === i).map(([a, k]) => ({ ...rida(k), pikk: 'Address: ' + a.pikk }));
 }
 async function vali(k, { kirjutaVali = true, tosta = true } = {}) {
-  valitud = k; const nr = ++jrk; history.replaceState(null, '', '#' + k.i); if (kirjutaVali) kirjuta(k.n); if (tosta) leheKoht(1);
+  valitud = k; const nr = ++jrk; ajalukku('#' + k.i); if (kirjutaVali) kirjuta(k.n); if (tosta) leheKoht(1);
   $('pealkiri').textContent = k.n; $('alapealkiri').textContent = [liik(k), k.muu && 'also ' + k.muu, kus(k)].filter(Boolean).join(', '); $('info').innerHTML = '<p>Loading …</p>'; kaardile(k);
   let d; try { d = await lugu(k); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   const P = PY.map(p => [Math.hypot(p[1] - k.x, p[2] - k.y) / 1000, p[0] || 'Unnamed sacred place']).filter(p => p[0] < 15).sort((a, b) => a[0] - b[0]);
   const L = D.filter(z => z !== k).map(z => [Math.hypot(z.x - k.x, z.y - k.y), z]).sort((a, b) => a[0] - b[0]).slice(0, 6);
-  const seletus = (d.t || []).map(t => `<p>${kursiiv(t)}</p>`).join('');
-  $('info').innerHTML = (d.nm?.length ? `<ol class="nimed">${[...d.nm, ['today', k.n]].map(([a, b]) => `<li><small>${esc(a)}</small>${esc(b)}</li>`).join('')}</ol>` : '')
+  const seletus = (d.t || []).map(t => `<p lang="et">${kursiiv(t)}</p>`).join('');
+  $('info').innerHTML = tagasiNool('All places') + (d.nm?.length ? `<ol class="nimed">${[...d.nm, ['today', k.n]].map(([a, b]) => `<li><small>${esc(a)}</small>${esc(b)}</li>`).join('')}</ol>` : '')
     + `<h2>Where does the name come from?</h2>` + (d.m ? '<p class="mut">There are several places with this name in the municipality. These are the descriptions of all of them.</p>' : '')
-    + (d.s ? `<p>${esc(d.s)}</p><details><summary>Full text from the dictionary</summary>${seletus}</details>` : seletus || '<p>We did not find this place in the dictionary of place names.</p>')
+    + (d.s ? `<p lang="et">${esc(d.s)}</p><details><summary>Full text from the dictionary</summary>${seletus}</details>` : seletus || '<p>We did not find this place in the dictionary of place names.</p>')
     + (d.a ? `<p class="mut"><a href="https://arhiiv.eki.ee/dict/knr/index.cgi?Q=${encodeURIComponent(d.a)}&F=M">Read it in the dictionary</a></p>` : '')
-    + (d.l ? `<h2>What was sung here</h2><p class="laul">${esc(d.l.join('\n'))}</p><p class="mut">${esc(d.koht)}. Reference: ERAB, ${esc(d.ref)}.</p>` : '')
+    + (d.l ? `<h2>What was sung here</h2><p class="laul" lang="et">${esc(d.l.join('\n'))}</p><p class="mut">${esc(d.koht)}. Reference: ERAB, ${esc(d.ref)}.</p>` : '')
     + (d.arv ? `${d.l ? '' : '<h2>Runic songs</h2>'}<p>${esc(d.kh)} parish: ${nf(d.arv)} runic songs written down. <a href="https://www.folklore.ee/regilaul/andmebaas/?ln=ee">Search the song database</a></p>` : '')
     + `<h2>Sacred places nearby</h2>` + (P.length ? `<p>Within 15 km there are ${nf(P.length)} ${P.length === 1 ? 'sacred natural site' : 'sacred natural sites'}.${P.length > 6 ? ' Nearest:' : ''}</p><ul>${P.slice(0, 6).map(p => `<li>${esc(p[1])}, ${nf(p[0], 1)} km</li>`).join('')}</ul>` : '<p>No sacred natural sites are recorded within 15 km.</p>')
     + `<div class="lingid">${siia({ t: k.n, x: k.x, y: k.y }, ['vanad:1935', 'parand', 'fotod', 'loomad'])}</div>`
@@ -41,9 +41,10 @@ function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, 
   let a; try { [a, PY] = await Promise.all([hangi('kylad.json'), hangi('pyhad.json')]); } catch (e) { return viga($('info'), e); }
   OV = a.ov; D = a.read.map(([i, n, l, o, x, y, lugu, muu]) => ({ i, n, liik: l, o, ov: OV[o], x, y, lugu, muu, q: norm(n), l: lame(n), koik: lame(`${n} ${muu || ''} ${l} ${OV[o].join(' ')}`).split(' ') }));
   const id = new Map(D.map(k => [k.i, k]));
-  kirjuta = otsing($('otsi'), $('vasted'), otsiKyla, v => vali(v.k, { kirjutaVali: false }));
-  $('info').onclick = e => { const k = e.target.dataset?.k; if (k) vali(k === 'juhu' ? juhu() : id.get(k)); };
+  kirjuta = otsing($('otsi'), $('vasted'), otsiKyla, v => vali(v.k, { kirjutaVali: false }), () => algusesse()); ajalugu.taasta = h => { const k = id.get(h); if (k) vali(k); return k; };
+  $('info').onclick = e => { const k = e.target.dataset?.k; if (e.target.closest('.tagasi')) { kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (k) vali(k === 'juhu' ? juhu() : id.get(k)); };
   $('info').innerHTML = `<div class="rohk"><p style="margin:0">Here are ${nf(D.length)} villages, small towns and towns. ${nf(D.filter(k => k.lugu).length)} of them have a story of their name.</p></div><div class="kiibid"><button type="button" data-k="juhu">Random place</button>${NAITED.map(n => D.find(k => k.n === n && k.lugu)).filter(Boolean).map(k => `<button type="button" data-k="${k.i}">${esc(k.n)}</button>`).join('')}</div>`;
+  const algusse = algvaade(), algusesse = () => { valitud = null; ++jrk; nool?.remove(); nool = null; if (m) for (const i of ['kulad', 'kulad-nimi']) m.setFilter(i, ['!', ['has', 'point_count']]); algusse(m); };
   const h = decodeURIComponent(location.hash.slice(1)).split('|'), algus = id.get(h[0]) || h[1] && D.find(k => k.q === norm(h[0]).replace(/ (kula|küla|alevik|alev|linn)$/, '') && k.ov[0] === h[1]);
   if (algus) vali(algus);
   meenuta(a => { const k = kylaks(a); return k ? void vali(k) : false; });

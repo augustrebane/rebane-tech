@@ -144,13 +144,13 @@ function vaade(lend = true) {
   const P = [[siin.x, siin.y], ...naabrid.filter(([d], i) => i < 3 && d < Math.max(60000, naabrid[0][0] * 1.3)).map(([, s]) => LEST.xy(...asub(s)))], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { ...vahe(44), maxZoom: 12.5 });
 }
 function valiLaev(id, lend = true) { const s = L.get(+id); if (!s) return; valitud = s; leheKoht(1); naita(); document.querySelector('.sisu').scrollTop = 0; if (!m) return; const q = m.project(asub(s)), v = varu(30, true), W = innerWidth, H = innerHeight; if (lend || q.x < v.left || q.x > W - v.right || q.y < v.top || q.y > H - v.bottom - 40) m.easeTo({ center: asub(s), zoom: Math.max(m.getZoom(), lend ? 9.3 : 0), ...vahe(56) }); }
-let ootab = false; function valiKoht(k) { siin = k; valitud = null; history.replaceState(null, '', '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); naita(); document.querySelector('.sisu').scrollTop = 0; ootab = !L.size; vaade(); }
-function algus() { siin = valitud = null; if (location.hash) history.replaceState(null, '', location.pathname); kirjuta(''); naita(); vaade(); }
+let ootab = false; function valiKoht(k) { siin = k; valitud = null; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); naita(); document.querySelector('.sisu').scrollTop = 0; ootab = !L.size; vaade(); }
+function algus() { siin = valitud = null; if (location.hash) ajalukku(location.pathname); kirjuta(''); naita(); vaade(); }
 
 (async () => {
   $('info').innerHTML = '<div id="juhtlause"></div><div id="laevad"></div>'; naita();
   $('laevad').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) return valiLaev(b.dataset.l); if (b.dataset.k) { peidus.has(b.dataset.k) ? peidus.delete(b.dataset.k) : peidus.add(b.dataset.k); return naita(); } if (b.id === 'tagasi') { valitud = null; naita(); return vaade(!!siin); } if (b.id === 'koik') { peidus.clear(); return algus(); } if (b.id === 'uuesti') { b.disabled = true; b.textContent = 'Küsin …'; kysi(); } });
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); valiKoht(k); }); $('otsi').parentNode.querySelector('.tyhjaks').addEventListener('click', () => { if (siin || valitud) algus(); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); valiKoht(k); }, () => { if (siin || valitud) algus(); });
   const h = (() => { try { return decodeURIComponent(location.hash.slice(1)).split('|'); } catch { return []; } })(); if (+h[1] && +h[2]) { siin = { t: h[0] || 'Koht kaardil', x: +h[1], y: +h[2] }; kirjuta(siin.t); } meenuta(k => { siin = k; kirjuta(k.t); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); valiKoht(k); }), andmed0 = kysi();
   setInterval(() => { if (!document.hidden) kysi(); }, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden && nyyd() - seis > 25000) kysi(); });

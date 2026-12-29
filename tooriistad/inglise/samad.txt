@@ -37,3 +37,38 @@ AND seisund IN \('Püstitamisel','Kavandatav'\)|Aegviidu|Alauda arvensis|Algatam
 ^WhatsApp$
 ^nupp jagapea$
 ruut taus
+Aleksander
+Mari
+Tamm
+Rebane
+Artist\|.*
+File:
+(Harju|Hiiu|Ida-Viru|Järva|Lääne|Lääne-Viru|Saare)
+.+–.+ (kitsarööpmeline )?raudtee(lõik|liin)?
+rööbas
+rööpad
+Wikimedia Commons
+Europeana
+fotod-rida yks
+lehed yks
+leheküljed
+lehe mõõt
+lõigud
+joon ohuke
+tänased
+äär
+rebane
+\.tech
+rebane\.tech
+\(prefers-reduced-motion: reduce\)
+auto|smooth|start
+(andmed\/)?kokku\.json
+NASA Global Imagery Browse Services \(GIBS\)
+GBIF\.org
+EOD – eBird Observation Dataset
+iNaturalist
+NABU\|naturgucker
+EMODnet Bathymetry
+NASA Black Marble
+^kaardid portreed$
+^tutvustus klaas inimeselugu$

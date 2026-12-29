@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """rebane.tech/eestiavaandmed andmete uuendaja (ainult Pythoni oma teegid).
 
-  python3 uuenda.py tund|paev|nadal|koik|<ühe osa nimi> <väljundkaust> [vahemälu kaust]
+  python3 uuenda.py aeg|tund|paev|nadal|koik|<ühe osa nimi> <väljundkaust> [vahemälu kaust]
+
+„aeg“ uuendab ainult selle, mille aeg on käes (seis.json järgi), nii et vahele jäänud kord tehakse järgmisel korral ära.
 
 Iga allikas on eraldi: kui üks ei vasta või annab kahtlaselt vähe ridu, jääb selle vana fail alles
 ja teised uuenevad ikka. Väljundis ei ole eksami sooritajate, eksamineerijate ega proovivõtjate andmeid.
@@ -244,15 +246,17 @@ def varju():
 # ---------- koolid ----------
 # Teenus vastab ainult http peal, https annab 404
 def kool():
+    """Päevase õppega koolid. Täiskasvanute koole ei ole; rea lõpus on 1, kui kool õpetab ainult 10.–12. klassi."""
+    from kohad import kooliliik
     K = []
     for o in ET.fromstring(lae('http://enda.ehis.ee/avaandmed/rest/oppeasutused/-/-/-/-/-/-/-/-/-/-/0/0/XML', 'koolid.xml', 300)).iter('oppeasutus'):
-        if o.findtext('staatus') == 'Registreeritud' and o.findtext('tyyp') == 'põhikool või gümnaasium':
+        if o.findtext('staatus') == 'Registreeritud' and o.findtext('tyyp') == 'põhikool või gümnaasium' and kooliliik(o):
             a = o.find('juriidilineAadress'); g = lambda k: a.findtext(k) or ''
-            K.append([o.findtext('nimetus'), g('aadress'), g('kov'), g('maakond'), g('koordinaatY'), g('koordinaatX')])
+            K.append([o.findtext('nimetus'), g('aadress'), g('kov'), g('maakond'), g('koordinaatY'), g('koordinaatX'), kooliliik(o)])
 
     def koht(k):
         xy = (round(float(k[4])), round(float(k[5]))) if k[5] else geokoodi(f'{k[1]}, {k[2]}, {k[3]}')
-        return [*k[:3], *xy] if xy and eestis(*xy) else None
+        return [*k[:3], *xy, *([1] if k[6] == 'g' else [])] if xy and eestis(*xy) else None
     with ThreadPoolExecutor(4) as ex:
         R = list(ex.map(koht, K))
     print('asukohata koole', R.count(None))
@@ -562,6 +566,8 @@ def hind():
 def tulevik():
     import tulevik as U
     U.tulevik(VALJA)
+    for f in ('ehitised', 'suurimad'):      # üle-eestilist ehituste loendit enam ei ole, sest enamik neist oli ammu valmis
+        if os.path.exists(os.path.join(VALJA, f + '.json')): os.remove(os.path.join(VALJA, f + '.json'))
 
 
 def kodu():
@@ -588,18 +594,66 @@ def aike():
     print('aike', A.aike(VALJA, lae)[0])
 
 
+# ---------- Haldusele: millal iga osa viimati õnnestus ----------
+def seisud(tulemus):
+    tee = os.path.join(VALJA, 'seis.json')
+    try:
+        R = json.load(open(tee, encoding='utf-8'))['read']
+    except (OSError, ValueError, KeyError):
+        R = {}
+    for nimi, viga in tulemus.items():
+        if viga:
+            R[nimi] = {**R.get(nimi, {}), 'viga': viga, 'proov': int(time.time())}
+            continue
+        R[nimi] = dict(aeg=int(time.time()), proov=int(time.time()))
+        fail = os.path.join(VALJA, {'vargus': 'vargused', 'hind': 'hinnad', 'tulevik': 'raie'}.get(nimi, nimi) + '.json')
+        kuni = os.path.exists(fail) and re.search(r'"kuni": ?"([^"]{4,10})"', open(fail, encoding='utf-8').read(400))
+        if kuni:
+            R[nimi]['kuni'] = kuni[1]
+    json.dump(dict(aeg=int(time.time()), read=R), open(tee, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
+def kaes(tund, paev, nadal):
+    """Osad, mille aeg on käes: tunnised 45 minuti, päevased iga öö kella 3 ja nädalased iga esmaspäeva kella 3 järel (UTC). Ebaõnnestunut proovib uuesti kolme tunni pärast."""
+    try:
+        R = json.load(open(os.path.join(VALJA, 'seis.json'), encoding='utf-8'))['read']
+    except (OSError, ValueError, KeyError):
+        R = {}
+    nyyd = datetime.datetime.now(datetime.timezone.utc)
+    oo = (nyyd - datetime.timedelta(hours=3)).replace(hour=3, minute=0, second=0, microsecond=0)
+    esmasp = oo - datetime.timedelta(days=oo.weekday())
+    vana = lambda f, piir: R.get(f.__name__, {}).get('aeg', 0) < piir and R.get(f.__name__, {}).get('proov', 0) < nyyd.timestamp() - 3 * 3600
+    L = [f for f in tund if R.get(f.__name__, {}).get('proov', 0) < nyyd.timestamp() - 45 * 60]
+    L += [f for f in nadal if vana(f, esmasp.timestamp())] + [f for f in paev if f not in tund and vana(f, oo.timestamp())]
+    # homne elektri hind tuleb börsilt pärast kella 12 (UTC): kuni seda ei ole, küsib iga tund uuesti
+    homme = (nyyd.date() + datetime.timedelta(days=1)).isoformat()
+    if elekter not in L and nyyd.hour >= 12 and R.get('elekter', {}).get('kuni', '') < homme and R.get('elekter', {}).get('proov', 0) < nyyd.timestamp() - 45 * 60:
+        L.append(elekter)
+    return L
+
+
 if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
     nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kodu, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike]
-    vead = 0
-    for f in {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]:
+    vead, tulemus = 0, {}
+    osad = kaes([rannailm], paev, nadal) if mis == 'aeg' else {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]
+    if os.environ.get('GITHUB_OUTPUT'):
+        open(os.environ['GITHUB_OUTPUT'], 'a').write(f'osi={len(osad)}\n')
+    if not osad:
+        print('Kõik on värske.')
+        sys.exit(0)
+    print('Uuendan:', ', '.join(f.__name__ for f in osad))
+    for f in osad:
         try:
             f()
+            tulemus[f.__name__] = ''
         except Exception as e:
-            vead += mis != 'tund'      # tunnise vea pärast teadet ei tule, sest järgmine katse on tunni pärast ja kord päevas kontrollitakse niikuinii
+            tulemus[f.__name__] = f'{type(e).__name__}: {e}'[:120]
+            vead += mis not in ('tund', 'aeg')      # ajakava järgi uuendades teadet ei tule: haldus näitab viga ja järgmine katse tuleb ise
             print(f'VIGA {f.__name__}: {type(e).__name__}: {e}')
+    seisud(tulemus)
     try:      # paar arvu avalehele
         D = lambda n: json.load(open(os.path.join(VALJA, n + '.json'), encoding='utf-8'))
         b = collections.defaultdict(lambda: [0, 0])

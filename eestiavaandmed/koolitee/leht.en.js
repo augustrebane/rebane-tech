@@ -57,20 +57,22 @@ function kaardile(a, b, k, lend) {
   if (lend) { const P = [...(a?.j || []), ...(b?.j || []), [kodu.x, kodu.y], [k.x, k.y]].map(p => LEST.ll(...p)), X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([[Math.min(...X), Math.min(...Y)], [Math.max(...X), Math.max(...Y)]], { padding: varu(44, true), maxZoom: 16, duration: rahulik.matches ? 0 : 700 }); }
 }
 function uusKodu(a) {
-  kodu = a; lahedal = K.map(k => ({ n: k[0], x: k[3], y: k[4], d: Math.hypot(k[3] - a.x, k[4] - a.y) })).sort((p, q) => p.d - q.d).filter((k, i) => k.d < 6000 && i < 15);
+  kodu = a; onKoht(a); ajalukku(kohaAadress(a)); lahedal = K.map(k => ({ n: k[5] ? k[0] + ' (grades 10–12)' : k[0], g: k[5], x: k[3], y: k[4], d: Math.hypot(k[3] - a.x, k[4] - a.y) })).sort((p, q) => p.d - q.d).filter((k, i) => k.d < 6000 && i < 15);
   $('valikud').hidden = !lahedal.length; $('pealkiri').textContent = a.t; $('alapealkiri').textContent = '';
   if (!lahedal.length) { ++jrk; G = null; $('info').innerHTML = '<div class="rohk"><p style="margin:0">There is no school within six kilometres, so no walking route is calculated here. Try another address.</p></div>'; if (m) { margid.forEach(z => z.remove()); margid = [mark(m, a.x, a.y, { ikoon: 'kodu', varv: '#f2701c', nimi: a.t, valitud: true })]; allikas(m, 'teed', FC([])); allikas(m, 'onn', FC([])); lenda(m, a.x, a.y, 12); } return; }
-  $('kool').innerHTML = lahedal.map((k, i) => `<option value="${i}">${esc(k.n)}, ${vm(k.d)}</option>`).join(''); arvuta();
+  $('kool').innerHTML = lahedal.map((k, i) => `<option value="${i}">${esc(k.n)}, ${vm(k.d)}</option>`).join(''); $('kool').value = Math.max(0, lahedal.findIndex(k => !k.g)); $('linnakaart').hidden = !/, Tallinn\b/.test(a.t); arvuta();
 }
 (async () => {
   let o, k, l; try { [o, k, l] = await Promise.all([andmed('onnetus'), andmed('kool'), hangi('teed/loend.json')]); } catch (e) { return viga($('info'), e); }
   O = o.read; K = k.read; loend = new Set(l); $('seis').textContent = `Accidents since ${o.alates}, until ${kp(o.kuni)}.`;
-  const kirjuta = otsing($('otsi'), $('vasted'), aadressid, a => { leheKoht(1); uusKodu(a); });
+  const tyhi = algvaade(), algusesse = () => { kodu = G = null; ++jrk; $('valikud').hidden = true; margid.forEach(z => z.remove()); margid = []; tyhi(m); $('info').innerHTML = TUTVUSTUS; if (m) for (const i of ['teed', 'onn']) allikas(m, i, FC([])); };
+  const TUTVUSTUS = '<div class="rohk"><p>We find the 15 nearest schools within 6 km and compare the shortest way with one that has had fewer accidents.</p><p style="margin-bottom:6px">Try for example:</p><div class="kiibid" style="margin:0"><button type="button">Videviku tn 34, Tallinn</button><button type="button">Aardla tn 10, Tartu</button><button type="button">Tallinna mnt 20, Rapla</button></div></div>';
+  const kirjuta = otsing($('otsi'), $('vasted'), aadressid, a => { leheKoht(1); uusKodu(a); }, algusesse);
   const siit = (lon, lat) => kaardilt(lon, lat, a => { kirjuta(a.t); uusKodu(a); });
   $('kool').onchange = () => arvuta(); $('kell').onchange = () => { if (kodu) arvuta(false); };
   const algus = decodeURIComponent(location.hash.slice(1)).split('|');
   if (+algus[1] && +algus[2]) { kirjuta(algus[0]); uusKodu({ t: algus[0], x: +algus[1], y: +algus[2] }); }
-  else { $('info').innerHTML = '<div class="rohk"><p>We find the 15 nearest schools within 6 km and compare the shortest way with one that has had fewer accidents.</p><p style="margin-bottom:6px">Try for example:</p><div class="kiibid" style="margin:0"><button type="button">Videviku tn 34, Tallinn</button><button type="button">Aardla tn 10, Tartu</button><button type="button">Tallinna mnt 20, Rapla</button></div></div>'; }
+  else $('info').innerHTML = TUTVUSTUS;
   meenuta(k => { kirjuta(k.t); uusKodu(k); });
   $('info').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) { lenda(m, +b.dataset.x, +b.dataset.y, 17); return leheKoht(1); } try { const a = (await aadressid(b.textContent))[0]; kirjuta(a.t); jataKoht(a); uusKodu(a); } catch { teade('Address search is not responding.'); } };
   m = await avaKaart({ asukoht: siit });

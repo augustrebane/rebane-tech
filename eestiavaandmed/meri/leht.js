@@ -13,7 +13,7 @@ const LOOD = [
 const SKAALA = { all: 100, yles: 320 }, tase = p => p < 0 ? -SKAALA.all * Math.abs(p) ** 2 : SKAALA.yles * p ** 3, asend = t => t < 0 ? -((-t / SKAALA.all) ** .5) : (t / SKAALA.yles) ** (1 / 3);
 const mt = t => nf(Math.abs(t), t === 2.75 ? 2 : Math.abs(t) < 3 ? 1 : 0) + '\u00a0m';
 let m, L = 0, siin, nool, oma = false, kaib, kirjuta = () => {}, lugu = '';
-const hash = () => history.replaceState(null, '', '#' + encodeURIComponent([siin?.t || '', siin ? Math.round(siin.x) : '', siin ? Math.round(siin.y) : '', +L.toFixed(2)].join('|')));
+const hash = () => ajalukku('#' + encodeURIComponent([siin?.t || '', siin ? Math.round(siin.x) : '', siin ? Math.round(siin.y) : '', +L.toFixed(2)].join('|')));
 
 /* Paanid: kõrgus on pildis (R·256 + G + B/256 − 32768). Pilt läheb otse videokaardile, seega brauseri pildikaitse seda ei muuda */
 const paanid = new Map(); let gl, P = {}, nelinurk, pohiTex, ootel = 0;
@@ -104,7 +104,7 @@ async function vali(k, { suum = 13, lend = true } = {}) {
   for (const b of $('ajad').lastElementChild.children) b.style.left = `calc(16px + (100% - 32px) * ${((asend(+b.dataset.t) + 1) / 2).toFixed(4)})`;
   $('ajad').lastElementChild.onclick = e => { const t = e.target.dataset.t; if (t === undefined) return; lugu = ''; mine(+t).then(hash); };
   $('koht').lastChild.onclick = () => mine(Math.ceil(siin.k) + 1).then(hash);
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(1); vali(k); });
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { oma = true; leheKoht(1); vali(k); }, () => { siin = null; nool?.remove(); nool = null; mine(0); if (m) m.fitBounds([[21.6, 57.5], [28.3, 59.75]], { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); oma = true; leheKoht(1); vali(k); });
   const [t, x, y, h] = decodeURIComponent(location.hash.slice(1)).split('|'), algus = h !== undefined && isFinite(+h) ? +h : null; let koht0;
   if (+x && +y) { oma = true; koht0 = { t: t || 'Koht kaardil', x: +x, y: +y }; kirjuta(koht0.t); } else meenuta(k => { oma = true; koht0 = k; kirjuta(k.t); });
@@ -119,5 +119,5 @@ async function vali(k, { suum = 13, lend = true } = {}) {
   catch (e) { console.error(e); return teade('See seade ei näita mere kaarti. Proovi teist brauserit.', 60000); }
   legend(m, [['punkt', '#a9cf8c', 'Madalam maa'], ['punkt', '#d39a6a', 'Kõrgem maa'], ['punkt', '#ecd8a8', 'Paljastunud merepõhi'], ['punkt', '#3b8fc0', 'Meri'], ['punkt', '#86c5dc', 'Järv']]);
   m.on('click', e => siit(e.lngLat.lng, e.lngLat.lat)); document.body.classList.add('valmis'); if (koht0) vali(koht0, { lend: false });
-  else if (algus === null) { let puutus = false; for (const n of ['pointerdown', 'keydown', 'wheel']) addEventListener(n, () => { puutus = true; }, { once: true, capture: true, passive: true }); m.once('idle', async () => { if (puutus || rahulik.matches || L) return; await mine(48, 2600); if (!puutus) await mine(-24, 2600); if (!puutus) await mine(0, 1300); }); } // meri hingab korra, et oleks näha, mida liugur teeb
+  else if (algus === null) { let puutus = false, naitab = false; for (const n of ['pointerdown', 'keydown', 'wheel']) addEventListener(n, () => { if (puutus) return; puutus = true; if (naitab) mine(0, 350); }, { capture: true, passive: true }); m.once('idle', async () => { if (puutus || rahulik.matches || L) return; naitab = true; await mine(48, 2600); if (!puutus) await mine(-24, 2600); if (!puutus) await mine(0, 1300); naitab = false; }); } // meri hingab korra, et oleks näha, mida liugur teeb
 })();

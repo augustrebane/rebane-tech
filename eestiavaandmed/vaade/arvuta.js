@@ -32,6 +32,6 @@ async function arvuta({ lon, lat, silm, ulatus, kohad }) {
   return { pilt, D, M, S, maa, R, kaugus, kuhupoole, tavaline, kuni, paistab };
 }
 if (typeof document === 'undefined') { // taustal: maastik.js tahab lõuendit, siin on selleks OffscreenCanvas
-  self.document = { createElement: () => new OffscreenCanvas(1, 1) }; importScripts('../yhis/maastik.js');
+  self.document = { createElement: () => new OffscreenCanvas(1, 1) }; importScripts('../yhis/maastik.js' + self.location.search);
   onmessage = async e => { const { nr, ...k } = e.data; try { const r = await arvuta(k); postMessage({ nr, r }, [r.pilt.buffer]); } catch (v) { postMessage({ nr, viga: String(v?.message || v) }); } };
 }

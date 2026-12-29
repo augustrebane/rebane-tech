@@ -33,7 +33,7 @@ let m, siin, silm = 0, torn = null, tulem = null, naha = [], sihiks = null, nool
 /* Arvutus taustal; kui brauser seda ei oska, siis samas aknas */
 let tooline, ootel = new Map();
 const loeTulemust = e => { const o = ootel.get(e.data.nr); if (!o) return; ootel.delete(e.data.nr); e.data.viga ? o.ei(Error(e.data.viga)) : o.jah(e.data.r); };
-const korda = (k, nr) => { if (tooline === undefined) { try { tooline = typeof OffscreenCanvas === 'undefined' ? null : new Worker('arvuta.js'); } catch { tooline = null; } if (tooline) { tooline.onmessage = loeTulemust; tooline.onerror = () => { tooline = null; for (const [n, o] of ootel) { ootel.delete(n); arvuta(o.k).then(o.jah, o.ei); } }; } }
+const korda = (k, nr) => { if (tooline === undefined) { try { tooline = typeof OffscreenCanvas === 'undefined' ? null : new Worker(document.querySelector('script[src^="arvuta.js"]')?.src || 'arvuta.js'); } catch { tooline = null; } if (tooline) { tooline.onmessage = loeTulemust; tooline.onerror = () => { tooline = null; for (const [n, o] of ootel) { ootel.delete(n); arvuta(o.k).then(o.jah, o.ei); } }; } }
   return tooline ? new Promise((jah, ei) => { ootel.clear(); ootel.set(nr, { jah, ei, k }); tooline.postMessage({ nr, ...k }); }) : arvuta(k); };
 
 /* Nähtav ala: suuna ja kauguse tabel läheb otse videokaardile, seega on serv igas suurenduses sujuv */
@@ -63,7 +63,7 @@ function ringid() {
   allikas(m, 'ringid', FC(L)); allikas(m, 'ringinimed', FC(N));
 }
 /** Kaardil võib varasemast liikumisest olla oma varu sees: see arvatakse uuest maha, muidu liituksid need. */
-const mahuta = (b, v) => { const p = m.getPadding(); m.fitBounds(b, { padding: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x - (p[k] || 0)])), maxZoom: 13, duration: rahulik.matches ? 0 : 900 }); };
+const mahuta = (b, v) => m.fitBounds(b, { padding: v, maxZoom: 13, duration: rahulik.matches ? 0 : 900 });
 function kaardile(vaade = true) {
   if (!m || !siin) return; const ll = [siin.lon, siin.lat]; nool?.remove(); nool = mark(m, ...LEST.xy(...ll), { ikoon: 'vaade', varv: '#f2701c', nimi: siin.t, valitud: true }); if (!tulem) return;
   ringid(); if (vaade) { const r = Math.max(2500, Math.min(tulem.kuni * .9, 62000)), f = siht(...ll), p = a => { const [x, y] = f(a, r); return [mercLo(x), mercLa(y)]; }, [N, E, S, W] = [0, .5, 1, 1.5].map(a => p(a * Math.PI)); mahuta([[W[0], S[1]], [E[0], N[1]]], varu(lai.matches ? 24 : 2)); } avaPilt();
@@ -93,7 +93,7 @@ function siht2(t) {
 }
 
 /* Koht ja kõrgus */
-const hash = () => { if (siin.oma) history.replaceState(null, '', '#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), silm].join('|'))); };
+const hash = () => { if (siin.oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), silm].join('|'))); };
 const korgused = () => { const L = torn ? [[torn[3], `${/tuletorn/.test(torn[0]) ? 'From the lighthouse' : 'From the tower'}, ${nf(torn[3])} m`], [1.7, 'From its foot']] : KORGUSED; $('korgused').innerHTML = L.map(([h, t]) => `<button type="button" data-h="${h}" aria-pressed="${h === silm}">${t}</button>`).join(''); };
 const tornid = () => { $('tornid').innerHTML = TORNID.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${t === torn}">${t[0]}</button>`).join(''); };
 async function vali(k, h, vaade = true) {
@@ -101,10 +101,10 @@ async function vali(k, h, vaade = true) {
   silm = h > 0 && h <= 400 ? h : torn ? torn[3] : /^Koht kaardil/.test(k.t) ? 1.7 : 10; sihiks = null; koik = false; sihtnool?.remove(); hypik?.remove(); if (m) allikas(m, 'siht', FC([]));
   const valik = [...(torn ? [[torn[3]], [1.7]] : KORGUSED)].some(q => q[0] === silm); if (!valik) silm = torn ? torn[3] : 10; korgused(); tornid(); hash();
   $('pealkiri').textContent = siin.t; $('alapealkiri').textContent = torn ? torn[5].replace(/(\d) m\b/g, '$1\u00a0m') : 'See how far you could see from here.'; $('lingid').innerHTML = k.oma && !torn ? siia(k, ['meri', 'maapind', 'paike', 'fotod']) : ''; $('lingidpea').hidden = !(k.oma && !torn);
-  if (!tulem) $('vastus2').innerHTML = '<p class="suur">Calculating …<small>Loading ground heights and looking in every direction.</small></p>'; $('leht').classList.add('arvutab'); const aeg = setTimeout(() => { if (nr === jrk && !$('leht').dataset.viga) teade('Working out the view …', 30000); }, 700);
+  if (!tulem) $('vastus2').innerHTML = '<p class="suur" data-viga>Calculating …<small>Loading ground heights and looking in every direction.</small></p>'; $('leht').classList.add('arvutab'); const aeg = setTimeout(() => { if (nr === jrk && !$('leht').dataset.viga) teade('Working out the view …', 30000); }, 700);
   try {
     const r = await korda({ lon: k.lon, lat: k.lat, silm: silm <= 1.7 ? SILM : silm + SILM, ulatus: 110000, kohad: KOHAD.map(q => [q.lon, q.lat]) }, nr); if (nr !== jrk) return; clearTimeout(aeg); vaikus(); tulem = { ...r, lon: k.lon, lat: k.lat }; naita(); kaardile(vaade);
-  } catch (e) { clearTimeout(aeg); if (nr !== jrk) return; vaikus(); console.warn(e); tulem = null; m?.triggerRepaint(); $('nahapea').hidden = true; $('naha').innerHTML = $('kumerus').innerHTML = ''; if (m) { allikas(m, 'ringid', FC([])); allikas(m, 'ringinimed', FC([])); } $('vastus2').innerHTML = '<p class="suur">The heights could not be loaded<small>Mapterhorn maps are not responding. Check your connection and try again.</small></p><button type="button" class="nupp" id="uuesti">Try again</button>'; $('uuesti').onclick = () => vali(k, silm); kaardile(false); } finally { if (nr === jrk) $('leht').classList.remove('arvutab'); }
+  } catch (e) { clearTimeout(aeg); if (nr !== jrk) return; vaikus(); console.warn(e); tulem = null; m?.triggerRepaint(); $('nahapea').hidden = true; $('naha').innerHTML = $('kumerus').innerHTML = ''; if (m) { allikas(m, 'ringid', FC([])); allikas(m, 'ringinimed', FC([])); } $('vastus2').innerHTML = '<p class="suur" data-viga>The heights could not be loaded<small>Mapterhorn maps are not responding. Check your connection and try again.</small></p><button type="button" class="nupp" id="uuesti">Try again</button>'; $('uuesti').onclick = () => vali(k, silm); kaardile(false); } finally { if (nr === jrk) $('leht').classList.remove('arvutab'); }
 }
 const tornist = t => { const [x, y] = LEST.xy(t[1], t[2]); return { t: t[0], x, y, lon: t[1], lat: t[2], oma: true }; };
 
@@ -113,7 +113,7 @@ const tornist = t => { const [x, y] = LEST.xy(t[1], t[2]); return { t: t[0], x, 
   $('tornid').onclick = e => { const t = TORNID[e.target.dataset.i]; if (t) uus(tornist(t)); };
   $('korgused').onclick = e => { const h = +e.target.dataset?.h; if (!h || h === silm) return; const k = { ...siin, oma: true }; vali(k, h); document.querySelector(`#korgused [data-h="${h}"]`)?.focus({ preventScroll: true }); };
   $('naha').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'koik') { koik = !koik; loetelu(); $('koik').focus({ preventScroll: true }); return; } siht2(b.dataset.n); document.querySelector(`#naha [data-n="${CSS.escape(b.dataset.n)}"]`)?.focus({ preventScroll: true }); };
-  kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = lame(q), L = TORNID.filter(t => lame(t[0]).includes(n)).map(t => ({ ...tornist(t), pikk: t[5] })); let A = []; try { A = await aadressid(q); } catch (e) { if (!L.length) throw e; } return [...L, ...A].slice(0, 8); }, uus);
+  kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = lame(q), L = TORNID.filter(t => lame(t[0]).includes(n)).map(t => ({ ...tornist(t), pikk: t[5] })); let A = []; try { A = await aadressid(q); } catch (e) { if (!L.length) throw e; } return [...L, ...A].slice(0, 8); }, uus, () => vali({ ...tornist(TORNID[0]), oma: false }));
   const [t, x, y, h] = decodeURIComponent(location.hash.slice(1)).split('|'); let algus = null; if (+x && +y) { algus = { t: t || 'Place on the map', x: +x, y: +y, oma: true }; kirjuta(algus.t); } else meenuta(k => { algus = { ...k, oma: true }; kirjuta(k.t); });
   const koht0 = algus || { ...tornist(TORNID[0]), oma: false }, too = vali(koht0, +h || 0, false);
   m = await avaKaart({ asukoht: (lon, lat) => kaardilt(lon, lat, uus), keskel: [koht0.lon, koht0.lat], suum: 8 }); m.setMinZoom(5.5);
