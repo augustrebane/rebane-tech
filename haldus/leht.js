@@ -19,7 +19,7 @@ function ootel() {
   if (T.length) R.push(['/projektid/', 'inimene', 'sin', `${mitu(T.length, 'inimene soovib', 'inimest soovib')} ligipääsu`, 'Luba või keeldu projektide töölaual']);
   if (U.length) R.push(['teated', 'teated', '', mitu(U.length, 'teade ootab', 'teadet ootab'), `Vanim saabus ${vanus(Math.min(...U.map(t => t.t)))}`]);
   if (P.length) R.push(['teated', 'kiri', '', mitu(P.length, 'inimene ootab vastust', 'inimest ootab vastust'), P.slice(0, 2).map(t => lehenimi(t.leht)).join(', ')]);
-  if (G.length) R.push(['/projektid/', 'hoia', 'sin', mitu(G.length, 'agent ootab sind', 'agenti ootab sind'), G.slice(0, 2).map(a => a.nimi || a.repo || 'Nimeta vestlus').join(', ')]);
+  for (const a of [...G].sort((a, b) => b.t - a.t).slice(0, 5)) R.push(['/projektid/', 'hoia', 'sin', `${a.nimi || a.repo || 'Nimeta vestlus'}: vestlus ootab vastust`, `Küsis ${vanus(a.t)}, vasta seal vestluses`]);
   if (H.length) R.push(['tervis', 'tervis', 'kol', H.length === 1 ? `${H[0].nimi}: ${H[0].viga ? 'allikas ei vasta' : 'andmed hilinevad'}` : `${H.length} andmeosa hilineb`, H.length === 1 ? H[0].jutt : H.slice(0, 3).map(h => h.nimi).join(', ')]);
   if (stat && Date.now() - stat.aeg > 2 * PAEV) R.push(['seo', 'seo', 'kol', 'SEO arvud hilinevad', `Viimati uuenesid ${vanus(stat.aeg)}`]);
   if (kinni.length) R.push(['juhtimine', 'juhtimine', 'kol', `${kinni.slice(0, 2).map(nimi).join(', ')}${kinni.length > 2 ? ` ja veel ${kinni.length - 2}` : ''}: kinni`, 'Külastajad seda praegu ei näe']);
@@ -50,7 +50,7 @@ VAATED.tana = () => {
     <section class="kaart r6"><div class="pr"><h2>${tana.length || !M.length ? 'Täna avaldatud' : 'Viimati avaldatud'}</h2><small>${tana.length ? mitu(tana.length, 'muudatus', 'muudatust') : ''}</small></div>${nahtud.length ? `<ul class="th">${nahtud.map(m => `<li><time>${m.t >= algus ? kell(m.t) : kpv(m.t)}</time><span>${esc(m.m)}</span></li>`).join('')}</ul>` : `<p class="jutt">${avalik.aeg ? 'GitHub praegu ei vasta.' : 'Laen …'}</p>`}${koik.length > 4 ? `<button type="button" class="veelgi" data-k="muudatused">${koikMuudatused ? 'Näita vähem' : `Veel ${Math.min(40, koik.length) - 4}`}</button>` : ''}</section>
     <section class="kaart r7"><h2>Mujal</h2><div class="mujal">${[['#nadal', 'Nädala kokkuvõte', 'ja valmis Facebooki tekst'], ['#mang', 'Taevaraud', 'versioon, vead ja mängijad'], ['/projektid/', 'Projektide töölaud', toos ? `${mitu(toos, 'agent', 'agenti')} töötab praegu` : 'projektid ja agendid'], ['#juhtimine', 'Kogu rebane.tech', `${KOIK.length} lehte, sulgemine ja teade`]].map(([h, p, s]) => `<a class="r" href="${h}"><div><b>${p}</b><small>${s}</small></div>${ik('nool', 18)}</a>`).join('')}</div></section></div>` };
 };
-TEOD.tana = b => { const { k, kinnitan } = b.dataset; if (kinnitan) { const w = avalik.ootel?.find(x => x.id === kinnitan); return w && kopeeri(`Kinnitan: avalda rebane.tech-is muudatus „${w.m}“ (haru ${w.h}, ${w.id.slice(0, 7)}).`); } if (k === 'muudatused') { koikMuudatused = !koikMuudatused; naita(); } };
+TEOD.tana = b => { const { k, kinnitan } = b.dataset; if (kinnitan) { const w = avalik.ootel?.find(x => x.id === kinnitan); return w && kopeeri(`Kinnitan: avalda rebane.tech-is muudatus „${w.m}“ (haru ${w.h}, ${w.id.slice(0, 7)}).`, 'Kopeeritud. Kleebi see vestlusse, kus luba küsiti.'); } if (k === 'muudatused') { koikMuudatused = !koikMuudatused; naita(); } };
 
 /* ---------- Raam ---------- */
 const ALAM = { nadal: 'tana', mang: 'tana' }; // vaated, mis avanevad vaatest „Täna“
