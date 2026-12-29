@@ -2,7 +2,7 @@
 /* Haldus: kõik, mis lehel rebane.tech toimub, ühes kohas. Andmed tulevad pärast omaniku sisselogimist, siin failides neid ei ole.
    Realtime Database projektis rebane-projektid: teated, pildid, loendur, uudised, juhtimine, statistika, vead/<päev>/<id> {v, leht, seade, n, aeg}, vigu/<päev> (õigused: database.rules.json).
    Firestore samas projektis (töölaud /projektid/): siit ainult loeme ligipääsutaotlusi ja agentide seisu.
-   Vaated on failides teated.js, tervis.js, seo.js, juhtimine.js, nadal.js ja mang.js; siin on vaade „Täna“, menüü ja sisselogimine. */
+   Vaated on failides teated.js, tervis.js, seo.js (graafikud seo-vaated.js), juhtimine.js, nadal.js ja mang.js; siin on vaade „Täna“, menüü ja sisselogimine. */
 const REEGLID = { ajal: 90, kinni: 365, vead: 30 }; // otsustatud teade kustub 90, iga teade 365 ja lehe viga 30 päeva pärast (nii lubab ka privaatsuse leht)
 const MENYY = [['tana', 'Täna'], ['teated', 'Teated'], ['tervis', 'Tervis'], ['seo', 'SEO'], ['juhtimine', 'Juhtimine']];
 let taotlused = [], agendid = [], lahkud = [], koikMuudatused = false, koikOotel = false;
@@ -44,7 +44,8 @@ function naita() {
   if ($('laud').hidden) return; const v = VAATED[vaade](), uued = pead().filter(t => t.seis === 'uus').length;
   $('pealkiri').textContent = v.pealkiri; $('kokkuv').textContent = v.jutt; document.title = `${v.pealkiri} | Haldus`; $('arvud').hidden = !v.arvud; $('arvud').innerHTML = (v.arvud || []).map(([n, s]) => `<div><b>${esc(n)}</b><span>${esc(s)}</span></div>`).join('');
   $('menyy').innerHTML = MENYY.map(([k, n]) => `<a href="#${k}" ${k === (ALAM[vaade] || vaade) ? 'aria-current="page"' : ''}>${ik(k)}${n}${k === 'teated' && uued ? `<i aria-label="${uued} ootab">${uued}</i>` : ''}</a>`).join('');
-  if (vaade === 'teated' && document.activeElement?.id === 'otsi') $('loend').innerHTML = loend(); else if (vaade !== 'nadal' || document.activeElement?.id !== 'postitus') $('sisu').innerHTML = v.html; // otsides ja teksti muutes jääb klaviatuur lahti
+  document.documentElement.classList.toggle('oo', vaade === 'seo'); if (vaade !== 'seo') seoVaated.peata();
+  if (v.paiga) v.paiga($('sisu')); else if (vaade === 'teated' && document.activeElement?.id === 'otsi') $('loend').innerHTML = loend(); else if (vaade !== 'nadal' || document.activeElement?.id !== 'postitus') $('sisu').innerHTML = v.html; // otsides ja teksti muutes jääb klaviatuur lahti
 }
 const vali = () => { const k = location.hash.slice(1), uus = VAATED[k] ? k : 'tana'; if (uus !== vaade) { vaade = uus; scrollTo(0, 0); } naita(); if (!$('laud').hidden) varskenda(); };
 addEventListener('hashchange', vali); $('sisu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) TEOD[vaade]?.(b); });

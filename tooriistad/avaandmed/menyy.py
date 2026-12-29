@@ -121,3 +121,11 @@ s = re.sub(r'<loc>https://rebane\.tech/([^<]*)</loc>(?:<lastmod>[^<]*</lastmod>)
 if s != vana:
     open(kaart, 'w', encoding='utf-8').write(s)
     print('uuendatud sitemap.xml')
+
+# Halduse SEO graafikud: iga lehe märk samast nimekirjast
+MUUD = {'avaleht': '<path d="M4 4l5 4h6l5-4v9l-8 8-8-8z"/>', 'avaandmed': '<path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/>', 'taevaraud': '<path d="M12 2l2.600 6.600L21 9l-5 4.500L17.500 21 12 17l-5.500 4L8 13.500 3 9l6.400-.400z"/>', 'muu': '<path fill-rule="evenodd" d="M6 3h9l4 4v14H6zM9 11h7v2H9zm0 4h7v2H9z"/>'}
+tee = os.path.join(SIIN, '../haldus/margid.js')
+s = "'use strict';\n/* Lehtede märgid halduse SEO graafikutele. Kirjutab tooriistad/avaandmed/menyy.py */\nconst MARGID = { " + ', '.join(f"{k}: '{p}'" for k, p in [*((k, p) for k, _, p in LEHED), *MUUD.items()]) + ' };\n'
+if not os.path.exists(tee) or open(tee, encoding='utf-8').read() != s:
+    open(tee, 'w', encoding='utf-8').write(s)
+    print('uuendatud haldus/margid.js')
