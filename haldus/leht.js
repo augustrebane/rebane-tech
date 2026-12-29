@@ -59,7 +59,7 @@ function naita() {
   $('pealkiri').textContent = v.pealkiri; $('kokkuv').textContent = v.jutt; document.title = `${v.pealkiri} | Haldus`; $('arvud').hidden = !v.arvud; $('arvud').innerHTML = (v.arvud || []).map(([n, s]) => `<div><b>${esc(n)}</b><span>${esc(s)}</span></div>`).join('');
   $('menyy').innerHTML = MENYY.map(([k, n]) => `<a href="#${k}" ${k === (ALAM[vaade] || vaade) ? 'aria-current="page"' : ''}>${ik(k)}${n}${k === 'teated' && uued ? `<i aria-label="${uued} ootab">${uued}</i>` : ''}</a>`).join('');
   document.documentElement.classList.toggle('oo', vaade === 'seo'); document.documentElement.classList.toggle('lai', vaade === 'tana'); if (vaade !== 'seo') seoVaated.peata();
-  if (v.paiga) v.paiga($('sisu')); else if (vaade === 'teated' && document.activeElement?.id === 'otsi') $('loend').innerHTML = loend(); else if (vaade !== 'nadal' || document.activeElement?.id !== 'postitus') $('sisu').innerHTML = v.html; // otsides ja teksti muutes jääb klaviatuur lahti
+  if (v.paiga) v.paiga($('sisu')); else if (vaade === 'teated' && document.activeElement?.id === 'otsi') $('loend').innerHTML = loend(); else if (vaade === 'juhtimine' && document.activeElement?.id === 'leheotsi') $('lehed').innerHTML = leheloend(); else if (vaade !== 'nadal' || document.activeElement?.id !== 'postitus') $('sisu').innerHTML = v.html; // otsides ja teksti muutes jääb klaviatuur lahti
 }
 const vali = () => { const k = location.hash.slice(1), uus = VAATED[k] ? k : 'tana'; if (uus !== vaade) { vaade = uus; scrollTo(0, 0); } naita(); if (!$('laud').hidden) varskenda(); };
 addEventListener('hashchange', vali); $('sisu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) TEOD[vaade]?.(b); });
