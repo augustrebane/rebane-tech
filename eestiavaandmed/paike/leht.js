@@ -1,7 +1,7 @@
 // Päike ja varjud: majad ja nende kõrgus Maa- ja Ruumiameti andmekogust (ETAK) ja ehitisregistrist, puud failis puud.js, päikese asend arvutatakse brauseris
 const NAIDE = { t: 'Raekoja plats, Tartu', x: 659218, y: 6474296 }, YMBER = 600, VOND = 'Europe/Tallinn';
 const KUUD = ['jaanuari', 'veebruari', 'märtsi', 'aprilli', 'mai', 'juuni', 'juuli', 'augusti', 'septembri', 'oktoobri', 'novembri', 'detsembri'], KUUL = KUUD.map(k => k + 'l'), LYH = ['jaan', 'veebr', 'märts', 'apr', 'mai', 'juuni', 'juuli', 'aug', 'sept', 'okt', 'nov', 'dets'];
-const TASEMED = [[0, 'Maas'], [4, '2. korrusel'], [7, '3. korrusel'], [13, '5. korrusel']];
+const TASEMED = [[0, 'Maas'], [4, '2'], [7, '3'], [10, '4'], [13, '5'], [25, '9']]; // kõrgus meetrites ja korrus
 Object.assign(IKOON, { paike: '<circle cx="12" cy="12" r="4.600"/><path d="M11 1.500h2V5h-2zm0 17.500h2v3.500h-2zM1.500 11H5v2H1.500zM19 11h3.500v2H19zM4 5.400 5.400 4l2.500 2.500-1.400 1.400zm12.100 12.100 1.400-1.400L20 18.600 18.600 20zM4 18.600l2.500-2.500 1.400 1.400L5.400 20zM16.100 6.500 18.600 4 20 5.400l-2.500 2.500z"/>' });
 const R1 = Math.PI / 180, kaks = n => String(n).padStart(2, '0'), taheksKp = d => d.toLocaleDateString('sv-SE', { timeZone: VOND }), tana = () => taheksKp(new Date());
 const kell = v => { const t = Math.round(v); return `${Math.floor(t / 60) % 24}.${kaks(t % 60)}`; }, kestus = v => { const t = Math.floor(v / 60), k = v % 60; return [t && `${t}\u00a0${t === 1 ? 'tund' : 'tundi'}`, (k || !t) && `${k}\u00a0${k === 1 ? 'minut' : 'minutit'}`].filter(Boolean).join(' '); };
@@ -43,7 +43,7 @@ function valja(x, y) { for (let i = 0; i < 4 && majas(x, y); i++) { const [, px,
 
 /* Silmapiir täpi ümber: kui kõrgel (tangens) on igas suunas maja serv. Selle järgi on iga päeva ja kellaaja vastus kohe olemas */
 const SUUNDI = 1440, piir = new Float32Array(SUUNDI), puupiir = new Float32Array(SUUNDI);
-function silmapiir() {
+function silmapiir() { aastaL = null;
   piir.fill(0); puudePiir(puupiir, tapp.mx, tapp.my, tase); const [x, y] = [tapp.mx, tapp.my], s = SUUNDI / 360;
   for (const a of majad.values()) { const h = a.h - tase; if (h <= 0) continue; for (const o of a.osad) for (const r of o) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
     const ax = r[j][0] - x, ay = r[j][1] - y, bx = r[i][0] - x, by = r[i][1] - y; if (Math.abs(ax) > 1400 || Math.abs(ay) > 1400) continue; let p = Math.atan2(ax, ay) / R1 * s, q = Math.atan2(bx, by) / R1 * s, c = ax * by - ay * bx; if (Math.abs(q - p) > SUUNDI / 2) q += q < p ? SUUNDI : -SUUNDI; if (q < p) [p, q] = [q, p];
@@ -166,13 +166,14 @@ function hetkeks() {
 function millalJalle() {
   if (P0.kokku || !$('tagasitulek')) return; const t = Date.parse(paevK), d = n => new Date(t + n * 864e5).toISOString().slice(0, 10); let n = 6; while (n <= 366 && !paev(d(n), 5).kokku) n += 6; if (n > 366) return; while (n > 1 && paev(d(n - 1), 5).kokku) n--; $('tagasitulek').textContent = ` Järgmine kord paistab päike siia umbes ${paevNim(d(n))}.`;
 }
-/** Kuude võrdlus: iga kuu 21. päev, tulp on päikese aeg selles kohas, hele taust kogu päeva pikkus. */
+/** Kuu valik ja võrdlus: iga kuu 21. päev, tulp on päikese aeg selles kohas, hele taust kogu päeva pikkus. Arvutame uuesti ainult siis, kui koht, korrus, puud või aasta muutub. */
+let aastaL;
+const kuunupud = () => { const see = +paevK.slice(5, 7) - 1; $('kuud').innerHTML ||= KUUD.map((_, k) => `<button type="button" data-k="${k}"><b></b><i><s></s></i><span>${LYH[k][0].toUpperCase()}</span></button>`).join(''); [...$('kuud').children].forEach((b, k) => { b.setAttribute('aria-pressed', k === see); if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', `21. ${KUUD[k]}`); }); };
 function aasta() {
-  if (!tapp) return;
-  millalJalle();
-  const a = +paevK.slice(0, 4), L = KUUD.map((_, k) => { const d = `${a}-${kaks(k + 1)}-21`; return { d, ...paev(d, 5) }; }), yla = 1140, hea = L.reduce((p, q) => q.kokku > p.kokku ? q : p);
-  $('aasta').hidden = false; $('kuud').innerHTML = L.map((q, k) => `<li${q.d.slice(5, 7) === paevK.slice(5, 7) ? ' class="see"' : ''} aria-label="21. ${KUUD[k]}: ${q.kokku ? kestus(q.kokku) : 'päikest ei ole'}"><b>${q.kokku ? nf(q.kokku / 60, q.kokku < 60 ? 1 : 0) : 0}</b><i style="--p:${((q.looj - q.tous) / yla * 104).toFixed(0)}px"><s style="height:${(q.kokku / (q.looj - q.tous) * 100).toFixed(1)}%"></s></i><span>${LYH[k][0].toUpperCase()}</span></li>`).join('');
-  $('aastajutt').textContent = hea.kokku ? 'Mitu tundi paistab päike siia iga kuu 21. päeval. Kogu tulp on päeva pikkus valges.' : 'Siia ei paista päike ühelgi kuul. Proovi täppi nihutada.';
+  if (!tapp) return; millalJalle(); const a = paevK.slice(0, 4); if (aastaL?.a === a) return;
+  aastaL = KUUD.map((_, k) => paev(`${a}-${kaks(k + 1)}-21`, 5)); aastaL.a = a;
+  aastaL.forEach((q, k) => { const b = $('kuud').children[k], tund = q.kokku / 60; b.setAttribute('aria-label', `21. ${KUUD[k]}: ${q.kokku ? kestus(q.kokku) : 'päikest ei ole'}`); b.firstChild.textContent = q.kokku ? nf(tund, tund < 1 ? 1 : 0) : 0; b.children[1].style.setProperty('--p', `${((q.looj - q.tous) / 1140 * 104).toFixed(0)}px`); b.querySelector('s').style.height = `${(q.kokku / (q.looj - q.tous) * 100).toFixed(1)}%`; });
+  $('aastajutt').textContent = aastaL.some(q => q.kokku) ? 'Number näitab, mitu tundi paistab päike siia kuu 21. päeval. Kogu tulp on päeva pikkus.' : 'Siia ei paista päike ühelgi kuul. Proovi täppi nihutada.';
 }
 const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), paevK === tana() ? '' : paevK, Math.round(minut), ...(hoitud && tapp ? LEST.xy(tapp.lon, tapp.lat).map(v => v.toFixed(1)) : [])].join('|'))); };
 /** Näidatav hetk läheneb liuguri omale sujuvalt, ka siis kui liugur hüppab. */
@@ -180,11 +181,11 @@ function liigu() { kaib = 0; const v = minut - naha; naha = rahulik.matches || M
 let hamus = -1; const hamar = () => { const o = +(.5 * (1 - sujuv(-7, 3, paikeNyyd().korgus))).toFixed(2); if (m?.getLayer('hamar') && o !== hamus) m.setPaintProperty('hamar', 'background-opacity', hamus = o); };
 const seaMinut = v => { minut = v; kaib ||= requestAnimationFrame(liigu); clearTimeout(seaMinut.aeg); seaMinut.aeg = setTimeout(hash, 300); };
 function seaPaev(d, vaade = true) { if (!/^\d{4}-\d\d-\d\d$/.test(d) || isNaN(Date.parse(d)) || +d.slice(0, 4) < 1950 || +d.slice(0, 4) > 2100) return; paevK = d; if (vaade) { vastus(); if (tapp && P0.tous !== null && (minut < P0.tous || minut > P0.looj)) riba.sea(viis((P0.tous + P0.looj) / 2)); else seaMinut(minut); kaareks(); } $('kuupaev').value = d; paevanupud(); hash(); }
-const paevad = () => { const a = tana().slice(0, 4); return [[tana(), 'Täna'], [a + '-03-21', '21. märts'], [a + '-06-21', '21. juuni'], [a + '-12-21', '21. detsember']]; };
-const paevanupud = () => { $('paevad').innerHTML = paevad().map(([d, t]) => `<button type="button" data-d="${d}" aria-pressed="${d === paevK}">${t}</button>`).join(''); };
+const paevanupud = () => { $('tana').setAttribute('aria-pressed', paevK === tana()); kuunupud(); puunupud(); };
 const tasemed = () => { $('tase').innerHTML = TASEMED.map(([h, t]) => `<button type="button" data-h="${h}" aria-pressed="${h === tase}">${t}</button>`).join(''); };
 
-const PUUVALIK = [[1, 'Arvesta puid'], [0, 'Ainult majad']], puunupud = () => { $('puud').innerHTML = PUUVALIK.map(([k, t]) => `<button type="button" data-p="${k}" aria-pressed="${!!k === puudega}">${t}</button>`).join(''); $('puujutt').textContent = puudeviga ? 'Puude andmed ei tulnud kohale, seepärast arvestame praegu ainult maju.' : 'Lehtpuud on novembrist aprillini raagus ja lasevad siis osa valgust läbi. Kaardil on nende vari siis heledam.'; };
+/** Selgitus on nähtav ainult siis, kui see praegu midagi muudab. */
+function puunupud() { $('puud').setAttribute('aria-checked', puudega); const t = puudeviga ? 'Puude andmed ei tulnud kohale, seepärast arvestame praegu ainult maju.' : puudega && raagus(paevK) ? 'Sel ajal on lehtpuud raagus ja lasevad osa valgust läbi. Nende vari on kaardil heledam.' : ''; $('puujutt').textContent = t; $('puujutt').hidden = !t; }
 /** Majad ja puud koos. Puude andmed võivad puududa, siis arvestame ainult maju. */
 async function laeAla(b) {
   const P = laePuud(b).then(u => { puudeviga = false; return u; }, e => { console.warn(e); puudeviga = true; }), n = majad.size; await laeMajad(b); const u = await Promise.race([P, new Promise(ok => setTimeout(ok, 7000, 'hiljem'))]);
@@ -203,13 +204,13 @@ async function vali(k, { lend = true, jaab = false, suum = 17 } = {}) {
   if (!majad.size) { $('paevavastus').innerHTML = '<p class="suur">Arvutan …<small>Laen ümbruse majad ja puud.</small></p>'; $('alapealkiri').textContent = 'Laen maju ja puid …'; }
   try { await laeAla(kastis(...alg, YMBER)); } catch (e) { console.warn(e); if (nr === jrk) viga2(k); return; } if (nr !== jrk) return;
   const [x, y] = meetrid(lon, lat); maja = majas(x, y); if (!jaab || !tapp) { const [a, b] = maja ? lounasse(x, y) : [x, y]; tapp = { mx: a, my: b }; [tapp.lon, tapp.lat] = kraadid(a, b); }
-  $('tapijutt').textContent = hoitud ? 'Lohista täppi või vajuta kaardil mujale, kui tahad teist kohta vaadata.' : maja ? 'Täpp on maja lõunaküljel õues. Nihuta see oma aeda, terrassile või rõdu juurde: vajuta kaardil või lohista täppi.' : 'Vajuta kaardil või lohista täppi, kui tahad teist kohta vaadata.'; vormid(); silmapiir(); vastus(); margid2();
+  $('tapijutt').textContent = hoitud ? 'Kaart näitab varje sellel korrusel. Teise koha vaatamiseks lohista täppi või vajuta kaardile.' : maja ? 'Täpp on maja lõunaküljel õues. Lohista see oma aeda, terrassile või rõdu juurde ja vali korrus.' : 'Kaart näitab varje sellel korrusel. Teise koha vaatamiseks lohista täppi või vajuta kaardile.'; vormid(); silmapiir(); vastus(); margid2();
   if (minut < P0.tous || minut > P0.looj) riba.sea(viis((P0.tous + P0.looj) / 2)); hash();
 }
 /** Vajutus kaardil: täpp läheb kohe sinna. Kui see on aadressist kaugel, küsime ka uue aadressi. */
 async function vajutus(lon, lat) {
   if (!K0 || katki) return; riba.peata(); let [x, y] = meetrid(lon, lat); const katusel = majas(x, y); if (katusel) { [x, y] = valja(x, y); [lon, lat] = kraadid(x, y); } [lon, lat] = LEST.ll(...LEST.xy(lon, lat).map(v => +v.toFixed(1))); hoitud = true; /* sama täpsus kui lingis */ seaTapp(lon, lat); if (katusel) teade('Seal on maja. Panime täpi lähima seina äärde.');
-  const [sx, sy] = meetrid(...LEST.ll(siin.x, siin.y)), kaugel = Math.hypot(x - sx, y - sy); $('tapijutt').textContent = 'Lohista täppi või vajuta kaardil mujale, kui tahad teist kohta vaadata.';
+  const [sx, sy] = meetrid(...LEST.ll(siin.x, siin.y)), kaugel = Math.hypot(x - sx, y - sy); $('tapijutt').textContent = 'Kaart näitab varje sellel korrusel. Teise koha vaatamiseks lohista täppi või vajuta kaardile.';
   if (kaugel < 80 && oma) return hash(); const nr = jrk; let k = null; try { k = await kohal(lon, lat); } catch { /* vastus on olemas ka ilma aadressita */ } if (nr !== jrk || tapp.lon !== lon) return;
   if (k === null && !oma) return; k ||= { t: 'Koht kaardil', ...(([a, b]) => ({ x: a, y: b }))(LEST.xy(lon, lat)) }; oma = true; kirjuta(k.t); if (k.kov) jataKoht(k); vali(k, { lend: false, jaab: true });
 }
@@ -223,9 +224,11 @@ async function vajutus(lon, lat) {
   if (+h[5] && +h[6]) { const [lon, lat] = LEST.ll(+h[5], +h[6]); tapp = { lon, lat }; hoitud = jaab = true; }
   riba = ajariba({ min: 180, max: 1410, samm: 1, v: minut, nimi: 'Kellaaeg', tekst: v => 'Kell ' + kell(v), margid: [6, 9, 12, 15, 18, 21].map(t => [t * 60, t]), mangi: 110, muutus: seaMinut });
   $('kuupaev').value = paevK; paevanupud(); $('kuupaev').addEventListener('change', e => { if (e.target.value) seaPaev(e.target.value); else e.target.value = paevK; });
-  $('paevad').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { seaPaev(b.dataset.d); document.querySelector(`#paevad [data-d="${b.dataset.d}"]`)?.focus({ preventScroll: true }); } };
+  $('tana').onclick = () => seaPaev(tana()); const seaKuu = k => { const d = `${paevK.slice(0, 4)}-${kaks(k + 1)}-21`; if (d !== paevK) seaPaev(d); };
+  $('kuud').onclick = e => { const b = e.target.closest('[data-k]'); if (b) seaKuu(+b.dataset.k); }; // kuude peal võib ka sõrmega libistada
+  $('kuud').onpointermove = e => { if (!e.buttons) return; const r = $('kuud').getBoundingClientRect(), k = Math.max(0, Math.min(11, Math.floor((e.clientX - r.left) / r.width * 12))); if (k !== +paevK.slice(5, 7) - 1) seaKuu(k); };
   $('tase').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; tase = +b.dataset.h; tasemed(); document.querySelector(`#tase [data-h="${tase}"]`).focus({ preventScroll: true }); if (tapp && majad.size) { uuesti(); m?.triggerRepaint(); } };
-  $('puud').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; puudega = b.dataset.p === '1'; puunupud(); document.querySelector(`#puud [data-p="${+puudega}"]`).focus({ preventScroll: true }); if (tapp && majad.size) { uuesti(); m?.triggerRepaint(); } };
+  $('puud').onclick = () => { puudega = !puudega; puunupud(); if (tapp && majad.size) { uuesti(); m?.triggerRepaint(); } };
   const uus = k => { oma = true; kirjuta(k.t); leheKoht(1); document.querySelector('.sisu').scrollTop = 0; if (paevK.slice(5) === '06-21' && !$('naide').hidden) { paevK = tana(); $('kuupaev').value = paevK; paevanupud(); } vali(k); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, uus); if (algus) kirjuta(algus.t); $('naide').onclick = () => { leheKoht(1); $('otsi').focus(); };
   const koht0 = algus || NAIDE, tood = vali(koht0, { jaab });

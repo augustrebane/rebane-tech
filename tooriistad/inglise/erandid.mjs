@@ -313,9 +313,6 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
   ],
   [AVA + 'paike/leht.js']: [
     [".join(', ') + ' ja ' + L.at(-1)", ".join(', ') + ' and ' + L.at(-1)"],
-    ["'21. juuni'", "'21 June'"],
-    ["'21. detsember'", "'21 December'"],
-    ["[4, '2. korrusel'], [7, '3. korrusel'], [13, '5. korrusel']", "[4, 'Floor 2'], [7, 'Floor 3'], [13, 'Floor 5']"],
     ["`Kell ${kell(minut)}. ${", "`${kell(minut)}. ${"],
     ["tekst: v => 'Kell ' + kell(v)", "tekst: v => kell(v)"],
     ["}.${kaks(t % 60)}`; }, kestus", "}:${kaks(t % 60)}`; }, kestus"],
@@ -325,7 +322,8 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["`Kella ${kell(viis(V[0][0]))} ja ${kell(viis(V.at(-1)[1]))} vahel, mitmes osas. `", "`Between ${kell(viis(V[0][0]))} and ${kell(viis(V.at(-1)[1]))}, with breaks. `"],
     ["`Kella ${L.length > 1 ?", "`${L.length > 1 ?"],
     ["`Ilma puudeta paistaks päike siia umbes ${kestus(puudeta)}. ${", "`Without the trees it would be about ${kestus(puudeta)}. ${"],
-    ["aria-label=\"21. ${KUUD[k]}:", "aria-label=\"21 ${KUUD[k]}:"],
+    ["'aria-label', `21. ${KUUD[k]}`)", "'aria-label', `21 ${KUUD[k]}`)"],
+    ["'aria-label', `21. ${KUUD[k]}: ${", "'aria-label', `21 ${KUUD[k]}: ${"],
   ],
   [AVA + 'tulevik/leht.js']: [
     ["${L.join(' ja ')} praegu ei vasta", "${L.join(' and ')} praegu ei vasta"],
