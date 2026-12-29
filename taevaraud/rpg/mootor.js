@@ -31,17 +31,15 @@ const OMAD = {
   liiv: { eelis: 0, vah: .5 }, adru: { eelis: .08, vah: .5, laik: .15 }, meri: { eelis: -.22, vah: .3 }, sammal: { eelis: .08, vah: .9, rohi: 12, rv: [[78, 92, 42], [104, 104, 56]], rk: .08 }, turvas: { eelis: -.02, vah: .8, laik: .14, rohi: 4, rv: [[92, 78, 48], [70, 72, 42]], rk: .16 }, rabavesi: { eelis: -.22, vah: .3 },
   laudtee: { kova: 1, lauad: 1, vah: .3, laik: .10 }, mets: { eelis: 0, vah: .9, rohi: 5, rv: [[84, 78, 44], [66, 72, 38]], rk: .12 }, lehed: { eelis: .10, vah: .8 }, muld: { eelis: 0, vah: .7 }, kiriku: { kova: 1, vah: .4, laik: .05 }, krypt: { kova: 1, vah: .5, laik: .10 }, koobas: { eelis: .05, vah: .7, laik: .18 }, juurepind: { eelis: .06, vah: .8 },
   parkett: { kova: 1, vah: .3, laik: .16 }, vaip: { kova: 1, vah: .15 }, ruudud: { kova: 1, vah: .2, laik: .22 }, tellis: { kova: 1, vah: .5 }, raudplaat: { kova: 1, vah: .5, laik: .2 }, tuhk: { eelis: 0, vah: .8 }, kruus: { eelis: .08, vah: .7 }, taevapind: { eelis: .05, vah: .3, laik: .25 }, klaas: { eelis: .08, vah: .4, laik: .45 }, hall: { eelis: .05, vah: .6, laik: .10, rohi: 22, rv: [[176, 186, 186], [140, 150, 148]], rk: .13 },
-  paas: { eelis: .12, vah: .45 }, valgerohi: { eelis: .06, vah: .7, rohi: 26, rv: [[206, 192, 142], [168, 150, 100]], rk: .12 }, klibu: { eelis: .07, vah: .5 }, savi: { eelis: -.03, vah: .6 }, jaa: { eelis: -.14, vah: .25, laik: .30 }      // Päevasaar
+  paas: { eelis: .12, vah: .45 }, valgerohi: { eelis: .06, vah: .7, rohi: 26, rv: [[206, 192, 142], [168, 150, 100]], rk: .12 }, klibu: { eelis: .07, vah: .5 }, savi: { eelis: -.03, vah: .6 }      // Päevasaar
 };
-/* Kui kergesti lumi pinnale jääb (ala.ilm.talv): 1 = katab täiesti, 0 = üldse mitte. Mida siin ei ole, on 1 */
-const LUMEL = { tee: .56, munakivi: .60, laudtee: .50, tuhk: .22, muld: .70, muda: .72, pold: .74, jaa: .30, paas: .7, klaas: .2 };
 /* Piirkonna värvitoon: varjud (liidetakse tumedasse), heledad (korrutaja), kontrast, küllastus, vinjett, säritus */
 const TOONID = {
   vaikimisi: [[.003, .006, .014], [1.08, 1, .92], .36, 1.12, .58, 1.05],
   kyla: [[.005, .006, .014], [1.12, 1, .86], .34, 1.16, .52, 1.12], rand: [[.001, .008, .016], [1.02, 1, 1], .36, 1.06, .58, 1.08], talud: [[.003, .006, .016], [1.12, 1, .86], .40, 1.18, .60, 1.15],
   katkumagi: [[.002, .008, .009], [1.02, 1.02, .92], .40, .92, .64, 1.08], krypt: [[.002, .005, .013], [1.10, 1, .88], .40, 1.08, .62, 1.08], raba: [[.002, .010, .010], [1, 1.03, .94], .32, 1, .58, 1.08], uppunud: [[0, .008, .016], [.98, 1.02, 1.04], .36, .98, .62, 1.05], ussipesa: [[.001, .010, .005], [1.04, 1.04, .86], .38, 1.14, .64, 1.08],
   mets: [[.002, .006, .010], [1.08, 1.01, .88], .38, 1.10, .60, 1.10], hiis: [[.004, .006, .014], [1.08, 1.02, .92], .32, 1.06, .56, 1.10], juured: [[.007, .004, .004], [1.12, 1, .80], .38, 1.14, .64, 1.08], park: [[.003, .006, .016], [1.03, 1, 1.02], .38, 1.02, .60, 1.08], mois: [[.004, .003, .010], [1.12, 1, .84], .40, 1.10, .64, 1.08],
-  rauakoda: [[.007, .003, .004], [1.14, .98, .80], .44, 1.14, .66, 1.05], kaevandus: [[.003, .004, .011], [1.12, .98, .86], .44, 1.08, .68, 1.08], sulg: [[.003, .004, .012], [1.08, 1, .92], .40, 1, .64, 1.08], haud: [[.009, .002, .006], [1.16, .95, .82], .44, 1.16, .68, 1.05], talv: [[.006, .010, .022], [.96, 1, 1.08], .26, .90, .42, 1.06], kaev: [[.004, .003, .011], [1.08, .98, .92], .44, 1.08, .66, 1.08], hommik: [[.016, .010, .016], [1.10, 1, .88], .20, 1.12, .35, 1.2],
+  rauakoda: [[.007, .003, .004], [1.14, .98, .80], .44, 1.14, .66, 1.05], kaevandus: [[.003, .004, .011], [1.12, .98, .86], .44, 1.08, .68, 1.08], sulg: [[.003, .004, .012], [1.08, 1, .92], .40, 1, .64, 1.08], haud: [[.009, .002, .006], [1.16, .95, .82], .44, 1.16, .68, 1.05], kaev: [[.004, .003, .011], [1.08, .98, .92], .44, 1.08, .66, 1.08], hommik: [[.016, .010, .016], [1.10, 1, .88], .20, 1.12, .35, 1.2],
   paev: [[.018, .013, .006], [1.06, 1, .90], .22, .96, .22, 1.18], sadam: [[.008, .009, .014], [1.04, 1, .92], .30, .96, .42, 1.18], oo: [[.002, .006, .018], [.92, 1, 1.16], .36, .96, .60, 1.10], leitse: [[.018, .012, .005], [1.10, 1.02, .84], .27, .86, .20, 1.17]      // Päevasaar
 };
 const OOKOOBAS = [[.001, .003, .010], [.95, 1, 1.15], .22, 1, .46, 1.52];      // toon oo maa all: sama külm sinine, aga heledam ja lamedam, et kangelane, tee ja vastased paistaksid telefonis välja (ülesõidu öö jääb endiseks)
@@ -123,7 +121,7 @@ function loo(konteiner, opt) {
   const M = { kaamera: { x: 0, y: 0, suum: 1 }, nahtud: new Uint8Array(1), louend, siht: null, udusoda: true, seaded: kv, info: { ms: 0, joonistusi: 0, sprite: 0, valgusi: 0, laineid: 0, osakesi: 0, jalgi: 0, res: 1, malu: 0 } };
   let gl = null, kadunud = false, kadusAeg = 0, lihtne = false, maailmAlates = 0, labi = false, aeg = 0, kaadreid = 0, Pb = {}, Pp = null, P = Pb, tx = {}, fb = {}, bf = {}, vo = {}, fx = null;
   let lompPeegel = true, W = 1, H = 1, cw = 1, ch = 1, dpr = 1, res = 1, rw = 1, rh = 1, pxs = 1, suum = 1, CX = 0, CY = 0, ix0 = 0, iy0 = 0, ix1 = 0, iy1 = 0;
-  const yld = new Float32Array(14 * 4), pvY = new Float32Array(12 * 4), pakid = new Map(), ootel = new Set(); let A = null;      // A = ehitatud ala
+  const yld = new Float32Array(13 * 4), pvY = new Float32Array(12 * 4), pakid = new Map(), ootel = new Set(); let A = null;      // A = ehitatud ala
   let yhisValge = 0, varin = 0; const sea = { veri: 1, varin: 1 };
 
   /* ================= GL-i abilised ================= */
@@ -181,7 +179,7 @@ function loo(konteiner, opt) {
     if (gl.isContextLost()) { katki(); kadunud = true; kadusAeg = performance.now(); return; } mark.pane(lihtne || m.p ? { v: m.v, n: 0, katki: lihtne ? 1 : 0, p: m.p } : null);
     bf.paev = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, bf.paev); gl.bufferData(gl.UNIFORM_BUFFER, pvY.byteLength, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 1, bf.paev);
     bf.yld = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, bf.yld); gl.bufferData(gl.UNIFORM_BUFFER, yld.byteLength, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, bf.yld);
-    vo.tyhi = gl.createVertexArray(); vo.spr = massiiv([4, 4, 4, 4, 4, 4, 4, 4]); vo.sein = massiiv([4, 4]); vo.maa = massiiv([4]); vo.valgus = massiiv([4, 4, 4]); vo.vari = massiiv([4, 4, 4, 4]); vo.kast = massiiv([4]); vo.rohi = massiiv([4, 4, 4]); vo.jalg = massiiv([4, 4]);
+    vo.tyhi = gl.createVertexArray(); vo.spr = massiiv([4, 4, 4, 4, 4, 4, 4, 4]); vo.sein = massiiv([4, 4]); vo.maa = massiiv([4]); vo.valgus = massiiv([4, 4, 4]); vo.vari = massiiv([4, 4, 4, 4]); vo.kast = massiiv([4]); vo.rohi = massiiv([4, 4, 4]);
     let q = T.yldmyra(); tx.myra = baidid(q.N, q.N, q.o, true, true); q = T.vesi(); tx.vesi = baidid(q.N, q.N, q.o, true, true);
     tx.must = tekstuur(gl.RGBA8, 1, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
     tx.ringid = tekstuur(gl.RGBA32F, 16, 64, { lahim: true }); fb.leht = gl.createFramebuffer(); fb.kiht = gl.createFramebuffer();
@@ -229,7 +227,7 @@ function loo(konteiner, opt) {
   /* Pinna- ja seinapakid laeb mootor ise: 1 ja 2 kohe, teise saare 3 alles siis, kui teise saare ala küsib nime, mida seni laetud pakkides ei ole. Loojasaarel seda ei juhtu, nii et seal kulu ei kasva.
      Kui pakki või nime veel ei ole, joonistab mootor asenduspinna (mootor-tekstuurid.js). */
   const PINNAD0 = ['pinnad1', 'pinnad2', 'seinad1', 'seinad2'], pinnaTood = {}, laePinnapakk = id => pinnaTood[id] || (pinnaTood[id] = R.pakid[id] ? Promise.resolve() : R.lae([(R.kunstiTee || 'rpg/kunst/') + id + '.js']).catch(() => 0)), laePinnad = () => Promise.all(PINNAD0.map(laePinnapakk));
-  const talvine = a => (a.pinnad || []).includes('jaa') && !pinnaPakk('pinnad', 'jaa') && laePinnapakk('pinnad5'), teineSaar = a => (a.saar || (R.maailm && R.maailm.saar ? R.maailm.saar(a.id) : 1)) === 2 || paevaneAla(a), laeSaarePinnad = async a => { await talvine(a); if (teineSaar(a)) for (const liik of ['pinnad', 'seinad']) for (const nr of [3, 4]) if ((a[liik] || []).some(n => n && !pinnaPakk(liik, n))) await laePinnapakk(liik + nr); };
+  const teineSaar = a => (a.saar || (R.maailm && R.maailm.saar ? R.maailm.saar(a.id) : 1)) === 2 || paevaneAla(a), laeSaarePinnad = async a => { if (teineSaar(a)) for (const liik of ['pinnad', 'seinad']) for (const nr of [3, 4]) if ((a[liik] || []).some(n => n && !pinnaPakk(liik, n))) await laePinnapakk(liik + nr); };
   const pinnaPakk = (liik, nimi) => { let r = null; for (const id in R.pakid) { const q = R.pakid[id][liik]; if (q && q[nimi]) r = q[nimi]; } return r; };
   async function avaPinnad(ala) {
     const o = { pinnad: {}, seinad: {} }; await laePinnad(); await laeSaarePinnad(ala); await Promise.all(['pinnad', 'seinad'].map(liik => Promise.all((ala[liik] || []).map(async nimi => { const e = pinnaPakk(liik, nimi); if (!e) return; try { const [v, n, k] = await Promise.all([pilt(e.v), pilt(e.n), pilt(e.k)]); o[liik][nimi] = [v, n, k]; } catch (x) { console.warn('Taevaraud: pind ' + nimi + ' ei avanenud'); } })))); return o;
@@ -339,8 +337,8 @@ function loo(konteiner, opt) {
   function r8(w, h, a) { const t = tekstuur(gl.R8, w, h); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RED, gl.UNSIGNED_BYTE, a); return t; }
   function ehitaAla(koht) {
     const a = A.ala, { w, h, n } = A; A.uuenda = false; if (!koht) muutused(); if (A.tPind) vabastaAla();
-    A.omad = new Float32Array(32); A.omad2 = new Float32Array(32); A.vesi = -1; A.kuma = 0; A.jalad = a.jaljed && a.jaljed.length ? a.jaljed : null; A.talv = (!a.sees && a.ilm && a.ilm.talv) || 0; A.lumi = new Float32Array(8).fill(1); A.serv = new Float32Array([-1, -1, a.sees ? 1 : 0, A.talv && a.ilm.lumi ? 1 : 0]);
-    a.pinnad.forEach((nimi, i) => { if (i > 7) return; if (nimi in LUMEL) A.lumi[i] = LUMEL[nimi]; const o = OMAD[nimi] || {}, p = R.PINNAD && R.PINNAD[nimi], v = p && p.vesi ? 1 : 0; A.omad.set([o.kova ? 1 : 0, o.laik || 0, v, o.lauad ? 1 : 0], i * 4); A.omad2.set([o.rohi || 0, o.eelis || 0, o.vah == null ? .7 : o.vah, o.vaod ? 1 : 0], i * 4); if (v) { A.vesi = nimi === 'rabavesi' ? 1 : Math.max(A.vesi, 0); if (A.serv[1] < 0) A.serv[1] = i; } if (o.lauad && a.uputus && A.serv[0] < 0) A.serv[0] = i; if (nimi === 'taevapind') A.kuma = 1; }); if (A.vesi >= 0) A.kuma = 0;
+    A.omad = new Float32Array(32); A.omad2 = new Float32Array(32); A.vesi = -1; A.kuma = 0; A.serv = new Float32Array([-1, -1, a.sees ? 1 : 0, 0]);
+    a.pinnad.forEach((nimi, i) => { if (i > 7) return; const o = OMAD[nimi] || {}, p = R.PINNAD && R.PINNAD[nimi], v = p && p.vesi ? 1 : 0; A.omad.set([o.kova ? 1 : 0, o.laik || 0, v, o.lauad ? 1 : 0], i * 4); A.omad2.set([o.rohi || 0, o.eelis || 0, o.vah == null ? .7 : o.vah, o.vaod ? 1 : 0], i * 4); if (v) { A.vesi = nimi === 'rabavesi' ? 1 : Math.max(A.vesi, 0); if (A.serv[1] < 0) A.serv[1] = i; } if (o.lauad && a.uputus && A.serv[0] < 0) A.serv[0] = i; if (nimi === 'taevapind') A.kuma = 1; }); if (A.vesi >= 0) A.kuma = 0;
     A.tPind = tekstuur(gl.R8UI, w, h, { lahim: true }); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RED_INTEGER, gl.UNSIGNED_BYTE, pindTyhjata(a)); A.tTeada = r8(w, h, A.teada);
     if (A.pildid || !A.tPV) { kustuta(A.tPV, A.tPN, A.tSV, A.tSN); [A.tPV, A.tPN] = kihid(a.pinnad, 'pinnad', 512, 512); [A.tSV, A.tSN] = kihid(a.seinad && a.seinad.length ? a.seinad : ['kryptsein'], 'seinad', 512, 332); }
     // kaugus kaldajoonest annab vee sügavuse, märja ääre ja vahu
@@ -397,7 +395,7 @@ function loo(konteiner, opt) {
   const kuu = { kx: 0, ky: 0, kz: 1, hx: 0, hy: 0, cot: 1 };
   function kuusuund() { let [x, y, z] = (A.ala.ilm && A.ala.ilm.suund) || [-.5, .6, .6]; if (z < 0) { x = -x; y = -y; z = -z; } const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z = Math.max(.2, z / l); const hl = Math.hypot(x, y) || 1e-3; kuu.kx = .7071 * (x + y); kuu.ky = -.35355 * (x - y) + .86603 * z; kuu.kz = .61237 * (x - y) + .5 * z; kuu.hx = x / hl; kuu.hy = y / hl; kuu.cot = Math.min(2.2, hl / z); }
   function ehitaKuuvari() {
-    yld[48] = A.talv; yld[52] = 1 / A.w; yld[53] = 1 / A.h; yld[54] = A.kuma; yld[55] = Math.max(0, A.vesi); saadaYld();      // maapinna tükid pannakse kokku enne kaadri ühiseid väärtusi: ka siseruumis peab ala mõõt õige olema
+    yld[48] = 1 / A.w; yld[49] = 1 / A.h; yld[50] = A.kuma; yld[51] = Math.max(0, A.vesi); saadaYld();      // maapinna tükid pannakse kokku enne kaadri ühiseid väärtusi: ka siseruumis peab ala mõõt õige olema
     const D = A.paev && P !== Pb;      // päeval on varjud pildi peategelased: kaart on kaks korda teravam ja selle teine kanal on suur vari
     kuusuund(); const { w, h } = A, ilm = A.ala.ilm || {}, K = D ? Math.min(16, 2048 / Math.max(w, h)) : Math.min(8, 1024 / Math.max(w, h)), on = (A.paev || !A.ala.sees) && (ilm.tugevus == null ? 1 : ilm.tugevus) > .02, W2 = on ? Math.ceil(w * K) : 1, H2 = on ? Math.ceil(h * K) : 1; A.kuuOn = on ? 1 : 0;
     A.tKuu = tekstuur(D ? gl.RG8 : gl.R8, W2, H2); const f = puhver(A.tKuu); gl.viewport(0, 0, W2, H2); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (!on) { gl.deleteFramebuffer(f); return; }
@@ -452,20 +450,19 @@ function loo(konteiner, opt) {
   }
   function koosta(kiht, ti, tj) {
     const S = tykid.S, x0 = ti * TK, y0 = tj * TK, p = P.maakoost, a = A.ala; gl.bindFramebuffer(gl.FRAMEBUFFER, fb.tykk); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tx.tA, 0, kiht); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, tx.tB, 0, kiht); gl.viewport(0, 0, tykid.px, tykid.px); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-    gl.useProgram(p.p); gl.uniform4f(p.u.uTykk, x0, y0, 1 / S, 1); gl.uniform2i(p.u.uMoot, A.w, A.h); gl.uniform4fv(p.u.uOmad, A.omad); gl.uniform4fv(p.u.uOmad2, A.omad2); gl.uniform4fv(p.u.uServ, A.serv); if (p.u.uLumi) gl.uniform1fv(p.u.uLumi, A.lumi); if (p.u.uToad) { const T = A.talv ? (A.ala.majad || []).slice(0, 8) : []; gl.uniform1i(p.u.uToaN, T.length); if (T.length) gl.uniform4fv(p.u.uToad, new Float32Array(T.flatMap(q => [q.x0, q.y0, q.x1, q.y1]))); } gl.uniform1f(p.u.uVNihe, A.ala.uputus ? .25 : .62); seo(0, A.tPV, gl.TEXTURE_2D_ARRAY); seo(1, A.tPN, gl.TEXTURE_2D_ARRAY); seo(2, A.tPind); seo(3, A.tVesi); seo(13, tx.myra); seo(14, A.tSdf); tais();
+    gl.useProgram(p.p); gl.uniform4f(p.u.uTykk, x0, y0, 1 / S, 1); gl.uniform2i(p.u.uMoot, A.w, A.h); gl.uniform4fv(p.u.uOmad, A.omad); gl.uniform4fv(p.u.uOmad2, A.omad2); gl.uniform4fv(p.u.uServ, A.serv); gl.uniform1f(p.u.uVNihe, A.ala.uputus ? .25 : .62); seo(0, A.tPV, gl.TEXTURE_2D_ARRAY); seo(1, A.tPN, gl.TEXTURE_2D_ARRAY); seo(2, A.tPind); seo(3, A.tVesi); seo(13, tx.myra); seo(14, A.tSdf); tais();
     // rohukõrred: joonistame tükki sisse, mängu ajal ei maksa midagi
     let n = 0; const s0 = x0 / PX - .3, s1 = (x0 + TK) / PX + .3, d0 = y0 / PY - .3, d1 = (y0 + TK) / PY + 1.4;
     for (let d = Math.floor(d0) - 1; d <= d1; d++) for (let s = Math.floor(s0) - 1; s <= s1; s++) {
       if ((s + d) & 1) continue; const x = (s + d) / 2, y = (s - d) / 2; if (x < 0 || y < 0 || x >= A.w || y >= A.h) continue; const o = OMAD[a.pinnad[a.pind[y * A.w + x]]]; if (!o || !o.rohi) continue;
       const rnd = R.juhus(y * 7919 + x * 104729 + 13), km = piira(1 + .9 * Math.sin(x * .37 + 1.3) * Math.sin(y * .31 + .7), .25, 1.8), ki = a.pind[y * A.w + x];
-      for (let i = 0, k = Math.round(o.rohi * km / 3 * (1 - .8 * A.talv * A.lumi[ki])); i < k; i++) {            // tutt: 4–8 kõrt ühest juurest
+      for (let i = 0, k = Math.round(o.rohi * km / 3); i < k; i++) {            // tutt: 4–8 kõrt ühest juurest
         const gx = x + rnd() * 1.1 - .05, gy = y + rnd() * 1.1 - .05, b0 = .55 + rnd() * .5, mm = .6 + rnd() * .8, m = 4 + (rnd() * 5 | 0), q = o.rv[rnd() < .6 ? 0 : 1]; for (let j = 0; j < m; j++) {
           const jx = gx + (rnd() - .5) * .10, jy = gy + (rnd() - .5) * .10, S2 = jx + jy, D = jx - jy, b = b0 * (.75 + rnd() * .5), hh = (o.rk || .12) * mm * (.6 + rnd() * .7) * PZ, kl = (j / (m - 1) - .5) * 1.7 + (rnd() - .5) * .5, la = .38 + rnd() * .42, sg = .35 + rnd() * .4;
           if (S2 < s0 || S2 > s1 || D < d0 || D > d1 || n >= 9000 || sdfAt(jx, jy) < .05) continue; const e = n++ * 12; rohud[e] = S2 * PX; rohud[e + 1] = D * PY; rohud[e + 2] = hh; rohud[e + 3] = la; rohud[e + 4] = srgbLin(q[0]) * b; rohud[e + 5] = srgbLin(q[1]) * b; rohud[e + 6] = srgbLin(q[2]) * b; rohud[e + 7] = kl; rohud[e + 8] = jx; rohud[e + 9] = jy; rohud[e + 10] = ki; rohud[e + 11] = sg; } }
     }
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
     if (n) { gl.useProgram(P.rohi.p); gl.uniform4f(P.rohi.u.uTykk, x0, y0, 1 / S, 1); gl.uniform1f(P.rohi.u.uTykkPx, tykid.px); gl.bindVertexArray(vo.rohi.v); laadi(vo.rohi, rohud, n); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 8, n); }
-    if (A.jalad) jaljedMaha(A.jalad, x0, y0, S);
     // maas lebavad asjad (m: 1)
     gl.useProgram(P.maaasi.p); gl.bindVertexArray(vo.tyhi); const u = P.maaasi.u; gl.uniform4f(u.uTykk, x0, y0, 1 / S, 1); gl.uniform1f(u.uTykkPx, tykid.px);
     for (const s of A.lamedad) { if (s.bx1 < x0 || s.bx0 > x0 + TK || s.by1 < y0 || s.by0 > y0 + TK) continue; const k = s.k; seo(0, k.l.V); seo(4, k.l.N); gl.uniform4f(u.uR, s.bx0, s.by0, s.bx1 - s.bx0, s.by1 - s.by0); gl.uniform4f(u.uU, s.peegel ? k.u1 : k.u0, k.v0, s.peegel ? k.u0 : k.u1, k.v1); gl.uniform1f(u.uNx, s.peegel ? -1 : 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -480,21 +477,6 @@ function loo(konteiner, opt) {
       t.kasutatud[k] = t.jrk; if (!laius) { const e = n++ * 4; t.maa[e] = i * TK; t.maa[e + 1] = j * TK; t.maa[e + 2] = TK; t.maa[e + 3] = k; }
     }
     return n;
-  }
-
-  /* ---------- Jäljed lumes (sim-jalg.js) ----------
-     ala.jaljed [[x, y, suund, tugevus, pool, suurus], …]: jäljed, mis olid seal enne sind; lähevad maapinna tükki ja ei maksa mängu ajal midagi. S.jaljed: värsked, hääbuvad reegli järgi. */
-  const jalaV = new Float32Array(8 * 800);
-  const pane8 = (e, x, y, a, t, k, m, v) => { jalaV[e] = x; jalaV[e + 1] = y; jalaV[e + 2] = a; jalaV[e + 3] = t; jalaV[e + 4] = k; jalaV[e + 5] = m; jalaV[e + 6] = v || 0; jalaV[e + 7] = 0; };      // v: 1 = jäätunud jälg (bossi vana rada)
-  function jalaPilt(n, x0, y0, S) { gl.useProgram(P.jalg.p); gl.uniform1f(P.jalg.u.uTykkPx, S ? tykid.px : 0); if (S) gl.uniform4f(P.jalg.u.uTykk, x0, y0, 1 / S, 1); gl.bindVertexArray(vo.jalg.v); laadi(vo.jalg, jalaV, n); gl.blendFunc(gl.DST_COLOR, gl.SRC_COLOR); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
-  function jaljedMaha(L, x0, y0, S) {
-    let n = 0; for (const q of L) { const X = (q[0] + q[1]) * PX, Y = (q[0] - q[1]) * PY; if (X < x0 - 20 || X > x0 + TK + 20 || Y < y0 - 14 || Y > y0 + TK + 14 || n >= 800) continue; pane8(n++ * 8, q[0], q[1], q[2], q[3], q[4], q[5] || 1); }
-    if (n) { gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]); jalaPilt(n, x0, y0, S); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); }
-  }
-  function jaljed(S) {
-    const L = S && S.jaljed; if (!L || !L.length || !R.jalg) return; const elu = R.jalg.elu(S); let n = 0;
-    for (const p of L) { const X = (p.x + p.y) * PX, Y = (p.x - p.y) * PY; if (X < ix0 - 20 || X > ix1 + 20 || Y < iy0 - 14 || Y > iy1 + 14 || n >= 800) continue; const u = p.pysiv ? 0 : (S.aeg - p.t) / (p.elu || elu); if (u >= 1) continue; pane8(n++ * 8, p.x, p.y, p.a, .92 * Math.min(1, (1 - u) * 2.2), p.j ? 1 : -1, p.m || 1, p.vana ? Math.min(1, Math.max(0, (S.aeg - p.t - 1) / 3)) : 0); }
-    if (n) { jalaPilt(n); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
   }
 
   /* ================= Mõõdud ja sihtpuhvrid ================= */
@@ -527,7 +509,7 @@ function loo(konteiner, opt) {
     const a = A.ala, ilm = a.ilm || TYHI, ta = ilm.taust || TA, kv2 = ilm.varv || KV0, tu = ilm.tugevus == null ? 1 : ilm.tugevus, ud = ilm.udu || TYHI, uv = ud.v || UV0, me = S && S.me, tk1 = 1 - .26 * (A.toasK || 0), tk2 = 1 - .42 * (A.toasK || 0), k1 = 2 * pxs / rw, k2 = -2 * pxs / rh, vihm = ilm.sadu === 'vihm', ht = a.sees ? HTS : HT; ye = 0;
     y4(k1, k2, -CX * k1, -CY * k2); y4(CY / PY, 1 / 140, aeg % 7200, pxs); y4(1 / (lk.q * lk.W), 1 / (lk.q * lk.H), -lk.s0 / (lk.q * lk.W), -lk.d0 / (lk.q * lk.H)); y4(ta[0] * ht * tk1, ta[1] * ht * tk1, ta[2] * ht * tk1, a.sees ? 1 : 0); y4(kv2[0] * tu * HK * tk2, kv2[1] * tu * HK * tk2, kv2[2] * tu * HK * tk2, 0); y4(kuu.kx, kuu.ky, kuu.kz, A.kuuOn); y4(1 / A.w, 1 / A.h, kuu.hx, kuu.hy);
     y4(uv[0], uv[1], uv[2], ud.tihedus || 0); y4(aeg * .010, aeg * .004, ud.korgus || (a.sees ? .55 : .8), ud.laik == null ? .75 : ud.laik); y4(me ? (me.x + me.y) * PX : 1e6, me ? (me.x - me.y) * PY - 32 : 1e6, 74, me ? me.x - me.y : 0);
-    y4(vihm ? .8 : ilm.margus || 0, a.sees ? .12 : ilm.tuul == null ? 1 : ilm.tuul, a.sees ? 0 : .05, vihm ? 1 : 0); y4(1 / cw, 1 / ch, rw / cw, rh / ch); y4(A.talv, 0, 0, 0); y4(1 / A.w, 1 / A.h, A.kuma, Math.max(0, A.vesi)); saadaYld();
+    y4(vihm ? .8 : ilm.margus || 0, a.sees ? .12 : ilm.tuul == null ? 1 : ilm.tuul, a.sees ? 0 : .05, vihm ? 1 : 0); y4(1 / cw, 1 / ch, rw / cw, rh / ch); y4(1 / A.w, 1 / A.h, A.kuma, Math.max(0, A.vesi)); saadaYld();
   }
 
   /* ---------- Vaatejoon (ruudustikul, kaardi ja olendite jaoks; pildil teeb pehme serva šeider) ---------- */
@@ -678,7 +660,7 @@ function loo(konteiner, opt) {
   function animKaader(q, anim, suund, kn) { const a = animiks(q.p, anim); if (!a) return null; const s8 = ((Math.round(suund / (Math.PI / 4)) % 8) + 8) % 8; let k = a.i + Math.min(kn, a.n - 1); kPeegel = 0; if (a.d === 5) { kPeegel = PEEGEL5[s8]; k += RIDA5[s8] * a.n; } else if (a.d === 9) { const s = s16(suund); kPeegel = s > 6 && s < 14 ? 1 : 0; k += RIDA9[s] * a.n; } else if (a.d === 8) k += s8 * a.n; else if (a.d > 8) k += ((Math.round(suund / (2 * Math.PI) * a.d) % a.d) + a.d) % a.d * a.n; else kPeegel = s8 >= 3 && s8 <= 5 ? 1 : 0; return votaKaader(q, k); }
   function lisaAsi(s, al) {
     if (ln + s.plokid.length > LAO || !alusta(s.key, s.labS > .02 || al < .99 ? 1 : 0)) return; const k = s.k; let f = null; if (k.n > 1) f = votaKaader(k.q, k.i + Math.floor(aeg * k.kps + s.x * 3 + 60) % k.n); const l = f ? f.l.id : k.l.id, L = ladu;
-    for (let i = 0; i < s.plokid.length; i++) { const p = s.plokid[i], e = ln * SF; for (let j = 0; j < SF; j++) L[e + j] = p[j]; if (f) { L[e] = (s.x + s.y) * PX + (s.peegel ? -(f.ox + f.w) : f.ox) * s.m; L[e + 1] = (s.x - s.y) * PY - s.z * PZ + f.oy * s.m; L[e + 2] = f.w * s.m; L[e + 3] = f.h * s.m; L[e + 4] = s.peegel ? f.u1 : f.u0; L[e + 5] = f.v0; L[e + 6] = s.peegel ? f.u0 : f.u1; L[e + 7] = f.v1; } L[e + 15] = al; L[e + 16] = s.valge * .5; L[e + 18] = s.labS; if (s.esile) { L[e + 19] = 1; L[e + 20] = .72; L[e + 21] = .56; L[e + 22] = .30; if (!s.suur && !L[e + 30]) laiendaE(e, k.l, L[e + 2], L[e + 3]); } L[e + 28] = s.nahtus; if (A.talv && !s.d.lumeta && !s.toas) L[e + 10] += 128; laduL[ln++] = l; } lopeta();
+    for (let i = 0; i < s.plokid.length; i++) { const p = s.plokid[i], e = ln * SF; for (let j = 0; j < SF; j++) L[e + j] = p[j]; if (f) { L[e] = (s.x + s.y) * PX + (s.peegel ? -(f.ox + f.w) : f.ox) * s.m; L[e + 1] = (s.x - s.y) * PY - s.z * PZ + f.oy * s.m; L[e + 2] = f.w * s.m; L[e + 3] = f.h * s.m; L[e + 4] = s.peegel ? f.u1 : f.u0; L[e + 5] = f.v0; L[e + 6] = s.peegel ? f.u0 : f.u1; L[e + 7] = f.v1; } L[e + 15] = al; L[e + 16] = s.valge * .5; L[e + 18] = s.labS; if (s.esile) { L[e + 19] = 1; L[e + 20] = .72; L[e + 21] = .56; L[e + 22] = .30; if (!s.suur && !L[e + 30]) laiendaE(e, k.l, L[e + 2], L[e + 3]); } L[e + 28] = s.nahtus; laduL[ln++] = l; } lopeta();
   }
   /* Esiletõst joonistab ääre kuju ümber: laiendame nelinurka 4 tekstuuri piksli võrra */
   function laiendaE(e, l, w, h) { const L = ladu, du = 4 / l.w * Math.sign(L[e + 6] - L[e + 4]), dv = 4 / l.h, dx = 4 * w / (Math.abs(L[e + 6] - L[e + 4]) * l.w), dy = 4 * h / ((L[e + 7] - L[e + 5]) * l.h); L[e] -= dx; L[e + 1] -= dy; L[e + 2] += dx * 2; L[e + 3] += dy * 2; L[e + 4] -= du; L[e + 5] -= dv; L[e + 6] += du; L[e + 7] += dv; if (L[e + 26] < 0) L[e + 26] -= dx; L[e + 30] += 4; }
@@ -910,7 +892,7 @@ function loo(konteiner, opt) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.hdr); gl.viewport(0, 0, rw, rh); gl.clearColor(0, 0, 0, 1); gl.clearDepth(1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     gl.useProgram(P.maa.p); seo(0, tx.tA, gl.TEXTURE_2D_ARRAY); seo(1, tx.tB, gl.TEXTURE_2D_ARRAY); seo(2, vesi ? tx.pg : tx.must); seo(3, tx.vesi); seo(16, A.tLomp || tx.must); gl.uniform1f(P.maa.u.uPeeg, vesi ? 1 : 0); if (fx) fx.keeb(P.maa.u); gl.uniform2f(P.maa.u.uMot, 1 / tykid.px, (tykid.px - 2) / tykid.px); gl.bindVertexArray(vo.maa.v); laadi(vo.maa, tykid.maa, maaN); if (maaN) kopeeri(maaN); moot('maa');
     // 5. jäljed, hoiatused ja varjud maas
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); jaljed(S); if (fx) fx.maas(); const va = P === Pb ? varjud() : 0; if (va) { gl.useProgram(P.vari.p); gl.bindVertexArray(vo.vari.v); laadi(vo.vari, vaV, va); for (let i = 0; i < vaN; i++) { const b = vaP[i], l0 = seoLehed(b, false); if (!l0) continue; gl.uniform2fv(P.vari.u.uTx, txA); nihe(vo.vari, b.i); kopeeri(b.n); } } moot('maafx');
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (fx) fx.maas(); const va = P === Pb ? varjud() : 0; if (va) { gl.useProgram(P.vari.p); gl.bindVertexArray(vo.vari.v); laadi(vo.vari, vaV, va); for (let i = 0; i < vaN; i++) { const b = vaP[i], l0 = seoLehed(b, false); if (!l0) continue; gl.uniform2fv(P.vari.u.uTx, txA); nihe(vo.vari, b.i); kopeeri(b.n); } } moot('maafx');
     // 6. seinad
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); if (A.seinN) { gl.disable(gl.BLEND); gl.useProgram(P.sein.p); seo(0, A.tSV, gl.TEXTURE_2D_ARRAY); seo(1, A.tSN, gl.TEXTURE_2D_ARRAY); gl.uniform1f(P.sein.u.uPeegelda, 0); gl.bindVertexArray(vo.sein.v); laadi(vo.sein, seinad, A.seinN); gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, A.seinN); M.info.joonistusi++; } moot('seinad');
     // 7. sprite'id, 8. efektid

@@ -44,7 +44,7 @@ U.osad.sisend = L => {
 
   const maailma = (x, y) => { const M = m.M; if (!M || !M.maailma) return null; const w = M.maailma(x * L.z, y * L.z); return { x: w[0], y: w[1] }; };
   /* inimene seisab käsil oleva ülesande asja ees: puudutus läheb asjale, kui see ei tabanud inimese nime ennast */
-  const eest = (v, x, y) => { const S = m.S, V = L.kasilAsjad ? L.kasilAsjad() : null, o = V && V.size && v && v.t === 'olend' ? S.olendid.find(q => q.id === v.id) : null; if (!o || o.kes !== 'npc' || !m.M || !m.M.vali) return v; const n = L.silt(x, y, 0); if (n && n.id === v.id && y <= n.y + (n.nh || n.h)) return v; let b = null; try { b = m.M.vali(x * L.z, y * L.z, { me: S.me, obj: S.obj.filter(q => V.has(q.id)) }); } catch (e) { U.viga(e); } return b || v; };
+  const eest = (v, x, y) => { const S = m.S, V = L.kasilAsjad ? L.kasilAsjad() : null, o = V && V.size && v && v.t === 'olend' ? S.olendid.find(q => q.id === v.id) : null; if (!o || o.kes !== 'npc' || !m.M || !m.M.vali) return v; const n = L.silt(x, y, 0); if (n && n.id === v.id) return v; let b = null; try { b = m.M.vali(x * L.z, y * L.z, { me: S.me, obj: S.obj.filter(q => V.has(q.id)) }); } catch (e) { U.viga(e); } return b || v; };
   /* mis on selle punkti all */
   L.vali = (x, y, varu) => vali(x, y, varu);      // testile
   const vali = (x, y, varu) => eest(vali0(x, y, varu), x, y);

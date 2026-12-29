@@ -29,14 +29,14 @@ X.kyla = (rnd0, o) => {
   S.teekivi(E, 39, 31, 0);
   // Elli maja ja mälestussein: kindad on tee poole
   T = E.raam(24, 50, 0); { const M1 = E.maja('elamu', 24, 52.5, { kate: 'elamu', sees: ['elamu_taga', 'elamu_ees'], X: 4, Y: 2.5, uks: -.5, lavi: 'munakivi' }), J = { jouga: 1, labi: 1 }; M1.asi('koldeahi', 1.9, 1.96); M1.asi('teljed', -2.75, 1.45); M1.asi('voodi_tare', -2.75, -1.75); M1.asi('laud', 2.2, -.9); M1.asi('pink', 2.2, -.18, J); M1.asi('pink', 2.2, -1.66, J); M1.laual('kyynal', 1.8, -.9, .80, { v: 2 }); M1.asi('vaip', -.35, -.5, { v: 1, s: 'y' }); }      // Elli majja saab sisse: kolle, kangasteljed, seinal kindad ja Miina joonis; perenaine Tiiu on kolde juures
-  T.asi('malestussein', -.5, -4.5, { otsi: 0 }); T.koht('sein', -.5, -6, 4); T.asi('pink', -3, -5.4); T.asi('korv', 1.6, -5.3, { tunnus: 'malestussein' }); T.asi('latern', 2.6, -4.6); T.asi('puuriit', 5.5, 1.5); T.aed(-8, -3, -8, 4, { p: 'aed', lagu: 0 }); T.aed(-7, -4, -4, -4, { p: 'aed', lagu: 0 }); T.kraam(5.4, -1.4, ['korv', 'korv'], 1); T.asi('ounapuu', -9, 6); T.koht('elli_maja', 0, -2.4, 3); T.koht('elli_lavi', .9, -.9, 1);
+  T.asi('malestussein', -.5, -4.5, { otsi: 0 }); T.koht('sein', -.5, -6, 4); T.asi('pink', -3, -5.4); T.asi('korv', 1.6, -5.3, { tunnus: 'malestussein' }); T.asi('latern', 2.6, -4.6); T.asi('puuriit', 5.5, 1.5); T.aed(-8, -3, -8, 4, { p: 'aed', lagu: 0 }); T.aed(-7, -4, -4, -4, { p: 'aed', lagu: 0 }); T.kraam(5.4, -1.4, ['korv', 'korv'], 1); T.asi('ounapuu', -9, 6); T.koht('elli_maja', 0, -2.4, 3);
   q = T.kasutatav('kirst_suur', 3.4, -2.6, { id: 'aidakast', tegu: 'kasuta', silt: 'Aidakast', olek: 'kinni', otsi: 2 }); if (q) { q.andmed = { ava: 'aidakast' }; E.kohad.aidakast = { x: q.x + .6, y: q.y - 1.2, r: 1.5 }; }
   // Õpetaja elab aidakambris tagumise rehielamu kõrval
-  T = E.raam(47, 55, 0); T.asi('rehielamu', .5, 2, { v: 2, otsi: 0 }); T.asi('ait', -7, .5, { otsi: 0 }); T.koht('mardituba', -6.6, -2.6, 3); T.koht('mardi_lavi', -6.5, -1.8, 1); T.asi('pink', -8.6, -1.6); T.asi('latern', -4.4, -1.8); T.asi('puuriit', 6.6, 2.4); T.asi('laud', 2.6, -2.6); T.asi('pink', 2.6, -3.8); T.aed(6, -3, 10, -3, { p: 'aed', lagu: 0 }); T.kraam(7.6, -1.4, ['kotid', 'tynn'], 1); T.asi('vanker', 11, 1.6);
+  T = E.raam(47, 55, 0); T.asi('rehielamu', .5, 2, { v: 2, otsi: 0 }); T.asi('ait', -7, .5, { otsi: 0 }); T.koht('mardituba', -6.6, -2.6, 3); T.asi('pink', -8.6, -1.6); T.asi('latern', -4.4, -1.8); T.asi('puuriit', 6.6, 2.4); T.asi('laud', 2.6, -2.6); T.asi('pink', 2.6, -3.8); T.aed(6, -3, 10, -3, { p: 'aed', lagu: 0 }); T.kraam(7.6, -1.4, ['kotid', 'tynn'], 1); T.asi('vanker', 11, 1.6);
   // Õunaaed tarudega
   T = E.raam(36, 53, 0); T.koht('aed', 0, 0, 4); for (const z of [[-2.5, 1.5], [1, 3], [-1.5, 5], [2, 6.5], [-4, 4.6]]) T.asi('ounapuu', z[0], z[1], { m: rnd.v(.9, 1.1) }); T.asi('taru', 1.8, .8); T.asi('taru', 3, 1.6); T.asi('korv', -.6, .4); T.aed(-6, -1, -2, -1, { p: 'aed', lagu: 0 }); T.asi('varav', .2, -.5, { s: 'x' }); T.laik(-1, 3, 4, 3, 'kulu', { hore: .4 });
   // Sepikoda: ääs hõõgub tee poole, alasi ees
-  T = E.raam(60, 43, 0); T.asi('sepikoda', -.5, 1, { otsi: 0 }); T.koht('sepikoda', -1, -2.6, 4); T.koht('sepa_lavi', 1.9, -1.9, 1); T.asi('alasi', .8, -2.4); T.asi('puuriit', 3.6, 1.6); T.kraam(3.6, -1.4, ['tynn', 'kast'], 1); T.asi('ratas', -4, -.6); T.asi('ratas', -4.4, .6); T.laik(-.5, -2, 3.6, 1.8, 'tee', { kare: .2 }); T.valgus(-.6, -1, { r: 5.5, v: [1, .48, .16], h: 1, vir: .3 });
+  T = E.raam(60, 43, 0); T.asi('sepikoda', -.5, 1, { otsi: 0 }); T.koht('sepikoda', -1, -2.6, 4); T.asi('alasi', .8, -2.4); T.asi('puuriit', 3.6, 1.6); T.kraam(3.6, -1.4, ['tynn', 'kast'], 1); T.asi('ratas', -4, -.6); T.asi('ratas', -4.4, .6); T.laik(-.5, -2, 3.6, 1.8, 'tee', { kare: .2 }); T.valgus(-.6, -1, { r: 5.5, v: [1, .48, .16], h: 1, vir: .3 });
   // Pood: riidest katus tee ääres, kaup laiali
   T = E.raam(51, 27, 0); T.asi('varjualune', .5, 2, { otsi: 0 }); T.koht('pood', 0, -.6, 3.5); T.kraam(3.4, 2.6, ['tynn', 'tynn', 'kast'], 1.2); T.asi('kast', -2.4, 2.6); T.asi('kotid', -2.6, 1.2); T.asi('latern', 2.8, .2); T.asi('vanker', 5.5, 5, {}); T.asi('silt', -2.8, -.6);
   // Saun ja Viiu rohunöörid
@@ -63,7 +63,6 @@ X.kyla = (rnd0, o) => {
   if (hommik) E.asjad = E.asjad.filter(a => !['latern', 'torvik'].includes(a.p) || rnd() < .15);
   // Pärast lugu seisab silla otsas võõras paat teiselt saarelt. Pannakse kõige viimasena: küla enda juhus ei tohi nihkuda ja küla jääb samaks
   if (M.nahtav(o.K, 'sadam')) { E.asi('pulmapaat', 25, 7.6, { vette: 1, tapne: 1 }); q = E.valja('sadam', 25, 9.6, { r: 1.1, silt: M.SAARED[2].nimi, lukus: 'Paadi ninas on kiri. Loe see läbi.' }); q.tulek = { x: 25, y: 14 }; E.kohad.sadam = { x: 25, y: 14, r: 2 }; }
-  if (M.talveKyla) M.talveKyla(E, o);      // 9. peatükk (maailm3.js): ka see tuleb viimasena
   return E.lopeta({ kambad: 0 });
 };
 

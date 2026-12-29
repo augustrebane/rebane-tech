@@ -24,7 +24,6 @@ layout(std140) uniform Yld {
   vec4 uKang;    // kangelase iso x, y, raadius, d
   vec4 uMuu;     // x märgus, y tuul, z avastamata ala heledus, w vihm
   vec4 uEkr;     // xy 1 / kaadri mõõt pikslites, zw puhvri kasutatav osa
-  vec4 uTalv;    // x lumi maas ja asjade peal 0…1 (ala.ilm.talv)
   vec4 uAla;     // xy 1 / ala mõõt, z maapinna alfa tähendus (0 vesi, 1 kuma), w vee liik (0 meri, 1 raba)
 };
 const vec3 LUM = vec3(.2126, .7152, .0722);
@@ -143,9 +142,7 @@ uniform vec4 uTykk;                       // iso x0, y0, CSS-piksleid piksli koh
 uniform ivec2 uMoot; uniform usampler2D uPind; uniform sampler2DArray uPV, uPN; uniform sampler2D uMyra, uSdf;
 uniform vec4 uOmad[8];                    // x: 1 = sirge serv (inimese tehtud), y: läike lisa, z: 1 = vesi, w: 1 = lauad (pööra risti teega)
 uniform vec4 uOmad2[8];                   // x: rohu tihedus, y: kõrguse eelis üleminekul, z: värvi vaheldus, w: 1 = vaod (muster on ühes suunas)
-uniform vec4 uToad[8]; uniform int uToaN;      // majad, kuhu saab sisse (x0, y0, x1, y1): toas lund ei ole
-uniform float uLumi[8];                   // kui kergesti lumi pinnale jääb (mootor.js, LUMEL)
-uniform vec4 uServ;                       // w: 1 = talv: maa jätkub kaardi serva taga; x: üle ujutatud põranda number või −1, y: vee pinna number või −1, z: 1 = siseruum (pehme kiht lebab põrandal)
+uniform vec4 uServ;                       // x: üle ujutatud põranda number või −1, y: vee pinna number või −1, z: 1 = siseruum (pehme kiht lebab põrandal)
 const float PILU[20] = float[20](0., .0581, .1166, .1748, .2215, .2645, .3243, .3782, .4206, .4795, .5402, .5878, .6455, .6892, .7392, .7962, .8466, .8983, .9417, 1.);      // laudade vahed laudtee tekstuuris
 ` + KALLAS + `
 const float PEHME = 1.9;                  // kõva pinna normaal pehmemalt: muidu vilguvad laudade ja plaatide vahed punktiirina
@@ -181,7 +178,7 @@ void pind(vec2 iso, out vec4 qA, out vec4 qB) {
   float s = iso.x / PX, d = iso.y / PY; vec2 p = vec2(s + d, s - d) * .5; gx = vec2(.5, .5) / PX * e; gy = vec2(.5, -.5) / PY * e;
   bool vali = p.x < 0. || p.y < 0. || p.x >= float(uMoot.x) || p.y >= float(uMoot.y);
   vec4 m1 = myra(p * .21), m2 = myra(p * .83 + .31); vec2 w = (m1.rg - .5) * 1.05 + (m2.rg - .5) * .34;
-  ivec2 t0 = clamp(ivec2(floor(p)), ivec2(0), uMoot - 1); OMA = 0; int i0 = int(texelFetch(uPind, t0, 0).r); if (i0 == 255 || (vali && uOmad[i0 & 7].z < .5 && uServ.w < .5)) { qA = vec4(0.); qB = vec4(.5, .93, 0., vali ? 1. : 0.); return; } i0 &= 7; OMA = i0;      // vesi jätkub ka kaardi serva taga
+  ivec2 t0 = clamp(ivec2(floor(p)), ivec2(0), uMoot - 1); OMA = 0; int i0 = int(texelFetch(uPind, t0, 0).r); if (i0 == 255 || (vali && uOmad[i0 & 7].z < .5)) { qA = vec4(0.); qB = vec4(.5, .93, 0., vali ? 1. : 0.); return; } i0 &= 7; OMA = i0;      // vesi jätkub ka kaardi serva taga
   vec3 c, n; float g, k, D = uServ.y < -.5 ? -9. : vali ? 9. : kallas(p, m1, m2), vari = 1.; bool kova = uOmad[i0].x > .5, vees = uOmad[i0].z > .5, kuiv = false;
 #ifndef LIHTNE
   if (uServ.x > -.5 && (kova || vees) && D > -.9) {      // vesi on tulnud põrandale: lauad jätkuvad vee all ja murduvad igaüks eri kohas
@@ -224,14 +221,6 @@ void pind(vec2 iso, out vec4 qA, out vec4 qB) {
   { // suur vaheldus: heledus ja toon
     float v1 = myra(p * .047 + .13).g, v2 = myra(p * .021 + .57).r; float vm = uOmad2[i0].z;
     c *= mix(1., mix(.62, 1.30, smoothstep(.25, .75, v1)), vm); c = mix(c, c * vec3(1.16, 1.0, .76), smoothstep(.45, .75, v2) * vm * .8); c = mix(c, c * vec3(.80, .98, 1.04), smoothstep(.55, .25, v2) * vm * .6);
-  }
-  if (uTalv.x > 0. && !vees) {            // talv (ala.ilm.talv): lumi katab maa seal, kus uLumi lubab; teel ja laudadel õhem, kivid ja kõrred paistavad läbi. Arvutatakse tükki kokku pannes, mängu ajal ei maksa midagi
-    vec2 lq = p + w * .5, lb = floor(lq - .5), lf = lq - .5 - lb; lf = lf * lf * (3. - 2. * lf); float kt = mix(mix(uLumi[liik(ivec2(lb))], uLumi[liik(ivec2(lb) + ivec2(1, 0))], lf.x), mix(uLumi[liik(ivec2(lb) + ivec2(0, 1))], uLumi[liik(ivec2(lb) + ivec2(1, 1))], lf.x), lf.y) * uTalv.x;
-    for (int i = 0; i < uToaN; i++) { vec2 o = max(uToad[i].xy - p, p - uToad[i].zw); kt *= smoothstep(-.12, .22, max(o.x, o.y)); }
-    float mm = mix(myra(p * .13 + .7).g * .6 + m1.r * .4, korgus(c, normalize(n)), .34) + (m2.b - .5) * .16, s = smoothstep(mm - .13, mm + .13, kt * 1.5 - .25);
-    vec3 hh = vec3(0.); for (int i = 0; i < 3; i++) { vec2 r = p + (i == 1 ? vec2(.09, 0.) : i == 2 ? vec2(0., .09) : vec2(0.)); hh[i] = myra(r * .083 + .19).g * 1.25 + myra(r * .31 + .43).r * .30 + myra(r * 1.7).b * .035; }
-    vec3 ln = normalize(vec3((hh.x - hh.yz) / .09 * .55, 1.)); float tera = myra(p * 5.3).a, org = smoothstep(.35, .75, hh.x / 1.45);
-    c = mix(c, mix(vec3(.300, .350, .440), vec3(.470, .500, .545), org) * (.93 + .14 * tera), s); n = normalize(mix(normalize(n), ln, s)); g = mix(g, .10 + .30 * smoothstep(.80, .95, tera), s); k *= 1. - s;
   }
   n = normalize(n);
   float sd = textureLod(uSdf, p * uAla.xy, 0.).r, ao = mix(.34, 1., smoothstep(-.25, .95, sd + (m2.r - .5) * .18));
@@ -395,7 +384,7 @@ void main() {
     float eX = vR.x, eY = 1. - vR.y, e0 = (vB.x & 1) != 0 ? vR.y : 9., e1 = (vB.x & 2) != 0 ? 1. - vR.x : 9., e2 = (vB.x & 4) != 0 ? eY : 9., e3 = (vB.x & 8) != 0 ? eX : 9.; float e = min(e0, e1), et = min(e2, e3), madal = smoothstep(1.3, .6, vH); bool piki = e2 < e3, nurk = et > 8. && (vB.x & 16) != 0;
     if (nurk) { et = max(eX, eY); piki = eY > eX; }          // põrand on ainult nurga taga: kaks müüri saavad kaldlõikega kokku
     vec2 wo = vP.xy + (e0 < e1 ? vec2(0., -1.) : vec2(1., 0.)) * .55, wt = nurk ? vP.xy + vec2(-eX - .3 * min(1., eX * 4.), eY + .3 * min(1., eY * 4.)) : vP.xy + (piki ? vec2(0., eY + .3) : vec2(-eX - .3, 0.)), lu = vec2(wo.x + wo.y, wo.x - wo.y) * uLraam.xy + uLraam.zw, lt = vec2(wt.x + wt.y, wt.x - wt.y) * uLraam.xy + uLraam.zw;
-    if (e < 8.) nh = max(nh, texture(uNah, lu).rg); if (et < 8.) nh = max(nh, texture(uNah, lt).rg); vec3 a = textureLod(uSV, vT, 4.).rgb; float my = texture(uMyra, vP.xy * .7).g; a = mix(a, vec3(.46, .50, .56), uTalv.x * .85);
+    if (e < 8.) nh = max(nh, texture(uNah, lu).rg); if (et < 8.) nh = max(nh, texture(uNah, lt).rg); vec3 a = textureLod(uSV, vT, 4.).rgb; float my = texture(uMyra, vP.xy * .7).g;
 #ifdef PAEV
     madal *= 1. - .86 * uPa.x; float lage = 1. - texture(uKuuvari, vP.xy * uKuuM.xy).g; TAEV = uTaust.rgb; a = mix(a, textureLod(uSV, vT, 1.).rgb, uPa.x);
     vec3 c = a * mix(.10, .74 - .12 * lage, uPa.x) * (mix(uPc.rgb, uTaust.rgb, lage) + uKuuV.rgb * .5 * lage) * (.6 + my * .8);
@@ -456,7 +445,7 @@ layout(location = 6) in vec4 aL;   // valguse nihe d-s, sügavuse nihe, valguse 
 layout(location = 7) in vec4 aX;   // nähtavuse alampiir, täitevalgus eest, kaadri ümber lisatud äär (tekstuuri piksleid), kalle (nihe kõrguse kohta)
 uniform sampler2D uL0, uL1, uL2, uNah, uKuuvari, uMyra; uniform float uPeegelda; uniform vec2 uTx[4];      // uTx: piksli mõõt iga pesa lehel
 uniform vec4 uIil; flat out vec2 vIi;      // teejuhi tuuleiil: koht maailmas ja tõuge ekraanil (px); taim kummardub, kui iil temast üle käib
-out vec4 vUi; flat out vec4 vA; flat out vec4 vTt; flat out vec4 vRaam; flat out vec4 vE; flat out vec4 vK; out vec4 vV; out vec4 vR, vG, vB; out vec4 vN; out vec4 vM;
+out vec4 vUi; flat out vec4 vA; flat out vec4 vTt; flat out vec4 vRaam; flat out vec4 vE; flat out vec4 vK; out vec4 vV; out vec4 vR, vG, vB; out vec3 vN; out vec4 vM;
 #ifdef PAEV
 out vec2 vSu;      // suur vari; 1 = kangelane ise (oma vari teda ei kata), 2 = suure asja veeruriba (kõrval on sama pildi järgmine riba)
 #endif
@@ -478,7 +467,7 @@ void main() {
   float kuu = 1. - textureLod(uKuuvari, (w + uKuuM.zw * .9) * uKuuM.xy, 0.).r * uKuuS.w;
 #endif
   vec2 um = textureLod(uMyra, w * .045 + uUdu2.xy, 0.).rg; float un = um.r * .65 + um.g * .35;
-  vN = vec4(nh, un, (p & 128) != 0 ? uTalv.x : 0.); vM = vec4(z, kuu, w);
+  vN = vec3(nh, un); vM = vec4(z, kuu, w);
   vec2 iv = w - uIil.xy; vIi = uIil.zw * exp(-dot(iv, iv) * .28) * min(aD.w, 1.5);
 }`;
 const PESADV = `uniform sampler2D uV0, uV1, uV2, uV3;
@@ -504,7 +493,7 @@ vec3 riie(int p, vec2 u, vec3 v, inout float laik, out vec3 ek) {
 `;
 const SPR = def => PEA + def + VALGUS + PAEVV + `uniform float uLod;` + PESADV + PESADN + (def ? RIIE : '') + `uniform sampler2D uMyra;
 flat in vec2 vIi;
-in vec4 vUi; flat in vec4 vA; flat in vec4 vTt; flat in vec4 vRaam; flat in vec4 vE; flat in vec4 vK; in vec4 vV; in vec4 vR, vG, vB; in vec4 vN; in vec4 vM; out vec4 o;
+in vec4 vUi; flat in vec4 vA; flat in vec4 vTt; flat in vec4 vRaam; flat in vec4 vE; flat in vec4 vK; in vec4 vV; in vec4 vR, vG, vB; in vec3 vN; in vec4 vM; out vec4 o;
 #ifdef PAEV
 in vec2 vSu;
 #endif
@@ -528,9 +517,6 @@ void main() {
   vec3 ek = vec3(0.); if (pq > 7) { g = 0.; vr = riie(pesa, u, v.rgb / max(a, .05), lg, ek) * a; }
 #endif
   vec3 alb = vr * vV.rgb;
-  if (vN.w > 0.) {                        // lumi asja peal: ülespoole vaatavad kohad ja jalg; nii on talvel iga katus, kivi ja kuusk lumine ilma eraldi pildita
-    float lm = textureLod(uMyra, isoP * .0125 + .3, 0.).g, lp = textureLod(uMyra, isoP * .061, 0.).b, up = dot(n, vec3(0., .866, .5)) + (lm - .5) * .42 + (lp - .5) * .22, ls = max(smoothstep(.44, .72, up), smoothstep(.20, .02, z + (lm - .5) * .30) * .85) * vN.w; alb = mix(alb, vec3(.44, .48, .54) * (.86 + .28 * lp) * a, ls); lg = mix(lg, .12, ls); g *= 1. - ls;
-  }
 #ifdef PAEV
   float kuu = paevas(vM.zw, max(z, 0.), vec2(1. - vM.y, vSu.x), abs(vSu.y - 1.) < .5 ? 1. : 0.);
   TAEV = mix(mix(TAEV0, TAEV, .30), TAEV, smoothstep(-.05, .30, dot(n, uKuuS.xyz)));      // külg, mis on nagunii päikesest ära pööratud, ei lähe varjus siniseks
@@ -568,20 +554,6 @@ void main() {
 }`;
 F.spr = SPR('');
 V.sprK = V.spr; F.sprK = SPR('#define RYY 1\n');
-
-/* ---------- Jäljed lumes ----------
-   Pilti ei värvita üle, vaid korrutatakse (segu DST_COLOR, SRC_COLOR: ,5 ei muuda midagi): nii jääb jälg laterna valguses soojaks ja pimedas pimedaks. uTykkPx > 0: jälg läheb jäädavalt maapinna tükki (ala.jaljed) */
-V.jalg = PEA + VS + `layout(location = 0) in vec4 a0; layout(location = 1) in vec4 a1; uniform vec4 uTykk; uniform float uTykkPx; out vec2 vU; flat out vec4 vL;   // a0: x, y, suund, tugevus; a1: kummal pool, suurus, jäätunud (0–1)
-void main() {
-  vec2 q = nurk() * 2. - 1., e = vec2(cos(a0.z), sin(a0.z)), r = vec2(-e.y, e.x), w = a0.xy + (r * a1.x * .115 + e * q.x * .20 + r * q.y * .115) * a1.y; vU = q; vL = vec4(dot(uKuuM.zw, e), dot(uKuuM.zw, r), a0.w, a1.z); vec2 iso = isoks(vec3(w, 0.));
-  if (uTykkPx > 0.) gl_Position = vec4(((iso - uTykk.xy) / uTykk.z + uTykk.w) / uTykkPx * 2. - 1., 0., 1.); else gl_Position = klipp(iso, uSyg.x - .98 / uSyg.y);
-}`;
-F.jalg = PEA + `in vec2 vU; flat in vec4 vL; layout(location = 0) out vec4 o;
-float tald(vec2 u) { float a = 1. - length((u - vec2(.30, .04)) / vec2(.58, .66)), b = 1. - length((u + vec2(.56, 0.)) / vec2(.36, .50)); return smoothstep(-.10, .42, max(a, b)); }
-void main() {
-  float t = tald(vU), k = (tald(vU + vec2(vL.x, vL.y) * .24) - tald(vU - vec2(vL.x, vL.y) * .24)); if (t < .004 && abs(k) < .004) discard;
-  vec3 m = mix(vec3(1.), mix(vec3(.50, .58, .72), vec3(.62, 1.22, 1.75), vL.w), t) * (1. + .55 * k); o = vec4(mix(vec3(1.), m, vL.z) * .5, .5);
-}`;
 
 /* ---------- Tegelaste varjud: siluett maas valgusest eemale ---------- */
 V.vari = PEA + VS + `layout(location = 0) in vec4 aP; layout(location = 1) in vec4 aQ; layout(location = 2) in vec4 aU; layout(location = 3) in vec4 aM;   // aP: maailma x, y ja risttelg; aQ: pikitelg, z0?; aU: uv; aM: pesa, tugevus, hägu

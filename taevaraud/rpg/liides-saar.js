@@ -44,7 +44,7 @@ U.osad.saar = L => {
   /* mida kangelane paigast teab: 2 käidud, 1 naabruses, 0 ei tea (teine saar: enne esimese lõppu ei tea ta sellest midagi) */
   L.alaSeis = id => { const K = m.K, E = K.edu, A = ALAD(); if (R.maailm.nahtav && !R.maailm.nahtav(K, id)) return 0; const oli = i => i === E.ala || (E.teekivid || []).includes(i) || !!(E.kaidud && (Array.isArray(E.kaidud) ? E.kaidud.includes(i) : E.kaidud[i])); if (oli(id)) return 2; return Object.keys(A).some(i => oli(i) && (A[i].naabrid || []).includes(id)) ? 1 : 0; };
   const teekond = (a, b) => R.yl.teekond(a, b) || [];                       // kogu tee alast a alasse b naabrite kaudu
-  const pakk = async () => { if (!R.pakid[PAKK]) await R.lae([(R.kunstiTee || 'rpg/kunst/') + PAKK + '.js']); const p = R.pakid[PAKK]; if (p && R.maailm && R.maailm.kaardile) R.maailm.kaardile(p); return p || null; };      // kaardile: paigad, mida pildil omaette ei ole (9. peatükk, maailm3.js)
+  const pakk = async () => { if (!R.pakid[PAKK]) await R.lae([(R.kunstiTee || 'rpg/kunst/') + PAKK + '.js']); return R.pakid[PAKK] || null; };
   L.kaardiPakk = () => pakk().catch(() => null);                          // mang.js laeb faili mängu ajal ette, et kaart avaneks kohe
   let laeb = null; const lae = () => laeb || (laeb = pakk().then(async p => { if (!p || !p.plaat || !p.z) return null; const [plaat, pilt] = await Promise.all([pildiks(p.plaat), pildiks(p.pilt)]); return plaat && pilt ? { p, plaat, pilt } : null; }).catch(() => null).then(q => { if (!q) laeb = null; return q; }));
   L.kaardiPildid = lae;                                                   // () → { p, plaat, pilt } või null: raamat lõikab siit paikade joonised

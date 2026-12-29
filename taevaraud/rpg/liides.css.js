@@ -1901,8 +1901,6 @@ U.CSS = `
 .tr-ekraan .tr-sees{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
 .tr-logo{position:relative;font:700 clamp(62px,min(19vw,24vh),150px)/.95 var(--f-pealk);text-align:center;color:transparent;white-space:nowrap}
 .tr-logo canvas{display:block;margin:0 auto}
-.tr-demo{align-self:center;margin:2px 0 4px;padding:3px 12px 2px;border:1px solid #c8a35a;border-radius:3px;background:rgba(12,8,5,.72);font:600 calc(16px*var(--ts))/1.2 var(--f-sans);letter-spacing:.22em;text-indent:.22em;color:#ffdf9a;text-shadow:0 1px 2px #000}
-.tr-avaveerg .tr-demo{align-self:flex-start}
 .tr-motto{font:italic 400 clamp(17px,2.6vmin,22px)/1.3 var(--f-tekst);color:#f0dfc0;text-align:center;text-shadow:0 1px 3px #000,0 0 12px #000;text-wrap:balance}
 .tr-logo img{max-width:100%}
 .tr-logo>i{position:absolute;inset:0;-webkit-mask:var(--l) center/100% 100% no-repeat;mask:var(--l) center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none}

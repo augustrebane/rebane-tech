@@ -98,18 +98,17 @@ const lopeta = (K, id, mang, V) => {
 };
 
 /* ---------- Tasu ---------- */
-const teeEse = (K, s) => { const L = R.loot; if (!L) return null; if (onObj(s)) return s; if (s === 'relv') { const r = K.varustus && K.varustus.relv; s = 'h2:' + (r ? L.liik(r) : R.reeglid.KLASS[K.klass].esimene); } try { return L.loe ? L.loe(s, { K, tase: Math.max(1, num(K.tase)) }) : null; } catch (e) { return null; } };
+const teeEse = (K, s) => { const L = R.loot; if (!L) return null; if (onObj(s)) return s; try { return L.loe ? L.loe(s, { K, tase: Math.max(1, num(K.tase)) }) : null; } catch (e) { return null; } };
 /* Märk ja tooraine on kogu profiili omad; ese läheb kotti, täis koti korral ootab, kuni ruumi on */
 const anna = (K, t, mang) => {
   const r = {}, P = mang && mang.profiil, E = edu(K); if (!t) return r;
   if (num(t.xp) > 0) { r.xp = t.xp; saaXp(K, t.xp, mang); }
   if (num(t.taaler) > 0) { r.taaler = t.taaler; K.taaler = num(K.taaler) + t.taaler; }
   for (const s of loend(t.ese)) { const e = teeEse(K, s); if (!e) continue; (r.ese = r.ese || []).push(e); if (!(R.loot.kotti && R.loot.kotti(K, e))) E.hoiul.push(e); }
-  if (t.joogid) { if (!onObj(K.joogid)) K.joogid = { elu: 0, vagi: 0 }; for (const j of ['elu', 'vagi']) if (num(K.joogid[j]) < R.reeglid.JOOKE) { K.joogid[j] = R.reeglid.JOOKE; (r.joogid = r.joogid || []).push(j); } }
   if (P && t.mark) { if (!onObj(P.marked)) P.marked = {}; P.marked[t.mark] = num(P.marked[t.mark]) + 1; } if (P && t.tooraine) { if (!onObj(P.tooraine)) P.tooraine = {}; for (const k in t.tooraine) P.tooraine[k] = num(P.tooraine[k]) + num(t.tooraine[k]); }
   if (mang) mang._ylMuutus = 1; return r;
 };
-const kingitus = (t, saadud) => { const V = []; if (!t) return V; if (saadud) { if (saadud.taaler) V.push({ k: 'korjas', taaler: saadud.taaler }); for (const e of saadud.ese || []) V.push({ k: 'korjas', ese: e }); for (const j of saadud.joogid || []) V.push({ k: 'korjas', jook: j }); } if (t.mark) V.push({ k: 'korjas', mark: t.mark, n: 1 }); for (const k in t.tooraine || {}) V.push({ k: 'korjas', tooraine: k, n: t.tooraine[k] }); return V; };
+const kingitus = (t, saadud) => { const V = []; if (!t) return V; if (saadud) { if (saadud.taaler) V.push({ k: 'korjas', taaler: saadud.taaler }); for (const e of saadud.ese || []) V.push({ k: 'korjas', ese: e }); } if (t.mark) V.push({ k: 'korjas', mark: t.mark, n: 1 }); for (const k in t.tooraine || {}) V.push({ k: 'korjas', tooraine: k, n: t.tooraine[k] }); return V; };
 const hoiult = (K, V) => { const E = edu(K); for (const e of E.hoiul.slice()) if (R.loot && R.loot.kotti && R.loot.kotti(K, e)) { E.hoiul.splice(E.hoiul.indexOf(e), 1); V.push({ k: 'korjas', ese: e }); } };
 
 /* ---------- Nimed ---------- */
@@ -274,7 +273,7 @@ const LOPP = { k: 'kasuta', obj: 'vana_paike' }, LOPP2 = { k: 'raagi', npc: 'koi
 const suuna = (K, s, yl, etapiId) => {
   const E = edu(K), A = ALAD(); let ala = null, t = s; if (!s) return null; if (s.k === 'lipp' && s.lipp === 'lopp') t = LOPP; else if (s.k === 'lipp' && s.lipp === 'lopp2') t = LOPP2; if (t.k === 'leia') { const q = PA().find(z => z.asi === t.asi && !(z.kiri ? E.loetud.includes(z.kiri) : E.kasutatud[z.id])); if (q) t = q.kiri ? { k: 'loe', kiri: q.kiri } : { k: 'kasuta', obj: q.id }; }
   if (t.k === 'joua') ala = t.ala; else if (t.k === 'raagi') ala = npcAla(K, t.npc, jutuSaar(t.npc, yl, etapiId)); else if (t.k === 'loe') ala = asjaAla(K, z => z.kiri === t.kiri); else if (t.k === 'kasuta') ala = asjaAla(K, z => z.id === t.obj);
-  else if (t.k === 'tapa') { const N = LG().nimegaKoletised || {}; ala = Object.keys(A).find(a => A[a].boss === t.t) || (N[t.t] && N[t.t].ala) || ((LG().bossid || {})[t.t] || {}).ala || null; if (!ala) { const L = (R.maailm && R.maailm.LIIGID) || {}; if (L[E.ala] && L[E.ala].some(q => q[1] === t.t)) ala = E.ala; else { const V = []; for (const a in L) for (const q of L[a]) if (q[1] === t.t && A[a] && !A[a].lisa && nahtav(K, a)) V.push([a, q[0], Y.teekond(E.ala, a).length || 99]); const suurim = Math.max(...V.map(q => q[1])); V.sort((a, b) => a[2] - b[2] || b[1] - a[1]); const q = V.find(z => z[1] >= suurim * .6); if (q) ala = q[0]; } } }      // lähim paik, kus neid on palju
+  else if (t.k === 'tapa') { const N = LG().nimegaKoletised || {}; ala = Object.keys(A).find(a => A[a].boss === t.t) || (N[t.t] && N[t.t].ala) || null; if (!ala) { const L = (R.maailm && R.maailm.LIIGID) || {}; if (L[E.ala] && L[E.ala].some(q => q[1] === t.t)) ala = E.ala; else { const V = []; for (const a in L) for (const q of L[a]) if (q[1] === t.t && A[a] && !A[a].lisa && nahtav(K, a)) V.push([a, q[0], Y.teekond(E.ala, a).length || 99]); const suurim = Math.max(...V.map(q => q[1])); V.sort((a, b) => a[2] - b[2] || b[1] - a[1]); const q = V.find(z => z[1] >= suurim * .6); if (q) ala = q[0]; } } }      // lähim paik, kus neid on palju
   return ala && ala !== E.ala ? { k: 'joua', ala, algne: s } : Object.assign(t === s ? {} : { algne: s }, t, ala ? { ala } : null);      // siinsamas olev siht ütleb samuti, mis alal ta on
 };
 Y.aktiivsed = K => {

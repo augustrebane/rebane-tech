@@ -6,7 +6,7 @@
 const R = G.RPG = G.RPG || {}, L = R.loot = R.loot || {}, E = R.eri = R.eri || {}; if (!L.eriabi) return;
 const { F, jrk, sona, sek, kord, m, rk, oma, boom, otse, vagi, iga, paigal, lahimad } = L.eriabi, H = Math.hypot, num = v => (typeof v === 'number' && isFinite(v) ? v : 0), KULD = '#ffd27a', VANAD = new Set(Object.keys(E));
 /* Olendite nimed osastavas (L.teguTekst: „Tapa 6 kuldkägu“) */
-if (L.OSASTAV) Object.assign(L.OSASTAV, { unetu: 'unetut', pulmaline: 'pulmalist', tuhahoidja: 'tuhahoidjat', kuldkagu: 'kuldkägu', peremeheta: 'peremeheta varju', linnuparv: 'linnuparve', kirstuvalvaja: 'kirstuvalvajat', kasukakoi: 'kasukakoid', uneskondija: 'uneskõndijat', kullatu: 'kullatut', laternakratt: 'laternakratti', kannulkaija: 'kannulkäijat', harmatanu: 'härmatanut' });
+if (L.OSASTAV) Object.assign(L.OSASTAV, { unetu: 'unetut', pulmaline: 'pulmalist', tuhahoidja: 'tuhahoidjat', kuldkagu: 'kuldkägu', peremeheta: 'peremeheta varju', linnuparv: 'linnuparve', kirstuvalvaja: 'kirstuvalvajat', kasukakoi: 'kasukakoid', uneskondija: 'uneskõndijat', kullatu: 'kullatut', laternakratt: 'laternakratti' });
 
 /* ================= Relvad ================= */
 /* Rist: kõik, kes seda vastast löövad, teevad rohkem kahju (tema kirjeldus saab uue kaitseb-kordaja, muu jääb samaks) ja langedes ta ei tõuse. Bossi rist maha ei pane: tema viimane sõna peab tulema kelleltki, kes seda seni ei julgenud. */

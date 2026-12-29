@@ -10,15 +10,6 @@
 const R = G.RPG = G.RPG || {};
 const tuli = { r: 6, v: [1, .56, .2], h: 1.2, vir: .25 }, kyynal = { r: 4, v: [1, .66, .32], h: 1.3, vir: .15 }, sini = { r: 4, v: [.35, .75, 1], h: .8, vir: .3 }, tr = { r: 4.5, v: [1, .28, .12], h: .6, vir: .1 };
 R.PAKIASJAD = {
-  /* 9. peatükk (rpg/kunst/talv.py). lumeta: pildil on lumi juba peal, mootor seda juurde ei lisa */
-  talv: {
-    talvelaev: { k: 'jäässe külmunud kolmemastiline laev, purjed kokku keeratud, küljes lahtine valgustatud uks', a: [17.4, 5.4], h: 10.4, b: 1 },
-    jaapank: { k: 'üksteise peale surutud jääpangad', v: 3, r: .72, h: .7, lumeta: 1 },
-    hang: { k: 'tuule kokku aetud hang', v: 3, r: .75, h: .5, lumeta: 1 },
-    jaakepp: { k: 'jäässe löödud kepp, raudnael otsas, varrel seitseteist sälku', r: .14, h: 1.7, lumeta: 1 },
-    lavelatern: { k: 'madal raudlatern lävekivil, põleb', r: .3, h: .55, l: { r: 5.5, v: [1, .62, .28], h: .5, vir: .12 }, lumeta: 1 },
-    jaljerida: { k: 'lumelaik kolme jäljega, kõik ühele poole', m: 1, h: .05 }
-  },
   yhis: {
     kirst: { k: 'rautatud puukirst', a: [.9, .6], h: .7, o: ['kinni', 'lahti'] }, kirst_suur: { k: 'suur kirjatud pruudikirst, kuldne kiri', a: [1.2, .7], h: .9, o: ['kinni', 'lahti'] },
     tynn: { k: 'tammevaat', v: 2, r: .35, h: .9 }, kast: { k: 'laudadest kast', v: 2, a: [.7, .7], h: .7 }, kotid: { k: 'viljakotid hunnikus', r: .45, h: .6 }, korv: { k: 'vitstest korv', r: .25, h: .35 },
@@ -149,7 +140,7 @@ for (const pk in R.PAKIASJAD) for (const n in R.PAKIASJAD[pk]) R.ASJAD[n] = Obje
 R.PINNAD = {
   muru: 'sügisene muru, kohati pruun', kulu: 'kahvatu kulu', muda: 'märg muda jälgedega', tee: 'pinnastee vankrirööbastega', munakivi: 'munakivisillutis', pold: 'küntud põld vagudega', liiv: 'rannaliiv kivikestega', adru: 'adru ja klibu', meri: { k: 'tume merevesi', vesi: 1 },
   sammal: 'paks sammal', turvas: 'must turvas', rabavesi: { k: 'pruun rabavesi', vesi: 1 }, laudtee: 'niisked lauad', mets: 'okkad, oksad ja muld', lehed: 'langenud kaselehed', muld: 'kaevatud hauamuld', kiriku: 'kiriku kivipõrand', krypt: 'tumedad krüptiplaadid', koobas: 'niiske koopapõrand', juurepind: 'mulla sees põimuvad juured',
-  parkett: 'kalasabaparkett, kriimuline', vaip: 'tume punane vaip mustriga', ruudud: 'must-valged kiviplaadid', tellis: 'tellispõrand', raudplaat: 'needitud raudplaadid', tuhk: 'tuhk ja söed', kruus: 'kaevanduse killustik', taevapind: 'must rauakoorik hõõguvate pragudega', klaas: 'sulanud ja tardunud liivaklaas', jaa: 'mere ja soo jää pragude ja õhumullidega', hall: 'härmatanud rohi',
+  parkett: 'kalasabaparkett, kriimuline', vaip: 'tume punane vaip mustriga', ruudud: 'must-valged kiviplaadid', tellis: 'tellispõrand', raudplaat: 'needitud raudplaadid', tuhk: 'tuhk ja söed', kruus: 'kaevanduse killustik', taevapind: 'must rauakoorik hõõguvate pragudega', klaas: 'sulanud ja tardunud liivaklaas', hall: 'härmatanud rohi',
   paas: 'hele paeplaat, pragudes sammal', valgerohi: 'valgeks pleekinud madal rohi', klibu: 'hele paeklibu', savi: 'tallatud savipõrand',
   leitsemaa: 'rohi ilma värvita, tippudes kuld', kuldpind: 'sile maapind, millel on õhuke kulunud kullakiht'
 };
