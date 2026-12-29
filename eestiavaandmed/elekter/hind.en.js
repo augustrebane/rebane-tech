@@ -1,7 +1,7 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Elektri börsihinna arvutused. Kasutavad elektri leht ja avaandmete avaleht. Hinnad on 15 minuti kaupa, €/MWh
 const Hind = (() => {
-  const KM = 1.24, VEERAND = 900, vorm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Tallinn', hour: '2-digit', minute: '2-digit' }), kellaaeg = t => vorm.format(t * 1000), kuup = t => new Date(t * 1000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' });
+  const KM = 1.24, VEERAND = 900, vorm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Tallinn', hour: 'numeric', minute: '2-digit' }), kellaaeg = t => vorm.format(t * 1000), kuup = t => new Date(t * 1000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' });
   const nyyd = () => Math.floor(Date.now() / 1000), kesk = L => L.reduce((a, b) => a + b, 0) / L.length;
   const vahe = (d, n) => { const x = new Date(d + 'T12:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }, tana = () => kuup(nyyd());
   const paevaNimi = d => ({ [vahe(tana(), -1)]: 'Yesterday', [tana()]: 'Today', [vahe(tana(), 1)]: 'Tomorrow' })[d] || kp(d);

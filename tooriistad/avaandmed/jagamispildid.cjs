@@ -50,6 +50,11 @@ const L = {
   laadimine: ['Elektriauto laadijad ja hinnad kogu Eestis', 'Chargers and prices across Estonia'],
   eksam: ['Sõidueksamid büroode ja autokoolide kaupa', 'Driving tests by office and school'],
   hanked: ['Avatud riigihanked väikeettevõttele', 'Open public tenders in Estonia'],
+  vihmapiisk: ['Tee ojadest ja jõgedest mereni', 'The way along streams and rivers to the sea'],
+  bussiga: ['Kuhu saab veerand tunni, tunni või kahe tunniga', 'Where you get in 15 minutes, an hour or two'],
+  joulud: ['Lumi 24. detsembril alates aastast 1991', 'Snow on 24 December since 1991'],
+  kohanimed: ['Kõik Eesti külad ja nende nimede lõpud', 'Estonian villages by the ending of their name'],
+  oopaev: ['Bussid, rongid ja laevad ühel tööpäeval', 'Buses, trains and ferries on one working day'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {
@@ -67,6 +72,7 @@ const V = {
   kula: { c: [25.88, 59.585], z: 11, siit: 'kula/#Käsmu|608900|6608400' }, kodu: { c: [26.6885, 58.3642], z: 13.9, koht: 1 }, koolitee: { c: [26.6935, 58.3638], z: 14.05, koht: 1 }, majad: { c: [26.7235, 58.3798], z: 14.9, p: 48, s: 8, koht: 1, a: MRA }, fotod: { c: [26.728, 58.379], z: 14.8, siit: 'fotod/#Tartu|659300|6474000', foto: 1948, a: MRA }, vanad: { c: [26.722, 58.378], z: 15, koht: 1, a: MRA },
   paike: { c: [26.7215, 58.38095], z: 16.95, siit: 'paike/#Tartu|659184|6474417|2027-06-21|1080', a: MRA }, vaade: { c: [26.75, 57.95], z: 8.6, siit: 'vaade/#Suur Munamägi|682100|6401500', a: 'Mapterhorn, ' + O },
   maapind: { c: [22.6693, 58.3727], z: 16.9, joon: 905, eel: () => { document.head.append(Object.assign(document.createElement('style'), { textContent: ':root { --x: 905px !important }' })); }, a: MRA },
+  vihmapiisk: { c: EESTI, z: 7.1, a: 'Keskkonnaagentuur, ' + O }, kohanimed: { c: EESTI, z: 7, a: MRA }, bussiga: { c: [26.45, 58.5], z: 8.1, a: 'Ühistranspordi register, ' + O }, oopaev: { c: EESTI, z: 7.1, eel: () => { riba.peata(); riba.sea(460); }, a: 'Ühistranspordi register, ' + O }, joulud: { c: EESTI, z: 7, eel: () => riba.sea(2010), a: 'Keskkonnaagentuur, ' + O },
   rahvastik: { svg: rahvastik },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
@@ -95,7 +101,7 @@ async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' võ
   await p.addStyleTag({ content: 'body > :not(#kaart), .maplibregl-control-container, .kohasilm { display: none !important } #kaart { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important } * { animation: none !important; transition: none !important }' });
   const vaata = () => p.evaluate(([c, z, pitch, bearing, ruum]) => { KK.stop(); KK.setMaxBounds(null); KK.setMinZoom(3); KK.resize(); KK.jumpTo({ center: c, zoom: z, pitch, bearing, padding: ruum }); }, [c, z, kalle, poore, ruum]);
   await vaata(); await p.waitForTimeout(700); await vaata(); if (eel) await p.evaluate(eel); await valmis(); await p.waitForTimeout(kalle ? 5000 : 1500); if (!foto) await klops(k); if (kast) { console.log('kast', k); return x.close(); }
-  await p.evaluate(() => { for (const e of document.querySelectorAll('.maplibregl-marker, #kaart .maa')) e.style.display = 'none'; for (const l of KK.getStyle().layers) KK.setLayoutProperty(l.id, 'visibility', l.type !== 'symbol' && (!l.source || l.source === 'openmaptiles') ? 'visible' : 'none'); });
+  await p.evaluate(() => { for (const e of document.querySelectorAll('.maplibregl-marker, #kaart .maa, #kaart .helbed')) e.style.display = 'none'; for (const l of KK.getStyle().layers) KK.setLayoutProperty(l.id, 'visibility', l.type !== 'symbol' && (!l.source || l.source === 'openmaptiles') ? 'visible' : 'none'); });
   await p.waitForTimeout(500); await valmis(); await p.waitForTimeout(700); await klops(k + '-alus'); await x.close(); console.log('kaart', k);
 }
 

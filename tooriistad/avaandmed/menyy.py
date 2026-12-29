@@ -14,6 +14,7 @@ LEHED = [
     ('kodu', 'Kodu ümbrus'),
     ('vanad', 'Vanad kaardid'),
     ('tulevik', 'Mis tulevik toob'),
+    ('bussiga', 'Bussiga kohale'),
     ('majad', 'Majade vanus'),
     ('paike', 'Päike ja varjud'),
     ('fotod', 'Fotod õhust'),
@@ -29,14 +30,16 @@ LEHED = [
     ('oo', 'Öötaeva pimedus'),
     ('aike', 'Äike'),
     ('synnipaev', 'Sünnipäeva ilm'),
+    ('joulud', 'Valged jõulud'),
     ('meri', 'Keera merd'),
+    ('vihmapiisk', 'Vihmapiisa tee'),
     ('matk', 'Matkarajad'),
     ('laevad', 'Laevad'),
     ('linnud', 'Linnud'),
     ('suplus', 'Supluskohad'),
     ('saared', 'Saared'),
-    ('parand', 'Pärand'),
     ('rahvastik', 'Eesti arvudes'),
+    ('oopaev', 'Eesti liikumas'),
     ('palgakodu', 'Aastapalga kodu'),
     ('laadimine', 'Auto laadimine'),
     ('elekter', 'Elektri hind'),
@@ -52,29 +55,33 @@ LEHED = [
     ('vanapilt', 'Vana pilt'),
     ('nimed', 'Nime lugu'),
     ('ajaleht', 'Päev ajalehes'),
+    ('kohanimed', 'Nimede lõpud'),
+    ('parand', 'Pärand'),
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
-    'kodu': 'vanad majad palgakodu tulevik kula koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
+    'kodu': 'vanad majad palgakodu tulevik bussiga koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
     'tulevik': 'kodu majad hanked koolitee vaade vanad', 'majad': 'kodu vanad paike parand kula vanapilt',
     'paike': 'kodu majad vaade oo tulevik elekter', 'fotod': 'vanad vanapilt kosmos maapind kodu muistne',
-    'maasees': 'maapind vesi varinad kodu muistne vaade', 'maapind': 'maasees vaade matk muistne fotod varinad',
-    'vaade': 'maapind tuletornid matk paike oo kodu', 'koolitee': 'kodu tulevik eksam loomad laadimine suplus',
-    'loomad': 'linnud matk koolitee saared eksam kodu', 'vesi': 'suplus maasees kodu elekter meri linnud',
-    'kula': 'nimed moisad muistne vanad ajaleht parand', 'virmalised': 'oo kosmos aike synnipaev paike vaade',
+    'maasees': 'maapind vesi varinad kodu muistne vaade', 'maapind': 'maasees vaade matk muistne fotod vihmapiisk',
+    'vaade': 'maapind tuletornid matk paike oo kodu', 'koolitee': 'kodu tulevik eksam loomad laadimine bussiga',
+    'loomad': 'linnud matk koolitee saared eksam kodu', 'vesi': 'suplus maasees kodu vihmapiisk meri linnud',
+    'kula': 'kohanimed nimed moisad muistne ajaleht parand', 'virmalised': 'oo kosmos aike synnipaev paike joulud',
     'kosmos': 'virmalised fotod oo aike laevad saared', 'oo': 'virmalised kosmos paike vaade linnud matk',
-    'aike': 'synnipaev virmalised varinad kosmos elekter meri', 'synnipaev': 'ajaleht nimed aike virmalised vanapilt varinad',
+    'aike': 'synnipaev virmalised varinad kosmos joulud meri', 'synnipaev': 'joulud ajaleht nimed aike virmalised vanapilt',
     'meri': 'laevad suplus saared vrakid tuletornid aike', 'matk': 'loomad linnud muistne moisad suplus maapind',
-    'laevad': 'meri vrakid tuletornid saared kosmos linnud', 'linnud': 'loomad matk saared oo laevad suplus',
-    'suplus': 'vesi meri saared matk laevad koolitee', 'saared': 'tuletornid meri laevad vrakid suplus linnud',
-    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'rahvastik': 'palgakodu kodu nimed majad tulevik koolitee', 'palgakodu': 'rahvastik kodu majad tulevik elekter koolitee', 'laadimine': 'elekter eksam hanked koolitee kodu matk',
+    'laevad': 'meri vrakid tuletornid saared kosmos oopaev', 'linnud': 'loomad matk saared oo laevad suplus',
+    'suplus': 'vesi meri saared matk laevad vihmapiisk', 'saared': 'tuletornid meri laevad vrakid suplus linnud',
+    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'rahvastik': 'palgakodu kodu nimed majad tulevik oopaev', 'palgakodu': 'rahvastik kodu majad tulevik elekter koolitee', 'laadimine': 'elekter eksam bussiga koolitee kodu matk',
     'elekter': 'laadimine palgakodu paike aike vesi hanked', 'eksam': 'laadimine koolitee loomad hanked elekter kodu',
     'hanked': 'tulevik elekter eksam laadimine rahvastik palgakodu', 'muistne': 'parand moisad kula vabadussoda maapind matk',
-    'moisad': 'parand kula muistne vanapilt raudteed nimed', 'raudteed': 'vanad vanapilt vabadussoda moisad ajaleht kula',
+    'moisad': 'parand kula muistne vanapilt kohanimed nimed', 'raudteed': 'vanad vanapilt vabadussoda moisad oopaev kula',
     'vabadussoda': 'ajaleht raudteed vrakid muistne parand nimed', 'vrakid': 'tuletornid laevad meri vabadussoda saared varinad',
     'tuletornid': 'vrakid saared laevad meri vaade parand', 'varinad': 'maasees maapind aike ajaleht vrakid synnipaev',
-    'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula synnipaev ajaleht rahvastik moisad vanapilt',
-    'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad',
+    'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula kohanimed synnipaev ajaleht rahvastik moisad',
+    'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad', 'vihmapiisk': 'vesi suplus meri maapind matk kodu',
+    'bussiga': 'oopaev kodu koolitee laadimine matk palgakodu', 'joulud': 'synnipaev aike virmalised kosmos matk paike',
+    'kohanimed': 'kula nimed moisad muistne vanad parand', 'oopaev': 'bussiga rahvastik laevad raudteed koolitee kosmos',
 }.items()}
 LEHED = [(k, n, IKOONID[k]) for k, n in LEHED]
 KORD = {k: (k, n, p) for k, n, p in LEHED}
@@ -85,7 +92,7 @@ for k in KORD:
 svg = lambda p: f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
 KOIK = f'<a href="../" class="koik"><i>{svg(MUUD_IKOONID["koik"])}</i>Kõik lehed</a>'
 
-# Esilehe kastid ja „Täna sinu kodus“ ning avalehe kutse: iga lingi ikoon sama lehe järgi; jaluse kolm ikooni järjekorras
+# Esilehe kastid ja „Täna sinu kodus“: iga lingi ikoon sama lehe järgi; jaluse kolm ikooni järjekorras
 tee = os.path.join(SIIN, 'index.html')
 s = vana = open(tee, encoding='utf-8').read()
 for k in KORD:
@@ -96,13 +103,6 @@ s = re.sub(r'<div class="teada">.*?</section>|<div class="teada">.*?<div class="
 if s != vana:
     open(tee, 'w', encoding='utf-8').write(s)
     print('uuendatud esilehe ikoonid')
-tee = os.path.join(SIIN, '../index.html')
-s = vana = open(tee, encoding='utf-8').read()
-s, n = re.subn(r'(<a class="kutse" href="eestiavaandmed/(\w+)/"[^>]*><i>)<svg.*?</svg>(</i>)', lambda m: m[1] + svg(KORD[m[2]][2]) + m[3], s)
-assert n == 1, 'avalehe kutse'
-if s != vana:
-    open(tee, 'w', encoding='utf-8').write(s)
-    print('uuendatud avalehe kutse')
 
 KEEL = '<a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>'
 for k, nimi, _ in LEHED:

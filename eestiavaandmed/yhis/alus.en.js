@@ -14,7 +14,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const nf = (n, d = 0) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: d });
 const pct = x => Math.round(x * 100) + '%';
 const kp = d => { const [y, m, k] = d.split('-'); const M = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m - 1]; return k ? `${+k} ${M} ${y}` : `${M} ${y}`; };
-const vm = d => d < 1000 ? Math.round(d / 10) * 10 + '\u00a0m' : nf(d / 1000, 1) + '\u00a0km';
+const vm = d => d < 1000 ? Math.round(d / 10) * 10 + '\u00a0m' : nf(d / 1000, d < 1e5 ? 1 : 0) + '\u00a0km';
 /** Täpitähtedeta kuju: „Kasmu" leiab ka Käsmu. */
 const lame = s => norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const norm = s => s.toLocaleLowerCase('et').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();

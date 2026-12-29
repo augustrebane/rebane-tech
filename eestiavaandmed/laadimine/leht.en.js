@@ -11,7 +11,7 @@ const hinnaTekst = h => h ? `${vahemik(h, sent)} cents` : 'See the app for the p
 const sobib = r => (!kiirus || tase(r) >= kiirus) && (!vork || r.v === vork), kaugus = (k, r) => Math.hypot(r.xy[0] - k.x, r.xy[1] - k.y);
 const punktid = () => FC(D.map((r, i) => sobib(r) && punkt(...r.xy, { i, o: tase(r), n: r.v, h: hind(r) ? hinnaTekst(hind(r)) : '' })).filter(Boolean));
 /** Loendi rida: paremal hind, all kaugus, võimsus ja aadress. */
-const kirje = (d, r) => { const h = hind(r); return `<li><button type="button" data-i="${D.indexOf(r)}"><b>${esc(nimi(r))}</b><small>${vm(d)}${kwOn(r) ? `, ${kwOn(r)} kW` : ''}${r.a ? `<br>${esc(r.a)}` : ''}</small><u>${h ? `<strong>${h.b ? vahemik(h, sent) : sent(h.a)}</strong>${h.b ? 'cents' : 'cents at night'}` : 'price in the app'}</u></button></li>`; };
+const kirje = (d, r) => { const h = hind(r); return `<li><button type="button" data-i="${D.indexOf(r)}"><b>${esc(nimi(r))}</b><small>${vm(d)}${kwOn(r) ? `, ${kwOn(r)} kW` : ''}${r.a ? `<br>${esc(r.a)}` : ''}</small><u>${h ? `<strong>${h.b ? vahemik(h, sent) : sent(h.a)}</strong>${h.b ? 'cents' : 'cents at night'}` : r.v ? 'price in the app' : 'price unknown'}</u></button></li>`; };
 const kohad = (L, selgita = true) => `<ul class="kohad">${L.map(q => kirje(...q)).join('')}</ul>${selgita ? '<p class="mut">Prices are for one kilowatt-hour.</p>' : ''}`, lahimad = (k, n, v) => D.filter(r => r !== v && sobib(r)).map(r => [kaugus(k, r), r]).sort((a, b) => a[0] - b[0]).slice(0, n);
 const kogused = () => `<div class="kiibid" id="kogused" role="group" aria-label="How much you charge">${[15, 30, 50].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === kogus}">${n} kWh</button>`).join('')}</div><p class="mut">${kogus} kWh takes a car about ${nf(Math.round(kogus / .2 / 10) * 10)} km if it uses 20 kWh per 100 km.</p>`;
 
@@ -19,7 +19,7 @@ const kogused = () => `<div class="kiibid" id="kogused" role="group" aria-label=
 function kodus() {
   if (!B) return ''; const t = Date.now() / 1000, L = B.read.flatMap(([, t0, v]) => v.map((h, i) => [t0 + i * 900, h])).filter(([a]) => a + 900 > t), n = Math.ceil(kogus / 11 * 4); if (L.length < n) return '';
   let s = L.slice(0, n).reduce((a, r) => a + r[1], 0), hea = [s, 0]; for (let i = n; i < L.length; i++) { s += L[i][1] - L[i - n][1]; if (s < hea[0] - 1e-6) hea = [s, i - n + 1]; }
-  const Z = { timeZone: 'Europe/Tallinn' }, kell = x => new Date(x * 1000).toLocaleTimeString('en-GB', { ...Z, hour: '2-digit', minute: '2-digit' }), paev = x => new Date(x * 1000).toLocaleDateString('sv-SE', Z), a = L[hea[1]][0], x = Math.max(0, hea[0] / n / 1000 * 1.24 * kogus), millal = paev(a) === paev(t) ? 'today' : 'tomorrow';
+  const Z = { timeZone: 'Europe/Tallinn' }, kell = x => new Date(x * 1000).toLocaleTimeString('en-GB', { ...Z, hour: 'numeric', minute: '2-digit' }), paev = x => new Date(x * 1000).toLocaleDateString('sv-SE', Z), a = L[hea[1]][0], x = Math.max(0, hea[0] / n / 1000 * 1.24 * kogus), millal = paev(a) === paev(t) ? 'today' : 'tomorrow';
   return `<h2>Charging at home</h2>${kogused()}<div class="rohk"><p style="margin:0"><strong>The cheapest time is ${millal} ${kell(a)}–${kell(a + n * 900)}.</strong> Then ${kogus} kWh at the market price costs ${x < .01 ? 'less than one cent' : `about ${eur(x)} €`}.</p></div><p class="mut">This assumes an 11 kW charger and includes VAT. Network fees, other charges and the seller's margin are added on top. <a href="../elekter/en.html">See electricity prices</a></p>`;
 }
 /** Võrkude hinnad kõrvuti, odavam ees. */
@@ -63,7 +63,7 @@ function valikud() {
 }
 (async () => {
   try { [A, B] = await Promise.all([andmed('laadimine'), andmed('elekter').catch(() => null)]); } catch (e) { return viga($('info'), e); } D = A.read;
-  $('seis').textContent = `Data updated ${kp(A.seis)}.`; $('hinnalehed').innerHTML = Object.entries(A.hinnad).map(([v, h]) => `<a href="${h.url}" target="_blank" rel="noopener">${esc(v)}</a>`).join(', '); valikud(); algus();
+  $('seis').textContent = `Data as of ${kp(A.seis)}.`; $('hinnalehed').innerHTML = Object.entries(A.hinnad).map(([v, h]) => `<a href="${h.url}" target="_blank" rel="noopener">${esc(v)}</a>`).join(', '); valikud(); algus();
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); umbrus(k); }, () => { kodu = null; algus(); });
   $('info').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) return naita(D[+b.dataset.i]); if (b.id === 'tagasi') { if (kodu) return umbrus(kodu); ajalukku(location.pathname); return algus(); }

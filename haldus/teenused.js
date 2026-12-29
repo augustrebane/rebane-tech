@@ -21,7 +21,6 @@ const TEENUSED = [
   ['Mängu kontod', 'Taevaraud: salvestamine kontole', 'https://firestore.googleapis.com/v1/projects/taevaraud/databases/(default)/documents/kasutajad/x', [403]],
   ['Koos mängimine', 'Taevaraud: mäng sõpradega', 'https://taevaraud-default-rtdb.europe-west1.firebasedatabase.app/toad.json', [401]],
 ];
-let koikTeenused = false;
 const kontrolliTeenuseid = ainult => Promise.all(TEENUSED.filter(t => !ainult || ainult.includes(t[0])).map(async ([nimi, kus, u, lukus = []]) => {
   const proov = async () => { const t = performance.now(); try { const r = await fetch(typeof u === 'function' ? u() : u, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(15000) }), b = await r.blob(), ms = performance.now() - t, xml = /xml/.test(b.type) && /ExceptionReport/.test((await b.slice(0, 300).text())); return r.status === 429 ? { s: 'a', j: 'päringute piir on ajutiselt täis' } : (r.ok || lukus.includes(r.status)) && b.size && !xml ? { s: ms > 8000 ? 'a' : 'j', j: ms < 1000 ? 'vastas kohe' : `vastas ${(ms / 1000).toFixed(1).replace('.', ',')} sekundiga` } : { s: 'v', j: `andis vea ${r.status}` }; } catch { return { s: 'v', j: 'ei vasta' }; } };
   let r = await proov(); for (const oota of [2500, 9000]) if (r.s === 'v') { await new Promise(ok => setTimeout(ok, oota)); r = await proov(); } return { nimi, kus, ...r };
@@ -31,7 +30,6 @@ let kordusAeg; function kontrolliUuesti() {
   clearTimeout(kordusAeg); kordusAeg = 0; const halvad = (avalik.teenused || []).filter(t => t.s === 'v').map(t => t.nimi); if (!halvad.length) return;
   kordusAeg = setTimeout(async () => { if (document.hidden) return kontrolliUuesti(); const R = await kontrolliTeenuseid(halvad); if (avalik.teenused) { avalik.teenused = avalik.teenused.map(t => R.find(r => r.nimi === t.nimi) || t); talletaSeis(); if (R.some(r => r.s !== 'v')) naita(); } kontrolliUuesti(); }, 6e4);
 }
-function teenuseKaart() {
-  const T = [...avalik.teenused || []].sort((a, b) => 'vaj'.indexOf(a.s) - 'vaj'.indexOf(b.s)), halvad = T.filter(t => t.s !== 'j').length, naha = koikTeenused ? T : T.slice(0, Math.max(3, halvad));
-  return `${pais('Teiste teenused', T.length - halvad, T.length)}<p class="mut">Siit tulevad kaardid ja andmed otse. Kui mõni ei vasta, on viga seal, mitte sinu lehel.</p>${T.length ? naha.map(t => `<div class="r"><div><b>${t.nimi}</b><small>${esc(t.kus[0].toUpperCase() + t.kus.slice(1))}. ${esc(t.j[0].toUpperCase() + t.j.slice(1))}</small></div>${t.s === 'v' ? markus('vig', 'Ei vasta') : t.s === 'a' ? markus('hil', 'Aeglane') : markus('ok', 'Korras')}</div>`).join('') + (T.length > Math.max(3, halvad) ? `<div class="teod"><button type="button" class="nupp lai" data-s="teenused">${koikTeenused ? 'Näita vähem' : `Näita kõiki ${T.length}`}</button></div>` : '') : `<p class="jutt">${avalik.aeg ? 'Kontroll ei õnnestunud.' : 'Kontrollin …'}</p>`}`;
+function teenuseKaart(T) {
+  return `${pais('Teiste teenused', 'kaardid ja andmed')}${T.length ? `${tihedad(T, t => `<div class="r"><div><b>${t.nimi}</b><small>${esc(t.kus[0].toUpperCase() + t.kus.slice(1))}. ${esc(t.j[0].toUpperCase() + t.j.slice(1))}</small></div>${t.s === 'v' ? markus('vig', 'Ei vasta') : t.s === 'a' ? markus('hil', 'Aeglane') : markus('ok', 'Korras')}</div>`, t => t.s !== 'j', T.some(t => t.s === 'v'))}${T.some(t => t.s !== 'j') ? '<p class="mut">Kui mõni ei vasta, on viga seal, mitte sinu lehel.</p>' : ''}` : `<p class="jutt">${avalik.aeg ? 'Kontroll ei õnnestunud.' : 'Kontrollin …'}</p>`}`;
 }

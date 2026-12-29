@@ -44,7 +44,7 @@ function lause() {
 }
 /** Kahe koha arvud kõrvuti. */
 function vordlus() {
-  const K = teine === minu ? [minu] : [teine, minu], euro = v => v ? nf(v) + '\u00a0€' : '–', R = [['A year’s pay', i => euro(palk(i))], ['Square metre', i => euro(hind(i))], [`${KORTER}\u00a0m² flat`, i => euro(hind(i) && hind(i) * KORTER)], ['Years of pay', i => hind(i) ? nf(hind(i) * KORTER / palk(i), 1) : '–']];
+  const K = teine === minu ? [minu] : [teine, minu], euro = v => v ? nf(v) + '\u00a0€' : '–', R = [['A year’s pay', i => euro(palk(i))], ['Price per square metre', i => euro(hind(i))], [`${KORTER}\u00a0m² flat`, i => euro(hind(i) && hind(i) * KORTER)], ['Years of pay needed', i => hind(i) ? nf(hind(i) * KORTER / palk(i), 1) : '–']];
   $('vordlus').innerHTML = `<thead><tr><td></td>${K.map(i => `<th scope="col"${i === minu ? ' class="minu"' : ''}>${esc(nimi(i))}</th>`).join('')}</tr></thead><tbody>${R.map(([t, f]) => `<tr><th scope="row">${t}</th>${K.map(i => `<td${i === minu ? ' class="minu"' : ''}>${f(i)}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 const rida = i => `<li><button type="button" data-k="${i}"${i === minu ? ' class="see"' : ''}><span>${esc(D.ov[i])}</span><i style="--p:${Math.max(1.5, pind(i) / pind(rivi.R[0]) * 100).toFixed(1)}%"></i><b>${m2(pind(i))}</b></button></li>`;
@@ -61,7 +61,7 @@ function vali(i, otsingust) {
 }
 const kerima = id => $(id).scrollIntoView({ block: 'start', behavior: vaikne.matches ? 'auto' : 'smooth' });
 andmed('rahvastik').then(d => {
-  D = d; N = D.ov.length; const T = D.ov.indexOf('Tallinn'), [a, b] = lingist(); teine = b >= 0 ? b : T; minu = a >= 0 ? a : meelesVald(D); naita(); document.body.classList.add('valmis');
+  D = d; N = D.ov.length; if (D.aeg?.tulu > 2024) document.querySelectorAll('.pais .mut, .jalus p').forEach(p => { p.innerHTML = p.innerHTML.replace('2024', D.aeg.tulu); }); const T = D.ov.indexOf('Tallinn'), [a, b] = lingist(); teine = b >= 0 ? b : T; minu = a >= 0 ? a : meelesVald(D); naita(); document.body.classList.add('valmis');
   let kelle = 0, kujud; const ava = vallavalik({ D, kujud: () => kujud ??= hangi('../rahvastik/piirid.json').then(p => D.ov.map(n => (p.k[n] || []).map(lahti)), e => { kujud = null; throw e; }), valitud: () => kelle ? teine : minu, vota: i => { if (kelle) { teine = i; vali(minu, 1); } else vali(i); } });
   $('vali').addEventListener('click', () => { kelle = 0; ava(); }); $('valiteine').addEventListener('click', () => { kelle = 1; ava(); });
   $('edetabel').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) { vali(+k.dataset.k); kerima('kodud'); } });

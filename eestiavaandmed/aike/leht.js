@@ -103,7 +103,7 @@ function naita() {
   else h = `<p class="suur">${D.ee ? `${kus} lõi välk Eestis maasse ${kordi(D.ee)}.` : `${kus} välk Eestis maasse ei löönud.`}<small>${D.pilves ? `Veel ${kordi(D.pilves)} sähvatas välk pilvedes. ` : ''}${D.ee ? 'Otsi oma aadress ja vaata, kui lähedal see sinu kodule lõi.' : D.umber ? `Naabrite juures ja merel lõi see maha ${kordi(D.umber)}.` : ''}${veel}</small></p>`;
   if (D.ee > 20) { const a = tund(D.tihe); h += fakt('aeg', '#2f6fb0', `Kell ${kell(a).split('.')[0]}–${kell(a + 36e5).split('.')[0]}`, `oli äike kõige ägedam: välk lõi maasse ${kordi(D.tihedus)}, umbes ${nf(D.tihedus / 60, D.tihedus < 120 ? 1 : 0)} korda minutis.`); }
   if (D.tugevaim && Math.abs(D.tugevaim.ka) >= 20) h += fakt('valk', '#b5630c', `${nf(Math.abs(D.tugevaim.ka) * 1000)} amprit`, `oli päeva tugevaimas välgus kell ${kell(D.tugevaim.t)}. Kodune pistikupesa kannab 16 amprit. <button type="button" class="nupp vaikne vordle" id="tugevaim">Näita kaardil</button>`);
-  const i = h.indexOf('</p>') + 4; $('juhtlause').innerHTML = h.slice(0, i); e.innerHTML = h.slice(i) + valikud() + (siin ? `<h2>Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['vaade', 'oo', 'maapind', 'loomad'])}</div>` : '');
+  const i = h.indexOf('</p>') + 4; $('juhtlause').innerHTML = h.slice(0, i); e.innerHTML = h.slice(i) + valikud() + (siin ? `<h2>Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['vaade', 'joulud', 'maapind', 'vihmapiisk'])}</div>` : '');
 }
 function margid() {
   koduMark?.remove(); valguMark?.remove(); koduMark = valguMark = null; if (!m) return; const L = siin && D && lahim(siin), q = L?.q;

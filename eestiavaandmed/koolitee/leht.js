@@ -58,7 +58,7 @@ function kaardile(a, b, k, lend) {
 function uusKodu(a) {
   kodu = a; onKoht(a); ajalukku(kohaAadress(a)); lahedal = K.map(k => ({ n: k[5] ? k[0] + ' (10.–12. klass)' : k[0], g: k[5], x: k[3], y: k[4], d: Math.hypot(k[3] - a.x, k[4] - a.y) })).sort((p, q) => p.d - q.d).filter((k, i) => k.d < 6000 && i < 15);
   $('valikud').hidden = !lahedal.length; $('pealkiri').textContent = a.t; $('alapealkiri').textContent = '';
-  if (!lahedal.length) { ++jrk; G = null; $('info').innerHTML = '<div class="rohk"><p style="margin:0">Kuue kilomeetri raadiuses kooli ei ole, nii et jalgsi kooliteed siin ei arvuta. Proovi teist aadressi.</p></div>'; if (m) { margid.forEach(z => z.remove()); margid = [mark(m, a.x, a.y, { ikoon: 'kodu', varv: '#f2701c', nimi: a.t, valitud: true })]; allikas(m, 'teed', FC([])); allikas(m, 'onn', FC([])); lenda(m, a.x, a.y, 12); } return; }
+  if (!lahedal.length) { ++jrk; G = null; $('info').innerHTML = '<div class="rohk"><p style="margin:0">Kuni 6 km kaugusel kooli ei ole, nii et jalgsi kooliteed siin ei arvuta. Proovi teist aadressi.</p></div>'; if (m) { margid.forEach(z => z.remove()); margid = [mark(m, a.x, a.y, { ikoon: 'kodu', varv: '#f2701c', nimi: a.t, valitud: true })]; allikas(m, 'teed', FC([])); allikas(m, 'onn', FC([])); lenda(m, a.x, a.y, 12); } return; }
   $('kool').innerHTML = lahedal.map((k, i) => `<option value="${i}">${esc(k.n)}, ${vm(k.d)}</option>`).join(''); $('kool').value = Math.max(0, lahedal.findIndex(k => !k.g)); $('linnakaart').hidden = !/, Tallinn\b/.test(a.t); arvuta();
 }
 (async () => {
