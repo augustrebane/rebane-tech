@@ -13,7 +13,6 @@ const TEEMA = {
   eramu: { n: 'Houses', y: '%', s: 'Share of residents living in a detached house', k: 0, ules: 'more people live in houses', alla: 'fewer people live in houses' },
   yksi: { n: 'Living alone', y: '%', s: 'Share of adults living alone', k: 0, ules: 'more people live alone', alla: 'fewer people live alone' },
 }, TEEMAD = Object.keys(TEEMA), PAARID = [['haridus', 'tihedus'], ['tulu', 'lapsed'], ['hind', 'haridus'], ['tootus', 'tihedus'], ['yksi', 'eakad'], ['muutus', 'eakad']];
-const MAAK = ['Harju', 'Hiiu', 'Ida-Viru', 'Jõgeva', 'Järva', 'Lääne', 'Lääne-Viru', 'Põlva', 'Pärnu', 'Rapla', 'Saare', 'Tartu', 'Valga', 'Viljandi', 'Võru'];
 const HARJU = '#ff9a5c', MUJAL = '#7cc4ff', VARVID = [[36, 48, 108], [56, 82, 156], [88, 124, 200], [136, 170, 228], [190, 212, 244], [240, 246, 255]]; // kaardi värv: väike arv on tume, suur hele
 const piir = (a, b, x) => Math.min(b, Math.max(a, x)), vahel = (a, b, t) => a + (b - a) * t, vaikne = matchMedia('(prefers-reduced-motion: reduce)');
 const varv = u => { u = piir(0, .9999, u) * (VARVID.length - 1); const i = Math.floor(u); return `rgb(${VARVID[i].map((a, k) => Math.round(vahel(a, VARVID[i + 1][k], u - i)))})`; };
@@ -126,47 +125,27 @@ function kohakast() {
 /** Koha rida kaardi juures: nimi ja selle teema arv. */
 function koharida() { $('kohanupp').textContent = minu < 0 ? 'Pick your municipality' : D.ov[minu]; $('kohaarv').textContent = minu < 0 ? '' : arv(Y, V(Y)[minu]); $('valik').textContent = minu < 0 ? 'Pick a place' : 'Change place'; }
 /** `otsingust`: nimi või aadress on otsinguväljal juba kirjas. */
-function valiKoht(i, otsingust) { minu = i ?? -1; koharida(); kohakast(); tabel(); joonista(); if (!otsingust) kirjuta(D.ov[minu] || ''); try { sessionStorage.setItem('vald', D.ov[minu] || ''); } catch { /* salvestus keelatud */ } }
+function valiKoht(i, otsingust) { minu = i ?? -1; koharida(); kohakast(); tabel(); joonista(); if (!otsingust) kirjuta(D.ov[minu] || ''); jataVald(D.ov[minu]); }
 
-/* Koha valik: kõik vallad ja linnad maakondade kaupa */
-let kirjuta = () => {}; const vallad = $('vallad'), teata = t => { $('kohateade').textContent = t; };
-function loend() {
-  const s = lame($('vallaotsi').value.trim()), sobib = n => { const L = lame(n).split(/[ -]/); return L.some((_, i) => L.slice(i).join(' ').startsWith(s.replace(/-/g, ' '))); }, R = MAAK.map((m, k) => [m, D.ov.map((_, i) => i).filter(i => D.mk[i] === k && (!s || sobib(D.ov[i])))]).filter(r => r[1].length);
-  $('kohaloend').innerHTML = R.map(([m, L]) => `<section><h3>${m} County</h3><div>${L.map(i => `<button type="button" data-k="${i}"${i === minu ? ' aria-current="true"' : ''}>${esc(D.ov[i])}</button>`).join('')}</div></section>`).join(''); teata(R.length ? '' : 'No municipality has that name.');
-}
-function avaKohad() { $('vallaotsi').value = ''; loend(); vallad.showModal(); if (matchMedia('(pointer: fine)').matches) $('vallaotsi').focus(); else vallad.querySelector('h2').focus(); $('kohaloend').parentNode.scrollTop = 0; $('kohaloend').querySelector('[aria-current]')?.scrollIntoView({ block: 'center' }); }
-const votaKoht = i => { vallad.close(); valiKoht(i); };
-/** Vald, kus seade praegu on. Selle leiab leht ise piiride järgi: asukohta kuhugi ei saadeta. */
-function siin() {
-  if (!navigator.geolocation) return teata('This device does not share its location.'); teata('Finding your location …');
-  navigator.geolocation.getCurrentPosition(p => {
-    const [x, y] = LEST.xy(p.coords.longitude, p.coords.latitude).map((v, i) => (v - [36e4, 637e4][i]) / 100), sees = k => k.kuju.reduce((s, q) => { for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) if (q[i + 1] > y !== q[j + 1] > y && x < (q[j] - q[i]) * (y - q[i + 1]) / (q[j + 1] - q[i + 1]) + q[i]) s = !s; return s; }, false);
-    let i = K.findIndex(sees); if (i < 0) { let m = 60; K.forEach((k, n) => k.kuju.forEach(q => { for (let j = 0; j < q.length; j += 2) { const d = Math.hypot(q[j] - x, q[j + 1] - y); if (d < m) { m = d; i = n; } } })); } // rannal või sillal: lähim vald kuni 6 km kaugusel
-    if (i < 0) teata('You are not in Estonia right now. Pick a place from the list.'); else if (vallad.open) votaKoht(i);
-  }, e => teata(e.code === 1 ? 'Location is blocked in your browser. Pick a place from the list.' : 'We could not find your location. Pick a place from the list.'), { timeout: 12000, maximumAge: 60000 });
-}
-
+let kirjuta = () => {};
 /** Teemad lingist `#haridus-tihedus`. */
 const lingist = () => { const [y, x] = location.hash.slice(1).split('-'); return TEEMA[y] && TEEMA[x] && x !== y ? [y, x] : null; };
 const kerima = id => $(id).scrollIntoView({ block: 'start', behavior: vaikne.matches ? 'auto' : 'smooth' });
 Promise.all([andmed('rahvastik'), hangi('piirid.json')]).then(([d, p]) => {
-  D = d; N = D.ov.length; TEEMA.muutus.s = TEEMA.muutus.s.replace('2022', D.aeg.algus); const lahti = q => { let x = 0, y = 0; return q.map((v, i) => i % 2 ? y += v : x += v); }; // kujundis on esimene punkt ja edasi vahed
+  D = d; N = D.ov.length; TEEMA.muutus.s = TEEMA.muutus.s.replace('2022', D.aeg.algus);
   D.ov.forEach((n, i) => { const kuju = (p.k[n] || []).map(lahti), B = kuju[0] || [0, 0]; let A = 0, x = 0, y = 0; for (let j = 0; j < B.length; j += 2) { const k = (j + 2) % B.length, q = B[j] * B[k + 1] - B[k] * B[j + 1]; A += q; x += (B[j] + B[k]) * q; y += (B[j + 1] + B[k + 1]) * q; } K.push({ kuju, kesk: A ? [x / 3 / A, y / 3 / A] : [B[0], B[1]], in: D.in[i], mk: D.mk[i] }); });
   const xs = K.flatMap(k => k.kuju.flatMap(q => q.filter((_, i) => !(i % 2)))), ys = K.flatMap(k => k.kuju.flatMap(q => q.filter((_, i) => i % 2))), o = L => L.reduce((m, v) => [Math.min(m[0], v), Math.max(m[1], v)], [1e9, -1e9]), [xa, xb] = o(xs), [ya, yb] = o(ys); P = { harju: p.harju.map(lahti), w: xb - xa, h: yb - ya, x: (xa + xb) / 2, y: (ya + yb) / 2 };
   $('y').innerHTML = $('x').innerHTML = TEEMAD.map(q => `<option value="${q}">${T(q).n}</option>`).join('');
-  const h = lingist(), oma = valitudKoht(); let vald; try { vald = sessionStorage.getItem('vald'); } catch { /* salvestus keelatud */ } if (h) [Y, X] = h; minu = D.ov.indexOf(vald ?? oma?.kov); naita(true); kohakast(); document.body.classList.add('valmis');
+  const h = lingist(); if (h) [Y, X] = h; minu = meelesVald(D); naita(true); kohakast(); document.body.classList.add('valmis');
   $('y').addEventListener('change', e => { const v = e.target.value; vali(v, v === X ? Y : X); }); $('x').addEventListener('change', e => { const v = e.target.value; vali(v === Y ? X : Y, v); });
   $('paar').addEventListener('click', () => { do paar = (paar + 1) % PAARID.length; while (PAARID[paar][0] === Y && PAARID[paar][1] === X); vali(...PAARID[paar]); });
   const B = [...$('vaade').children]; B.forEach((b, i) => b.addEventListener('click', () => { joonis = i; osutab = -1; B.forEach(q => q.setAttribute('aria-pressed', q === b)); naita(); }));
-  document.querySelectorAll('[data-vali]').forEach(b => b.addEventListener('click', avaKohad)); $('vallaotsi').addEventListener('input', loend); $('asukoht').addEventListener('click', siin);
-  $('vallaotsi').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); const L = $('kohaloend').querySelectorAll('[data-k]'); if ($('vallaotsi').value.trim() && L.length) votaKoht(+L[0].dataset.k); else $('vallaotsi').blur(); });
-  vallad.addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) votaKoht(+k.dataset.k); else if (e.target === vallad || e.target.closest('.sulge')) vallad.close(); });
+  const ava = vallavalik({ D, kujud: () => K.map(k => k.kuju), valitud: () => minu, vota: valiKoht }); document.querySelectorAll('[data-vali]').forEach(b => b.addEventListener('click', ava));
   $('kohaarvud').addEventListener('click', e => { const q = e.target.closest('[data-q]')?.dataset.q; if (q) { vali(q, q === X ? Y : X); kerima('seosed'); } });
   $('edetabel').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) { valiKoht(+k.dataset.k); kerima('place'); } });
   pilt.addEventListener('click', e => { const i = all(e); osutab = -1; valiKoht(i === minu ? -1 : i); }); pilt.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const i = all(e); pilt.style.cursor = i < 0 ? '' : 'pointer'; if (i !== osutab) { osutab = i; joonista(); } }); pilt.addEventListener('pointerleave', () => { osutab = -1; joonista(); });
   addEventListener('hashchange', () => { const h = lingist(); if (h && (h[0] !== Y || h[1] !== X)) { [Y, X] = h; naita(); } });
   new ResizeObserver(() => { const w = pilt.clientWidth, h = pilt.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || w === W && h === H) return; W = w; H = h; pilt.width = w * d; pilt.height = h * d; if (ootel) cancelAnimationFrame(ootel); kaader(); }).observe(pilt);
   document.fonts?.ready.then(joonista); vaikne.addEventListener?.('change', joonista);
-  // Otsing: vallad ja linnad on lehel olemas, aadressi leiab Maa- ja Ruumiamet
-  ajalugu.taasta = () => true; kirjuta = otsing($('otsi'), $('vasted'), async q => { const A = aadressid(q), s = lame(q), L = D.ov.map((t, i) => ({ t, i, pikk: MAAK[D.mk[i]] + ' County' })).filter(k => lame(k.t).startsWith(s)).slice(0, 4); try { return [...L, ...(await A).filter(k => D.ov.includes(k.kov))].slice(0, 8); } catch (e) { if (L.length) return L; throw e; } }, k => { valiKoht(k.i ?? D.ov.indexOf(k.kov), 1); kerima('seosed'); }, () => valiKoht(-1, 1)); if (minu >= 0 && !$('otsi').kiire) kirjuta(D.ov[minu]);
+  kirjuta = vallaotsing(D, i => { valiKoht(i, 1); if (i >= 0) kerima('seosed'); }); if (minu >= 0 && !$('otsi').kiire) kirjuta(D.ov[minu]);
 }).catch(e => viga($('seosed'), e));

@@ -71,7 +71,7 @@ const V = {
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {
-  ajaleht: [1100, 355, 30], eksam: [1340, 240, 0], elekter: [1160, 400, 0], palgakodu: [1500, 100, 105], hanked: [1230, 310, 25], nimed: [1400, 205, 105], synnipaev: [1200, 300, 150], vanapilt: [1500, 160, 0], virmalised: [2000, -160, 0],
+  ajaleht: [1100, 355, 30], eksam: [1340, 240, 0], elekter: [1160, 400, 0], palgakodu: [1400, 200, 130], hanked: [1230, 310, 25], nimed: [1400, 205, 105], synnipaev: [1200, 300, 150], vanapilt: [1500, 160, 0], virmalised: [2000, -160, 0],
 };
 // Esilehe lai kast: kaart üle kogu laiuse, tähtis koht keskel ülal ja tekst all. LAI = ainult see, mis erineb jagamispildist; LJ = kaardita lehe joonise laius, vasak serv ja ülemine serv
 const LAIUS = { px: 1200, py: 630, ruum: { left: 0, top: 0, right: 0, bottom: 330 } }, LAI = { kodu: { c: [26.727, 58.3778], z: 14.9, koht: [659300, 6474000] }, tulevik: { c: [24.752, 59.4245], z: 12.9 }, muistne: { c: [25.3, 59], z: 6.9 }, laadimine: { c: [24.74, 59.42], z: 10.3 }, meri: { c: [23.1, 58.75], z: 7.4 }, kosmos: { c: [24.9, 58.9], z: 6.9 } };

@@ -20,7 +20,7 @@
     loomad: () => leia('.rohk.rebane p strong', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.rohk') : x),
     virmalised: () => leia('#info .fakt b', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.fakt') : x),
     synnipaev: () => /highest temperature/.test($('vastus')?.textContent) && document.body.dataset.valitud ? leia('#vastus .praegu b', /(.+)/, t => `On my birthday it was up to ${t} outside.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
-    palgakodu: () => leia('#lause', /^(.+aastapalgaga.+)$/, t => t),
+    palgakodu: () => { const l = leia('#lause', /^(.+(?:aastapalgaga|pay buys).+)$/, t => t); return l && [l[0], $('vordlus')]; },
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Underground near my home: ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
       if (!nyyd?.sook || !$('lisa')) return null; const n = kilomeetris(nyyd.sook), p = kilomeetris(nyyd.pood), kaugel = nyyd.pood[0];
