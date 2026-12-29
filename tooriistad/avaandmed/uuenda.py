@@ -589,6 +589,11 @@ def liinid():
     print('liinid', len(d['liinid']), 'joonefaile', len(F))
 
 
+def rahvastik():
+    import rahvastik as R
+    print('rahvastik', R.rahvastik(VALJA))
+
+
 def aike():
     import aike as A
     print('aike', A.aike(VALJA, lae)[0])
@@ -636,7 +641,7 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, kodu, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik], [hanked, elekter, suplus, rannailm, aike]
     vead, tulemus = 0, {}
     osad = kaes([rannailm], paev, nadal) if mis == 'aeg' else {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]
     if os.environ.get('GITHUB_OUTPUT'):
