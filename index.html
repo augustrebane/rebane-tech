@@ -47,7 +47,7 @@
   .tekst p { margin:0 0 1.1rem; max-width:31ch; font-size:clamp(1rem, 1.35vw, 1.25rem); line-height:1.42; font-weight:450; text-wrap:pretty; }
   /* Kutse: sama kuju mis menüü kaartidel, püsib loetav igal aastaajal */
   .kutse { display:flex; align-items:center; gap:13px; width:100%; max-width:420px; min-height:62px; margin-top:1.05rem; padding:9px 16px 9px 9px; border-radius:22px; color:#f3f6ff; background:var(--kast); border:1px solid rgba(223,230,245,.16); box-shadow:0 12px 28px -14px rgba(8,12,40,.75); text-decoration:none; -webkit-tap-highlight-color:transparent; -webkit-user-drag:none; transition:background .25s, border-color .25s, opacity .2s, visibility .2s; }
-  .kutse i { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:#c9500f; } .kutse i svg { width:25px; height:25px; fill:#fff; } .kutse > span { flex:1; min-width:0; }
+  .kutse i { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; color:#fff; background:#c9500f; } .kutse i svg { width:29px; height:29px; fill:currentColor; } .kutse > span { flex:1; min-width:0; }
   .kutse b { display:block; font-size:1.125rem; line-height:1.2; font-weight:750; letter-spacing:-.022em; } .kutse b, .kutse small { white-space:nowrap; } .kutse small { display:block; margin-top:3px; font-size:.875rem; line-height:1.25; font-weight:480; color:#c3cdea; }
   .kutse .edasi { flex:none; width:20px; height:20px; fill:none; stroke:#ff9a5c; stroke-width:2.600; stroke-linecap:round; stroke-linejoin:round; transition:translate .25s; }
   .kutse:focus-visible { outline:3px solid #7df0c3; outline-offset:3px; } .kutse:active { background:rgba(30,36,84,.96); } @media (hover:hover) { .kutse:hover { background:rgba(30,36,84,.94); border-color:#ff7a2e; } .kutse:hover .edasi { translate:3px 0; } }
@@ -200,7 +200,7 @@
   <div class="tekst">
     <p>Soome keeles on virmalised rebasetuled. <span>Vana jutu järgi süttivad need siis, kui rebane sabaga üle lume tõmbab.</span></p>
     <h1>rebane<span>.tech</span></h1>
-    <a class="kutse" href="eestiavaandmed/kodu/" draggable="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i><span><b>Vaata oma kodu ümbrust</b> <small>Poed, bussid, koolid ja hinnad</small></span><svg class="edasi" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+    <a class="kutse" href="eestiavaandmed/kodu/" draggable="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><g opacity=".5"><circle cx="18.3" cy="9.5" r="3.7"/><rect x="17.5" y="12" width="1.6" height="8.5" rx="0.5"/></g><path fill-rule="evenodd" d="M7.7 5.4a1.7 1.7 0 0 1 2.2 0l5 4.3a1.7 1.7 0 0 1 .6 1.3v7.8a1.7 1.7 0 0 1-1.7 1.7H11v-4.3a1 1 0 0 0-1-1H7.6a1 1 0 0 0-1 1v4.3H3.8a1.7 1.7 0 0 1-1.7-1.7V11a1.7 1.7 0 0 1 .6-1.3z"/></svg></i><span><b>Vaata oma kodu ümbrust</b> <small>Poed, bussid, koolid ja hinnad</small></span><svg class="edasi" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
   </div>
   <div class="seis" id="seis" hidden>
     <button type="button" id="seisunupp" aria-expanded="false" aria-controls="teave"><span class="kell" id="kell"></span><span class="praegu" id="praegu"></span><span class="kehad" id="kehad"></span></button>
