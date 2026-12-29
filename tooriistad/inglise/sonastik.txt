@@ -2750,3 +2750,4 @@ Koolid, hinnad ja kaugused v천ivad seep채rast olla valed. Kirjuta oma aadress v�
 Siinset korteri hinda ei ole => No flat price for this place
 : aasta jooksul m체체di alla viie korteri, nii v채hese puhul amet hinda ei avalda. => : fewer than five flats were sold in a year, and the agency does not publish a price for so few.
 maksis korteri ruutmeeter tavaliselt => a square metre of flat usually cost
+Sama koht kuuel ajal => The same place at six times

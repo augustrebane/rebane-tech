@@ -93,6 +93,16 @@ for k, nimi, _ in LEHED:
         open(tee, 'w', encoding='utf-8').write(s)
         print('uuendatud', k)
 
+# Nupud „Sama koht teistel kaartidel" (funktsioon siia): iga nupp saab märgi siit, muidu jääks mõni nupp märgita
+tee = os.path.join(SIIN, 'yhis/kaart.js')
+s = vana = open(tee, encoding='utf-8').read()
+nupud = re.findall(r"(\w+): '", re.search(r'^const SIIA = \{(.*)\};$', s, re.M)[1])
+assert set(nupud) <= set(KORD), f'SIIA: märk puudub: {set(nupud) - set(KORD)}'
+s = re.sub(r'^const SIIA_MARK = .*$', lambda m: 'const SIIA_MARK = { ' + ', '.join(f"{k}: '{KORD[k][2]}'" for k in nupud) + ' };', s, flags=re.M)
+if s != vana:
+    open(tee, 'w', encoding='utf-8').write(s)
+    print('uuendatud kaart.js märgid', len(nupud))
+
 # sitemap.xml: iga lehe viimase muutmise päev. Andmefailid ei loe, muidu muutuks kuupäev iga päev ka siis, kui leht on sama
 import datetime, subprocess
 JUUR = os.path.join(SIIN, '..')
