@@ -552,11 +552,11 @@ L.puuduvSona = {
 const loend = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
 /* {nimi} → kangelase nimi */
 L.tekst = (K, s) => String(s).replace(/\{nimi\}/g, (K && K.nimi) || '———');
-/* Mitmes peatükk on käsil: 1–5, pärast esimese saare lõppu 6, teise saare peatükkide järel 7 ja 8 ning pärast selle lõppu 9.
+/* Mitmes peatükk on käsil: 1–5, pärast esimese saare lõppu 6, teise saare peatükkide järel 7 ja 8 ning pärast selle lõppu 9 (lugu3.js) ja 10.
    Mitte rohkem kui üks üle viimase peatüki, mis loendis on: kuni järgmist kirjutatud ei ole, jääb „pärast lõppu" kestma */
 L.peatykk = K => {
   const l = (K && K.edu && K.edu.lipud) || {};
-  if (l.lopp) return Math.min(l.lopp2 ? 9 : l.peatykk7_labi ? 8 : l.peatykk6_labi ? 7 : 6, Math.max(...L.peatykid.map(p => p.nr)) + 1);
+  if (l.lopp) return Math.min(l.peatykk9_labi ? 10 : l.lopp2 ? 9 : l.peatykk7_labi ? 8 : l.peatykk6_labi ? 7 : 6, Math.max(...L.peatykid.map(p => p.nr)) + 1);
   for (let i = 4; i >= 1; i--) if (l['peatykk' + i + '_labi']) return i + 1;
   return 1;
 };

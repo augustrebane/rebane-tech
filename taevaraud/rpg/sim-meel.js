@@ -71,6 +71,7 @@ OSAD.meel = {
   /* Magab või valvab: märkab kangelast nägemise ja kauguse järgi */
   _uni(o, dt) {
     const me = this.me, d = this.d(o, me); o.kaug = d; if (o.st.polet || o.st.veri || o.st.myrk) this._staatused(o, dt); if (o.surnud || o.arkvel) return; if (o.vx || o.vy) this._hoogu(o, dt);
+    if (o.def.kuju) { o.kx = o.ky = 0; o.anim.t = 0; if (((o.id + this.samme) & 15) === 0) o.eiSihi = this.kurjad.some(k => k !== o && k.arkvel && !k.surnud && this.d(k, o) < 12) ? 1 : 0; return; }      // lumekuju ei näe; äratavad sammud (sim-jalg.js) või haav. Keset võitlust ei vali sihtimine teda ise
     if (o.rada && d < 34 && !me.surnud) this._randab(o, dt); else { o.anim.t += dt; o.kx = o.ky = 0; if (o.anim.n !== 'seis') this._anim(o, 'seis'); if (d < 22) this._ringivaade(o, dt); }
     if ((o.id + this.samme) & 7 || (me.surnud && !this.teine())) return; let v = o.def.vaade || 10; if (o.meel === 'magab') v *= .5; else if (o.meel === 'sööb') v *= .65; else if (o.meel === 'varitseb' || o.def.varitseb) v = Math.min(v, 5.5); else if (o.meel === 'tantsib') v *= .6; const v0 = v; if (me.varjus > 0) v = 1.6; if (me.eiMarka && me.eiMarka[o.liik]) v = 0;
     const q = this.teised.length ? this.teised.find(z => !z.surnud && !z.eemal && !(z.varjus > 0) && this.d(o, z) < v0 && this.naeb(o, z)) : null; if (d < v && !me.surnud && this.naeb(o, me)) this.arata(o); else if (q) this.arata(o, q); else if (this.sobrad.length > 1) for (const s of this.sobrad) if (s !== me && !s.eiTaba && this.d(o, s) < v * .6 && this.naeb(o, s)) { this.arata(o); break; }
@@ -95,11 +96,11 @@ OSAD.meel = {
   },
   /* Äratab olendi ja tema kamba. Teade levib lainena: kes on märkajale lähemal, pöörab ja reageerib enne. */
   arata(o, kes) {
-    if (o.arkvel || o.surnud || o.kes !== 'kuri') return; if (o.nukk) { if (this.koos) this.koos.arata(o); return; } const kamp = o.grupp !== null && o.grupp !== undefined; for (const k of this.kurjad) { if (k.arkvel || k.surnud || k.nukk || (k !== o && !(kamp ? k.grupp === o.grupp : this.d(k, o) < 5 && this.naeb(k, o)))) continue; k.arkvel = 1; k.siht = kes && (kes.kes === 'kaaslane' || kes.kes === 'sober') ? kes : this.me; k.sihtT = 1; k.ootab = k === o ? .1 : Math.min(.95, .14 + this.d(k, o) * .08 + this.rnd() * .14); if (k.def.arkas) k.def.arkas(this, k); if (k.boss && this.boss !== k) { this.boss = k; k.jark = 1; this.teata({ k: 'boss', id: k.t, jark: 1, x: k.x, y: k.y }); } }
+    if (o.arkvel || o.surnud || o.kes !== 'kuri') return; if (o.nukk) { if (this.koos) this.koos.arata(o); return; } const kamp = o.grupp !== null && o.grupp !== undefined; for (const k of this.kurjad) { if (k.arkvel || k.surnud || k.nukk || (k !== o && (o.def.kuju || k.def.kuju || !(kamp ? k.grupp === o.grupp : this.d(k, o) < 5 && this.naeb(k, o))))) continue; k.arkvel = 1; if (k.eiSihi && k.def.kuju) k.eiSihi = 0; k.siht = kes && (kes.kes === 'kaaslane' || kes.kes === 'sober') ? kes : this.me; k.sihtT = 1; k.ootab = k === o ? .1 : Math.min(.95, .14 + this.d(k, o) * .08 + this.rnd() * .14); if (k.def.arkas) k.def.arkas(this, k); if (k.boss && this.boss !== k) { this.boss = k; k.jark = 1; this.teata({ k: 'boss', id: k.t, jark: 1, x: k.x, y: k.y }); } }
     this._voogUus = 1;
   },
   /* Lärm äratab ka seina taga */
-  lara(x, y, r) { for (const o of this.kurjad) if (!o.arkvel && !o.boss && H(o.x - x, o.y - y) < r) this.arata(o); },
+  lara(x, y, r) { for (const o of this.kurjad) if (!o.arkvel && !o.boss && !o.def.kuju && H(o.x - x, o.y - y) < r) this.arata(o); },
   /* Kui kangelane on kaugel, on kohe kodus tagasi (seda ei ole näha). Langenud kangelase juurest kõnnib ta ise koju (_otsib). Sõber, kes jäi lihtsalt vaikseks (q.eemal ilma q.ara-ta), võitleb tõenäoliselt edasi seal, kus teda viimati nähti. */
   _kett(o, dt) {
     const me = this.me; if ((o.kutsutud && !o.langenud) || o.kes !== 'kuri') return; const kaugel = (me.surnud || o.kaug > (o.boss ? 34 : 30)) && !this._sobraga(o); if (!kaugel) { o.ai.kaugel = 0; return; } o.ai.kaugel = (o.ai.kaugel || 0) + dt; if (o.ai.kaugel > 4 && this.aeg - o.saiT > 4 && !(me.surnud && o.kaug < 20 && o.ai.kaugel < 60)) { if (o.boss) this._bossTagasi(o); else this._koju(o); }

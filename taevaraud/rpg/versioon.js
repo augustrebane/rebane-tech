@@ -53,10 +53,13 @@
    1.35 8. peatükk „Peotäis tuhka": Seisjate tee, Laternakoda ja Lävi, kullatu ja laternakratt, boss Koit, uued leiud ning teise saare kolm lõppu
    1.36 uus merekaart: mõlemad saared on ühel raudplaadist kaardil, Loojasaar Saaremaa ja Muhu, Päevasaar Hiiumaa kujuga, idas on mandri rannik; sakk „Meri" näitab kogu merd ja saarte vahel on laevatee, telefonis mahub kogu meri korraga ekraanile;
         võidetud Kirstukandja ei seisa enam teel, kui 8. peatükis tuleb Valvemäelt esimest korda edasi minna (temaga saab uuesti võidelda pärast Seisjate teed); 8. peatükis on kullatute kambad väiksemad (2–4) ja löök nõrgem, valguses teeb neile viiendiku asemel kolmandiku kahjust, Koidu löök on viiendiku võrra nõrgem
-   1.37 kelle relv on teisele saarele jõudes tasemest vähemalt 10 maha jäänud, saab proua Charlotte'ilt haruldase relva ja joogid täis (nõrga ambuga kütt suri Kadakaväljal ikka ja jälle) */
+   1.37 kelle relv on teisele saarele jõudes tasemest vähemalt 10 maha jäänud, saab proua Charlotte'ilt haruldase relva ja joogid täis (nõrga ambuga kütt suri Kadakaväljal ikka ja jälle)
+   1.38 9. peatükk „Peotäis lund“ (Suur külm): esimesel saarel on talv, meri kannab. Uued paigad on Hülgerand lumes, Lumised talud, Kinnikülmunud soo ja Laev jääs; igaüks jätab lumme jäljed ja kannulkäija tuleb nende järgi (põige katkestab raja);
+        uued on ka härmatanu, kes seisab lumekujuna, kaks nimega vastast, boss Ukse taha jäänu, kaks kõrvallugu, neli nimega eset, bossi oma muusika ja lume, jää ning tuisu helid; Päevasaare nimega esemed on kangelase seljas oma värvi;
+        koos mängides näeb ja kuuleb ka sõber, et Koit või Ukse taha jäänu jäi tukkuma, vaatama või lakkas löömast; ülesande asja saab puudutada ka siis, kui inimene seisab selle ees, ja ülesandel „leia mitu“ samuti */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.37', aeg: '28.12.2026' };
+R.versioon = { nr: '1.38', aeg: '29.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

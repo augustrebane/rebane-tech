@@ -27,7 +27,8 @@ const raster = (v, l) => (Math.max(1, Math.round(l)) % 2 ? F(v) + .5 : Math.roun
 
 class Ehitaja {
   constructor(id, w, h, rnd, o) {
-    const n = w * h; this.id = id; this.def = M.alad[id] || {}; this.w = w; this.h = h; this.n = n; this.rnd = rnd; this.o = o || {};
+    const n = w * h; if (o && o.talv) id = o.talv; this.id = id; this.def = M.alad[id] || {};      // o.talv: sama kaart lumisena (maailm3.js)
+    this.w = w; this.h = h; this.n = n; this.rnd = rnd; this.o = o || {};
     this.pind = new Uint8Array(n); this.tokk = new Uint8Array(n); this.sein = new Uint8Array(n);
     this.lahti = new Uint8Array(n);                                     // 1 = kavandatud käidav ruum
     this.tee = new Uint8Array(n);                                       // 1 = tee, siia takistusi ei panda
