@@ -30,7 +30,7 @@ function kirjelda() {
   $('info').insertAdjacentHTML('beforeend', `<h2>How to see them</h2><p>Go away from city lights to a place with a view of the northern sky: the edge of a field or the north coast. Let your eyes get used to the dark for 15 minutes. To the eye, weak aurora looks grey like thin cloud; in a phone’s night photo it is green.</p>`);
   selgeMark(s);
 }
-const selgeAeg = S => { const a = S.reduce((p, q) => q.c < p.c ? q : p), i = S.indexOf(a); let x = i, y = i; while (x > 0 && S[x].t - S[x - 1].t <= TUND) x--; while (y < S.length - 1 && S[y + 1].t - S[y].t <= TUND) y++; return x === y ? `around ${taistund(a.t)}` : `at ${taistund(S[x].t)}–${taistund(S[y].t)}`; };
+const selgeAeg = S => { const a = S.reduce((p, q) => q.c < p.c ? q : p), i = S.indexOf(a); let x = i, y = i; while (x > 0 && S[x].t - S[x - 1].t <= TUND) x--; while (y < S.length - 1 && S[y + 1].t - S[y].t <= TUND) y++; return x === y ? `around ${taistund(a.t)}` : `at ${taistund(S[x].t)}–${taistund(S[y].t).replace(/^0$/, '24')}`; };
 const luhidalt = q => !q.teada ? 'There is no aurora forecast for this night yet.' : q.miks === 'valge' ? 'The night is too light.' : [TUGEVUS[tugevus(q.n)], pilveLause(q)].filter(Boolean).join(', ') + '.';
 const pilveLause = q => { const C = q.H.filter(x => x.c !== null && x.p <= -9); if (!C.length) return ''; const s = C.filter(x => x.c <= 40).length / C.length; return s > .8 ? 'the sky is clear' : s > .25 ? 'the sky is clear for part of the night' : 'the sky is cloudy'; };
 const valgeJutt = (la, lo) => { const p = pimedusTuleb(Date.now(), la, lo, -9); return `The sun does not go far enough below the horizon.${p ? ` Nights dark enough begin here around ${paev(p.algus)}.` : ''}`; };

@@ -7,7 +7,7 @@ const pikk = k => k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y);
 
 const arvuta = () => { OOD = ooded(...pikk(siin), W0); };
 const ooNimi = (o, i) => i === 0 ? 'täna öösel' : 'ööl vastu ' + VASTU[nadalapaevNr(o.b)], nadalapaevNr = t => new Date(new Date(t).toLocaleString('en-US', { timeZone: AJAVOOND })).getDay();
-const vahemik = o => o.lpp > o.alg ? `kell\u00a0${taistund(o.alg)}–${taistund(o.lpp)}` : `kell\u00a0${taistund(o.alg)} paiku`;
+const vahemik = o => o.lpp > o.alg ? `kell\u00a0${taistund(o.alg)}–${taistund(o.lpp).replace(/^0$/, '24')}` : `kell\u00a0${taistund(o.alg)} paiku`;
 const kuhu = la => la === null ? 'kaugele Põhja-Jäämere kohale' : la >= 70 ? 'Põhja-Norra kohale' : la >= 66 ? 'Lapimaa kohale' : la >= 64 ? 'Oulu kohale' : la >= 62 ? 'Kesk-Soome kohale' : la >= 60 ? 'Lõuna-Soome kohale' : 'Eesti kohale';
 
 /* Vastus ja selgitused */
@@ -29,7 +29,7 @@ function kirjelda() {
   $('info').insertAdjacentHTML('beforeend', `<h2>Kuidas neid näha</h2><p>Mine linnatuledest eemale kohta, kust paistab põhjataevas: põllu äärde või põhjarannikule. Lase silmadel 15 minutit pimedaga harjuda. Nõrgad virmalised on silmale hallid nagu õhuke pilv, telefoni ööpildil on nad rohelised.</p>`);
   selgeMark(s);
 }
-const selgeAeg = S => { const a = S.reduce((p, q) => q.c < p.c ? q : p), i = S.indexOf(a); let x = i, y = i; while (x > 0 && S[x].t - S[x - 1].t <= TUND) x--; while (y < S.length - 1 && S[y + 1].t - S[y].t <= TUND) y++; return x === y ? `kell ${taistund(a.t)} paiku` : `kell ${taistund(S[x].t)}–${taistund(S[y].t)}`; };
+const selgeAeg = S => { const a = S.reduce((p, q) => q.c < p.c ? q : p), i = S.indexOf(a); let x = i, y = i; while (x > 0 && S[x].t - S[x - 1].t <= TUND) x--; while (y < S.length - 1 && S[y + 1].t - S[y].t <= TUND) y++; return x === y ? `kell ${taistund(a.t)} paiku` : `kell ${taistund(S[x].t)}–${taistund(S[y].t).replace(/^0$/, '24')}`; };
 const luhidalt = q => !q.teada ? 'Virmaliste ennustust selle öö kohta veel ei ole.' : q.miks === 'valge' ? 'Öö on liiga valge.' : [TUGEVUS[tugevus(q.n)], pilveLause(q)].filter(Boolean).join(', ') + '.';
 const pilveLause = q => { const C = q.H.filter(x => x.c !== null && x.p <= -9); if (!C.length) return ''; const s = C.filter(x => x.c <= 40).length / C.length; return s > .8 ? 'taevas on selge' : s > .25 ? 'taevas on osa ööst selge' : 'taevas on pilves'; };
 const valgeJutt = (la, lo) => { const p = pimedusTuleb(Date.now(), la, lo, -9); return `Päike ei lähe piisavalt sügavale silmapiiri alla.${p ? ` Piisavalt pimedad ööd algavad siin ${paev(p.algus)}${/i$/.test(paev(p.algus)) ? "" : "i"} paiku.` : ''}`; };

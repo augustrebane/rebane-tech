@@ -83,8 +83,8 @@ function hinnaOsa(r) {
 function veeOsa(r) {
   const a = r.a, vana = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10), viide = ` <a href="../vesi/#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">Vaata proove</a>`; if (!r.w.length) return fakt('tilk', '#0b6e84', 'Kraanivesi', 'Selle asula ühisveevärgi proove andmetes ei ole.');
   const paha = r.w.map(x => ({ x, N: Object.entries(x.a).filter(([, q]) => !q[3] && q[0] >= vana) })).filter(z => z.N.length), varske = r.w.filter(x => x.l >= vana), mitmes = r.w.length > 1 ? ` Selles asulas on ${r.w.length} veevärki, me ei tea, milline neist selle maja juurde tuleb.` : '';
-  if (paha.length) { const { x, N } = paha[0]; return fakt('tilk', '#0b6e84', 'Vees oli viga', `${esc(x.n)}: nõuetele ei vastanud ${esc(N.map(([n, q]) => `${n.toLowerCase()} (${kp(q[0])})`).join(', '))}.${mitmes}${viide}`); }
-  if (varske.length === r.w.length) return fakt('tilk', '#0b6e84', 'Proovid olid korras', `${esc(r.w[0].n)}: viimane proov ${kp(r.w[0].l)}.${mitmes}${viide}`);
+  if (paha.length) { const { x, N } = paha[0]; return fakt('tilk', '#0b6e84', 'Proov ei vastanud nõuetele', `${esc(x.n)}: nõuetele ei vastanud ${esc(N.map(([n, q]) => `${n.toLowerCase()} (${kp(q[0])})`).join(', '))}.${mitmes}${viide}`); }
+  if (varske.length === r.w.length) return fakt('tilk', '#0b6e84', 'Proovid vastasid nõuetele', `${esc(r.w[0].n)}: viimane proov ${kp(r.w[0].l)}.${mitmes}${viide}`);
   return fakt('tilk', '#0b6e84', 'Värsket proovi ei ole', `${esc((r.w.find(x => x.l < vana)).n)}: viimane proov on ${kp(r.w.find(x => x.l < vana).l)}. Nii vana proovi järgi ei saa öelda, kas vesi on praegu korras.${mitmes}${viide}`);
 }
 /** Kõik, mis selle koha kohta kohe teada on; aeglasemad osad (maja, ehitused) lisanduvad hiljem. */
@@ -100,7 +100,7 @@ const kilomeetris = R => R.filter(z => z.d <= 1000).length;
 /* ---- Paneeli osad ---- */
 const LOETELU = [];
 /** Loendi rida: vajutus näitab kohta kaardil. */
-const kirje = (z, lisa = '', paremal = '') => { const i = LOETELU.push(z) - 1; return `<li><button type="button" data-i="${i}"><b>${esc(z.n)}</b><small>${vm(z.d)}${jalgsi(z.d)}${lisa ? `<br>${lisa}` : ''}</small>${paremal ? `<u>${paremal}</u>` : ''}</button></li>`; };
+const kirje = (z, lisa = '', paremal = '') => { const i = LOETELU.push(z) - 1; return `<li><button type="button" data-i="${i}"><b>${esc(z.n)}</b><small>${z.d < 15 ? 'siinsamas' : vm(z.d) + jalgsi(z.d)}${lisa ? `<br>${lisa}` : ''}</small>${paremal ? `<u>${paremal}</u>` : ''}</button></li>`; };
 /** Koht, mille hüpikaken on kaardil lahti; paneelis on sama koha rida esile tõstetud. Kaardikihi objekt viitab kohale numbriga `o`. */
 let esil = null; const KOHAD = [], kohaViit = z => z.viit ??= KOHAD.push(z) - 1, esilega = (L, R) => esil && R.includes(esil) && !L.includes(esil) ? [...L, esil] : L;
 const TEEMA = { peatus: 'transport', pood: 'poed', kool: 'lapsed', gymnaasium: 'lapsed', lasteaed: 'lapsed', apteek: 'teenused', arst: 'teenused', suplus: 'vaba', sport: 'vaba', raamat: 'vaba', kultuur: 'vaba', mang: 'lapsed' };
@@ -123,7 +123,7 @@ const kohaOsa = (pea, R, n) => R.length ? loend(pea, R, n, '') : '';
 const vastus = (suur, vaike = '') => `<p class="suur">${suur}${vaike ? `<small>${vaike}</small>` : ''}</p>`;
 const lingid = L => `<div class="lingid">${siia(siin, L)}</div>`;
 /** Väikseid poode kontrollitud nimekirjades ei ole, seega on poode vähemalt nii palju. */
-const poode = r => { const n = kilomeetris(r.pood); return n ? `Kilomeetri raadiuses on vähemalt ${mitu(n, 'toidupood', 'toidupoodi')}.` : 'Kilomeetri raadiuses suure keti poodi ei ole.'; };
+const poode = r => { const n = kilomeetris(r.pood); return n ? `Kuni 1 km kaugusel on vähemalt ${mitu(n, 'toidupood', 'toidupoodi')}.` : 'Kuni 1 km kaugusel suure keti poodi ei ole.'; };
 const lah = (R, tekst) => R[0] ? `${tekst} ${vm(R[0].d)}` : '';
 /** Ülevaate rida: teema tähtsaim teadmine, vajutus avab teema. */
 const rida = (k, suur, vaike, klass = '') => `<li><button type="button" data-jagu="${k}" style="--v:${JAGU[k].varv}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[JAGU[k].ikoon]}</svg></i><span><b class="${klass}">${suur}</b><small>${vaike}</small></span><svg class="edasi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>`;
@@ -150,7 +150,7 @@ const OSA = {
     ${rida('teenused', `Apteek ${vm(r.apteek[0].d)}`, loetle(lah(r.arst, 'Perearst'), lah(r.pakk, 'pakiautomaat')))}
     ${rida('vaba', ...vabaPea(r))}
     ${rida('turva', `${mitu(r.v.kokku, 'vargus', 'vargust')} kahe aastaga`, `${t.lause} ${r.o.length ? `Liiklusõnnetusi oli viie aastaga ${nf(r.o.length)}.` : 'Liiklusõnnetusi viie aastaga ei olnud.'}`.trim(), t.palju ? 'palju' : '')}
-    ${rida('tulevik', E ? E.viga ? 'Mis siia tuleb?' : E.pooleli.length ? `${mitu(E.pooleli.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole' : 'Vaatan ehitusi …', E && !E.viga ? `Kuni kilomeetri kaugusel. ${loetle(E.plaanis.length && `Plaanis on veel ${mitu(E.plaanis.length, 'maja', 'maja')}`, !E.menViga && `kehtivaid planeeringuid on ${nf(E.plaanid.length)}`)}` : 'Ehitusregister ja planeeringud.')}</ul>
+    ${rida('tulevik', E ? E.viga ? 'Mis siia tuleb?' : E.veel ? 'Vaatan ehitusi …' : E.pooleli.length ? `${mitu(E.pooleli.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole' : 'Vaatan ehitusi …', E && !E.viga && !E.veel ? `Kuni 1 km kaugusel. ${loetle(E.plaanis.length && `Plaanis on veel ${mitu(E.plaanis.length, 'maja', 'maja')}`, !E.menViga && `kehtivaid planeeringuid on ${nf(E.plaanid.length)}`)}` : 'Ehitusregister ja planeeringud.')}</ul>
     <button type="button" id="lisa" class="nupp vaikne vordle">${vordlus.some(sama(siin)) ? 'Võrdluses' : 'Lisa võrdlusse'}</button><div id="vordlus"></div><h2 class="veel">Veel selle koha kohta</h2>${lingid(['vanad', 'fotod', 'majad', 'paike', 'maasees', 'maapind', 'vaade', 'loomad', 'parand', 'oo', 'virmalised', 'saared'])}`;
   },
   maja(r) {
@@ -166,8 +166,8 @@ const OSA = {
     if (liinOn(r)) return liiniVaade(r);
     const b = r.peatus, k = new Set(b.flatMap(z => [...z.l])).size;
     const soit = z => kirje(z, `${[...z.t].map(t => SOIDUK[t]).join(', ')}${z.l.size ? ` ${esc([...z.l].slice(0, 9).join(', '))}${z.l.size > 9 ? ' …' : ''}` : ''}`, `<strong>${nf(z.v)}</strong>väljumist`);
-    return vastus(b[0] ? `Peatus ${vm(b[0].d)}` : 'Peatust ei ole', b[0] ? b[0].d <= 1000 ? `${esc(b[0].n)}. Kilomeetri raadiuses peatub ${mitu(k, 'liin', 'liini')}.` : 'Kilomeetri raadiuses peatust ei ole.' : 'Kaheteistkümne kilomeetri raadiuses ei ole ühtegi peatust.')
-      + liinideOsa(r) + loend('Peatused', b, 4, 'Lähedal peatusi ei ole.', soit) + loend('Rong', r.rong, 2, '40 km raadiuses rongipeatust ei ole.', soit) + `<p class="mut">Väljumised on tavalise tööpäeva sõiduplaanist, ${kp(T.paev)}, mõlemad suunad kokku.</p>`;
+    return vastus(b[0] ? `Peatus ${vm(b[0].d)}` : 'Peatust ei ole', b[0] ? b[0].d <= 1000 ? `${esc(b[0].n)}. Kuni 1 km kaugusel peatub ${mitu(k, 'liin', 'liini')}.` : 'Kuni 1 km kaugusel peatust ei ole.' : 'Kuni 12 km kaugusel ei ole ühtegi peatust.')
+      + liinideOsa(r) + loend('Peatused', b, 4, 'Lähedal peatusi ei ole.', soit) + loend('Rong', r.rong, 2, 'Kuni 40 km kaugusel rongipeatust ei ole.', soit) + `<p class="mut">Väljumised on tavalise tööpäeva sõiduplaanist, ${kp(T.paev)}, mõlemad suunad kokku.</p>`;
   },
   poed: r => vastus(`Toidupood ${vm(r.pood[0].d)}`, poode(r)) + loend('Lähimad toidupoed', r.pood, 8, '') + '<p class="mut">Näitame Coopi, Grossi, Lidli, Maxima, Rimi ja Selveri poode. Väiksemaid poode siin ei ole, sest nende andmeid me ei saanud kinnitada.</p>',
   lapsed: r => vastus(`Kool ${vm(r.kool[0].d)}`, loetle(lah(r.lasteaed, 'Lasteaed'))) + loend('Koolid', r.kool, 3, '', z => oppekoht(r, z)) + kohaOsa('Gümnaasiumid, 10.–12. klass', r.gymnaasium, 2) + lingid(['koolitee']) + loend('Lasteaiad', r.lasteaed, 5, '', z => oppekoht(r, z)) + kohaOsa('Mänguväljakud', r.mang, 4) + `<p class="mut">${r.mang.length ? 'Mänguväljakute andmed on Tartu linnalt.' : 'Mänguväljakuid näitame praegu ainult Tartus, sest mujal me ajakohaseid andmeid ei saanud.'}</p>` + '<p class="mut">Lapse kooli määrab linn või vald ja see ei pruugi olla lähim kool.</p><p class="mut">Näitame koole ja lasteaedu, mille asukohta kinnitab haridus- või ehitisregister. Mõni kool või lasteaed võib seetõttu puududa.</p>',
@@ -182,7 +182,7 @@ const OSA = {
   tulevik(r) {
     const E = r.ehitus; if (!E) return '<p class="mut">Vaatan ehitusregistrit ja planeeringuid …</p>'; if (E.viga) return `${vastus('Register praegu ei vasta', 'Ehituste andmed tulevad otse Maa- ja Ruumiametilt.')}<button type="button" class="nupp" id="uuesti">Proovi uuesti</button>`;
     const R = E.pooleli, maja = z => kirje(z, ehitusRida(z));
-    return vastus(R.length ? `${mitu(R.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole', `Kilomeetri raadiuses. ${loetle(E.plaanis.length && `Plaanis on ${mitu(E.plaanis.length, 'maja', 'maja')}`, !E.menViga && `planeeringuid ${nf(E.plaanid.length)}`, E.raie && `lubatud raieid ${nf(E.raie)}`)}`) + (R.length ? loend('Pooleli', R, 5, '', maja) : '') + (E.plaanis.length ? loend('Plaanis', E.plaanis, 5, '', maja) : '') + (E.men.length ? loend('Planeeringud, mis on tegemisel', E.men, 4, '', z => kirje(z, esc(z.s))) : '') + (E.plaanid.length ? loend('Kehtivad planeeringud', E.plaanid, 4, '', z => kirje(z, esc(z.s))) : '') + '<p class="mut">Näitame ainult ehitusi, mida ehitisregister kinnitab: ehitus algas viimase kolme aasta jooksul või ehitusluba anti või taotleti viimase kahe aasta jooksul ja kasutusluba veel ei ole. Andmed küsime registrist siis, kui avad lehe.</p>' + (E.vaikib ? '<p class="mut">Register ei vastanud kõigi ehituste kohta. Osa võib siit puududa.</p>' : '') + (E.menViga ? '<p class="mut">Tallinna planeeringute register ei vastanud, seega võib planeeringuid siit puududa.</p>' : '') + '<p class="mut">Enne 2015. aastat tehtud planeeringu toome välja siis, kui selle alal on mõni maja veel pooleli või plaanis.</p>' + lingid(['tulevik']);
+    return vastus(E.veel ? 'Otsin ehitusi …' : R.length ? `${mitu(R.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole', E.veel ? 'Esimesed on juba siin. Ehitisregistrist võib neid juurde tulla.' : `Kuni 1 km kaugusel. ${loetle(E.plaanis.length && `Plaanis on ${mitu(E.plaanis.length, 'maja', 'maja')}`, !E.menViga && `planeeringuid ${nf(E.plaanid.length)}`, E.raie && `lubatud raieid ${nf(E.raie)}`)}`) + (R.length ? loend('Pooleli', R, 5, '', maja) : '') + (E.plaanis.length ? loend('Plaanis', E.plaanis, 5, '', maja) : '') + (E.men.length ? loend('Planeeringud, mis on tegemisel', E.men, 4, '', z => kirje(z, esc(z.s))) : '') + (E.plaanid.length ? loend('Kehtivad planeeringud', E.plaanid, 4, '', z => kirje(z, esc(z.s))) : '') + '<p class="mut">Näitame ainult ehitusi, mida ehitisregister kinnitab: ehitus algas viimase kolme aasta jooksul või ehitusluba anti või taotleti viimase kahe aasta jooksul ja kasutusluba veel ei ole. Andmed küsime registrist siis, kui avad lehe.</p>' + (E.vaikib ? '<p class="mut">Register ei vastanud kõigi ehituste kohta. Osa võib siit puududa.</p>' : '') + (E.menViga ? '<p class="mut">Tallinna planeeringute register ei vastanud, seega võib planeeringuid siit puududa.</p>' : '') + '<p class="mut">Enne 2015. aastat tehtud planeeringu toome välja siis, kui selle alal on mõni maja veel pooleli või plaanis.</p>' + lingid(['tulevik']);
   },
 };
 /* ---- Andmete selgitus lehe lõpus: iga teema juures ainult see, mis käib selle teema kohta ---- */

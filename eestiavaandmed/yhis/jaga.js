@@ -23,7 +23,7 @@
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Minu kodu lähedal on maa all ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
       if (!nyyd?.sook || !$('lisa')) return null; const n = kilomeetris(nyyd.sook), p = kilomeetris(nyyd.pood), kaugel = nyyd.pood[0];
-      return [n > 1 ? `Minu kodust kilomeetri raadiuses on ${mitu(n, 'söögikoht', 'söögikohta')} ja ${mitu(p, 'toidupood', 'toidupoodi')}.` : `Minu kodust on lähima toidupoeni ${vm(kaugel.d)}.`, $('lisa')];
+      return [n > 1 ? `Minu kodust kuni 1 km kaugusel on ${mitu(n, 'söögikoht', 'söögikohta')} ja ${mitu(p, 'toidupood', 'toidupoodi')}.` : `Minu kodust on lähima toidupoeni ${vm(kaugel.d)}.`, $('lisa')];
     },
   };
   const VABA = ['kosmos', 'synnipaev', 'palgakodu']; // siin ei sõltu leid kohast

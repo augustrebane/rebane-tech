@@ -30,11 +30,11 @@ function margi(lend) {
 /** Aadressi juures näitab lähimaid saari nimekirjana ja kaardil. */
 function umbrus(k) {
   kodu = koht0 = k; valitud = null; ++jrk; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); const koik = lahimad(k, D.length), N = koik.filter(([, s]) => s.n).slice(0, 6), L = koik.slice(0, 5), nimega = N[0]; $('pealkiri').textContent = k.t;
-  $('alapealkiri').textContent = nimega ? `Lähim nimega saar: ${nimega[1].n}, ${vm(nimega[0])}.` : 'Lähimad saared.'; $('info').innerHTML = `${tagasiNool('Kõik saared')}<h2>Lähimad nimega saared</h2>${kohad(N)}${L.some(([, s]) => !s.n) ? `<h2>Kõige lähemal</h2>${kohad(L)}` : ''}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return; allikas(m, 'piir', FC([]));
+  $('alapealkiri').textContent = nimega ? `Lähim nimega saar: ${nimega[1].n}, ${vm(nimega[0])}.` : 'Lähimad saared.'; $('info').innerHTML = `${tagasiNool('Kõik saared')}<h2>Lähimad nimega saared</h2>${kohad(N)}${L.some(([, s]) => !s.n) ? `<h2>Kõik lähimad saared</h2>${kohad(L)}` : ''}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return; allikas(m, 'piir', FC([]));
   const P = [[k.x, k.y], ...N.slice(0, 3).map(([, s]) => [s.x, s.y])], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 });
 }
 (async () => {
-  try { D = (await hangi('saared.json')).map(([i, x, y, h, n, r, mu, g, k, t, o]) => ({ i, x, y, h, n, r, m: mu, g, k, t, o })); } catch (e) { return viga($('info'), e); } alusta1();
+  try { D = (await hangi('saared.json')).map(([i, x, y, h, n, r, mu, g, k, t, o]) => ({ i, x, y, h, n, r, m: mu, g, k: k.replace(/^(.+ linn), \1$/, '$1'), t, o })); } catch (e) { return viga($('info'), e); } alusta1();
   const otsi = async q => { const n = lame(q), O = D.filter(s => lame(`${s.n} ${s.m} ${s.r}`).includes(n)).sort((a, b) => lame(b.n).startsWith(n) - lame(a.n).startsWith(n) || a.o - b.o || (b.h || 0) - (a.h || 0)).slice(0, 6).map(s => ({ t: nimi(s), pikk: [s.r, s.o && SILT[s.o], s.k].filter(Boolean).join(', '), s })); return [...O, ...(await aadressid(q).catch(e => { if (!O.length) throw e; return []; })).slice(0, 5)]; };
   const algusse = algvaade(), algusesse = () => { kodu = valitud = null; ++jrk; margi(); if (m) allikas(m, 'piir', FC([])); algusse(m); }, saar = i => { const s = D.find(s => s.i === +i); if (s) { kirjuta(nimi(s)); naita(s); } return s; };
   kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.s) { koht0 = null; naita(k.s); } else umbrus(k); }, algusesse); ajalugu.taasta = h => /^\d+$/.test(h) && saar(h);

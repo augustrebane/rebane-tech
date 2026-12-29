@@ -18,7 +18,7 @@ export const ERANDID = {
     ["/soojem hetk/", "/highest temperature/"],
     ["`Minu sünnipäeval oli õues kuni ${t}.`", "`On my birthday it was up to ${t} outside.`"],
     ["`Minu kodu lähedal on maa all ${s[0]}`", "`Underground near my home: ${s[0]}`"],
-    ["`Minu kodust kilomeetri raadiuses on ${mitu(n, 'söögikoht', 'söögikohta')} ja ${mitu(p, 'toidupood', 'toidupoodi')}.`", "`Within a kilometre of my home there are ${nf(n)} places to eat and ${mitu(p, 'toidupood', 'toidupoodi')}.`"],
+    ["`Minu kodust kuni 1 km kaugusel on ${mitu(n, 'söögikoht', 'söögikohta')} ja ${mitu(p, 'toidupood', 'toidupoodi')}.`", "`Within a kilometre of my home there are ${nf(n)} places to eat and ${mitu(p, 'toidupood', 'toidupoodi')}.`"],
     ["`Minu kodust on lähima toidupoeni ${vm(kaugel.d)}.`", "`The nearest grocery shop is ${vm(kaugel.d)} from my home.`"],
   ],
   [AVA + 'kodu/kihid.js']: [
@@ -29,7 +29,7 @@ export const ERANDID = {
     [", kokku ${mitu(L.length, 'liin', 'liini')}</button>", ", ${mitu(L.length, 'liin', 'liini')} in total</button>"],
     ["`Peatusest ${esc(liiniPeatus(s))}, ${vm(s.d)}${jalgsi(s.d)}. Tööpäeval esimene ${kell(s.t[0])} ja viimane ${kell(s.t.at(-1))}, kokku ${mitu(s.t.length, 'väljumine', 'väljumist')}.`", "`From ${esc(liiniPeatus(s))}, ${vm(s.d)}${jalgsi(s.d)}. On weekdays the first is at ${kell(s.t[0])} and the last at ${kell(s.t.at(-1))}, ${nf(s.t.length)} in total.`"],
     [" ? `, ${mitu(z.k, 'korrus', 'korrust')}` : ''}.${h ? ` Sama vanas majas maksab korteri ruutmeeter siin ${nf(h)} €.` : ''} Allikas: ehitisregister.`", " ? `, ${nf(z.k)} storeys` : ''}.${h ? ` In a building of this age a flat costs ${nf(h)} € per square metre here.` : ''} Source: building register.`"],
-    ["`1 km ringis on pooleli ${mitu(n, 'maja', 'maja')} ja plaanis ${nf(p)}.` : n ? `1 km ringis on pooleli ${mitu(n, 'maja', 'maja')}.` : p ? `1 km ringis on plaanis ${mitu(p, 'maja', 'maja')}.`", "`Within 1 km: ${nf(n)} under construction, ${nf(p)} planned.` : n ? `Within 1 km: ${nf(n)} under construction.` : p ? `Within 1 km: ${nf(p)} planned.`"],
+    ["`Kuni 1 km kaugusel on pooleli ${mitu(n, 'maja', 'maja')} ja plaanis ${nf(p)}.` : n ? `Kuni 1 km kaugusel on pooleli ${mitu(n, 'maja', 'maja')}.` : p ? `Kuni 1 km kaugusel on plaanis ${mitu(p, 'maja', 'maja')}.`", "`Within 1 km: ${nf(n)} under construction, ${nf(p)} planned.` : n ? `Within 1 km: ${nf(n)} under construction.` : p ? `Within 1 km: ${nf(p)} planned.`"],
   ],
   [AVA + 'kodu/leht.js']: [
     ["s: av ? `${p.avliik_nimi}: ${kp(aeg(p.alustamiseaeg))}` : p.seisundi_nimi || 'Tegemisel'", "s: av ? `${/arutelu/i.test(p.avliik_nimi) ? 'Public discussion' : 'Public display'}: ${kp(aeg(p.alustamiseaeg))}` : { Algatamisel: 'Being initiated', Koostamisel: 'Being drafted', 'Eskiis avalikustamisel': 'Sketch on public display', Avalikustamisel: 'On public display', Kehtestamisel: 'Being adopted' }[p.seisundi_nimi] || 'In progress'"],
@@ -60,9 +60,12 @@ export const ERANDID = {
     ["`${vm(mm)} vähem maanteed`", "`${vm(mm)} less on highways`"],
   ],
   [AVA + 'laadimine/leht.js']: [
+    [".replace(':', '.'), paev", ", paev"],
     ['">hinnakirjast</a>, vaatasime ', '">price list</a>, checked '],
   ],
   [AVA + 'suplus/leht.js']: [
+    ["Kaardil on ${nf(D.length)} supluskohta. ${nf(korras)} kohas vastas viimane proov nõuetele${viga1.length ? `, ${nf(viga1.length)} kohas ei vastanud` : ''}.", "The map shows ${nf(D.length)} swimming places. The latest sample met the requirements at ${nf(korras)}${viga1.length ? ` and did not at ${nf(viga1.length)}` : ''}."],
+    [".replace(':', '.');", ";"],
     ["`<br>Vesi ${v[0] < SIIN ? 'praegu' : vm(v[0]) + ' kaugusel'} ${kraad(v[1].t)}`", "`<br>Water ${v[0] < SIIN ? 'now' : vm(v[0]) + ' away'} ${kraad(v[1].t)}`"],
     ["${esc(s)}.</strong>", "${{ 'väga hea': 'excellent', 'hea': 'good', 'piisav': 'sufficient', 'halb': 'poor' }[s] || esc(s)}.</strong>"],
   ],
@@ -77,6 +80,7 @@ export const ERANDID = {
     ["SILT[s.o] === 'Saar' ?", '!s.o ?'],
   ],
   [AVA + 'parand/leht.js']: [
+    ["`Kuni 3 km kaugusel on ${nf(r.kokku)} ${", "`Within 3 km: ${nf(r.kokku)} ${"], ["` Lugu on kirjas ${nf(r.lugusid)} kohal.`", "` ${nf(r.lugusid)} of them have a story.`"],
     ["K = await hangi('kaart.json');", "let E; [K, E] = await Promise.all([hangi('kaart.json'), hangi('liigid.en.json')]); K.ryhmad = K.ryhmad.map(r => E[r] || r); K.liigid = K.liigid.map(([n, r]) => [E[n] || n, r]);"],
   ],
   [AVA + 'kula/leht.js']: [
@@ -84,7 +88,7 @@ export const ERANDID = {
     ['kihelkonnast on kirja pandud ${nf(d.arv)} regilaulu.', 'parish: ${nf(d.arv)} runic songs written down.'],
     ['>Loe kohanimeraamatust<', '>Read it in the dictionary<'],
   ],
-  [AVA + 'elekter/hind.js']: [[".replace(/^[-−](0,0+)$/, '$1')", ".replace(/^[-−](0\\.0+)$/, '$1')"]],
+  [AVA + 'elekter/hind.js']: [["vorm.format(t * 1000).replace(':', '.')", "vorm.format(t * 1000)"], [".replace(/^[-−](0,0+)$/, '$1')", ".replace(/^[-−](0\\.0+)$/, '$1')"]],
   [AVA + 'tana.js']: [
     ["h < 6 ? 'öösel' : h < 11 ? 'hommikul' : h < 17 ? 'päeval' : 'õhtul'", "h < 6 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'"],
     ["onKohe('hea') ? 'praegu, odavaim' : onKohe('halb') ? 'praegu, kalleim' : 'praegu'", "onKohe('hea') ? 'now, cheapest' : onKohe('halb') ? 'now, dearest' : 'now'"], ["[['hea', 'odavaim', HELE], ['halb', 'kalleim', '#fff']]", "[['hea', 'cheapest', HELE], ['halb', 'dearest', '#fff']]"],
@@ -99,6 +103,7 @@ export const ERANDID = {
     ["`kell ${a}–${b}` : `kell ${a} paiku`", "`${a}–${b}` : `around ${a}`"],
   ],
   [AVA + 'elekter/leht.js']: [
+    ["kellaaeg(x.t).split('.')[0]", "kellaaeg(x.t).split(':')[0]"], ["kl = h => `${h}–${h + 1}`;", "kl = h => `${h}:00–${h + 1}:00`;"],
     ["`${nf(Math.abs(e) < .05 ? 0 : e, 1)} senti`", "`${nf(Math.abs(e) < .05 ? 0 : e, 1)} cents`"],
     ["paevake = d => kp(d).replace(/\\.\\d{4}$/, '.')", "paevake = d => new Date(d + 'T12:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })"],
     ["`Kõige kallim oli ${paevake(ma.d)}: <b>${s1(ma.h)} senti</b>. Kõige odavam ${paevake(mi.d)}: <b>${s1(mi.h)} senti</b>.`", "`Most expensive: ${paevake(ma.d)}, <b>${s1(ma.h)} cents</b>. Cheapest: ${paevake(mi.d)}, <b>${s1(mi.h)} cents</b>.`"],
@@ -109,7 +114,7 @@ export const ERANDID = {
     ['${euro(halb)} €.</p>', '${euro(halb)} € at the most expensive time.</p>'],
     [".toLocaleLowerCase('et')}, siis", ".replace(/^[TY]/, c => c.toLowerCase())}, siis"],
   ],
-  [AVA + 'hanked/leht.js']: [['kell ${esc(', 'at ${esc(']],
+  [AVA + 'hanked/leht.js']: [["kell ${esc(h.t.slice(11).replace(':', '.').replace(/^0(?=\\d)/, ''))}", "at ${esc(h.t.slice(11))}"], ["Jäänud ${d} ${d === 1 ? 'päev' : 'päeva'}", "${d} ${d === 1 ? 'day' : 'days'} left"]],
   [AVA + 'fotod/leht.js']: [['/^Koht kaardil, /', '/^(Koht kaardil|Place on the map), /']],
   [AVA + 'loomad/leht.js']: [
     ["'jaan veeb märt apr mai juun juul aug sept okt nov dets'", "'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'"],
@@ -276,15 +281,15 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
   ],
   [AVA + 'majad/leht.js']: [
     ["TULEKUL = ['', 'ehitamisel', 'plaanis']", "TULEKUL = ['', 'under construction', 'planned']"], ["[LOPP, 'tulevik']", "[LOPP, 'future']"],
-    ["`1 km ringis on ehitamisel ${arvud(E, 'maja', 'maja')} ja plaanis ${nf(P)}.` : E ? `1 km ringis on ehitamisel ${arvud(E, 'maja', 'maja')}.` : P ? `1 km ringis on plaanis ${arvud(P, 'maja', 'maja')}.`", "`Within 1 km: ${nf(E)} under construction, ${nf(P)} planned.` : E ? `Within 1 km: ${nf(E)} under construction.` : P ? `Within 1 km: ${nf(P)} planned.`"],
+    ["`Kuni 1 km kaugusel on pooleli ${arvud(E, 'maja', 'maja')} ja plaanis ${nf(P)}.` : E ? `Kuni 1 km kaugusel on pooleli ${arvud(E, 'maja', 'maja')}.` : P ? `Kuni 1 km kaugusel on plaanis ${arvud(P, 'maja', 'maja')}.`", "`Within 1 km: ${nf(E)} under construction, ${nf(P)} planned.` : E ? `Within 1 km: ${nf(E)} under construction.` : P ? `Within 1 km: ${nf(P)} planned.`"],
     ["`Registri järgi on maja aadressil ${esc(h.t)} alles ${TULEKUL[h.tulev]}.`", "`The register says the house at ${esc(h.t)} is still ${TULEKUL[h.tulev]}.`"],
     ["Kokku on registris tulekul ${nf(r.tulemas.length)} maja. Lohista aeg tulevikku, siis on need kaardil.", "The register lists ${nf(r.tulemas.length)} upcoming buildings here. Drag time into the future to see them on the map."],
     ["`registris ${v.reg}, aga see on ilmselt vale: sama aasta on väga paljudel naabritel`", "`${v.reg} in the register, but that is probably wrong: a great many neighbours have the same year`"],
-    ["`Pooled ${siin.naide ? 'Tartu kesklinna' : 'siinsed'} majad on vanemad kui ${r.pool}.`", "`Half of the houses ${siin.naide ? 'in central Tartu' : 'here'} are older than ${r.pool}.`"],
-    ["const kelle = siin.naide ? 'Tartu kesklinna' : 'siinseid'; return a === ALGUS ? `Enamik ${kelle} maju on vanemad kui ${b + 10}.` : `Enamik ${kelle} maju on aastatest ${umbes(a, b)}.`;", "const kelle = siin.naide ? 'in central Tartu' : 'here'; return a === ALGUS ? `Most houses ${kelle} are older than ${b + 10}.` : `Most houses ${kelle} date from ${umbes(a, b)}.`;"],
+    ["`Pooled ${siin.naide ? 'Tartu kesklinna' : 'siinsed'} majad on ehitatud enne ${r.pool}. aastat.`", "`Half of the houses ${siin.naide ? 'in central Tartu' : 'here'} were built before ${r.pool}.`"],
+    ["const kelle = siin.naide ? 'Tartu kesklinna' : 'siinseid'; return a === ALGUS ? `Enamik ${kelle} maju on ehitatud enne ${b + 10}. aastat.` : `Enamik ${kelle} maju on aastatest ${umbes(a, b)}.`;", "const kelle = siin.naide ? 'in central Tartu' : 'here'; return a === ALGUS ? `Most houses ${kelle} were built before ${b + 10}.` : `Most houses ${kelle} date from ${umbes(a, b)}.`;"],
     ["`${aeg}. aastaks oli valmis ${arvud(n, 'maja', 'maja')}.`", "`By ${aeg}, ${arvud(n, 'house was', 'houses were')} standing.`"],
     ["`Registris on aadressil ${esc(h.t)} aasta ${h.reg}, aga sama aasta on seal väga paljudel naabritel. Tegelik vanus on ilmselt teine.` : `Maja aadressil ${esc(h.t)} vanust registris ei ole.`", "`The register gives ${h.reg} for ${esc(h.t)}, but a great many neighbours have the same year there. The real age is probably different.` : `The register does not give the age of the house at ${esc(h.t)}.`"],
-    ["1 km ringis on ${arvud(n, 'hoone', 'hoonet')}. Ehitisregistri järgi teame aastat ${nf(r.A.length)} kohta${", "There ${arvud(n, 'building', 'buildings').replace(/^/, n === 1 ? 'is ' : 'are ')} within 1 km. The building register gives the year for ${nf(r.A.length)}${"],
+    ["Kuni 1 km kaugusel on ${arvud(n, 'hoone', 'hoonet')}. Ehitisregistris on aasta kirjas ${arvud(r.A.length, 'hoonel', 'hoonel')}${", "There ${arvud(n, 'building', 'buildings').replace(/^/, n === 1 ? 'is ' : 'are ')} within 1 km. The building register gives the year for ${nf(r.A.length)} of them${"],
     ["` ja neist ${osa}% on sellest ajast`", "`, and ${osa}% of them are from that time`"],
     ["' ja vastus käib nende kohta'", "', and the answer is about them'"],
     ["` Aasta puudub registris ${nf(teadmata - r.kahtlasi)} hoonel, enamasti on need kuurid ja abihooned.`", "` For ${nf(teadmata - r.kahtlasi)} the register gives no year; these are mostly sheds and outbuildings.`"],
@@ -314,7 +319,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["${paev(p.algus)}${/i$/.test(paev(p.algus)) ? 'st' : 'ist'}.", "${paev(p.algus)}."],
     ["`Kuust on valge ${nf(k.osa * 100)}%, see ${M.length ? M.map(x => `${x.touseb ? 'tõuseb' : 'loojub'} kell ${kell(x.t)}`).join(' ja ') :", "`The moon is ${nf(k.osa * 100)}% lit and ${M.length ? M.map(x => `${x.touseb ? 'rises' : 'sets'} at ${kell(x.t)}`).join(' and ') :"],
     ["`Pime on kell ${kell(D.algus)}", "`It is dark ${kell(D.algus)}"],
-    ["`kell ${taistund(j[0].t)}–${taistund(j.at(-1).t)}` : `kell ${taistund(j[0].t)} paiku`", "`${taistund(j[0].t)}–${taistund(j.at(-1).t)}` : `around ${taistund(j[0].t)}`"],
+    ["`kell ${taistund(j[0].t)}–${taistund(j.at(-1).t).replace(/^0$/, '24')}` : `kell ${taistund(j[0].t)} paiku`", "`${taistund(j[0].t)}–${taistund(j.at(-1).t)}` : `around ${taistund(j[0].t)}`"],
   ],
   [AVA + 'paike/leht.js']: [
     [".join(', ') + ' ja ' + L.at(-1)", ".join(', ') + ' and ' + L.at(-1)"],
@@ -336,15 +341,15 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["rel=\"noopener\">ehitisregistrist</a> või küsi vallast või linnast.</p>", "rel=\"noopener\">the Building Register</a> või küsi vallast või linnast.</p>"],
     [" Paljud neist on juba valmis ehitatud.</p>`", " Many of them have already been built.</p>`"],
     ["const R = 1000, RAIE_R = 2000;", "const JARK = { Algatamisel: 'Being initiated', Koostamisel: 'Being drafted', 'Eskiis avalikustamisel': 'Sketch on public display', Avalikustamisel: 'On public display', Kehtestamisel: 'Being adopted', Kehtib: 'In force' }, AVALIK = t => /arutelu/i.test(t) ? 'Public discussion' : 'Public display';\nconst R = 1000, RAIE_R = 2000;"],
-    ["`${a.av}: ${paev(a.algab)}`", "`${AVALIK(a.av)}: ${paev(a.algab)}`"],
+    ["`${a.av}: ${millal(a)}`", "`${AVALIK(a.av)}: ${millal(a)}`"],
     ["`${a.s.toLowerCase()}, ${paev(a.aeg)}`", "`${(JARK[a.s] || a.s).toLowerCase()}, ${paev(a.aeg)}`"],
     ["}>${t}</li>`).join('')}</ol>`;", "}>${JARK[t] || t}</li>`).join('')}</ol>`;"],
     ["<strong>${esc(a.av)} ${", "<strong>${AVALIK(a.av)} ${"],
     ["` kell ${a.algab.slice(11, 16).replace(':', '.')}`", "` at ${a.algab.slice(11, 16)}`"],
-    ["`kuni ${paev(a.lopeb)}`", "`until ${paev(a.lopeb)}`"],
+    ["paev(a.algab) : `kuni ${paev(a.lopeb)}`;", "paev(a.algab) : `until ${paev(a.lopeb)}`;"], ["` : `kuni ${paev(a.lopeb)}`}", "` : `until ${paev(a.lopeb)}`}"],
     ["`${K === 1 ? 'Ühe planeeringu kohta' : `${K} planeeringu kohta`} saad veel arvamust avaldada.`", "`You can still have your say about ${K === 1 ? 'one plan' : `${K} plans`}.`"],
     ["${arv(A.vanu.length, 'planeering', 'planeeringut')}, mis on enamasti tehtud enne 2015. aastat.", "${arv(A.vanu.length, 'plan', 'plans')}, mostly from before 2015."],
-    ["`1 km ringis on pooleli ${arv(M, 'maja', 'maja')} ja plaanis ${nf(P)}.` : M ? `1 km ringis on pooleli ${arv(M, 'maja', 'maja')}.` : P ? `1 km ringis on plaanis ${arv(P, 'maja', 'maja')}.`", "`Within 1 km ${arv(M, 'building is', 'buildings are')} under construction and ${nf(P)} planned.` : M ? `Within 1 km ${arv(M, 'building is', 'buildings are')} under construction.` : P ? `Within 1 km ${arv(P, 'building is', 'buildings are')} planned.`"],
+    ["`Kuni 1 km kaugusel on pooleli ${arv(M, 'maja', 'maja')} ja plaanis ${nf(P)}.` : M ? `Kuni 1 km kaugusel on pooleli ${arv(M, 'maja', 'maja')}.` : P ? `Kuni 1 km kaugusel on plaanis ${arv(P, 'maja', 'maja')}.`", "`Within 1 km ${arv(M, 'building is', 'buildings are')} under construction and ${nf(P)} planned.` : M ? `Within 1 km ${arv(M, 'building is', 'buildings are')} under construction.` : P ? `Within 1 km ${arv(P, 'building is', 'buildings are')} planned.`"],
     ["<strong>${nf(raieE.ha)} hektarit</strong> metsa nii,", "<strong>${nf(raieE.ha)} hectares</strong> of forest in ways that remove the old forest."],
     ["` Selle koha peal seisab juba ${a.h} m kõrgune hoone.`", "` A building ${a.h} m high already stands here.`"],
   ],
@@ -385,7 +390,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["M.push([0, 'praegu'])", "M.push([0, 'now'])"],
     ["'ööl vastu ' + VASTU", "'in the night before ' + VASTU"],
     ["(o.v ? 'näeb virmalisi' : 'virmalisi ei näe') : ['täna virmalisi ei näe', 'näeb täna virmalisi', 'täna näeb virmalisi'][o.v]}", "(o.v ? 'they can be seen' : 'northern lights') : ['northern lights tonight', 'northern lights tonight', 'they can be seen tonight'][o.v]}"],
-    ["`kell\\u00a0${taistund(o.alg)}–${taistund(o.lpp)}` : `kell\\u00a0${taistund(o.alg)} paiku`", "`${taistund(o.alg)}–${taistund(o.lpp)}` : `around\\u00a0${taistund(o.alg)}`"],
+    ["`kell\\u00a0${taistund(o.alg)}–${taistund(o.lpp).replace(/^0$/, '24')}` : `kell\\u00a0${taistund(o.alg)} paiku`", "`${taistund(o.alg)}–${taistund(o.lpp)}` : `around\\u00a0${taistund(o.alg)}`"],
     ["'Kell ' + taistund(h.t)} ulatub virmaliste riba umbes ${kuhu(serv)}.", "'At ' + taistund(h.t)} the aurora band reaches as far as ${kuhu(serv)}."],
     ["`kell ${taistund(a.t)} paiku` : `kell ${taistund(S[x].t)}", "`around ${taistund(a.t)}` : `at ${taistund(S[x].t)}"],
     ["${nf(kc)}% taevast.`", "${nf(kc)}%.`"],
@@ -398,7 +403,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
   ],
   [AVA + 'yhis/kohad.js']: [
     // Kohanimed jäävad eesti keelde, tõlgime ainult liigi
-    ["`${raadius} km sees: ${nf(sees)} ${", "`Within ${raadius} km: ${nf(sees)} ${"],
+    ["`Kuni ${raadius} km kaugusel on ${nf(sees)} ${", "`Within ${raadius} km: ${nf(sees)} ${"], ["`Kuni ${raadius} km kaugusel ei ole ühtegi.`", "`Within ${raadius} km: none.`"],
     ['noopener">Mälestis nr ${d.m} registris<', 'noopener">Monument no. ${d.m} in the registry<'],
     ["tolgi = s => s,", "tolgi = s => { const t = String(s ?? ''), E = {\"Kivikalme\": \"Stone grave\", \"Kultusekivi\": \"Cup-marked stone\", \"Lohukivi\": \"Cup-marked stone\", \"Kääbas\": \"Burial mound\", \"Asulakoht\": \"Settlement site\", \"Kalmistu\": \"Burial ground\", \"Muistsed põllud\": \"Ancient fields\", \"Kabelimägi\": \"Chapel hill\", \"Ohvrikivi\": \"Offering stone\", \"Hundikangur\": \"Hundikangur stone grave\", \"Surnumägi\": \"Surnumägi burial hill\", \"Kultuse- ja ohvrikivi\": \"Cup-marked offering stone\", \"Kiviaja asulakoht\": \"Stone Age settlement\", \"Kiviaja kalmistu\": \"Stone Age burial ground\", \"Kiviaja kalme\": \"Stone Age grave\", \"Kiviaja asukoht\": \"Stone Age settlement\", \"Kiviaja kohad\": \"Stone Age sites\", \"Kiviaja esemete leiukoht\": \"Stone Age finds\", \"Pakri vana tuletorn\": \"Old Pakri lighthouse\", \"Rauasulatuskoht\": \"Iron smelting site\", \"Kirikuase\": \"Church site\", \"Kabeliase\": \"Chapel site\", \"Kirikumägi\": \"Church hill\", \"Arheoloogiline leiukoht\": \"Archaeological find\", \"Pelgupaik\": \"Refuge\", \"Linnus\": \"Hillfort\", \"Linnamägi\": \"Hillfort\", \"Kalmeväli\": \"Burial field\", \"Zalnik\": \"Zhalnik burial ground\", \"Ohvriallikas\": \"Offering spring\", \"Ohvrikoht\": \"Offering site\", \"Ohvripuu\": \"Offering tree\", \"Kääbaskalmistu\": \"Barrow cemetery\", \"Kindlustatud asula\": \"Fortified settlement\", \"Hukkamispaik\": \"Execution site\", \"Lahingupaik\": \"Battle site\", \"Rahvapärimustega seotud kivi\": \"Stone with folk tales\", \"Liukivi\": \"Sliding stone\", \"Asulakoht ja rauasulatuskoht\": \"Settlement and iron smelting site\", \"Kultuse- ja liukivi\": \"Cup-marked sliding stone\", \"Laevavrakk\": \"Shipwreck\", \"Purjelaev\": \"Sailing ship\", \"Allveelaev\": \"Submarine\", \"Miinitraaler\": \"Minesweeper\", \"Kaubaaurik\": \"Cargo steamer\", \"Hävitaja\": \"Destroyer\", \"Torpeedopaat\": \"Torpedo boat\", \"Aurulaev\": \"Steamship\", \"Liinilaev\": \"Ship of the line\", \"Kaubalaev\": \"Cargo ship\", \"Brigantiin\": \"Brigantine\", \"Kahvelkuunar\": \"Gaff schooner\", \"Valvelaev\": \"Guard ship\", \"Kergeristleja\": \"Light cruiser\", \"Miiniveeskja\": \"Minelayer\", \"Miiniristleja\": \"Torpedo cruiser\", \"Suurtükilaev\": \"Gunboat\", \"Suurtükipaat-miinitraaler\": \"Gunboat and minesweeper\", \"Soomuslaev\": \"Ironclad\", \"Transpordilaev\": \"Transport ship\", \"Vahilaev\": \"Patrol ship\", \"Fregatt\": \"Frigate\", \"Jahtlaev\": \"Yacht\", \"Jäämurdja\": \"Icebreaker\", \"Päästelaev\": \"Rescue ship\", \"Hüdrograafialaev\": \"Survey ship\", \"Prikk\": \"Brig\", \"Mootorkuunar\": \"Motor schooner\", \"Raudteesild\": \"Railway bridge\", \"Raudtee sild\": \"Railway bridge\", \"Raudteetamm\": \"Railway embankment\", \"Raudteevahi maja\": \"Crossing keeper's house\", \"Raudteetööliste majad\": \"Railway workers' houses\", \"Kitsarööpmeline raudteeharu\": \"Narrow-gauge branch line\", \"Kitsarööpmeline raudtee\": \"Narrow-gauge railway\", \"Metsaveo raudtee\": \"Timber railway\", \"Metsa väljaveo raudtee\": \"Timber railway\", \"Väliraudtee\": \"Field railway\", \"Pumbajaam\": \"Pump house\", \"Raudteetruup\": \"Railway culvert\"}, K = { küla: 'village', alevik: 'small town', alev: 'town', linn: 'town', linnaosa: 'city district', vald: 'municipality', tuletorn: 'lighthouse', karjamõis: 'cattle manor', kõrvalmõis: 'side manor', kirikumõis: 'parsonage', riigimõis: 'crown manor', poolmõis: 'half-manor', linnamõis: 'town manor', mõis: 'manor', raudteejaam: 'railway station', kivikalme: 'stone grave', linnus: 'hillfort', linnamägi: 'hillfort', kalmistu: 'burial ground', kraater: 'crater', jaanuar: 'January', veebruar: 'February', märts: 'March', aprill: 'April', mai: 'May', juuni: 'June', juuli: 'July', august: 'August', september: 'September', oktoober: 'October', november: 'November', detsember: 'December' }; if (E[t]) return E[t]; const y = t.match(/^(\\d+)\\. (\\S+) (\\d{4})$/); if (y) return `${y[1]} ${K[y[2]]} ${y[3]}`; for (const k of Object.keys(E).sort((a, b) => b.length - a.length)) if (t.startsWith(k + ' ') || t.startsWith(k + ',')) return E[k] + t.slice(k.length).replace(/,.*$/, ''); return t.split(', ').map(o => o.replace(/ (\\S+)$/, (a, k) => K[k] ? ' ' + K[k] : a)).join(', '); },"],
   ],
@@ -412,6 +417,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["jutuke = x => x[2]", "jutuke = x => x[3]"],
   ],
   [AVA + 'rahvastik/leht.js']: [
+    ["`${y.n} Harjumaal` : `${y.n} mujal Eestis`", "`${y.n}, Harju County` : `${y.n}, rest of Estonia`"],
     ["`${R.indexOf(i) + 1}. kohal ${R.length}-st`", "`${R.indexOf(i) + 1} of ${R.length}`"], ["<small>Eestis ${arv(q, e)}</small>", "<small>Estonia: ${arv(q, e)}</small>"], ["`${MAAK[D.mk[i]]} maakond, ${nf", "`${MAAK[D.mk[i]]} County, ${nf"],
   ],
   [AVA + 'yhis/vallad.js']: [
@@ -424,7 +430,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["`${suur(kus(minu))} saab aastapalgaga <i>${korda(q)}\\u00a0korda suurema korteri</i> kui ${kus(teine)}`", "`${suur(kus(minu))} one year’s pay buys a flat <i>${korda(q)}\\u00a0times the size</i> of one ${kus(teine)}`"],
     ["`${suur(kus(minu))} saab aastapalgaga <i>${korda(1 / q)}\\u00a0korda väiksema korteri</i> kui ${kus(teine)}`", "`${suur(kus(minu))} one year’s pay buys a flat <i>${korda(1 / q)}\\u00a0times smaller</i> than ${kus(teine)}`"],
     ["`${suur(kus(minu))} saab aastapalgaga <i>umbes sama suure korteri</i> nagu ${kus(teine)}`", "`${suur(kus(minu))} one year’s pay buys a flat of <i>about the same size</i> as ${kus(teine)}`"],
-    ["[`Korter ${KORTER}\\u00a0m²`,", "[`${KORTER}\\u00a0m² flat`,"], ["`${esc(D.ov[minu])}: ${koht}. kohal ${R.length}-st`", "`${esc(D.ov[minu])}: ${koht} of ${R.length}`"],
+    ["[`${KORTER}\\u00a0m² korter`,", "[`${KORTER}\\u00a0m² flat`,"], ["`${esc(D.ov[minu])}: ${koht}. kohal ${R.length}-st`", "`${esc(D.ov[minu])}: ${koht} of ${R.length}`"],
     ["`<p class=\"mut\">Puudu on ${puudu} valda, kus müüdi aastaga alla kümne korteri: ${", "`<p class=\"mut\">Not shown: ${puudu} municipalities where fewer than ten flats were sold in a year: ${"],
   ],
   [AVA + 'nimed/leht.js']: [
@@ -493,9 +499,9 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["'Hästi säilinud', 'Suurem osa on alles', 'Osaliselt alles', 'Vähe on alles', 'Näha on ainult jäljed', 'Hävinud, jälgi ei ole näha'", "'Well preserved', 'Mostly preserved', 'Partly preserved', 'Little remains', 'Only traces remain', 'Destroyed, no traces visible'"],
     ["['kuni 1997', 14", "['until 1997', 14"],
     ["['1896 kuni umbes 2001', 49", "['1896 to about 2001', 49"],
-    ["`Nii kaugelt läks kunagi ${liiniNimi(l)} (${LUGU[l.n][0]}).`", "`The ${liiniNimi(l)} (${LUGU[l.n][0]}) once ran this far away.`"],
+    ["`Nii kaugel oli kunagi ${liiniNimi(l)} (${LUGU[l.n][0]}).`", "`The ${liiniNimi(l)} (${LUGU[l.n][0]}) once ran this far away.`"],
     ["<div class=\"kiibid\"><button type=\"button\" data-l=\"${LIINID.indexOf(l)}\">Vaata seda raudteed<", "<div class=\"kiibid\"><button type=\"button\" data-l=\"${LIINID.indexOf(l)}\">See this railway<"],
-    ["['endine raudtee koht', 'raudteega seotud kohta']", "['railway place', 'railway places']"],
+    ["['raudteega seotud koht', 'raudteega seotud kohta']", "['railway place', 'railway places']"],
   ],
   [AVA + 'muistne/leht.js']: [
     ["['muistne koht', 'muistset kohta']", "['ancient place', 'ancient places']"],
@@ -518,12 +524,12 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["d.q ? 'umbes ' : ''", "d.q ? 'around ' : ''"],
   ],
   [AVA + 'varinad/leht.js']: [
-    ["d.M.toFixed(1).replace('.', ',')", "d.M.toFixed(1)"],
-    ["['maavärin või kraater', 'maavärinat ja kraatrit']", "['earthquake or crater', 'earthquakes and craters']"],
-    ["T.length === 1 ? 'Üks kord' : `${T.length} korda`", "T.length === 1 ? 'Once' : `${T.length} times`"],
+    ["`${nf(d.M, 1)} magnituudi`)", "`magnitude ${nf(d.M, 1)}`)"], ["d.t.replace(':', '.')", "d.t"],
+    ["['maavärin või kraater', 'maavärinat või kraatrit']", "['earthquake or crater', 'earthquakes or craters']"],
+    ["T.length === 1 ? 'Üks maavärin' : `${T.length} maavärinat`", "T.length === 1 ? 'One earthquake' : `${T.length} earthquakes`"],
     ["${K.filter(r => r[5].d).length} meteoriidikraatrit.", "${K.filter(r => r[5].d).length} meteorite craters."],
-    ["Osmussaare maavärin 1976. aastal toimus siit ${vm(d)} kaugusel.", "The 1976 Osmussaar earthquake was ${vm(d)} from here."],
-    ["${nf(d.M, 1)} magnituudi", "magnitude ${nf(d.M, 1)}"],
+    ["Eesti tugevaim maavärin oli 1976. aastal Osmussaare juures, siit ${vm(d)} kaugusel.", "The strongest earthquake in Estonia was near Osmussaar in 1976, ${vm(d)} from here."],
+    ["<dd>${nf(d.M, 1)} magnituudi", "<dd>magnitude ${nf(d.M, 1)}"],
     ["kuni ${d.r} km", "up to ${d.r} km away"],
   ],
   // LOPP uued

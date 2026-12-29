@@ -24,7 +24,7 @@ const LINNUD = [
 const kuup = d => new Date(Date.UTC(2023, 0, d)), sona = (d, K = KUUD) => `${kuup(d).getUTCDate()} ${K[kuup(d).getUTCMonth()]}`, TANA = (() => { const d = new Date(); return Math.min(365, Math.round((Date.UTC(2023, d.getMonth(), d.getDate()) - Date.UTC(2023, 0, 1)) / 864e5) + 1); })();
 const vahel = (d, a, b) => a <= b ? d >= a && d <= b : d >= a || d <= b;
 /** Mis ta sel päeval teeb: 'eemal', 'saabub', 'siin' või 'lahkub'. */
-const olek = (L, d) => { if (!L.per) return 'siin'; for (const [a, b, c, e] of L.per) { if (vahel(d, a, b)) return 'saabub'; if (vahel(d, c, e)) return 'lahkub'; if (vahel(d, b, c)) return 'siin'; } return 'eemal'; };
+const olek = (L, d) => { if (!L.per) return 'siin'; for (const [a, b, c, e] of L.per) { if (vahel(d, a, b)) return 'saabub'; if (vahel(d, c, e)) return 'lahkub'; if (vahel(d, b, c)) return 'siin'; } return 'away'; };
 const kus = (L, d) => typeof L.eemal === 'function' ? L.eemal(d) : L.eemal, OLEK = { saabub: 'arriving in Estonia', lahkub: 'leaving Estonia' }, lyhike = (L, d) => { const o = olek(L, d); return OLEK[o] || (o === 'siin' ? L.siin || 'in Estonia' : kus(L, d)); };
 /** Mitu päeva on järgmise saabumiseni. */
 const ootel = (L, d = TANA) => Math.min(...L.per.map(p => (p[0] - d + 365) % 365));
