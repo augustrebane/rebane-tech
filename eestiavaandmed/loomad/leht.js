@@ -24,7 +24,7 @@ function loend() {
   $('loend').innerHTML = `<div class="kiibid" id="ryhmad" role="group" aria-label="Rühm">${['', ...Object.keys(RYHM)].filter(r => !r || mituR(r)).map(r => `<button type="button" data-r="${r}" aria-pressed="${r === ryhm}">${r ? `${RYHM[r]} ${mituR(r)}` : 'Kõik'}</button>`).join('')}</div><ul class="liigid">${O.slice(0, mitu).map(([s, n]) => rida(s, n)).join('')}</ul>` + (O.length > mitu ? `<button type="button" class="nupp vaikne" data-veel>Näita veel (${nf(O.length - mitu)})</button>` : '');
 }
 async function vali(k) {
-  const nr = ++jrk; kodu = k; liik = null; ryhm = ''; mitu = 12; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); margi(true); kiht(); $('pealkiri').textContent = k.t; $('alapealkiri').textContent = 'Otsin, keda siin on nähtud …'; $('info').innerHTML = '<p>Laen vaatlusi …</p>'; document.querySelector('.sisu').scrollTop = 0;
+  const nr = ++jrk; kodu = k; liik = null; ryhm = ''; mitu = 12; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); margi(true); kiht(); $('pealkiri').textContent = k.t; $('alapealkiri').textContent = 'Otsin, keda siin on nähtud …'; $('info').innerHTML = '<p class="ootab">Laen vaatlusi …</p>'; document.querySelector('.sisu').scrollTop = 0;
   try {
     const v = koik[k.x + '|' + k.y] ??= liigid(siin()).catch(e => { delete koik[k.x + '|' + k.y]; throw e; }), d = await v; if (nr !== jrk) return;
     const C = d.filter(c => +c.name !== 2436436); L = C.map(c => [S[c.name], c.count]).filter(r => r[0]?.n); const reb = L.find(r => r[0].k === REBANE);

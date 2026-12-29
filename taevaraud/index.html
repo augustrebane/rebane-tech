@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Taevaraud: eestikeelne rollimäng brauseris</title>
-<meta name="description" content="Eestikeelne rollimäng rahvausundi ainetel. Sügis 1711: rüüsta, kuula esemete lugusid ja leia nimed, mille keegi ära viis. Mängi kohe brauseris, ka telefonis.">
+<title>Taevaraud: eestikeelse rollimängu demo brauseris</title>
+<meta name="description" content="Eestikeelne rollimäng rahvausundi ainetel. Sügis 1711: rüüsta, kuula esemete lugusid ja leia nimed, mille keegi ära viis. Mängi demo kohe brauseris, täisversioon tuleb Steami.">
 <meta name="theme-color" content="#07090a">
 <meta name="tagasiside" content="vead">
 <link rel="canonical" href="https://rebane.tech/taevaraud/">
@@ -12,14 +12,14 @@
 <meta property="og:site_name" content="rebane.tech">
 <meta property="og:locale" content="et_EE">
 <meta property="og:title" content="Taevaraud">
-<meta property="og:description" content="Eestikeelne rollimäng rahvausundi ainetel. Sügis 1711: rüüsta, kuula esemete lugusid ja leia nimed, mille keegi ära viis. Mängi kohe brauseris, ka telefonis.">
+<meta property="og:description" content="Eestikeelne rollimäng rahvausundi ainetel. Sügis 1711: rüüsta, kuula esemete lugusid ja leia nimed, mille keegi ära viis. Mängi demo kohe brauseris, täisversioon tuleb Steami.">
 <meta property="og:url" content="https://rebane.tech/taevaraud/">
 <meta property="og:image" content="https://rebane.tech/taevaraud/jagamine.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mängu Taevaraud avapilt: laternaga rändur vana surnuaia ristide vahel">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Taevaraud","url":"https://rebane.tech/taevaraud/","image":"https://rebane.tech/taevaraud/jagamine.jpg","description":"Eestikeelne rollimäng rahvausundi ainetel. Sügis 1711: rüüsta, kuula esemete lugusid ja leia nimed, mille keegi ära viis. Mängi kohe brauseris, ka telefonis.","inLanguage":["et","en"],"genre":"Rollimäng","gamePlatform":"Veebibrauser","applicationCategory":"Game"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Taevaraud","url":"https://rebane.tech/taevaraud/","image":"https://rebane.tech/taevaraud/jagamine.jpg","description":"Eestikeelne rollimäng rahvausundi ainetel. Sügis 1711: rüüsta, kuula esemete lugusid ja leia nimed, mille keegi ära viis. Mängi demo kohe brauseris, täisversioon tuleb Steami.","inLanguage":["et","en"],"genre":"Rollimäng","gamePlatform":"Veebibrauser","applicationCategory":"Game"}</script>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -29,11 +29,14 @@
   #stage { position:fixed; inset:0; overflow:hidden; }
   noscript { position:absolute; inset:0; display:grid; place-items:center; padding:24px; color:#d9cdb4; font:500 17px/1.5 Georgia, serif; text-align:center; }
   .kontota .tr-konto small { display:none; }      /* kontod on väljas (konto/seaded.js): sisselogimisest juttu ei tee */
+  /* Avaekraani märge on siin, mitte kaustas rpg/, sest mängu uuendus kirjutab selle kausta üle */
+  .tr .tr-avapea .tr-motto::after { content:'Demo. Täisversioon tuleb Steami.'; display:block; width:max-content; max-width:100%; margin-top:10px; padding:5px 13px 6px; border:1px solid rgba(255,212,135,.45); border-radius:4px; background:rgba(10,7,5,.62); color:#ffd487; font:600 15px/1.25 var(--f-sans, sans-serif); letter-spacing:.01em; text-shadow:none; }
+  html[lang=en] .tr .tr-avapea .tr-motto::after { content:'Demo. Full version coming to Steam.'; }
   h1 { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
 </style>
 </head>
 <body>
-<h1>Taevaraud, eestikeelne rollimäng</h1>
+<h1>Taevaraud, eestikeelne rollimäng. Demo, täisversioon tuleb Steami.</h1>
 <main id="stage" aria-label="Taevaraud"><div id="ov" hidden></div><noscript>Taevaraua mängimiseks lülita brauseris JavaScript sisse.</noscript></main>
 <script src="/tagasiside/seaded.js"></script>
 <script src="konto/seaded.js"></script>

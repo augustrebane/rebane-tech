@@ -273,7 +273,7 @@ function tabel() {
 }
 (async () => {
   let siitOk; const siitP = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ asukoht: (...c) => siitP.then(f => f(...c)) }); kaartP.catch(() => {}); // kaart ei oota andmeid
-  $('info').innerHTML = '<p>Laen andmeid …</p>'; let vesi, varju, kodu, suplus;
+  $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let vesi, varju, kodu, suplus;
   try { [V, O, varju, vesi, kodu, suplus, P, D] = await Promise.all([...['vargused', 'onnetus', 'varju', 'vesi', 'kodu', 'suplus'].map(andmed), hangi('asumid.json'), andmed('hinnad').catch(() => null)]); } catch (e) { return viga($('info'), e); }
   H = varju.read; W = vesi.read; L = suplus.read.filter(s => !s.u); T = lahti(kodu.peatused, 6); T.paev = kodu.paev; S = Object.fromEntries(Object.entries(kodu.kohad).map(([k, v]) => [k, lahti(v, 3)])); S.seisud = kodu.seisud; V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4);
   $('seis').textContent = `Vargused ${kp(V.alates)}–${kp(V.kuni)}, õnnetused kuni ${kp(O.kuni)}, vesi kuni ${kp(vesi.kuni)}, poed ja teenused ${kp(kodu.seis)}. ${nf(V.ruuduta, 1)}% vargustest on andmetes ilma kohata ja neid siin ei ole.`;

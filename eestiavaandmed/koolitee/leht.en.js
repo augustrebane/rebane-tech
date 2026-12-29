@@ -37,7 +37,7 @@ function tee(g, rahu) {
   return { j, l, mnt, o: loetud().filter(p => { for (let i = 1; i < j.length; i++) if (kaugus(p[0], p[1], j[i - 1], j[i])[0] <= 25) return true; return false; }) };
 }
 async function arvuta(lend = true) {
-  const k = lahedal[$('kool').value], nr = ++jrk; $('info').innerHTML = '<p>Finding routes …</p>'; let g;
+  const k = lahedal[$('kool').value], nr = ++jrk; $('info').innerHTML = '<p class="ootab">Finding routes …</p>'; let g;
   try { g = await vork(kodu, k); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   if (!g.s || !g.t) { $('info').innerHTML = '<p>No road was found near the home or the school.</p>'; return; }
   loeOnnetused(g); const a = tee(g), b = tee(g, true);
