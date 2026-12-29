@@ -16,7 +16,7 @@ async function lahimad(k, n, v = -1) {
   L.sort((a, b) => a[0] - b[0]); const read = await Promise.all(L.slice(0, n).map(async ([, d, i]) => [i, await andmed1(i), d])); return { kokku, lugusid, read: read.sort((a, b) => a[2] - b[2]), veel: L.length > n };
 }
 async function umbrus(k, lend = true) {
-  siin = k; valitud = null; nool?.remove(); nool = null; const nr = ++jrk; $('pealkiri').textContent = k.t; $('valik').hidden = false; $('info').innerHTML = '<p>Laen …</p>'; if (k.x) ajalukku(kohaAadress(k));
+  siin = k; valitud = null; nool?.remove(); nool = null; const nr = ++jrk; $('pealkiri').textContent = k.t; $('valik').hidden = false; $('info').innerHTML = '<p class="ootab">Laen …</p>'; if (k.x) ajalukku(kohaAadress(k));
   if (m) { koduMark?.remove(); koduMark = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, 13); }
   let r; try { r = await lahimad(k, nimekiri); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   $('alapealkiri').textContent = r.kokku ? `3 km sees on ${nf(r.kokku)} ${r.kokku === 1 ? 'koht' : 'kohta'}${r.lugusid ? `, ${nf(r.lugusid)} looga` : ''}.` : '3 km sees sellist kohta ei ole.';
@@ -24,7 +24,7 @@ async function umbrus(k, lend = true) {
   if (nimekiri === 8) document.querySelector('.sisu').scrollTop = 0;
 }
 async function vali(i, { lend = true } = {}) {
-  valitud = i; const nr = ++jrk, k = { x: X[i], y: Y[i] }; leheKoht(1); $('info').innerHTML = '<p>Laen …</p>';
+  valitud = i; const nr = ++jrk, k = { x: X[i], y: Y[i] }; leheKoht(1); $('info').innerHTML = '<p class="ootab">Laen …</p>';
   let d, r; try { d = await andmed1(i); if (nr !== jrk) return; ajalukku(`#${ruut20(i)[0]}.${d[0]}`); r = await lahimad(k, 5, i); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   $('valik').hidden = true; $('esiosa').innerHTML = ''; $('pealkiri').textContent = d[1]; $('alapealkiri').textContent = [liik(i), d[2]].filter(Boolean).join('. '); const [lon, lat] = LEST.ll(k.x, k.y);
   $('info').innerHTML = tagasiNool(siin ? siin.t : 'Kõik kohad', ' data-k="tagasi"')
@@ -52,7 +52,7 @@ async function nimesildid() {
 
 (async () => {
   let siitOk; const siitP = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ asukoht: (...c) => siitP.then(f => f(...c)) }); kaartP.catch(() => {}); // kaart ei oota andmeid
-  $('info').innerHTML = '<p>Laen kohti …</p>'; try { K = await hangi('kaart.json'); } catch (e) { return viga($('info'), e); }
+  $('info').innerHTML = '<p class="ootab">Laen kohti …</p>'; try { K = await hangi('kaart.json'); } catch (e) { return viga($('info'), e); }
   algused = []; for (const [r, p] of Object.entries(K.p)) { algused.push([r, N]); N += p.length / 4; } X = new Int32Array(N); Y = new Int32Array(N); T = new Uint8Array(N); S = new Uint8Array(N);
   for (const [r, a] of algused) { const [cx, cy] = r.split('-').map(v => v * K.ruut), p = K.p[r]; for (let j = 0, i = a; j < p.length; j += 4, i++) { X[i] = cx + p[j]; Y[i] = cy + p[j + 1]; T[i] = p[j + 2]; S[i] = p[j + 3]; } } K.p = null;
   const arv = K.ryhmad.map(() => 0); let lugusid = 0; for (let i = 0; i < N; i++) { arv[rm(i)]++; if (S[i] & 1) lugusid++; }

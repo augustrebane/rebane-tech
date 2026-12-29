@@ -20,7 +20,7 @@ async function otsiKyla(q) {
 }
 async function vali(k, { kirjutaVali = true, tosta = true } = {}) {
   valitud = k; const nr = ++jrk; ajalukku('#' + k.i); if (kirjutaVali) kirjuta(k.n); if (tosta) leheKoht(1);
-  $('pealkiri').textContent = k.n; $('alapealkiri').textContent = [liik(k), k.muu && 'also ' + k.muu, kus(k)].filter(Boolean).join(', '); $('info').innerHTML = '<p>Loading …</p>'; kaardile(k);
+  $('pealkiri').textContent = k.n; $('alapealkiri').textContent = [liik(k), k.muu && 'also ' + k.muu, kus(k)].filter(Boolean).join(', '); $('info').innerHTML = '<p class="ootab">Loading …</p>'; kaardile(k);
   let d; try { d = await lugu(k); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
   const P = PY.map(p => [Math.hypot(p[1] - k.x, p[2] - k.y) / 1000, p[0] || 'Unnamed sacred place']).filter(p => p[0] < 15).sort((a, b) => a[0] - b[0]);
   const L = D.filter(z => z !== k).map(z => [Math.hypot(z.x - k.x, z.y - k.y), z]).sort((a, b) => a[0] - b[0]).slice(0, 6);

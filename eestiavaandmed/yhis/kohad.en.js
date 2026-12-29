@@ -67,7 +67,7 @@ const punktid = () => FC(K.flatMap((r, i) => sobib(r) ? [punkt(r[X], r[Y], { i, 
 
 (async () => {
   let siitOk; const siitP = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ asukoht: (...c) => siitP.then(f => f(...c)) }); kaartP.catch(() => {}); // kaart ei oota andmeid
-  $('info').innerHTML = '<p>Loading places …</p>'; try { const [d] = await Promise.all([hangi('kohad.json'), LEHT.enne?.()]); K = d.k; SEIS = d.seis; } catch (e) { return viga($('info'), e); }
+  $('info').innerHTML = '<p class="ootab">Loading places …</p>'; try { const [d] = await Promise.all([hangi('kohad.json'), LEHT.enne?.()]); K = d.k; SEIS = d.seis; } catch (e) { return viga($('info'), e); }
   if ($('seis')) $('seis').textContent = `Data fetched on ${kp(SEIS)}.`; const G = LEHT.ryhmad; $('valik').hidden = G.length < 2;
   $('ryhm').innerHTML = `<option value="">All (${nf(K.length)})</option>` + G.map((g, i) => `<option value="${i}">${g[0]} (${nf(K.filter(r => r[R] === i).length)})</option>`).join('');
   avaleht(false);

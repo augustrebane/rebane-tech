@@ -128,7 +128,7 @@ async function vali(k, { lend = true } = {}) {
 }
 /** Laeb kõik andmed uuesti. */
 async function laeKoik() {
-  laeb = true; $('info').innerHTML = '<p class="mut">Küsin virmaliste ja pilvede andmeid …</p>'; const k = siin;
+  laeb = true; $('info').innerHTML = '<p class="mut ootab">Küsin virmaliste ja pilvede andmeid …</p>'; const k = siin;
   await Promise.all([laeRiba(), pilved(KOHAD.map(q => [q[2], q[1]])).then(w => { W = w; }, e => { W = null; console.warn(e.message); }), W0 ? 0 : pilved([pikk(k).slice().reverse()]).then(w => { if (siin === k) W0 = w; }, () => {})]); laeb = false; laetud = Date.now(); koikValmis();
 }
 let laetud = 0;
