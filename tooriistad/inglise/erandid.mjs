@@ -134,9 +134,14 @@ export const ERANDID = {
     ["Satelliidipilt, ${kp2(a)}.", "Satellite image, ${kp2(a)}."],
     ['kpv = () => `${$(\'paev\').value}. ${', 'kpv = () => `${$(\'paev\').value} ${'],
     ['${paev}. ${KUUL[kuu - 1]} ${aasta}', '${paev} ${KUUL[kuu - 1]} ${aasta}'],
-    ['Soojuselt ${koht}. koht ${T.length} aasta seas.', '${koht === 1 ? `The warmest of ${T.length} years.` : `In ${koht - 1} of ${T.length} years it was warmer.`}'],
-    ['`${S.length} aastast`', '`of ${S.length} years`'],
-    ['`${Lu.length} aastast`', '`of ${Lu.length} years`'],
+    ['Tavaliselt on ${paev}. ${KUUL[kuu - 1]} kõige soojem hetk ${kraad(kesk)} (${aastad} keskmine).', 'The usual high on ${paev} ${KUUL[kuu - 1]} is ${kraad(kesk)} (average of ${aastad}).'],
+    ['` Veel soojem on see kuupäev olnud ${soojem} aastal.`', '` It has been even warmer on this date in ${soojem} ${soojem === 1 ? "year" : "years"}.`'],
+    ['` Veel külmem on see kuupäev olnud ${kylmem} aastal.`', '` It has been even colder on this date in ${kylmem} ${kylmem === 1 ? "year" : "years"}.`'],
+    ['`aastal ${so.a}`', '`in ${so.a}`'],
+    ['`aastal ${ku.a}`', '`in ${ku.a}`'],
+    ['Nii soe on ${paev}. ${KUUL[kuu - 1]} tavaliselt, ${kus}.', 'This is the usual high on ${paev} ${KUUL[kuu - 1]}, ${kus}.'],
+    ['See arv on aastate ${aastad} keskmine.', 'This number is the average of ${aastad}.'],
+    ["L.length === 1 ? '1 kord' : `${L.length} korda`, `aastatel ${", "L.length === 1 ? 'once' : `${L.length} times`, `in ${"],
   ],
   // ALGUS uued lehed
   [AVA + 'aike/leht.js']: [
