@@ -30,7 +30,7 @@
    Test: node demo/test/suur/f6-koos.js; katki tegemise katsed: f6-koos-kiusaja.js */
 (function (G) {
 const R = G.RPG = G.RPG || {}, Z = R.koos = R.koos || {};
-Z.V = 2; Z.MAX = 4;                                                      // sõnumite kuju (kui see muutub, ei saa eri versiooniga lehed kokku mängida); mitu mängijat kokku
+Z.V = 3; Z.MAX = 4;                                                      // sõnumite kuju (kui see muutub, ei saa eri versiooniga lehed kokku mängida); mitu mängijat kokku
 Z.LAGI = 3900; Z.YKS = 3400; Z.KIIRE = 100; Z.RAHU = 330; Z.VAHE = 45; Z.KORDUS = 420;  // pakk baitides (toa piir on 4096), suurim sõnum ühes tükis, pakkide vahe võitluses ja rahus, väikseim vahe, kordamise aeg (ms)
 Z.VIIVE = 130;                                                           // nukke näidatakse nii palju minevikus (ms): kahe pildi vahel liiguvad nad ühtlaselt ka siis, kui pakid tulevad kõikudes
 Z.KADU = 2500; Z.LOPP = 120000;                                          // nii kaua vaikust: koletised võtab üle see, kes alles on; külaskäik lõpeb (telefon võib vahepeal teist rakendust näidata)
@@ -121,7 +121,8 @@ const bitid = st => { let b = 0; for (let i = 0; i < STAAT.length; i++) if (st[S
 const AEG = (a, b) => ((a - b + 1.5e7) % 1e7) - 5e6;
 const lyhike = v => { let n = v.length; while (n > 5 && !v[n - 1]) n--; v.length = n; return v; };
 /* Efektid, mida teised näevad: kõik, mis on maas või õhus. Veri, sädemed ja kaamera värin jäävad enda omaks. */
-const FXID = new Set(['kaar', 'laine', 'leek', 'jaa', 'valk', 'kiir', 'sammas', 'ring', 'koonus', 'riba', 'stopp', 'juured', 'kilp', 'jalg', 'udu', 'plekk', 'suits', 'hing', 'kolmsammu', 'parv', 'koitolm']), HOIATUS = new Set(['ring', 'koonus', 'riba', 'stopp']);
+const FXID = new Set(['kaar', 'laine', 'leek', 'jaa', 'valk', 'kiir', 'sammas', 'ring', 'koonus', 'riba', 'stopp', 'juured', 'kilp', 'jalg', 'udu', 'plekk', 'suits', 'hing', 'kolmsammu', 'parv', 'koitolm', 'tukub', 'koitlaheb']), HOIATUS = new Set(['ring', 'koonus', 'riba', 'stopp']);
+const OLENDIL = new Set(['kilp', 'jalg', 'tukub', 'koitlaheb']);      // efekt, mis on ühe olendi oma: id läheb teise seadme keelde
 const FXV = ['r', 'r0', 'suund', 'nurk', 'l', 'w', 't', 'z', 'x2', 'y2', 'z2', 'n', 'v', 'h', 'valgus'];
 const kerge = f => { const q = {}; for (const k in f) { const v = f[k]; if (typeof v === 'number') { if (isFinite(v)) q[k] = r2(v); } else if (typeof v === 'string') q[k] = v; else if (Array.isArray(v) && v.length < 5 && v.every(z => typeof z === 'number')) q[k] = v.map(r2); } return q; };
 const kahjuks = v => { const q = {}; if (onObj(v)) for (const l of R.reeglid.LIIGID) if (v[l] > 0 && isFinite(v[l])) q[l] = r1(Math.min(v[l], 1e6)); return q; };
@@ -146,7 +147,7 @@ Z.valimuseks = valimuseks;
 class Seos {
   /* mina: minu täht ('v' = võõrustaja: algul kuuluvad kõik koletised talle). o: { nr: ala järjenumber, andmed(id) → { nimi, klass, valimus, x, y } või null sõbra kohta, tegu(liik, id, väärtus) juhtkoodile } */
   constructor(S, side, mina, o) {
-    const voor = mina === 'v'; Object.assign(this, { S, side, mina, voor, o, loendur: 0, vid: new Map(), uued: [], vait: 0, viim: null, eemal: false, valmis: voor, sobrad: new Map(), kaasT: new Map(), aladT: new Map(), asjadT: new Map(), surmad: new Map(), tasutud: new Set(), varased: new Map(), valT: 0, valS: '', loobunud: 0, orbT: 0, prahiT: 0, summaT: 0, kiireT: 0, yksiT: -9, s: null, kelt: '' });
+    const voor = mina === 'v'; Object.assign(this, { S, side, mina, voor, o, loendur: 0, vid: new Map(), uued: [], vait: 0, viim: null, eemal: false, valmis: voor, sobrad: new Map(), kaasT: new Map(), aladT: new Map(), asjadT: new Map(), jagatud: new Map(), esedT: new Map(), surmad: new Map(), tasutud: new Set(), varased: new Map(), valT: 0, valS: '', loobunud: 0, orbT: 0, prahiT: 0, summaT: 0, kiireT: 0, yksiT: -9, s: null, kelt: '' });
     S.teised = []; if (!voor) S.olendid = S.olendid.filter(q => q.kes !== 'kuri' || typeof q.vid === 'number');      // peale ala enda koletiste tulevad kõik teised võõrustajalt
     for (const q of S.olendid) if (q.kes === 'kuri') { if (typeof q.vid !== 'number') q.vid = mina + ++this.loendur; if (q.boss || q.arkvel) q._vv = {}; q.ep = 1; q.om = 'v'; q.aj = q.elud = 0; q.nukk = voor ? 0 : 1; if (q.nukk) this._nukuks(q); this.vid.set(q.vid, q); }
     /* juurde tulnud koletise suurim tase ja mitu neist võib kogemust anda (kirstudes varitsejad): rohkemat aus leht ei saada */
@@ -163,12 +164,12 @@ class Seos {
   }
   /* Sõber lahkus: tema koletised võtab üle esimene, kes alles on; tema kaaslased, lasud, alad ja asjad kaovad (tema bossi hauda ei saaks enam keegi kinni lüüa) */
   eemalda(id) {
-    const S = this.S, s = this.sobrad.get(id); if (!s) return; s.eemal = 1; this.sobrad.delete(id); S.teised = S.teised.filter(q => q !== s); this.vota(); for (const [k, b] of this.asjadT) if (k[0] === id) { this.asjadT.delete(k); S.votaObj(b); } const ara = new Set([s]); for (const [k, z] of this.kaasT) if (z.s === s) { ara.add(z.o); this.kaasT.delete(k); } S.olendid = S.olendid.filter(o => !ara.has(o));
+    const S = this.S, s = this.sobrad.get(id); if (!s) return; s.eemal = 1; this.sobrad.delete(id); S.teised = S.teised.filter(q => q !== s); this.vota(); for (const [k, b] of this.asjadT) if (k[0] === id) { this.asjadT.delete(k); S.votaObj(b); } for (const [k, m] of this.esedT) if (k[0] === id) this._eseAra(k, m); const ara = new Set([s]); for (const [k, z] of this.kaasT) if (z.s === s) { ara.add(z.o); this.kaasT.delete(k); } S.olendid = S.olendid.filter(o => !ara.has(o));
     S.lasud = S.lasud.filter(l => !(l.pilt && l.kes === s)); for (const a of S.alad) if (a.vork && a.kes === s) a.otsas = 1; for (const q of S.kurjad) { if (q.siht === s) q.siht = null; for (const k in q.stt) if (q.stt[k].kes === s) q.stt[k].kes = null; } if (S.seaHulk) S.seaHulk(1 + S.teised.length); if (S._valmis) S._nimekirjad();
   }
   /* Külaskäik lõppes või ala vahetub: kõik koletised jäävad siia */
   lahti() {
-    const S = this.S; for (const o of this.vid.values()) { if (o.nukk && !o.surnud) this._omaks(o); o.aj = 0; } S.olendid = S.olendid.filter(o => o.kes !== 'sobrake' && o.kes !== 'sober'); for (const o of S.olendid) o.nukk = 0; for (const b of this.asjadT.values()) { const i = S.obj.indexOf(b); if (i >= 0) S.obj.splice(i, 1); } S._purus = S.obj.filter(q => q.elu > 0);
+    const S = this.S; for (const [k, m] of this.esedT) this._eseAra(k, m); for (const m of this.jagatud.values()) m.jagan = null; this.jagatud.clear(); for (const o of this.vid.values()) { if (o.nukk && !o.surnud) this._omaks(o); o.aj = 0; } S.olendid = S.olendid.filter(o => o.kes !== 'sobrake' && o.kes !== 'sober'); for (const o of S.olendid) o.nukk = 0; for (const b of this.asjadT.values()) { const i = S.obj.indexOf(b); if (i >= 0) S.obj.splice(i, 1); } S._purus = S.obj.filter(q => q.elu > 0);
     for (const a of S.alad) if (a.vork) a.otsas = 1; S.lasud = S.lasud.filter(l => !l.pilt); for (const q of S.kurjad) { if (q.siht && q.siht.kes === 'sober') q.siht = null; for (const k in q.stt) if (q.stt[k].kes && q.stt[k].kes.kes === 'sober') q.stt[k].kes = null; } S.koos = null; S.teised = []; this.sobrad.clear(); if (S.seaHulk) S.seaHulk(1); if (S._valmis) S._nimekirjad();
   }
   /* Kelle tunnus: minu kangelane, sõber või mitte keegi; ja vastupidi */
@@ -274,7 +275,7 @@ class Seos {
   _idks(id) { const S = this.S; if (id === S.me.id) return '@' + this.mina; for (const o of S.kurjad) if (o.id === id) return o.vid; for (const s of S.teised) if (s.id === id) return '@' + s.pid; return null; }
   syndmus(e) {
     if (this.vait || !this.S.teised.length) return; const S = this.S, k = e.k;
-    if (k === 'fx') { const f = e.fx; if (!f || !FXID.has(f.k) || (typeof f.x === 'number' && !this.lahedal(f.x, f.y, 26))) return; const q = kerge(f); if (f.k === 'kilp' || f.k === 'jalg') { const id = this._idks(f.id); if (id === null) return; q.id = id; } else if (f.id !== undefined) q.id = 'h' + f.id; if (HOIATUS.has(f.k)) this.side.teata('fx', q); else this.side.margi('fx', q); return; }
+    if (k === 'fx') { const f = e.fx; if (!f || !FXID.has(f.k) || (typeof f.x === 'number' && !this.lahedal(f.x, f.y, 26))) return; const q = kerge(f); if (OLENDIL.has(f.k)) { const id = this._idks(f.id); if (id === null) return; q.id = id; } else if (f.id !== undefined) q.id = 'h' + f.id; if (HOIATUS.has(f.k) || f.k === 'tukub' || f.k === 'koitlaheb') this.side.teata('fx', q); else this.side.margi('fx', q); return; }
     if (k === 'boss') { if (e.lopp) return; const b = S.kurjad.find(o => o.boss && o.t === e.id && !o.nukk); if (b && !b.aj) this.side.teata('boss', b.vid, num(e.jark, 1), b.ep); return; }
     if ((k === 'lyok' || k === 'loits') && this.lahedal(e.x, e.y, 22)) { this.side.margi('syn', k, k === 'lyok' ? e.relv : e.osk, r1(e.x), r1(e.y), r2(num(e.suund))); return; }
     if (k === 'objekt' && (e.tegu === 'ava' || e.tegu === 'purunes')) { const q = S.obj.find(b => b.id === e.id); if (!q) return; if (q._vn) { this.side.teata('asiots', q._vn, 1); return; } if (!SAAGIGA[algus(q.p)]) this.side.teata('uks', q.id, 0); else if (q.andmed && Array.isArray(q.andmed.valja) && q.andmed.valja.length) this.side.teata('uks', q.id, 1); }
@@ -291,6 +292,12 @@ class Seos {
   _asjaks(b) { return { p: b.p, x: r2(b.x), y: r2(b.y), r: r2(num(b.r, .5)), e: r1(num(b.elu)), s: b.silt || '', o: b.oluline ? 1 : 0, l: b.olek || '' }; }
   asi(b) { if (this.vait) return; b._vn = this.mina + ++this.loendur; this.side.teata('asi', b._vn, this._asjaks(b)); }
   asiOtsas(b) { if (!this.vait && b._vn) this.side.teata('asiots', b._vn, 0); }
+  /* Maha pandud ese on kõigile ühine. Päris ese on ainult selle seadmes, kes ta maha pani (m.jagan, this.jagatud); teistel on maas pilt temast (m.vork, this.esedT). Kes korjab, küsib („esepalu“),
+     ja omanik annab eseme ühele: võtab ta enne maast ära ja alles siis ütleb „eseanna“. Nii ei saa üks ese kahe mängija kotti, ka siis mitte, kui kõik korjavad samal hetkel. */
+  jaga(m) { if (this.vait || !m || !m.ese || m.vork || m.jagan || Z.maht(m.ese) > 3000) return; m.jagan = this.mina + ++this.loendur; this.jagatud.set(m.jagan, m); this.side.teata('ese', m.jagan, m.ese, r2(m.x), r2(m.y), 1); }
+  eseOtsas(m) { const id = m.jagan; if (!id) return; m.jagan = null; this.jagatud.delete(id); this.side.teata('eseots', id); }
+  palu(m) { if (m.ootab > this.S.aeg) return; m.ootab = this.S.aeg + 2; this.side.utle(m.vork[0], 'esepalu', m.vork); }
+  _eseAra(id, m) { this.esedT.delete(id); const i = this.S.maas.indexOf(m); if (i >= 0) this.S.maas.splice(i, 1); }
   hyya(o, nimi) { this.side.utle(o.om, 'hyya', nimi.slice(0, 24)); }
 
   /* ---------- Pilt: mida teised seadmed iga paki juurde vajavad ---------- */
@@ -316,7 +323,7 @@ class Seos {
   }
   _kaaslaseks(o) { return { t: o.t, k: o.kunst, m: r2(o.m), v: o.varv ? o.varv.map(r2) : null, u: o.kuma ? o.kuma.map(r2) : null, b: r2(o.labip) }; }
   /* Kes just tuli, ei ole minu kaaslastest ja maailma lisatud asjadest midagi kuulnud: räägime need uuesti */
-  tutvusta(kellele) { const S = this.S; for (const o of S.sobrad) if (o !== S.me && !o.surnud && o._kn) this.side.utle(kellele, 'kaas', o._kn, this._kaaslaseks(o)); for (const b of S.obj) if (b._vn) this.side.utle(kellele, 'asi', b._vn, this._asjaks(b)); this.side.utle(kellele, 'mina', Z.valimus(S)); }
+  tutvusta(kellele) { const S = this.S; for (const o of S.sobrad) if (o !== S.me && !o.surnud && o._kn) this.side.utle(kellele, 'kaas', o._kn, this._kaaslaseks(o)); for (const b of S.obj) if (b._vn) this.side.utle(kellele, 'asi', b._vn, this._asjaks(b)); for (const [id, m] of this.jagatud) this.side.utle(kellele, 'ese', id, m.ese, r2(m.x), r2(m.y), 0); this.side.utle(kellele, 'mina', Z.valimus(S)); }
   /* Välimuse muutused: oma kangelane (varustus, muundumine) ja bossi kujud */
   _muutused() {
     const S = this.S; for (const o of S.kurjad) if (!o.nukk && !o.aj && !o.surnud) this._teataVorm(o);
@@ -497,7 +504,7 @@ const VASTU = {
   ala(vid, q, kahju, st, vanus) { const kes = this.leia(vid); if (!kes || !kes.nukk || !onObj(q)) return; const k = loogiks(kes, kahju), s = mojuks(kes, st); this._ala(q, vanus, { kes, kahju: Object.keys(k).length ? () => k : null, staatus: s.length ? s : null }); },
   alap(q, vanus) { if (onObj(q)) this._ala(q, vanus, { kes: this.s }); },
   alaots(n) { const k = this.kelt + n, a = this.aladT.get(k); if (a) { a.otsas = 1; a.lopp = null; this.aladT.delete(k); } },
-  fx(f) { if (!onObj(f) || !FXID.has(f.k)) return; const S = this.S, q = { k: f.k, x: num(f.x), y: num(f.y) }; for (const k of FXV) if (typeof f[k] === 'number' && isFinite(f[k])) q[k] = piira(f[k], -200, k === 'n' ? 40 : k === 't' ? 20 : 200); if (typeof f.varv === 'string') q.varv = tekst(f.varv, 9); else if (varviks(f.varv)) q.varv = varviks(f.varv); if (typeof f.l === 'string') q.l = tunnus(f.l); if (f.k === 'kilp' || f.k === 'jalg') { const o = this._kelle(f.id); if (!o) return; q.id = o.id; } else if (typeof f.id === 'string') q.id = 's' + this.kelt + f.id.slice(0, 12); this.vait++; S.teata({ k: 'fx', fx: q, sober: 1 }); this.vait--; },
+  fx(f) { if (!onObj(f) || !FXID.has(f.k)) return; const S = this.S, q = { k: f.k, x: num(f.x), y: num(f.y) }; for (const k of FXV) if (typeof f[k] === 'number' && isFinite(f[k])) q[k] = piira(f[k], -200, k === 'n' ? 40 : k === 't' ? 20 : 200); if (typeof f.varv === 'string') q.varv = tekst(f.varv, 9); else if (varviks(f.varv)) q.varv = varviks(f.varv); if (typeof f.l === 'string') q.l = tunnus(f.l); if (OLENDIL.has(f.k)) { const o = this._kelle(f.id); if (!o) return; q.id = o.id; } else if (typeof f.id === 'string') q.id = 's' + this.kelt + f.id.slice(0, 12); this.vait++; S.teata({ k: 'fx', fx: q, sober: 1 }); this.vait--; },
   syn(k, mis, x, y, suund) { mis = tunnus(mis); if (!mis) return; const e = { k: k === 'loits' ? 'loits' : 'lyok', x: num(x), y: num(y), suund: num(suund), sober: 1 }; if (k === 'loits') { if (!on(R.oskused, mis)) return; e.osk = mis; } else { if (!on(R.RELVAD, mis)) return; e.relv = mis; } this.vait++; this.S.teata(e); this.vait--; },
   boss(vid, jark, ep) { const S = this.S, o = this.leia(vid); if (!o || !o.boss || o.surnud || !this._kehtib(o, ep)) return; S.boss = o; o.arkvel = 1; o.kuulT = S.aeg; o.jark = piira(num(jark, 1), 1, 3); this.vait++; if (o.jark === 1 && o.def.arkas) o.def.arkas(S, o); S.teata({ k: 'boss', id: o.t, jark: o.jark, x: o.x, y: o.y }); this.vait--; },
   uks(id, valja) { const S = this.S, q = S.obj.find(b => b.id === id); if (!q) return; if (valja) { if (q.andmed) q.andmed.valja = null; return; } this._uks(id); },
@@ -505,6 +512,14 @@ const VASTU = {
   asi(id, q) { const S = this.S; if (!VID.test(String(id)) || !onObj(q) || typeof q.p !== 'string' || !/^[a-z_]{2,20}\d{0,2}$/.test(q.p) || !on(R.ASJAD, q.p) && !on(R.ASJAD, algus(q.p)) || this.asjadT.size > 60 || this.asjadT.has(id)) return; const side = this.side, kelle = String(id)[0]; this.vait++; const b = S.lisaObj({ id: 'n' + tunnus(id), p: q.p, x: num(q.x), y: num(q.y), r: piira(num(q.r, .5), .1, 3), elu: Math.max(0, num(q.e)), silt: tekst(q.s, 60) || undefined, oluline: q.o ? 1 : 0, olek: tunnus(q.l) || null, tegu: q.e > 0 ? 'kasuta' : null, nukk: 1, sai(S2, o, n) { if (n > 0) { side.utle(kelle, 'asiloo', id, r1(n)); S2.teata({ k: 'tabas', x: o.x, y: o.y, z: 1.1, n, krit: false, liik: 'raud', kes: S2.me.id, siht: o.id, minule: false, asi: 1 }); } return 0; } }); this.vait--; this.asjadT.set(id, b); },
   asiloo(id, n) { const b = this.S.obj.find(q => q._vn === id); if (b && b.elu > 0) this.S.lyoObj(b, { raud: Math.max(0, num(n)) }, {}); },
   asiots(id, katki) { const S = this.S, b = this.asjadT.get(id); if (!b) return; if (katki) { b.elu = 0; b.olek = 'katki'; S._purus = S.obj.filter(q => q.elu > 0); this.vait++; S.teata({ k: 'objekt', id: b.id, tegu: 'purunes', olek: 'katki', p: b.p }); this.vait--; } else { this.vait++; S.votaObj(b); this.vait--; this.asjadT.delete(id); } },
+  /* Võõras ese käib läbi sama kontrolli mis salvestus (ükski arv ei ole suurem, kui ausalt leida saab) ja saab siin uue tunnuse: võrgust tulnu ei asenda ühtegi minu eset */
+  ese(id, e, x, y, uus) {
+    const S = this.S, kes = this.kelt; if (!VID.test(String(id)) || id[0] !== kes || this.esedT.has(id) || !onObj(e) || !R.loot || !tohib(this.s, 'esemeid', 60, 4, S.aeg)) return; let n = 0; for (const k of this.esedT.keys()) if (k[0] === kes) n++; if (n >= 60) return;
+    const q = R.loot.kontrolli(Object.assign({}, e, { id: null, lukus: 0, algne: 0 })), p = q && S.ruum.lahivaba(piira(num(x), .2, S.ruum.w - .2), piira(num(y), .2, S.ruum.h - .2), 30, 6); if (!p) return; this.vait++; const m = S.maha(q, p.x, p.y); this.vait--; if (!m) return; m.vork = id; this.esedT.set(id, m); if (uus && this.o.tegu) this.o.tegu('ese', kes, q);
+  },
+  esepalu(id) { const m = this.jagatud.get(id), i = m ? this.S.maas.indexOf(m) : -1; if (i < 0) { this._vasta('eseots', String(id).slice(0, 12)); return; } this.S.maas.splice(i, 1); m.jagan = null; this.jagatud.delete(id); this.side.utle(this.kelt, 'eseanna', id); this.side.teata('eseots', id); },
+  eseanna(id) { const S = this.S, m = this.esedT.get(id); if (!m || !m.ootab || id[0] !== this.kelt) return; this.esedT.delete(id); m.vork = null; m.ootab = 0; if (!S._korja(m)) this.jaga(m); },      // kott sai vahepeal täis: ese jääb maha ja on nüüd minu anda
+  eseots(id) { const m = this.esedT.get(id); if (m && id[0] === this.kelt) this._eseAra(id, m); },
   hyya(nimi) { const S = this.S, b = S.boss, n = tekst(nimi, 24).trim().toLowerCase(); if (!n || !b || b.surnud || !b.def.hyya) return; if (b.nukk) { if (b.om !== this.kelt && this.sobrad.has(b.om)) this.side.utle(b.om, 'hyya', tekst(nimi, 24)); return; } const ok = !!b.def.hyya(S, b, n); this.side.teata('hyyti', tekst(nimi, 24), ok ? 1 : 0); this.vait++; S.teata({ k: 'hyyti', nimi: tekst(nimi, 24), ok }); this.vait--; },
   hyyti(nimi, ok) { this.vait++; this.S.teata({ k: 'hyyti', nimi: tekst(nimi, 24), ok: !!ok }); this.vait--; },
   mina(q) { const s = this.s, v = valimuseks(q); s.kunst = v.kunst; s.kihid = v.kihid; s.ryy = v.ryy; s.valgus = v.valgus; if (v.tase > s.tase && this.o.tegu) this.o.tegu('tase', this.kelt, v.tase); s.tase = v.tase; },

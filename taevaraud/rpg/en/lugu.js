@@ -8,14 +8,14 @@
    Rääkija 'mina' on kangelane, 'jutustaja' on kirjeldus ilma rääkijata (kaldkirjas, nimeta).
 
    TINGIMUS (kui). { yl, etapp, on, ei } nagu lepingus; etapp võib olla loend. Lisaks nimi: 'Liisu' (K.edu.nimed sisaldab), eiNimi, peatykk: [vähim, suurim],
-   ese: 'paariline' (nimega ese on seljas), saar: 1 | 2 (kummal saarel kangelane praegu on). Kontrollib R.lugu.sobib(K, kui). Alamdialoogid (väli alam: 1) avanevad ainult valiku kaudu.
+   ese: 'paariline' (nimega ese on seljas), saar: 1 | 2 (kummal saarel kangelane praegu on), vanaRelv: 10 (relv on kangelase tasemest vähemalt nii palju maha jäänud või puudub). Kontrollib R.lugu.sobib(K, kui). Alamdialoogid (väli alam: 1) avanevad ainult valiku kaudu.
 
    SIHT. 'raagi' täitub, kui näidati dialoogi, mille kui.yl ja kui.etapp on sama ülesande sama etapp. 'tapa' t on koletise, bossi või nimega koletise id.
    'loe' ja 'kasuta' täituvad kohe ka siis, kui kiri on juba loetud või objekt juba kasutatud. 'leia' loeb paigutuse kirjeid, millel on sama asi (kasutatud või loetud).
    'joua' ilma kohata täitub alale jõudmisel.
 
    TEGU. { lipp, alusta, lopeta, anna, ava, nimi, lopp: 'sulge'|'anna'|'ytle', mine: 'ala' või 'ala:koht' }. ava, lopp ja mine täidab vestluse aken, muu R.yl.tee. Ühes teos võib olla mitu võtit. anna on sama kujuga nagu tasu:
-   { xp, taaler, ese: 'u:id', mark: 'id', tooraine: { taevas: 1 } }. Viimase etapi täitumine lõpetab ülesande ise ja annab tasu.
+   { xp, taaler, ese: 'u:id', mark: 'id', tooraine: { taevas: 1 }, joogid: 1 (mõlemad joogid täis) }. Ese 'relv' on sama liiki haruldane relv, mis tal käes on, kangelase tasemel. Viimase etapi täitumine lõpetab ülesande ise ja annab tasu.
 
    BOSSI NIMI. Kirjad annavad nime tükke (nimeOsa: { boss, osa: 'Lii··' }). R.lugu.nimeSeis(K, boss) → { mask, valmis, nimi }. Kui valmis, lisa nimi K.edu.nimed hulka
    ja luba võitluses hüüda. Pärast võitu ava R.yl.dialoog(K, bossi id): need dialoogid on kirjas nagu külarahval (npc = bossi id). */
@@ -553,11 +553,11 @@ L.puuduvSona = {
 const loend = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
 /* {nimi} → kangelase nimi */
 L.tekst = (K, s) => String(s).replace(/\{nimi\}/g, (K && K.nimi) || '———');
-/* Mitmes peatükk on käsil: 1–5, pärast esimese saare lõppu 6, teise saare peatükkide järel 7 ja 8 ning pärast selle lõppu 9.
+/* Mitmes peatükk on käsil: 1–5, pärast esimese saare lõppu 6, teise saare peatükkide järel 7 ja 8 ning pärast selle lõppu 9 (lugu3.js) ja 10.
    Mitte rohkem kui üks üle viimase peatüki, mis loendis on: kuni järgmist kirjutatud ei ole, jääb „pärast lõppu" kestma */
 L.peatykk = K => {
   const l = (K && K.edu && K.edu.lipud) || {};
-  if (l.lopp) return Math.min(l.lopp2 ? 9 : l.peatykk7_labi ? 8 : l.peatykk6_labi ? 7 : 6, Math.max(...L.peatykid.map(p => p.nr)) + 1);
+  if (l.lopp) return Math.min(l.peatykk9_labi ? 10 : l.lopp2 ? 9 : l.peatykk7_labi ? 8 : l.peatykk6_labi ? 7 : 6, Math.max(...L.peatykid.map(p => p.nr)) + 1);
   for (let i = 4; i >= 1; i--) if (l['peatykk' + i + '_labi']) return i + 1;
   return 1;
 };
@@ -579,6 +579,7 @@ L.sobib = (K, kui) => {
   for (const f of loend(kui.nimi)) if (!n.includes(f)) return false;
   for (const f of loend(kui.eiNimi)) if (n.includes(f)) return false;
   if (kui.peatykk) { const p = L.peatykk(K); if (p < kui.peatykk[0] || p > kui.peatykk[1]) return false; }
+  if (kui.vanaRelv) { const r = K && K.varustus && K.varustus.relv; if (r && !((K.tase || 1) - (r.t || 1) >= kui.vanaRelv)) return false; }
   if (kui.ese) { const v = (K && K.varustus) || {}; if (!Object.keys(v).some(p => v[p] && loend(kui.ese).includes(v[p].u))) return false; }
   return true;
 };

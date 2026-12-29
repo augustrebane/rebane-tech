@@ -74,6 +74,11 @@ d('charlotte_tere', 'charlotte', { kui: { yl: 'pulm', etapp: 'charlotte' }, taht
   ['mina', 'Why doesn’t evening come here?'],
   ['charlotte', 'There is a wedding at Uustalu. Everyone agreed to dance until evening, and the bagpipes are still playing. People say the day cannot end before the wedding does.'],
   ['charlotte', 'I say nothing. I keep the queue. The bride is selling belts on the quay. Do ask her.'] ]);
+/* Kelle relv on tasemest kõvasti maha jäänud, sureks Kadakaväljal ikka ja jälle: ta saab uue ja joogid täis. Teised seda juttu ei näe. */
+d('charlotte_relv', 'charlotte', { kui: { on: ['charlotte_tuttav'], ei: ['charlotte_relv', 'peatykk6_labi'], vanaRelv: 10 }, tahtsus: 100, tegu: { lipp: 'charlotte_relv', anna: { ese: 'relv', joogid: 1 } } }, [
+  ['charlotte', 'With that weapon you will not get across Juniper Field.'],
+  ['charlotte', 'A man left his here by the door and went to look at the belts. That was three years ago.'],
+  ['charlotte', 'Take it. The draughts are under the counter. Take those too.'] ]);
 d('hilja_tere', 'hilja', { kui: { yl: 'pulm', etapp: 'hilja' }, tahtsus: 100, tegu: { ava: 'pood' } }, [
   ['hilja', 'Hello, have a belt, have two, the name’s Hilja, it means late, it’s never late here, only I am.'],
   ['mina', 'Whose wedding is it at Uustalu?'],

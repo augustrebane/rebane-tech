@@ -19,7 +19,7 @@
    Lisaks simulatsiooni sündmustele kuulab liides: saabus, teekivi, malestus { ese, osa }, yl { liik, … }, utlus { oid, nimi, tekst, laad } (boss räägib), korjas { mark | tooraine | ese | taaler }. */
 (function (G) {
 const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
-U.JRK = ['sildid', 'ylesanded', 'hud', 'sisend', 'nupud', 'ese', 'lava', 'kott', 'kangelane', 'saar', 'kaart', 'paik', 'raamat', 'kyla', 'sepp', 'konto', 'koos', 'ekraanid'];
+U.JRK = ['sildid', 'ylesanded', 'hud', 'sisend', 'nupud', 'ese', 'lava', 'kott', 'kangelane', 'saar', 'avakaart', 'kaart', 'paik', 'raamat', 'kyla', 'sepp', 'konto', 'koos', 'ekraanid'];
 U.viga = e => { U.viimaneViga = e; if (typeof console !== 'undefined') console.error('liides:', e && e.stack || e); };
 
 /* ---------- DOM ---------- */
@@ -79,7 +79,7 @@ U.loo = (konteiner, mang) => {
   const pakkKohale = id => L.pakk(id).then(on => { if (!on || !L.elus) return; P.lehed(id, () => { if (!L.elus) return; if (id === 'liidesepildid') L.pildid(); if (U.uuedPildid) U.uuedPildid(id); L.uuenda(); }); });
   L.pakid = () => { for (const id of ['liidesepildid', 'oskusikoonid', 'ikoonid']) pakkKohale(id); L.pakid2(); };
   /* Teise saare esemete pildid laetakse alles siis, kui mõni kangelane on sinna jõudmas (tase 36); teised neid ei vaja */
-  let teised = 0; L.pakid2 = () => { if (teised || !R.maailm || !R.maailm.alad || !R.maailm.alad[R.maailm.SAARED[2].kodu] || !((mang.profiil && mang.profiil.kangelased) || []).some(K => K && K.tase >= 36)) return; teised = 1; pakkKohale('ikoonid2'); pakkKohale('ikoonid3'); pakkKohale('ikoonid4'); };
+  let teised = 0; L.pakid2 = () => { if (teised || !R.maailm || !R.maailm.alad || !R.maailm.alad[R.maailm.SAARED[2].kodu] || !((mang.profiil && mang.profiil.kangelased) || []).some(K => K && K.tase >= 36)) return; teised = 1; pakkKohale('ikoonid2'); pakkKohale('ikoonid3'); pakkKohale('ikoonid4'); pakkKohale('ikoonid5'); };
 
   /* Suurel ekraanil (alates 1560 px laiusest) suureneb kogu liides tervikuna: L.z on kordaja, L.W ja L.H on liidese enda pikslid.
      Juurele langevad sündmused ja mootori ekraanipunktid on päris pikslites; L.px, L.rk ja L.ekr teisendavad need liidese piksliteks. */
@@ -147,6 +147,8 @@ U.loo = (konteiner, mang) => {
   /* ---------- Kaardikiht paneelide kohal (esemekaart, küsimus) ---------- */
   /* kui kaart kaob, on sõrme all kohe see, mis oli tema taga (akna rist, koti ese): telefonis on siis hetk vaikust ja L.samas(L.kaartKinni) tunneb teise koputuse ära */
   L.kaartKinni = -1e9; const kadus = () => { L.kaartKinni = nyyd(); L.lukusta(L.puude ? 450 : 140); };
+  /* Kirjutamise ajal seisab kaart telefonis üleval. Kui nupu vajutus võtaks väljalt fookuse, vajuks kaart enne klõpsu tagasi alla ja klõps läheks nupust mööda (nii jäi sõbra kood ja bossi nimi saatmata) */
+  L.juur.addEventListener('mousedown', e => { const a = document.activeElement; if (a && a.tagName === 'INPUT' && L.juur.contains(a) && e.target.closest && e.target.closest('button')) e.preventDefault(); }, true);
   L.kaardile = (el, o) => { o = o || {}; const algus = nyyd(), k = h('div.tr-kiht.tr-kaardikiht', { style: 'pointer-events:auto', onclick: e => { if (e.target === k && !o.kindel && !L.samas(algus)) L.klops(() => L.kaardidKinni())(e); } }, el), z = { k, sulgus: o.sulgus, kerge: o.kerge }; L.kaardid.push(z); kiht.kaardid.appendChild(k); L.lukusta(140); return () => { const i = L.kaardid.indexOf(z); if (i >= 0) { L.kaardid.splice(i, 1); k.remove(); kadus(); if (z.sulgus) z.sulgus(); } }; };
   L.kaardidKinni = koik => { let oli = false; while (L.kaardid.length) { const z = L.kaardid.pop(); z.k.remove(); oli = true; if (z.sulgus) z.sulgus(); if (!koik) break; } if (oli) kadus(); return oli; };
   /* küsimus kahe nupuga */

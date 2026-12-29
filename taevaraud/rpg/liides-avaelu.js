@@ -1,5 +1,6 @@
 'use strict';
-/* Taevaraud, liides: avalehe pilt elab. Kunstniku avapilt (pakk avapilt) jaguneb kaheks kihiks: ees kalju, ristid ja rändur, taga taevas, kirik ja meri.
+/* Taevaraud, liides: avalehe taust elab. Avalehel on saare kaart (KOHAD.kaart failist liides-avakaart.js: oma šeider ja vaade); allpool on vana avapildi oma, mis tuleb siis, kui kaarti ei ole.
+   Kunstniku avapilt (pakk avapilt) jaguneb kaheks kihiks: ees kalju, ristid ja rändur, taga taevas, kirik ja meri.
    Pilved liiguvad, udu käib kihtide vahel, praos voolab kuumus, latern väreleb, kuue serv ja rohi käivad tuules, hiirt liigutades nihkub esiplaan taeva ees.
      U.avaelu.alusta(kiht, ees, pilt, nimi, { W, H, M })   paneb elava lõuendi kihti elemendi „ees" järele; samal lehel uuesti kutsudes kolib olemasoleva lõuendi. Kui graafika on nõrk, jääb pilt paigale
      U.avaelu.taevas(nimi, pilt, W, H)                     tähelend ja linnud: tagastab { samm(x, dt) }, mis joonistab 2D-lõuendile
@@ -50,21 +51,21 @@ const kuula = e => { if (e.pointerType === 'touch' || !E) return; hiir.x = e.cli
 
 const lopeta = q => { if (E === q) E = null; q.labi = 1; removeEventListener('pointermove', kuula); q.c.remove(); const x = q.gl && !q.gl.isContextLost() && q.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); q.gl = null; };
 const moot = (q, W, H) => {      // korraga kuni 1,1 miljonit punkti; aeglasel seadmel vähem (q.tihe)
-  const d = Math.min(G.devicePixelRatio || 1, 1.6), k = Math.min(1, Math.sqrt(1.1e6 / (W * H * d * d))) * d * q.tihe; q.W = W; q.H = H; const w = Math.max(2, Math.round(W * k)), h = Math.max(2, Math.round(H * k)); if (q.c.width !== w || q.c.height !== h) { q.c.width = w; q.c.height = h; }
+  const d = Math.min(G.devicePixelRatio || 1, 1.6), k = Math.min(1, Math.sqrt((KOHAD[q.nimi].punkte || 1.1e6) / (W * H * d * d))) * d * q.tihe; q.W = W; q.H = H; const w = Math.max(2, Math.round(W * k)), h = Math.max(2, Math.round(H * k)); if (q.c.width !== w || q.c.height !== h) { q.c.width = w; q.c.height = h; }
   const a = katab(q.p, W, H); q.kat = [-a.x / a.s / q.p.width, -a.y / a.s / q.p.height, W / a.s / q.p.width, H / a.s / q.p.height];
 };
 const loo = (p, nimi) => {
   const c = document.createElement('canvas'); c.className = 'tr-avaelu'; const sunni = G.RPG_AVAELU === 1, gl = c.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !sunni }); if (!gl) return null;
   const q = { c, gl, p, nimi, tihe: 1, t: 0, alates: 0, valgus: 0, px: 0, py: 0, vahed: [], nr: 0 }, ei = () => { lopeta(q); return null; };
   const i = gl.getExtension('WEBGL_debug_renderer_info'); if (!sunni && i && /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(i.UNMASKED_RENDERER_WEBGL)))) return ei();
-  const so = (l, s) => { const x = gl.createShader(l); gl.shaderSource(x, s); gl.compileShader(x); return x; }, pr = gl.createProgram(), a = so(gl.VERTEX_SHADER, V), b = so(gl.FRAGMENT_SHADER, F); gl.attachShader(pr, a); gl.attachShader(pr, b); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn('Taevaraud, avaleht: ' + (gl.getShaderInfoLog(b) || gl.getProgramInfoLog(pr) || '')); return ei(); }
-  gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); q.u = {}; for (const n of ['k', 'px', 'par', 'lat', 't', 'hz', 'mk', 'sahv', 'val', 'P', 'T', 'E', 'A']) q.u[n] = gl.getUniformLocation(pr, n);
+  const K = KOHAD[nimi], so = (l, s) => { const x = gl.createShader(l); gl.shaderSource(x, s); gl.compileShader(x); return x; }, pr = gl.createProgram(), a = so(gl.VERTEX_SHADER, V), b = so(gl.FRAGMENT_SHADER, K.F || F); gl.attachShader(pr, a); gl.attachShader(pr, b); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn('Taevaraud, avaleht: ' + (gl.getShaderInfoLog(b) || gl.getProgramInfoLog(pr) || '')); return ei(); }
+  gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); q.u = {}; for (const n of ['k', 'px', 'par', 'lat', 't', 'hz', 'mk', 'sahv', 'val', 'P', 'T', 'E', 'A'].concat(K.u || [])) q.u[n] = gl.getUniformLocation(pr, n);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!q.labi) { loobus = 1; lopeta(q); } }); return q;
 };
 const pane = (q, nr, nimi, pilt) => { const gl = q.gl; gl.activeTexture(gl.TEXTURE0 + nr); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pilt); gl.uniform1i(q.u[nimi], nr); };
 const joonista = (q, nyyd) => {
   const gl = q.gl, u = q.u, K = KOHAD[q.nimi], dt = Math.min(.1, (nyyd - (q.e || nyyd)) / 1000); q.e = nyyd; q.t += dt; q.valgus = Math.max(0, q.valgus - dt * .8); const t = q.t, vaba = Math.min(1, Math.max(0, (nyyd - hiir.t) / 4000 - 1)), sx = (hiir.x * -.018) * (1 - vaba) + Math.sin(t * .13) * .005 * vaba, sy = (hiir.y * -.010) * (1 - vaba) + Math.sin(t * .17 + 1) * .002 * vaba, k = 1 - Math.exp(-dt * 3.2); q.px += (sx - q.px) * k; q.py += (sy - q.py) * k;
-  gl.viewport(0, 0, q.c.width, q.c.height); gl.uniform4fv(u.k, q.kat); gl.uniform2f(u.px, q.p.width, q.p.height); gl.uniform2f(u.par, q.px, q.py); gl.uniform2f(u.lat, K.lat[0], K.lat[1]); gl.uniform1f(u.t, t + 40); gl.uniform1f(u.hz, K.hz); gl.uniform1f(u.mk, K.mk); gl.uniform1f(u.sahv, Math.min(1, t / 1.4)); gl.uniform1f(u.val, q.valgus * q.valgus); gl.drawArrays(gl.TRIANGLES, 0, 3); q.nr++;
+  if (K.vaade) { q.kat = K.vaade(q); K.sea(gl, u, q); } gl.viewport(0, 0, q.c.width, q.c.height); gl.uniform4fv(u.k, q.kat); gl.uniform2f(u.px, q.p.width, q.p.height); gl.uniform2f(u.par, q.px, q.py); if (K.lat) gl.uniform2f(u.lat, K.lat[0], K.lat[1]); gl.uniform1f(u.t, t + 40); gl.uniform1f(u.hz, K.hz || 0); gl.uniform1f(u.mk, K.mk || 1); gl.uniform1f(u.sahv, Math.min(1, t / 1.4)); gl.uniform1f(u.val, q.valgus * q.valgus); gl.drawArrays(gl.TRIANGLES, 0, 3); q.nr++;
 };
 /* Kaadrite vahe ütleb, kas seade jõuab: kui mitte, väheneb kõigepealt punktide arv ja lõpuks jääb pilt paigale */
 const jouab = (q, vahe) => { if (G.RPG_AVAELU === 1 || vahe > 700) return true; q.vahed.push(vahe); if (q.vahed.length < 40) return true; const v = q.vahed.sort((a, b) => a - b)[20]; q.vahed = []; if (v < 30) return true; if (q.tihe > .45) { q.tihe *= .7; moot(q, q.W, q.H); return true; } if (v < 60) return true; loobus = 1; q.c.style.opacity = 0; setTimeout(() => lopeta(q), 700); return false; };
@@ -73,9 +74,9 @@ const kaib = q => { let eel = 0; const samm = nyyd => { if (q.labi) return; if (
 const avaelu = U.avaelu = {
   KOHAD, PILT,
   alusta(kiht, ees, pilt, nimi, o) {
-    if (!KOHAD[nimi] || loobus || vaikne() || (o.M && o.M.lihtne && o.M.lihtne())) return; const { W, H } = o;
-    if (E && E.nimi === nimi && !E.labi) { moot(E, W, H); ees.after(E.c); return; } if (E) lopeta(E);
-    laePilt(nimi).then(([e, t, a]) => { if (!ees.isConnected || loobus) return; if (E && !E.labi) { if (E.nimi === nimi) { moot(E, W, H); ees.after(E.c); } return; } let q = null; try { q = loo(pilt, nimi); if (!q) { loobus = 1; return; } pane(q, 0, 'P', pilt); pane(q, 1, 'T', t); pane(q, 2, 'E', e); pane(q, 3, 'A', a); } catch (x) { loobus = 1; if (q) lopeta(q); return; } E = q; moot(q, W, H); ees.after(q.c); addEventListener('pointermove', kuula, { passive: true }); kaib(q); }, () => { loobus = 1; });
+    if (!KOHAD[nimi] || loobus || vaikne() || (o.M && o.M.lihtne && o.M.lihtne())) return; const { W, H } = o, K = KOHAD[nimi], sama = () => E && !E.labi && E.nimi === nimi && E.p === pilt && ((E.o = o), moot(E, W, H), ees.after(E.c), true);
+    if (sama()) return; if (E) lopeta(E);
+    (K.pildid ? K.pildid() : laePilt(nimi)).then(T => { if (!ees.isConnected || loobus) return; if (E && !E.labi) { sama(); return; } let q = null; try { q = loo(pilt, nimi); if (!q) { loobus = 1; return; } q.o = o; pane(q, 0, 'P', pilt); (K.nimed || ['E', 'T', 'A']).forEach((n, i) => pane(q, i + 1, n, T[i])); } catch (x) { loobus = 1; if (q) lopeta(q); return; } E = q; moot(q, W, H); ees.after(q.c); addEventListener('pointermove', kuula, { passive: true }); kaib(q); }, () => { loobus = 1; });
   },
   koht(pilt, W, H) { const a = katab(pilt, W, H); return (u, v) => [a.x + u * pilt.width * a.s, a.y + v * pilt.height * a.s]; },
   olek: () => (E && !E.labi ? { kaadreid: E.nr, tihe: E.tihe, w: E.c.width, h: E.c.height, nimi: E.nimi, valgus: E.valgus } : null),

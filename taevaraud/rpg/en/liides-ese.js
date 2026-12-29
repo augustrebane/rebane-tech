@@ -5,6 +5,8 @@
 const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {}; U.osad = U.osad || {};
 const TAU = Math.PI * 2, piira = (v, a, b) => (v < a ? a : v > b ? b : v), num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
 
+/* Eseme aste: viiest rombist on täidetud nii mitu, kui hea ese on (harilikul ei ühtegi) */
+U.aste = n => U.h('span.tr-aste', { role: 'img', 'aria-label': 'Rank ' + n + ' of five', style: '--c:' + R.HARULDUS[n].varv }, [1, 2, 3, 4, 5].map(i => U.h('i', { klass: i <= n ? 'on' : '' })));
 U.esenimi = e => (e && R.loot && R.loot.nimi ? R.loot.nimi(e) : (e && e.nimi) || '');
 const PESANIMI = { sorm1: 'left ring', sorm2: 'right ring' };
 /* otsuse märgid: parem, halvem, sama hea */
@@ -28,12 +30,12 @@ U.osad.ese = L => {
   L.kotis = e => !!(m.K && m.K.kott.some(q => q.e === e));
   L.selga = (e, pesa) => { const K = m.K; if (!L.kotis(e) && !Object.values(K.varustus).includes(e)) return false; const r = R.loot.varusta(K, e, pesa); if (!r || !r.ok) { L.heli('ei'); L.teade((r && r.miks) || 'You cannot wear this.', { liik: 'ei' }); return false; } L.uued.delete(e.id); L.eseheli(e); L.muutus(); L.uuendaKott && L.uuendaKott(); return true; };
   L.maha = pesa => { const r = R.loot.votaMaha(m.K, pesa); if (!r || !r.ok) { L.heli('ei'); L.teade((r && r.miks) || 'Not possible.', { liik: 'ei' }); return false; } L.eseheli(r.ese); L.muutus(); L.uuendaKott && L.uuendaKott(); return true; };
-  L.viska = e => { const K = m.K; if (!L.kotis(e)) return false; if (e.lukus) { L.heli('ei'); L.teade('This item is locked.', { liik: 'ei' }); return false; } const q = R.loot.viska ? R.loot.viska(K, e) : (K.kott.splice(K.kott.findIndex(z => z.e === e), 1), e); if (!q) return false; L.uued.delete(e.id); const S = m.S; if (S && S.maha) { const a = Math.random() * TAU; S.maha(q, S.me.x + Math.cos(a) * 1.1, S.me.y + Math.sin(a) * 1.1); } L.heli('riie'); L.salvesta(); L.uuendaKott && L.uuendaKott(); return true; };
+  L.viska = e => { const K = m.K; if (!L.kotis(e)) return false; if (e.lukus) { L.heli('ei'); L.teade('This item is locked.', { liik: 'ei' }); return false; } const q = R.loot.viska ? R.loot.viska(K, e) : (K.kott.splice(K.kott.findIndex(z => z.e === e), 1), e); if (!q) return false; L.uued.delete(e.id); const S = m.S; if (S && S.viska) S.viska(q); L.heli('riie'); L.salvesta(); L.uuendaKott && L.uuendaKott(); return true; };
 
   /* ---------- Kaart ---------- */
   L.tykk = (e, o) => {                                                    // → element. o: { vordlus: 0|1, pesa, silt }
     o = o || {}; const K = m.K, v = U.varv(e), read = R.loot && R.loot.kirjeldus ? R.loot.kirjeldus(e, K) : [{ t: e.nimi, s: 'nimi' }], sees = h('div.tr-kaardisisu', h('div.poolA'), h('div.poolB')), kaart = h('div.tr-kaart.h' + (e.h || 0), { style: '--c:' + v }, sees); let sisu = sees.firstChild; if (o.silt) kaart.append(h('div.tr-silt2', o.silt));
-    const nimi = read.find(q => q.s === 'nimi'), liik = read.find(q => q.s === 'liik'), kuld = read.find(q => q.s === 'kuld'); sisu.append(h('div.tr-kaardipea', h('div.tr-nisk', U.eseEl(e)), h('div', h('h3', nimi ? nimi.t : U.esenimi(e)), liik ? h('p', liik.t) : null)));
+    const nimi = read.find(q => q.s === 'nimi'), liik = read.find(q => q.s === 'liik'), kuld = read.find(q => q.s === 'kuld'); sisu.append(h('div.tr-kaardipea', h('div.tr-nisk', U.eseEl(e)), h('div', h('h3', nimi ? nimi.t : U.esenimi(e)), liik ? h('p', liik.t) : null, U.aste(e.h))));
     if (kuld) sisu.append(h('div.r.kuld', { style: 'color:' + kuld.c }, h('i', { 'aria-hidden': 'true', style: 'display:inline-block;width:.5em;height:.5em;margin-right:.45em;border:2px solid;border-radius:50%' }), kuld.t));      // väike ring on kullatud eseme märk; haruldusvärv jääb samaks
     /* üks suur arv (relval kahju sekundis, rüül kaitse) ja kohe selle kõrval otsus: parem või halvem kui see, mis on seljas */
     const suur = h('div.tr-pearida'), muud = [], tapsem = []; const lisa = (n, t) => suur.append(h('div.tr-suurarv', h('b', n), h('span', t)));

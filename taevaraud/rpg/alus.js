@@ -58,10 +58,11 @@ R.KAHJU = {
   myrk:  { n: 'Mürk',  om: 'mürgikahju', varv: '#a5d95c' },
   hing:  { n: 'Hing',  om: 'hingekahju', varv: '#caa4ff' }
 };
+/* Järjekord on kehvemast paremaks: hall, sinine, lilla, roheline, kuldne, hõõguvpunane. Sama järjekorda näitavad astmemärgid (sildil ja kaardil h rombi), seega ei pea seda ainult värvist aru saama. */
 R.HARULDUS = [
   { n: 'Harilik',   varv: '#cfc9bb' },
   { n: 'Kirjatud',  varv: '#79aefc' },
-  { n: 'Vägev',     varv: '#ffdc6b' },
+  { n: 'Vägev',     varv: '#c79cf7' },
   { n: 'Pärand',    varv: '#66d58f' },
   { n: 'Nimega',    varv: '#eda544' },
   { n: 'Taevaraud', varv: '#ff7354' }
