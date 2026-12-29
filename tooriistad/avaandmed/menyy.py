@@ -135,6 +135,8 @@ if s != vana:
     open(tee, 'w', encoding='utf-8').write(s)
     print('uuendatud esilehe ikoonid')
 
+# Pikad sõnad võivad kitsas telefonis poolituda; inglise vaste on sõnastikus sama kujuga
+POOLITUS = {n: n.replace(a, a + '&shy;') for n, a in (('Nakkushaigused', 'Nakkus'), ('Sünnitushaiglad', 'Sünnitus'), ('Puugihaigused', 'Puugi'), ('Operatsioonid', 'Operat'), ('Kooliõpilaste uni', 'Kooli'), ('Vabadussõda', 'Vabadus'))}
 KEEL = '<a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>'
 for k, nimi, _ in LEHED:
     tee = os.path.join(SIIN, k, 'index.html')
@@ -142,7 +144,7 @@ for k, nimi, _ in LEHED:
         print('puudub', k)
         continue
     s = vana = open(tee, encoding='utf-8').read()
-    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in (KORD[x] for x in SEOTUD[k])) + KOIK
+    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{POOLITUS.get(n, n)}</a>' for a, n, p in (KORD[x] for x in SEOTUD[k])) + KOIK
     s = re.sub(r'(<nav class="teised"[^>]*><h2>[^<]*</h2><div>).*?(</div>)', lambda m: m[1] + teised + m[2], s, flags=re.S)
     s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
     if s != vana:
@@ -158,6 +160,15 @@ s = re.sub(r'^const SIIA_MARK = .*$', lambda m: 'const SIIA_MARK = { ' + ', '.jo
 if s != vana:
     open(tee, 'w', encoding='utf-8').write(s)
     print('uuendatud kaart.js märgid', len(nupud))
+
+# Kodu ümbruse teemad: samad kahetoonilised ikoonid mis esilehel
+tee = os.path.join(SIIN, 'kodu/leht.js')
+s = vana = open(tee, encoding='utf-8').read()
+JAOD = {'ulevaade': 'koik', 'maja': 'majad', 'transport': 'bussiga', 'poed': 'pood', 'lapsed': 'laps', 'teenused': 'teenused', 'vaba': 'sport', 'turva': 'lukk', 'tulevik': 'tulevik'}
+s = re.sub(r'^const JAOMARK = .*$', lambda m: 'const JAOMARK = { ' + ', '.join(f"{k}: '{(IKOONID | MUUD_IKOONID)[v]}'" for k, v in JAOD.items()) + ' };', s, flags=re.M)
+if s != vana:
+    open(tee, 'w', encoding='utf-8').write(s)
+    print('uuendatud kodu teemade märgid')
 
 # sitemap.xml: iga lehe viimase muutmise päev. Andmefailid ei loe, muidu muutuks kuupäev iga päev ka siis, kui leht on sama
 import datetime, subprocess
@@ -177,6 +188,31 @@ s = re.sub(r'<loc>https://rebane\.tech/([^<]*)</loc>(?:<lastmod>[^<]*</lastmod>)
 if s != vana:
     open(kaart, 'w', encoding='utf-8').write(s)
     print('uuendatud sitemap.xml')
+
+# llms.txt: lehe lühike ülevaade tehisaru teenustele, pealkirjad ja kirjeldused tulevad lehtedelt endilt
+import html
+
+
+def ulevaade(tee):
+    t = open(os.path.join(JUUR, tee, 'index.html'), encoding='utf-8').read()
+    nimi, kirjeldus = (html.unescape(re.search(m, t)[1]).strip() for m in (r'<title>([^<]*)</title>', r'<meta name="description" content="([^"]*)"'))
+    return f"- [{nimi.split(' | ')[0]}](https://rebane.tech/{tee}): {kirjeldus}"
+
+
+muud = [t for t in re.findall(r'<loc>https://rebane\.tech/([^<]*)</loc>', open(kaart, encoding='utf-8').read()) if t and not t.endswith('en.html') and not t.startswith('eestiavaandmed/') and 'noindex' not in open(os.path.join(JUUR, t, 'index.html'), encoding='utf-8').read()]
+s = f"""# rebane.tech
+
+> Eesti avaandmed kaartidena ja lihtsas keeles: kirjuta aadress ja näed, mis selle ümber on. Lisaks mäng Taevaraud ja teised väikesed projektid. Lehe teeb August Rebane.
+
+Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaandmetest; allikas ja kuupäev on kirjas igal lehel. Sama leht inglise keeles on aadressil, mille lõpus on en.html.
+
+## Eesti avaandmed
+
+""" + '\n'.join([ulevaade('eestiavaandmed/'), *(ulevaade(f'eestiavaandmed/{k}/') for k, _, _ in LEHED)]) + '\n\n## Muu\n\n' + '\n'.join(ulevaade(t) for t in muud) + '\n'
+tee = os.path.join(JUUR, 'llms.txt')
+if not os.path.exists(tee) or open(tee, encoding='utf-8').read() != s:
+    open(tee, 'w', encoding='utf-8').write(s)
+    print('uuendatud llms.txt')
 
 # Halduse SEO graafikud: iga lehe märk samast nimekirjast
 MUUD = {'avaleht': '<path d="M4 4l5 4h6l5-4v9l-8 8-8-8z"/>', 'avaandmed': MUUD_IKOONID['koik'], 'taevaraud': '<path d="M12 2l2.600 6.600L21 9l-5 4.500L17.500 21 12 17l-5.500 4L8 13.500 3 9l6.400-.400z"/>', 'muu': '<path fill-rule="evenodd" d="M6 3h9l4 4v14H6zM9 11h7v2H9zm0 4h7v2H9z"/>'}

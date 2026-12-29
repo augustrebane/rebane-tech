@@ -44,7 +44,7 @@ const IKOON = {
   parand: '<path d="M4.3 5.7 5.9 4.1 12 10.2l6.1-6.1 1.6 1.6-6 6h-3.4zM9.7 13h4.6l2.2 9h-9z"/>', suplus: '<path d="M2 13.5c2.5 0 2.5-1.5 5-1.5s2.5 1.5 5 1.5 2.5-1.5 5-1.5 2.5 1.5 5 1.5v3c-2.5 0-2.5-1.5-5-1.5s-2.5 1.5-5 1.5S9.5 15 7 15s-2.5 1.5-5 1.5zM2 8c2.5 0 2.5-1.5 5-1.5S9.5 8 12 8s2.5-1.5 5-1.5S19.5 8 22 8v3c-2.5 0-2.5-1.5-5-1.5S14.5 11 12 11 9.5 9.5 7 9.5 4.5 11 2 11z"/>',
 };
 /** Fakt lehel sama märgiga, mis on kaardil. */
-const fakt = (ikoon, varv, arv, tekst, klass = '') => `<div class="fakt ikooniga"><i style="background:${varv}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[ikoon]}</svg></i><div><b class="${klass}">${arv}</b><p>${tekst}</p></div></div>`;
+const fakt = (ikoon, varv, arv, tekst, klass = '') => `<div class="fakt ikooniga"><i style="--v:${varv}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[ikoon]}</svg></i><div><b class="${klass}">${arv}</b><p>${tekst}</p></div></div>`;
 /** Tilgakujuline märk nagu KäpaKohtingus. */
 function mark(m, x, y, { ikoon, varv, nimi, valitud, vajuta }) {
   const el = document.createElement(vajuta ? 'button' : 'div'); el.className = 'mark' + (valitud ? ' valitud' : ''); el.style.setProperty('--v', varv);
