@@ -84,7 +84,8 @@ function maali(u) {
 function silt(i, u) {
   const k = K[i], a = D.ov[i], b = arv(Y, V(Y)[i]), d = TEEMA[X].n + ': ' + arv(X, V(X)[i]), r = vahel(4, k.r, u);
   if (u > .5) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(k.px, k.py, k.r + 3, 0, 7); c.stroke(); }
-  c.font = '800 16px Bricolage, sans-serif'; const wa = c.measureText(a).width + 8, w1 = wa + c.measureText(b).width; c.font = '600 14px Bricolage, sans-serif'; const w = Math.min(W - 8, Math.max(w1, c.measureText(d).width) + 30), x = piir(4, W - w - 4, k.px - w / 2), y = k.py - r - 66 < 4 ? Math.min(H - 58, k.py + r + 12) : k.py - r - 66;
+  c.font = '800 16px Bricolage, sans-serif'; const wa = c.measureText(a).width + 8, w1 = wa + c.measureText(b).width; c.font = '600 14px Bricolage, sans-serif'; const w = Math.min(W - 8, Math.max(w1, c.measureText(d).width) + 30), x = piir(4, W - w - 4, k.px - w / 2),
+    peal = k.py - r - 66, all = Math.min(H - 58, k.py + r + 12), katab = y => K.reduce((s, q) => s + (q !== k && q.on && q.px + q.r > x && q.px - q.r < x + w && q.py + q.r > y && q.py - q.r < y + 54 ? q.r : 0), 0), y = peal < 4 || u > .5 && katab(all) < katab(peal) ? all : peal; // joonisel sinna, kus silt katab vähem ringe
   c.fillStyle = 'rgba(10,14,44,.95)'; c.beginPath(); c.roundRect(x, y, w, 54, 16); c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.stroke();
   kiri(a, x + 15, y + 18, 'left', 800, 16, '#fff'); kiri(b, x + 15 + wa, y + 18, 'left', 800, 16, '#ffb37f'); kiri(d, x + 15, y + 38, 'left', 600, 14, '#c3cdea');
 }
