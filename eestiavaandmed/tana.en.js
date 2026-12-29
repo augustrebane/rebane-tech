@@ -34,7 +34,7 @@ const Tana = (() => {
   }
   /** Näitab osa siis, kui koht on valitud. `oma`: kas see on inimese enda aadress või mujalt valitud koht. */
   function naita(k, oma) {
-    const e = $('tana'); e.hidden = !k; viimane = k && [k, oma]; if (!k) { koht = null; nr++; return; } $('r-tana').textContent = oma ? 'Today at your home' : 'Today in this place'; $('t-paev').textContent = new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Tallinn', weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+    const e = $('tana'); e.hidden = !k; viimane = k && [k, oma]; if (!k) { koht = null; nr++; return; } $('r-tana').textContent = oma ? 'Today at your home' : 'Today in this place'; $('t-paev').textContent = new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/Tallinn', weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()) + (k.umbes ? `. The location is approximate, off by up to ${vm(k.umbes)}. Type your address for an exact answer.` : '');
     const v = k.x + '|' + k.y; const veerand = Math.floor(Date.now() / 9e5); if (v === koht && veerand === tehtud) return; // elektri hind muutub iga veerandtunni järel
      const n = ++nr; if (v !== koht) for (const x of e.querySelectorAll('.tanased a')) { x.classList.add('ootab'); x.querySelector('b').textContent = '…'; x.querySelector('p').innerHTML = '<span>Loading …</span>'; }
     koht = v; tehtud = veerand; elekter(n); taevas(n, k);

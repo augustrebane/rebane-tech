@@ -5,7 +5,7 @@
   arst      Tervise ja Heaolu Infosüsteemide Keskus, perearstide nimistute vastuvõtukohad
   pakk      Omniva, Smartposti ja Venipaki (ka uDrop) pakiautomaatide nimekirjad
   lasteaed  OpenStreetMapi lasteaed, mille kinnitab EHIS (sama koht) või ehitisregister (hoone on lasteaed)
-  kool      EHISe päevase õppega põhikool, mille aadressi lähedal on ehitisregistri järgi õppehoone
+  kool      EHISe päevase õppega põhikool, välja arvatud need, mille aadress on korter
   gymnaasium  sama, aga kool õpetab ainult 10.–12. klassi (näiteks riigigümnaasium)
   raamat, kultuur  Maa- ja Ruumiameti huvipunktid, ainult viimase pooleteise aasta jooksul üle vaadatud kirjed
   sport     Eesti spordiregister, ainult eelmisel või sel aastal uuendatud kirjed; Tartus lisaks linna avalikud spordiväljakud
@@ -202,7 +202,7 @@ def ehis():
         a = o.find('juriidilineAadress')
         if o.findtext('staatus') == 'Registreeritud' and a is not None:
             t = lambda k: a.findtext(k) or ''; xy = (float(t('koordinaatY')), float(t('koordinaatX'))) if t('koordinaatX') else o.findtext('tyyp') == 'põhikool või gümnaasium' and geo(', '.join(filter(None, (t('aadress'), t('asukoht'), t('kov'), t('maakond')))))
-            if xy: yield o.findtext('nimetus').strip(), o.findtext('tyyp'), round(xy[0]), round(xy[1]), kooliliik(o)
+            if xy: yield o.findtext('nimetus').strip(), o.findtext('tyyp'), round(xy[0]), round(xy[1]), kooliliik(o), t('aadress')
 
 
 def onOppehoone(x, y):
@@ -215,8 +215,9 @@ def onOppehoone(x, y):
 
 
 def kool(liik='p'):
+    """Kool tegutseb ka mõisas või ärimajas, mis õppehoonena kirjas ei ole. Välja jääb ainult kool, mille aadress on korter: seal on asutaja kodu, mitte kool."""
     H = oppehooned(); K = [k for k in ehis() if k[1] == 'põhikool või gümnaasium' and k[4] == liik]
-    with ThreadPoolExecutor(4) as P: ok = list(P.map(lambda k: min(kaugus(k[2], k[3], h[0]) for h in H) <= 150 or onOppehoone(k[2], k[3]), K))
+    with ThreadPoolExecutor(4) as P: ok = list(P.map(lambda k: min(kaugus(k[2], k[3], h[0]) for h in H) <= 150 or onOppehoone(k[2], k[3]) or bool(re.search(r'\d', k[5]) and not re.search(r'\d\w*-\d+$', k[5].strip())), K))
     print('koole', len(K), 'kinnitamata', sum(not v for v in ok), [k[0] for k, v in zip(K, ok) if not v]); return [(k[2], k[3], k[0].replace("''", '').strip()) for k, v in zip(K, ok) if v]
 
 

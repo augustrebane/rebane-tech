@@ -133,6 +133,8 @@ const meeles = { v(k) { try { return localStorage.getItem(k); } catch { return '
 let leiaMind = () => {};
 /** Kui eelmisel kaardil valiti koht, alustab ka see leht sealt. `naita(k)` annab `false`, kui sellel lehel seda kohta ei ole. */
 let meenus = false, minuKoht = false;
+/** Sellest suurema eksimusega (meetrites) asukoht on umbkaudne: telefon andis ainult ligikaudse koha. Leht saab eksimuse väljaga `umbes`. */
+const UMBES = 300;
 /** Hoiab lehe algvaate meeles ja annab funktsiooni, mis toob selle tagasi. */
 const algvaade = () => { const P = ['pealkiri', 'alapealkiri'].map(i => [$(i), $(i).textContent]), html = $('info').innerHTML; return m => { for (const [e, t] of P) e.textContent = t; delete leht.dataset.olek; $('info').innerHTML = html; document.querySelector('.sisu').scrollTop = 0; m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); }; };
 const meenuta = naita => { try { if (sessionStorage.getItem('algusesse')) return sessionStorage.removeItem('algusesse'); } catch { /* salvestus keelatud */ } const k = location.hash.length < 2 && !$('otsi')?.kiire && valitudKoht(); if (k && naita(k) !== false) meenus = true; };
@@ -145,7 +147,7 @@ function alusta(asukoht, onKaart) {
     navigator.geolocation.getCurrentPosition(async p => {
       const m = await onKaart; ootel = false; otsib(false); meeles.sea('kaart-asukoht', '1'); if (ise && tegutseb) return;
       const c = [p.coords.longitude, p.coords.latitude]; if (m) { tapp?.remove(); const d = document.createElement('div'); d.className = 'mina'; tapp = new maplibregl.Marker({ element: d }).setLngLat(c).addTo(m); }
-      minuKoht = true; asukoht(...c); if (p.coords.accuracy > 300) setTimeout(() => teade(`The location is approximate, off by up to ${vm(p.coords.accuracy)}. Type an address for a better result.`, 8000), 2500);
+      minuKoht = p.coords.accuracy > UMBES ? Math.round(p.coords.accuracy) : true; asukoht(...c); if (p.coords.accuracy > UMBES) setTimeout(() => document.querySelector('.umbkaudne') || teade(`The location is approximate, off by up to ${vm(p.coords.accuracy)}. Type an address for a better result.`, 8000), 2500);
     }, e => { ootel = false; otsib(false); if (e.code === 1) meeles.sea('kaart-asukoht'); if (!ise) teade(e.code === 1 ? 'Location is blocked in the browser. Type an address in the search box.' : 'Could not find your location. Type an address in the search box.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   };
   if (meenus || location.hash.length > 1) return;
@@ -211,7 +213,7 @@ let kohaNr = 0;
 /** Kaardile vajutamine ja „Minu asukoht" kõigil kaartidel: ütleb, et otsib, ja annab leitud koha edasi. */
 async function kaardilt(lon, lat, vali) {
   const nr = ++kohaNr, minu = minuKoht; minuKoht = false; teade('Looking up the address …', 15000); let k; try { k = await kohal(lon, lat); } catch { if (nr === kohaNr) teade('Address search is not responding. Please try again soon.'); return; }
-  if (nr !== kohaNr) return; if (!k) return teade('This place is outside Estonia.'); vaikus(); leheKoht(1); jataKoht(minu ? null : k); onKoht(k); vali(k); // enne kõrgus, siis kaart: vaade arvestab lehe uut kõrgust
+  if (nr !== kohaNr) return; if (!k) return teade('This place is outside Estonia.'); if (minu > 1) k.umbes = minu; vaikus(); leheKoht(1); jataKoht(minu ? null : k); onKoht(k); vali(k); // enne kõrgus, siis kaart: vaade arvestab lehe uut kõrgust
 }
 /** Vajutatud punkt kaardil; sõrmele jääb rohkem ruumi kui hiirele. */
 const sormega = matchMedia('(pointer: coarse)');
