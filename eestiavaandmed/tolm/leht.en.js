@@ -1,0 +1,43 @@
+// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
+// Õietolm viies linnas päeva kaupa: õhumudeli Copernicus arvutus. Fail tolm.json tuleb hooajal iga päev (tooriistad/avaandmed/tervishoid.py)
+let D, ALGUS, N, TANA, linn = 'Tartu', d, riba, L;
+// [nimi, kelle õietolm, värv, millest alates on seda keskmiselt, millest alates palju]; piirid on riigi õietolmuseire omad
+const TAIM = [['Alder', 'alder', '#ffb86b', 10, 100], ['Birch', 'birch', '#ffe27a', 10, 100], ['Grasses', 'grass', '#a9e88a', 10, 30], ['Mugwort', 'mugwort', '#d6b4ff', 10, 30]], HOOAEG = 290;
+const KUUL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October'], KUUD = [['Feb', 17], ['Apr', 76], ['Jun', 137], ['Aug', 198], ['Oct', 259]], kuupaev = i => new Date(ALGUS + i * 864e5), sona = i => { const q = kuupaev(i); return `${q.getUTCDate()} ${KUUL[q.getUTCMonth()]}`; };
+const hulk = (v, k) => v < 1 ? 'none' : v < TAIM[k][3] ? 'low' : v < TAIM[k][4] ? 'medium' : 'high', nyyd = () => D[linn].map(V => V[d]), suurim = V => V.indexOf(Math.max(...V));
+function read() {
+  const V = nyyd(), x = i => (i / (HOOAEG - 1) * 260).toFixed(1);
+  return `<ul class="lained">${D[linn].map((Q, k) => { const mx = Math.max(...Q, 1), v = V[k]; return `<li><span><b>${TAIM[k][0]}</b>${v < 1 ? '' : `${nf(v)} grains, `}${hulk(v, k)}</span><svg viewBox="0 0 260 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30${Q.map((v, j) => `L${x(j)} ${(30 - Math.sqrt(v / mx) * 28).toFixed(1)}`).join('')}V30Z" fill="${TAIM[k][2]}"/><path class="nyyd" d="M${x(d)} 0V30" vector-effect="non-scaling-stroke"/></svg></li>`; }).join('')}</ul>`;
+}
+function naita() {
+  const V = nyyd(), i = suurim(V), v = V[i], aasta = kuupaev(0).getUTCFullYear(); $('pealkiri').textContent = v < 1 ? d === TANA ? 'No pollen in the air today' : `No pollen ${d > TANA && TANA >= 0 ? 'expected ' : ''}on ${sona(d)}` : d === TANA ? `Today ${TAIM[i][1]} pollen is highest` : d > TANA && TANA >= 0 ? `On ${sona(d)}, ${TAIM[i][1]} pollen will be highest` : `On ${sona(d)}, ${TAIM[i][1]} pollen was highest`;
+  $('alapealkiri').textContent = `${v < 1 ? '' : `${nf(v)} grains per cubic metre of air, daily average. `}${linn}, ${aasta}.`;
+  sisuks(`${valik('l', Object.keys(D).map(k => [k, k]), linn, 'Town')}<h2>Pollen on ${sona(d)}</h2>${read()}<p class="mut">The waves show when each plant’s pollen is highest.</p>`); L?.nimi(`Alder, birch, grass and mugwort on ${sona(d)}. ${TAIM.map((q, k) => `${q[0]}: ${hulk(V[k], k)}`).join(', ')}.`); L?.uuesti();
+}
+/** Puu tüvi, oksad ja võra. `leh`: kui palju lehti on (0–1). */
+function puu(x, y, h, tyvi, oks, v, leh, tuul, kask) {
+  c.save(); c.translate(x, y); c.rotate(tuul); c.strokeStyle = tyvi; c.lineCap = 'round'; c.lineWidth = h * .055; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(h * .02, -h * .5, 0, -h * .9); c.stroke(); if (kask) { c.strokeStyle = '#3b3b44'; c.lineWidth = h * .012; for (let i = 1; i < 8; i++) { c.beginPath(); c.moveTo(-h * .024 * (i % 2 ? 1 : -.2), -h * i * .1); c.lineTo(h * .024 * (i % 2 ? .2 : 1), -h * i * .1); c.stroke(); } }
+  c.strokeStyle = oks; c.lineWidth = h * .014; for (let i = 0; i < 9; i++) { const yy = -h * (.3 + i * .068), q = i % 2 ? 1 : -1, l = h * (.3 - i * .02); c.beginPath(); c.moveTo(0, yy); c.quadraticCurveTo(q * l * .6, yy - l * .35, q * l, yy - l * (kask ? .05 : .4)); c.stroke(); }
+  const VORA = kask ? [[0, -.93, .13], [-.15, -.78, .15], [.15, -.75, .15], [0, -.68, .18], [-.23, -.56, .13], [.23, -.53, .13], [0, -.5, .17], [-.24, -.38, .09], [.25, -.36, .09]] : [[0, -.94, .15], [-.14, -.82, .17], [.15, -.8, .17], [0, -.7, .2], [-.24, -.62, .16], [.25, -.6, .16], [-.08, -.52, .17], [.12, -.5, .16]];
+  if (leh > .02) { c.globalAlpha = .94 * Math.min(1, leh * 1.2); for (const [dx, dy, q] of VORA) { c.fillStyle = segu(v, dx > 0 ? '#ffffff' : '#1d3a2a', dx > 0 ? .1 : .14); c.beginPath(); c.arc(dx * h, dy * h, q * h * (.12 + .88 * leh), 0, 7); c.fill(); } c.globalAlpha = 1; } c.restore();
+}
+function urvad(x, y, h, v, a) { if (a < .03) return; c.fillStyle = v; c.globalAlpha = a; for (let i = 0; i < 9; i++) { const yy = -h * (.3 + i * .068), q = i % 2 ? 1 : -1, l = h * (.3 - i * .02); for (const f of [1, .72, .45]) { c.beginPath(); c.ellipse(x + q * l * f, y + yy - l * (f === 1 ? .2 : .18) + h * .03, h * .009, h * .034, 0, 0, 7); c.fill(); } } c.globalAlpha = 1; }
+function joonista(t) {
+  const u = D ? d : 115, m = MOB(), r = vaba(), osa = (a, b) => piir(0, 1, (u - a) / b), k = osa(60, 60), s = osa(200, 70), lumi = 1 - osa(23, 25), yM = m ? r.y + r.h * .8 : H * .74, G = c.createLinearGradient(0, 0, 0, yM); G.addColorStop(0, segu('#35518f', '#2f7fc4', k)); G.addColorStop(1, segu(segu('#b9c6da', '#bfe3f2', k), '#f0d9b0', s)); c.fillStyle = G; c.fillRect(0, 0, W, H);
+  const px = r.x + r.w * .86, py = r.y + (m ? 26 : 90); hele(px, py, m ? 60 : 150, '#fff3c4', .9); c.fillStyle = '#fff6d6'; c.beginPath(); c.arc(px, py, m ? 15 : 36, 0, 7); c.fill();
+  const maa = segu(segu(segu('#8a7a52', '#5f9a46', k), '#b39a4a', s), '#eef3f8', lumi), kunk = (y, a, f, v) => { c.fillStyle = v; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, y + Math.sin(x / f + a) * (m ? 7 : 16)); c.lineTo(W + 20, H); c.fill(); }; kunk(yM - (m ? 16 : 46), 1, m ? 90 : 260, segu(maa, '#7fa8b8', .42)); kunk(yM, 3, m ? 120 : 340, maa);
+  const leht2 = segu(segu('#7d6a4a', '#6fae4e', osa(88, 25)), '#c9a03e', osa(235, 35)), leh = osa(88, 25) * (1 - osa(265, 24) * .6), B = Math.min(r.w, (m ? 1.25 : 1.05) * r.h), h = m ? r.h * .66 : B * .62, X = (m ? [.17, .46, .72, .9] : [.2, .47, .71, .9]).map(q => r.x + q * r.w), tuul = Math.sin(t / 1400) * .008;
+  puu(X[0], yM + 4, h * .86, '#4d3f38', '#5b4a40', segu(leht2, '#2f6b3f', .35), leh, tuul); puu(X[1], yM + (m ? 8 : 20), h * 1.02, '#f1efe9', '#8d7f78', leht2, leh, tuul, 1); urvad(X[0], yM, h * .86, '#c98a3c', piir(0, 1, 1 - Math.abs(u - 68) / 45)); urvad(X[1], yM, h * 1.02, '#e3c14e', piir(0, 1, 1 - Math.abs(u - 108) / 38));
+  const rohi = (x, w, n, h1, v, tipp) => { for (let i = 0; i < n; i++) { const a = i * .61803 % 1, b = i * .754877 % 1, xx = x + (a - .5) * w, hh = h1 * (.6 + .4 * b), q = (b - .5) * hh * .35 + Math.sin(t / 900 + i) * hh * .03; c.strokeStyle = segu(v, '#23402b', b * .35); c.lineWidth = Math.max(1.2, h * .007); c.beginPath(); c.moveTo(xx, yM + (m ? 10 : 24)); c.quadraticCurveTo(xx, yM - hh * .4, xx + q, yM - hh); c.stroke(); if (tipp) tipp(xx + q, yM - hh); } };
+  rohi(X[2], r.w * .22, m ? 20 : 34, h * .42 * piir(.12, 1, (u - 95) / 50) * (1 - lumi), segu('#6fae4e', '#d3b65c', osa(190, 50)), u > 125 && ((x, y) => { c.fillStyle = '#d9c787'; c.beginPath(); c.ellipse(x, y, h * .009, h * .045, .2, 0, 7); c.fill(); }));
+  rohi(X[3], r.w * (m ? .12 : .13), m ? 10 : 14, h * .5 * piir(.05, 1, (u - 105) / 75) * (1 - lumi), segu('#6d9a6a', '#8d7a5a', osa(240, 35)), u > 150 && ((x, y) => { c.fillStyle = '#c9b6da'; for (let j = 0; j < 5; j++) { c.beginPath(); c.arc(x + (j % 2 ? 1 : -1) * h * .014, y + j * h * .032, h * .012, 0, 7); c.fill(); } }));
+  if (D) nyyd().forEach((v, k) => { if (v < 1) return; const n = Math.min(m ? 60 : 110, Math.round(Math.sqrt(v) * 4.4)), y0 = yM - h * [.62, .66, .36, .42][k]; c.fillStyle = TAIM[k][2]; for (let i = 0; i < n; i++) { const [a, q, z] = TERAD[i + k * 110], f = ((rahulik.matches ? .5 : t / 7000) * (.6 + z * .6) + a) % 1; c.globalAlpha = Math.min(1, Math.sin(f * Math.PI) * 1.5) * .95; c.beginPath(); c.arc(X[k] + (q - .5) * r.w * .24 + f * r.w * .16 - r.w * .06, y0 - f * h * (k > 1 ? .55 : .3) + (z - .5) * h * .62 + Math.sin(f * 9 + i) * 6, (m ? 1.5 : 2.6) + z * 1.5, 0, 7); c.fill(); } c.globalAlpha = 1; });
+  TAIM.forEach(([n], k) => silt(n, X[k], yM + (m ? 26 : 64), { k: m ? 13 : 19, p: 800, s: 'rgba(22,42,34,.8)' }));
+}
+(async () => {
+  $('info').innerHTML = '<p class="ootab">Loading pollen data …</p>'; let a; try { a = await andmed('tolm'); } catch (e) { return viga($('info'), e); }
+  D = Object.fromEntries(a.read.map(([n, ...V]) => [n, V])); ALGUS = Date.parse(a.algus); N = D.Tartu[0].length; TANA = Math.floor((Date.now() + 72e5 - ALGUS) / 864e5); if (TANA >= N) TANA = -1;
+  // Hooajal algab leht tänasest päevast, muul ajal päevast, mil õhus oli kõige rohkem kase õietolmu
+  d = TANA >= 0 ? TANA : suurim(D.Tartu[1]); L = lava(joonista); riba = ajariba({ min: 0, max: N - 1, v: d, puhkab: TANA >= 0 ? TANA : N - 1, nimi: 'Date', tekst: sona, margid: KUUD.filter(([, i]) => i < N).map(([t, i]) => [i, t]), mangi: 26, muutus: v => { d = v; naita(); } }); naita();
+  $('info').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { linn = b.dataset.l; naita(); } };
+})();

@@ -3,18 +3,33 @@
 /** Maakondade nimed sellisena, nagu neid lehel näidatakse. */
 const MAAKOND = { Harju: 'Harju County', Hiiu: 'Hiiu County', 'Ida-Viru': 'Ida-Viru County', 'Jõgeva': 'Jõgeva County', 'Järva': 'Järva County', 'Lääne': 'Lääne County', 'Lääne-Viru': 'Lääne-Viru County', 'Põlva': 'Põlva County', 'Pärnu': 'Pärnu County', Rapla: 'Rapla County', Saare: 'Saare County', Tartu: 'Tartu County', Valga: 'Valga County', Viljandi: 'Viljandi County', 'Võru': 'Võru County' };
 const komaga = v => nf(Math.round(v * 10) / 10, 1);
-/** Tulp iga aasta kohta. Sõrme või hiirega üle libistades näitab rida graafiku kohal selle aasta arvu. `loe(v)`: arv koos ühikuga; `esile`: aasta, mis on alguses valitud. */
-function aastagraaf(el, { algus, V, nimi, loe, esile = algus + V.length - 1, vali }) {
-  const mx = Math.max(...V, 1), n = V.length, w = 320 / n, a1 = algus + n - 1, svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), rida = i => `<b>${algus + i}</b> ${V[i] === null ? 'no data' : loe(V[i])}`;
+/** Tulp iga aasta kohta. Sõrme või hiirega üle libistades näitab rida graafiku kohal selle aasta arvu. `loe(v)`: arv koos ühikuga; `esile`: aasta, mis on alguses valitud; `samm`: mitu aastat on kahe tulba vahel; `sildid`: aastate asemel oma nimed, siis on `esile` tulba number. */
+function aastagraaf(el, { algus = 0, V, nimi, loe, samm = 1, sildid, esile = algus + (V.length - 1) * samm, vali }) {
+  const mx = Math.max(...V, 1), n = V.length, w = 320 / n, on = Math.round((esile - algus) / samm), aeg = i => sildid ? sildid[i] : algus + i * samm, arv = i => V[i] === null ? 'no data' : loe(V[i]), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 320 98'); svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', nimi);
-  svg.innerHTML = V.map((v, i) => { const h = v ? Math.max(2, v / mx * 78) : 0; return `<g tabindex="${algus + i === esile ? 0 : -1}" role="img" aria-label="${algus + i}: ${V[i] === null ? 'no data' : loe(V[i])}" data-i="${i}"><rect class="pind" x="${i * w}" y="0" width="${w}" height="80"/><rect class="tulp" x="${i * w + w * .13}" y="${80 - h}" width="${w * .74}" height="${h}" rx="${Math.min(2.5, w * .3)}"/></g>`; }).join('') + `<text x="0" y="95">${algus}</text><text x="320" y="95" text-anchor="end">${a1}</text>`;
-  const loeb = document.createElement('p'); loeb.className = 'loeb'; const naita = i => { loeb.innerHTML = rida(i); for (const g of svg.querySelectorAll('g')) g.classList.toggle('sees', +g.dataset.i === i); };
-  el.classList.add('aastagraaf'); el.replaceChildren(loeb, svg); naita(esile - algus); libista(svg, g => naita(g ? +g.dataset.i : esile - algus)); if (vali) svg.addEventListener('click', e => { const g = e.target.closest('g'); if (g) vali(algus + +g.dataset.i); });
+  svg.innerHTML = V.map((v, i) => { const h = v ? Math.max(2, v / mx * 78) : 0; return `<g tabindex="${i === on ? 0 : -1}" role="img" aria-label="${aeg(i)}: ${arv(i)}" data-i="${i}"><rect class="pind" x="${i * w}" y="0" width="${w}" height="80"/><rect class="tulp" x="${i * w + w * .13}" y="${80 - h}" width="${w * .74}" height="${h}" rx="${Math.min(2.5, w * .3)}"/></g>`; }).join('') + `<text x="0" y="95">${aeg(0)}</text><text x="320" y="95" text-anchor="end">${aeg(n - 1)}</text>`;
+  const loeb = document.createElement('p'); loeb.className = 'loeb'; const naita = i => { loeb.innerHTML = `<b>${aeg(i)}</b> ${arv(i)}`; for (const g of svg.querySelectorAll('g')) g.classList.toggle('sees', +g.dataset.i === i); };
+  el.classList.add('aastagraaf'); el.replaceChildren(loeb, svg); naita(on); libista(svg, g => naita(g ? +g.dataset.i : on)); if (vali) svg.addEventListener('click', e => { const g = e.target.closest('g'); if (g) vali(algus + +g.dataset.i * samm); });
 }
 /** Vajutatavad read tulbaga: [väärtus, nimi, tekst, tunnus]. */
 const tulbaread = (L, voti, on) => { const mx = Math.max(...L.map(r => r[0])) || 1; return `<ul class="maakonnad jaamad tervisread">${L.map(([v, n, t, i]) => `<li><button type="button" data-${voti}="${i}"${on === undefined ? '' : ` aria-pressed="${on === i}"`}><span>${n}</span><i style="--p:${v / mx * 100}%"></i><b>${t}</b></button></li>`).join('')}</ul>`; };
 /** Faktid ridadena: [nimi, väärtus]. */
 const faktid = L => `<ul class="faktid">${L.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`;
+/** Samad read tulbaga, aga ilma nuputa: [väärtus, nimi, tekst, kas esile tõsta]. */
+const seisuread = L => { const mx = Math.max(...L.map(r => r[0])) || 1; return `<ul class="maakonnad jaamad tervisread seisab">${L.map(([v, n, t, on]) => `<li${on ? ' class="on"' : ''}><span>${n}</span><i style="--p:${v / mx * 100}%"></i><b>${t}</b></li>`).join('')}</ul>`; };
+/** Valikunupud ühes rühmas: [tunnus, tekst]. Tunnus on nupu küljes `data-<voti>`. */
+const valik = (voti, L, on, nimi, tihe) => `<div class="kiibid${tihe ? ' tihe' : ''}" role="group" aria-label="${nimi}">${L.map(([k, t]) => `<button type="button" data-${voti}="${k}" aria-pressed="${String(k) === String(on)}">${t}</button>`).join('')}</div>`;
+/** Uus sisu paneelis nii, et vajutatud nupp jääb klaviatuuri jaoks valituks. */
+function sisuks(html) { const f = document.activeElement, d = f?.closest?.('#info') && Object.entries(f.dataset)[0]; $('info').innerHTML = html; if (d) $('info').querySelector(`[data-${d[0]}="${d[1]}"]`)?.focus({ preventScroll: true }); }
+
+/* ---- Joonised, kus on palju ühesuguseid kujusid ---- */
+/** Arvud 0 … n-1 segamini, iga kord ühes ja samas järjekorras. */
+const segamini = n => { const a = [...Array(n).keys()]; let s = 7; for (let i = n - 1; i > 0; i--) { s = s * 16807 % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const SADA = segamini(100), TERAD = (() => { let s = 11; const u = () => (s = s * 16807 % 2147483647) / 2147483647; return Array.from({ length: 560 }, () => [u(), u(), u()]); })();
+/** Protsendid täisarvudeks nii, et kokku on alati 100. */
+const sajaks = L => { const S = L.reduce((a, b) => a + b, 0), P = L.map(v => v / S * 100), f = P.map(Math.floor); let j = 100 - f.reduce((a, b) => a + b, 0); P.map((v, i) => [v - f[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (j-- > 0) f[i]++; }); return f; };
+/** Väärtus liigub joonisel pehmelt vana juurest uue juurde. */
+const lahene = (o, k, v, f = .12) => o[k] = rahulik.matches || o[k] == null ? v : o[k] + (v - o[k]) * f;
 
 /* ---- Maakondade kaart ---- */
 let MKD; const laeMaakonnad = async () => { MKD = await hangi('../yhis/maakonnad.json'); };

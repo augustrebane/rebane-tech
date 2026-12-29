@@ -64,6 +64,11 @@ const L = {
   synnikaal: ['Vastsündinute kaal alates aastast 1992', 'Birth weight in Estonia since 1992'],
   vigastused: ['Kukkumised, põletused ja teised õnnetused', 'Falls, burns and other accidents'],
   ravimid: ['Milliseid ravimeid kõige rohkem võetakse', 'The medicines people use the most'],
+  apteegid: ['Kirjuta aadress ja näed lähimaid apteeke', 'Type an address to see the nearest pharmacies'], ohk: ['Osakesed õhus praegu, kaheksas kohas', 'Particles in the air right now in eight places'],
+  tolm: ['Lepp, kask, kõrrelised ja puju päeva kaupa', 'Alder, birch, grasses and mugwort day by day'], helkur: ['Sada inimest pimedal teel, 1990 kuni tänaseni', 'A hundred people on a dark road, from 1990 to today'],
+  suits: ['Mehed ja naised alates 1990. aastast', 'Men and women since 1990'], uni: ['11-, 13- ja 15-aastased koolipäeval', 'Pupils aged 11, 13 and 15 on school days'],
+  opid: ['Vaata keha pealt, mida kõige rohkem opereeritakse', 'See on the body what is operated on the most'], arstid: ['Arstid, õed, ämmaemandad ja hooldajad', 'Doctors, nurses, midwives and carers'],
+  nakkus: ['Läkaköha, mumps, sarlakid ja teised alates 2000. aastast', 'Whooping cough, mumps and others since 2000'], emad: ['Emade vanus 1992. aastast tänaseni', 'The age of mothers from 1992 to today'],
   puugid: ['Borrelioos ja entsefaliit maakondades', 'Lyme disease and encephalitis by county'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
@@ -86,6 +91,7 @@ const V = {
   rahvastik: { svg: rahvastik },
   emo: { c: [26.62, 58.12], z: 9, siit: 'emo/#Otepää|646885|6437793', a: 'Mapterhorn, ' + O }, synnitus: { c: EESTI, z: 7, a: 'Mapterhorn, ' + O }, gripp: { c: EESTI, z: 7, a: MRA }, puugid: { c: EESTI, z: 7, a: MRA },
   veri: { lava: 1 }, soeluuring: { lava: 1 }, eluiga: { lava: 1 }, synnikaal: { lava: 1 }, vigastused: { lava: 1 }, ravimid: { lava: 1 },
+  apteegid: { c: [25.83, 59.56], z: 9.8, siit: 'apteegid/#Käsmu|608221|6608903', a: 'Mapterhorn, ' + O }, ohk: { lava: 1 }, tolm: { lava: 1 }, helkur: { lava: 1 }, suits: { lava: 1 }, uni: { lava: 1 }, opid: { lava: 1 }, arstid: { lava: 1 }, nakkus: { lava: 1 }, emad: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {

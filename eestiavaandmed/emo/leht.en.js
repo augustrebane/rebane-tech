@@ -13,7 +13,7 @@ function naitaAlgust() {
 function naita(k, raami = true) {
   siin = k; haigla = null; const L = jarjest(k), [d, h] = L[0], muu = E.filter(z => !z.emo && z.n !== LASTE).map(z => [kaugus(z, k), z]).find(z => z[0] < d), laste = E.find(z => z.n === LASTE), dl = laste && kaugus(laste, k);
   $('pealkiri').textContent = `The nearest emergency department is ${vm(d)} away`; $('alapealkiri').textContent = `${h.n}. The distance is as the crow flies; by road it is longer.`;
-  $('info').innerHTML = `${tagasiNool('All of Estonia')}${kiire}<h2>Nearest emergency departments</h2>${read(L.slice(0, 3))}${muu ? `<p>Even closer, ${vm(muu[0])} away, is ${esc(muu[1].n)}. It takes urgent patients, but is not an emergency department.</p>` : ''}${dl < 9e4 ? `<h2>If a child needs help</h2>${read([[dl, laste]])}` : ''}<h2 class="veel">More about this place</h2><div class="lingid">${siia(k, ['synnitus', 'bussiga', 'kodu', 'gripp'])}</div>`; ules(); kaardile(raami);
+  $('info').innerHTML = `${tagasiNool('All of Estonia')}${kiire}<h2>Nearest emergency departments</h2>${read(L.slice(0, 3))}${muu ? `<p>Even closer, ${vm(muu[0])} away, is ${esc(muu[1].n)}. It takes urgent patients, but is not an emergency department.</p>` : ''}${dl < 9e4 ? `<h2>If a child needs help</h2>${read([[dl, laste]])}` : ''}<h2 class="veel">More about this place</h2><div class="lingid">${siia(k, ['apteegid', 'bussiga', 'kodu', 'synnitus'])}</div>`; ules(); kaardile(raami);
 }
 function naitaHaiglat(h) {
   haigla = h; leheKoht(1); $('pealkiri').textContent = h.n; $('alapealkiri').textContent = h.emo ? 'Emergency department (EMO).' : h.n === LASTE ? 'Urgent care for children.' : 'Takes urgent patients, but is not an emergency department.';

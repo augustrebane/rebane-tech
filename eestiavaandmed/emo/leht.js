@@ -12,7 +12,7 @@ function naitaAlgust() {
 function naita(k, raami = true) {
   siin = k; haigla = null; const L = jarjest(k), [d, h] = L[0], muu = E.filter(z => !z.emo && z.n !== LASTE).map(z => [kaugus(z, k), z]).find(z => z[0] < d), laste = E.find(z => z.n === LASTE), dl = laste && kaugus(laste, k);
   $('pealkiri').textContent = `Lähim EMO on ${vm(d)} kaugusel`; $('alapealkiri').textContent = `${h.n}. Kaugus on linnulennult, mööda teed on see pikem.`;
-  $('info').innerHTML = `${tagasiNool('Kogu Eesti')}${kiire}<h2>Lähimad EMO-d</h2>${read(L.slice(0, 3))}${muu ? `<p>Veel lähemal, ${vm(muu[0])} kaugusel, on ${esc(muu[1].n)}. Seal on erakorraline vastuvõtt, aga mitte EMO.</p>` : ''}${dl < 9e4 ? `<h2>Kui abi vajab laps</h2>${read([[dl, laste]])}` : ''}<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(k, ['synnitus', 'bussiga', 'kodu', 'gripp'])}</div>`; ules(); kaardile(raami);
+  $('info').innerHTML = `${tagasiNool('Kogu Eesti')}${kiire}<h2>Lähimad EMO-d</h2>${read(L.slice(0, 3))}${muu ? `<p>Veel lähemal, ${vm(muu[0])} kaugusel, on ${esc(muu[1].n)}. Seal on erakorraline vastuvõtt, aga mitte EMO.</p>` : ''}${dl < 9e4 ? `<h2>Kui abi vajab laps</h2>${read([[dl, laste]])}` : ''}<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(k, ['apteegid', 'bussiga', 'kodu', 'synnitus'])}</div>`; ules(); kaardile(raami);
 }
 function naitaHaiglat(h) {
   haigla = h; leheKoht(1); $('pealkiri').textContent = h.n; $('alapealkiri').textContent = h.emo ? 'Erakorralise meditsiini osakond ehk EMO.' : h.n === LASTE ? 'Erakorraline vastuvõtt lastele.' : 'Erakorraline vastuvõtt, aga mitte EMO.';

@@ -67,6 +67,16 @@ LEHED = [
     ('vigastused', 'Kodused õnnetused'),
     ('ravimid', 'Ravimikapp'),
     ('puugid', 'Puugihaigused'),
+    ('apteegid', 'Lähim apteek'),
+    ('ohk', 'Õhk, mida hingad'),
+    ('tolm', 'Õietolm'),
+    ('nakkus', 'Nakkushaigused'),
+    ('opid', 'Operatsioonid'),
+    ('arstid', 'Kes sind ravivad'),
+    ('emad', 'Emaks saamine'),
+    ('uni', 'Kooliõpilaste uni'),
+    ('suits', 'Suitsetamine'),
+    ('helkur', 'Helkur pimedas'),
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
@@ -91,11 +101,16 @@ SEOTUD = {k: v.split() for k, v in {
     'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula kohanimed synnipaev ajaleht rahvastik moisad',
     'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad', 'vihmapiisk': 'vesi suplus meri maapind matk kodu',
     'bussiga': 'oopaev kodu koolitee laadimine matk palgakodu', 'joulud': 'synnipaev aike virmalised kosmos matk paike',
-    'emo': 'veri synnitus vigastused bussiga kodu gripp', 'veri': 'emo ravimid soeluuring gripp eluiga synnitus',
-    'gripp': 'ravimid puugid veri emo soeluuring vigastused', 'soeluuring': 'eluiga veri ravimid gripp emo synnikaal',
-    'eluiga': 'soeluuring synnikaal ravimid nimed rahvastik synnipaev', 'synnitus': 'synnikaal emo nimed eluiga synnipaev rahvastik',
-    'synnikaal': 'synnitus synnipaev eluiga nimed soeluuring vigastused', 'vigastused': 'emo puugid ravimid loomad eluiga gripp',
-    'ravimid': 'eluiga gripp vigastused soeluuring veri puugid', 'puugid': 'loomad matk gripp vigastused emo ravimid',
+    'emo': 'apteegid veri synnitus vigastused bussiga kodu', 'veri': 'emo opid ravimid soeluuring gripp eluiga',
+    'gripp': 'nakkus ravimid puugid veri emo soeluuring', 'soeluuring': 'eluiga opid veri ravimid gripp emo',
+    'eluiga': 'soeluuring suits emad ravimid rahvastik synnipaev', 'synnitus': 'emad synnikaal emo nimed eluiga synnipaev',
+    'synnikaal': 'synnitus emad synnipaev eluiga nimed soeluuring', 'vigastused': 'emo helkur puugid ravimid opid loomad',
+    'ravimid': 'apteegid eluiga gripp vigastused opid puugid', 'puugid': 'loomad matk nakkus gripp vigastused tolm',
+    'apteegid': 'emo ravimid gripp bussiga veri kodu', 'ohk': 'tolm suits nakkus elekter kodu emo',
+    'tolm': 'ohk apteegid linnud matk ravimid loomad', 'helkur': 'vigastused koolitee paike loomad eksam emo',
+    'suits': 'ohk eluiga soeluuring ravimid uni helkur', 'uni': 'koolitee suits helkur oopaev synnikaal emad',
+    'opid': 'arstid emo soeluuring ravimid synnitus apteegid', 'arstid': 'opid emo apteegid synnitus palgakodu eluiga',
+    'nakkus': 'gripp puugid apteegid ohk ravimid arstid', 'emad': 'synnitus synnikaal nimed uni eluiga rahvastik',
     'kohanimed': 'kula nimed moisad muistne vanad parand', 'oopaev': 'bussiga rahvastik laevad raudteed koolitee kosmos',
 }.items()}
 LEHED = [(k, n, IKOONID[k]) for k, n in LEHED]

@@ -630,6 +630,16 @@ def gripp():
     T.gripp(VALJA)
 
 
+def ohk():
+    import tervishoid as T
+    T.ohk(VALJA)
+
+
+def tolm():
+    import tervishoid as T
+    T.tolm(VALJA)
+
+
 # ---------- Haldusele: millal iga osa viimati õnnestus ----------
 def seisud(tulemus):
     tee = os.path.join(VALJA, 'seis.json')
@@ -672,8 +682,8 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid], [hanked, elekter, suplus, rannailm, aike, veri, gripp]
-    tund = [rannailm, veri]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid], [hanked, elekter, suplus, rannailm, aike, veri, gripp, ohk, tolm]
+    tund = [rannailm, veri, ohk]
     vead, tulemus = 0, {}
     osad = kaes(tund, paev, nadal) if mis == 'aeg' else {'tund': tund, 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]
     if os.environ.get('GITHUB_OUTPUT'):
