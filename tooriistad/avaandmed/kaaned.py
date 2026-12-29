@@ -192,9 +192,7 @@ def virmalised(L):
     t += loor(lambda x: 104 + 26 * math.sin(x / 120 + 2), 'r2', 130, -20, 1010, 11) + loor(lambda x: 150 - 34 * math.sin(x / 150 - .5) + 10 * math.sin(x / 41), 'r1', 150, -20, 1010)
     t += L.kynkad(188, 6, '#0d2a3a', 160) + L.mets(200, '#0a2230', h=(26, 62), x1=400) + L.mets(200, '#0a2230', h=(26, 62), x0=590)
     t += tee('M-10 214C240 208 380 196 480 196S780 208 1010 214V545H-10z', '#071a29') + kast(0, 236, 1000, 300, '#071a29')
-    # rebane, kelle saba teeb virmalisi
-    k = 'M470 198c-3-16 4-30 14-38l2-18-10-12 1-16 10 7 9-1 9-8 3 16-3 12c10 14 14 30 12 44 10 2 22-4 26-18 6-20-6-34 2-52 10 16 26 30 22 50-4 22-26 34-52 34z'
-    return t + tee(k, '#e0621c') + tee('M540 114c10 16 26 30 22 50l-9 2c-6-8-12-2-16-12-2-12 0-26 3-40z', '#fff3e2') + tee('M484 130l3 4 7 1 6-5 2 6-8 10-8-3z', '#fff3e2') + ring(488, 129, 2, OO) + ring(498, 128, 2, OO)
+    return t  # rebase paneb juurde jagamispildid.cjs
 
 
 @pilt
