@@ -93,6 +93,16 @@ for k, nimi, _ in LEHED:
         open(tee, 'w', encoding='utf-8').write(s)
         print('uuendatud', k)
 
+# Nupud „Sama koht teistel kaartidel" (funktsioon siia): iga nupp saab märgi siit, muidu jääks mõni nupp märgita
+tee = os.path.join(SIIN, 'yhis/kaart.js')
+s = vana = open(tee, encoding='utf-8').read()
+nupud = re.findall(r"(\w+): '", re.search(r'^const SIIA = \{(.*)\};$', s, re.M)[1])
+assert set(nupud) <= set(KORD), f'SIIA: märk puudub: {set(nupud) - set(KORD)}'
+s = re.sub(r'^const SIIA_MARK = .*$', lambda m: 'const SIIA_MARK = { ' + ', '.join(f"{k}: '{KORD[k][2]}'" for k in nupud) + ' };', s, flags=re.M)
+if s != vana:
+    open(tee, 'w', encoding='utf-8').write(s)
+    print('uuendatud kaart.js märgid', len(nupud))
+
 # sitemap.xml: iga lehe viimase muutmise päev. Andmefailid ei loe, muidu muutuks kuupäev iga päev ka siis, kui leht on sama
 import datetime, subprocess
 JUUR = os.path.join(SIIN, '..')
@@ -111,3 +121,11 @@ s = re.sub(r'<loc>https://rebane\.tech/([^<]*)</loc>(?:<lastmod>[^<]*</lastmod>)
 if s != vana:
     open(kaart, 'w', encoding='utf-8').write(s)
     print('uuendatud sitemap.xml')
+
+# Halduse SEO graafikud: iga lehe märk samast nimekirjast
+MUUD = {'avaleht': '<path d="M4 4l5 4h6l5-4v9l-8 8-8-8z"/>', 'avaandmed': '<path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/>', 'taevaraud': '<path d="M12 2l2.600 6.600L21 9l-5 4.500L17.500 21 12 17l-5.500 4L8 13.500 3 9l6.400-.400z"/>', 'muu': '<path fill-rule="evenodd" d="M6 3h9l4 4v14H6zM9 11h7v2H9zm0 4h7v2H9z"/>'}
+tee = os.path.join(SIIN, '../haldus/margid.js')
+s = "'use strict';\n/* Lehtede märgid halduse SEO graafikutele. Kirjutab tooriistad/avaandmed/menyy.py */\nconst MARGID = { " + ', '.join(f"{k}: '{p}'" for k, p in [*((k, p) for k, _, p in LEHED), *MUUD.items()]) + ' };\n'
+if not os.path.exists(tee) or open(tee, encoding='utf-8').read() != s:
+    open(tee, 'w', encoding='utf-8').write(s)
+    print('uuendatud haldus/margid.js')
