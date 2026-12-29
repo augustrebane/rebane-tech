@@ -26,8 +26,9 @@ try { const m = /^#(taevaraud-)?paevasaar([78]?)$/i.exec(location.hash); if (m) 
 
 let laadija = {}, laetud = null, laetudDemo = null, jarg = Promise.resolve();
 const lae = f => laadija[f] || (laadija[f] = new Promise((ok, ei) => { const L = laadija, s = document.createElement('script'); s.src = 'rpg/' + (laetud === 'en' && EN.has(f) ? 'en/' : '') + f + '.js'; s.async = false; s.onload = ok; s.onerror = () => { delete L[f]; ei(new Error((laetud === 'en' ? 'a file did not load: ' : 'fail jäi laadimata: ') + f)); }; document.head.appendChild(s); }));
+/* Pildipakk, mille laadimine jäi eelmisel mängul pooleli, registreerib end veel temale (enne.pakk); uus mäng küsib oma pakid ise. */
 /* Kõik moodulid ühes keeles. Enne uue keele laadimist oodatakse poolelioleva laadimise lõppu, muidu läheksid keeled segi. */
-const laeKeel = (keel, demo) => { const t = jarg.then(() => { window.RPG_DEMO = demo; if (laetud !== keel || laetudDemo !== demo) { laetud = keel; laetudDemo = demo; laadija = {}; window.RPG = undefined; } return Promise.allSettled((demo ? DEMOFAILID : FAILID).map(lae)); }); jarg = t; return t.then(v => { const m = v.find(q => q.status === 'rejected'); if (m) throw m.reason; }); };
+const laeKeel = (keel, demo) => { const t = jarg.then(() => { window.RPG_DEMO = demo; if (laetud !== keel || laetudDemo !== demo) { laetud = keel; laetudDemo = demo; laadija = {}; const enne = window.RPG; window.RPG = enne && enne.pakk ? { pakk: enne.pakk } : undefined; } return Promise.allSettled((demo ? DEMOFAILID : FAILID).map(lae)); }); jarg = t; return t.then(v => { const m = v.find(q => q.status === 'rejected'); if (m) throw m.reason; }); };
 const INGLISE = {
   idea: 'An old-school 2.5D RPG: loot, listen to the stories of things, and find the names that someone took away.',
   how: DEMO ? 'DEMO · action loot RPG' : 'action loot RPG',

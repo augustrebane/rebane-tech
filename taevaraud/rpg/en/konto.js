@@ -151,10 +151,12 @@ T.erineb = (P, C) => {
   const V = P.konto.ver; if (!C) return P.kangelased.length > 0; const sama = id => !!(V[id] && C.ver[id]) && viimane(V[id].aj) === viimane(C.ver[id].aj);
   if (!sama('*') || P.kangelased.some(K => !sama(K.id))) return true; const on = new Set(P.kangelased.map(K => K.id)); return Object.keys(C.ver).some(id => id !== '*' && !on.has(id));
 };
+/* Seaded on seadme omad ja jäävad ka siis, kui kangelased tulevad kontolt. Vana mängija märk (DEMO, vt mang.js loeProfiil) peab aga kontolt tulnud kangelasega seadmesse jõudma. */
+T.seadmeSeaded = (n, seaded) => { n.seaded = seaded; if (n.kangelased.some(K => K.edu && K.edu.vana)) seaded.vana = 1; return n; };
 /* Liitmise tulemus uueks profiiliks: sisu käib läbi sama kontrolli nagu seadmest lugedes (korduvad esemed kaovad, aidakasti mittemahtuvad jäävad ootele) */
 T.profiiliks = (P, r, C, loeProfiil) => {
   const y = r.yhis, n = loeProfiil(koopia({ v: 1, kangelased: r.list, aidakast: y.aidakast, ootel: y.ootel, marked: y.marked, tooraine: y.tooraine, koodeks: y.koodeks, malestussein: y.malestussein, seaded: {}, pood: {} }));
-  n.seaded = P.seaded; n.seaded.voitlus = y.voitlus; n.pood = P.pood; n.konto = { id: P.konto.id, s: P.konto.s, nr: P.konto.nr, ver: koopia(r.ver), kadunud: koopia(r.kadunud), alus: lisaAlus(P.konto.alus, T.alus(C)) }; return n;
+  T.seadmeSeaded(n, P.seaded); n.seaded.voitlus = y.voitlus; n.pood = P.pood; n.konto = { id: P.konto.id, s: P.konto.s, nr: P.konto.nr, ver: koopia(r.ver), kadunud: koopia(r.kadunud), alus: lisaAlus(P.konto.alus, T.alus(C)) }; return n;
 };
 
 /* ---------- Mängu külge ----------
@@ -239,7 +241,7 @@ T.loo = (mang, o) => {
   }
   /* Kui sama seadet kasutab teine konto, on kummalgi seadmes oma seis. Tagastab false, kui mäng juba käib: siis vahetame avalehel. */
   function kontoks() {
-    const P = mang.profiil; if (P.konto.id && P.konto.id !== kid) { if (mang.K) return false; o.disk.save(koopia(P), P.konto.id); const n = o.loeProfiil(o.disk.load(kid)); n.seaded = P.seaded; mang.profiil = n; esimene = true; liides('kontoMuutus', true); }
+    const P = mang.profiil; if (P.konto.id && P.konto.id !== kid) { if (mang.K) return false; o.disk.save(koopia(P), P.konto.id); const n = o.loeProfiil(o.disk.load(kid)); T.seadmeSeaded(n, P.seaded); mang.profiil = n; esimene = true; liides('kontoMuutus', true); }
     mang.profiil.konto.id = kid; o.salvesta(); return true;
   }
   (async () => {
