@@ -14,7 +14,7 @@ const tyhi = t => `<div class="kaart tyhi"><img src="/eestiavaandmed/yhis/rebane
 let ajasti; const teata = t => { $('teade').textContent = t; $('teade').hidden = false; clearTimeout(ajasti); ajasti = setTimeout(() => { $('teade').hidden = true; }, 3200); };
 /** Uued väljad vajavad uusi andmebaasi reegleid; vanade reeglitega ütleb andmebaas „permission denied“. */
 const viga = e => { console.warn(e); teata(/permission.denied/i.test(e?.code + ' ' + e?.message) ? 'Andmebaas ei lubanud. Kas uued reeglid on sees?' : 'Salvestada ei saanud. Proovi uuesti.'); };
-const kopeeri = s => navigator.clipboard.writeText(s).then(() => teata('Kopeeritud.'), () => teata('Brauser ei lubanud kopeerida.'));
+const kopeeri = (s, jutt = 'Kopeeritud.') => navigator.clipboard.writeText(s).then(() => teata(jutt), () => teata('Brauser ei lubanud kopeerida.'));
 const ava = h => { $('aken').innerHTML = h; $('aken').showModal(); }, sulge = () => $('aken').close(); $('aken').addEventListener('click', e => { if (e.target === $('aken') && !$('aken').querySelector('form') || e.target.closest('[data-sulge]')) sulge(); });
 $('aken').addEventListener('input', () => { const h = $('aken').querySelector('.halb'); if (h) h.hidden = true; });
 const kysi = (p, j, n, f) => { ava(`<h2>${p}</h2><p>${j}</p><div class="teod"><button type="button" class="nupp ohtlik" data-jah>${n}</button><button type="button" class="nupp" data-sulge>Loobu</button></div>`); $('aken').querySelector('[data-jah]').onclick = () => f().then(sulge, viga); };
