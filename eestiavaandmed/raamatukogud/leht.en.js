@@ -31,7 +31,7 @@ function joonista() {
   KOHAD = []; for (const q of [...T.filter(q => q !== see), see]) { if (q.x < -w || q.x > W + w || q.y < 0 || q.y - q.n * p > H) continue; const s = q === see, l = s ? w * 1.35 : w, h = s ? p * 1.2 : p; virn(q.x, q.y, l, h, q.n, s ? KAANED : TUHMID); KOHAD.push([q.i, q.x - l * .6, q.y - q.n * h, q.x + l * .6, q.y + 3]); }
   hoia(on, see.x, see.y); const t = `${V.n} ${arv(f(R[on]))}`, sw = laius(t, k, 800) / 2 + 6, sx = servas(see.x, sw), sy = laes(see.y, see.y - see.n * p * 1.2 - (m ? 7 : 11), vaba().y + k);
   KATE = [[see.x - w * .8, sy, see.x + w * .8, see.y + 4], [sx - sw, sy - k, sx + sw, sy + 6]]; silt(t, sx, sy, { k, p: 800, v: '#ffd0a6', s: '#0b0f2d' });
-  for (const [t, a, b] of m ? LINNAD.slice(0, 5) : LINNAD) { if (SUUM.z >= 2) break; const [lx, ly] = lestis(a, b), q = m ? 12 : W > 1500 ? 18 : 15, l = laius(t, q) / 2 + 5; pisisilt(t, servas(lx, l), ly + q + 3, { k: q, s: '#0b0f2d' }); } vallanimed(V.n);
+  for (const [t, a, b] of m ? LINNAD.slice(0, 5) : LINNAD) { if (SUUM.z >= 2) break; const [lx, ly] = lestis(a, b), q = m ? 12 : W > 1500 ? 18 : 15, l = laius(t, q) / 2 + 5; pisisilt(t, servas(lx, l), ly + q + 3, { k: q, s: '#0b0f2d' }); } vallanimed(V.n, 1.5);
 }
 /** Mis koht on punkti all: kõigepealt virn, siis vald. */
 const kohtAll = (x, y) => { const q = KOHAD.findLast(([, a, b, c, d]) => x > a - 2 && x < c + 2 && y > b - 2 && y < d); if (q) return q[0]; const v = valdSiin(x, y); return v ? VALD.indexOf(v) : -1; };
