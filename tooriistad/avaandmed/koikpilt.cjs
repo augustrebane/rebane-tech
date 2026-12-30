@@ -2,7 +2,7 @@
 // Teeb faili eestiavaandmed/yhis/koik.webp lehtede enda piltidest (pilt.webp või pilt.svg), nii et uued pildid tulevad järgmisel käivitamisel kaasa
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const AVA = path.join(__dirname, '../../eestiavaandmed');
-const V = { kodu: '#c8452f', tervis: '#b3223c', ajalugu: '#9a6a1c', taevas: '#1c7a5a', loodus: '#2468b8', toit: '#66761a', kultuur: '#9c2f82', liikumine: '#b85a12', raha: '#5b4bc4' };
+const V = { kodu: '#c8452f', tervis: '#b3223c', ajalugu: '#9a6a1c', taevas: '#1c7a5a', loodus: '#2468b8', toit: '#66761a', kultuur: '#9c2f82', inimesed: '#b04a72', abi: '#a67300', riik: '#3b628f', energia: '#3d8428', maailm: '#0f7d8f', liikumine: '#b85a12', raha: '#5b4bc4' };
 // Read ülalt alla [leht, teema]: iga kaart on oma teema värvi nagu plaadid selle kõrval, ühesugused värvid ei ole kõrvuti
 const READ = [[['meri', 'loodus'], ['oopaev', 'liikumine'], ['virmalised', 'taevas'], ['eluiga', 'tervis'], ['rahvastik', 'raha']], [['moisad', 'ajalugu'], ['palgakodu', 'raha'], ['veri', 'tervis'], ['laevad', 'loodus'], ['bussiga', 'liikumine']], [['kosmos', 'taevas'], ['kodu', 'kodu'], ['seened', 'toit'], ['laulupeod', 'kultuur'], ['majad', 'kodu']], [['emo', 'tervis'], ['kino', 'kultuur'], ['talud', 'toit'], ['oopaev', 'liikumine'], ['nimed', 'ajalugu']]];
 (async () => {
