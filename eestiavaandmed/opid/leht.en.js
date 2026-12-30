@@ -1,6 +1,6 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
-// Opereeritud inimesed operatsioonide rühmade järgi. Fail opid.json (tooriistad/avaandmed/tervishoid.py)
-let O, KUNI, KOKKU, on = 0, L; const EEL = 2003, inimest = v => `${nf(v)} people`;
+// Operatsioonil käimised rühmade järgi (sama inimene võib aastas olla arvus mitu korda). Fail opid.json (tooriistad/avaandmed/tervishoid.py)
+let O, KUNI, KOKKU, ABORT, on = 0, L; const EEL = 2005, korda = v => `${nf(v)} times`;
 // Rühma nimi andmetes: [nimi lehel, mida opereeriti, põhilise operatsiooni nimi, koht kehal (keskelt, ülevalt), kummal pool on silt]
 const RYHM = {
   'Silmaoperatsioonid': ['Eyes', 'eye', 'Cataract surgery', .02, .066, 1], 'Seedetrakti ja põrna operatsioonid': ['Abdomen and digestion', 'abdominal', 'Hernia surgery', -.012, .345, -1], 'Luu- ja lihaskoe operatsioonid': ['Bones and joints', 'bone or joint', 'Joint replacement', .052, .735, 1],
@@ -9,8 +9,8 @@ const RYHM = {
   'Kõrva-nina-kõrioperatsioonid': ['Ear, nose and larynx', 'ear, nose or larynx', 'Nose surgery', .047, .078, 1], 'Närvisüsteemi operatsioonid': ['Nerves and spine', 'nerve or spine', 'Brain and spinal cord surgery', 0, .165, -1], 'Perifeersete veresoonte ja lümfisüsteemi operatsioonid': ['Blood vessels', 'blood vessel', 'Vein surgery', -.052, .83, -1],
 };
 function naita() {
-  const q = O[on]; $('pealkiri').textContent = q.mida ? `${nf(q.v)} people had ${q.mida} surgery` : `${nf(q.v)} people had surgery in childbirth`; $('alapealkiri').textContent = `That is the number in Estonia in ${KUNI}. In ${EEL} it was ${nf(q.e)}.`;
-  sisuks(`${q.osa ? `<h2>${q.osa[0]}</h2>${faktid([[`In ${KUNI}`, inimest(q.osa[1])], [`In ${EEL}`, inimest(q.osa[2])]])}` : ''}<h2>People who had surgery, ${KUNI}</h2><p class="mut">Pick a body part. ${inimest(KOKKU[0])} had surgery in total; in ${EEL} it was ${nf(KOKKU[1])}.</p>${tulbaread(O.map((p, i) => [p.v, p.n, nf(p.v), i]), 'i', on)}`);
+  const q = O[on]; $('pealkiri').textContent = q.mida ? `${q.mida[0].toUpperCase() + q.mida.slice(1)} surgery: ${nf(q.v)} cases` : `Surgery in childbirth: ${nf(q.v)} cases`; $('alapealkiri').textContent = `That is the number of such cases in Estonia in ${KUNI}. In ${EEL} it was ${nf(q.e)}.`;
+  sisuks(`${q.osa ? `<h2>${q.osa[0]}</h2>${faktid([[`In ${KUNI}`, korda(q.osa[1])], [`In ${EEL}`, korda(q.osa[2])]])}${q.osa[0] === 'Uterus surgery' ? `<p class="mut">This includes abortions: ${nf(ABORT[1])} in ${EEL} and ${nf(ABORT[0])} in ${KUNI}.</p>` : ''}` : ''}<h2>Cases of surgery, ${KUNI}</h2><p class="mut">Pick a body part. There were ${nf(KOKKU[0])} cases of surgery in total; in ${EEL} there were ${nf(KOKKU[1])}. The list shows ${O.length} groups; the total includes the rest.</p>${tulbaread(O.map((p, i) => [p.v, p.n, nf(p.v), i]), 'i', on)}`);
   L?.nimi(`A human body with ${O.length} circles. ${O.map(p => `${p.n}: ${nf(p.v)}`).join(', ')}.`); L?.uuesti();
 }
 const KEHA = [[0, .128], [.026, .128], [.026, .15], [.06, .168], [.108, .185], [.128, .225], [.137, .3], [.148, .37], [.158, .44], [.168, .485], [.16, .52], [.146, .515], [.138, .47], [.122, .4], [.108, .33], [.099, .262], [.093, .3], [.083, .37], [.09, .43], [.1, .49], [.099, .57], [.083, .68], [.074, .74], [.078, .8], [.063, .88], [.052, .945], [.066, .975], [.04, .985], [.026, .965], [.026, .9], [.022, .81], [.024, .735], [.014, .62], [.004, .52], [0, .515]];
@@ -37,7 +37,7 @@ function joonista(t) {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { a = await andmed('opid'); } catch (e) { return viga($('info'), e); }
-  KUNI = a.kuni; KOKKU = a.kokku; O = a.read.filter(q => RYHM[q[0]]).map(([r, v, e, o, ov, oe]) => { const [n, mida, osa, x, y, k] = RYHM[r]; return { n, mida, v, e, osa: o && osa && [osa, ov, oe], x, y, k }; }).sort((a, b) => b.v - a.v);
+  KUNI = a.kuni; KOKKU = a.kokku; ABORT = a.abort; O = a.read.filter(q => RYHM[q[0]]).map(([r, v, e, o, ov, oe]) => { const [n, mida, osa, x, y, k] = RYHM[r]; return { n, mida, v, e, osa: o && osa && [osa, ov, oe], x, y, k }; }).sort((a, b) => b.v - a.v);
   L = lava(joonista, { klops: (x, y) => { const i = leia(x, y); if (i >= 0) { on = i; naita(); } } }); L.C.addEventListener('pointermove', e => L.osutab(leia(e.clientX, e.clientY) >= 0)); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { on = +b.dataset.i; naita(); document.querySelector('.sisu').scrollTop = 0; } };
 })();

@@ -3,7 +3,7 @@ let T, KUNI, VANUS, amet = 'Arstid', L;
 const AMET = { Arstid: ['Arstid', 'arstidest', 'arsti'], Perearst: ['Perearstid', 'perearstidest', 'perearsti'], Hambaarstid: ['Hambaarstid', 'hambaarstidest', 'hambaarsti'], 'Õed': ['Õed', 'õdedest', 'õde'], 'Ämmaemandad': ['Ämmaemandad', 'ämmaemandatest', 'ämmaemandat'], Hooldajad: ['Hooldajad', 'hooldajatest', 'hooldajat'] };
 const vanad = q => q.V.at(-1) / q.kokku * 100, pros = v => `${komaga(v)}%`, yhik = q => [1, 2, 5, 10, 20, 25, 50, 75, 100].find(u => q.kokku / u <= 200) || 200;
 function naita() {
-  const q = T[amet], u = yhik(q), [, kellest, keda] = AMET[amet]; $('pealkiri').textContent = `${pros(vanad(q))} ${kellest} on vähemalt 65-aastased`; $('alapealkiri').textContent = `${KUNI}. aastal töötas Eestis ${nf(q.kokku)} ${keda}. Nende keskmine vanus oli ${komaga(q.keskmine)} aastat.`;
+  const q = T[amet], u = yhik(q), [, kellest, keda] = AMET[amet]; $('pealkiri').textContent = `${pros(vanad(q))} ${kellest} on vähemalt 65-aastased`; $('alapealkiri').textContent = `${KUNI}. aastal töötas Eesti tervishoiuasutustes ${nf(q.kokku)} ${keda}. Nende keskmine vanus oli ${komaga(q.keskmine)} aastat.`;
   sisuks(`<h2>Vähemalt 65-aastaseid, ${KUNI}</h2><p class="mut">Vali amet.</p>${tulbaread(Object.keys(T).map(k => [vanad(T[k]), AMET[k][0], pros(vanad(T[k])), k]).sort((a, b) => b[0] - a[0]), 'a', amet)}<h2>${AMET[amet][0]} vanuse järgi</h2><p class="mut">Pildil on iga kuju ${u === 1 ? 'üks inimene' : `${u} inimest`}.</p>${seisuread(q.V.map((v, i) => [v, VANUS[i], nf(v), i === q.V.length - 1]))}`);
   L?.nimi(`${AMET[amet][0]} vanuse järgi, iga kuju on ${u === 1 ? 'üks inimene' : `${u} inimest`}. ${q.V.map((v, i) => `${VANUS[i]}: ${nf(v)}`).join(', ')}.`); L?.uuesti();
 }

@@ -3,11 +3,11 @@
 let T, A0, A1, HOLM, haigus = 'Leetrid', L;
 // [nimi, millesse haigestuti, mis edasi sai]
 const TEAVE = {
-  Leetrid: ['Measles', 'measles', 'The disease did not disappear at once. In 1974–1983 an average of 128 people per 100,000 fell ill each year. A second dose was added in 1993.'],
+  Leetrid: ['Measles', 'measles', 'The disease did not disappear at once. Before the vaccine 758 people per 100,000 fell ill each year; in 1974–1983 it was still 128. A second dose was added in 1993.'],
   Mumps: ['Mumps', 'mumps', 'The disease faded slowly. In the first ten years of vaccination, 1981–1990, a total of 32,846 people fell ill. A vaccinated person can still catch it.'],
   Difteeria: ['Diphtheria', 'diphtheria', 'The disease stopped spreading in Estonia in 1964. In 1991–1997, 64 people fell ill; that time the infection came from Russia.'],
-  Lastehalvatus: ['Polio', 'polio', 'The disease peaked in 1954–1958. The worst year was 1958, when 986 people fell ill. There were 60 cases in 1959, 6 in 1960 and 2 in 1961. Nobody in Estonia has caught it since.'],
-  'Läkaköha': ['Whooping cough', 'whooping cough', 'Whooping cough has not disappeared. According to the authors of the 2014 report, vaccination has not given the desired result for this disease.'],
+  Lastehalvatus: ['Polio', 'polio', 'The worst year was 1958, when vaccination was only starting: 986 people fell ill. From that year on, cases without paralysis were counted too. There were 60 cases in 1959, 6 in 1960 and 2 in 1961. Nobody in Estonia has caught it since.'],
+  'Läkaköha': ['Whooping cough', 'whooping cough', 'After vaccination began, whooping cough dropped sharply: from 166 people per 100,000 a year in 1945–1956 to about 4 in 1972–1981. Later the number rose again; in 2010 there were 1295 cases. The authors of the 2014 report are not satisfied with the result.'],
 };
 const inimest = v => v === 1 ? '1 person' : `${nf(v)} people`, haiget = v => v === 1 ? '1 case' : `${nf(v)} cases`;
 function naita() {

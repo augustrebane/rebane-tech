@@ -246,15 +246,15 @@ OPID = [('Silmaoperatsioonid', 'Katarakt'), ('Seedetrakti ja põrna operatsiooni
 
 
 def opid(kaust):
-    """Opereeritud inimesi. Rida: [rühm, viimasel aastal, 2003. aastal, tuntud operatsioon või null, viimasel aastal, 2003. aastal]. kokku: kõik opereeritud [viimasel aastal, 2003. aastal]."""
+    """Operatsioonil käimisi (haigusjuhte; varasem võrdlusaasta 2005, sest enne seda ei olnud päevaravi väljaspool haiglat arvus). Rida: [rühm, viimasel aastal, 2005. aastal, tuntud operatsioon või null, viimasel aastal, 2005. aastal]. kokku: kõik opereeritud [viimasel aastal, 2005. aastal]."""
     U, b = collections.defaultdict(dict), ''
-    for valik in ('viimane', ['2003']):
+    for valik in ('viimane', ['2005']):
         for q, v in tabel('opid', Aasta=valik, Vanuserühm=['Vanuserühmad kokku'], Sugu=['Mehed ja naised'], Teenuse_osutamise_viis=['Teenuse osutamise viis kokku']):
             if 'Opereeritud' in q:
                 a, n = q[0], q[-1]; U[n][a] = round(v or 0); b = max(a, b)
-    L = [[n, U[n][b], U[n]['2003'], o, *([U['..' + o][b], U['..' + o]['2003']] if o else [None, None])] for n, o in OPID]
+    L = [[n, U[n][b], U[n]['2005'], o, *([U['..' + o][b], U['..' + o]['2005']] if o else [None, None])] for n, o in OPID]
     kokku = U['Operatsioonid kokku']
-    kirjuta(kaust, 'opid', dict(kuni=b, kokku=[kokku[b], kokku['2003']], read=sorted(L, key=lambda r: -r[1])), 12)
+    kirjuta(kaust, 'opid', dict(kuni=b, kokku=[kokku[b], kokku['2005']], abort=[U['....Abordioperatsioon'][x] for x in (b, '2005')], read=sorted(L, key=lambda r: -r[1])), 12)
 
 
 def arstid(kaust):
@@ -288,6 +288,8 @@ def emad(kaust):
     E = collections.defaultdict(dict); V = ['10-14', '15-17', '18-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49']
     for (a, _, v), x in tabel('emad', Elukoht=['Kõik elukohad']):
         E[int(a)][v] = x
+    for d in E.values():      # 50-aastaseid ja vanemaid on aastas kuni viis, loeme nad viimasesse rühma
+        d['45-49'] = (d['45-49'] or 0) + (d.get('50+') or 0)
     L = [[a, [round(d[v] or 0) for v in V], d['Keskmine vanus'], d['Esmassünnitajate keskmine vanus'], d['Korduvsünnitajate keskmine vanus'], round(d['Sünnitajad kokku'])] for a, d in sorted(E.items())]
     kirjuta(kaust, 'emad', dict(kuni=str(L[-1][0]), read=L), 34)
 

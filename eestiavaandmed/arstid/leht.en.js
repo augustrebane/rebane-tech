@@ -4,7 +4,7 @@ let T, KUNI, VANUS, amet = 'Arstid', L;
 const AMET = { Arstid: ['Doctors', 'doctors'], Perearst: ['Family doctors', 'family doctors'], Hambaarstid: ['Dentists', 'dentists'], 'Õed': ['Nurses', 'nurses'], 'Ämmaemandad': ['Midwives', 'midwives'], Hooldajad: ['Care workers', 'care workers'] };
 const vanad = q => q.V.at(-1) / q.kokku * 100, pros = v => `${komaga(v)}%`, yhik = q => [1, 2, 5, 10, 20, 25, 50, 75, 100].find(u => q.kokku / u <= 200) || 200;
 function naita() {
-  const q = T[amet], u = yhik(q), [, kes] = AMET[amet]; $('pealkiri').textContent = `${pros(vanad(q))} of ${kes} are 65 or older`; $('alapealkiri').textContent = `In ${KUNI}, ${nf(q.kokku)} ${kes} worked in Estonia. Their average age was ${komaga(q.keskmine)}.`;
+  const q = T[amet], u = yhik(q), [, kes] = AMET[amet]; $('pealkiri').textContent = `${pros(vanad(q))} of ${kes} are 65 or older`; $('alapealkiri').textContent = `In ${KUNI}, ${nf(q.kokku)} ${kes} worked in Estonian healthcare institutions. Their average age was ${komaga(q.keskmine)}.`;
   sisuks(`<h2>Share aged 65 or older, ${KUNI}</h2><p class="mut">Pick a profession.</p>${tulbaread(Object.keys(T).map(k => [vanad(T[k]), AMET[k][0], pros(vanad(T[k])), k]).sort((a, b) => b[0] - a[0]), 'a', amet)}<h2>${AMET[amet][0]} by age</h2><p class="mut">Each figure in the picture is ${u === 1 ? 'one person' : `${u} people`}.</p>${seisuread(q.V.map((v, i) => [v, VANUS[i], nf(v), i === q.V.length - 1]))}`);
   L?.nimi(`${AMET[amet][0]} by age, each figure is ${u === 1 ? 'one person' : `${u} people`}. ${q.V.map((v, i) => `${VANUS[i]}: ${nf(v)}`).join(', ')}.`); L?.uuesti();
 }

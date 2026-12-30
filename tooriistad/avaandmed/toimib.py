@@ -8,10 +8,10 @@ from tervishoid import kirjuta, kysi, tabel
 
 NAKKUS = '02Haigestumus/02Nakkushaigused/'
 STAT = 'https://andmed.stat.ee/api/v1/et/stat/'
-# Enne vaktsiini: registreeritud haiged kokku, ajavahemik ja vaktsineerimise algus. A. Jõgiste, A. Tamm, „Nakkushaiguste tõrje tulemusi Eestis" (Tallinn 2014), Terviseameti kodulehel.
+# Enne vaktsiini: registreeritud haiged kokku, ajavahemik ja vaktsineerimise algus. A. Jõgiste, A. Tamm, „Nakkushaiguste tõrje tulemusi Eestis" (Tallinn 2014), Terviseameti kodulehel. Lastehalvatus 1945–1957 aastate kaupa: Tervisekaitseinspektsioon, „Nakkus- ja parasiithaigused Eestis, 4. osa" (1998); 1958. aasta jääb välja, sest siis juba vaktsineeriti.
 # Nimi, tabeli NH01 haiguse kood, tabeli NH11 haigus, haigeid kokku, esimene aasta, viimane aasta, laste vaktsineerimise algus.
 ENNE = [('Leetrid', '(B05)', 'Leetrid, mumps, punetised', 196510, 1945, 1966, 1967), ('Mumps', '(B26)', 'Leetrid, mumps, punetised', 182138, 1953, 1980, 1981),
-        ('Difteeria', '(A36)', 'Difteeria ja teetanus', 14974, 1919, 1939, 1945), ('Lastehalvatus', '(A80)', 'Poliomüeliit', 1657, 1954, 1958, 1958), ('Läkaköha', '(A37.0)', 'Läkaköha', 21932, 1945, 1956, 1957)]
+        ('Difteeria', '(A36)', 'Difteeria ja teetanus', 14974, 1919, 1939, 1945), ('Lastehalvatus', '(A80)', 'Poliomüeliit', 1555, 1945, 1957, 1958), ('Läkaköha', '(A37.0)', 'Läkaköha', 21932, 1945, 1956, 1957)]
 
 
 def alles(kaust, nimi, votmed):

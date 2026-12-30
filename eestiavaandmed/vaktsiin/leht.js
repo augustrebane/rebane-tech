@@ -2,11 +2,11 @@
 let T, A0, A1, HOLM, haigus = 'Leetrid', L;
 // [nimi, millesse haigestuti, mis edasi sai]
 const TEAVE = {
-  Leetrid: ['Leetrid', 'leetritesse', 'Haigus ei kadunud kohe. Aastatel 1974–1983 haigestus aastas keskmiselt 128 inimest 100 000 kohta. Kordusdoos lisati 1993. aastal.'],
+  Leetrid: ['Leetrid', 'leetritesse', 'Haigus ei kadunud kohe. Enne vaktsiini haigestus aastas 758 inimest 100 000 kohta, aastatel 1974–1983 veel 128. Kordusdoos lisati 1993. aastal.'],
   Mumps: ['Mumps', 'mumpsi', 'Haigus taandus aegamisi. Vaktsineerimise esimesel kümnel aastal, 1981–1990, haigestus kokku 32 846 inimest. Haigestuda võib ka vaktsineeritud inimene.'],
   Difteeria: ['Difteeria', 'difteeriasse', 'Haigus lakkas Eestis levimast 1964. aastal. Aastatel 1991–1997 haigestus 64 inimest, siis tuli nakkus Venemaalt.'],
-  Lastehalvatus: ['Laste&shy;halvatus', 'lastehalvatusse', 'Aastad 1954–1958 olid haiguse kõrgaeg, kõige raskem oli 1958: siis haigestus 986 inimest. 1959. aastal oli haigeid 60, 1960. aastal 6 ja 1961. aastal 2. Hiljem ei ole Eestis keegi haigestunud.'],
-  'Läkaköha': ['Läkaköha', 'läkaköhasse', 'Läkaköha ei ole kadunud. 2014. aasta kogumiku autorite sõnul ei ole vaktsineerimine selle haiguse puhul andnud soovitud tulemust.'],
+  Lastehalvatus: ['Laste&shy;halvatus', 'lastehalvatusse', 'Kõige raskem oli 1958. aasta, kui vaktsineerimine alles algas: siis haigestus 986 inimest. Sellest aastast loeti ka haigeid, kellel halvatust ei olnud. 1959. aastal oli haigeid 60, 1960. aastal 6 ja 1961. aastal 2. Hiljem ei ole Eestis keegi haigestunud.'],
+  'Läkaköha': ['Läkaköha', 'läkaköhasse', 'Pärast vaktsineerimise algust vähenes läkaköha palju: aastatel 1945–1956 haigestus aastas 166 inimest 100 000 kohta, aastatel 1972–1981 ligi 4. Hiljem hakkas haigeid jälle rohkem olema, 2010. aastal oli neid 1295. 2014. aasta kogumiku autorid ei ole tulemusega rahul.'],
 };
 const inimest = v => v === 1 ? '1 inimene' : `${nf(v)} inimest`, haiget = v => v === 1 ? '1 haige' : `${nf(v)} haiget`;
 function naita() {

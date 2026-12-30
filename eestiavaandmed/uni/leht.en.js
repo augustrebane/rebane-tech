@@ -3,7 +3,7 @@
 let T, AASTAD, KUNI, vanus = 15, sugu = 'k', L;
 const SOOD = [['k', 'All', 'children'], ['m', 'Boys', 'boys'], ['n', 'Girls', 'girls']], PIIR = { 11: ['8', '8–9.5'], 13: ['7.5', '7.5–9'], 15: ['7.5', '7.5–9'] }, pros = v => `${komaga(v)}%`, rida = (a = KUNI) => T.find(q => q[0] === a && q[1] === sugu && q[2] === vanus);
 function naita() {
-  const q = rida(), n = Math.round(q[3]), kes = SOOD.find(s => s[0] === sugu)[2], [alla, hea] = PIIR[vanus]; $('pealkiri').textContent = `${n} in 100 ${kes} sleep too little`; $('alapealkiri').textContent = `This is sleep on school days at age ${vanus}, school year ${KUNI}. Too little at this age is under ${alla} hours.`;
+  const q = rida(), n = Math.round(q[3]), kes = SOOD.find(s => s[0] === sugu)[2], [alla, hea] = PIIR[vanus]; $('pealkiri').textContent = `${n} in 100 ${kes} sleep too little`; $('alapealkiri').textContent = `Answers about sleep on school days at age ${vanus}, school year ${KUNI}. Too little at this age is under ${alla} hours.`;
   sisuks(`${valik('v', [11, 13, 15].map(v => [v, `Age ${v}`]), vanus, 'Age', true)}${valik('s', SOOD, sugu, 'Boys or girls', true)}<h2>Sleep on school days, ${KUNI}</h2>${faktid([[`Under ${alla} hours`, pros(q[3])], [`${hea} hours, as recommended`, pros(q[4])], ['More than recommended', pros(q[5])]])}<h2>Sleep too little</h2>${seisuread(AASTAD.map(a => [rida(a)[3], a, pros(rida(a)[3]), a === KUNI]))}`);
   L?.nimi(`A house at night with a hundred windows. The light is on in ${n}: that is how many in 100 ${kes} sleep too little.`); L?.uuesti();
 }

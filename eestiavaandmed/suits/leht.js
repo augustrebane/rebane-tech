@@ -3,7 +3,7 @@ let T, A0, A1, ryhm = 'Mehed ja naised', aasta, riba, L;
 const RYHMAD = [['Mehed ja naised', 'Kõik', 'inimestest'], ['Mehed', 'Mehed', 'meestest'], ['Naised', 'Naised', 'naistest']], pros = v => `${komaga(v)}%`, rida = a => T[ryhm].find(q => q[0] === a), tipp = () => T[ryhm].reduce((a, b) => b[1] > a[1] ? b : a), mitu = () => T[ryhm].length;
 function naita() {
   const q = rida(aasta), mx = tipp(), kes = RYHMAD.find(r => r[0] === ryhm)[2]; $('pealkiri').textContent = `Iga päev suitsetas ${pros(q[1])} ${kes}`; $('alapealkiri').textContent = `Nii vastasid 16–64-aastased ${aasta}. aastal. ${mx[0] === aasta ? 'See on kõige suurem osa alates 1990. aastast.' : `Kõige rohkem oli neid ${mx[0]}. aastal: ${pros(mx[1])}.`}`;
-  sisuks(`${valik('r', RYHMAD, ryhm, 'Kes vastasid')}<h2>${aasta}. aasta vastused</h2>${seisuread([['Suitsetab iga päev', q[1], 1], ['Suitsetab mõnikord', q[2]], ['On lõpetanud', q[3]], ['Ei suitseta', q[4]]].map(([n, v, on]) => [v, n, pros(v), on]))}<p class="mut">Vajuta pildil korstnale ja näed selle aasta vastuseid.</p>`);
+  sisuks(`${valik('r', RYHMAD, ryhm, 'Kes vastasid')}<h2>${aasta}. aasta vastused</h2>${seisuread([['Suitsetab iga päev', q[1], 1], ['Suitsetab mõnikord', q[2]], ['On lõpetanud', q[3]], ['Ei ole kunagi suitsetanud', q[4]]].map(([n, v, on]) => [v, n, pros(v), on]))}<p class="mut">Vajuta pildil korstnale ja näed selle aasta vastuseid.</p>`);
   L?.nimi(`Korstnad ja suits aastatel ${A0}–${A1}. ${aasta}. aastal suitsetas iga päev ${pros(q[1])} ${kes}.`); L?.uuesti();
 }
 const S = []; function kohad() { const r = vaba(), n = mitu(), w = r.w / n; return { r, w, y0: r.y + r.h * (MOB() ? .86 : .84), X: Array.from({ length: n }, (_, i) => r.x + w * (i + .5)) }; }
