@@ -4018,3 +4018,5 @@ Peaaegu. Tookordne 2,75 m on mõõdetud vanast Kroonlinna nullist. Tänasest nul
 Liiklus&shy;õnnetused => Traffic accidents
 Vaktsi&shy;neerimine => Vaccination
 Maksu&shy;maksjad => Taxpayers
+Mida näitavad mõõdulatid kaardil? => What do the poles on the map show?
+Viimast mõõdetud vee kõrgust igas rannajaamas. Kui tuled kaardile kindla tormi juurest, siis selle tunni kõrgust. => The latest measured water level at each coastal station. If you come to the map from a storm, they show the level of that hour.

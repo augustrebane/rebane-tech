@@ -79,7 +79,7 @@ function naita() {
   $('pealkiri').textContent = mote ? mote : t === 0 ? 'Keera merd' : `Meri on ${mt(t)} ${t > 0 ? 'kõrgemal' : 'madalamal'}`; $('alapealkiri').textContent = lugu || lause;
   $('liugur').setAttribute('aria-valuetext', t === 0 ? 'Meri on omal kohal' : `${mt(t)} ${t > 0 ? 'kõrgemal' : 'madalamal'}`);
   for (const [i, e] of [...$('linnad').children].entries()) { const all = LINNAD[i][3] < t; if (e.classList.contains('all') !== all) { e.classList.toggle('all', all); e.lastChild.textContent = all ? 'vee all' : LINNAD[i][3] + ' m'; } }
-  kohaJutt(); if (m?.getLayer('jaamad')) m.setPaintProperty('jaamad', 'icon-opacity', Math.abs(L) < 4 ? 1 : 0).setPaintProperty('jaamad', 'text-opacity', Math.abs(L) < 4 ? 1 : 0); m?.triggerRepaint();
+  kohaJutt(); if (m?.getLayer('jaamad')) naidud(), m.setPaintProperty('jaamad', 'icon-opacity', Math.abs(L) < 4 ? 1 : 0).setPaintProperty('jaamad', 'text-opacity', Math.abs(L) < 4 ? 1 : 0); m?.triggerRepaint();
 }
 function kohaJutt() {
   if (!siin || siin.k === undefined) { $('koht').hidden = true; return; } const k = Math.round(siin.k), d = L - siin.k; $('koht').hidden = false;
@@ -121,11 +121,14 @@ async function looKaart0(koht0) {
   m.on('click', e => { const j = m.getLayer('jaamad') && Math.abs(L) < 4 && m.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: ['jaamad'] })[0]; if (j) { LATID.vali(j.properties.i); vaade('moot'); } else siit(e.lngLat.lng, e.lngLat.lat); });
   if (siin) { nool?.remove(); nool = mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }); } return m;
 }
-/** Mõõdulatt iga jaama kohal, juures viimane mõõdetud vee kõrgus. */
+const jaamaFC = see => FC(LATID.jaamad(see).map(([n, lon, lat, v, i]) => ({ type: 'Feature', properties: { i, t: v === null ? n : `${v < 0 ? '\u2212' : ''}${Math.abs(v)} cm`, n }, geometry: { type: 'Point', coordinates: [lon, lat] } })));
+/** Lattide juures on viimane näit; mõõdulattidelt tulles sama tunni näit, mis pealkirjas. */
+let naitudel = ''; const naidud = () => { if (naitudel === mote) return; naitudel = mote; m.getSource('jaamad').setData(jaamaFC(!!mote)); };
+/** Mõõdulatt iga jaama kohal, juures mõõdetud vee kõrgus. */
 function jaamadKaardile() {
   const D = 3, C = document.createElement('canvas'), g = (C.width = 14 * D, C.height = 40 * D, C.getContext('2d')); g.scale(D, D); g.fillStyle = 'rgba(9,14,44,.75)'; g.beginPath(); g.roundRect(1, 0, 12, 40, 4); g.fill(); g.beginPath(); g.roundRect(3.5, 2.5, 7, 35, 2); g.clip(); for (let i = 0; i < 5; i++) { g.fillStyle = i & 1 ? '#fff' : '#ff7a3c'; g.fillRect(3, 2.5 + i * 7, 8, 7.2); }
   m.addImage('latt', g.getImageData(0, 0, C.width, C.height), { pixelRatio: D });
-  allikas(m, 'jaamad', FC(LATID.jaamad().map(([n, lon, lat, v, i]) => ({ type: 'Feature', properties: { i, t: v === null ? n : `${v < 0 ? '\u2212' : ''}${Math.abs(v)} cm`, n }, geometry: { type: 'Point', coordinates: [lon, lat] } }))));
+  allikas(m, 'jaamad', jaamaFC(false)); naitudel = '';
   m.addLayer({ id: 'jaamad', type: 'symbol', source: 'jaamad', layout: { 'icon-image': 'latt', 'icon-anchor': 'bottom', 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, .62, 9, 1], 'icon-allow-overlap': true, 'text-optional': true, 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-anchor': 'top', 'text-offset': [0, .15], 'text-field': ['step', ['zoom'], ['get', 't'], 8.5, ['format', ['get', 'n'], {}, '\n', {}, ['get', 't'], {}]] }, paint: { 'text-color': '#ffd0ae', 'text-halo-color': 'rgba(9,14,44,.92)', 'text-halo-width': 1.6 } }); osutab(m, 'jaamad'); naita();
 }
 /** Mõõdulattidelt kaardile: sama jaam ja sama vesi. */

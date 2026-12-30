@@ -55,7 +55,7 @@ $('lava').addEventListener('pointermove', e => L?.osutab(mis(e.clientX, e.client
 $('info').onclick = e => { const b = e.target.closest('[data-j], [data-t]'); if (!b) return; if (b.dataset.t) valiLugu(b.dataset.t); else { on = +b.dataset.j; naita(); } };
 /** Valitud jaam ja selle tunni vesi kaardi jaoks. */
 const vesi = () => { const v = rida()?.[h], e = aeg(h); return v === null || v === undefined ? null : { nimi: J[on][0], lon: J[on][1], lat: J[on][2], cm: v, jutt: `The water at ${J[on][0]} was this high on ${e.p} ${KUUL[e.k]} ${e.a} at ${e.t}:00.` }; };
-/** Kõik jaamad ja viimane näit kaardile. */
-const jaamad = () => J.map((q, i) => { const A = (D.lood.nyyd[2][i] || []).filter(v => v !== null); return [q[0], q[1], q[2], A.length ? A.at(-1) : null, i]; });
+/** Kõik jaamad kaardile: viimane näit või (`see`) valitud tunni näit. */
+const jaamad = see => J.map((q, i) => { const A = (D.lood.nyyd[2][i] || []).filter(v => v !== null); return [q[0], q[1], q[2], see ? D.lood[lugu][2][i]?.[h] ?? null : A.length ? A.at(-1) : null, i]; });
 return { ava, lae, lahim, vesi, jaamad, kohas, peata: () => riba?.peata(), vali: i => { on = i; valiLugu('nyyd'); } };
 })();
