@@ -3567,3 +3567,4 @@ Tagasi teema juurde: Raha ja arvud => Back to topic: Money and numbers
 Lähim või valitud EMO => Nearest or selected department
 Teised EMO-d => Other emergency departments
 Ala, kus see EMO on lähim => Area where this department is nearest
+Lastehaigla => Children’s hospital

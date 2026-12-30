@@ -18,8 +18,8 @@ function naitaHaiglat(h) {
   haigla = h; leheKoht(1); $('pealkiri').textContent = h.n; $('alapealkiri').textContent = h.emo ? 'Erakorralise meditsiini osakond ehk EMO.' : h.n === LASTE ? 'Erakorraline vastuvõtt lastele.' : 'Erakorraline vastuvõtt, aga mitte EMO.';
   $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kogu Eesti')}${kiire}${faktid([[`Erakorralisi patsiente, ${aasta}`, nf(h.kokku)], ['Keskmiselt ühes päevas', nf(h.kokku / 365)], ['Jäi haiglasse', `${nf(h.sisse)} ehk ${Math.round(h.sisse / h.kokku * 100)}%`], ...(siin ? [['Kaugus linnulennult', vm(kaugus(h, siin))]] : [])])}`; ules(); kaardile(); if (m) mahutaKohad(m, siin ? [[siin.x, siin.y], [h.x, h.y]] : [[h.x - 25000, h.y - 18000], [h.x + 25000, h.y + 18000]], { maxZoom: 12, padding: varu(70) });
 }
-/** Kogu Eesti. Telefonis jääb paremale ruumi, muidu oleks Narva nuppude all. */
-const koguEesti = duration => m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: { ...varu(10), ...(lai.matches ? {} : { left: 4, right: 78 }) }, duration: rahulik.matches ? 0 : duration });
+/** Kogu Eesti. Paremale jääb ruumi, muidu oleks Narva nuppude all. */
+const koguEesti = duration => m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: { ...varu(10), ...(lai.matches ? { right: 90 } : { left: 4, right: 78 }) }, duration: rahulik.matches ? 0 : duration });
 function vali(k) { ajalukku(kohaAadress(k)); leheKoht(1); naita(k); }
 /* ---- Kaart ---- */
 /* Kogu Eesti vaates on iga EMO oma ala: seal on see EMO linnulennult lähim. Valitud koha juures on kolm lähimat EMO-t numbri ja kaugusega. */
@@ -35,7 +35,7 @@ function alad() {
 function kaardile(raami) {
   if (!m) return; const L = siin ? jarjest(siin).slice(0, 3) : [], koht = h => L.findIndex(r => r[1] === h), on = haigla || L[0]?.[1], tel = !lai.matches;
   allikas(m, 'alad', FC(ALAD.map(a => ({ type: 'Feature', properties: { v: a.h === on ? '#d9662a' : TOONID[a.v], o: a.h === on ? .62 : siin ? .5 : .8 }, geometry: { type: 'MultiPolygon', coordinates: a.T } }))));
-  allikas(m, 'haiglad', FC(E.filter(h => h.emo || h === on || !siin).map(h => { const i = koht(h), esi = h === on, tahtis = esi || i >= 0; return punkt(h.x, h.y, { i: nr(h), n: siin && !tahtis ? '' : h.n, l: h.n.replace(/ (Keskh|Regionaalh|Lasteh|H)aigla$| Ülikooli Kliinikum$/, ''), y: siin && h.y > siin.y ? 1 : 0, d: i >= 0 ? vm(L[i][0]) : '', k: i >= 0 ? String(i + 1) : '+', r: esi ? 13 : i >= 0 ? 11 : h.emo && !siin ? 8 : 6, s: esi ? 9 : i >= 0 ? 8 - i : h.emo ? h.kokku / 1e5 : -1, v: esi ? '#ff9a5c' : i >= 0 || h.emo && !siin ? '#f3f6ff' : '#8ea3e6', kv: esi ? '#3a1605' : '#27327c', nv: esi ? '#ffd6b8' : '#fff' }); })));
+  allikas(m, 'haiglad', FC(E.filter(h => h.emo || h === on || !siin).map(h => { const i = koht(h), esi = h === on, tahtis = esi || i >= 0; return punkt(h.x, h.y, { i: nr(h), n: siin && !tahtis ? '' : h.n, l: h.n === LASTE ? 'Lastehaigla' : h.n.replace(/ (Keskh|Regionaalh|H)aigla$| Ülikooli Kliinikum$/, ''), y: siin && h.y > siin.y ? 1 : 0, d: i >= 0 ? vm(L[i][0]) : '', k: i >= 0 ? String(i + 1) : '+', r: esi ? 13 : i >= 0 ? 11 : h.emo && !siin ? 8 : 6, s: esi ? 9 : i >= 0 ? 8 - i : h.emo ? h.kokku / 1e5 : -1, v: esi ? '#ff9a5c' : i >= 0 || h.emo && !siin ? '#f3f6ff' : '#8ea3e6', kv: esi ? '#3a1605' : '#27327c', nv: esi ? '#ffd6b8' : '#fff' }); })));
   allikas(m, 'teed', FC((koht(on) < 0 && siin && on ? [[0, on], ...L] : L).map(([, h]) => joon([[siin.x, siin.y], [h.x, h.y]], { e: h === on }))));
   koduM?.remove(); koduM = siin ? mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }) : null;
   if (raami && siin) mahutaKohad(m, [[siin.x, siin.y], ...L.filter(r => r[0] <= Math.max(L[0][0] * 1.8, 6e3)).map(r => [r[1].x, r[1].y])], { maxZoom: 12.5, padding: { ...varu(tel ? 74 : 110, true), ...(tel ? { top: 150 } : {}) } });
