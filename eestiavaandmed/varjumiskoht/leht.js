@@ -1,0 +1,56 @@
+// Avalikud varjumiskohad öisel kaardil: iga tuli on üks koht. Fail varju.json (tooriistad/avaandmed/uuenda.py), rida on [nimi, aadress, x, y]. Esikohal on Päästeameti juhis
+let K, SEIS, siin = null, LAHI = [], olukord = 'kodus', vaade = 'eesti', L, kirjuta, algus = true;
+const NAIDIS = { t: 'Tartu', x: 659300, y: 6474000 }, RAADIUS = 1000, kohti = n => `${n} ${n === 1 ? 'koht' : 'kohta'}`, paik = () => siin || NAIDIS;
+$('kaarditeade') || $('kaart').insertAdjacentHTML('afterend', '<p id="kaarditeade" class="kaarditeade" role="status" hidden></p>');
+/** Olukord: [nupu tekst, juhis]. Jutumärkides on Päästeameti enda sõnad. */
+const OLUKORD = {
+  kodus: ['Kodus või tööl', 'Jää majja. Kui majas on varjumiskoht, mine kohe sinna. Kui ei ole, vali ruum „võimalikult madalal korrusel“, „võimalikult mitme tugeva seina taga“ ja „võimalikult kaugel“ akendest. Sobib näiteks kelder, koridor või trepikoda.'],
+  tanaval: ['Tänaval', '„Liigu lähimasse siseruumi.“ Avalik varjumiskoht on hea siis, kui see on päris lähedal. Kui kuhugi sisse ei saa, heida tugeva seina või kraavi varju pikali ning kaitse pea ja kael.'],
+  bussis: ['Bussis või autos', 'Kui sõiduk peatub, välju ja „varju lähimasse siseruumi“. Kui välja ei saa, kummardu võimalikult madalale, akendest allapoole, ning kaitse pea ja kael.'],
+  looduses: ['Looduses', '„Liigu lähimasse siseruumi.“ Kui ühtegi maja lähedal ei ole, heida kraavi, valli või müüri varju pikali ning kaitse pea ja kael.']
+};
+const valdOn = k => { const [a, b] = yhikuks(k.x, k.y); return VALD.find(v => ringeSees(v.K, a, b)); }, vallas = v => K.filter(a => a.v === v.n).length, kui = d => d < 30 ? 'siinsamas' : vm(d);
+function naita() {
+  const v = valdOn(paik()), n = v && vallas(v), [d] = LAHI[0] || [];
+  $('pealkiri').textContent = !siin ? `Eestis on ${K.length} avalikku varjumiskohta` : !LAHI.length ? 'Lähedal avalikku varjumiskohta ei ole' : d < 30 ? 'Avalik varjumiskoht on siinsamas' : `Lähim avalik varjumiskoht on ${vm(d)} kaugusel`;
+  $('alapealkiri').textContent = 'Päästeamet: „Varju seal, kus parasjagu viibid!“ Kodus või tööl jää ohu korral paigale. Avalik varjumiskoht on neile, kes on sel hetkel tänaval selle lähedal.';
+  sisuks(`${siin ? tagasiNool('Algusesse') : ''}<h2>Kuhu varjuda, kui oled …</h2>${valik('g', Object.entries(OLUKORD).map(([k, q]) => [k, q[0]]), olukord, 'Kus sa oled')}<p>${OLUKORD[olukord][1]}</p>
+    ${v ? `<h2>${v.n}: ${n ? kohti(n) : 'avalikke kohti ei ole'}</h2>` : ''}${siin ? '' : '<p>Näidiskoht on Tartu. Kirjuta oma aadress või vajuta kaardile.</p>'}${LAHI.length ? `<p class="mut">Kuni 1 km kaugusel linnulennult:</p>${faktid(LAHI.map(([d, a]) => [esc(a.n), kui(d)]))}` : '<p>Kuni 1 km kaugusel avalikku varjumiskohta ei ole. Parim koht on lähim siseruum: madalal korrusel, mitme tugeva seina taga ja akendest kaugel.</p>'}${siin?.umbes ? `<p class="mut umbkaudne">Sinu asukoht on umbkaudne, eksimus kuni ${vm(siin.umbes)}.</p>` : ''}
+    <h2>Kohad kaardil</h2>${valik('p', [['eesti', 'Terve Eesti'], ['lahi', 'Lähemalt']], vaade, 'Kaardi vaade')}${faktid([['Tallinnas', kohti(K.filter(a => a.v === 'Tallinn').length)], ['Kogu Eestis', kohti(K.length)]])}
+    <h2>Kas need on praegu lahti?</h2><p>Rahu ajal võivad kohad olla kinni. Need „avatakse ohuolukorras Vabariigi Valitsuse otsusel“.</p>${siin ? `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'emo', 'apteegid'])}</div>` : ''}<p class="mut">Iga tuli kaardil on üks avalik varjumiskoht. Nimekiri on ${kp(SEIS)} seisuga.</p>`);
+  L?.nimi(`Eesti kaart, kus iga tuli on üks avalik varjumiskoht. ${$('pealkiri').textContent}.`); L?.uuesti();
+}
+const otsiLahimad = () => { const k = paik(); LAHI = K.map(a => [Math.hypot(a.x - k.x, a.y - k.y), a]).filter(q => q[0] <= RAADIUS).sort((a, b) => a[0] - b[0]).slice(0, 4); };
+function naitaKohta(k) { siin = k; vaade = 'lahi'; otsiLahimad(); naita(); document.querySelector('.sisu').scrollTop = 0; }
+function algusesse() { siin = null; vaade = 'eesti'; otsiLahimad(); naita(); }
+
+/** Varjumiskoha märk lähivaates: maja tumedas ruudus, lähim on hele. */
+function mark(x, y, s, on) {
+  kast(x - s * 1.35, y - s * 1.35, s * 2.7, s * 2.7, s * .6, on ? '#ffd76a' : '#0b0f2d'); c.lineWidth = 1.2; c.strokeStyle = on ? '#0b0f2d' : 'rgba(255,215,106,.7)'; c.stroke();
+  kuju(on ? '#0b0f2d' : '#ffd76a', () => { for (const [i, [a, b]] of [[0, -1], [1, -.1], [.72, -.1], [.72, .85], [-.72, .85], [-.72, -.1], [-1, -.1]].entries()) c[i ? 'lineTo' : 'moveTo'](x + a * s, y + b * s); c.closePath(); });
+}
+function joonista() {
+  const k = paik(), m = MOB(), lahi = vaade === 'lahi'; if (K) sihi(lahi ? ymbrus(k.x, k.y, LAHI.length ? 1900 : 4300) : KOGU_EESTI); if (algus && K) { PIND.eesti = [...SIHT]; algus = false; } if (liigub()) L.uuesti(); joonistaPind(); if (!K) return;
+  const on = VALD.length && valdOn(k), km = kilomeeter(), P = K.map(a => [...lestis(a.x, a.y), a]).filter(([x, y]) => x > -40 && x < W + 40 && y > -40 && y < H + 40), tuled = km < 14;
+  vahele('kohad', [on?.n, K.length, VALD.length].join(), () => {
+    c.fillStyle = 'rgba(11,15,45,.42)'; c.fillRect(0, 0, W, H); kaardil(() => { c.fillStyle = 'rgba(110,126,200,.16)'; for (const g of MKUJU) c.fill(g.tee); c.strokeStyle = 'rgba(223,230,245,.16)'; c.lineWidth = px(m ? .6 : 1); for (const v of VALD) c.stroke(v.tee); if (on) { c.fillStyle = 'rgba(255,255,255,.1)'; c.fill(on.tee); c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.lineWidth = px(m ? 1.6 : 2.2); c.stroke(on.tee); } });
+    if (tuled) { const q = (m ? 2.3 : 3.8) * piir(1, 1.8, SUUM.z ** .4); for (const [x, y] of P) hele(x, y, q * 3.2, '#ffd76a', .4); for (const [x, y] of P) ketas(x, y, q, '#ffe08a'); }
+  });
+  KATE = []; hoia([k.t, vaade].join(), 0, 0, true); const [x, y] = lestis(k.x, k.y), [d, a] = LAHI[0] || [], R = Math.abs(lestis(k.x + RAADIUS, k.y)[0] - x);
+  if (!lahi) { if (on) arvusilt(on.n, vallas(on) ? kohti(vallas(on)) : 'kohti ei ole', PIND.x + on.x * PIND.s, PIND.y + on.y * PIND.s - (m ? 6 : 12)); if (siin) { ketas(x, y, m ? 5 : 7, '#0b0f2d'); ketas(x, y, m ? 3.6 : 5, '#ff9a5c'); } linnad(on?.n); if (tuled) { vallanimed(on?.n, 1.5); return; } }
+  else { c.fillStyle = 'rgba(255,215,106,.09)'; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.setLineDash([5, 5]); triip('rgba(255,215,106,.6)', 1.3, () => c.arc(x, y, R, 0, 7)); c.setLineDash([]); }
+  const s = (m ? 7 : 11) * piir(.7, 1.4, Math.sqrt(km / 40)); for (const [x, y, b] of P) if (b !== a) mark(x, y, s); if (a) mark(...lestis(a.x, a.y), s, true);
+  if (!lahi) return; ketas(x, y, m ? 6 : 8, '#0b0f2d'); ketas(x, y, m ? 4.4 : 6, '#ff9a5c'); arvusilt(a ? a.n : k.t, a ? kui(d) : 'lähedal kohta ei ole', x, y - R);
+  pisisilt('1 km', x, y + R + (m ? 13 : 19), { k: m ? 12 : 15, v: '#ffe08a', s: '#0b0f2d' }); for (const [, b] of LAHI) { const [p, q] = lestis(b.x, b.y); KATE.push([p - s * 1.4, q - s * 1.4, p + s * 1.4, q + s * 1.4]); }
+  for (const [, b] of LAHI.slice(1)) { const [p, q] = lestis(b.x, b.y), z = m ? 12 : 14; pisisilt(b.n, servas(p, laius(b.n, z) / 2 + 6), q + s * 1.4 + z + 5, { k: z, s: '#0b0f2d', v: '#ffe9b0' }); }
+}
+(async () => {
+  $('info').innerHTML = '<p class="ootab">Laen varjumiskohti …</p>'; let a; try { a = await andmed('varju'); } catch (e) { return viga($('info'), e); }
+  SEIS = a.kuni; K = a.read.map(([n, t, x, y]) => ({ n: n.replace(/\s+/g, ' ').trim(), v: t.split(', ')[1], x, y })); otsiLahimad();
+  const vali = k => { ajalukku(kohaAadress(k)); leheKoht(1); naitaKohta(k); }, siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
+  L = lava(joonista, { elav: false, klops: (x, y) => { const p = maapunkt(x, y); if (p[0] > 36e4 && p[0] < 75e4 && p[1] > 637e4 && p[1] < 664e4) siit(...LEST.ll(...p)); else teade('See koht jääb Eestist välja.'); } }); L.osutab(true);
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); if (k) naitaKohta(k); else algusesse(); return true; };
+  $('info').onclick = e => { const b = e.target.closest('[data-g], [data-p], .tagasi'); if (!b) return; if (b.dataset.g) olukord = b.dataset.g; else if (b.dataset.p) vaade = b.dataset.p; else { kirjuta(''); ajalukku(location.pathname); return algusesse(); } naita(); };
+  const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naitaKohta(link); } else { naita(); meenuta(k => { kirjuta(k.t); vali(k); }); }
+  alusta(siit, Promise.resolve()); laePind(() => L.uuesti()); laeVallad().then(naita, () => {});
+})();
