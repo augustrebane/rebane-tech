@@ -45,7 +45,7 @@ let laetud;
 /** Andmed laeme korra; `koht` on meelde jäetud kodu, siis alustame selle lähimast jaamast. */
 const lae = () => laetud ||= andmed('meretase').then(a => { D = a; J = D.read; N0 = D.keskaasta; on = J.findIndex(q => q[0] === 'Pärnu'); });
 async function ava(koht) {
-  L ||= lava(joonista, { klops: (x, y) => { const i = mis(x, y); if (i >= 0) { on = i; naita(); } } }); const esimene = !D;
+  L ||= lava(joonista, { kaart: false, klops: (x, y) => { const i = mis(x, y); if (i >= 0) { on = i; naita(); } } }); const esimene = !D;
   if (esimene) $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; try { await lae(); } catch (e) { laetud = null; if (kaasas()) viga($('info'), e); return; }
   const q = koht && lahim(koht); if (q && q[1] < 60000) on = q[3]; if (riba) naita(); else valiLugu('nyyd');
 }

@@ -32,9 +32,10 @@ function joonista() {
     kaardil(() => { for (const q of A) { c.fillStyle = '#123a3a'; c.globalAlpha = .55; c.fill(q.V.tee); c.globalAlpha = Math.min(.8, q[mari] / Math.max(1, q.M) * (mari === 'm' ? 1.7 : 3.6)); c.fillStyle = '#3c8a5c'; c.fill(q.V.tee); c.globalAlpha = 1; c.lineWidth = px(1); c.strokeStyle = 'rgba(200,220,255,.2)'; c.stroke(q.V.tee); } c.lineJoin = 'round'; c.lineWidth = px(m ? 2 : 2.6); c.strokeStyle = '#ffb27a'; c.stroke(on.V.tee); });
     for (const q of [...A].sort((a, b) => a.V.y - b.V.y)) { const v = q[mari], n = Math.round(v / yks); if (v < yks * .1) continue; const [x, y] = punkt2(q), r = n ? R : R * Math.max(.35, Math.sqrt(v / yks)), P = marjapilt(mari, r), s = (r + 2) * 2; Array.from({ length: Math.max(1, n) }, (_, i) => { const d = R * 1.8 * Math.sqrt(n < 2 ? 0 : i + .35); return [x + Math.cos(i * KETTANURK) * d, y + Math.sin(i * KETTANURK) * d * .9]; }).sort((a, b) => a[1] - b[1]).forEach(([a, b]) => c.drawImage(P, a - s / 2, b - s / 2, s, s)); }
   });
-  const [x, y] = punkt2(on), d = R * 1.8 * Math.sqrt(Math.max(1, on[mari] / yks)) + R * .6, k = m ? 13 : W > 1500 ? 21 : 17, w = laius(on.n, k, 800) / 2 + 6, sx = piir(vasakult() + w, W - w, x), sy = Math.max(vaba().y + k, y - d - (m ? 7 : 11)); KATE = [];
+  const [x, y] = punkt2(on), d = R * 1.8 * Math.sqrt(Math.max(1, on[mari] / yks)) + R * .6, k = m ? 13 : W > 1500 ? 21 : 17, w = laius(on.n, k, 800) / 2 + 6, sx = servas(x, w), sy = laes(y, y - d - (m ? 7 : 11), vaba().y + k); KATE = []; hoia(on.n, x, y);
   mahub(sx, sy, w * 2, k + 4); silt(on.n, sx, sy, { k, p: 800, v: '#ffd0a6', s: '#0b0f2d' });
-  for (const [n, E, N] of LINNAD) { const [a, b] = lestis(E, N), s = m ? 12 : 14, u = laius(n, s) / 2 + 4; if (Math.hypot(a - x, b - y) < d + 34) continue; if (pisisilt(n, piir(vasakult() + u, W - u, a), b - 8, { k: s, v: '#dfe6fb', s: '#0b0f2d' })) { c.fillStyle = '#dfe6fb'; c.beginPath(); c.arc(a, b, 2.6, 0, 7); c.fill(); } }
+  for (const [n, E, N] of LINNAD) { const [a, b] = lestis(E, N), s = m ? 12 : 14, u = laius(n, s) / 2 + 4; if (Math.hypot(a - x, b - y) < d + 34) continue; if (pisisilt(n, servas(a, u), b - 8, { k: s, v: '#dfe6fb', s: '#0b0f2d' })) { c.fillStyle = '#dfe6fb'; c.beginPath(); c.arc(a, b, 2.6, 0, 7); c.fill(); } }
+  vallanimed(on.n);
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { [a] = await Promise.all([andmed('marjad'), laeVallad()]); } catch (e) { return viga($('info'), e); }

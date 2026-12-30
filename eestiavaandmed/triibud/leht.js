@@ -30,7 +30,7 @@ function joonista() {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a; try { a = await andmed('triibud'); } catch (e) { return viga($('info'), e); }
-  lopp = +a.kuni; T = Object.fromEntries(a.read.map(([n, ...q]) => [n, q])); L = lava(joonista, { elav: false }); L.osutab(true); let all = false;
+  lopp = +a.kuni; T = Object.fromEntries(a.read.map(([n, ...q]) => [n, q])); L = lava(joonista, { elav: false, suum: false }); L.osutab(true); let all = false;
   const vali = e => { const [x, w] = kuhu(); if (e.clientX >= x) riba.sea(piir(ALGUS, lopp, Math.floor((e.clientX - x) / w) + algus())); }; L.C.style.touchAction = 'none';
   L.C.addEventListener('pointerdown', e => { all = true; L.C.setPointerCapture(e.pointerId); vali(e); }); L.C.addEventListener('pointermove', e => { if (all) vali(e); }); for (const n of ['pointerup', 'pointercancel']) L.C.addEventListener(n, () => { all = false; });
   riba = ajariba({ min: ALGUS, max: lopp, v: aasta, nimi: 'Sünniaasta', tekst: v => `${v}`, margid: [1920, 1950, 1980, 2010].map(v => [v, `${v}`]), mangi: 9, muutus: v => { aasta = v; naita(); } }); naita();

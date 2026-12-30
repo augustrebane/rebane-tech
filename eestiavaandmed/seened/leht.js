@@ -18,7 +18,7 @@ function naita() {
   $('pealkiri').textContent = s.murk ? `Ära korja: ${s.n.toLowerCase()}` : `${s.g} leide on tehtud kõige rohkem ${kuud(s)}`;
   $('alapealkiri').innerHTML = s.murk ? `<b class="murk">${s.murk}</b> Teda on Eestis leitud ${KUU_G[s.a]}st ${KUU_G[s.b]}ni, aga mürgine on ta alati.` : `${s.o} on Eestis kirja pandud ${s.N} eri päeval, neist ${s.S} ${kuud(s)}.`;
   sisuks(`${s.murk ? '' : `<p>${suurt(kuus(kuu))} on ${s.o.toLowerCase()} leitud ${v} ${v === 1 ? 'päeval' : 'eri päeval'}.</p>`}<h2>Vali seen</h2><p class="kuutahed" aria-hidden="true">${[...'JVMAMJJASOND'].map((t, i) => `<i${i === kuu ? ' class="on"' : ''}>${t}</i>`).join('')}</p><ul class="maakonnad jaamad tervisread">${SEENED.filter(q => !q.murk).map(q => rida(q, ruudud(q))).join('')}</ul><h2 class="murk">Ära korja: mürgised seened</h2><ul class="maakonnad jaamad tervisread murgised">${SEENED.filter(q => q.murk).map(q => rida(q, `<b>${q.silt === 'surmav' ? 'surmavalt mürgine' : 'mürgine'}</b>`)).join('')}</ul><p class="mut">Mida heledam ruut, seda rohkematel päevadel on seent sel kuul leitud. Kõik aastad on koos, päevad lugesime kokku ise. Andmed seisuga ${kp(seis)}.</p>`);
-  L?.nimi(`Kaksteist seent metsas, ${KUU[kuu]}. Neli alumist on mürgised. ${$('pealkiri').textContent}.`); L?.uuesti();
+  L?.nimi(`Kaksteist seent metsas, ${KUU[kuu]}. Neli alumist on mürgised. ${$('pealkiri').textContent}.`); L?.uuesti(); riba?.tulbad();
 }
 let seis; function vali(k) { valitud = k; const s = SEENED.find(q => q.k === k); if (!s.murk && kuu !== s.K.indexOf(s.m)) riba.sea(s.K.indexOf(s.m)); naita(); }
 /* ---- Pilt ---- */
@@ -74,6 +74,6 @@ function joonista(t) {
   SEENED = [...SOOGI.map(([k, n, g, o, l, v]) => tee(k, D[k], { n, g, o, l, v })), ...MURGISED.map(([k, n, murk, silt, l, v]) => tee(k, D[k], { n, murk, silt, l, v }))];
   $('info').insertAdjacentHTML('beforebegin', '<p class="hoiatus">Korja ainult seeni, mida kindlalt tunned. See leht ei aita seent ära tunda.</p>');
   const lahim = (x, y) => KOHAD.map(q => [Math.hypot(q[0] - x, q[1] - y), q[2]]).sort((p, q) => p[0] - q[0])[0]; L = lava(joonista, { klops: (x, y) => { const q = lahim(x, y); if (q) vali(q[1]); } }); L.C.addEventListener('pointermove', e => L.osutab(lahim(e.clientX, e.clientY)?.[0] < 90));
-  riba = ajariba({ min: 0, max: 11, v: kuu, nimi: 'Kuu', tekst: v => KUU[v], margid: [[0, 'jaan'], [3, 'apr'], [6, 'juuli'], [9, 'okt']], mangi: 1.1, muutus: v => { kuu = v; naita(); } }); naita();
+  riba = ajariba({ min: 0, max: 11, v: kuu, nimi: 'Kuu', tekst: v => KUU[v], margid: [...'JVMAMJJASOND'].map((t, i) => [i, t]), tulbad: () => { const s = SEENED.find(q => q.k === valitud); return s.K.map(n => s.murk ? 0 : n / s.m); }, mangi: 1.1, muutus: v => { kuu = v; naita(); } }); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-s]'); if (b) vali(b.dataset.s); };
 })();

@@ -86,7 +86,7 @@ if ($('leht')) { // avaandmete loendil kaarti ei ole, sealt võetakse siit ainul
   sea(1); addEventListener('resize', () => sea(koht)); const moot = new ResizeObserver(() => { if (koht === 0 && !leht.classList.contains('lohistab')) sea(0); }); paised.forEach(e => moot.observe(e));
   let y0 = null, h0, vana, kiirus = 0, liikus = false;
   const pea = $('lehepea');
-  pea.addEventListener('pointerdown', e => { if (lai.matches || e.target.closest('a,select,input,button:not(#kang)')) return; y0 = vana = e.clientY; h0 = leht.offsetHeight; kiirus = 0; liikus = false; pea.setPointerCapture(e.pointerId); });
+  pea.addEventListener('pointerdown', e => { if (lai.matches || e.target.closest('a,select,input,.sambad,button:not(#kang)')) return; y0 = vana = e.clientY; h0 = leht.offsetHeight; kiirus = 0; liikus = false; pea.setPointerCapture(e.pointerId); });
   pea.addEventListener('pointermove', e => { if (y0 === null) return; if (Math.abs(e.clientY - y0) > 5) { liikus = true; leht.classList.add('lohistab'); } kiirus = .7 * (e.clientY - vana) + .3 * kiirus; vana = e.clientY; if (liikus) document.documentElement.style.setProperty('--h', Math.max(Math.min(96, madal()), Math.min(korgeim(), h0 + y0 - e.clientY)) + 'px'); });
   const lahti = () => {
     if (y0 === null) return; y0 = null; leht.classList.remove('lohistab'); const H = korgused();
@@ -137,7 +137,24 @@ async function looKaart(keskel, suum, asukoht, oo) {
     k.firstChild.addEventListener('click', () => leiaMind());
     m.addControl({ onAdd: () => k, onRemove: () => k.remove() }, 'top-right');
   }
-  await new Promise(r => m.once('style.load', r)); viited(m); return m;
+  await new Promise(r => m.once('style.load', r)); viited(m); if (leht) paneeliga(m); return m;
+}
+/** Telefonis liigub kaart koos paneeliga nagu joonistatud piltidel: vaba osa keskkoht jääb keskele ja kaart kahaneb või kasvab vastavalt ruumile.
+ * Vaade arvutatakse alati samast alusest (viimane vaade, mille valis inimene või leht), nii et paneeli tagasi tõmmates on kaart täpselt endine. Lehed saavad liikumise lõppu teada ühe korra ja täies kõrguses paneeli puhul üldse mitte. */
+function paneeliga(m) {
+  const otsi = document.querySelector('.otsi'), fire = m.fire, MIN = 120; let alus = null, oma = false, aeg = 0, korgus = leht.offsetHeight; if (!otsi) return;
+  m.fire = function (e, ...q) { return oma && /^(move|zoom)(start|end)$/.test(e.type || e) ? this : fire.call(this, e, ...q); };
+  const ruum = ylemine => { const y = otsi.getBoundingClientRect().bottom, h = Math.max(MIN, ylemine - y); return { h, kesk: y + h / 2 }; };
+  const jata = () => { alus = null; if (lai.matches) return; const h = parseFloat(document.documentElement.style.getPropertyValue('--h')) || leht.offsetHeight, C = m.getCenter(); alus = { ...ruum(leht.getBoundingClientRect().bottom - Math.min(h, innerHeight * .55)), z: m.getZoom(), C: maplibregl.MercatorCoordinate.fromLngLat(C) }; }; // leht ise arvestab kaarti sättides (varu) kuni 55% kõrgust paneeli
+  const sea = () => {
+    if (lai.matches || !alus || m.isMoving()) return; const W = innerWidth, H = m.getContainer().clientHeight, u = ruum(leht.getBoundingClientRect().top), log = v => Math.log2(v), kogu = v => log(Math.min(W, v * 1.3));
+    const z = Math.min(m.getMaxZoom(), Math.max(m.getMinZoom(), alus.z + (alus.z < 8 ? kogu(u.h) - kogu(alus.h) : Math.max(-.45, .5 * log(u.h / alus.h))))); // kogu Eesti vaade mahub laiusesse, seda suuremaks ei tee
+    // Maa kaugus kaardi keskkohast punktini, mis on ekraanil `o` pikslit kõrgemal (kallutatud kaardil perspektiiv)
+    const p = m.getPitch() * Math.PI / 180, b = m.getBearing() * Math.PI / 180, kesk = m.project(m.getCenter()).y, maa = (y, z) => { const o = kesk - y; return o / (Math.cos(p) - o / (1.5 * H) * Math.sin(p)) / (512 * 2 ** z); }, d = maa(alus.kesk, alus.z) - maa(u.kesk, z);
+    oma = true; try { m.jumpTo({ center: new maplibregl.MercatorCoordinate(alus.C.x + d * Math.sin(b), alus.C.y - d * Math.cos(b)).toLngLat(), zoom: z }); } finally { oma = false; }
+    clearTimeout(aeg); aeg = setTimeout(() => { if (leht.dataset.koht !== '2' && !m.isMoving()) { const A = alus; m.fire('moveend'); alus = A; } }, 180);
+  };
+  m.on('moveend', () => { if (!oma) jata(); }); jata(); new ResizeObserver(() => { const h = leht.offsetHeight; if (h === korgus) return; korgus = h; sea(); }).observe(leht);
 }
 /** Kaardi allikad tõmbuvad viie sekundi pärast või kaarti liigutades väikeseks nupuks. Nii lubab ka OpenStreetMapi juhis; päris ära neid peita ei tohi. */
 function viited(m) {
@@ -196,18 +213,28 @@ const siia = (k, L) => { const x = Math.round(k.x), y = Math.round(k.y); return 
 let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').textContent = ''; $('kaarditeade').hidden = true; }, teade = (t, ms = 5000) => { const e = $('kaarditeade'); e.textContent = t; e.hidden = false; clearTimeout(teateAeg); teateAeg = setTimeout(vaikus, ms); };
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };
 const osutab = (m, kiht) => { m.on('mouseenter', kiht, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', kiht, () => { m.getCanvas().style.cursor = ''; }); };
-/** Ajariba lehe päises (`<div id="ajad" class="ajad vaba"></div>`): liugur, selle all vajutatavad märgid [väärtus, tekst] ja soovi korral mängimise nupp.
+/** Ajariba lehe päises (`<div id="ajad" class="ajad vaba"></div>`): liugur, selle all vajutatavad märgid [väärtus, tekst], nupu all paksult praegune väärtus ja soovi korral mängimise nupp.
+ * `silt(v)`: praegune väärtus lühidalt (vaikimisi `tekst` kuni komani). `tulbad(v)`: iga sammu kohta tulba kõrgus 0–1, tulbad on liuguri kohal ja neid saab ka vajutada; uued tulbad joonistab `tulbad()`.
  * `muutus(v)` tuleb lohistades iga kaadri kohta üks kord. Annab { sea(v), v(), peata(), mangi(), kaib() }. `mangi`: mitu ühikut sekundis. `puhkab`: koht, kust mängimine algab otsast. */
-function ajariba({ min, max, samm = 1, v, nimi, tekst, margid = [], mangi = 0, puhkab = max, muutus }) {
-  const e = $('ajad'), osa = x => (x - min) / (max - min); let kaader = 0, kaib = 0, t0;
-  e.innerHTML = `${mangi ? '<button type="button" class="mangi" aria-label="Mängi" title="Mängi"></button>' : ''}<span class="rada"><input type="range" min="${min}" max="${max}" step="${samm}" value="${v}" aria-label="${nimi}"><span class="margid">${margid.map(([x, t]) => `<button type="button" data-v="${x}" style="--x:${osa(x)}">${t}</button>`).join('')}</span></span>`; e.classList.toggle('mangib', !!mangi);
+function ajariba({ min, max, samm = 1, v, nimi, tekst, margid = [], mangi = 0, puhkab = max, muutus, silt = v => `${tekst?.(v) ?? v}`.split(', ')[0].replace(/^kell (?=\d+\.\d\d$)/i, '').replace(/^(\d{4})\. aasta$/, '$1'), tulbad }) {
+  const e = $('ajad'), n = Math.round((max - min) / samm) + 1, osa = x => (x - min) / (max - min); let kaader = 0, kaib = 0, t0;
+  e.innerHTML = `${mangi ? '<button type="button" class="mangi" aria-label="Mängi" title="Mängi"></button>' : ''}<span class="rada${margid.length > 9 ? ' tihe' : ''}" style="--samme:${n - 1}">${tulbad ? `<span class="sambad" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}<input type="range" min="${min}" max="${max}" step="${samm}" value="${v}" aria-label="${nimi}"><span class="margid">${margid.map(([x, t]) => `<button type="button" data-v="${x}" style="--x:${osa(x)}">${t}</button>`).join('')}<b class="nyyd" aria-hidden="true"></b></span></span>`; e.classList.toggle('mangib', !!mangi);
   const inp = e.querySelector('input'), nupp = e.querySelector('.mangi'), PILT = ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>'];
-  const naita = () => { kaader = 0; if (tekst) inp.setAttribute('aria-valuetext', tekst(+inp.value)); for (const b of e.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', +b.dataset.v === +inp.value); muutus(+inp.value); }, varsti = () => { kaader ||= requestAnimationFrame(naita); };
+  // Praegune väärtus on nupu all; märgid, mille see kataks, on peidus
+  const rada = e.querySelector('.rada'), nyyd = e.querySelector('.nyyd'), M = [...e.querySelectorAll('[data-v]')].map(b => ({ b, x: osa(+b.dataset.v), w: 0 })), T = [...e.querySelectorAll('.sambad i')], LAI = new Map(); let ruum = 0;
+  const siltPaika = () => { if (!ruum) return; const v = +inp.value, t = silt(v), koht = x => 16 + (ruum - 32) * x; if (nyyd.textContent !== t) nyyd.textContent = t; if (!LAI.has(t)) { if (LAI.size > 400) LAI.clear(); LAI.set(t, nyyd.offsetWidth); } const w = LAI.get(t) / 2, x = Math.min(Math.max(koht(osa(v)), w), ruum - w); nyyd.style.left = `${x}px`; for (const q of M) q.b.classList.toggle('kaetud', q.liigne || !!t && Math.abs(koht(q.x) + q.nihe - x) < w + q.w / 2 + 8); };
+  const tulbadPaika = () => { if (!tulbad) return; const K = tulbad(), v = Math.round((+inp.value - min) / samm); T.forEach((q, i) => { q.style.setProperty('--h', K[i]); q.classList.toggle('on', i === v); }); };
+  new ResizeObserver(() => { ruum = rada.clientWidth; LAI.clear(); for (const q of M) { const r = document.createRange(); r.selectNodeContents(q.b); q.w = r.getBoundingClientRect().width; } const X = q => 16 + (ruum - 32) * q.x; for (const q of M) { const h = q.w / 2, n = Math.min(Math.max(X(q), h), ruum - h) - X(q); q.nihe = M.some(o => o !== q && Math.abs(X(o) - X(q) - n) < h + o.w / 2 + 8) ? 0 : n; q.b.style.textIndent = `${q.nihe * 2}px`; }
+    // Kitsal ekraanil jäävad alles otsmised märgid ja need vahepealsed, mis ära mahuvad
+    const alles = []; for (const q of [M[0], M.at(-1), ...M.slice(1, -1)]) if (q) { q.liigne = alles.some(o => o !== q && Math.abs(X(o) + o.nihe - X(q) - q.nihe) < (o.w + q.w) / 2 + 2.5); if (!q.liigne) alles.push(q); } siltPaika(); }).observe(rada);
+  const naita = () => { kaader = 0; siltPaika(); if (tekst) inp.setAttribute('aria-valuetext', tekst(+inp.value)); for (const b of e.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', +b.dataset.v === +inp.value); muutus(+inp.value); tulbadPaika(); }, varsti = () => { kaader ||= requestAnimationFrame(naita); };
   const peata = () => { kaib = 0; if (nupp) { nupp.innerHTML = PILT[0]; nupp.setAttribute('aria-label', 'Mängi'); nupp.title = 'Mängi'; } }, sea = x => { inp.value = x; varsti(); };
   const samm2 = t => { if (!kaib) return; const x = +inp.value + (t - t0) / 1000 * mangi; if (t - t0 >= Math.max(33, samm / mangi * 1000)) { t0 = t; if (x >= max) { sea(max); return peata(); } sea(x); } requestAnimationFrame(samm2); };
   const kaivita = () => { if (!nupp || kaib) return; if (+inp.value >= max || +inp.value === puhkab) inp.value = min; kaib = 1; t0 = performance.now(); nupp.innerHTML = PILT[1]; nupp.setAttribute('aria-label', 'Peata'); nupp.title = 'Peata'; requestAnimationFrame(samm2); };
   if (nupp) nupp.addEventListener('click', ev => { ev.stopPropagation(); if (kaib) peata(); else kaivita(); });
-  inp.addEventListener('input', () => { peata(); varsti(); }); e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-v]'); if (b) { peata(); sea(+b.dataset.v); } }); peata(); return { sea: x => { peata(); sea(x); }, v: () => +inp.value, peata, mangi: kaivita, kaib: () => !!kaib };
+  inp.addEventListener('input', () => { peata(); varsti(); }); e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-v]'); if (b) { peata(); sea(+b.dataset.v); } });
+  if (tulbad) { const siia = ev => { const r = rada.getBoundingClientRect(); peata(); sea(min + samm * Math.round(Math.min(1, Math.max(0, (ev.clientX - r.left - 16) / (r.width - 32))) * (n - 1))); }, K = e.querySelector('.sambad'); K.addEventListener('pointerdown', ev => { if (ev.button) return; K.setPointerCapture(ev.pointerId); siia(ev); }); K.addEventListener('pointermove', ev => { if (K.hasPointerCapture(ev.pointerId)) siia(ev); }); }
+  peata(); tulbadPaika(); return { tulbad: tulbadPaika, sea: x => { peata(); sea(x); }, v: () => +inp.value, peata, mangi: kaivita, kaib: () => !!kaib };
 }
 const rahulik = matchMedia('(prefers-reduced-motion: reduce)');
 /** Teek liidab uue veerise vanale: pärast aadressi juurde lendamist ei mahuks telefonis enam midagi ära. Enne raamimist viime vana veerise nulli nii, et pilt paigast ei liigu. */

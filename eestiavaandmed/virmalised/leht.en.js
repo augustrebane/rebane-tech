@@ -50,7 +50,7 @@ function selgeMark(s) { selgeM?.remove(); selgeM = null; if (!m || !s) return; c
 function teeRiba() {
   const o = OOD[valitud]; if (!o) return; const n = (o.b - o.a) / TUND, M = [], algus = o.a, samm = n > 11 ? 3 : n > 6 ? 2 : 1;
   for (let k = 0; k <= n; k++) { const h = +taistund(algus + k * TUND); if (k === 0 && o.pooleli) M.push([0, 'now']); else if (h % samm === 0 && !(o.pooleli && k < n * .17)) M.push([k, String(h)]); }
-  riba?.peata(); riba = ajariba({ min: 0, max: n, samm: .25, v: tund, nimi: 'Time at night', tekst: v => 'kell ' + kell(algus + v * TUND), margid: M, mangi: 2.2, muutus: v => { const muutus = v !== tund; tund = v; joonistaTund(); if (muutus) tunniJutt(); } });
+  riba?.peata(); riba = ajariba({ min: 0, max: n, samm: .25, v: tund, nimi: 'Time at night', tekst: v => kell(algus + v * TUND), margid: M, mangi: 2.2, muutus: v => { const muutus = v !== tund; tund = v; joonistaTund(); if (muutus) tunniJutt(); } });
   const V = { 0: 'rgba(160,172,208,.45)', 1: '#f0b64a', 2: '#2fd394' }, inp = $('ajad').querySelector('input'); inp.style.setProperty('--rada', `linear-gradient(90deg, ${o.H.map((h, k) => `${V[h.v ?? 0]} ${(k / n * 100).toFixed(1)}%`).join(', ')})`); joonistaTund();
 }
 function tunniJutt() {

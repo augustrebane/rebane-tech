@@ -1,4 +1,8 @@
 {"read":[
+{"p":"2026-12-30","et":"Raamatukogude kaardil on nüüd oma raamatuvirn igal linnal ja vallal","en":"On the library map every town and municipality now has its own pile of books"},
+{"p":"2026-12-30","et":"Telefonis liigub kaart nüüd koos paneeliga, kui seda üles või alla lohistad","en":"On a phone the map now moves together with the panel when you drag it up or down"},
+{"p":"2026-12-30","et":"Joonistatud kaarte ja pilte saab nüüd kahe sõrme või hiirerattaga suurendada ja näpuga lohistada","en":"Drawn maps and pictures can now be zoomed with two fingers or the mouse wheel and moved by dragging"},
+{"p":"2026-12-30","et":"Liugur näitab nüüd nupu all valitud aega ja seente lehel ka seda, mis kuus seeni leitakse","en":"The slider now shows the chosen time under its knob, and on the mushroom page also the months when mushrooms are found"},
 {"p":"2026-12-30","et":"Kaks uut teemat ja 20 uut lehte: „Toit ja põld“ ning „Kool ja kultuur“","en":"Two new topics and 20 new pages: Food and fields, School and culture"},
 {"p":"2026-12-30","et":"Avaandmete esilehel on kõik teemad kohe otsingu all","en":"On the open data front page all topics are now right under the search"},
 {"p":"2026-12-30","et":"Teema lehel on nupul „Teemad“ nüüd märk ja kaardilt teemasse tagasi tulles algab leht õigest kohast","en":"The Topics button on a topic page now has an icon, and coming back from a map the topic opens at its start"},

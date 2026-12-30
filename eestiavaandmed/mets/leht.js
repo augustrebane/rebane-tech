@@ -32,6 +32,6 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a; try { a = await andmed('mets'); } catch (e) { return viga($('info'), e); }
   // Sada puud igal aastal: iga liigi ja vanuse osakaal täisprotsentides, segamini
   T = Object.fromEntries(a.read.map(([y, M]) => { const P = sajaks(M.flat()).flatMap((n, i) => Array(n).fill([i / 15 | 0, i % 15])); return [y, { M, puud: SADA.map(i => P[i]) }]; })); A0 = a.read[0][0]; aasta = A1 = +a.kuni; L = lava(joonista);
-  riba = ajariba({ min: 0, max: 140, samm: 10, v: vanus, nimi: 'Metsa vanus', tekst: v => `üle ${v} aasta`, margid: [0, 40, 80, 120].map(v => [v, v ? `${v} a` : 'kõik']), mangi: 16, muutus: v => { vanus = v; naita(); } }); naita();
+  riba = ajariba({ min: 0, max: 140, samm: 10, v: vanus, nimi: 'Metsa vanus', silt: v => v ? `üle ${v} aasta` : 'kõik', tekst: v => `üle ${v} aasta`, margid: [0, 40, 80, 120].map(v => [v, v ? `${v} a` : 'kõik']), mangi: 16, muutus: v => { vanus = v; naita(); } }); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-a], [data-l]'); if (!b) return; if (b.dataset.a) aasta = +b.dataset.a; else liik = liik === +b.dataset.l ? -1 : +b.dataset.l; naita(); };
 })();

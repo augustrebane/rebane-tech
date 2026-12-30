@@ -31,6 +31,6 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { a = await andmed('kytus'); } catch (e) { return viga($('info'), e); }
   T = a.read; n = T.length; i = n - 1; L = lava(joonista, { klops: x => { const { x0, w } = mootmed(); riba.sea(Math.round(piir(0, n - 1, (x - x0) / w * (n - 1)))); } }); L.osutab(true);
-  riba = ajariba({ min: 0, max: n - 1, v: i, nimi: 'Week', tekst: v => paev(T[v][0]), margid: [0, 1, 2, 3].map(j => Math.round(osad(T[0][0])[0] + j * n / 52 / 3.6)).map(a => [T.findIndex(k => k[0] >= `${a}-01-01`), `${a}`]).filter(q => q[0] >= 0), mangi: 90, muutus: v => { i = v; naita(); } }); naita();
+  riba = ajariba({ min: 0, max: n - 1, v: i, nimi: 'Week', silt: v => kuupaev(T[v][0]), tekst: v => paev(T[v][0]), margid: [0, 1, 2, 3].map(j => Math.round(osad(T[0][0])[0] + j * n / 52 / 3.6)).map(a => [T.findIndex(k => k[0] >= `${a}-01-01`), `${a}`]).filter(q => q[0] >= 0), mangi: 90, muutus: v => { i = v; naita(); } }); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-l], [data-j]'); if (!b) return; if (b.dataset.j) return riba.sea(+b.dataset.j); liik = +b.dataset.l; naita(); };
 })();

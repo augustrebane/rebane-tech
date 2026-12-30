@@ -20,7 +20,7 @@ function naita() {
   $('eesti').parentNode.hidden = !lahedal; L?.nimi(`Eesti kärjekaart mesilatest. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /** Lähivaade: ring ja selle ümbrus; `kaugelt(true)` näitab jälle kogu Eestit. */
-function kaugelt(on) { lahedal = !on; sihi(on ? undefined : ymbrus(siin.x, siin.y, Math.max(32000, raadius * 2300))); naita(); }
+function kaugelt(on) { lahedal = !on; SUUM.mine(1); sihi(on ? undefined : ymbrus(siin.x, siin.y, Math.max(32000, raadius * 2300))); naita(); }
 /* ---- Joonis ---- */
 /** Kärjekannud kaardi ühikutes: kuus nurka ja mesilate arv. Kann on 3 km raadiusega, umbes 5 km lai. */
 function laoKannud() {
@@ -41,11 +41,11 @@ function mesilane(x, y, s, a) {
 }
 function joonista(t) {
   const T = t / 1000, m = MOB(), liigu = liigub(); joonistaPind(); if (liigu) { L.uuesti(); karjed(); } else vahele('karjed', '', karjed);
-  const [x, y] = lestis(siin.x, siin.y), km = kilomeeter(), r = raadius * km, lahe = km > 3; KATE = []; const nimi = kohanimi(); mahub(x, y + r + 6, r * 2 + (m ? 20 : 44), r * 2 + (m ? 20 : 44));
-  for (const [n, a, b, tase] of LINNAD) if (tase >= (lahe ? 0 : m ? 2 : 1)) { const [p, q] = lestis(a, b); if (p < vasakult() + 4 || p > W - 4 || q < 70 || q > H - 10) continue; const k = m ? 12 : 14, w = laius(n, k), px = piir(vasakult() + w / 2 + 6, W - w / 2 - 6, p); if (pisisilt(n, px, q - 8, { k, s: '#1a1226' })) ell(p, q, 2.6, 2.6, 0, '#fff'); }
+  const [x, y] = lestis(siin.x, siin.y), km = kilomeeter(), r = raadius * km, lahe = km > 3; KATE = []; const nimi = kohanimi(); hoia(siin.x + '|' + siin.y, x, y); mahub(x, y + r + 6, r * 2 + (m ? 20 : 44), r * 2 + (m ? 20 : 44));
+  for (const [n, a, b, tase] of LINNAD) if (tase >= (lahe ? 0 : m ? 2 : 1)) { const [p, q] = lestis(a, b); if (p < vasakult() + 4 || p > W - 4 || q < 70 || q > H - 10) continue; const k = m ? 12 : 14, w = laius(n, k), px = servas(p, w / 2 + 6); if (pisisilt(n, px, q - 8, { k, s: '#1a1226' })) ell(p, q, 2.6, 2.6, 0, '#fff'); }
   c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = 5; c.strokeStyle = 'rgba(20,10,30,.6)'; c.stroke(); c.lineWidth = 2.4; c.strokeStyle = '#fff'; c.stroke(); ell(x, y, lahe ? 5 : 3.2, lahe ? 5 : 3.2, 0, '#ff6a2c');
   const s = m && !lahe ? 6 : 8; for (let i = 0; i < 7; i++) { const a = T * (.5 + i * .07) * (i % 2 ? 1 : -1) + i * .9, d = r + s * 2.1 + Math.sin(T * 1.7 + i * 2) * s * .8; mesilane(x + Math.cos(a) * d, y + Math.sin(a) * d * .86, s, a + (i % 2 ? 1.57 : -1.57)); }
-  silt(nimi, piir(vasakult() + 40, W - 40, x), y - r * .97 - s * 4.6, { k: m ? 13 : 16, p: 800, s: '#1a1226' });
+  silt(nimi, servas(x, 40), y - r * .97 - s * 4.6, { k: m ? 13 : 16, p: 800, s: '#1a1226' });
 }
 (async () => {
   if (!$('kaarditeade')) document.body.insertAdjacentHTML('beforeend', '<p id="kaarditeade" class="kaarditeade" role="status" hidden></p>');

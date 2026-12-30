@@ -286,6 +286,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["if (n) return n[1]; t = t.replace(/^Muu /, '');", "if (n) return n[1]; return t ? 'Special building' : 'Building';"],
   ],
   [AVA + 'majad/leht.js']: [
+    ["`${v}. aasta`", "`${v}`"],
     ["TULEKUL = ['', 'ehitamisel', 'plaanis']", "TULEKUL = ['', 'under construction', 'planned']"], ["[LOPP, 'tulevik']", "[LOPP, 'future']"],
     ["`Kuni 1 km kaugusel on pooleli ${arvud(E, 'maja', 'maja')} ja plaanis ${nf(P)}.` : E ? `Kuni 1 km kaugusel on pooleli ${arvud(E, 'maja', 'maja')}.` : P ? `Kuni 1 km kaugusel on plaanis ${arvud(P, 'maja', 'maja')}.`", "`Within 1 km: ${nf(E)} under construction, ${nf(P)} planned.` : E ? `Within 1 km: ${nf(E)} under construction.` : P ? `Within 1 km: ${nf(P)} planned.`"],
     ["`Registri järgi on maja aadressil ${esc(h.t)} alles ${TULEKUL[h.tulev]}.`", "`The register says the house at ${esc(h.t)} is still ${TULEKUL[h.tulev]}.`"],
@@ -391,6 +392,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["Jaanilinn|", "Ivangorod|"],
   ],
   [AVA + 'virmalised/leht.js']: [
+    ["tekst: v => 'kell ' + kell(", "tekst: v => kell("],
     ["[['ei', 'Ei'],", "[['ei', 'No'],"],
     ["'Ei tea'", "'Not known'"],
     ["M.push([0, 'praegu'])", "M.push([0, 'now'])"],
@@ -650,6 +652,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["</small> ${esc(koht)}`, k])", "</small> ${esc(koht)}`, k.replaceAll('.', ':')])"],
   ],
   [AVA + 'eluiga/leht.js']: [
+    ["tekst: v => `${v} aastat`", "tekst: v => `${v} years`"],
     ["[['k', 'Kõik', 'inimesel'], ['n', 'Naised', 'naisel'], ['m', 'Mehed', 'mehel']]", "[['k', 'All', 'person'], ['n', 'Women', 'woman'], ['m', 'Men', 'man']]"],
     ["`${komaga(v)} aastat`", "`${komaga(v)} years`"],
     ["`${vanus}-aastasel ${kes} on ees keskmiselt ${aastat(n)}` : `Vastsündinu elab keskmiselt ${aastat(n)}`", "`${/^(8|11$|18$)/.test(vanus) ? 'An' : 'A'} ${vanus}-year-old ${kes} has ${aastat(n)} ahead on average` : `A newborn lives ${aastat(n)} on average`"],
@@ -1120,7 +1123,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["`${aasta}. aasta hinnang. Iga puu pildil on üks protsent metsa pindalast. Heledad on valitud vanusest vanemad.`", "`Estimate for ${aasta}. Each tree is one per cent of the forest area. Bright trees are older than the chosen age.`"],
     ["${liik < 0 ? 'Kogu mets' : LIIK[liik][0]}: üle ${vanus} aasta vana</h2>", "${liik < 0 ? 'All forest' : LIIK[liik][0]}: over ${vanus} years old</h2>"], ["[`${a}. aastal`", "[`In ${a}`"],
     ["Metsa oli ${aasta}. aastal ${nf(kokku / 1000, 2)} miljonit hektarit.", "There were ${nf(kokku / 1000, 2)} million hectares of forest in ${aasta}."],
-    ["`Sada puud, heledad on üle ${vanus} aasta vanad. ${", "`A hundred trees, the bright ones over ${vanus} years old. ${"], ["`üle ${v} aasta`", "`over ${v} years`"], ["`${v} a` : 'kõik'", "`${v} y` : 'all'"],
+    ["`Sada puud, heledad on üle ${vanus} aasta vanad. ${", "`A hundred trees, the bright ones over ${vanus} years old. ${"], ["tekst: v => `üle ${v} aasta`", "tekst: v => `over ${v} years`"], ["silt: v => v ? `üle ${v} aasta` : 'kõik'", "silt: v => v ? `over ${v} years` : 'all'"], ["`${v} a` : 'kõik'", "`${v} y` : 'all'"],
   ],
   // Uued lehed: toita
   [AVA + 'pollud/leht.js']: [
@@ -1148,12 +1151,12 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["Teda on Eestis leitud ${KUU_G[s.a]}st ${KUU_G[s.b]}ni, aga mürgine on ta alati.", "It has been found in Estonia from ${KUU_G[s.a]} to ${KUU_G[s.b]}, but it is poisonous all year round."],
     ["`${s.o} on Eestis kirja pandud ${s.N} eri päeval, neist ${s.S} ${kuud(s)}.`", "`${s.o} have been recorded in Estonia on ${s.N} different days, ${s.S} of them in ${kuud(s)}.`"],
     ["${suurt(kuus(kuu))} on ${s.o.toLowerCase()} leitud ${v} ${v === 1 ? 'päeval' : 'eri päeval'}.", "${s.o} have been found in ${kuus(kuu)} on ${v} ${v === 1 ? 'day' : 'different days'}."],
-    ["<h2>Vali seen</h2>", "<h2>Pick a mushroom</h2>"], ["[...'JVMAMJJASOND']", "[...'JFMAMJJASOND']"], ["Ära korja: mürgised seened", "Do not pick: poisonous mushrooms"], ["q.silt === 'surmav' ? 'surmavalt mürgine' : 'mürgine'", "q.silt === 'deadly' ? 'deadly poisonous' : 'poisonous'"],
+    ["<h2>Vali seen</h2>", "<h2>Pick a mushroom</h2>"], ["[...'JVMAMJJASOND'].map((t, i) => `<i", "[...'JFMAMJJASOND'].map((t, i) => `<i"], ["[...'JVMAMJJASOND'].map((t, i) => [i, t])", "[...'JFMAMJJASOND'].map((t, i) => [i, t])"], ["Ära korja: mürgised seened", "Do not pick: poisonous mushrooms"], ["q.silt === 'surmav' ? 'surmavalt mürgine' : 'mürgine'", "q.silt === 'deadly' ? 'deadly poisonous' : 'poisonous'"],
     ["Mida heledam ruut, seda rohkematel päevadel on seent sel kuul leitud. Kõik aastad on koos, päevad lugesime kokku ise. Andmed seisuga ${kp(seis)}.", "The brighter the square, the more days the mushroom was found in that month. All years together; we counted the days ourselves. Data as of ${kp(seis)}."],
     ["`Kaksteist seent metsas, ${KUU[kuu]}. Neli alumist on mürgised. ${", "`Twelve mushrooms in a forest, ${KUU[kuu]}. The bottom four are poisonous. ${"],
     ["if (l === 'täpiline')", "if (l === 'tapiline')"],
     ["Korja ainult seeni, mida kindlalt tunned. See leht ei aita seent ära tunda.", "Pick only mushrooms you know for certain. This page cannot help you identify a mushroom."],
-    ["[[0, 'jaan'], [3, 'apr'], [6, 'juuli'], [9, 'okt']]", "[[0, 'Jan'], [3, 'Apr'], [6, 'July'], [9, 'Oct']]"],
+    
   ],
   [AVA + 'marjad/leht.js']: [
     ["['Mustikas', 'mustikametsa', '#4f6be0', '#26358f', 'mustikamets', 40], p: ['Pohl', 'pohlametsa', '#f0473a', '#96180f', 'pohlamets', 10], j: ['Jõhvikas', 'rabametsa', '#c22a50', '#6a0f2c', 'rabamets', 10]", "['Bilberry', 'bilberry forest', '#4f6be0', '#26358f', 'bilberry forest', 40], p: ['Lingonberry', 'lingonberry forest', '#f0473a', '#96180f', 'lingonberry forest', 10], j: ['Cranberry', 'bog forest', '#c22a50', '#6a0f2c', 'bog forest', 10]"],
@@ -1720,9 +1723,9 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["['Laenutusi', 'Kõige rohkem laenutusi', 'laenutust elaniku kohta', 'Laenutusi elaniku kohta', ", "['Loans', 'The most loans', 'loans per resident', 'Loans per resident', "],
     ["['Lugejaid', 'Kõige rohkem lugejaid', 'lugejat 100 elaniku kohta', 'Lugejaid 100 elaniku kohta', ", "['Readers', 'The most readers', 'readers per 100 residents', 'Readers per 100 residents', "],
     ["['Teavikuid', 'Kõige rohkem raamatuid ja muid teavikuid', 'teavikut elaniku kohta', 'Teavikuid elaniku kohta', ", "['Items', 'The most books and other items', 'items per resident', 'Items per resident', "],
-    ["`${mitmes === 1 ? kysimus : `${mitmes}. koht`} ${R.length} linna ja valla seas, ${y}. aasta. Kogu Eesti keskmine on ${arv(f([0, ...D.eesti]))}. ${q[0] === 'Jõhvi vald' ? 'Jõhvi ja Toila vald on nüüd üks vald, nende arvud on siin kokku.' : 'Vajuta kaardile ja vaata oma kodukohta.'}`", "`${mitmes === 1 ? kysimus : `No. ${mitmes}`} among ${R.length} towns and municipalities, ${y}. The Estonian average is ${arv(f([0, ...D.eesti]))}. ${q[0] === 'Jõhvi vald' ? 'Jõhvi and Toila are now one municipality, their figures are added together here.' : 'Tap the map to see your home area.'}`"],
+    ["`${mitmes === 1 ? kysimus : `${mitmes}. koht`} ${R.length} linna ja valla seas, ${y}. aasta. Kogu Eesti keskmine on ${arv(f([0, ...D.eesti]))}. Iga raamat virnas on ${raamatus() > 1 ? viis : yks}.${q[0] === 'Jõhvi vald' ? ' Jõhvi ja Toila vald on nüüd üks vald, nende arvud on siin kokku.' : ''}`", "`${mitmes === 1 ? kysimus : `No. ${mitmes}`} among ${R.length} towns and municipalities, ${y}. The Estonian average is ${arv(f([0, ...D.eesti]))}. Each book in a pile is ${raamatus() > 1 ? viis : yks}.${q[0] === 'Jõhvi vald' ? ' Jõhvi and Toila are now one municipality, their figures are added together here.' : ''}`"],
     ["'Mida kaart näitab'", "'What the map shows'"],
-    ["Linn või vald<select", "Town or municipality<select"],
+    ["Vali linn või vald, siit või kaardilt<select", "Choose a town or municipality here or on the map<select"],
     ["['Rahvaraamatukogusid', nf(q[1])], ['Lugejaid', nf(q[3])], ['Laenutusi', nf(q[4])], ['Raamatuid ja muid teavikuid', nf(q[2])], ['Elanikke, aasta keskmine', nf(q[5])]", "['Public libraries', nf(q[1])], ['Readers', nf(q[3])], ['Loans', nf(q[4])], ['Books and other items', nf(q[2])], ['Residents, average for the year', nf(q[5])]"],
     ["<h2>${esi}, esikümme</h2>", "<h2>${esi}, top ten</h2>"],
     ["<h2>Rahvaraamatukogud Eestis</h2>", "<h2>Public libraries in Estonia</h2>"],
@@ -1730,7 +1733,6 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["'üks laenutus elaniku kohta', '5 laenutust elaniku kohta'", "'one loan per resident', '5 loans per resident'"],
     ["'üks lugeja 100 elaniku kohta', '5 lugejat 100 elaniku kohta'", "'one reader per 100 residents', '5 readers per 100 residents'"],
     ["'üks teavik elaniku kohta', '5 teavikut elaniku kohta'", "'one item per resident', '5 items per resident'"],
-    ["Iga raamat virnas on ${raamatus(v) > 1 ? viis : yks}. ", "Each book in the pile is ${raamatus(v) > 1 ? viis : yks}. "],
     ["Teavik on raamat, ajakiri, plaat või muu asi, mida raamatukogu laenutab. Arvud elaniku kohta on meie arvutus.", "An item is a book, magazine, record or anything else a library lends. Figures per resident are our own calculation."],
     ["`Eesti kaart valdade ja linnade kaupa: ${esi.toLowerCase()}, ${y}. aasta. ${$('pealkiri').textContent}.`", "`Map of Estonia by town and municipality: ${esi.toLowerCase()}, ${y}. ${$('pealkiri').textContent}.`"],
   ],

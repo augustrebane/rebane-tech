@@ -146,7 +146,7 @@ function ruumi(on) { ruumis = on; for (const q of ruudud.values()) if (m.getSour
   const osad = decodeURIComponent(location.hash.slice(1)).split('|'), y0 = +osad[3]; siin = NAIDE;
   taide = await hangi('taide.json', 8000).catch(() => ({}));
   if (+osad[1] && +osad[2]) { siin = { t: osad[0] || 'Place on the map', x: +osad[1], y: +osad[2] }; kirjuta(siin.t); kasitsi = y0 >= ALGUS && Math.round(y0) !== TANA; aeg = !kasitsi ? TANA : y0 > TANA ? LOPP : Math.round(y0); }
-  $('ajad').style.setProperty('--tana', (TANA - ALGUS) / (LOPP - ALGUS)); let hashiks; riba = ajariba({ min: ALGUS, max: LOPP, puhkab: TANA, v: aeg, nimi: 'Year', tekst: v => v > TANA ? v < SAMM[2] ? 'Under construction' : 'Planned' : `${v}. aasta`, margid: [[ALGUS, ALGUS], [1900, 1900], [1950, 1950], [TANA, 'today'], [LOPP, 'future']], mangi: 13, muutus: t => {
+  $('ajad').style.setProperty('--tana', (TANA - ALGUS) / (LOPP - ALGUS)); let hashiks; riba = ajariba({ min: ALGUS, max: LOPP, puhkab: TANA, v: aeg, nimi: 'Year', tekst: v => v > TANA ? v < SAMM[2] ? 'Under construction' : 'Planned' : `${v}`, margid: [[ALGUS, ALGUS], [1900, 1900], [1950, 1950], [TANA, 'today'], [LOPP, 'future']], mangi: 13, muutus: t => {
     if (!riba?.kaib() && t > TANA - 2 && t < TANA + 6) t = TANA; // sõrmega on tänast muidu raske tabada
     if (t > TANA && riba?.kaib() && seis && !seis.tulemas.length) return riba.sea(TANA); // siia pole midagi tulemas: jääme tänasesse
     ajas(t); paised(); hele(); if (t > TANA && !riba?.kaib()) laeVaade(); clearTimeout(hashiks); hashiks = setTimeout(hash, 400); } });

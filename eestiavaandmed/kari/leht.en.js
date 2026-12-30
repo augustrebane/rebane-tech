@@ -18,7 +18,7 @@ function laoKohad() {
     while (P.length < vaja) { let parim = -1, koht; for (let k = 0; k < 26; k++) { let w = u() * S, v = O[0]; for (v of O) if ((w -= v.pind) < 0) break; const [K, a, b, d, e] = SUUR.get(v), x = a + u() * (d - a), y = b + u() * (e - b); if (![0, ruum, -ruum].every(z => ringeSees([K], x + z, y))) continue; const kaugus = Math.min(1, ...P.map(q => (q[0] - x) ** 2 + ((q[1] - y) * 1.3) ** 2)); if (kaugus > parim) { parim = kaugus; koht = [x, y, u()]; } } if (!koht) break; P.push(koht); } return P;
   });
   // Sildi koht maakonna kohal: keskelt ja põhjapiirist kõrgemal; pisikesed laiud ei loe
-  SERV = MKUJU.map(({ O }) => { const S = O.reduce((a, v) => a + v.pind, 0); return [O.reduce((a, v) => a + v.x * v.pind, 0) / S, Math.min(...O.flatMap(v => v.K).filter(K => ringiPind(K) > S * .02).flat().map(p => p[1]))]; });
+  SERV = MKUJU.map(({ O }) => { const S = O.reduce((a, v) => a + v.pind, 0); return [O.reduce((a, v) => a + v.x * v.pind, 0) / S, Math.min(...O.flatMap(v => v.K).filter(K => ringiPind(K) > S * .02).flat().map(p => p[1])), ...[0, 1].flatMap(i => { const Q = O.flatMap(v => v.K).flat().map(p => p[i]); return [Math.min(...Q), Math.max(...Q)]; })]; });
 }
 /* ---- Joonis ---- */
 const TEED = {}, tee = (d, v, l) => { const p = TEED[d] ??= new Path2D(d); if (l) { c.strokeStyle = v; c.lineWidth = l; c.lineCap = c.lineJoin = 'round'; c.stroke(p); } else { c.fillStyle = v; c.fill(p); } }, ell = (x, y, a, b, n, v) => { c.fillStyle = v; c.beginPath(); c.ellipse(x, y, a, b, n, 0, 7); c.fill(); };
@@ -41,7 +41,8 @@ function karjamaa() {
 }
 function joonista() {
   const m = MOB(), r = vaba(); joonistaPind(); vahele('kari', [liik, aasta, mk].join(), karjamaa);
-  const nimi = MKN[mk], t = arv(siinsed()[mk]), k = m ? 13 : piir(18, 26, kilomeeter() * 8), a = laius(nimi + ' ', k, 800), w = a + laius(t, k, 800) + k * 1.3, h = k * 1.75, [u, v] = SERV[mk], x = piir(r.x, r.x + r.w - w, PIND.x + u * PIND.s - w / 2), y = Math.max(r.y, PIND.y + v * PIND.s - h - (m ? 5 : 9));
+  const nimi = MKN[mk], t = arv(siinsed()[mk]), k = m ? 13 : piir(18, 26, kilomeeter() * 8), a = laius(nimi + ' ', k, 800), w = a + laius(t, k, 800) + k * 1.3, h = k * 1.75, [u, v, x0, x1, y0, y1] = SERV[mk], x = piir(r.x, r.x + r.w - w, PIND.x + u * PIND.s - w / 2), y = Math.max(r.y + (SUUM.z > 1 ? 52 : 0), PIND.y + v * PIND.s - h - (m ? 5 : 9));
+  hoia(mk, PIND.x + (x0 + x1) / 2 * PIND.s, PIND.y + (y0 + y1) / 2 * PIND.s); if (PIND.x + x1 * PIND.s < vasakult() || PIND.x + x0 * PIND.s > W || PIND.y + y1 * PIND.s < r.y || PIND.y + y0 * PIND.s > r.y + r.h) return; // suurendatud kaardil on valitud maakond ekraanist väljas
   kast(x, y, w, h, h / 2, 'rgba(11,15,45,.88)'); c.lineWidth = 1.4; c.strokeStyle = '#ff9a5c'; c.stroke(); silt(nimi, x + k * .65, y + h * .68, { k, p: 800, j: 'left', l: 0 }); silt(t, x + k * .65 + a, y + h * .68, { k, p: 800, j: 'left', v: '#ffc79c', l: 0 });
 }
 (async () => {
