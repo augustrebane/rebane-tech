@@ -20,6 +20,7 @@ VAHIM = {'pood': 520, 'apteek': 380, 'arst': 220, 'pakk': 700, 'lasteaed': 430, 
 SEIS = {}      # liik -> kuupäev, mida leht näitab: raamat ja kultuur viimane ülevaatus, sport varaseim lubatud uuendus
 INADS = 'https://inaadress.maaamet.ee/inaadress/gazetteer?'
 MALU = ''
+OSM_KATKI = False
 SELVER_LISA = [(26.75013788, 58.40827816, 'Raadi Selver'), (24.93882064, 59.43875325, 'Loo Selver')]      # Selveri poelehel 28.12.2026, aga OpenStreetMapis veel ei olnud
 
 
@@ -46,11 +47,12 @@ def geod(L):
 
 def overpass(tingimus, nimi):
     q = f'[out:json][timeout:120];area["ISO3166-1"="EE"][admin_level=2]->.e;nwr[{tingimus}](area.e);out center tags;'
-    for k in range(6):
-        s = ('https://overpass-api.de', 'https://overpass.private.coffee')[k % 2] + '/api/interpreter?'
-        try: return [(*lest(p['lon'], p['lat']), o['tags']) for o in json.loads(_lae(s + urllib.parse.urlencode({'data': q}), MALU and os.path.join(MALU, nimi), 150))['elements'] for p in [o.get('center') or o] if 'lat' in p and o.get('tags', {}).get('access') not in ('private', 'no')]
+    global OSM_KATKI      # kui ükski server ei vastanud, siis järgmiste kihtide jaoks samal korral enam ei proovi
+    for k in range(0 if OSM_KATKI else 3):
+        s = 'https://' + ('overpass-api.de', 'overpass.private.coffee', 'overpass.kumi.systems')[k] + '/api/interpreter?'
+        try: return [(*lest(p['lon'], p['lat']), o['tags']) for o in json.loads(_lae(s + urllib.parse.urlencode({'data': q}), MALU and os.path.join(MALU, nimi), 90))['elements'] for p in [o.get('center') or o] if 'lat' in p and o.get('tags', {}).get('access') not in ('private', 'no')]
         except Exception as e: print('kohad:', nimi, s, e); time.sleep(5 + 8 * k)
-    raise RuntimeError('OpenStreetMap ei vastanud')
+    OSM_KATKI = True; raise RuntimeError('OpenStreetMap ei vastanud')
 
 
 # ---------- poed ----------
