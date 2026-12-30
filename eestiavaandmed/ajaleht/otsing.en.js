@@ -42,10 +42,10 @@ async function leia(q) {
 const kiri = q => `<button type="button" class="ainult" data-o="kinni">${esc(q)}<i aria-hidden="true">✕</i><span class="peidus">Close search</span></button>`;
 function joonistaLeiud() {
   const K = $('leiud'), { q, D, eraldi, paar, L, S } = leid, X = leid.koik ? eraldi : D, A = {}, mitu = nahtav();
-  if (!X.length) { K.innerHTML = `${kiri(q)}<p role="status"><b>Ei leidnud.</b> The newspapers are in Estonian, and old spelling may differ. Try a shorter Estonian word or add an asterisk: ${esc(S[0].slice(0, 6))}*</p>${selgitus()}`; return; }
+  if (!X.length) { K.innerHTML = `${kiri(q)}<p role="status"><b>Nothing found.</b> The newspapers are in Estonian, and old spelling may differ. Try a shorter Estonian word or add an asterisk: ${esc(S[0].slice(0, 6))}*</p>${selgitus()}`; return; }
   for (const d of X) { const a = Math.floor(L.p[d][0] / 10) * 10; A[a] = (A[a] || 0) + 1; } const suurim = Math.max(...Object.values(A));
   K.innerHTML = `${kiri(q)}<p role="status">Found in <b>${numbrit(X.length)}</b>.${paar && !leid.koik ? ' The words are next to each other there.' : S.length > 1 ? ' The words may be in different places on the page.' : ''}</p>
-<div class="kymnendid" role="group" aria-label="Choose a decade">${Array.from({ length: 10 }, (_, i) => 1850 + i * 10).map(a => `<button type="button" data-a="${a}" aria-pressed="${leid.a === a}"${A[a] ? '' : ' disabled'} aria-label="${a}. aastad: ${A[a] || 0}"><small>${A[a] ? pakk(A[a]) : ''}</small><i style="height:${A[a] ? Math.max(4, A[a] / suurim * 64).toFixed(0) : 1}px"></i><b>${a}</b></button>`).join('')}</div>
+<div class="kymnendid" role="group" aria-label="Choose a decade">${Array.from({ length: 10 }, (_, i) => 1850 + i * 10).map(a => `<button type="button" data-a="${a}" aria-pressed="${leid.a === a}"${A[a] ? '' : ' disabled'} aria-label="${a}s: ${A[a] || 0}"><small>${A[a] ? pakk(A[a]) : ''}</small><i style="height:${A[a] ? Math.max(4, A[a] / suurim * 64).toFixed(0) : 1}px"></i><b>${a}</b></button>`).join('')}</div>
 <div class="leiud">${mitu.slice(0, leid.mitu).map(d => leiukaart(d)).join('')}</div>${mitu.length > leid.mitu ? `<button type="button" class="rohkem" data-o="rohkem">Show more</button>` : ''}${paar && !leid.koik && eraldi.length > D.length ? `<button type="button" class="rohkem" data-o="koik">Also show papers where the words are apart (${pakk(eraldi.length)})</button>` : ''}${selgitus()}`;
   K.querySelectorAll('.leid').forEach(b => leiuvaht.observe(b));
 }

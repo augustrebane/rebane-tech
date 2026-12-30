@@ -241,6 +241,9 @@ def muudetud(tee):
 
 kaart = os.path.join(JUUR, 'sitemap.xml')
 s = vana = open(kaart, encoding='utf-8').read()
+s = re.sub(r' *<url><loc>https://rebane\.tech/([^<]*)</loc>.*?</url>\n', lambda m: m[0] if os.path.exists(os.path.join(JUUR, m[1], '' if m[1].endswith('.html') else 'index.html').rstrip('/')) else '', s)      # kustutatud lehed välja
+uued = [f'eestiavaandmed/{k}/{e}' for k in sorted(os.listdir(os.path.join(JUUR, 'eestiavaandmed'))) for e in ('', 'en.html') if os.path.exists(os.path.join(JUUR, 'eestiavaandmed', k, e or 'index.html')) and f'/eestiavaandmed/{k}/{e}</loc>' not in s]
+s = s.replace('</urlset>', ''.join(f'  <url><loc>https://rebane.tech/{u}</loc></url>\n' for u in uued) + '</urlset>')      # uued lehed sisse
 s = re.sub(r'<loc>https://rebane\.tech/([^<]*)</loc>(?:<lastmod>[^<]*</lastmod>)?', lambda m: m[0].split('</loc>')[0] + '</loc>' + (lambda k: f'<lastmod>{k}</lastmod>' if k else '')(muudetud(m[1])), s)
 if s != vana:
     open(kaart, 'w', encoding='utf-8').write(s)

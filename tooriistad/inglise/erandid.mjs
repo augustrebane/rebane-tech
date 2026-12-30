@@ -80,7 +80,7 @@ export const ERANDID = {
     ["koma = s => esc(String(s).replace('.', ','))", "koma = s => esc(String(s).replace(',', '.'))"],
     ["b[0].toLocaleLowerCase('et')", "nimi(b[0]).replace(/^[A-Z](?![. ])/, c => c.toLowerCase())"],
     ['<b>${k}</b><span>', '<b>${esc(nimi(k))}</b><span>'],
-    ['${esc(b[1])} ${koma(b[2])} ${yhik(b[3])}', "${esc(nimi(b[1]))} ${koma(b[2])} ${yhik(b[3])}"],
+    ['${esc(b[1])} ${koma(b[2])} ${yhik(b[3], b[2])}', "${esc(nimi(b[1]))} ${koma(b[2])} ${yhik(b[3])}"],
   ],
   [AVA + 'saared/leht.js']: [
     ["SILT[s.o] === 'Saar' ?", '!s.o ?'],
@@ -295,7 +295,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["const kelle = siin.naide ? 'Tartu kesklinna' : 'siinseid'; return a === ALGUS ? `Enamik ${kelle} maju on ehitatud enne ${b + 10}. aastat.` : `Enamik ${kelle} maju on aastatest ${umbes(a, b)}.`;", "const kelle = siin.naide ? 'in central Tartu' : 'here'; return a === ALGUS ? `Most houses ${kelle} were built before ${b + 10}.` : `Most houses ${kelle} date from ${umbes(a, b)}.`;"],
     ["`${aeg}. aastaks oli valmis ${arvud(n, 'maja', 'maja')}.`", "`By ${aeg}, ${arvud(n, 'house was', 'houses were')} standing.`"],
     ["`Registris on aadressil ${esc(h.t)} aasta ${h.reg}, aga sama aasta on seal väga paljudel naabritel. Tegelik vanus on ilmselt teine.` : `Maja aadressil ${esc(h.t)} vanust registris ei ole.`", "`The register gives ${h.reg} for ${esc(h.t)}, but a great many neighbours have the same year there. The real age is probably different.` : `The register does not give the age of the house at ${esc(h.t)}.`"],
-    ["Kuni 1 km kaugusel on ${arvud(n, 'hoone', 'hoonet')}. Ehitisregistris on aasta kirjas ${arvud(r.A.length, 'hoonel', 'hoonel')}${", "There ${arvud(n, 'building', 'buildings').replace(/^/, n === 1 ? 'is ' : 'are ')} within 1 km. The building register gives the year for ${nf(r.A.length)} of them${"],
+    ["Kuni 1 km kaugusel on ${arvud(n, 'hoone', 'hoonet')}. Usutav ehitusaasta on registris ${arvud(r.A.length, 'hoonel', 'hoonel')}${", "There ${arvud(n, 'building', 'buildings').replace(/^/, n === 1 ? 'is ' : 'are ')} within 1 km. The building register gives a plausible year for ${nf(r.A.length)} of them${"],
     ["` ja neist ${osa}% on sellest ajast`", "`, and ${osa}% of them are from that time`"],
     ["' ja vastus käib nende kohta'", "', and the answer is about them'"],
     ["` Aasta puudub registris ${nf(teadmata - r.kahtlasi)} hoonel, enamasti on need kuurid ja abihooned.`", "` For ${nf(teadmata - r.kahtlasi)} the register gives no year; these are mostly sheds and outbuildings.`"],
@@ -356,7 +356,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["`${K === 1 ? 'Ühe planeeringu kohta' : `${K} planeeringu kohta`} saad veel arvamust avaldada.`", "`You can still have your say about ${K === 1 ? 'one plan' : `${K} plans`}.`"],
     ["${arv(A.vanu.length, 'planeering', 'planeeringut')}, mis on enamasti tehtud enne 2015. aastat.", "${arv(A.vanu.length, 'plan', 'plans')}, mostly from before 2015."],
     ["`Kuni 1 km kaugusel on pooleli ${arv(M, 'maja', 'maja')} ja plaanis ${nf(P)}.` : M ? `Kuni 1 km kaugusel on pooleli ${arv(M, 'maja', 'maja')}.` : P ? `Kuni 1 km kaugusel on plaanis ${arv(P, 'maja', 'maja')}.`", "`Within 1 km ${arv(M, 'building is', 'buildings are')} under construction and ${nf(P)} planned.` : M ? `Within 1 km ${arv(M, 'building is', 'buildings are')} under construction.` : P ? `Within 1 km ${arv(P, 'building is', 'buildings are')} planned.`"],
-    ["<strong>${nf(raieE.ha)} hektarit</strong> metsa nii,", "<strong>${nf(raieE.ha)} hectares</strong> of forest in ways that remove the old forest."],
+    ["<strong>${nf(raieE.ha)} hektarit</strong> metsa nii, et vana mets kaob. Seis ${kp(raieE.seis)}.", "<strong>${nf(raieE.ha)} hectares</strong> of forest in ways that remove the old forest. As of ${kp(raieE.seis)}."],
     ["` Selle koha peal seisab juba ${a.h} m kõrgune hoone.`", "` A building ${a.h} m high already stands here.`"],
   ],
   [AVA + 'vaade/leht.js']: [
@@ -474,6 +474,8 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["Foto: <a href=\"${esc(f[2])}\"", "Photo: <a href=\"${esc(f[2])}\""],
   ],
   [AVA + 'ajaleht/otsing.js']: [
+    ["aria-label=\"${a}. aastad: ${A[a] || 0}\"", "aria-label=\"${a}s: ${A[a] || 0}\""],
+    ["<b>Ei leidnud.</b>", "<b>Nothing found.</b>"],
     ["n === 1 ? '1 ajalehenumbrist' : `${pakk(n)} ajalehenumbrist`", "n === 1 ? '1 newspaper issue' : `${pakk(n)} newspaper issues`"],
     ["n.toLocaleString('et-EE')", "n.toLocaleString('en-GB')"],
   ],
@@ -539,6 +541,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["kuni ${d.r} km", "up to ${d.r} km away"],
   ],
   [AVA + 'kohanimed/leht.js']: [
+    ["<p class=\"mut\">Kaardil on ${nf(D.length)} kohta: kõik Eesti külad, alevikud, alevid ja linnad peale Tallinna ja Kohtla-Järve.</p>", "<p class=\"mut\">The map has ${nf(D.length)} places: every Estonian village and town except Tallinn and Kohtla-Järve.</p>"],
     ["const LOPUD = ['-vere', '-ste', '-la', '-küla', '-mäe', '-metsa', '-saare', '-nurme'];", "const LOPUD = ['-vere', '-ste', '-la', '-küla', '-mäe', '-metsa', '-saare', '-nurme'];"],
     ["  '-vere': 'Selle lõpu algus ei ole kindel. Ühe arvamuse järgi tuleb see sõnast „veer“ ja tähendas kunagi metsa, metsast küngast või kallast, teise järgi taraga piiratud maad.',", "  '-vere': 'The origin of this ending is not certain. One view is that it comes from the word “veer” and once meant a forest, a wooded hill or a bank, another that it meant fenced land.',"],
     ["  '-ste': 'Enamasti peetakse neid nimesid inimeste nimedest tulnuks: küla sai nime seal elanud suguvõsa järgi.',", "  '-ste': 'These names are mostly thought to come from people’s names: the village was named after the family that lived there.',"],

@@ -139,7 +139,7 @@ const naide = ([t, lon, lat, suum, lugu]) => { const [x, y] = LEST.xy(lon, lat);
   r = new maplibregl.Map({ container: d, style: st, interactive: false, attributionControl: false, maxBounds: null, minZoom: 5, maxZoom: 18, pixelRatio: Math.min(devicePixelRatio, 2), ...seis() }); r.jumpTo(seis());
   m.on('move', () => r.jumpTo(seis())); m.on('resize', () => { r.resize(); r.jumpTo(seis()); });
   r.on('dataloading', () => $('kardin').classList.add('laeb')); r.on('idle', () => $('kardin').classList.remove('laeb'));
-  r.on('error', e => { if (e.error?.message === 'maapind' && !katki) { katki = true; teade('The old map service is not responding. Please try again soon.'); } });
+  r.on('error', e => { if (e.error?.message === 'maapind' && !katki) { katki = true; teade('The map of the Land and Spatial Development Board is not responding. Please try again soon.'); } });
   let varviAeg, vahel = 0; r.once('load', () => { r.addLayer(korguskiht, veeAll); varvi(); m.on('moveend', () => { clearTimeout(varviAeg); varviAeg = setTimeout(varvi, 120); }); });
   m.on('move', () => { // lohistades arvutame uued kõrgused enne, kui kaardi serv jõuab nende lõppu
     if (!vork || vahel) return; const { X, Y, w } = vork, b = m.getBounds(); if (mercX(b.getWest()) > X && mercX(b.getEast()) < X + w && mercY(b.getNorth()) > Y && mercY(b.getSouth()) < Y + w) return; vahel = setTimeout(() => { vahel = 0; }, 350); varvi(); });

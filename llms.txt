@@ -46,13 +46,13 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kadunud raudteed: kus kord rong sõitis?](https://rebane.tech/eestiavaandmed/raudteed/): Suletud raudteed, jaamad, sillad ja veetornid üle Eesti. Vaata, kui lähedalt sinu kodust rong kunagi läks.
 - [Vabadussõda sinu kodukandis](https://rebane.tech/eestiavaandmed/vabadussoda/): Lahingupaigad, mälestussambad ja sõjahauad üle Eesti. Kirjuta aadress ja vaata, mis on sulle lähim.
 - [Laevavrakid: mis laevad on Eesti merepõhjas?](https://rebane.tech/eestiavaandmed/vrakid/): Allveelaevad, sõjalaevad, purjelaevad ja aurikud: üle saja kaitstud laevavraki Eesti vetes ühel kaardil.
-- [Eesti tuletornid kaardil](https://rebane.tech/eestiavaandmed/tuletornid/): Üle 60 tuletorni ja meremärgi: millal need valmisid, kui kõrged need on ja milline on sulle lähim.
+- [Eesti tuletornid kaardil](https://rebane.tech/eestiavaandmed/tuletornid/): 60 tuletorni ja meremärki: millal need valmisid, kui kõrged need on ja milline on sulle lähim.
 - [Kui Eesti värises: maavärinad ja kraatrid](https://rebane.tech/eestiavaandmed/varinad/): Maavärinad Eestis alates aastast 1670 ja meteoriidikraatrid. Vaata, kas värin oli tunda ka sinu kodus.
 - [Vana pilt: milline oli see koht vanasti?](https://rebane.tech/eestiavaandmed/vanapilt/): Vanad fotod kaardil: linnad, mõisad, kirikud ja raudteejaamad. Vaata vana pilti ja sama kohta nüüd.
 - [Sinu nime lugu: mitu nimekaimu sul on?](https://rebane.tech/eestiavaandmed/nimed/): Kirjuta eesnimi või perekonnanimi ja vaata, mitmel inimesel Eestis see on, kus nad elavad, kui vanad nad on ja kes on su tuntud nimekaimud.
 - [Mis seisis selle päeva ajalehes?](https://rebane.tech/eestiavaandmed/ajaleht/): Otsi vanadest Eesti ajalehtedest sõna või nime, lappa sünnipäeva lehte ja loe, mida kirjutati sinu kodukohast.
-- [Miks lõpeb küla nimi -vere?](https://rebane.tech/eestiavaandmed/kohanimed/): Kõik Eesti külad, alevikud, alevid ja linnad kaardil. Kirjuta nimi või selle lõpp, näiteks -vere, ja vaata, kus selliseid nimesid on.
-- [Pärandi kaart: veskid, kõrtsid, hiied ja lood](https://rebane.tech/eestiavaandmed/parand/): Ligi 48 000 kohta üle Eesti: vanad talud, veskid, kõrtsid, ohvrikivid, põlispuud ja punkrid. Vaata, mis on sinu lähedal.
+- [Miks lõpeb küla nimi -vere?](https://rebane.tech/eestiavaandmed/kohanimed/): Eesti külade, alevike, alevite ja linnade nimed kaardil. Kirjuta nimi või selle lõpp, näiteks -vere, ja vaata, kus selliseid nimesid on.
+- [Pärandi kaart: veskid, kõrtsid, hiied ja lood](https://rebane.tech/eestiavaandmed/parand/): Üle 50 000 koha üle Eesti: vanad talud, veskid, kõrtsid, ohvrikivid, põlispuud ja punkrid. Vaata, mis on sinu lähedal.
 - [Kus on lähim EMO?](https://rebane.tech/eestiavaandmed/emo/): Kirjuta aadress ja vaata, kui kaugel on lähim erakorralise meditsiini osakond ja kui palju patsiente seal käib.
 - [Millist verd on praegu vaja?](https://rebane.tech/eestiavaandmed/veri/): Vaata, millise veregrupi verd on verekeskusel praegu vähe, kellele sinu veri sobib ja kus saab lähiajal verd anda.
 - [Kui paljud on gripi vastu vaktsineeritud?](https://rebane.tech/eestiavaandmed/gripp/): Vaata, kui suur osa inimestest on sel talvel igas maakonnas gripi vastu vaktsineeritud, ja võrdle vanuseid.

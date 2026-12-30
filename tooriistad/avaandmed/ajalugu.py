@@ -97,7 +97,7 @@ def keskkoht(f):
 
 def muistne():
     R = ['Linnused', 'Kalmed ja kääpad', 'Kiviaja kohad', 'Muistsed külad', 'Kultusekivid', 'Ohvrikohad ja hiied', 'Vanad kalmistud ja kabelid', 'Muud leiukohad']
-    SOBIB = [(2, r'kiviaja|kiviaeg'), (1, r'kääbaskalmistu'), (0, r'linnus|linnam|kindlustatud|maalinn'), (6, r'kalmistu|kalmstu|kirik|kabel|surnuaed'), (1, r'kalm|kääb|kääp|žalnik|zalnik|haud|matus'), (3, r'asula|asukoht|küla|elamu'), (4, r'kultusekiv|lohukiv|märkidega kivi'), (5, r'ohvri|hiie|hiis|püha|liukivi|rahvapärim|kultuse|ristimets'), (7, r'')]
+    SOBIB = [(7, r'^pelgupaik(?! ja ohvri)'), (5, r'^ohvri'), (1, r'^kivikalme'), (2, r'kiviaja|kiviaeg'), (1, r'kääbaskalmistu'), (0, r'linnus|linnam|kindlustatud|maalinn'), (6, r'kalmistu|kalmstu|kirik|kabel|surnuaed'), (1, r'kalm|kääb|kääp|žalnik|zalnik|haud|matus'), (3, r'(?<!rau)asula|asukoht|küla|elamu'), (4, r'kultusekiv|lohukiv|märkidega kivi'), (5, r'ohvri|hiie|hiis|püha|liukivi|rahvapärim|kultuse|ristimets'), (7, r'')]
     linnad = [(r['nimi'], float(r['x']), float(r['y'])) for r in KULT if r['alamgrupp'] == 'linnus']
     K = []
     for f in MAL:
@@ -234,13 +234,25 @@ def xy(lon, lat):
 
 
 # Praegune torn ja esimene tuletorn samas kohas: aastad on loetud Vikipeedia artiklitest; mida seal ei ole, jääb tühjaks
-TORNID = {'Kõpu tuletorn': (1531, 0), 'Keri tuletorn': (1858, 1724), 'Vormsi tuletorn': (1864, 0), 'Norrby ülemine tuletorn': (1935, 0), 'Norrby alumine tuletorn': (1935, 0), 'Naissaare tuletorn': (1960, 1788), 'Tahkuna tuletorn': (1875, 0),
+TORNID = {'Kõpu tuletorn': (1531, 0), 'Keri tuletorn': (1858, 1719), 'Vormsi tuletorn': (1864, 0), 'Norrby ülemine tuletorn': (1935, 0), 'Norrby alumine tuletorn': (1935, 0), 'Naissaare tuletorn': (1960, 1788), 'Tahkuna tuletorn': (1875, 0),
     'Kihnu tuletorn': (1865, 0), 'Sõrve tuletorn': (1960, 1646), 'Suurupi ülemine tuletorn': (1760, 0), 'Vilsandi tuletorn': (1809, 0), 'Mehikoorma tuletorn': (1938, 0), 'Loode tuletorn': (1955, 0), 'Abruka tuletorn': (1931, 1897), 'Narva-Jõesuu tuletorn': (1957, 1808),
     'Ruhnu tuletorn': (1877, 1646), 'Ristna tuletorn': (1874, 0), 'Osmussaare tuletorn': (1954, 1765), 'Pakri tuletorn': (1889, 1724), 'Anseküla tuletorn': (1953, 0), 'Virtsu tuletorn': (2026, 1866), 'Juminda tuletorn': (1937, 0), 'Mohni tuletorn': (1871, 1806), 'Ninaküla tuletorn': (1938, 0),
     'Sõru ülemine tuletorn': (1934, 0), 'Sõru alumine tuletorn': (1934, 0), 'Sõmeri tuletorn': (1954, 0), 'Paralepa alumine tuletorn': (1934, 0), 'Paralepa ülemine tuletorn': (1934, 0), 'Hiiessaare alumine tuletorn': (1953, 1876), 'Laidunina tuletorn': (1907, 0), 'Manilaiu tuletorn': (1933, 0),
     'Tallinna alumine tuletorn': (1806, 0), 'Tallinna ülemine tuletorn': (1896, 1835), 'Viimsi ülemine tuletorn': (1939, 1914), 'Sorgu tuletorn': (1904, 0), 'Käsmu tuletorn': (1892, 0), 'Pakri vana tuletorn': (1760, 1724), 'Vaindloo tuletorn': (1871, 0), 'Suurupi alumine tuletorn': (1859, 0),
     'Paslepa ülemine tuletorn': (1935, 0), 'Paslepa alumine tuletorn': (1935, 0), 'Rukkirahu tuletorn': (1940, 0), 'Prangli loode tuletorn': (1960, 0), 'Emmaste alumine tuletorn': (1935, 0), 'Letipea tuletorn': (1951, 0), 'Kaavi tuletorn': (1954, 0), 'Harilaiu tuletorn': (1940, 0), 'Ihasalu päevamärk': (1938, 0),
-    'Pöörilaiu tuletorn': (1939, 0), 'Sääretüki tuletorn': (1954, 0), 'Kiipsaare tuletorn': (1933, 0), 'Viirelaiu tuletorn': (1881, 1857), 'Kübassaare tuletorn': (1924, 1915), 'Vergi tuletorn': (1936, 1924)}
+    'Pöörilaiu tuletorn': (1939, 0), 'Sääretüki tuletorn': (1954, 0), 'Kiipsaare tuletorn': (1933, 0), 'Viirelaiu tuletorn': (1881, 1857), 'Kübassaare tuletorn': (1924, 1915), 'Vergi tuletorn': (1936, 1924), 'Rannapungerja tuletorn': (1934, 1923)}
+# Torni kõrgus ja tule kõrgus merepinnast (m): Transpordiameti navigatsioonimärkide andmekogu, 30.12.2026. Teistel tornidel on kõrgus Wikidatast
+TORNIKORGUS = {'Kõpu tuletorn': (37.7, 103.6), 'Suurupi ülemine tuletorn': (23.2, 65.4), 'Keri tuletorn': (30.6, 32.2), 'Kihnu tuletorn': (28.3, 30.2), 'Mohni tuletorn': (26.6, 33.5),
+    'Pakri tuletorn': (52.2, 73.9), 'Ristna tuletorn': (27.2, 35.9), 'Ruhnu tuletorn': (38.34, 64.7), 'Suurupi alumine tuletorn': (15.9, 20.0), 'Tahkuna tuletorn': (45.2, 46.6),
+    'Tallinna alumine tuletorn': (18.0, 49.3), 'Tallinna ülemine tuletorn': (40.3, 81.1), 'Vaindloo tuletorn': (17.8, 21.3), 'Viirelaiu tuletorn': (13.8, 15.5), 'Vilsandi tuletorn': (38.7, 42.3),
+    'Abruka tuletorn': (34.5, 37.3), 'Emmaste alumine tuletorn': (11.1, 10.5), 'Juminda tuletorn': (29.2, 36.7), 'Kübassaare tuletorn': (17.9, 20.4), 'Manilaiu tuletorn': (8.1, 9.1),
+    'Mehikoorma tuletorn': (13.0, 14.3), 'Ninaküla tuletorn': (11.2, 14.6), 'Norrby alumine tuletorn': (21.6, 19.2), 'Norrby ülemine tuletorn': (31.5, 35.9), 'Paralepa alumine tuletorn': (15.9, 15.7),
+    'Paralepa ülemine tuletorn': (34.2, 35.4), 'Paslepa alumine tuletorn': (9.9, 4.8), 'Paslepa ülemine tuletorn': (14.6, 15.5), 'Pöörilaiu tuletorn': (13.4, 14.8), 'Sorgu tuletorn': (18.2, 20.1),
+    'Sõru alumine tuletorn': (11.1, 12.4), 'Sõru ülemine tuletorn': (16.8, 19.4), 'Vergi tuletorn': (9.7, 11.1), 'Viimsi ülemine tuletorn': (13.4, 66.6), 'Anseküla tuletorn': (27.5, 42.3),
+    'Harilaiu tuletorn': (16.2, 18.3), 'Hiiessaare alumine tuletorn': (17.0, 18.8), 'Kaavi tuletorn': (16.0, 22.7), 'Letipea tuletorn': (14.8, 19.0), 'Loode tuletorn': (15.7, 22.5),
+    'Naissaare tuletorn': (45.0, 47.8), 'Narva-Jõesuu tuletorn': (30.3, 36.0), 'Osmussaare tuletorn': (35.5, 39.5), 'Prangli loode tuletorn': (13.0, 16.1), 'Rukkirahu tuletorn': (17.4, 17.6),
+    'Sääretüki tuletorn': (15.5, 19.7), 'Sõmeri tuletorn': (21.0, 23.8), 'Sõrve tuletorn': (53.0, 52.5), 'Karbimadala tuletorn': (14.9, 16.8), 'Rannapungerja tuletorn': (8.9, 17.9),
+    'Tallinna madala tuletorn': (31.4, 30.1), 'Vahemadala tuletorn': (13.4, 15.2)}
 
 
 def tuletornid():
@@ -249,13 +261,14 @@ def tuletornid():
     K, oli = [], set()
     for t in r:
         n = t['iLabel']['value']
-        if n in oli:
+        if n in oli or n == 'Kunda tuletorn':      # Kunda torn hävis 1999. aastal tulekahjus
             continue
         oli.add(n)
         g = lambda k: t.get(k, {}).get('value')
         a, e = TORNID.get(n, (0, 0))
         x, y = xy(*map(float, re.findall(r'[-\d.]+', g('c'))))
         d = {'a': a, 'e': e, 'q': n == 'Anseküla tuletorn', 'h': float(g('korgus') or 0), 'v': float(g('tuli') or 0), 'w': lopp(g('et'), '/wiki/') if g('et') else '', 'p': lopp(g('pilt'), 'FilePath/') if g('pilt') else ''}
+        if n in TORNIKORGUS: d['h'], d['v'] = TORNIKORGUS[n]
         if n == 'Virtsu tuletorn': d.update(h=0, v=0, p='')   # vana torn varises 2026; kõrgus ja pilt olid vana torni omad
         K.append([x, y, 4 if not a else 0 if a < 1800 else 1 if a < 1900 else 2 if a < 1940 else 3, n, kus(x, y), {k: v for k, v in d.items() if v}])
     kirjuta('tuletornid', R, K)
