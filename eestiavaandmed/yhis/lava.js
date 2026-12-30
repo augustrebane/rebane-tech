@@ -26,7 +26,7 @@ function suurenda(C, uuesti, kaardil) {
   }, true);
   C.addEventListener('click', e => { if (lohistas) { lohistas = false; e.stopImmediatePropagation(); } }, true); C.addEventListener('gesturestart', e => e.preventDefault());
   C.addEventListener('wheel', e => { if (SUUM.z === 1 && e.deltaY >= 0) return; e.preventDefault(); jark++; SUUM.kaib = true; clearTimeout(ratas); ratas = setTimeout(() => { SUUM.kaib = false; uuesti(); }, 160); umber(SUUM.z * Math.exp(-e.deltaY * (e.deltaMode ? 16 : 1) * (e.ctrlKey ? .01 : .0022)), ...koht(e)); }, { passive: false });
-  nupp.addEventListener('click', () => SUUM.mine(1)); new ResizeObserver(() => { if (SUUM.z > 1) sea(SUUM.z, SUUM.x, SUUM.y); }).observe(leht);
+  nupp.addEventListener('click', () => SUUM.mine(1)); let laius0 = innerWidth; new ResizeObserver(() => { const poore = innerWidth !== laius0; laius0 = innerWidth; if (SUUM.z > 1) poore ? sea(1, 0, 0) : sea(SUUM.z, SUUM.x, SUUM.y); }).observe(leht); // telefoni pöörates näitame jälle kõike
   if (!kaardil) for (const n of ['pointermove', 'pointerdown']) C.addEventListener(n, e => { if (SUUM.z === 1) return; const r = C.getBoundingClientRect(), [x, y] = koht(e); Object.defineProperties(e, { clientX: { value: r.left + (x - SUUM.x) / SUUM.z }, clientY: { value: r.top + (y - SUUM.y) / SUUM.z } }); }, true); // lehed küsivad hiire kohta suurendamata pildil
 }
 /** `joonista(t)` joonistab ühe kaadri; `elav`: joonis liigub ka ise. Vähendatud liikumise soovi korral joonistame ainult siis, kui midagi muutus. `suum: false`: leht kasutab lohistamist ise. `kaart`: joonis arvestab suurendust ise (joonistaPind). Annab { uuesti(), nimi(tekst) }. */
