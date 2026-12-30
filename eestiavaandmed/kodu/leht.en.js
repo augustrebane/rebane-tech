@@ -37,7 +37,7 @@ function vargused(x, y) {
 const aadress = s => [...new Set(s.split(', '))].filter(o => !o.endsWith(' maakond')).reverse().join(', ');
 /** Sama liiki kohad kauguse järgi. Samanimelised lähestikku (hoone ja punkt) loeme üheks. */
 function leia(liik, a) {
-  const R = (S[liik] || []).map(z => ({ liik, x: z[0], y: z[1], n: z[2].replace(/^Perearst, /, 'Family doctor, ').replace(/^Lasteaed(?=, |$)/, 'Nursery school'), d: Math.hypot(z[0] - a.x, z[1] - a.y) })).sort((p, q) => p.d - q.d).slice(0, 60);
+  const R = (S[liik] || []).map(z => ({ liik, x: z[0], y: z[1], n: z[2].replace(/^Perearst, /, 'Family doctor, ').replace(/^Haruapteek, /, 'Branch pharmacy, ').replace(/^Lasteaed(?=, |$)/, 'Nursery school'), d: Math.hypot(z[0] - a.x, z[1] - a.y) })).sort((p, q) => p.d - q.d).slice(0, 60);
   return R.filter((z, i) => !R.slice(0, i).some(q => q.n === z.n && Math.hypot(q.x - z.x, q.y - z.y) < 120));
 }
 /** Peatused nime ja liigi järgi koos: mõlema suuna väljumised kokku. */
@@ -58,7 +58,7 @@ function hinnad(a) {
   const korter = R.find(r => r[0][1]), kov = D.kov[a.kov], lai = koht => koht === a.kov && !!a.asula && a.asula !== a.kov, voti = `${a.asula}|${a.kov}`,
     eramu = [[u && D.asum[u.kood], u?.nimi, u && D.maja3?.asum[u.kood]], [D.koht[voti], a.asula, D.maja3?.koht[voti]], [u && D.kov[u.kood], u?.nimi], [D.kov[a.asula], a.asula], [kov, a.kov]].map(([r, koht, kolm]) => r?.[3] ? { h: r[3], n: r[4], koht, aastaid: 1 } : kolm && { h: kolm[0], n: kolm[1], koht, aastaid: 3 }).find(Boolean), g = R.find(r => r[0][5]); return { lugu: g && { h: g[0][1], a: g[0][5], koht: g[1] }, korter: korter && { n: korter[0][0], h: korter[0][1], v: korter[0][2], koht: korter[1], lai: lai(korter[1]) }, eramu: eramu && { ...eramu, lai: lai(eramu.koht) }, kov: kov?.[1] && korter?.[1] !== a.kov ? kov[1] : 0 };
 }
-const vanus = y => [1939, 1970, 1990, 2000, 2010, 2015, 2020, 2025].findIndex(x => y <= x), AJANIMI = ['before 1940', '1940–1970', '1971–1990', '1991–2000', '2001–2010', '2011–2015', '2016–2020', '2021–2025'];
+const vanus = y => [1939, 1970, 1990, 2000, 2010, 2015, 2020, 2025, 9999].findIndex(x => y <= x), AJANIMI = ['before 1940', '1940–1970', '1971–1990', '1991–2000', '2001–2010', '2011–2015', '2016–2020', '2021–2025', '2026 and newer'];
 /* ---- Hinna käik ---- */
 const muutus = (uus, vana) => { const p = Math.round((uus / vana - 1) * 100); return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)}%`; };
 /** Aastate read: [aasta, hind], viimane on viimased 12 kuud. Aastat, kus tehinguid oli alla 20, siin ei ole. */
@@ -83,13 +83,13 @@ function hinnaOsa(r) {
 }
 /* ---- Kraanivesi ---- */
 const NAITAJA = { 'Escherichia coli': 'E. coli', 'Soole enterokokid': 'intestinal enterococci', 'Coli-laadsed bakterid': 'coliform bacteria', Raud: 'iron', Mangaan: 'manganese', Nitraat: 'nitrate', Nitrit: 'nitrite', Ammoonium: 'ammonium', Fluoriid: 'fluoride', Kloriid: 'chloride', Sulfaat: 'sulphate', Naatrium: 'sodium', Plii: 'lead' };
-/** Asula veevärgid viimase aasta proovide järgi. Vanema proovi põhjal ei ütle, kas vesi on praegu korras. */
+/** Asula veevärgid ameti andmete viimase aasta proovide järgi. Vanema proovi põhjal ei ütle, kas vesi on praegu korras. Veevärki, millel tarbijaid ei ole, ei näita. */
 function veeOsa(r) {
-  const a = r.a, vana = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10), viide = ` <a href="../vesi/en.html#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">See the tests</a>`; if (!r.w.length) return fakt('tilk', '#0b6e84', 'Tap water', 'The data has no public water supply tests for this settlement.');
-  const paha = r.w.map(x => ({ x, N: Object.entries(x.a).filter(([, q]) => !q[3] && q[0] >= vana) })).filter(z => z.N.length), varske = r.w.filter(x => x.l >= vana), mitmes = r.w.length > 1 ? ` This settlement has ${r.w.length} water supplies and we do not know which one serves this house.` : '';
+  const a = r.a, w = r.w.some(x => x.t) ? r.w.filter(x => x.t) : r.w, vana = new Date(new Date(SEIS.vesi) - 365 * 864e5).toISOString().slice(0, 10), viide = ` <a href="../vesi/en.html#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">See the tests</a>`; if (!w.length) return fakt('tilk', '#0b6e84', 'Tap water', 'The data has no public water supply tests for this settlement.');
+  const paha = w.map(x => ({ x, N: Object.entries(x.a).filter(([, q]) => !q[3] && q[0] >= vana) })).filter(z => z.N.length), varske = w.filter(x => x.l >= vana), mitmes = w.length > 1 ? ` This settlement has ${w.length} water supplies and we do not know which one serves this house.` : '';
   if (paha.length) { const { x, N } = paha[0]; return fakt('tilk', '#0b6e84', 'A sample did not meet the requirements', `${esc(x.n)}: did not meet the requirements for ${esc(N.map(([n, q]) => `${NAITAJA[n] || n} (${kp(q[0])})`).join(', '))}.${mitmes}${viide}`); }
-  if (varske.length === r.w.length) return fakt('tilk', '#0b6e84', 'Samples met the requirements', `${esc(r.w[0].n)}: last sample ${kp(r.w[0].l)}.${mitmes}${viide}`);
-  return fakt('tilk', '#0b6e84', 'No recent sample', `${esc((r.w.find(x => x.l < vana)).n)}: the last sample is from ${kp(r.w.find(x => x.l < vana).l)}. A sample this old cannot tell whether the water is fine now.${mitmes}${viide}`);
+  if (varske.length === w.length) return fakt('tilk', '#0b6e84', 'Samples met the requirements', `${esc(w[0].n)}: last sample ${kp(w[0].l)}.${mitmes}${viide}`);
+  return fakt('tilk', '#0b6e84', 'No recent sample', `${esc(w.find(x => x.l < vana).n)}: the last sample is from ${kp(w.find(x => x.l < vana).l)}. A sample this old cannot tell whether the water is fine now.${mitmes}${viide}`);
 }
 /** Kõik, mis selle koha kohta kohe teada on; aeglasemad osad (maja, ehitused) lisanduvad hiljem. */
 function arvuta(a) {
@@ -168,9 +168,9 @@ const OSA = {
   },
   transport(r) {
     if (liinOn(r)) return liiniVaade(r);
-    const b = r.peatus, k = new Set(b.flatMap(z => [...z.l])).size;
+    const b = r.peatus, lahedal = (r.liinid || []).filter(g => g.d <= 1000).length;
     const soit = z => kirje(z, `${[...z.t].map(t => SOIDUK[t]).join(', ')}${z.l.size ? ` ${esc([...z.l].slice(0, 9).join(', '))}${z.l.size > 9 ? ' …' : ''}` : ''}`, `<strong>${nf(z.v)}</strong>departures`);
-    return vastus(b[0] ? `Stop ${vm(b[0].d)}` : 'No stop', b[0] ? b[0].d <= 1000 ? `${esc(b[0].n)}. Lines stopping within 1 km: ${mitu(k, 'liin', 'liini')}.` : 'There is no stop within 1 km.' : 'There is no stop within 12 km.')
+    return vastus(b[0] ? `Stop ${vm(b[0].d)}` : 'No stop', b[0] ? b[0].d <= 1000 ? `${esc(b[0].n)}.${lahedal ? ` Lines stopping within 1 km: ${mitu(lahedal, 'liin', 'liini')}.` : ''}` : 'There is no stop within 1 km.' : 'There is no stop within 12 km.')
       + liinideOsa(r) + loend('Stops', b, 4, 'No stops nearby.', soit) + loend('Train', r.rong, 2, 'No railway station within 40 km.', soit) + `<p class="mut">Departures are from the timetable of an ordinary working day, ${kp(T.paev)}, both directions together.</p>`;
   },
   poed: r => vastus(`Grocery shop ${vm(r.pood[0].d)}`, poode(r)) + loend('Nearest grocery shops', r.pood, 8, '') + '<p class="mut">We show Coop, Grossi, Lidl, Maxima, Rimi and Selver shops. Smaller shops are not here because we could not verify their data.</p>',

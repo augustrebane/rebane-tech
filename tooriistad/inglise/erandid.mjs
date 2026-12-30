@@ -53,7 +53,7 @@ export const ERANDID = {
     ["const algus = [liik,", "const algus = [MAJA[liik] || liik,"],
     ["[[5, 'viie'], [10, 'kümne']]", "[[5, 'five'], [10, 'ten']]"],
     ["`${t} aastaga <b>${muutus(g.h, v[1])}</b>`", "`<b>${muutus(g.h, v[1])}</b> in ${t} years`"],
-    ["n: z[2], d:", "n: z[2].replace(/^Perearst, /, 'Family doctor, ').replace(/^Lasteaed(?=, |$)/, 'Nursery school'), d:"],
+    ["n: z[2], d:", "n: z[2].replace(/^Perearst, /, 'Family doctor, ').replace(/^Haruapteek, /, 'Branch pharmacy, ').replace(/^Lasteaed(?=, |$)/, 'Nursery school'), d:"],
     ["z.n.toLowerCase().includes(LIIK[z.liik][1].toLowerCase()) ? z.n", "z.n.toLowerCase().includes(LIIK[z.liik][1].toLowerCase()) ? z.n"],
     ["lah(r.pakk, 'pakiautomaat'))) + loend", "lah(r.pakk, 'parcel locker'))) + loend"],
     ["`${n.toLowerCase()} (${kp(q[0])})`", "`${NAITAJA[n] || n} (${kp(q[0])})`"],
@@ -610,7 +610,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["% 24}.${String(", "% 24}:${String("],
   ],
   [AVA + 'emo/leht.js']: [
-    ["`Loendis on EMO-d. ${esc(h.n)} on erakorralise vastuvõtuga lastehaigla, seal käis ${nf(h.kokku)} patsienti.`", "`The list shows emergency departments. ${esc(h.n)} is a children’s hospital with an urgent care unit; it saw ${nf(h.kokku)} patients.`"],
+    ["`Lapsi võtab vastu ${esc(h.n)}, seal käis ${nf(h.kokku)} patsienti.`", "`Children go to ${esc(h.n)}, which saw ${nf(h.kokku)} patients.`"], ["`Erakorraline vastuvõtt on ka siin: ${esc(h.n)}, ${nf(h.kokku)} patsienti.`", "`There is also an urgent care unit at ${esc(h.n)}: ${nf(h.kokku)} patients.`"],
     ["${nf(h.kokku)} erakorralist patsienti ${aasta}. aastal", "${nf(h.kokku)} emergency patients in ${aasta}"],
     ["Erakorralisi patsiente ${aasta}. aastal.", "Emergency patients in ${aasta}."],
     ["`Lähim EMO on ${vm(d)} kaugusel`", "`The nearest emergency department is ${vm(d)} away`"],
@@ -728,8 +728,8 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["[['k', 'Kõik', 'last'], ['m', 'Poisid', 'poissi'], ['n', 'Tüdrukud', 'tüdrukut']]", "[['k', 'All', 'children'], ['m', 'Boys', 'boys'], ['n', 'Girls', 'girls']]"],
     ["{ 11: ['8', '8–9,5'], 13: ['7,5', '7,5–9'], 15: ['7,5', '7,5–9'] }", "{ 11: ['8', '8–9.5'], 13: ['7.5', '7.5–9'], 15: ['7.5', '7.5–9'] }"],
     ["`Liiga vähe magab ${n} ${kes} sajast`", "`${n} in 100 ${kes} sleep too little`"],
-    ["`Nii vastasid ${vanus}-aastased õppeaastal ${KUNI} koolipäevade une kohta. Liiga vähe on selles vanuses alla ${alla} tunni.`", "`Answers about sleep on school days at age ${vanus}, school year ${KUNI}. Too little at this age is under ${alla} hours.`"],
-    ["`${v}-aastased`", "`Age ${v}`"], ["`Alla ${alla} tunni`", "`Under ${alla} hours`"], ["`${hea} tundi, nii on soovitatav`", "`${hea} hours, as recommended`"],
+    ["`Nii vastasid ${vanus}-aastased õppeaastal ${KUNI} koolipäevade une kohta. Uuringu järgi on selles vanuses liiga vähe alla ${alla} tunni.`", "`Answers about sleep on school days at age ${vanus}, school year ${KUNI}. The survey counts under ${alla} hours as too little at this age.`"],
+    ["`${v}-aastased`", "`Age ${v}`"], ["`Alla ${alla} tunni`", "`Under ${alla} hours`"], ["`${hea} tundi`", "`${hea} hours`"], ["`Üle ${hea.split('–')[1]} tunni`", "`Over ${hea.split('–')[1]} hours`"],
     ["`Öine maja saja aknaga. Valgus põleb ${n} aknas: nii mitu ${kes} sajast magab liiga vähe.`", "`A house at night with a hundred windows. The light is on in ${n}: that is how many in 100 ${kes} sleep too little.`"],
   ],
   [AVA + 'opid/leht.js']: [
@@ -1027,6 +1027,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["k === 1 ? '1 auto' : k ? `${k} autot` : 'alla ühe'", "k === 1 ? '1 car' : k ? `${k} cars` : 'fewer than 1'"],
   ],
   [AVA + 'lennud/leht.js']: [
+    ["`Veel ${veel.length === 1 ? '1 riik' : `${veel.length} riiki`}`", "`${veel.length} more ${veel.length === 1 ? 'country' : 'countries'}`"],
     ["KUUS = ['jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis', 'juulis', 'augustis', 'septembris', 'oktoobris', 'novembris', 'detsembris']", "NIMED = { Belgia: 'Belgium', Bulgaaria: 'Bulgaria', Horvaatia: 'Croatia', 'Küpros': 'Cyprus', Taani: 'Denmark', Eesti: 'Estonia', Soome: 'Finland', Prantsusmaa: 'France', Saksamaa: 'Germany', Kreeka: 'Greece', Iirimaa: 'Ireland', Itaalia: 'Italy', 'Läti': 'Latvia', Leedu: 'Lithuania', Holland: 'Netherlands', Norra: 'Norway', Poola: 'Poland', Hispaania: 'Spain', Rootsi: 'Sweden', 'Šveits': 'Switzerland', 'Türgi': 'Türkiye', 'Muud riigid': 'Other countries' }, ingl = n => NIMED[n] || n"],
     ["const OMA = { 'Küpros': 'Küprose', Holland: 'Hollandi', Portugal: 'Portugali', 'Šveits': 'Šveitsi', 'Türgi': 'Türgi' }, omastav = n => OMA[n] || n, ", "const omastav = n => n === 'Netherlands' ? 'the Netherlands' : n, "],
     ["n === null ? 'andmeid ei ole' : n === 1 ? '1 reisija' : `${nf(n)} reisijat`", "n === null ? 'no data' : n === 1 ? '1 passenger' : `${nf(n)} passengers`"],

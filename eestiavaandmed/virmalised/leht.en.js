@@ -35,7 +35,7 @@ const luhidalt = q => !q.teada ? 'There is no aurora forecast for this night yet
 const pilveLause = q => { const C = q.H.filter(x => x.c !== null && x.p <= -9); if (!C.length) return ''; const s = C.filter(x => x.c <= 40).length / C.length; return s > .8 ? 'the sky is clear' : s > .25 ? 'the sky is clear for part of the night' : 'the sky is cloudy'; };
 const valgeJutt = (la, lo) => { const p = pimedusTuleb(Date.now(), la, lo, -9); return `The sun does not go far enough below the horizon.${p ? ` Nights dark enough begin here around ${paev(p.algus)}.` : ''}`; };
 function kuuJutt(o, la, lo) {
-  const a = Math.max(o.D.algus, o.pooleli ? Date.now() : 0), b = o.D.lopp, k = kuu((a + b) / 2, la, lo), M = kuuMuutus(a, b, la, lo), yleval = kuu(a, la, lo).korgus > -.6; if (!yleval && !M.length) return 'There is no moon in the sky, which is good.';
+  const a = Math.max(o.D.algus, o.pooleli ? Date.now() : 0), b = o.D.lopp, k = kuu((a + b) / 2, la, lo), M = kuuMuutus(a, b, la, lo), yleval = kuu(a, la, lo).korgus > KUUSERV; if (!yleval && !M.length) return 'There is no moon in the sky, which is good.';
   const millal = M.length ? M.map(x => `${x.touseb ? 'rises' : 'sets'} at ${kell(x.t)}`).join(' and ') : o.pooleli ? 'is up until morning' : 'is up all night'; return `The moon is ${nf(k.osa * 100)}% lit and ${millal}.${k.osa > .5 ? ' A bright moon hides weak aurora.' : ''}`;
 }
 /** Lähim koht, kus taevas on virmaliste parimal ajal selge. Ainult siis, kui kodu kohal on pilvi rohkem. */
