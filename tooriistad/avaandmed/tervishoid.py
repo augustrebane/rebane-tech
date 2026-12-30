@@ -16,7 +16,7 @@ MK = ['Harju', 'Hiiu', 'Ida-Viru', 'Jõgeva', 'Järva', 'Lääne', 'Lääne-Viru
 # Haiglate asukohad (L-EST97) aadressi järgi. Uus haigla tabelis annab vea ja vana fail jääb, kuni koht on siia lisatud. Kinni pandud sünnitusosakondadest on Keila, Kohtla-Järve ja Fertilitas asula täpsusega.
 KOHT = {'Põhja-Eesti Regionaalhaigla': (539857, 6584709), 'Tartu Ülikooli Kliinikum': (657974, 6473051), 'Tallinna Lastehaigla': (539958, 6584634), 'Ida-Tallinna Keskhaigla': (542904, 6587983), 'Lääne-Tallinna Keskhaigla': (539242, 6588309),
         'Ida-Viru Keskhaigla': (693958, 6581621), 'Pärnu Haigla': (532034, 6472039), 'Järvamaa Haigla': (589856, 6528663), 'Kuressaare Haigla': (410308, 6457810), 'Läänemaa Haigla': (473643, 6534138), 'Rakvere Haigla': (635261, 6579968), 'Lõuna-Eesti Haigla': (677936, 6411872),
-        'Narva Haigla': (738356, 6587928), 'Viljandi Haigla': (592247, 6472445), 'Valga Haigla': (622189, 6406112), 'Hiiumaa Haigla': (428518, 6540591), 'Põlva Haigla': (679883, 6438974), 'Raplamaa Haigla': (545572, 6541170), 'Jõgeva Haigla': (637917, 6514381),
+        'Narva Haigla': (738356, 6587928), 'Viljandi Haigla': (593308, 6470742), 'Valga Haigla': (622189, 6406112), 'Hiiumaa Haigla': (428518, 6540591), 'Põlva Haigla': (679883, 6438974), 'Raplamaa Haigla': (545572, 6541170), 'Jõgeva Haigla': (637917, 6514381),
         'Keila Haigla': (524103, 6574626), 'Kohtla-Järve Haigla': (687065, 6589668), 'Elite Kliinik': (657046, 6473115), 'Fertilitas': (546872, 6597145)}
 NAISTEKLIINIK = {'Lääne-Tallinna Keskhaigla': (540171, 6588928)}      # Pelgulinna sünnitusmaja, Sõle 23
 # Ravimirühmad, mille liidame ise kokku ATC-koodi alguse järgi
@@ -364,7 +364,7 @@ def veri(kaust):
             c = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]*>', ' ', x))).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
             d = len(c) > 2 and re.fullmatch(r'(\d\d?)\.(\d\d?)\.(\d{4})', c[0])
             if d and re.search(r'\d', c[1]) and 'asutusesis' not in ' '.join(c[3:]).lower():
-                S.append([f'{d[3]}-{int(d[2]):02}-{int(d[1]):02}', re.sub(r'\s*[-–]\s*', '–', c[1]), c[2].replace('  ', ' ')])
+                S.append([f'{d[3]}-{int(d[2]):02}-{int(d[1]):02}', re.sub(r'\s*[-–]\s*', '–', c[1]), c[2].replace('  ', ' ').replace('Paide-Muusika-ja ', 'Paide Muusika- ja ')])
         if S: soidud = S
     except Exception as e:
         print('veri: väljasõite ei saanud', type(e).__name__)

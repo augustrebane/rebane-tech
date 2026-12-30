@@ -1,4 +1,4 @@
-// Sada autot kiiruse järgi seitsmes maantee loenduris. Fail kiirus.json (tooriistad/avaandmed/liiklus.py): igal tunnil sõidukite arv kiiruste kaupa
+// Sada autot kiiruse järgi kuues maantee loenduris. Fail kiirus.json (tooriistad/avaandmed/liiklus.py): igal tunnil sõidukite arv kiiruste kaupa
 let D, asub, h = 12, riba, L, N = [];
 // [nimi, millised faili veerud kokku liidame, värv, keskmine kiirus pildil]
 const READ = [['kuni 89', 0, 6, '#7fa0ff', 70], ['90–99', 6, 7, '#8fd0f0', 95], ['100–109', 7, 8, '#c9e6d8', 105], ['110–119', 8, 9, '#ffe0a0', 115], ['120–129', 9, 10, '#ff9a5c', 125], ['130 ja üle', 10, 11, '#ff5f57', 138]];
@@ -8,9 +8,9 @@ const kell = t => `kell ${t}–${t + 1}`, pros = v => `${komaga(v)}%`, jaam = ()
 const osad = (r, t) => { const V = t === undefined ? r[4][0].map((_, i) => r[4].reduce((s, q) => s + q[i], 0)) : r[4][t], k = V.reduce((a, b) => a + b, 0) || 1; return READ.map(q => V.slice(q[1], q[2]).reduce((a, b) => a + b, 0) / k * 100); }, kiired = r => r[4] + r[5];
 function naita() {
   const r = jaam(), T = TUNNID.map((_, t) => kiired(osad(r, t))), mt = T.indexOf(Math.max(...T)); N = sajaks(osad(r, h)); const u = N[4] + N[5];
-  $('pealkiri').textContent = u ? `Vähemalt 120\u00a0km/h sõitis ${u} autot sajast` : 'Vähemalt 120\u00a0km/h sõitis alla ühe auto sajast'; $('alapealkiri').textContent = `${KUS[asub]} ${kell(h)}. See loendur on ${TEE[r[1]]} maantee ${r[2]}. kilomeetril.`;
-  sisuks(`${valik('k', D.read.map(q => [q[0], q[0]]), asub, 'Koht maanteel')}<h2>Vähemalt 120 km/h, osakaal igal tunnil</h2><div id="tunnid"></div><p class="mut">Kõige rohkem ${kell(mt)}: ${pros(T[mt])}.</p><h2>Vähemalt 120 km/h, terve ööpäev</h2>${tulbaread(D.read.map(q => [kiired(osad(q)), q[0], pros(kiired(osad(q))), q[0]]).sort((a, b) => b[0] - a[0]), 'k', asub)}`);
-  aastagraaf($('tunnid'), { V: T, sildid: TUNNID, esile: h, nimi: 'Vähemalt 120 km/h sõitnute osakaal igal tunnil', loe: pros, vali: t => riba.sea(t) }); L?.nimi(`Sada autot kuues reas kiiruse järgi. ${asub}, ${kell(h)}: vähemalt 120 km/h sõitis ${u} autot sajast.`); L?.uuesti();
+  $('pealkiri').textContent = u ? `Vähemalt 120\u00a0km/h sõitis ${u} ${u === 1 ? 'auto' : 'autot'} sajast` : 'Vähemalt 120\u00a0km/h sõitis alla ühe auto sajast'; $('alapealkiri').textContent = `${KUS[asub]} ${kell(h)}. See loendur on ${TEE[r[1]]} maantee ${r[2]}. kilomeetril.`;
+  sisuks(`${valik('k', D.read.map(q => [q[0], q[0]]), asub, 'Koht maanteel')}${asub === 'Kose-Risti' ? '<p>Suvel on sellel lõigul valgel ajal ja heades teeoludes lubatud 120 km/h. Seepärast ei ületanud kõik need autod piirkiirust.</p>' : ''}<h2>Vähemalt 120 km/h, osakaal igal tunnil</h2><div id="tunnid"></div><p class="mut">Kõige rohkem ${kell(mt)}: ${pros(T[mt])}.</p><h2>Vähemalt 120 km/h, terve ööpäev</h2>${tulbaread(D.read.map(q => [kiired(osad(q)), q[0], pros(kiired(osad(q))), q[0]]).sort((a, b) => b[0] - a[0]), 'k', asub)}`);
+  aastagraaf($('tunnid'), { V: T, sildid: TUNNID, esile: h, nimi: 'Vähemalt 120 km/h sõitnute osakaal igal tunnil', loe: pros, vali: t => riba.sea(t) }); L?.nimi(`Sada autot kuues reas kiiruse järgi. ${asub}, ${kell(h)}: vähemalt 120 km/h sõitis ${u} ${u === 1 ? 'auto' : 'autot'} sajast.`); L?.uuesti();
 }
 function joonista(t) {
   const m = MOB(), r = vaba(); taevas(t, ['#070a22', '#10163c', '#1a1f4a']); if (!D) return; const n = READ.length, hh = r.h / n, x0 = r.x + (m ? 0 : 10), lw = m ? 88 : 150, x1 = r.x + r.w + (m ? 10 : 24), aeg = rahulik.matches ? 1.7 : t / 1000; c.fillStyle = '#0d1230'; c.fillRect(m ? 0 : r.x - 20, r.y - 6, W, r.h + 12);

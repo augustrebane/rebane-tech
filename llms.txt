@@ -61,13 +61,13 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kus Eesti lapsed sünnivad?](https://rebane.tech/eestiavaandmed/synnitus/): Vaata kaardilt, kus haiglates on lapsed sündinud alates 1992. aastast, ja leia lähim sünnitushaigla.
 - [Kui suur sa sündides olid?](https://rebane.tech/eestiavaandmed/synnikaal/): Vali oma sünnikaal ja sünniaasta ning vaata, kui paljud lapsed sündisid sama suurena.
 - [Kuidas kodus viga saadakse?](https://rebane.tech/eestiavaandmed/vigastused/): Kukkumised, põletused ja muud kodused õnnetused: vaata maja läbilõikelt, millega käiakse kõige rohkem arsti juures.
-- [Mis on Eesti ravimikapis?](https://rebane.tech/eestiavaandmed/ravimid/): Vaata, milliseid ravimeid Eestis kõige rohkem kasutatakse: vererõhk, kolesterool, valu, diabeet ja teised rühmad.
-- [Kus saadakse puugilt haigus?](https://rebane.tech/eestiavaandmed/puugid/): Puukborrelioos ja puukentsefaliit Eesti maakondades ning haigestunute arv igal aastal alates 2000. aastast.
+- [Mis on Eesti ravimikapis?](https://rebane.tech/eestiavaandmed/ravimid/): Vaata, kui palju ravimeid Eestis kasutatakse: vererõhk, kolesterool, valu, diabeet ja teised rühmad.
+- [Kus jäädakse puugihaigustesse?](https://rebane.tech/eestiavaandmed/puugid/): Puukborrelioos ja puukentsefaliit Eesti maakondades ning haigestunute arv igal aastal alates 2000. aastast.
 - [Kus on lähim apteek?](https://rebane.tech/eestiavaandmed/apteegid/): Kirjuta aadress ja vaata, kui kaugel on lähim apteek, millised on järgmised ja kus Eestis on apteek kõige kaugemal.
 - [Milline on õhk, mida hingad?](https://rebane.tech/eestiavaandmed/ohk/): Vaata, kui palju on õhus praegu eriti peeneid osakesi Tallinnas, Tartus, Narvas, Kohtla-Järvel ja looduses.
 - [Millal on õhus õietolmu?](https://rebane.tech/eestiavaandmed/tolm/): Liiguta päeva ja vaata, millal on viies Eesti linnas õhus lepa, kase, kõrreliste ja puju õietolmu.
 - [Kui levinud on sarlakid ja tuulerõuged?](https://rebane.tech/eestiavaandmed/nakkus/): Sarlakid, tuulerõuged, punetised ja B-viirushepatiit: vaata, kui palju on neid haigusi Eestis alates 2000. aastast registreeritud.
-- [Mida Eestis opereeritakse?](https://rebane.tech/eestiavaandmed/opid/): Vaata keha pealt, mida Eestis kõige rohkem opereeritakse ja kui palju on see alates 2003. aastast muutunud.
+- [Mida Eestis opereeritakse?](https://rebane.tech/eestiavaandmed/opid/): Vaata keha pealt, mida Eestis kõige rohkem opereeritakse ja kui palju on see alates 2005. aastast muutunud.
 - [Kui vanad on Eesti arstid ja õed?](https://rebane.tech/eestiavaandmed/arstid/): Vaata, kui vanad on Eesti arstid, perearstid, hambaarstid, õed, ämmaemandad ja hooldajad ning kui paljud neist on vähemalt 65-aastased.
 - [Kui vanalt saadakse emaks?](https://rebane.tech/eestiavaandmed/emad/): Vaata, kui vanalt on Eesti naised igal aastal alates 1992. aastast sünnitanud ja kui palju on esimese lapse saamine edasi nihkunud.
 - [Kui paljud lapsed magavad liiga vähe?](https://rebane.tech/eestiavaandmed/uni/): Sada akent öises majas: vaata, kui paljud 11-, 13- ja 15-aastased magavad koolipäeval liiga vähe.
@@ -76,7 +76,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mitu haiget oli enne ja pärast vaktsiini?](https://rebane.tech/eestiavaandmed/vaktsiin/): Leetrid, mumps, difteeria, lastehalvatus ja läkaköha: vaata, mitu inimest haigestus Eestis aastas enne vaktsiini ja mitu haigestub nüüd.
 - [Mitu last saab aastaseks?](https://rebane.tech/eestiavaandmed/imikud/): 1924. aastal suri Eestis iga kümnes laps enne esimest sünnipäeva. Vaata, mitu last tuhandest sai aastaseks igal aastal sellest ajast alates.
 - [Mitu vähihaiget last jääb ellu?](https://rebane.tech/eestiavaandmed/lastevahk/): 1970. aastatel oli viis aastat pärast vähi leidmist elus 24 last sajast, aastatel 2010–2016 juba 73. Vaata, kuidas on see Eestis muutunud.
-- [Kui palju ainet jääb pärast lahjendamist?](https://rebane.tech/eestiavaandmed/lahjendus/): Homöopaatias lahjendatakse ainet kuni 30 korda järjest. Vaata klaas klaasi haaval, kui palju suhkrut arvutuse järgi alles jääb.
+- [Kui palju ainet jääb pärast lahjendamist?](https://rebane.tech/eestiavaandmed/lahjendus/): Homöopaatias lahjendatakse ainet sageli 30 korda järjest. Vaata klaas klaasi haaval, kui palju suhkrut arvutuse järgi alles jääb.
 - [Kas leetrite vaktsiin põhjustab autismi?](https://rebane.tech/eestiavaandmed/autism/): Väide sai alguse 12 lapse uuringust. Hiljem on seost otsitud enam kui miljoni lapse andmetest. Vaata, mida kolm suurt uuringut leidsid.
 - [Kui palju on hinnad tõusnud?](https://rebane.tech/eestiavaandmed/hinnad/): Vaata sajast asjast riiulilt, kui palju kaupa sama raha eest veel saab ja mitu korda on hinnad Eestis alates 1998. aastast kasvanud.
 - [Kuhu läheb 100 eurot riigi raha?](https://rebane.tech/eestiavaandmed/riigiraha/): Vaata kümnest purgist, kuidas jaguneb sada eurot riigi raha: pensionid, tervishoid, haridus, teed, riigikaitse ja muu alates 1995. aastast.

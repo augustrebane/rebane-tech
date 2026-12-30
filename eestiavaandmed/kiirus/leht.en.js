@@ -1,5 +1,5 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
-// Sada autot kiiruse järgi seitsmes maantee loenduris. Fail kiirus.json (tooriistad/avaandmed/liiklus.py): igal tunnil sõidukite arv kiiruste kaupa
+// Sada autot kiiruse järgi kuues maantee loenduris. Fail kiirus.json (tooriistad/avaandmed/liiklus.py): igal tunnil sõidukite arv kiiruste kaupa
 let D, asub, h = 12, riba, L, N = [];
 // [nimi, millised faili veerud kokku liidame, värv, keskmine kiirus pildil]
 const READ = [['up to 89', 0, 6, '#7fa0ff', 70], ['90–99', 6, 7, '#8fd0f0', 95], ['100–109', 7, 8, '#c9e6d8', 105], ['110–119', 8, 9, '#ffe0a0', 115], ['120–129', 9, 10, '#ff9a5c', 125], ['130+', 10, 11, '#ff5f57', 138]];
@@ -10,7 +10,7 @@ const osad = (r, t) => { const V = t === undefined ? r[4][0].map((_, i) => r[4].
 function naita() {
   const r = jaam(), T = TUNNID.map((_, t) => kiired(osad(r, t))), mt = T.indexOf(Math.max(...T)); N = sajaks(osad(r, h)); const u = N[4] + N[5];
   $('pealkiri').textContent = u ? `${u} in 100 cars drove at 120 km/h or faster` : 'Fewer than 1 in 100 cars drove at 120 km/h or faster'; $('alapealkiri').textContent = `${KUS[asub]}, ${kell(h)}. This counter is at kilometre ${r[2]} of the ${TEE[r[1]]} road.`;
-  sisuks(`${valik('k', D.read.map(q => [q[0], q[0]]), asub, 'Place on the road')}<h2>120 km/h or faster, share each hour</h2><div id="tunnid"></div><p class="mut">Highest at ${kell(mt)}: ${pros(T[mt])}.</p><h2>120 km/h or faster, whole day</h2>${tulbaread(D.read.map(q => [kiired(osad(q)), q[0], pros(kiired(osad(q))), q[0]]).sort((a, b) => b[0] - a[0]), 'k', asub)}`);
+  sisuks(`${valik('k', D.read.map(q => [q[0], q[0]]), asub, 'Place on the road')}${asub === 'Kose-Risti' ? '<p>In summer the limit on this stretch is 120 km/h in daylight and good road conditions, so not all of these cars were speeding.</p>' : ''}<h2>120 km/h or faster, share each hour</h2><div id="tunnid"></div><p class="mut">Highest at ${kell(mt)}: ${pros(T[mt])}.</p><h2>120 km/h or faster, whole day</h2>${tulbaread(D.read.map(q => [kiired(osad(q)), q[0], pros(kiired(osad(q))), q[0]]).sort((a, b) => b[0] - a[0]), 'k', asub)}`);
   aastagraaf($('tunnid'), { V: T, sildid: TUNNID, esile: h, nimi: 'Share driving at 120 km/h or faster, each hour', loe: pros, vali: t => riba.sea(t) }); L?.nimi(`A hundred cars in six lanes by speed. ${asub}, ${kell(h)}: ${u} in 100 cars drove at 120 km/h or faster.`); L?.uuesti();
 }
 function joonista(t) {

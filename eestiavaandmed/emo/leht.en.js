@@ -8,7 +8,7 @@ const read = L => `<ul class="kohad">${L.map(([d, h]) => `<li><button type="butt
 const ules = () => { document.querySelector('.sisu').scrollTop = 0; };
 function naitaAlgust() {
   siin = haigla = null; koduM?.remove(); koduM = null; $('pealkiri').textContent = 'Where is the nearest emergency department?'; $('alapealkiri').textContent = 'Type an address or tap the map.';
-  $('info').innerHTML = `${kiire}<h2>See an example</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Where are there most patients?</h2><p class="mut">Emergency patients in ${aasta}.</p>${tulbaread(E.filter(h => h.emo).map(h => [h.kokku, esc(h.n), nf(h.kokku), nr(h)]), 'h')}`; ules(); kaardile();
+  $('info').innerHTML = `${kiire}<h2>See an example</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Where are there most patients?</h2><p class="mut">Emergency patients in ${aasta}.</p>${tulbaread(E.filter(h => h.emo).map(h => [h.kokku, esc(h.n), nf(h.kokku), nr(h)]), 'h')}<p class="mut">${E.filter(h => !h.emo && h.kokku).map(h => `The list shows emergency departments. ${esc(h.n)} is a children’s hospital with an urgent care unit; it saw ${nf(h.kokku)} patients.`).join(' ')}</p>`; ules(); kaardile();
 }
 function naita(k, raami = true) {
   siin = k; haigla = null; const L = jarjest(k), [d, h] = L[0], muu = E.filter(z => !z.emo && z.n !== LASTE).map(z => [kaugus(z, k), z]).find(z => z[0] < d), laste = E.find(z => z.n === LASTE), dl = laste && kaugus(laste, k);

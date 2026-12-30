@@ -3,11 +3,13 @@ let m, S, A0, A1, KOKKU, KODUS, aasta, riba, siin, haigla, koduM, kirjuta = () =
 const kaugus = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), arv = (s, a = aasta) => s.V[a - A0], lahti = (a = aasta) => S.filter(s => arv(s, a) >= 10), nr = s => S.indexOf(s), viimane = s => A0 + s.V.findLastIndex(v => v >= 10), esimene = s => A0 + s.V.findIndex(v => v >= 10);
 const ules = () => { document.querySelector('.sisu').scrollTop = 0; }, lapsi = v => `${nf(v)} last`;
 const loend = () => { const L = [...lahti()].sort((a, b) => arv(b) - arv(a)); return `<h2>Sünde haiglas, ${aasta}</h2>${tulbaread(L.map(s => [arv(s), esc(s.n), nf(arv(s)), nr(s)]), 'h')}`; };
-const lahimad = k => lahti(A1).map(s => [kaugus(s, k), s]).sort((a, b) => a[0] - b[0]);
+// Haigla, mis pärast viimast andmeaastat plaanilisi sünnitusi enam vastu ei võta (ERR, 16.7.2026)
+const PIIRATUD = { 'Hiiumaa Haigla': 'Alates 1. juulist 2026 võtab Hiiumaa haigla vastu ainult erakorralisi sünnitusi.' };
+const lahimad = k => lahti(A1).filter(s => !PIIRATUD[s.n]).map(s => [kaugus(s, k), s]).sort((a, b) => a[0] - b[0]);
 function pealkiri() {
   if (haigla) return; const n = lahti().length, kokku = KOKKU[aasta - A0], kodus = KODUS[aasta - A0];
   if (siin) { const [d, h] = lahimad(siin)[0]; $('pealkiri').textContent = `Lähim sünnitushaigla on ${vm(d)} kaugusel`; $('alapealkiri').textContent = `${h.n}. Kaugus on linnulennult, mööda teed on see pikem.`; return; }
-  $('pealkiri').textContent = 'Kus Eesti lapsed sünnivad?'; $('alapealkiri').textContent = `${aasta}. aastal sündis Eestis ${lapsi(kokku)}. Sünnitada sai ${n} haiglas.${kodus ? ` Kodus sündis ${lapsi(kodus)}.` : ''}`;
+  $('pealkiri').textContent = 'Kus Eesti lapsed sünnivad?'; $('alapealkiri').textContent = `${aasta}. aastal sündis Eestis ${lapsi(kokku)}. Sünnitada sai ${n} haiglas.${kodus ? ` Planeeritult kodus sündis ${lapsi(kodus)}.` : ''}`;
 }
 function sisu() {
   if (haigla) return; const L = siin && lahimad(siin).slice(0, 3);
@@ -18,8 +20,8 @@ function naitaAlgust() { siin = haigla = null; koduM?.remove(); koduM = null; pe
 function naita(k) { siin = k; haigla = null; if (aasta !== A1) riba.sea(A1); pealkiri(); sisu(); ules(); kaardile(); if (m) mahutaKohad(m, [[k.x, k.y], ...lahimad(k).slice(0, 2).map(r => [r[1].x, r[1].y])], { maxZoom: 12, padding: varu(70) }); }
 function naitaHaiglat(s) {
   haigla = s; leheKoht(1); const v = viimane(s), e = esimene(s), mx = Math.max(...s.V); $('pealkiri').textContent = s.n;
-  $('alapealkiri').textContent = v === A1 ? `${A1}. aastal sündis siin ${lapsi(arv(s, A1))}.` : `Viimati sai siin sünnitada ${v}. aastal.`;
-  $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kõik haiglad')}<h2>Sünde aastas</h2><div id="graafik"></div>${faktid([['Kõige rohkem', `${nf(mx)} (${A0 + s.V.indexOf(mx)})`], ...(e > A0 ? [['Esimene aasta, kui siin sünnitati', e]] : []), ...(siin ? [['Kaugus linnulennult', vm(kaugus(s, siin))]] : [])])}`;
+  $('alapealkiri').textContent = v === A1 ? `${A1}. aastal sündis siin ${lapsi(arv(s, A1))}.` : `Viimane aasta, kui siin sündis vähemalt 10 last, oli ${v}.`;
+  $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kõik haiglad')}${PIIRATUD[s.n] ? `<p>${PIIRATUD[s.n]}</p>` : ''}<h2>Sünde aastas</h2><div id="graafik"></div>${faktid([['Kõige rohkem', `${nf(mx)} (${A0 + s.V.indexOf(mx)})`], ...(e > A0 ? [['Esimene aasta, kui siin sünnitati', e]] : []), ...(siin ? [['Kaugus linnulennult', vm(kaugus(s, siin))]] : [])])}`;
   aastagraaf($('graafik'), { algus: A0, V: s.V, nimi: `Sünde aastas: ${s.n}`, loe: lapsi, esile: v, vali: a => riba.sea(a) }); ules(); kaardile(); if (m) mahutaKohad(m, siin ? [[siin.x, siin.y], [s.x, s.y]] : [[s.x - 60000, s.y - 45000], [s.x + 60000, s.y + 45000]], { maxZoom: 10, padding: varu(70) });
 }
 function vali(k) { ajalukku(kohaAadress(k)); leheKoht(1); naita(k); }

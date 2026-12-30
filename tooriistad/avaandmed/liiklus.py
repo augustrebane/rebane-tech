@@ -210,7 +210,7 @@ def loendus(kaust):
             valja.append(j['Nimi']); continue
         nimi, n = re.sub(r' (I|1)$', '', j['Nimi']), sum(q[0] for q in t)
         M.append([nimi, int(j['Tee nr']), teenimi(j['Tee nimi']), round(float(j['Lon']), 4), round(float(j['Lat']), 4), *[[round(x / q[0]) for x in q[1]] for q in t], n])
-        if nimi in KIIRUS:
+        if nimi in KIIRUS and n >= 200:      # osa aastast töötanud loendurit ei saa teistega võrrelda, suvel sõidetakse kiiremini
             K.append([nimi, int(j['Tee nr']), round(float(j['Tee km'])), n, [S[i][h * 11:h * 11 + 11] for h in range(24)]])
     print('loendus:', fail, 'ridu', len(P), 'loendureid', len(M), 'välja jäi', ', '.join(sorted(valja)))
     muu = dict(kuni=kuni, aasta=y, fail=[fail, muudetud])
