@@ -66,8 +66,8 @@ M.TEED3 = {
 
 /* ---------- Reeglid ---------- */
 M.talv = id => !!(M.alad[id] && M.alad[id].talv);
-/* Kas külas on praegu talv: 9. peatüki algusest kuni lõpuni */
-M.talvel = K => { const L = R.lugu, l = (K && K.edu && K.edu.lipud) || {}; return !!(K && L && L.ylesanded && L.ylesanded.lumi && L.peatykk && !l.peatykk9_labi && L.peatykk(K) >= 9); };
+/* Kas külas on praegu talv: 9. peatüki algusest kuni lõpuni ja 10. peatükis kuni kuju on koju toodud */
+M.talvel = K => { const L = R.lugu, l = (K && K.edu && K.edu.lipud) || {}; return !!(K && L && L.ylesanded && L.ylesanded.lumi && L.peatykk && (l.peatykk9_labi ? L.ylesanded.oled && !l.peatykk10_labi : L.peatykk(K) >= 9)); };
 
 /* ---------- Jäljed ---------- */
 /* Käidav rada punktist punkti (kaheksa naabrit): asjadest ja veest minnakse mööda. Tagastab sileda joone punktid iga ,5 m järel või null */
@@ -119,9 +119,10 @@ const talveks = (E, o) => {
 };
 const TALV = {
   lumerand(E, r, vana) {
-    const W = E.w, p = E.kohad.paadid, kx = p.x + 1, lahti = M.nahtav(E.o.K, 'jaalaev'); kinni(E, 'laev');
-    rysi(E, (x, y) => !(lahti && Math.abs(x - kx) < 2.2 && y < 8) && (y < 3.4 + (E.myra(x, y, .13, 51) - .5) * 5 || x < 11 + (E.myra(x, y, .13, 52) - .5) * 6 || x > W - 11 - (E.myra(x, y, .13, 53) - .5) * 6), { ainult: i => vana[i] });
+    const W = E.w, p = E.kohad.paadid, kx = p.x + 1, lahti = M.nahtav(E.o.K, 'jaalaev'), tx = kx + 17 < W - 15 ? kx + 17 : kx - 17, teele = !!M.alad.jaatee && M.nahtav(E.o.K, 'jaatee'); kinni(E, 'laev');      // tx: 10. peatükis läheb siit Jäätee üle mere (maailm4.js)
+    rysi(E, (x, y) => !(lahti && Math.abs(x - kx) < 2.2 && y < 8) && !(teele && Math.abs(x - tx) < 2.2 && y < 8) && (y < 3.4 + (E.myra(x, y, .13, 51) - .5) * 5 || x < 11 + (E.myra(x, y, .13, 52) - .5) * 6 || x > W - 11 - (E.myra(x, y, .13, 53) - .5) * 6), { ainult: i => vana[i] });
     if (lahti) { const v = E.valja('jaalaev', kx, 2.6, { r: 1.8 }); v.tulek = { x: kx, y: 6.4 }; E.kohad.jaalaev = { x: kx, y: 6.4, r: 2 }; for (const s of [-1, 1]) E.asi('jaapank', kx + s * 2.7, 2.8, { jouga: 1, tapne: 1, m: 1.35, peegel: s > 0 }); }
+    if (teele) { const v = E.valja('jaatee', tx, 2.6, { r: 1.8 }); v.tulek = { x: tx, y: 6.4 }; E.kohad.jaatee = { x: tx, y: 6.4, r: 2 }; for (const s of [-1, 1]) for (const y of [3, 7.4, 11.8]) E.asi('jaaoks', tx + s * 2.1, y, { jouga: 1, tapne: 1, v: s > 0 ? 1 : 2 }); }
     // rada külast paatide vahelt jääle: üks inimene, ainult minek
     const K = E.kohad.kyla; jaljed(E, teekond(E, [K.x, K.y], [p.x, p.y]), { tugevus: .85, hajub: .02 }); jaljed(E, teekond(E, [p.x, p.y - 1], [kx, 8]), { tugevus: .85, hajub: .3 });
     const vr = E.kohad.vrakk; for (const n of [-.55, 0, .55]) jaljed(E, teekond(E, [vr.x - 12, vr.y + 5], [vr.x + 2, vr.y + 2]), { nihe: [n * .5, n], tugevus: .7 });      // Kolmekordne: kolm rada kõrvuti

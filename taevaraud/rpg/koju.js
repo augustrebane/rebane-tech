@@ -20,8 +20,9 @@ Z.MIKS = {
   tagasi: { haav: 'Löök segas vahele.', samm: 'Seisa hetk paigal, siis viib nael su tagasi.', tegu: 'Seisa hetk paigal, siis viib nael su tagasi.' }
 };
 Z.MIKS2 = { koju: { samm: 'Seisa paigal, kuni lõng pingule läheb.', tegu: 'Seisa paigal, kuni lõng pingule läheb.', boss: 'Siin jääb lõng kuhugi kinni.' } };      // teisel saarel; mida siin ei ole, on sama
-const ala = id => (R.maailm && R.maailm.alad && R.maailm.alad[id]) || null, nimi = id => (ala(id) || {}).nimi || '', M = () => R.maailm || {}, kodu = id => (M().kodu ? M().kodu(id).id : 'kyla'), teisel = id => !!M().saar && M().saar(id) > 1;
-Z.miks = (id, suund, p) => ((teisel(id) && Z.MIKS2[suund]) || {})[p] || (Z.MIKS[suund] || {})[p] || '';
+Z.MIKS3 = { koju: { samm: 'Seisa paigal, kuni keegi su nime ütleb.', tegu: 'Seisa paigal, kuni keegi su nime ütleb.' } };      // mandril
+const ala = id => (R.maailm && R.maailm.alad && R.maailm.alad[id]) || null, nimi = id => (ala(id) || {}).nimi || '', M = () => R.maailm || {}, kodu = id => (M().kodu ? M().kodu(id).id : 'kyla'), teisel = id => !!M().saar && M().saar(id) === 2, mandril = id => !!M().saar && M().saar(id) === 3;
+Z.miks = (id, suund, p) => ((teisel(id) && Z.MIKS2[suund]) || (mandril(id) && Z.MIKS3[suund]) || {})[p] || (Z.MIKS[suund] || {})[p] || '';
 /* Paik, kust ainult läbi sõidetakse (paat: teda ei ole kaardil): koju sealt ei saa. Nael ei pea seal, kodus ega põhjatus kaevus */
 const labi = id => !!ala(id) && !ala(id).kaart, peab = id => id !== kodu(id) && id !== 'kaev' && !labi(id);
 Z.seis = m => {
@@ -37,7 +38,7 @@ Z.katkes = (k, S) => {
   const me = S.me, s = S.sisend || {}; if (me.surnud || me.elu < k.elu - .01) return 'haav'; if (s.vx || s.vy || me.tee || Math.hypot(me.x - k.x, me.y - k.y) > .25) return 'samm';
   return me.tegu || me.syst || me.poikeT > 0 || s.lyo || s.osk >= 0 || s.poige ? 'tegu' : '';
 };
-Z.tekst = (K, suund, kuhu) => (suund === 'tagasi' ? 'Raud mäletab. Tagasi: ' + (kuhu || '') : teisel(K && K.edu && K.edu.ala) ? 'Lõng läheb pingule. Kreet tõmbab.' : K && K.nimi ? 'Ell hüüab: „' + K.nimi + '! Koju!“' : 'Külas lüüakse kolm korda vastu rauda.');
+Z.tekst = (K, suund, kuhu) => (suund === 'tagasi' ? 'Raud mäletab. Tagasi: ' + (kuhu || '') : teisel(K && K.edu && K.edu.ala) ? 'Lõng läheb pingule. Kreet tõmbab.' : mandril(K && K.edu && K.edu.ala) ? 'Rannakülas ütleb keegi su nime. Kõva häälega ei juleta.' : K && K.nimi ? 'Ell hüüab: „' + K.nimi + '! Koju!“' : 'Külas lüüakse kolm korda vastu rauda.');
 Z.paranda = E => {
   const n = E && E.nael; if (n === undefined) return E; const a = n && typeof n === 'object' && !Array.isArray(n) && typeof n.ala === 'string' && ala(n.ala);
   if (!a || !peab(n.ala) || !(num(n.x) > 0) || !(num(n.y) > 0)) delete E.nael; else E.nael = { ala: n.ala, x: num(n.x), y: num(n.y), seeme: num(n.seeme) >>> 0, boss: n.boss ? 1 : 0 }; return E;

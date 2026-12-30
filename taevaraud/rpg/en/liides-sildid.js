@@ -85,6 +85,7 @@ U.osad.sildid = L => {
   let lt = 0, ohtT = -9; L.lahedal = null;
   const otsi = S => {
     const me = S.me; let b = null, bd = 1e9; L.ohtLahedal = false; for (const o of S.olendid) if (o.kes === 'kuri' && !o.surnud && !o.peidus && Math.abs(o.x - me.x) + Math.abs(o.y - me.y) < 9 && (o.arkvel || R.kaugus(o.x, o.y, me.x, me.y) < 4)) { L.ohtLahedal = true; break; }
+    if (me.kannab) { const q = me.kannab; L.lahedal = { t: 'obj', id: q.id, tegu: 'maha', silt: '', x: me.x, y: me.y }; return; }      // süles õlgkuju: lüüa ei saa, seega on suur nupp ka võitluses „Maha“
     const KA = L.kasilAsjad ? L.kasilAsjad() : new Set(); for (const q of S.obj || []) { const ka = KA.has(q.id); if (!q.tegu || q.peidus || (!ka && (q.olek === 'lahti' || q.olek === 'katki' || q.tyhi)) || (q.elu > 0 && !q.oluline && q.tegu !== 'ava')) continue; const d0 = S._kaugus ? S._kaugus(q) : Math.max(0, R.kaugus(q.x, q.y, me.x, me.y) - .5), d = d0 - (ka ? 3 : 0); if (d0 < 1.7 && d < bd && (!q.toas || !S.naeb || S.naeb(me, q))) { bd = d; b = { t: 'obj', id: q.id, tegu: q.tegu, silt: q.silt, x: q.x, y: q.y }; } }
     for (const o of S.olendid) if (o.kes === 'npc' && !o.peidus && !o.vait) { const d = R.kaugus(o.x, o.y, me.x, me.y) - .4; if (d < 2 && d - .3 < bd && (!S.naeb || S.naeb(me, o))) { bd = d - .3; b = { t: 'olend', id: o.id, npc: o.npc || o.t, tegu: 'raagi', silt: o.nimi, x: o.x, y: o.y }; } }
     if (!b) for (const q of S.maas) if (q.ese && maas.has(q.id) && q.t > .35) { const d = R.kaugus(q.x, q.y, me.x, me.y); if (d < 1.9 && d < bd) { bd = d; b = { t: 'maas', id: q.id, tegu: 'korja', x: q.x, y: q.y }; } }
@@ -140,9 +141,9 @@ U.osad.sildid = L => {
     }
     for (let i = 0; i < nimeL.length; i += 4) pane(nimeL[i], nimeL[i + 1], nimeL[i + 2], nimeL[i + 3]); nimeL.length = 0;      // nimed pärast ribasid: kõrval seisja riba ei tohi nime läbi kriipsutada
     if (jarelk.size > 300) jarelk.clear();
-    // asjade sildid: lähim ja hiire all olev
-    const nai = (q, sees) => { const A = R.ASJAD && R.ASJAD[String(q.p || '').replace(/\d+$/, '')], p = E(q.x, q.y, Math.min(2.6, (A && A.h) || 1) + .3), s = silt(q.silt || { ava: 'Open', loe: 'Read', kasuta: 'Use', mine: 'Go', raagi: 'Talk' }[q.tegu] || '', '#ffe2a8', 0, 'obj'); if (q.silt || sees) { if (!teksti(s, p[0], p[1] - 10)) pane(s, p[0], p[1] - 10); alad.push({ x: p[0] - s.w / 2, y: p[1] - 10 - s.h / 2, w: s.w, h: s.h, t: 'obj', id: q.id }); } };
-    const lah = L.lahedal, hov = L.hover; for (const q of S.obj || []) { if (!q.tegu || q.peidus || q.olek === 'lahti' || q.olek === 'katki') continue; const on = (lah && lah.t === 'obj' && lah.id === q.id) || (hov && hov.t === 'obj' && hov.id === q.id); if (on || (q.tegu === 'mine' && q.silt && R.kaugus(q.x, q.y, me.x, me.y) < 9)) nai(q, on); }
+    // asjade sildid: lähim ja hiire all olev. Süles kujul on silt ainult arvutis ja ainult siis, kui ta on oma maal: telefonis ütleb sama suur nupp
+    const nai = (q, sees) => { const A = R.ASJAD && R.ASJAD[String(q.p || '').replace(/\d+$/, '')], p = E(q.x, q.y, Math.min(2.6, (A && A.h) || 1) + .3), s = silt(q.kandja ? 'Set down' : q.silt || { ava: 'Open', loe: 'Read', kasuta: 'Use', mine: 'Go', raagi: 'Talk' }[q.tegu] || '', '#ffe2a8', 0, 'obj'); if (q.silt || sees) { if (!teksti(s, p[0], p[1] - 10)) pane(s, p[0], p[1] - 10); alad.push({ x: p[0] - s.w / 2, y: p[1] - 10 - s.h / 2, w: s.w, h: s.h, t: 'obj', id: q.id }); } };
+    const lah = L.lahedal, hov = L.hover; for (const q of S.obj || []) { if (!q.tegu || q.peidus || (q.kandja && !(q.kandja === me && !L.puude && q.kodu && R.piir.lapp(S, me.x, me.y) === q.kodu)) || q.olek === 'lahti' || q.olek === 'katki') continue; const on = (lah && lah.t === 'obj' && lah.id === q.id) || (hov && hov.t === 'obj' && hov.id === q.id); if (on || (q.tegu === 'mine' && q.silt && R.kaugus(q.x, q.y, me.x, me.y) < 9)) nai(q, on); }
     // väljapääsud: viit on näha juba kaugelt; kui väljapääs ise ekraanile ei mahu, ootab viit serval
     if (L.t > kastT) { kastT = L.t + .5; kastid = L.hudKastid ? L.hudKastid() : []; }
     for (const v of S.valjad || []) {

@@ -20,7 +20,7 @@
    Üldosa (T.liida jt) on puhas ja töötab ka Node'is; T.loo ühendab selle mänguga. Test: node demo/test/suur/f6-konto.js */
 (function (G) {
 const R = G.RPG = G.RPG || {}, T = R.konto = R.konto || {};
-T.V = 6;                       // dokumendi kuju. Kui vana leht uut seisu enam ei mõistaks (uus klass, uued esemed, teine kuju), tõsta: vana leht siis ei loe ega kirjuta kontot ja palub lehe uuesti laadida. 2: Päevasaar (versioon 1.29), 3: 7. peatükk (1.30), 4: 8. peatükk (1.35), 5: 9. peatükk, 6: oda, nui, sarv ja vanarahva asjad (1.46)
+T.V = 7;                       // dokumendi kuju. Kui vana leht uut seisu enam ei mõistaks (uus klass, uued esemed, teine kuju), tõsta: vana leht siis ei loe ega kirjuta kontot ja palub lehe uuesti laadida. 2: Päevasaar (versioon 1.29), 3: 7. peatükk (1.30), 4: 8. peatükk (1.35), 5: 9. peatükk, 6: oda, nui, sarv ja vanarahva asjad (1.46), 7: 10. peatükk ja tase 60
 T.DOK = 'taevaraud'; T.MAHT = 230000;                                    // dokument võib olla kuni 256 KiB
 T.UUED = 24; T.SABA = 3; T.AJALUGU = 150;                                // ajalugu: uusimad kõik, vanematest iga mängukorra kolm viimast, kokku kuni 150
 T.KOHTI = 24;                                                            // KOHTI: nii palju kangelasi mahub seisu, kui mitme seadme omad kokku saavad (luua saab kuni 6)

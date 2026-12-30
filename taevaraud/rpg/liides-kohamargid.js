@@ -6,6 +6,7 @@ const R = G.RPG = G.RPG || {}, U = R.liides = R.liides || {};
 const F = d => '<path d="' + d + '" class="f"/>', J = (d, w) => '<path d="' + d + '" class="j"' + (w ? ' stroke-width="' + w + '"' : '') + '/>', T = d => '<path d="' + d + '" class="t"/>', TJ = (d, w) => '<path d="' + d + '" class="tj"' + (w ? ' stroke-width="' + w + '"' : '') + '/>', O = (x, y, r, k) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="' + (k || 'f') + '"/>';
 const LAINE = (y, x0, n) => 'M' + (x0 || -10) + ' ' + y + 'q2.500-2.600 5 0' + 't5 0'.repeat((n || 4) - 1);
 const rist = (x, y, h, a) => 'M' + (x - .9) + ' ' + y + 'v' + (-h) + 'h1.800v' + h + 'zM' + (x - a) + ' ' + (y - h * .74) + 'h' + a * 2 + 'v1.800h' + -a * 2 + 'z';
+const TALVEL = { lumerand: 'rand', lumetalud: 'talud', lumesoo: 'raba', jaalaev: 'laev' };      // sama paik lumes (9. peatükk)
 const SUMBOL = {
   /* küla: maja, mille koldes põleb tuli */
   kyla: F('M-10.500 .5L0-9.500 10.500 .5l-1.500 1.700L7.500 1V9.500h-15V1l-1.500 1.200zM4-8.500h3v4L4-7z') + T('M0 8.300C-2.900 8.300-4.200 6.300-3.800 4.200-3.500 2.500-2 1.500-1.700-.8-.2 0 .8 1.200.8 2.600 1.500 2.200 1.800 1.500 1.700.8 3.200 2 4 3.500 3.700 5.200 3.400 7.200 2 8.300 0 8.300z'),
@@ -59,6 +60,12 @@ const SUMBOL = {
   kabel: F('M-8 9.500V0L0-6.500 8 0V9.500z') + F('M-.8-12h1.600V-5H-.8zM-2.800-10.400h5.600v1.600h-5.600z') + T('M-2 9.500V4.800a2 2 0 0 1 4 0V9.500z') + O(0, -.8, 1.3, 't'),
   /* viinaköök: katel ja toru */
   viinakook: F('M-9.500 9.500V3C-9.500-1-7-3-4.200-3.200L-3.700-6.500H-1.300L-.8-3.200C2-3 4.500-1 4.500 3V9.500z') + J('M-2.500-6.500C-2.500-10.500 1-10.500 4-9L8.800-6V2.500', 1.8) + F('M6.300 3.500h5V9.500h-5z') + TJ('M-9.500 3.200H4.500', 1.1) + O(8.8, .8, 1),
+  /* 10. peatükk. Jäätee: kadakaoksad kahel pool teed; Rannaküla: kummuli paat maja ees; Roostik: hundinuiad ja kõrred; Piirivainu: kivi kahe poolega; küün: kroon põhu peal */
+  jaatee: J('M-8 9.500V-1M8 9.500V-1', 1.6) + F('M-8-10.500C-5.500-6.500-5-3.500-6 1H-10C-11-3.500-10.500-6.500-8-10.500zM8-10.500C10.500-6.500 11-3.500 10 1H6C5-3.500 5.500-6.500 8-10.500z') + F('M-1.400-8H1.400L1.800-4H-1.800zM-1.900-3H1.900L4 9.500H-4z'),
+  rannakyla: F('M-7.500 1.500V-5H-9.500L-4-11H4L9.500-5H7.500V1.500z') + T('M-1.500-3.500h3V1.500h-3z') + F('M-11 9.500C-9.500 5-5 3.300 0 3.300S9.500 5 11 9.500z') + TJ('M-7.500 7.400C-3 5.600 3 5.600 7.500 7.400', 1.1),
+  roostik: F('M-1.200-10.500q1.200-1 2.400 0V-4q-1.200 1-2.400 0zM-8-8q1.200-.9 2.400 0v6q-1.200.9-2.400 0zM5.600-8.800q1.200-.9 2.400 0v6q-1.200.9-2.400 0z') + J('M0-3.500V9M-6.800-1.500V9M6.800-2.300V9M-3.400 9C-3.400 3-3.800-2-4.600-6M3.400 9C3.400 3 3.800-2 4.600-7M-10.500 9C-10.500 6-10.700 3-11.200 0M10.500 9C10.500 6 10.700 3 11.200 0', 1.5),
+  piirivainu: F('M-1-9.500V9.500H-7.500L-8-3C-7.500-7-5-9.500-1-9.500zM1-9.500V9.500H7.500L8-3C7.500-7 5-9.500 1-9.500z') + TJ('M-6-1H-3M-6 2.500H-3M3.200-2.500L6 .5M6-2.500L3.200 .5', 1.3) + J('M-11.500 9.800H11.500', 1.6),
+  kuningakyyn: F('M-7.500 1L-9.500-8.500-4.300-4.500 0-11 4.300-4.500 9.500-8.500 7.500 1z') + J('M-10 9.500L-5 3.500M-5.500 9.800L-2 3.500M0 9.800V3.500M5.500 9.800L2 3.500M10 9.500L5 3.500', 1.7) + J('M-9 6.600H9', 1.2),
   /* ---- paiga kaart (liides-paik.js) ---- */
   /* teekivi: püstine kivi ringidega */
   teekivi: F('M-6 9.500L-7.200-3.500C-7-8-3.800-11.500 .3-11.300 4.600-11.100 7-7.500 6.800-3L6 9.500z') + '<circle cy="-3.400" r="4.300" class="tj" stroke-width="1.300"/><circle cy="-3.400" r="1.600" class="t"/>' + TJ('M0 .9V4.300', 1.3) + O(0, 6, 1.5, 't') + F('M-11 10.800h22v1.400h-22z'),
@@ -89,7 +96,7 @@ const YHIS = '<svg class="tr-kmdefs" width="0" height="0" style="position:absolu
   '<linearGradient id="kmSinileek" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3f7fd6"/><stop offset=".55" stop-color="#9cc8ff"/><stop offset="1" stop-color="#ecf6ff"/></linearGradient></defs></svg>';
 /* o: { polev, kaidud, siin, vaike } */
 const medaljon = (id, o) => {
-  o = o || {}; const g = SUMBOL[id] || SUMBOL.kyla, ring = o.polev ? 'kmMessing' : 'kmRaud', pohi = o.siin ? 'kmSiin' : o.polev ? 'kmHoog' : 'kmPohi';
+  o = o || {}; const g = SUMBOL[id] || SUMBOL[TALVEL[id]] || SUMBOL.kyla, ring = o.polev ? 'kmMessing' : 'kmRaud', pohi = o.siin ? 'kmSiin' : o.polev ? 'kmHoog' : 'kmPohi';
   return '<svg class="tr-med' + (o.polev ? ' polev' : '') + (o.kaidud ? ' kaidud' : ' kaimata') + (o.siin ? ' siin' : '') + '" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="20.500" class="aar"/>' +
     (o.kaidud ? '<circle r="18.300" fill="url(#' + ring + ')"/><circle r="18.300" class="kant"/><circle r="15.200" class="kant"/>' + (o.polev ? [45, 135, 225, 315].map(a => '<path transform="rotate(' + a + ')" d="M0-21.500l2.400 3.200L0-15.100l-2.400-3.200z" class="neet"/>').join('') : [0, 90, 180, 270].map(a => '<circle r="1.200" cy="-16.750" transform="rotate(' + a + ')" class="neet"/>').join('')) : '<circle r="17" class="katkend"/>') +
     '<circle r="14.900" fill="url(#' + pohi + ')"/><g class="sumbol" transform="scale(' + (o.kaidud ? .92 : .88) + ')">' + g + '</g></svg>';
