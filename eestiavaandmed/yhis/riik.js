@@ -29,3 +29,5 @@ function loendiotsing(id, kiri, nimi, leia, vali, tyhi) {
 }
 /** Üks koht pärast koma, ka siis, kui see on null: 48,0. */
 const kymnendik = v => Number(v).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'et-EE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** Telefonis on värvide seletus kohe paneeli kohal; kui paneel on üles tõmmatud, seda ei ole näha. */
+const paneelist = n => { const y = leht.getBoundingClientRect().top; return y < 180 ? -99 : y - n; };

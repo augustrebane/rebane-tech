@@ -1,0 +1,49 @@
+// Kuidas hääletas iga linn ja vald: üks täpp on kindel arv hääli, ühe koha täpid on ringis koos. Fail valimised.json (tooriistad/avaandmed/riik.py): [linn või vald, ringi x, ringi y, hääled Riigikogu valimistel, hääled Euroopa Parlamendi valimistel]
+let D, R, mis = 'rk', on = -1, esile = -1, siin, L, vali;      // on: valitud linn või vald, esile: erakond, mille hääled on ainsana värvilised
+/** Erakonnad andmefaili järjekorras; lühike nimi on joonise sildi jaoks. */
+const NIMI = ['Reformierakond', 'EKRE', 'Keskerakond', 'Eesti 200', 'Sotsiaaldemokraadid', 'Isamaa', 'Vasakpartei', 'Parempoolsed', 'Rohelised', 'Koos', 'Üksikkandidaadid'], LYHI = i => i === 4 ? 'SDE' : NIMI[i], sai = i => [4, 7, 8, 10].includes(i) ? 'said' : 'sai';
+const VARV = ['#ffd83d', '#3f78e6', '#22a35c', '#2cbcbc', '#f0505c', '#7fd0ff', '#b5487c', '#ff9a3c', '#9fdc58', '#b49af0', '#a3abcd'], UKSIK = 10;
+const VALIMINE = { rk: { nupp: 'Riigikogu 2023', y: 2023, millal: '2023. aasta Riigikogu valimistel' }, ep: { nupp: 'Euroopa Parlament 2024', y: 2024, millal: '2024. aasta Euroopa Parlamendi valimistel' } };
+const kus = n => n === 'Tallinn' ? 'Tallinnas' : n.replace(/ vald$/, ' vallas').replace(/ linn$/, ' linnas'), suurelt = s => s[0].toUpperCase() + s.slice(1);
+const summa = V => V.reduce((a, b) => a + b, 0), osa = (V, i) => `${kymnendik(V[i] / summa(V) * 100)}%`, haaled = i => i < 0 ? D[mis][1] : R[i][mis === 'rk' ? 3 : 4];
+/** Erakonnad häälte järgi, üksikkandidaadid lõpus. */
+const jarjest = V => V.map((_, i) => i).filter(i => V[i]).sort((a, b) => (a === UKSIK) - (b === UKSIK) || V[b] - V[a]);
+function naita() {
+  const V = haaled(on), J = jarjest(V), koht = on < 0 ? 'Eestis' : suurelt(kus(R[on][0])), { millal, y } = VALIMINE[mis], ilma = summa(D[mis][1]) - R.reduce((s, q) => s + summa(q[mis === 'rk' ? 3 : 4]), 0); if (!V[esile]) esile = -1;
+  $('pealkiri').textContent = esile < 0 ? `${koht} ${sai(J[0])} ${y}. aastal kõige rohkem hääli ${NIMI[J[0]]}: ${osa(V, J[0])}` : `${koht} ${sai(esile)} ${NIMI[esile]} ${y}. aastal ${osa(V, esile)} häältest`; $('alapealkiri').textContent = `${millal}. Kokku ${nf(summa(V))} kehtivat häält.`;
+  sisuks(`${on < 0 ? '' : tagasiNool('Kogu Eesti')}${valik('v', Object.entries(VALIMINE).map(([k, q]) => [k, q.nupp]), mis, 'Mis valimised')}<h2>${on < 0 ? 'Kogu Eesti' : R[on][0]}, osa häältest</h2>${tulbaread(J.map(i => [V[i], `<em style="--c:${VARV[i]}"></em>${NIMI[i]}`, osa(V, i), i]), 'p', esile)}
+    <p class="mut">Vajuta erakonnale ja kaart näitab ainult selle hääli. Erakonnad on häälte arvu järgi, üksikkandidaadid lõpus.</p>${on < 0 ? `<p class="mut">Eesti arvudes on ka ${nf(ilma)} häält, mida ühegi valla juures kirjas ei ole, näiteks välismaal antud hääled.</p>` : R[on][0] === 'Jõhvi vald' ? '<p class="mut">Jõhvi ja Toila valla hääled on siin kokku.</p>' : ''}${siin ? `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'bussiga', 'koolitee'])}</div>` : ''}`);
+  L?.nimi(`Eesti kaart, iga täpp on kindel arv hääli ja täpi värv on erakond. ${$('pealkiri').textContent}.`); L?.uuesti();
+}
+/* Joonis */
+const LINNAD = ['Tallinn', 'Tartu linn', 'Pärnu linn', 'Narva linn', 'Saaremaa vald', 'Viljandi linn', 'Võru linn', 'Rakvere linn'], KULD = 2.399963;
+/** Ringi raadius lõuendil: 100 häält on kaardil 1,21 ruutkilomeetrit. */
+const raadius = i => 1.1 * kilomeeter() * Math.sqrt(summa(haaled(i)) / 100 / Math.PI);
+/** Mitusada häält on üks täpp: kui kaarti suurendada, siis vähem. */
+const tapis = () => [1, 2, 3, 5].find(q => 1.1 * kilomeeter() * Math.sqrt(q) >= (MOB() ? 2.1 : 2.5)) || 5;
+function tapid() {
+  const m = MOB(), q = tapis(), d = 1.1 * kilomeeter() * Math.sqrt(q / Math.PI);
+  R.forEach((r, i) => {
+    const V = haaled(i), s = summa(V), [x, y] = lestis(r[1], r[2]), a = raadius(i); if (x < -a || y < -a || x > W + a || y > H + a) return; const n = Math.max(1, Math.round(s / 100 / q)), J = V.map((_, j) => j).sort((a, b) => V[b] - V[a]); let k = 0, z = 0;
+    const kuni = J.map(p => (z += V[p], Math.round(z / s * n))), P = Array.from({ length: n }, (_, u) => [u * KULD % (2 * Math.PI), d * Math.sqrt(u + .5)]).sort((a, b) => a[0] - b[0]); c.globalAlpha = on < 0 || on === i ? 1 : esile < 0 ? .62 : .85;
+    P.forEach(([nurk, h], u) => { while (u >= kuni[k] && k < UKSIK) k++; const p = J[k]; c.fillStyle = esile < 0 || esile === p ? VARV[p] : '#5a66ab'; c.beginPath(); c.arc(x + Math.sin(nurk) * h, y - Math.cos(nurk) * h, d * (m ? .92 : .84), 0, 7); c.fill(); }); c.globalAlpha = 1;
+  });
+}
+function joonista() {
+  const m = MOB(); sihi(eestiRaam(m ? 24 : 30)); PIND.eesti = [...SIHT]; joonistaPind(); if (!R) return;
+  vahele('haaled', [mis, on, esile].join(), () => { kaardil(() => { c.globalAlpha = .86; for (const [i, v] of VALD.entries()) { c.fillStyle = i === on ? '#36428a' : '#171d49'; c.fill(v.tee); } c.globalAlpha = 1; c.strokeStyle = '#313a78'; c.lineWidth = px(.8); for (const v of VALD) c.stroke(v.tee); }); tapid(); });
+  KATE = []; if (on >= 0) {
+    const V = haaled(on), [x, y] = lestis(R[on][1], R[on][2]), a = raadius(on), h = m ? 46 : 57, yla = y - a - h - 10; hoia(on, x, y); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, a + 4, 0, 7); c.stroke(); const p = esile < 0 ? jarjest(V)[0] : esile;
+    if (x > vasakult() - 30 && x < W + 30 && y > 0 && y < H) { const [X, Y, w, k] = margis(x, yla < vaba().y ? y + a + 12 : yla, R[on][0], `${LYHI(p)} ${osa(V, p)}`, { k2: m ? 14 : 19, v: '#fff' }); KATE.push([X, Y, X + w, Y + k], [x - a, y - a, x + a, y + a]); }
+  } else { hoia(-1, 0, 0); for (const n of m ? LINNAD.slice(0, 4) : LINNAD) { const i = R.findIndex(q => q[0] === n), [x, y] = lestis(R[i][1], R[i][2]), a = raadius(i), k = m ? 12 : 15, t = n.replace(/ (linn|vald)$/, ''); pisisilt(t, n === 'Tartu linn' ? x - a - laius(t, k) / 2 - 7 : servas(x, laius(t, k) / 2 + 6), n === 'Tartu linn' ? y + k / 3 : n === 'Tallinn' || n === 'Narva linn' ? y - a - 7 : y + a + k + 3, { k, v: '#dfe6f5', s: '#0b0f2d' }); } }
+  if (SUUM.z >= 2) vallanimed(on < 0 ? '' : R[on][0], 1.2); const t = `1 täpp = ${tapis() * 100} häält`, k = m ? 13 : 15, x = m ? 14 : vasakult() + 14, y = m ? paneelist(12) : H - 26; c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 5, y - k * .33, 4, 0, 7); c.fill(); silt(t, x + 16, y, { k, p: 600, j: 'left', v: '#dfe6f5', s: '#0b0f2d' });
+}
+/** Mis koht on punkti all: kõigepealt ring, siis vald. */
+const kohtAll = (x, y) => { let j = -1, d = MOB() ? 14 : 8; R.forEach((q, i) => { const [a, b] = lestis(q[1], q[2]), k = Math.hypot(a - x, b - y) - raadius(i); if (k < d) { d = k; j = i; } }); if (j >= 0) return j; const v = valdSiin(x, y); return v ? VALD.indexOf(v) : -1; };
+(async () => {
+  $('info').innerHTML = '<p class="ootab">Laen valimiste tulemusi …</p>'; let a; try { [a] = await Promise.all([andmed('valimised'), laeVallad()]); } catch (e) { return viga($('info'), e); }
+  const N = new Map(a.read.map(q => [q[0], q])); D = a; R = VALD.map(v => N.get(v.n)); if (R.some(q => !q)) return viga($('info'), Error('vallad'));
+  L = lava(joonista, { elav: false, klops: (x, y) => { const i = kohtAll(x, y); if (i >= 0) vali(i === on ? -1 : i); } }); L.C.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') L.osutab(kohtAll(e.clientX, e.clientY) >= 0); });
+  $('info').addEventListener('click', e => { const b = e.target.closest('[data-v], [data-p]'); if (!b) return; if (b.dataset.v) { mis = b.dataset.v; esile = -1; } else esile = esile === +b.dataset.p ? -1 : +b.dataset.p; naita(); });
+  vali = vallavalik((i, k) => { on = i; siin = k; naita(); }); laePind(() => L.uuesti());
+})();
