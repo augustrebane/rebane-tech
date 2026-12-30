@@ -79,7 +79,7 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; try { D = await andmed('tahed'); } catch (e) { return viga($('info'), e); }
   // Öösel alustame praegusest kellaajast, päeval kella üheksast õhtul või suvel esimesest tunnist, mil on piisavalt pime
-  const nyyd = Math.round((Date.now() - T0) / 9e5) / 4; h = nyyd >= LOOJANG && nyyd <= TOUS && paike(nyyd)[1] < -8 ? nyyd : SAMMUD.find(x => x >= 9 && x >= LOOJANG && paike(x)[1] < -8) ?? SAMMUD.reduce((a, b) => paike(b)[1] < paike(a)[1] ? b : a); L = lava(joonista); L.C.style.touchAction = 'none'; L.C.style.cursor = 'grab';
+  const nyyd = Math.round((Date.now() - T0) / 9e5) / 4; h = nyyd >= LOOJANG && nyyd <= TOUS && paike(nyyd)[1] < -8 ? nyyd : SAMMUD.find(x => x >= 9 && x >= LOOJANG && paike(x)[1] < -8) ?? SAMMUD.reduce((a, b) => paike(b)[1] < paike(a)[1] ? b : a); L = lava(joonista, { suum: false }); L.C.style.touchAction = 'none'; L.C.style.cursor = 'grab';
   let x0 = null, viimane = 0; L.C.addEventListener('pointerdown', e => { if (!e.isPrimary) return; x0 = e.clientX; hoog = 0; siht = null; L.C.setPointerCapture(e.pointerId); L.C.style.cursor = 'grabbing'; });
   L.C.addEventListener('pointermove', e => { if (x0 === null || !e.isPrimary) return; const v = (e.clientX - x0) / moot / RA * .9; az = mod(az - v, 360); hoog = v; viimane = e.timeStamp; x0 = e.clientX; L.uuesti(); });
   for (const n of ['pointerup', 'pointercancel']) L.C.addEventListener(n, e => { if (x0 === null) return; x0 = null; L.C.style.cursor = 'grab'; if (rahulik.matches || e.timeStamp - viimane > 60) hoog = 0; naita(); });

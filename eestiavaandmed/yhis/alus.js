@@ -130,7 +130,7 @@ document.addEventListener('click', e => { const a = e.target.closest?.('[data-ke
   const lase = () => { if (!V) return; clearTimeout(aeg); V.classList.remove('tombab', 'toob', 'valmis'); V.classList.add('lahkub'); sea(0, 0); tomme = 0; toob = false; };
   /** Kas siit võib tõmme alata: miski ei ole lahti ega alla keritud. */
   const sobib = t => {
-    if (document.querySelector('dialog[open]') || t.closest('input[type=range], .vasted, #kaart') || visualViewport?.scale > 1.01) return false;
+    if (document.querySelector('dialog[open]') || t.closest('input[type=range], .sambad, .vasted, #kaart') || visualViewport?.scale > 1.01) return false;
     if (kaardil() ? !t.closest('.sisu, .otsi') : scrollY > 0) return false;
     for (let e = t; e && e !== document.body; e = e.parentElement) if (e.scrollTop > 0) return false; return true;
   };

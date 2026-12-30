@@ -42,13 +42,13 @@ function joonista() {
     const u = piir(0, 1, (km - 5) / 25); if (u && VALD.length) kaardil(() => { c.strokeStyle = `rgba(200,214,255,${.3 * u})`; c.lineWidth = px(1.2); for (const v of VALD) c.stroke(v.tee); });
     c.fillStyle = 'rgba(11,15,45,.24)'; c.fillRect(0, 0, W, H); const P = K.map(k => lestis(k.x, k.y)).filter(([x, y]) => x > -30 && x < W + 30 && y > -30 && y < H + 30); if (!m) for (const [x, y] of P) hele(x, y, s * 1.5, '#ffb765', .2); for (const [x, y] of P) maja(x, y, s);
   });
-  KATE = []; if (siin) {
+  KATE = []; hoia(siin?.t, 0, 0, true); if (siin) {
     const [x, y] = lestis(siin.x, siin.y), P = LAHIMAD.map(([, k]) => [...lestis(k.x, k.y), k.n]), [a, b, n] = P[0], k = m ? 14 : 19; c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(x, y); c.lineTo(a, b); c.stroke(); c.setLineDash([]);
     for (const [x, y] of P) maja(x, y, s * 1.25); maja(a, b, s * 1.7, '#fff'); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, m ? 6 : 8, 0, 7); c.fill(); c.fillStyle = '#e0621c'; c.beginPath(); c.arc(x, y, m ? 3.6 : 5, 0, 7); c.fill();
-    const w = laius(n, k, 800) / 2 + 6, X = piir(vasakult() + w, W - w, a), Y = b < y || b - s * 2 - 6 > y ? b - s * 1.7 - 4 : b + s * 1.2 + k; mahub(x, y + 9, 18, 18); mahub(X, Y, w * 2 - 8, k + 2); silt(n, X, Y, { k, p: 800 });
-    for (const [x, y, n] of P.slice(1)) pisisilt(n, piir(vasakult() + laius(n, m ? 12 : 15) / 2 + 6, W - laius(n, m ? 12 : 15) / 2 - 6, x), y - s * 1.25 - 3, { k: m ? 12 : 15, s: '#0b0f2d', v: '#ffd9bd' });
+    const w = laius(n, k, 800) / 2 + 6, X = servas(a, w), Y = b < y || b - s * 2 - 6 > y ? b - s * 1.7 - 4 : b + s * 1.2 + k; mahub(x, y + 9, 18, 18); mahub(X, Y, w * 2 - 8, k + 2); silt(n, X, Y, { k, p: 800 });
+    for (const [x, y, n] of P.slice(1)) pisisilt(n, servas(x, laius(n, m ? 12 : 15) / 2 + 6), y - s * 1.25 - 3, { k: m ? 12 : 15, s: '#0b0f2d', v: '#ffd9bd' });
   }
-  for (const [n, a, b] of m ? LINNAD.slice(0, 5) : LINNAD) { const [x, y] = lestis(a, b), k = m ? 12 : 14, w = laius(n, k) / 2 + 5; if (x < vasakult() || x > W || y > H - th - 40) continue; if (pisisilt(n, piir(vasakult() + w, W - w, x), y - 8, { k, s: '#0b0f2d' })) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); } }
+  for (const [n, a, b] of m ? LINNAD.slice(0, 5) : LINNAD) { const [x, y] = lestis(a, b), k = m ? 12 : 14, w = laius(n, k) / 2 + 5; if (x < vasakult() || x > W || y > H - th - 40) continue; if (pisisilt(n, servas(x, w), y - 8, { k, s: '#0b0f2d' })) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); } }
   majarida(r, th, m);
 }
 (async () => {

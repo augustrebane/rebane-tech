@@ -38,6 +38,6 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Loading pollen data …</p>'; let a; try { a = await andmed('tolm'); } catch (e) { return viga($('info'), e); }
   D = Object.fromEntries(a.read.map(([n, ...V]) => [n, V])); ALGUS = Date.parse(a.algus); N = D.Tartu[0].length; TANA = Math.floor((Date.now() + 72e5 - ALGUS) / 864e5); if (TANA >= N) TANA = -1;
   // Hooajal algab leht tänasest päevast, muul ajal päevast, mil õhus oli kõige rohkem kase õietolmu
-  d = TANA >= 0 ? TANA : suurim(D.Tartu[1]); L = lava(joonista); riba = ajariba({ min: 0, max: N - 1, v: d, puhkab: TANA >= 0 ? TANA : N - 1, nimi: 'Date', tekst: sona, margid: KUUD.filter(([, i]) => i < N).map(([t, i]) => [i, t]), mangi: 26, muutus: v => { d = v; naita(); } }); naita();
+  d = TANA >= 0 ? TANA : suurim(D.Tartu[1]); L = lava(joonista); riba = ajariba({ min: 0, max: N - 1, v: d, puhkab: TANA >= 0 ? TANA : N - 1, nimi: 'Date', tekst: sona, silt: v => sona(v).replace(/il$/, ''), margid: KUUD.filter(([, i]) => i < N).map(([t, i]) => [i, t]), mangi: 26, muutus: v => { d = v; naita(); } }); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { linn = b.dataset.l; naita(); } };
 })();

@@ -117,7 +117,7 @@ function vaade(kiirelt) {
 }
 /** Uus ajariba iga päeva jaoks: algab ja lõpeb siis, kui äike käis. Vana riba kuulajad kaovad koos temaga. */
 function ribaks() {
-  riba?.peata(); const v = $('ajad'), u = v.cloneNode(false); u.className = 'ajad vaba'; v.replaceWith(u); const s = D.b - D.a > 12 ? 6 : 3, M = []; for (let h = Math.ceil(D.a / s) * s; h <= D.b; h += s) M.push(h);
+  riba?.peata(); const v = $('ajad'), u = v.cloneNode(false); u.setAttribute('class', 'ajad vaba'); v.replaceWith(u); const s = D.b - D.a > 12 ? 6 : 3, M = []; for (let h = Math.ceil(D.a / s) * s; h <= D.b; h += s) M.push(h);
   let viimane = 0; T = D.b; riba = ajariba({ min: D.a, max: D.b, samm: .02, v: D.b, nimi: 'Kellaaeg', tekst: h => `kell ${kell(tund(h))}`, margid: M.map(h => [h, h === 24 ? '24' : kell(tund(h)).split('.')[0]]), mangi: rahulik.matches ? 0 : kiirus(), muutus: h => {
     const t = performance.now(), dt = Math.min(.1, (t - viimane) / 1000); viimane = t; if (h < D.b && mangib() && D.vaikne[Math.floor(h * 4)]) { let i = Math.floor(h * 4); while (D.vaikne[i] && i < D.b * 4) i++; h = Math.min(D.b, i / 4, h + kiirus() * dt * 5); $('ajad').querySelector('input').value = h; }
     T = h >= D.b ? D.b + 2 : h; paiseJutt(); ergas(); } });

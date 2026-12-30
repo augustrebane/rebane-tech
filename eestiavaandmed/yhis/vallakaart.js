@@ -35,5 +35,9 @@ const ymbrus = (x, y, r) => { const a = LEST.ll(x - r, y - r), b = LEST.ll(x + r
 /** Raske pilt joonistatakse korra eraldi lõuendile ja seda näidatakse, kuni `voti`, vaade või suurus muutub. */
 const VAHELE = new Map(); function vahele(nimi, voti, f) {
   let q = VAHELE.get(nimi); const v = [voti, PIND.x.toFixed(1), PIND.y.toFixed(1), PIND.s.toFixed(2), c.canvas.width, c.canvas.height, !!PIND.pilt].join(), D = c.canvas.width / W;
-  if (!q) VAHELE.set(nimi, q = { K: document.createElement('canvas') }); if (q.v !== v) { q.v = v; q.K.width = c.canvas.width; q.K.height = c.canvas.height; const vana = c; c = q.K.getContext('2d'); c.setTransform(D, 0, 0, D, 0, 0); try { f(); } finally { c = vana; } } c.drawImage(q.K, 0, 0, W, H);
+  // Sõrmede all näitame vana pilti nihutatult ja joonistame uue nii tihti, kui seade jõuab
+  if (!q) VAHELE.set(nimi, q = { K: document.createElement('canvas') }); if (q.v && q.v !== v && SUUM.kaib && q.voti === voti && q.K.width === c.canvas.width && q.K.height === c.canvas.height && performance.now() - q.aeg < q.kulus * 5) { const k = PIND.s / q.s; c.drawImage(q.K, PIND.x - q.x * k, PIND.y - q.y * k, W * k, H * k); return; }
+  const t0 = performance.now(); if (q.v !== v) { q.v = v; q.voti = voti; q.x = PIND.x; q.y = PIND.y; q.s = PIND.s; q.K.width = c.canvas.width; q.K.height = c.canvas.height; const vana = c; c = q.K.getContext('2d'); c.setTransform(D, 0, 0, D, 0, 0); try { f(); } finally { c = vana; } q.aeg = performance.now(); q.kulus = q.aeg - t0; } c.drawImage(q.K, 0, 0, W, H);
 }
+/** Suurendatud kaardil on valdade ja linnade nimed näha. Kutsuda pärast lehe enda silte; `on` on juba kirjas. */
+const vallanimed = on => { if (SUUM.z < 2) return; const k = MOB() ? 12 : 14; for (const v of VALD) { if (v.n === on) continue; const x = PIND.x + v.x * PIND.s, y = PIND.y + v.y * PIND.s; if (x > 0 && x < W && y > 0 && y < H) pisisilt(v.n, x, y + k * .35, { k, v: '#e6ecff', s: '#0b0f2d', l: 3 }); } };

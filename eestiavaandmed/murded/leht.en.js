@@ -30,7 +30,7 @@ function joonista() {
   // Sõnad kirjutame sinna, kus neid öeldi: suurem ala ees, sõna ala keskkoha juurde
   A.map((g, j) => [j, KI.filter((_, i) => Y[i] === j)]).filter(([j, K]) => K.length && A[j][0] !== MUU).sort((a, b) => b[1].length - a[1].length).forEach(([j, K]) => {
     const k = piir(m ? 12 : 15, m ? 19 : 32, (m ? 9 : 12) + Math.sqrt(K.length) * (m ? 2 : 4)), n = A[j][0], w = laius(n, k, 800) / 2 + 3, x0 = K.reduce((s, q) => s + q.x, 0) / K.length, y0 = K.reduce((s, q) => s + q.y, 0) / K.length;
-    for (const q of [...K].sort((a, b) => Math.hypot(a.x - x0, a.y - y0) - Math.hypot(b.x - x0, b.y - y0)).slice(0, 14)) { const [a, b] = punktis(q), x = piir(vasakult() + w + 4, W - w - 4, a), y = b + k * .35; if (mahub(x, y, w * 2 - 6, k)) { silt(n, x, y, { k, p: 800, s: '#10163f', l: m ? 3.5 : 5 }); return; } }
+    for (const q of (SUUM.z > 1 ? K.filter(q => { const [a, b] = punktis(q); return a > vasakult() && a < W && b > vaba().y && b < vaba().y + vaba().h; }) : [...K]).sort((a, b) => Math.hypot(a.x - x0, a.y - y0) - Math.hypot(b.x - x0, b.y - y0)).slice(0, 14)) { const [a, b] = punktis(q), x = servas(a, w + 4), y = b + k * .35; if (mahub(x, y, w * 2 - 6, k)) { silt(n, x, y, { k, p: 800, s: '#10163f', l: m ? 3.5 : 5 }); return; } }
   });
   if (kihel !== null) { const [x, y] = punktis(KI[kihel]); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, m ? 3.5 : 5, 0, 7); c.fill(); }
 }

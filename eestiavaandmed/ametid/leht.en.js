@@ -46,6 +46,6 @@ function joonista(t) {
   $('seis').textContent = `The latest survey is from ${KUNI}, so pay is different now.`;
   const mis = (x, y) => READ.find(([, a, h]) => y >= a && y < a + h && x > vaba().x - 14)?.[0] ?? -1;
   L = lava(joonista, { elav: false, klops: (x, y) => { const k = mis(x, y); if (k >= 0) riba.sea(k); } }); L.C.addEventListener('pointermove', e => L.osutab(mis(e.clientX, e.clientY) >= 0));
-  riba = ajariba({ min: 0, max: T.length - 1, v: i, nimi: 'Occupation by hourly pay', tekst: v => nimi(T[v]), margid: [[0, Math.round(T[0][1])], ...[8, 10, 15].map(v => [T.findIndex(q => q[1] >= v), v])].map(([j, v]) => [j, `${v} €`]), mangi: 22, muutus: v => { i = v; naita(); } }); naita();
+  riba = ajariba({ min: 0, max: T.length - 1, v: i, nimi: 'Occupation by hourly pay', silt: v => `${nf(T[v][1], 2)} €`, tekst: v => nimi(T[v]), margid: [[0, Math.round(T[0][1])], ...[8, 10, 15].map(v => [T.findIndex(q => q[1] >= v), v])].map(([j, v]) => [j, `${v} €`]), mangi: 22, muutus: v => { i = v; naita(); } }); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-a]'); if (b) riba.sea(+b.dataset.a); }; $('info').onchange = e => { if (e.target.id === 'amet') riba.sea(+e.target.value); };
 })();

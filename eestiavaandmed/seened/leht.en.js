@@ -19,7 +19,7 @@ function naita() {
   $('pealkiri').textContent = s.murk ? `Do not pick: ${s.n.toLowerCase()}` : `Most ${s.g} finds are from ${kuud(s)}`;
   $('alapealkiri').innerHTML = s.murk ? `<b class="murk">${s.murk}</b> It has been found in Estonia from ${KUU_G[s.a]} to ${KUU_G[s.b]}, but it is poisonous all year round.` : `${s.o} have been recorded in Estonia on ${s.N} different days, ${s.S} of them in ${kuud(s)}.`;
   sisuks(`${s.murk ? '' : `<p>${s.o} have been found in ${kuus(kuu)} on ${v} ${v === 1 ? 'day' : 'different days'}.</p>`}<h2>Pick a mushroom</h2><p class="kuutahed" aria-hidden="true">${[...'JFMAMJJASOND'].map((t, i) => `<i${i === kuu ? ' class="on"' : ''}>${t}</i>`).join('')}</p><ul class="maakonnad jaamad tervisread">${SEENED.filter(q => !q.murk).map(q => rida(q, ruudud(q))).join('')}</ul><h2 class="murk">Do not pick: poisonous mushrooms</h2><ul class="maakonnad jaamad tervisread murgised">${SEENED.filter(q => q.murk).map(q => rida(q, `<b>${q.silt === 'deadly' ? 'deadly poisonous' : 'poisonous'}</b>`)).join('')}</ul><p class="mut">The brighter the square, the more days the mushroom was found in that month. All years together; we counted the days ourselves. Data as of ${kp(seis)}.</p>`);
-  L?.nimi(`Twelve mushrooms in a forest, ${KUU[kuu]}. The bottom four are poisonous. ${$('pealkiri').textContent}.`); L?.uuesti();
+  L?.nimi(`Twelve mushrooms in a forest, ${KUU[kuu]}. The bottom four are poisonous. ${$('pealkiri').textContent}.`); L?.uuesti(); riba?.tulbad();
 }
 let seis; function vali(k) { valitud = k; const s = SEENED.find(q => q.k === k); if (!s.murk && kuu !== s.K.indexOf(s.m)) riba.sea(s.K.indexOf(s.m)); naita(); }
 /* ---- Pilt ---- */
@@ -75,6 +75,6 @@ function joonista(t) {
   SEENED = [...SOOGI.map(([k, n, g, o, l, v]) => tee(k, D[k], { n, g, o, l, v })), ...MURGISED.map(([k, n, murk, silt, l, v]) => tee(k, D[k], { n, murk, silt, l, v }))];
   $('info').insertAdjacentHTML('beforebegin', '<p class="hoiatus">Pick only mushrooms you know for certain. This page cannot help you identify a mushroom.</p>');
   const lahim = (x, y) => KOHAD.map(q => [Math.hypot(q[0] - x, q[1] - y), q[2]]).sort((p, q) => p[0] - q[0])[0]; L = lava(joonista, { klops: (x, y) => { const q = lahim(x, y); if (q) vali(q[1]); } }); L.C.addEventListener('pointermove', e => L.osutab(lahim(e.clientX, e.clientY)?.[0] < 90));
-  riba = ajariba({ min: 0, max: 11, v: kuu, nimi: 'Month', tekst: v => KUU[v], margid: [[0, 'Jan'], [3, 'Apr'], [6, 'July'], [9, 'Oct']], mangi: 1.1, muutus: v => { kuu = v; naita(); } }); naita();
+  riba = ajariba({ min: 0, max: 11, v: kuu, nimi: 'Month', tekst: v => KUU[v], margid: [...'JFMAMJJASOND'].map((t, i) => [i, t]), tulbad: () => { const s = SEENED.find(q => q.k === valitud); return s.K.map(n => s.murk ? 0 : n / s.m); }, mangi: 1.1, muutus: v => { kuu = v; naita(); } }); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-s]'); if (b) vali(b.dataset.s); };
 })();

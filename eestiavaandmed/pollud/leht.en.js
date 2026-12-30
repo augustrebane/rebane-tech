@@ -56,17 +56,17 @@ function joonista() {
   });
   const [x, y] = lestis(k.x, k.y), r = lestis(k.x + RAADIUS * 1000, k.y)[0] - x; KATE = [];
   if (vaade === 'lahi') { const t = kohanimi(k), s = m ? 14 : 18; mahub(x, y - 10, laius(t, s, 800), s); silt(t, x, y - 10, { k: s, p: 800, s: '#0b0f2d' }); }
-  for (const [n, E, N] of LINNAD.slice(0, m && vaade === 'eesti' ? 5 : 8)) { const [a, b] = lestis(E, N), s = m ? 12 : 14; if (Math.hypot(a - x, b - 10 - y) < r + (m ? 8 : 16) || a < vasakult() + 14 || a > W - 8 || b < 70) continue; if (pisisilt(n, piir(vasakult() + laius(n, s) / 2 + 6, W - laius(n, s) / 2 - 6, a), b - 8, { k: s, s: '#0b0f2d' })) { c.fillStyle = '#fff'; c.beginPath(); c.arc(a, b, 2.6, 0, 7); c.fill(); } }
+  for (const [n, E, N] of LINNAD.slice(0, m && vaade === 'eesti' ? 5 : 8)) { const [a, b] = lestis(E, N), s = m ? 12 : 14; if (Math.hypot(a - x, b - 10 - y) < r + (m ? 8 : 16) || a < vasakult() + 14 || a > W - 8 || b < 70) continue; if (pisisilt(n, servas(a, laius(n, s) / 2 + 6), b - 8, { k: s, s: '#0b0f2d' })) { c.fillStyle = '#fff'; c.beginPath(); c.arc(a, b, 2.6, 0, 7); c.fill(); } }
   for (const [w, v] of [[5, 'rgba(11,15,45,.55)'], [2.4, '#fff']]) { c.lineWidth = w; c.strokeStyle = v; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); } c.fillStyle = '#ff9a5c'; c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill();
   if (g) L.uuesti();
 }
 /** `lahemale`: aadressi ja oma asukoha juurde läheme lähemale, kaardile vajutades jääb vaade samaks. */
-function vali(k, lahemale = true) { siin = k; if (lahemale) vaade = 'lahi'; ajalukku(kohaAadress(k)); leheKoht(1); naita(); }
+function vali(k, lahemale = true) { siin = k; if (lahemale) { vaade = 'lahi'; SUUM.mine(1); } ajalukku(kohaAadress(k)); leheKoht(1); naita(); }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { a = await andmed('pollud'); } catch (e) { return viga($('info'), e); }
   A = a; loePollud(); L = lava(joonista, { elav: false, klops: (x, y) => { const [E, N] = maapunkt(x, y); kaardilt(...LEST.ll(E, N), k => { kirjuta(k.t); vali(k, false); }); } }); L.osutab(true); laePind(L.uuesti); lai.addEventListener('change', naita);
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, () => { siin = null; vaade = 'eesti'; naita(); });
-  $('info').onclick = e => { const b = e.target.closest('[data-vaade], [data-g]'); if (!b) return; if (b.dataset.vaade) vaade = b.dataset.vaade; else kultuur = kultuur === +b.dataset.g ? null : +b.dataset.g; naita(); };
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, () => { siin = null; vaade = 'eesti'; SUUM.mine(1); naita(); });
+  $('info').onclick = e => { const b = e.target.closest('[data-vaade], [data-g]'); if (!b) return; if (b.dataset.vaade) { vaade = b.dataset.vaade; SUUM.mine(1); } else kultuur = kultuur === +b.dataset.g ? null : +b.dataset.g; naita(); };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); siin = link; vaade = 'lahi'; } else meenuta(k => { kirjuta(k.t); siin = k; vaade = 'lahi'; onKoht(k); });
   alusta((lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), Promise.resolve()); naita();
 })();
