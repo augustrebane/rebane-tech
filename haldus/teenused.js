@@ -5,7 +5,7 @@ const TEENUSED = [
   ['Kaardi põhi', 'kõik kaardid', 'https://tiles.openfreemap.org/styles/positron'],
   ['Aadressiotsing', 'kõik lehed, kus saab aadressi otsida', 'https://inaadress.maaamet.ee/inaadress/gazetteer?address=Nooruse%209%20Tartu&results=1'],
   ['Õhufotod', 'Fotod õhust ja Maapind', 'https://tiles.maaamet.ee/tm/tms/1.0.0/foto@GMC/7/73/88.jpg'],
-  ['Vanad kaardid', 'Vanad kaardid', 'https://kaart.maaamet.ee/wms/ajalooline?service=WMS&version=1.1.1&request=GetMap&layers=nltopo_uuem_25T&styles=&srs=EPSG:3301&bbox=657000,6472000,658000,6473000&width=16&height=16&format=image/png'],
+  ['Vanad kaardid', 'Vanad kaardid', 'https://kaart.maaamet.ee/wms/ajalooline?service=WMS&version=1.1.1&request=GetMap&layers=nltopo_uuem_50T_alt&styles=&srs=EPSG:3301&bbox=657000,6472000,658000,6473000&width=16&height=16&format=image/png'],
   ['Kõrgused', 'Päike ja varjud, Keera merd, Vaade tornist', 'https://tiles.mapterhorn.com/6/36/19.webp'],
   ['Puude kõrgus', 'Päike ja varjud', 'https://teenus.maaamet.ee/ows/wcs-dsm?service=WCS&version=2.0.1&request=GetCoverage&coverageid=ndsm-5&format=image/tiff&subset=x(659000,659050)&subset=y(6474000,6474050)'],
   ['Ehitisregister', 'Kodu ümbrus ja planeeringud', 'https://livekluster.ehr.ee/api/building/v3/buildingData?ehr_code=104020080'],

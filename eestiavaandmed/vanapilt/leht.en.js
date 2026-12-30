@@ -3,7 +3,7 @@
 const LEHT = {
   ikoon: 'pilt', varv: '#7a5238', nimetus: ['place with an old photo', 'places with old photos'], raadius: 5, siia: ['vanad:1935', 'fotod', 'moisad', 'raudteed'], lood: true, juhu: 'Random photo', yhes: true,
   ryhmad: [['Oldest photo before 1918', 'Old photo', '#7a3b12'], ['Oldest photo 1918–1940', 'Old photo', '#c26a12'], ['Oldest photo 1941–1991', 'Old photo', '#14708f']],
-  algus: K => { const n = K.reduce((s, r) => s + r[5].f.length, 0), a = Math.min(...K.map(r => r[5].f[0][1])); return `${nf(n)} old photos from ${nf(K.length)} places. The oldest is from ${a}. Type your address and see what was photographed near you.`; },
+  algus: K => { const n = K.reduce((s, r) => s + r[5].f.length, 0), a = Math.min(...K.map(r => r[5].f[0][1])); return `${nf(n)} old photos from ${nf(K.length)} places. The oldest is from about ${a}. Type your address and see what was photographed near you.`; },
   foto: r => [r[5].f[0][0], String(r[5].f[0][1])],
   pildid: d => [...d.f.map(([f, a]) => [f, String(a)]), ...(d.n ? [[d.n, 'Later']] : [])],
   // Aastad pildirea all: vajutus libistab õige pildini ja libistamine märgib õige aasta

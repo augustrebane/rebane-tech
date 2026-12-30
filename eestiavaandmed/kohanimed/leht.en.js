@@ -32,7 +32,7 @@ const kiibid = () => `<div class="kiibid lopud">${LOPUD.map(v => `<button type="
 function naitaNimesid(v, raami = true) {
   valik = v; siin = null; onKoht(null); ++jrk; nool?.remove(); nool = null; const L = leitud(v), K = {}; for (const k of L) (K[k.mk] ??= []).push(k); const R = Object.entries(K).sort((a, b) => b[1].length - a[1].length), lopp = v[0] === '-', nimi = lopp ? v : suur(v), mx = R[0]?.[1].length || 1;
   $('pealkiri').textContent = `${nf(L.length)} place names ${lopp ? 'end in' : 'start with'} ${nimi}`; $('alapealkiri').textContent = R.length > 1 ? `Most of them are in ${MAAL[R[0][0]]}: ${nf(mx)}.` : `All of them are in ${MAAL[R[0][0]]}.`;
-  $('info').innerHTML = kiibid() + (TAHENDUS[v] ? `<p class="tahendus">${TAHENDUS[v]}</p>` : '') + `<h2>Where are they?</h2><ul class="maakonnad">${R.map(([k, A]) => `<li><button type="button" data-mk="${k}"><span>${MAAL[k].replace(' County', '')}</span><i style="--p:${A.length / mx * 100}%"></i><b>${nf(A.length)}</b></button></li>`).join('')}</ul><p class="mut">The map has ${nf(D.length)}places: every Estonian village and town.</p>`;
+  $('info').innerHTML = kiibid() + (TAHENDUS[v] ? `<p class="tahendus">${TAHENDUS[v]}</p>` : '') + `<h2>Where are they?</h2><ul class="maakonnad">${R.map(([k, A]) => `<li><button type="button" data-mk="${k}"><span>${MAAL[k].replace(' County', '')}</span><i style="--p:${A.length / mx * 100}%"></i><b>${nf(A.length)}</b></button></li>`).join('')}</ul><p class="mut">The map has ${nf(D.length)} places: every Estonian village and town except Tallinn and Kohtla-Järve.</p>`;
   document.querySelector('.sisu').scrollTop = 0; margista(raami && L);
 }
 /** Üks küla: mitu sellist nime on ja kust see tuli. */

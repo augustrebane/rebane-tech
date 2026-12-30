@@ -1,11 +1,12 @@
 """Ühistranspordi liinid: kust kuhu iga liin tavalisel tööpäeval sõidab, millal ta väljub ja kuidas ta kaardil kulgeb (riiklik sõiduplaan, GTFS).
 
-liinid.json: {paev, nimed: [...], peatused: [x, y, nime nr, ...], liinid: [[number, liik, siht, väljumised, peatused, minutid, joon], ...]}
-  Üks kirje on üks teekond (sama number, siht ja peatuste rida). Väljumised on esimese peatuse ajad minutites, minutid on sõiduaeg esimesest peatusest; mõlemad vahena eelmisest.
+liinid.json: {paev, nimed: [...], peatused: [x, y, nime nr, ...], liinid: [[number, liik, siht, väljumised, peatused, minutid, joon, teised ajad], ...]}
+  Üks kirje on üks teekond (sama number, siht ja peatuste rida). Väljumised on esimese peatuse ajad minutites, minutid on kõige tavalisem sõiduaeg esimesest peatusest; mõlemad vahena eelmisest.
+  teised ajad on ainult siis, kui mõni sõit kestab teisiti: [[minutid, ...], [iga väljumise kohta 0 = tavaline aeg, muidu mitmes loendist]].
   peatused: numbrid loendis `peatused`, samuti vahena eelmisest. joon on [faili number, koht failis].
 liinijoon-<n>.json: {paev, jooned: [[x, y, x, y, ...], ...]}, L-EST97 meetrites, esimene punkt täis, teised vahena eelmisest. Lähestikused liinid on samas failis.
 """
-import collections, csv, datetime, io, json, os, re, statistics, sys, zipfile
+import collections, csv, datetime, io, json, os, re, sys, zipfile
 from kant import GTFS, lae, lest, nimi, toopaev
 
 LIIK = {'0': 't', '900': 't', '2': 'r', '109': 'r', '4': 'l', '1000': 'l', '11': 'k', '800': 'k'}      # muu on buss
@@ -72,8 +73,8 @@ def liinid(malu='', failis=130000):
         nr, liik, siht, rida = k; v = sorted(M[k]); joon = [lest(lo, la) for _, la, lo in sorted(K.get(v[0][2], []))] or [P[s][0] for s in rida]; joon = lihtsam([p for i, p in enumerate(joon) if not i or p != joon[i - 1]]) if len(joon) > 2 else joon
         J = [w for i, (x, y) in enumerate(joon) for w in ((x, y) if not i else (x - joon[i - 1][0], y - joon[i - 1][1]))]; n = len(json.dumps(J, separators=(',', ':')))
         if maht + n > failis: F.append([]); maht = 0
-        F[-1].append(J); maht += n; aeg = [round(statistics.median(q[1][i] for q in v)) for i in range(len(rida))]; aeg = [max(aeg[:i + 1]) for i in range(len(aeg))]
-        L.append([nr, liik, siht, vahed([q[0] for q in v]), vahed([PN[s] for s in rida]), vahed(aeg), [len(F) - 1, len(F[-1]) - 1]])
+        F[-1].append(J); maht += n; aeg = [[max(q[1][:i + 1]) for i in range(len(rida))] for q in v]; ajad = [list(a) for a, _ in collections.Counter(map(tuple, aeg)).most_common()]
+        L.append([nr, liik, siht, vahed([q[0] for q in v]), vahed([PN[s] for s in rida]), vahed(ajad[0]), [len(F) - 1, len(F[-1]) - 1], *([[[vahed(a) for a in ajad[1:]], [ajad.index(a) for a in aeg]]] if len(ajad) > 1 else [])])
     if len(L) < 2000 or len(peatused) < 25000: raise RuntimeError(f'liine on liiga vähe: {len(L)}')
     return {'paev': f'{paev[:4]}-{paev[4:6]}-{paev[6:]}', 'nimed': nimed, 'peatused': peatused, 'liinid': L}, F
 

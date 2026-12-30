@@ -72,8 +72,8 @@ const fookusesse = () => { const e = $('pealkiri'); if (e && !document.querySele
 document.addEventListener('click', e => { if (e.detail === 0 && e.target.closest?.('.sisu button')) setTimeout(() => { if (document.activeElement === document.body) fookusesse(); }, 60); });
 /** Otsinguväli: `otsi(q)` annab loendi [{t, pikk}], valik läheb funktsiooni `vali`. */
 function otsing(inp, ul, otsi, vali, algus) {
-  // Otsingu lõpus on alati rebane (avalehele); täidetud otsingus on selle ees tühjendamise nupp
-  inp.insertAdjacentHTML('afterend', '<a class="reb" href="/" aria-label="rebane.tech" title="rebane.tech"><img src="/favicon.svg" alt="" width="30" height="30"></a><button type="button" class="tyhjaks" aria-label="Tühjenda otsing" title="Tühjenda otsing"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>');
+  // Täidetud otsingu lõpus on ainult tühjendamise nupp; tagasi viib nupp riba alguses
+  inp.insertAdjacentHTML('afterend', '<button type="button" class="tyhjaks" aria-label="Tühjenda otsing" title="Tühjenda otsing"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>');
   const kuulda = document.createElement('p'); kuulda.className = 'peidus'; kuulda.setAttribute('role', 'status'); inp.parentNode.after(kuulda);
   let L = [], k = 0, viimane = inp.value, jrk = 0, aeg, leitud = '', kohe = false;
   const kast = inp.parentNode, lahti = () => !ul.hidden, kinni = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
@@ -109,10 +109,10 @@ function otsing(inp, ul, otsi, vali, algus) {
   const kirjuta = t => { katki(); viimane = inp.value = t; kinni(); }; ajalugu.vali = k => { kirjuta(k.t); vali(k); }; if (algus) ajalugu.algus = () => { kirjuta(''); algus(); };
   return kirjuta;
 }
-/** Avaandmete lehed märksõnade järgi, enim sobivad ees. Küsimuses ei loe täitesõnad; numbri või komaga otsing on aadress. */
+/** Avaandmete lehed märksõnade järgi, enim sobivad ja lehe nimega kattuvad ees. Küsimuses ei loe täitesõnad; numbri või komaga otsing on aadress. */
 const TAITED = new Set('kus kas kes kui mis mida miks millal milline kuidas kust on ja või minu mina mulle mul meie sinu siin seal see selle oma koht lähim lähima lähedal palju mitu saab juures juurde the what where when how is my in of and near nearest'.split(' ').map(lame));
-const leheloend = juur => [...juur.querySelectorAll('.plaadid a')].map(a => ({ t: a.querySelector('h3').textContent, pikk: 'Leht: ' + a.querySelector('small').textContent, href: a.getAttribute('href'), s: lame(a.querySelector('small').textContent + ' ' + a.querySelector('h3').textContent.replace('?', '') + ' ' + (a.dataset.otsi || '')).split(' ') }));
-const leiaLehed = (q, L) => { if (/[\d,]/.test(q)) return []; const S = lame(q).split(' ').filter(w => w.length > 2 && !TAITED.has(w)); return L.map(l => [l, S.filter(w => l.s.some(s => s.startsWith(w) || s.length > 4 && w.startsWith(s))).length]).filter(l => l[1]).sort((a, b) => b[1] - a[1]).map(l => l[0]); };
+const leheloend = juur => [...juur.querySelectorAll('.plaadid a')].map(a => ({ t: a.querySelector('h3').textContent, pikk: 'Leht: ' + a.querySelector('small').textContent, href: a.getAttribute('href'), n: lame(a.querySelector('small').textContent).split(' ').length, s: lame(a.querySelector('small').textContent + ' ' + a.querySelector('h3').textContent.replace('?', '') + ' ' + (a.dataset.otsi || '')).split(' ') }));
+const leiaLehed = (q, L) => { if (/[\d,]/.test(q)) return []; const S = lame(q).split(' ').filter(w => w.length > 2 && !TAITED.has(w)); const sobib = s => w => s.some(s => s.startsWith(w) || s.length > 4 && w.startsWith(s)); return L.map(l => [l, S.filter(sobib(l.s)).length, S.filter(sobib(l.s.slice(0, l.n))).length]).filter(l => l[1]).sort((a, b) => b[1] - a[1] || b[2] - a[2]).map(l => l[0]); };
 /** Leht ilma oma otsinguta: riba otsib teisi avaandmete lehti. Loend tuleb koondlehelt siis, kui otsima hakatakse. */
 if ($('leheotsi')) {
   const inp = $('leheotsi'), kodu = inp.parentNode.querySelector('a').href; let L; const lehed = () => L ??= fetch(kodu).then(r => { if (!r.ok) throw Error(kodu); return r.text(); }).then(t => leheloend(new DOMParser().parseFromString(t, 'text/html'))).catch(e => { L = null; throw e; });

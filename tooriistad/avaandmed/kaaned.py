@@ -255,10 +255,10 @@ def palgakodu(L):
     # kaks põhiplaani samas mõõtkavas, joonistab lehe enda kood
     kood = open(os.path.join(AVA, 'palgakodu/leht.js'), encoding='utf-8').read()
     kood = kood[kood.index('const kast = '):kood.index('/** Joonistab mõlemad korterid')]
-    s, plaanid = 36, json.loads(subprocess.run(['node', '-e', kood + "process.stdout.write(JSON.stringify([7.4, 29].map(A => { const p = plaan(A); return [p.W, p.H, p.T.map(([a, b, w, h, l, m]) => `<g transform=\"translate(${a} ${b})\"><rect x=\".05\" y=\".05\" width=\"${w - .1}\" height=\"${h - .1}\" fill=\"${PORAND[l]}\"/>${m}</g>`).join('')]; })))"], capture_output=True, text=True, check=True).stdout)
-    t = L.taevas('#141a4a', '#4a3a78', 240) + L.tahed(40, 200) + L.kuma(560, 130, 330, ORANZ, .5) + L.mets(214, '#241f55', h=(40, 78)) + kast(0, 212, 1000, 340, L.t(.35))
-    for (w, h, sisu), x, v in zip(plaanid, (318, 462), ('#7cc4ff', ORANZ)):
-        t += ovaal(x + w * s / 2, 214, w * s * .6, 9, OO, opacity='.4') + g(kast(-.16, -.16, round(w + .32, 3), round(h + .32, 3), v, .14), sisu, transform=f'translate({x} {n(212 - h * s)}) scale({s})')
+    s, maa, plaanid = 66, 392, json.loads(subprocess.run(['node', '-e', kood + "process.stdout.write(JSON.stringify([7.4, 29].map(A => { const p = plaan(A); return [p.W, p.H, p.T.map(([a, b, w, h, l, m]) => `<g transform=\"translate(${a} ${b})\"><rect x=\".05\" y=\".05\" width=\"${w - .1}\" height=\"${h - .1}\" fill=\"${PORAND[l]}\"/>${m}</g>`).join('')]; })))"], capture_output=True, text=True, check=True).stdout)
+    t = L.taevas('#141a4a', '#4a3a78', 420) + L.tahed(60, 340) + L.kuma(690, 230, 430, ORANZ, .5) + L.mets(maa + 2, '#241f55', h=(70, 130), samm=34) + kast(0, maa, 1000, 160, L.t(.35))
+    for (w, h, sisu), x, v in zip(plaanid, (182, 476), ('#7cc4ff', ORANZ)):
+        t += ovaal(x + w * s / 2, maa + 4, w * s * .56, 13, OO, opacity='.4') + g(kast(-.16, -.16, round(w + .32, 3), round(h + .32, 3), v, .14), sisu, transform=f'translate({x} {n(maa - h * s)}) scale({s})')
     return re.sub(r'\d+\.\d{3,}', lambda m: n(round(float(m[0]), 2)) if float(m[0]) > 9.9 else f'{float(m[0]):.3f}'.rstrip('0').rstrip('.'), t)
 
 

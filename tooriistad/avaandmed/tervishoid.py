@@ -1,21 +1,22 @@
-"""Tervise lehtede andmed. uuenda.py kutsub: veri iga tund, gripp iga päev, statistika kord nädalas.
+"""Tervise lehtede andmed. uuenda.py kutsub: veri ja ohk iga tund, gripp ja tolm iga päev, statistika kord nädalas.
 
 Statistika tabelid annab välja Tervise Arengu Instituut (sinna on koondatud ka Statistikaameti, Tervisekassa, Terviseameti ja Ravimiameti arvud).
 Kõik on koondarvud, ühegi inimese andmeid siin ei ole.
 """
-import collections, datetime, html, json, os, re, time, urllib.parse, urllib.request
+import collections, datetime, html, json, math, os, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 TANA = datetime.date.today()
 PX = 'https://statistika.tai.ee/api/v1/et/Andmebaas/'
 TABEL = {'emo': '04THressursid/11HAHaiglad/HH05.px', 'synnid': '01Rahvastik/02Synnid/SR03.px', 'kaal': '01Rahvastik/02Synnid/SR30.px', 'iga': '01Rahvastik/05Eluiga/OE045.px', 'vigastused': '02Haigestumus/09Vigastused/VIG12.px',
-         'puuk': '02Haigestumus/02Nakkushaigused/NH01.px', 'rind': '02Haigestumus/07Soeluuringud/VSR03.px', 'kael': '02Haigestumus/07Soeluuringud/VSR13.px', 'sool': '02Haigestumus/07Soeluuringud/VSR23.px'}
+         'puuk': '02Haigestumus/02Nakkushaigused/NH01.px', 'rind': '02Haigestumus/07Soeluuringud/VSR03.px', 'kael': '02Haigestumus/07Soeluuringud/VSR13.px', 'sool': '02Haigestumus/07Soeluuringud/VSR23.px',
+         'suits': '05Uuringud/02TKU/05Suitsetamine/TKU50.px', 'helkur': '05Uuringud/02TKU/08Liiklusohutus/TKU80.px', 'uni': '05Uuringud/03HBSC/01Tervis/KU1140.px', 'opid': '03Tervishoiuteenused/05Kirurgia/KP11.px', 'arstid': '04THressursid/05Tootajad/THT002.px', 'arstiiga': '04THressursid/05Tootajad/THT004.px', 'emad': '01Rahvastik/02Synnid/SR54.px'}
 MK = ['Harju', 'Hiiu', 'Ida-Viru', 'Jõgeva', 'Järva', 'Lääne', 'Lääne-Viru', 'Põlva', 'Pärnu', 'Rapla', 'Saare', 'Tartu', 'Valga', 'Viljandi', 'Võru']      # sama järjekord mis rahvastik/piirid.json-is
 
 # Haiglate asukohad (L-EST97) aadressi järgi. Uus haigla tabelis annab vea ja vana fail jääb, kuni koht on siia lisatud. Kinni pandud sünnitusosakondadest on Keila, Kohtla-Järve ja Fertilitas asula täpsusega.
 KOHT = {'Põhja-Eesti Regionaalhaigla': (539857, 6584709), 'Tartu Ülikooli Kliinikum': (657974, 6473051), 'Tallinna Lastehaigla': (539958, 6584634), 'Ida-Tallinna Keskhaigla': (542904, 6587983), 'Lääne-Tallinna Keskhaigla': (539242, 6588309),
         'Ida-Viru Keskhaigla': (693958, 6581621), 'Pärnu Haigla': (532034, 6472039), 'Järvamaa Haigla': (589856, 6528663), 'Kuressaare Haigla': (410308, 6457810), 'Läänemaa Haigla': (473643, 6534138), 'Rakvere Haigla': (635261, 6579968), 'Lõuna-Eesti Haigla': (677936, 6411872),
-        'Narva Haigla': (738356, 6587928), 'Viljandi Haigla': (592247, 6472445), 'Valga Haigla': (622189, 6406112), 'Hiiumaa Haigla': (428518, 6540591), 'Põlva Haigla': (679883, 6438974), 'Raplamaa Haigla': (545572, 6541170), 'Jõgeva Haigla': (637917, 6514381),
+        'Narva Haigla': (738356, 6587928), 'Viljandi Haigla': (593308, 6470742), 'Valga Haigla': (622189, 6406112), 'Hiiumaa Haigla': (428518, 6540591), 'Põlva Haigla': (679883, 6438974), 'Raplamaa Haigla': (545572, 6541170), 'Jõgeva Haigla': (637917, 6514381),
         'Keila Haigla': (524103, 6574626), 'Kohtla-Järve Haigla': (687065, 6589668), 'Elite Kliinik': (657046, 6473115), 'Fertilitas': (546872, 6597145)}
 NAISTEKLIINIK = {'Lääne-Tallinna Keskhaigla': (540171, 6588928)}      # Pelgulinna sünnitusmaja, Sõle 23
 # Ravimirühmad, mille liidame ise kokku ATC-koodi alguse järgi
@@ -178,15 +179,164 @@ def puugid(kaust):
     kirjuta(kaust, 'puugid', dict(kuni=str(b), algus=a, maakonnad=MK, keskmine=[c - 9, c], read=L), 2)
 
 
+def lest(lon, lat):
+    """WGS84 -> L-EST97 (sama valem mis uuenda.py-s ja lehel kaart.js)."""
+    a, f = 6378137, 1 / 298.257222101
+    e, R = math.sqrt(2 * f - f * f), math.pi / 180
+    m = lambda p: math.cos(p) / math.sqrt(1 - (e * math.sin(p)) ** 2)
+    t = lambda p: math.tan(math.pi / 4 - p / 2) / ((1 - e * math.sin(p)) / (1 + e * math.sin(p))) ** (e / 2)
+    p1, p2, p0 = 58 * R, (59 + 1 / 3) * R, 57.51755393055556 * R
+    n = math.log(m(p1) / m(p2)) / math.log(t(p1) / t(p2)); F = m(p1) / (n * t(p1) ** n)
+    r0, r, o = a * F * t(p0) ** n, a * F * t(lat * R) ** n, n * (lon - 24) * R
+    return round(500000 + r * math.sin(o)), round(6375000 + r0 - r * math.cos(o))
+
+
+def apteegid(kaust):
+    """Üldapteegid Ravimiameti registrist (uueneb iga kuu alguses); haigla- ja loomaapteeke siin ei ole. Rida: [nimi, x, y, asula, 1 = haruapteek]."""
+    d = json.loads(kysi('https://apteegid.ravimiamet.ee/data/apteegid.json')); p, k, a = d['properties']['datasetversion'].split('.'); L = []
+    for f in d['features']:
+        q = f['properties']
+        if q['Tegevusala täpsustus'] != 'Üldapteek' or not f['geometry']:
+            continue
+        # „Harju maakond, Kiili vald, Kiili alev, Vaela tee 4“ -> „Kiili alev“; Tallinna järel on aadressis linnaosa
+        A = [x.strip() for x in q['Aadress'].split(',')]
+        koht = 'Tallinn' if 'Tallinn' in A else next((x for x in A[2:] if re.search(r' (linn|alev|alevik|küla)$', x)), A[1])
+        nimi = re.sub(r'(\s+24h)?\s+HA\s*\d+$', '', q['Apteegi nimetus'].strip())
+        L.append([nimi, *lest(*f['geometry']['coordinates']), koht, int(q['Põhiapteek/haruapteek'] == 'Haruapteek')])
+    kirjuta(kaust, 'apteegid', dict(kuni=f'{a}-{k}-{p}', read=sorted(L)), 400)
+
+
+def kysitlus(nimi, vastused):
+    """Täiskasvanute tervisekäitumise uuring (16–64-aastased, iga kahe aasta järel, kaalutud osakaalud): {rühm: [[aasta, % iga vastuse kohta]]}. Rühm on sugu või vanus."""
+    H = collections.defaultdict(lambda: collections.defaultdict(dict))
+    for (_, a, s, sugu, v), x in tabel(nimi, Andmete_liik=['Kaalutud']):
+        if v.startswith('Vanuserühmad kokku') or sugu == 'Mehed ja naised':
+            H[sugu if v.startswith('Vanuserühmad kokku') else v][int(a)][s] = x
+    L = [[k, [[a, *[d.get(s) for s in vastused]] for a, d in sorted(v.items())]] for k, v in H.items()]
+    if any(x is None for _, v in L for r in v for x in r):
+        raise RuntimeError(f'{nimi}: mõni vastus on puudu')
+    return L
+
+
+def helkur(kaust):
+    """Rida: [rühm, [[aasta, % peaaegu alati, % mõnikord, % mitte kunagi, % ei liigu pimedal ajal väljas]]]."""
+    L = kysitlus('helkur', ('Üldiselt alati', 'Vahetevahel', 'Mitte kunagi', 'Ei liigu pimedal ajal väljas'))
+    kirjuta(kaust, 'helkur', dict(kuni=str(L[0][1][-1][0]), read=L), 8)
+
+
+def suits(kaust):
+    """Rida: [rühm, [[aasta, % iga päev, % mõnikord, % lõpetanud, % ei suitseta]]]."""
+    L = [r for r in kysitlus('suits', ('Igapäevasuitsetaja', 'Juhusuitsetaja', 'Endine suitsetaja', 'Mittesuitsetaja')) if not r[0][0].isdigit()]
+    kirjuta(kaust, 'suits', dict(kuni=str(L[0][1][-1][0]), read=L), 3)
+
+
+def uni(kaust):
+    """Kooliõpilaste uni koolipäeval. Rida: [õppeaasta, k (kõik), m (poisid) või n (tüdrukud), vanus, % alla soovitatava, % soovitatav, % üle soovitatava]."""
+    U, SUGU = collections.defaultdict(dict), {'Poisid ja tüdrukud': 'k', 'Poisid': 'm', 'Tüdrukud': 'n'}
+    for (a, p, s, v), x in tabel('uni'):
+        if v.isdigit(): U[a, SUGU[s], int(v)][p] = x
+    L = [[*k, *[d[p] for p in ('Alla soovitatava', 'Soovitatav', 'Üle soovitatava')]] for k, d in sorted(U.items())]
+    kirjuta(kaust, 'uni', dict(kuni=L[-1][0], read=L), 27)
+
+
+# Operatsioonide rühmad tabeli nimega ja iga rühma üks tuntud operatsioon; lehel on nimed lihtsamad
+OPID = [('Silmaoperatsioonid', 'Katarakt'), ('Seedetrakti ja põrna operatsioonid', 'Herniotoomia'), ('Luu- ja lihaskoe operatsioonid', 'Endoproteesimine'), ('Naha ja nahaaluskoe operatsioonid', None), ('Naissuguorganite operatsioonid', 'Emakas'), ('Sünnitusabi operatsioonid', 'Keisrilõige'),
+        ('Hammaste, lõualuude, suu ja neelu operatsioonid', 'Adeno-, tonsillektoomia'), ('Südame ja suurte torakaalveresoonte operatsioonid', 'Koronaararterid'), ('Urotrakti, meessuguorganite ja retroperitoneaalruumi operatsioonid', None), ('Kõrva-nina-kõrioperatsioonid', 'Nina'),
+        ('Närvisüsteemi operatsioonid', 'Pea- ja seljaaju'), ('Perifeersete veresoonte ja lümfisüsteemi operatsioonid', 'Varikektoomia ja teised veenide operatsioonid')]
+
+
+def opid(kaust):
+    """Operatsioonil käimisi (haigusjuhte; varasem võrdlusaasta 2005, sest enne seda ei olnud päevaravi väljaspool haiglat arvus). Rida: [rühm, viimasel aastal, 2005. aastal, tuntud operatsioon või null, viimasel aastal, 2005. aastal]. kokku: kõik opereeritud [viimasel aastal, 2005. aastal]."""
+    U, b = collections.defaultdict(dict), ''
+    for valik in ('viimane', ['2005']):
+        for q, v in tabel('opid', Aasta=valik, Vanuserühm=['Vanuserühmad kokku'], Sugu=['Mehed ja naised'], Teenuse_osutamise_viis=['Teenuse osutamise viis kokku']):
+            if 'Opereeritud' in q:
+                a, n = q[0], q[-1]; U[n][a] = round(v or 0); b = max(a, b)
+    L = [[n, U[n][b], U[n]['2005'], o, *([U['..' + o][b], U['..' + o]['2005']] if o else [None, None])] for n, o in OPID]
+    kokku = U['Operatsioonid kokku']
+    kirjuta(kaust, 'opid', dict(kuni=b, kokku=[kokku[b], kokku['2005']], abort=[U['....Abordioperatsioon'][x] for x in (b, '2005')], read=sorted(L, key=lambda r: -r[1])), 12)
+
+
+def arstid(kaust):
+    """Tervishoiutöötajate vanus. Rida: [amet, töötajaid kokku, keskmine vanus, [töötajaid vanuserühmades]]; vanused: rühmade nimed."""
+    M, K, b = collections.defaultdict(dict), {}, ''; AMET = ('Arstid', '..Perearst', 'Hambaarstid', 'Õed', 'Ämmaemandad', 'Hooldajad')
+    for (a, _, n, v), x in tabel('arstid', Aasta='viimane', Sugu=['Mehed ja naised'], Amet=lambda t: t in AMET):
+        M[n][v] = round(x or 0); b = a
+    for q, x in tabel('arstiiga', Aasta=[b], Sugu=['Mehed ja naised']):
+        K.update({n: x for n in q if n in AMET})
+    V = [v for v in M['Arstid'] if v != 'Vanuserühmad kokku']
+    L = [[n.strip('.'), M[n]['Vanuserühmad kokku'], K[n], [M[n][v] for v in V]] for n in AMET]
+    if any(sum(r[3]) != r[1] for r in L):
+        raise RuntimeError('arstid: vanuserühmad ei anna kokku koguarvu')
+    kirjuta(kaust, 'arstid', dict(kuni=b, vanused=V, read=L), 6)
+
+
+NAKKUS = [('Punetised', 'Punetised ('), ('Mumps', 'Mumps ('), ('Läkaköha', 'Läkaköha ('), ('B-viirushepatiit', '..äge B-viirushepatiit ('), ('Sarlakid', 'Sarlakid ('), ('Tuulerõuged', 'Tuulerõuged (')]
+
+
+def nakkus(kaust):
+    """Registreeritud juhte aastas. Rida: [haigus, [juhte aastate kaupa]]; algus: esimene aasta."""
+    N = collections.defaultdict(dict)
+    for q, v in tabel('puuk', Sugu=['Mehed ja naised'], Näitaja=['Absoluutarv'], Maakond=['Eesti kokku'], Nakkushaigus__RHK_10_=lambda t: t.startswith(tuple(p for _, p in NAKKUS))):
+        N[next(n for n, p in NAKKUS if q[1].startswith(p))][int(q[0])] = v
+    a, b = 2000, max(y for y, v in N['Tuulerõuged'].items() if v is not None)
+    kirjuta(kaust, 'nakkus', dict(kuni=str(b), algus=a, read=[[n, [round(N[n].get(y) or 0) for y in range(a, b + 1)]] for n, _ in NAKKUS]), 6)
+
+
+def emad(kaust):
+    """Rida: [aasta, [sünnitajaid vanuserühmades 10–14 … 45–49], keskmine vanus, esimese lapse saajate keskmine, järgmise lapse saajate keskmine, sünnitajaid kokku]."""
+    E = collections.defaultdict(dict); V = ['10-14', '15-17', '18-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49']
+    for (a, _, v), x in tabel('emad', Elukoht=['Kõik elukohad']):
+        E[int(a)][v] = x
+    for d in E.values():      # 50-aastaseid ja vanemaid on aastas kuni viis, loeme nad viimasesse rühma
+        d['45-49'] = (d['45-49'] or 0) + (d.get('50+') or 0)
+    L = [[a, [round(d[v] or 0) for v in V], d['Keskmine vanus'], d['Esmassünnitajate keskmine vanus'], d['Korduvsünnitajate keskmine vanus'], round(d['Sünnitajad kokku'])] for a, d in sorted(E.items())]
+    kirjuta(kaust, 'emad', dict(kuni=str(L[-1][0]), read=L), 34)
+
+
 def statistika(kaust):
     vead = []
-    for f in (emo, synnitus, eluiga, synnikaal, vigastused, soeluuring, ravimid, puugid):
+    for f in (emo, synnitus, eluiga, synnikaal, vigastused, soeluuring, ravimid, puugid, apteegid, helkur, suits, uni, opid, arstid, nakkus, emad):
         try:
             f(kaust)
         except Exception as e:
             vead.append(f'{f.__name__}: {type(e).__name__} {e}'); print('VIGA', vead[-1])
     if vead:
         raise RuntimeError('jäi vanaks: ' + '; '.join(vead))
+
+
+JAAMAD = [(7, 'Tallinn, Õismäe'), (5, 'Tallinn, Liivalaia'), (8, 'Tartu'), (4, 'Narva'), (1, 'Kohtla-Järve'), (3, 'Lahemaa'), (9, 'Vilsandi'), (10, 'Saarejärve')]      # Pärnu jaam eriti peeneid osakesi ei mõõda
+
+
+def ohk(kaust):
+    """Eriti peened osakesed (PM2,5) õhus, tunni keskmine, µg/m³: Keskkonnaagentuuri õhuseire jaamad. Rida: [jaam, [viimased 24 tundi; null = mõõtmist ei ole]]; kuni: viimase tunni aeg Eesti aja järgi."""
+    p = lambda d: d.strftime('%d.%m.%Y')
+    def yks(j):
+        try:
+            return {r['measured'][:16]: max(0, round(float(r['value']), 1)) for r in json.loads(kysi(f'https://www.ohuseire.ee/api/monitoring/et?stations={j}&type=INDICATOR&indicators=23&range={p(TANA - datetime.timedelta(days=2))},{p(TANA + datetime.timedelta(days=1))}', katseid=2)) if r['indicator'] == 23 and r['value'] not in (None, '')}
+        except Exception as e:
+            print('ohk:', j, type(e).__name__); return {}
+    with ThreadPoolExecutor(4) as P:
+        V = list(P.map(yks, [j for j, _ in JAAMAD]))
+    if sum(map(bool, V)) < 4:
+        raise RuntimeError(f'ohk: andmeid sai ainult {sum(map(bool, V))} jaamast')
+    # jaamad ei jõua kohale korraga: aluseks on kõige uuem tund, mille kohta on arv vähemalt pooltel
+    b = max(t for v in V for t in v if sum(t in w for w in V) * 2 >= sum(map(bool, V))); T0 = datetime.datetime.fromisoformat(b); T = [(T0 - datetime.timedelta(hours=23 - i)).isoformat(' ', 'minutes') for i in range(24)]
+    kirjuta(kaust, 'ohk', dict(kuni=b.replace(' ', 'T'), read=[[n, [v.get(t) for t in T]] for (_, n), v in zip(JAAMAD, V) if sum(t in v for t in T) >= 6]), 4)
+
+
+LINNAD = [('Tallinn', 59.43, 24.75), ('Tartu', 58.38, 26.72), ('Pärnu', 58.39, 24.5), ('Kuressaare', 58.25, 22.49), ('Jõhvi', 59.36, 27.41)]
+
+
+def tolm(kaust):
+    """Õietolmu ööpäeva keskmine, tera kuupmeetris: Euroopa õhumudeli (Copernicus) arvutus Open-Meteo vahendusel. Rida: [koht, [lepp], [kask], [kõrrelised], [puju]]; algus: esimene päev. Kuni jaanuari lõpuni on failis eelmine hooaeg."""
+    a = TANA.year - (TANA.month < 2); algus, lopp = datetime.date(a, 1, 15), min(datetime.date(a, 10, 31), TANA + datetime.timedelta(days=2))
+    d = json.loads(kysi('https://air-quality-api.open-meteo.com/v1/air-quality?' + urllib.parse.urlencode(dict(latitude=','.join(str(l[1]) for l in LINNAD), longitude=','.join(str(l[2]) for l in LINNAD), hourly='alder_pollen,birch_pollen,grass_pollen,mugwort_pollen', timezone='Europe/Tallinn', start_date=algus, end_date=lopp)), aeg=90)); L = []
+    for (n, _, _), x in zip(LINNAD, d):
+        h = x['hourly']; L.append([n, *[[round(sum(v or 0 for v in h[k][i:i + 24]) / 24, 1) for i in range(0, len(h[k]), 24)] for k in ('alder_pollen', 'birch_pollen', 'grass_pollen', 'mugwort_pollen')]])
+    if len(d) != len(LINNAD) or len(L[0][1]) != (lopp - algus).days + 1:
+        raise RuntimeError('tolm: päevi on vähem kui küsitud')
+    kirjuta(kaust, 'tolm', dict(kuni=min(lopp, TANA).isoformat(), algus=algus.isoformat(), read=L), 5)
 
 
 def veri(kaust):
@@ -214,7 +364,7 @@ def veri(kaust):
             c = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]*>', ' ', x))).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
             d = len(c) > 2 and re.fullmatch(r'(\d\d?)\.(\d\d?)\.(\d{4})', c[0])
             if d and re.search(r'\d', c[1]) and 'asutusesis' not in ' '.join(c[3:]).lower():
-                S.append([f'{d[3]}-{int(d[2]):02}-{int(d[1]):02}', re.sub(r'\s*[-–]\s*', '–', c[1]), c[2].replace('  ', ' ')])
+                S.append([f'{d[3]}-{int(d[2]):02}-{int(d[1]):02}', re.sub(r'\s*[-–]\s*', '–', c[1]), c[2].replace('  ', ' ').replace('Paide-Muusika-ja ', 'Paide Muusika- ja ')])
         if S: soidud = S
     except Exception as e:
         print('veri: väljasõite ei saanud', type(e).__name__)
@@ -291,5 +441,5 @@ def asulad():
 if __name__ == '__main__':
     import sys
     kaust, *osad = sys.argv[1:]
-    for o in osad or ['statistika', 'veri', 'gripp']:
+    for o in osad or ['statistika', 'veri', 'gripp', 'ohk', 'tolm']:
         t = time.time(); globals()[o](kaust); print(f'  {o} {time.time() - t:.0f} s')

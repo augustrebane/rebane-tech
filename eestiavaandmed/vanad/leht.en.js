@@ -4,8 +4,8 @@ const WMS = 'https://kaart.maaamet.ee/wms/ajalooline?', VAHIM = 11.4; // sellest
 const AJAD = [
   { a: '1900', n: 'Map from the Russian Empire', kihid: 'kolmeverstakaart,kaheverstakaart,yheverstakaart', info: 'yheverstakaart_info', vahe: '1866–1922', t: 'A verst map. Names are in Russian in the old spelling; the small black boxes are farms.' },
   { a: '1935', n: 'Map of the first Republic of Estonia', kihid: 'ew_200T,ew_50T,ew_25T', info: 'ew_50T_info,ew_25T_info', vahe: '1923–1939', t: 'Farm names are in Estonian here. Where the detailed map was never finished, you see a more general, blurry one.' },
-  { a: '1950', n: 'Soviet map, earlier', kihid: 'nltopo_vanem_50T,nltopo_vanem_25T', info: 'nltopo_vanem_50T_info,nltopo_vanem_25T_info', vahe: 'the first decades after the war', t: 'The landscape after the war. Names are in Russian.' },
-  { a: '1980', n: 'Soviet map, later', kihid: 'nltopo_uuem_50T,nltopo_uuem_25T', info: 'nltopo_uuem_50T_info,nltopo_uuem_25T_info', vahe: '1970s–1980s', t: 'New districts, collective farm centres and large fields. Names are in Russian.' },
+  { a: '1950', n: 'Soviet map, earlier', kihid: 'nltopo_vanem_50T,nltopo_vanem_25T', info: 'nltopo_vanem_25T_info', vahe: 'mostly 1946–1949', t: 'The landscape just after the war. Names are in Russian.' },
+  { a: '1980', n: 'Soviet map, later', kihid: 'nltopo_uuem_50T,nltopo_uuem_50T_alt', info: 'nltopo_uuem_50T_info', vahe: 'mostly 1981–1989', t: 'New districts, collective farm centres and large fields. Names are in Russian.' },
   { a: '1995', n: 'Photo from a plane', kihid: 'vanaBaaskaart,of1993-2000_10k,of1994-2000_2k', vahe: '1993–2000', t: 'The first photos of Estonia after independence was restored. Where there is no photo, you see a map of that time.' },
   { a: 'Today', n: 'Latest photo from a plane', t: 'This is what the place looks like now.' },
 ];
@@ -20,7 +20,7 @@ function arvutaVaade() {
   if (m.getZoom() < VAHIM) return null;
   const b = m.getBounds(), w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth(), P = [[b.getWest() - w * .12, b.getSouth() - h * .08], [b.getEast() + w * .12, b.getSouth() - h * .08], [b.getWest() - w * .12, b.getNorth() + h * .08], [b.getEast() + w * .12, b.getNorth() + h * .08]].map(p => LEST.xy(...p));
   const X = P.map(p => p[0]), Y = P.map(p => p[1]), k = [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(Math.round), dx = k[2] - k[0], dy = k[3] - k[1];
-  const tapsus = Math.max(Math.min(40075016.7 * Math.cos(m.getCenter().lat * Math.PI / 180) / (512 * 2 ** m.getZoom()) / Math.min(devicePixelRatio, 1.5), 11), Math.max(dx, dy) / 2200); // meetrit piksli kohta
+  const tapsus = Math.max(Math.min(40075016.7 * Math.cos(m.getCenter().lat * Math.PI / 180) / (512 * 2 ** m.getZoom()) / Math.min(devicePixelRatio, 1.5), 9.3), Math.max(dx, dy) / 2200); // meetrit piksli kohta
   return { k, w: Math.round(dx / tapsus), h: Math.round(dy / tapsus), v: k.join(), nurgad: [[k[0], k[3]], [k[2], k[3]], [k[2], k[1]], [k[0], k[1]]].map(p => LEST.ll(...p)) };
 }
 const paring = (muu, kihid) => WMS + new URLSearchParams({ service: 'WMS', version: '1.1.1', styles: kihid.replace(/[^,]/g, ''), srs: 'EPSG:3301', layers: kihid, ...muu });
@@ -34,7 +34,7 @@ async function lae(i) {
     const s = m.getSource('aeg' + i); if (s) s.updateImage({ url, coordinates: v.nurgad }); else { m.addSource('aeg' + i, { type: 'image', url, coordinates: v.nurgad }); m.addLayer({ id: 'aeg' + i, type: 'raster', source: 'aeg' + i, paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-opacity-transition': { duration: 0 } } }, jargmine(i)); }
     await new Promise(z => { const src = m.getSource('aeg' + i), kuula = e => { if (e.sourceId === 'aeg' + i && src.loaded()) { m.off('sourcedata', kuula); z(); } }; m.on('sourcedata', kuula); setTimeout(z, 1500); });
     if (p.url) URL.revokeObjectURL(p.url); p.url = url; p.v = v.v;
-  } catch (e) { if (p.tuleb === v.v && !p.katki.signal.aborted && i === aeg) teade('The old map service is not responding. Please try again soon.'); }
+  } catch (e) { if (p.tuleb === v.v && !p.katki.signal.aborted && i === aeg) teade('The map of the Land and Spatial Development Board is not responding. Please try again soon.'); }
   if (p.tuleb === v.v) p.tuleb = null; ootel(); naitaAega();
 }
 /** Hilisem aeg on alati varasema peal, kohanimed ja teed kõige peal. */
@@ -63,7 +63,7 @@ async function tekst() {
   const A = AJAD[aeg]; for (const kast of ['#ajad', '#ajapildid']) document.querySelectorAll(kast + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === aeg)); $('liugur').setAttribute('aria-valuetext', `${A.a}, ${A.n}`);
   $('ajanimi').textContent = A.n; $('ajalugu').textContent = A.t; $('aasta').textContent = A.vahe ? `Time: ${A.vahe}.` : ''; const nr = ++infoNr; if (!A.info || !siin) return;
   const [x, y] = [siin.x, siin.y].map(Math.round), k = A.info;
-  try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 50, y - 50, x + 50, y + 50].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = (A.a === '1900' ? 'The detailed map sheet of this place is from ' : 'The map sheet of this place is from ') + a + '.'; } catch { /* jääb üldine aeg */ }
+  try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 250, y - 250, x + 250, y + 250].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = (A.a === '1900' ? 'The detailed map sheet of this place is from ' : 'The map sheet of this place is from ') + a + '.'; } catch { /* jääb üldine aeg */ }
 }
 /** Väikesed pildid samast kohast igal ajal. Tulevad ükshaaval, et suur kaart ei jääks nende taha ootama. */
 let pildiNr = 0, pildiKoht, ootaja; function ajapildid(k) {

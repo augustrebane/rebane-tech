@@ -5,7 +5,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
 const VARV = ['#ff7b72', '#ffd166', '#9df0c0', '#8ecbff', '#ff9a5c', '#ff8fb8', '#7fd7e0', '#c9a4ff', '#ffe2a0', '#8ea3e6', '#b9e08a', '#f3b4a0'], suur = s => (s[0].toUpperCase() + s.slice(1)).replace(/\+/g, ' + ');
 function naita() {
   const [n, v, T] = R[on]; $('pealkiri').textContent = `${n}: ${nf(v)} daily doses`; $('alapealkiri').textContent = `That is how much of these medicines is used per 1,000 people every day, average for ${KUNI}.`;
-  $('info').innerHTML = `<h2>Most used active ingredients</h2>${faktid(T.map(([a, b]) => [esc(suur(a)), `${komaga(b)} daily doses`]))}<h2>All groups</h2><p class="mut">Daily doses per 1,000 people per day. Tap a row.</p>${tulbaread(R.map((r, i) => [r[1], r[0], nf(r[1]), i]), 'i', on)}`;
+  $('info').innerHTML = `<h2>Most used active ingredients</h2>${faktid(T.map(([a, b]) => [esc(suur(a)), `${komaga(b)} daily doses`]))}<h2>Groups on this page</h2><p class="mut">Daily doses per 1,000 people per day. Tap a row.</p>${tulbaread(R.map((r, i) => [r[1], r[0], nf(r[1]), i]), 'i', on)}`;
   L?.nimi(`Medicine cabinet: ${R.map(r => `${r[0]} ${nf(r[1])}`).join(', ')}`); L?.uuesti();
 }
 function kohad() { const r = vaba(), w = Math.min(r.w, r.h * 1.25), h = Math.min(r.h, w * .86), x0 = r.x + (r.w - w) / 2, y0 = r.y + (r.h - h) / 2; return { x0, y0, w, h, L: R.map((q, i) => ({ q, i, x: x0 + w * (.05 + .9 * (i % 4 + .5) / 4), y: y0 + h * (.055 + .89 * ((i >> 2) + 1) / 3) - h * .022, cw: w * .9 / 4, ch: h * .89 / 3 })) }; }

@@ -31,7 +31,7 @@ LEHED = [
     ('aike', 'Äike'),
     ('synnipaev', 'Sünnipäeva ilm'),
     ('joulud', 'Valged jõulud'),
-    ('meri', 'Keera merd'),
+    ('meri', 'Meretase'),
     ('vihmapiisk', 'Vihmapiisa tee'),
     ('matk', 'Matkarajad'),
     ('laevad', 'Laevad'),
@@ -67,36 +67,95 @@ LEHED = [
     ('vigastused', 'Kodused õnnetused'),
     ('ravimid', 'Ravimikapp'),
     ('puugid', 'Puugihaigused'),
+    ('apteegid', 'Lähim apteek'),
+    ('ohk', 'Õhk, mida hingad'),
+    ('tolm', 'Õietolm'),
+    ('nakkus', 'Nakkushaigused'),
+    ('opid', 'Operatsioonid'),
+    ('arstid', 'Kes sind ravivad'),
+    ('emad', 'Emaks saamine'),
+    ('uni', 'Kooliõpilaste uni'),
+    ('suits', 'Suitsetamine'),
+    ('helkur', 'Helkur pimedas'),
+    ('vaktsiin', 'Vaktsineerimine'),
+    ('imikud', 'Esimene sünnipäev'),
+    ('lastevahk', 'Laste vähk'),
+    ('lahjendus', 'Homöopaatia'),
+    ('autism', 'Vaktsiin ja autism'),
+    ('hinnad', 'Hinnad'),
+    ('riigiraha', 'Riigi raha'),
+    ('ametid', 'Ametite palgad'),
+    ('kodulaen', 'Kodulaen'),
+    ('kytus', 'Kütuse hind'),
+    ('maksud', 'Maksumaksjad'),
+    ('onnetused', 'Liiklusõnnetused'),
+    ('autod', 'Autod'),
+    ('maanteed', 'Maanteede pulss'),
+    ('kiirus', 'Kiirus'),
+    ('lennud', 'Lennud'),
+    ('tahed', 'Tähistaevas'),
+    ('triibud', 'Soojad triibud'),
+    ('ookylm', 'Viimane öökülm'),
+    ('tuul', 'Tuul'),
+    ('jarved', 'Järvede sügavus'),
+    ('mets', 'Metsa vanus'),
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
-    'kodu': 'vanad majad palgakodu tulevik bussiga koolitee', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
-    'tulevik': 'kodu majad hanked koolitee vaade vanad', 'majad': 'kodu vanad paike parand kula vanapilt',
+    'kodu': 'vanad majad palgakodu tulevik bussiga kodulaen', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
+    'tulevik': 'kodu majad hanked koolitee vaade vanad', 'majad': 'kodu vanad paike parand kula kodulaen',
     'paike': 'kodu majad vaade oo tulevik elekter', 'fotod': 'vanad vanapilt kosmos maapind kodu muistne',
-    'maasees': 'maapind vesi varinad kodu muistne vaade', 'maapind': 'maasees vaade matk muistne fotod vihmapiisk',
-    'vaade': 'maapind tuletornid matk paike oo kodu', 'koolitee': 'kodu tulevik eksam loomad laadimine bussiga',
-    'loomad': 'linnud matk koolitee saared eksam kodu', 'vesi': 'suplus maasees kodu vihmapiisk meri linnud',
-    'kula': 'kohanimed nimed moisad muistne ajaleht parand', 'virmalised': 'oo kosmos aike synnipaev paike joulud',
-    'kosmos': 'virmalised fotod oo aike laevad saared', 'oo': 'virmalised kosmos paike vaade linnud matk',
-    'aike': 'synnipaev virmalised varinad kosmos joulud meri', 'synnipaev': 'joulud ajaleht nimed aike virmalised vanapilt',
-    'meri': 'laevad suplus saared vrakid tuletornid aike', 'matk': 'loomad linnud muistne moisad suplus maapind',
-    'laevad': 'meri vrakid tuletornid saared kosmos oopaev', 'linnud': 'loomad matk saared oo laevad suplus',
-    'suplus': 'vesi meri saared matk laevad vihmapiisk', 'saared': 'tuletornid meri laevad vrakid suplus linnud',
-    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'rahvastik': 'palgakodu kodu nimed majad tulevik oopaev', 'palgakodu': 'rahvastik kodu majad tulevik elekter koolitee', 'laadimine': 'elekter eksam bussiga koolitee kodu matk',
-    'elekter': 'laadimine palgakodu paike aike vesi hanked', 'eksam': 'laadimine koolitee loomad hanked elekter kodu',
-    'hanked': 'tulevik elekter eksam laadimine rahvastik palgakodu', 'muistne': 'parand moisad kula vabadussoda maapind matk',
-    'moisad': 'parand kula muistne vanapilt kohanimed nimed', 'raudteed': 'vanad vanapilt vabadussoda moisad oopaev kula',
+    'maasees': 'maapind vesi varinad kodu muistne vaade', 'maapind': 'maasees vaade matk muistne fotod jarved',
+    'vaade': 'maapind tuletornid matk paike oo kodu', 'koolitee': 'kodu tulevik eksam loomad onnetused bussiga',
+    'loomad': 'linnud matk koolitee saared mets kodu', 'vesi': 'suplus maasees kodu vihmapiisk meri jarved',
+    'kula': 'kohanimed nimed moisad muistne mets parand', 'virmalised': 'oo kosmos aike synnipaev paike tahed',
+    'kosmos': 'virmalised fotod oo tahed laevad saared', 'oo': 'virmalised kosmos paike vaade tahed matk',
+    'aike': 'synnipaev virmalised varinad tuul joulud meri', 'synnipaev': 'joulud ajaleht nimed aike virmalised triibud',
+    'meri': 'laevad suplus saared tuul tuletornid aike', 'matk': 'loomad linnud muistne moisad mets maapind',
+    'laevad': 'meri vrakid tuletornid saared lennud oopaev', 'linnud': 'loomad matk saared oo mets suplus',
+    'suplus': 'vesi meri saared matk jarved vihmapiisk', 'saared': 'tuletornid meri laevad vrakid suplus maapind',
+    'parand': 'moisad muistne kula majad tuletornid vabadussoda', 'rahvastik': 'palgakodu kodu nimed ametid riigiraha oopaev', 'palgakodu': 'rahvastik kodu majad tulevik kodulaen ametid', 'laadimine': 'elekter eksam bussiga koolitee autod kytus',
+    'elekter': 'laadimine palgakodu paike hinnad kytus hanked', 'eksam': 'laadimine koolitee loomad onnetused kiirus kodu',
+    'hanked': 'tulevik elekter maksud riigiraha rahvastik palgakodu', 'muistne': 'parand moisad kula vabadussoda maapind matk',
+    'moisad': 'parand kula muistne vanapilt kohanimed nimed', 'raudteed': 'vanad vanapilt vabadussoda moisad oopaev maanteed',
     'vabadussoda': 'ajaleht raudteed vrakid muistne parand nimed', 'vrakid': 'tuletornid laevad meri vabadussoda saared varinad',
     'tuletornid': 'vrakid saared laevad meri vaade parand', 'varinad': 'maasees maapind aike ajaleht vrakid synnipaev',
     'vanapilt': 'vanad fotod ajaleht majad raudteed moisad', 'nimed': 'kula kohanimed synnipaev ajaleht rahvastik moisad',
-    'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad', 'vihmapiisk': 'vesi suplus meri maapind matk kodu',
-    'bussiga': 'oopaev kodu koolitee laadimine matk palgakodu', 'joulud': 'synnipaev aike virmalised kosmos matk paike',
-    'emo': 'veri synnitus vigastused bussiga kodu gripp', 'veri': 'emo ravimid soeluuring gripp eluiga synnitus',
-    'gripp': 'ravimid puugid veri emo soeluuring vigastused', 'soeluuring': 'eluiga veri ravimid gripp emo synnikaal',
-    'eluiga': 'soeluuring synnikaal ravimid nimed rahvastik synnipaev', 'synnitus': 'synnikaal emo nimed eluiga synnipaev rahvastik',
-    'synnikaal': 'synnitus synnipaev eluiga nimed soeluuring vigastused', 'vigastused': 'emo puugid ravimid loomad eluiga gripp',
-    'ravimid': 'eluiga gripp vigastused soeluuring veri puugid', 'puugid': 'loomad matk gripp vigastused emo ravimid',
-    'kohanimed': 'kula nimed moisad muistne vanad parand', 'oopaev': 'bussiga rahvastik laevad raudteed koolitee kosmos',
+    'ajaleht': 'synnipaev vanapilt nimed vabadussoda raudteed varinad', 'vihmapiisk': 'vesi suplus meri maapind jarved kodu',
+    'bussiga': 'oopaev kodu koolitee laadimine maanteed palgakodu', 'joulud': 'synnipaev aike virmalised ookylm triibud paike',
+    'emo': 'apteegid veri synnitus vigastused bussiga kodu', 'veri': 'emo opid ravimid soeluuring lastevahk eluiga',
+    'gripp': 'nakkus ravimid puugid vaktsiin emo soeluuring', 'soeluuring': 'eluiga opid veri ravimid lastevahk emo',
+    'eluiga': 'soeluuring suits emad ravimid rahvastik imikud', 'synnitus': 'emad synnikaal emo imikud eluiga synnipaev',
+    'synnikaal': 'synnitus emad synnipaev eluiga imikud soeluuring', 'vigastused': 'emo helkur puugid ravimid opid loomad',
+    'ravimid': 'apteegid eluiga gripp lahjendus opid puugid', 'puugid': 'loomad matk nakkus vaktsiin vigastused tolm',
+    'apteegid': 'emo ravimid gripp bussiga veri lahjendus', 'ohk': 'tolm suits nakkus elekter kodu emo',
+    'tolm': 'ohk apteegid linnud matk ravimid loomad', 'helkur': 'vigastused koolitee paike loomad onnetused emo',
+    'suits': 'ohk eluiga soeluuring ravimid uni helkur', 'uni': 'koolitee suits helkur oopaev autism emad',
+    'opid': 'arstid emo soeluuring ravimid lastevahk apteegid', 'arstid': 'opid emo apteegid synnitus autism eluiga',
+    'nakkus': 'gripp puugid apteegid vaktsiin ravimid arstid', 'emad': 'synnitus synnikaal nimed uni imikud rahvastik',
+    'kohanimed': 'kula nimed moisad muistne vanad parand', 'oopaev': 'bussiga rahvastik laevad raudteed maanteed lennud',
+    'vaktsiin': 'nakkus autism gripp imikud eluiga puugid',
+    'imikud': 'emad synnitus synnikaal eluiga vaktsiin lastevahk',
+    'lastevahk': 'soeluuring eluiga arstid imikud opid vaktsiin',
+    'lahjendus': 'ravimid apteegid vaktsiin autism arstid gripp',
+    'autism': 'vaktsiin nakkus gripp lastevahk imikud arstid',
+    'hinnad': 'kytus ametid kodulaen riigiraha elekter palgakodu',
+    'riigiraha': 'maksud hanked ametid hinnad emo rahvastik',
+    'ametid': 'palgakodu hinnad kodulaen arstid maksud riigiraha',
+    'kodulaen': 'palgakodu hinnad ametid kodu kytus majad',
+    'kytus': 'hinnad laadimine elekter kodulaen bussiga ametid',
+    'maksud': 'riigiraha hanked ametid palgakodu hinnad kytus',
+    'onnetused': 'kiirus maanteed koolitee eksam helkur kodu',
+    'autod': 'laadimine eksam kiirus maanteed elekter onnetused',
+    'maanteed': 'kiirus onnetused oopaev bussiga autod koolitee',
+    'kiirus': 'maanteed onnetused autod eksam helkur oopaev',
+    'lennud': 'laevad bussiga oopaev kosmos meri rahvastik',
+    'tahed': 'virmalised kosmos oo aike oopaev tuul',
+    'triibud': 'synnipaev joulud ookylm tuul aike virmalised',
+    'ookylm': 'triibud joulud tuul puugid tolm aike',
+    'tuul': 'triibud ookylm aike meri ohk vrakid',
+    'jarved': 'vesi suplus meri saared mets loomad',
+    'mets': 'loomad linnud parand jarved puugid ookylm',
 }.items()}
 LEHED = [(k, n, IKOONID[k]) for k, n in LEHED]
 KORD = {k: (k, n, p) for k, n, p in LEHED}
@@ -120,15 +179,30 @@ if s != vana:
     open(tee, 'w', encoding='utf-8').write(s)
     print('uuendatud esilehe ikoonid')
 
+# Pikad sõnad võivad kitsas telefonis poolituda; inglise vaste on sõnastikus sama kujuga
+POOLITUS = {n: n.replace(a, a + '&shy;') for n, a in (('Nakkushaigused', 'Nakkus'), ('Sünnitushaiglad', 'Sünnitus'), ('Puugihaigused', 'Puugi'), ('Operatsioonid', 'Operat'), ('Kooliõpilaste uni', 'Kooli'), ('Vabadussõda', 'Vabadus'), ('Liiklusõnnetused', 'Liiklus'), ('Vaktsineerimine', 'Vaktsi'), ('Maksumaksjad', 'Maksu'))}
 KEEL = '<a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>'
+# Otsinguriba algus: nool ja teema märk on üks suur nupp, mis viib tagasi selle teema juurde, kus leht esilehel on
+TAGASI = {}
+for t, varv, mark, nimi, sisu in re.findall(r'<section class="ryhm teema" id="(\w+)"[^>]*style="--v:(#\w+)".*?<i data-m="\w+">(.*?)</i><h2[^>]*>([^<]*)</h2>(.*?)</section>', s, re.S):
+    for k in re.findall(r'<a href="(\w+)/"', sisu):
+        TAGASI[k] = f'<a class="teemale" href="../#{t}" style="--v:{varv}" aria-label="Tagasi teema juurde: {nimi}" title="Tagasi teema juurde: {nimi}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><i>{mark}</i></a>'
+assert set(TAGASI) == set(KORD), f'lehel puudub teema: {set(KORD) ^ set(TAGASI)}'
+KODUMARK = '<a href="/" class="kodumark"><img src="/favicon.svg" alt="" width="26" height="26"><b>rebane<i>.tech</i></b></a>'  # rebane iga lehe lõpus viib avalehele
 for k, nimi, _ in LEHED:
     tee = os.path.join(SIIN, k, 'index.html')
     if not os.path.exists(tee):
         print('puudub', k)
         continue
     s = vana = open(tee, encoding='utf-8').read()
-    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{n}</a>' for a, n, p in (KORD[x] for x in SEOTUD[k])) + KOIK
+    teised = ''.join(f'<a href="../{a}/" class="{a}"><i>{svg(p)}</i>{POOLITUS.get(n, n)}</a>' for a, n, p in (KORD[x] for x in SEOTUD[k])) + KOIK
     s = re.sub(r'(<nav class="teised"[^>]*><h2>[^<]*</h2><div>).*?(</div>)', lambda m: m[1] + teised + m[2], s, flags=re.S)
+    if 'class="kodumark"' not in s:
+        s, n = re.subn(r'(<nav class="teised"[^>]*>.*?</div>)(</nav>)', lambda m: m[1] + KODUMARK + m[2], s, flags=re.S)
+        assert n == 1, f'rebane puudub: {k}'
+    s, n = re.subn(r'(<div class="otsi klaas[^>]*>)<a .*?</a>', lambda m: m[1] + TAGASI[k], s, count=1, flags=re.S)
+    assert n, f'otsinguriba puudub: {k}'
+    s = re.sub(r'<a class="reb" href="/".*?</a>', '', s, flags=re.S)
     s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
     if s != vana:
         open(tee, 'w', encoding='utf-8').write(s)
@@ -144,6 +218,15 @@ if s != vana:
     open(tee, 'w', encoding='utf-8').write(s)
     print('uuendatud kaart.js märgid', len(nupud))
 
+# Kodu ümbruse teemad: samad kahetoonilised ikoonid mis esilehel
+tee = os.path.join(SIIN, 'kodu/leht.js')
+s = vana = open(tee, encoding='utf-8').read()
+JAOD = {'ulevaade': 'koik', 'maja': 'majad', 'transport': 'bussiga', 'poed': 'pood', 'lapsed': 'laps', 'teenused': 'teenused', 'vaba': 'sport', 'turva': 'lukk', 'tulevik': 'tulevik'}
+s = re.sub(r'^const JAOMARK = .*$', lambda m: 'const JAOMARK = { ' + ', '.join(f"{k}: '{(IKOONID | MUUD_IKOONID)[v]}'" for k, v in JAOD.items()) + ' };', s, flags=re.M)
+if s != vana:
+    open(tee, 'w', encoding='utf-8').write(s)
+    print('uuendatud kodu teemade märgid')
+
 # sitemap.xml: iga lehe viimase muutmise päev. Andmefailid ei loe, muidu muutuks kuupäev iga päev ka siis, kui leht on sama
 import datetime, subprocess
 JUUR = os.path.join(SIIN, '..')
@@ -158,10 +241,38 @@ def muudetud(tee):
 
 kaart = os.path.join(JUUR, 'sitemap.xml')
 s = vana = open(kaart, encoding='utf-8').read()
+s = re.sub(r' *<url><loc>https://rebane\.tech/([^<]*)</loc>.*?</url>\n', lambda m: m[0] if os.path.exists(os.path.join(JUUR, m[1], '' if m[1].endswith('.html') else 'index.html').rstrip('/')) else '', s)      # kustutatud lehed välja
+uued = [f'eestiavaandmed/{k}/{e}' for k in sorted(os.listdir(os.path.join(JUUR, 'eestiavaandmed'))) for e in ('', 'en.html') if os.path.exists(os.path.join(JUUR, 'eestiavaandmed', k, e or 'index.html')) and f'/eestiavaandmed/{k}/{e}</loc>' not in s]
+s = s.replace('</urlset>', ''.join(f'  <url><loc>https://rebane.tech/{u}</loc></url>\n' for u in uued) + '</urlset>')      # uued lehed sisse
 s = re.sub(r'<loc>https://rebane\.tech/([^<]*)</loc>(?:<lastmod>[^<]*</lastmod>)?', lambda m: m[0].split('</loc>')[0] + '</loc>' + (lambda k: f'<lastmod>{k}</lastmod>' if k else '')(muudetud(m[1])), s)
 if s != vana:
     open(kaart, 'w', encoding='utf-8').write(s)
     print('uuendatud sitemap.xml')
+
+# llms.txt: lehe lühike ülevaade tehisaru teenustele, pealkirjad ja kirjeldused tulevad lehtedelt endilt
+import html
+
+
+def ulevaade(tee):
+    t = open(os.path.join(JUUR, tee, 'index.html'), encoding='utf-8').read()
+    nimi, kirjeldus = (html.unescape(re.search(m, t)[1]).strip() for m in (r'<title>([^<]*)</title>', r'<meta name="description" content="([^"]*)"'))
+    return f"- [{nimi.split(' | ')[0]}](https://rebane.tech/{tee}): {kirjeldus}"
+
+
+muud = [t for t in re.findall(r'<loc>https://rebane\.tech/([^<]*)</loc>', open(kaart, encoding='utf-8').read()) if t and not t.endswith('en.html') and not t.startswith('eestiavaandmed/') and 'noindex' not in open(os.path.join(JUUR, t, 'index.html'), encoding='utf-8').read()]
+s = f"""# rebane.tech
+
+> Eesti avaandmed kaartidena ja lihtsas keeles: kirjuta aadress ja näed, mis selle ümber on. Lisaks mäng Taevaraud ja teised väikesed projektid. Lehe teeb August Rebane.
+
+Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaandmetest; allikas ja kuupäev on kirjas igal lehel. Sama leht inglise keeles on aadressil, mille lõpus on en.html.
+
+## Eesti avaandmed
+
+""" + '\n'.join([ulevaade('eestiavaandmed/'), *(ulevaade(f'eestiavaandmed/{k}/') for k, _, _ in LEHED)]) + '\n\n## Muu\n\n' + '\n'.join(ulevaade(t) for t in muud) + '\n'
+tee = os.path.join(JUUR, 'llms.txt')
+if not os.path.exists(tee) or open(tee, encoding='utf-8').read() != s:
+    open(tee, 'w', encoding='utf-8').write(s)
+    print('uuendatud llms.txt')
 
 # Halduse SEO graafikud: iga lehe märk samast nimekirjast
 MUUD = {'avaleht': '<path d="M4 4l5 4h6l5-4v9l-8 8-8-8z"/>', 'avaandmed': MUUD_IKOONID['koik'], 'taevaraud': '<path d="M12 2l2.600 6.600L21 9l-5 4.500L17.500 21 12 17l-5.500 4L8 13.500 3 9l6.400-.400z"/>', 'muu': '<path fill-rule="evenodd" d="M6 3h9l4 4v14H6zM9 11h7v2H9zm0 4h7v2H9z"/>'}

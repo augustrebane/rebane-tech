@@ -14,7 +14,7 @@ RUUT = 20000
 RYHMAD = [
     ('Sõda ja nõukogude aeg', r'sõjal|okupatsioon|metsaven|kaitselii|pelgupai|nl ajast'),
     ('Pärimus ja pühapaigad', r'pärimus|hiie-|hiied|ristipuu|kultuse|kalme|haua|hauad|kabeli|tsässon|surnuai|rituaal|ristimä|essütaja|linnuse|muinas|kivirist|kalmist|mälestuskivi|traditsioon|ajaloosündm|lokulaua'),
-    ('Mõisad', r'mõis|moonaka'),
+    ('Mõisate hooned ja pargid', r'mõis|moonaka'),
     ('Kool, kõrts ja pood', r'kool(?!me)|poed|vallamaj|kõrts|rahvamaj|seltsimaj|pritsi|laada|ravits|spordi|vaeste|köstri|kiige|ühistegev|posti'),
     ('Veskid ja töökojad', r'veski|ahjud|tööst|meierei|sepi|turba|karjäär|paemur|piirituse|tõrva|miili|põlevkivi|klaasik|käbi|kuivatid|magasi|elektri|laevae|kiviraid|raua-|vaigu|linaleo|jahi|määratlemata tootmis'),
     ('Teed, sillad ja piirid', r'tee(d|täh|raj)|jalgraja|sil(d|la)|raudtee|piirimär|geodeet|meremär|ülekäi|tulevalve|koolme|parve|lautri'),
@@ -55,15 +55,17 @@ JUTUSTAJA = re.compile('|'.join([
     rf'\s*\(\s*{N}[^()]*,\s*\d\d\b(?![.\d])[^()]*\)',                      # (A. Tamm, 74)
     rf'\s*\(\s*(?:{N}[-.,]*\s*){{1,3}}{S}[^(),;\d]{{0,40}}(?:\([^()]*)?\)',      # (A. Tamm)
     rf'\s*\(\s*{S}\s+{S}(?:[^(),;\d]{{0,30}}talust|,? \d\d a[^()]*|, endine[^()]*|\s*\([^()]*)?\)']))   # (Anne Tamm)
-TEATAJA = re.compile(rf'\s*(?:Teataja\w*|Info(?:rmant)?|Andmed|Jutustaja\w*|Rääki(?:s|nud))\s*:?\s+(?:andis\s+)?(?:(?:{N}\.\s*)+{S}|{S}\s+{S})(?:,\s*\d+)?\.?')
+TEATAJA = re.compile(rf'\s*(?:Teataja\w*(?: ja foto)?|Foto:?|Info(?:rmant)?|Andmed|Jutustaja\w*|Rääki(?:s|nud))\s*:?\s+(?:andis\s+)?(?:(?:{N}\.\s*)+{S}|{S}\s+{S})(?:,\s*\d+)?\.?')
+KAARDISTAJA = re.compile(rf'\b(Kaardista|Avasta)(?:nud|tud)\s+(?:{N}\.\s*)+{S}(?:\s+ja\s+(?:{N}\.\s*)+{S})*(?:\s+poolt)?')      # „Kaardistanud A. Tamm 2025.“ → „Kaardistatud 2025.“
 MARK = re.compile(r'\+?\d{7,8}\b(?=.*tel)|[\w.]+@[\w.]+|tel(?:efon)?\.?:?\s*\+?[\d ]{6,}', re.I)
 
 
 def puhas(s):
-    s = re.sub(r'\s+', ' ', (s or '').replace('_x000D_', ' ')).strip()
-    s = MARK.sub('', TEATAJA.sub('', JUTUSTAJA.sub('', s)))
+    s = re.sub(r'\s+', ' ', (s or '').replace('_x000D_', ' ')).strip(); suur = s[:1].isupper()
+    s = MARK.sub('', TEATAJA.sub('', JUTUSTAJA.sub('', KAARDISTAJA.sub(r'\1tud', s))))
     s = re.sub(r'\s+([.,;])', r'\1', s).replace('..', '.').strip(' ;,')
-    return s if re.search(r'\w{2}', s) else ''
+    s = s[:1].upper() + s[1:] if suur else s
+    return s if re.search(r'\w{2}', s) and not re.fullmatch(r'(?i)vt\.? ?(foto|pilt)\w*\.?', s) else ''      # „Vt. foto“: fotot meil ei ole
 
 
 def nimeks(s):

@@ -1,12 +1,12 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Puukborrelioos ja puukentsefaliit: juhud aastate ja maakondade kaupa. Fail puugid.json tuleb nakkushaiguste registrist (Tervise Arengu Instituut; tooriistad/avaandmed/tervishoid.py)
 let m, D, haigus = 'b', siin = -1, kihid, KESK, ALGUS, KUNI, kirjuta = () => {};
-const NIMI = { b: ['Lyme disease', 'Lyme disease', 'It is treated with antibiotics. The first sign is often a red patch on the skin that keeps growing.'], e: ['Encephalitis', 'tick-borne encephalitis', 'A virus that can cause inflammation of the brain. There is a vaccine against it.'] }, VARV = ['#dfeab8', '#f0c768', '#e0732f', '#a3252f'];
+const NIMI = { b: ['Lyme disease', 'Lyme disease', 'It is treated with antibiotics. The first sign is often a red patch on the skin that keeps growing.'], e: ['Encephalitis', 'tick-borne encephalitis', 'A viral disease that can cause inflammation of the brain. There is a vaccine against it.'] }, VARV = ['#dfeab8', '#f0c768', '#e0732f', '#a3252f'];
 const arv = v => v < 100 ? komaga(v) : nf(v);
 function naita(raami) {
   const [riik, V] = D[haigus], n = riik.at(-1), L = MKD.mk.map((k, i) => [V[i], MAAKOND[k], arv(V[i]), i]).sort((a, b) => b[0] - a[0]), mx = Math.max(...riik);
-  $('pealkiri').textContent = siin >= 0 ? `${MAAKOND[MKD.mk[siin]]}: ${arv(V[siin])} in 100,000 people fell ill each year` : 'Where do ticks make people ill?';
-  $('alapealkiri').textContent = siin >= 0 ? `This is the average for ${NIMI[haigus][1]} in ${KESK[0]}–${KESK[1]}.` : `In ${KUNI}, ${nf(n)} people in Estonia fell ill with ${NIMI[haigus][1]}. The highest year was ${ALGUS + riik.indexOf(mx)}.`;
+  $('pealkiri').textContent = siin >= 0 ? `${MAAKOND[MKD.mk[siin]]}: ${arv(V[siin])} in 100,000 people fell ill each year` : 'Where do people fall ill from ticks?';
+  $('alapealkiri').textContent = siin >= 0 ? `This is the average for ${NIMI[haigus][1]} in ${KESK[0]}–${KESK[1]}.` : `In ${KUNI}, ${nf(n)} people in Estonia fell ill with ${NIMI[haigus][1]}. The highest year since ${ALGUS} was ${ALGUS + riik.indexOf(mx)}.`;
   $('info').innerHTML = `${siin >= 0 ? tagasiNool('All of Estonia') : ''}<h2>Pick a disease</h2><div class="kiibid" role="group" aria-label="Disease">${Object.keys(NIMI).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === haigus}">${NIMI[k][0]}</button>`).join('')}</div><p>${NIMI[haigus][2]}</p><h2>Cases in Estonia per year</h2><div id="graafik"></div><h2>Counties</h2><p class="mut">People in 100,000 who fell ill in a year, average for ${KESK[0]}–${KESK[1]}.</p>${tulbaread(L, 'i', siin)}`;
   aastagraaf($('graafik'), { algus: ALGUS, V: riik, nimi: 'Cases in Estonia per year', loe: v => `${nf(v)} people` });
   if (kihid) { const b = Math.max(...V); kihid.varv(V.map(v => [aste(VARV, Math.sqrt(v / b)), arv(v)])); kihid.on(siin); if (raami) { const [x, y] = siin >= 0 ? mkKoht(siin) : []; if (siin >= 0) mahutaKohad(m, [[x - 75000, y - 55000], [x + 75000, y + 55000]], { maxZoom: 8 }); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); } }
