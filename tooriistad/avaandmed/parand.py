@@ -59,12 +59,70 @@ TEATAJA = re.compile(rf'\s*(?:Teataja\w*(?: ja foto)?|Foto:?|Info(?:rmant)?|Andm
 KAARDISTAJA = re.compile(rf'\b(Kaardista|Avasta)(?:nud|tud)\s+(?:{N}\.\s*)+{S}(?:\s+ja\s+(?:{N}\.\s*)+{S})*(?:\s+poolt)?')      # „Kaardistanud A. Tamm 2025.“ → „Kaardistatud 2025.“
 MARK = re.compile(r'\+?\d{7,8}\b(?=.*tel)|[\w.]+@[\w.]+|tel(?:efon)?\.?:?\s*\+?[\d ]{6,}', re.I)
 
+# Eraisikute nimed lugudest välja: jutustajad, praegused omanikud ja elanikud. Ajaloolised inimesed, talunimed ja raamatuviited jäävad.
+EESNIMI = '|'.join(sorted((
+    'Aadu Aare Aarne Adeele Ago Agu Ahto Aigar Aili Aimar Ain Aino Aita Aivar Aive Albert Aleks Aleksander Aleksandr Alfons Alfred Aliide Allan Alma Andero '
+    'Ando Andrei Andres Andrus Anna Anne Anneli Anni Annika Anti Anton Ants Anu Ardi Ardo Are Arne Arno Arnold Aron Arteemia Artur Arved Arvi Arvo Asta Astrid '
+    'August Aune Aure Ave Boris Eda Edgar Eduard Edvin Eerik Eero Eevald Eevi Eha Einar Eino Ell Ella Ellen Elli Elmar Elmo Elna Elsa Elvi Elvira Emil '
+    'Emilie Emma Endel Endla Enn Enno Eno Epp Erich Erik Erika Erki Ermi Erna Ernst Esta Ester Eva Evald Eve Evi Feliks Ferdinand Georg Gunnar Gustav Hando '
+    'Hannes Hans Harald Hardi Harri Harry Heiki Heino Heldur Helga Helgi Heli Helju Helle Helmi Helmut Helve Hendrik Henn Herbert Herman Hermann Hilda '
+    'Hilda-Elfriede Hilja Hillar Hugo Ida Igor Ilmar Ilme Ilse Imbi Indrek Inge Inger Irja Ivan Ivar Ivo Jaak Jaan Jaanus Jakob Janek Jevgeni Joel Johan '
+    'Johannes Johhanes Joosep Juhan Juku Julius Juta Jüri Kaarel Kai Kaido Kaie Kaja Kalev Kaljo Kalju Kalle Karin Karl Katrin Kersti Koidu Koidula Koit '
+    'Konstantin Kristi Kristiina Kristjan Kusta Kustas Külli Ladina Laine Lauri Lea Leena Lehte Leida Leili Lembi Lembit Lembitu Leo Leonhard Liidia Liina '
+    'Liis Liisa Liivi Linda Loreida Lui Luise Lydia Madis Maie Maimu Maire Mait Malle Manivald Mare Maret Margus Maria Marie Marika Mart Marta Martin Mati '
+    'Mattus Meeli Meelis Meeta Meinhard Merike Mihhail Mihkel Milli Milvi Miralda Moonika Märt Nikolai Olev Olga Oskar Osvald Ott Otto Paul Paula Peedu '
+    'Peep Peeter Peter Priit Raigo Raimond Rain Raivo Raul Reet Rein Richard Riho Riina Robert Roland Roman Rudolf Ruuben Saima Salme Sander Sergei Siim '
+    'Silvi Silvia Sirje Sulev Sven Taavi Taimi Tamara Tanel Tarmo Tauno Tea Teet Terje Theodor Tiina Tiit Tiiu Toivo Toomas Triin Tõnis Tõnu Ulvi Uno Urmas '
+    'Ursula Urve Uudo Vaike Vaino Valdeko Valdur Valentin Valentina Valeri Valter Vambola Vassili Veera Veljo Vello Vera Verner Verneri Viive Viivi Viktor '
+    'Ville Villem Villo Villu Vilma Virve Vladimir Voldemar Väino Õie Üllar Ülle Ülo ').split(), key=len, reverse=True))
+ISIK = rf'(?:(?:{N}\.\s*){{1,3}}{S}|(?:[A-ZÕÄÖÜ][a-zõäöü]+-)?(?:{EESNIMI})(?:\s+(?:{N}\.|{EESNIMI}))?\s+{S})'
+SULG = r'(?:\s*\((?:[^()]*\bt(?:alu)?\b\.?|s(?:ünd\w*)?\.?\s*\d{4}|\d{4}|\d\d|[^()\d]{0,25}, \d\d)\))'
+ROLL = r'elanik(?:u)?|vanem(?:a)?|kalur(?:i)?|metsavah(?:t|i)|metsaülem(?:a)?|perenai(?:ne|se)|perepoeg|perepoja|peremehe|peremees|juhi|juht|vanaonu|ema|isa|vanaema|vanaisa|sepa|sepp|tädi|omanik(?:u)?|lendur|töötaja|direktor(?:i)?'
+MOEL = r'(?:sõnul|sõnade järgi|sõnade kohaselt|mälestus(?:te|tel)\w*(?: järgi| põhjal| kohaselt)?|mäletami(?:se|st)\w*(?: järgi| mööda| pidi)?|jutu järgi|jutu põhjal|jutustuse järgi|märkmete järgi|teatel|väitel)'
+UTLEB = r'(?:on |olla |olevat )?(?:rääki(?:s|nud|sid)|räägi(?:b|vad)|jutusta(?:s|b|nud|sid)|mäleta(?:b|s|vad|sid|nud)|teab|näita(?:s|sid|nud)|meenuta(?:b|s))\b'
+SULUD = [re.compile(m) for m in (
+    rf'\s*\(\s*(?:{ISIK}(?:\s*[;,]\s*{ISIK})*)[.,]?\s*(?:\d\d)?\s*\)',      # (A. Tamm; B. Kask), (A. Tamm. 82)
+    rf'\s*\(\s*{S}\s+{S},?\s*(?:s\.|sünd\w*\.?)\s*\d{{4}}[^()]*\)',      # (Anne Tamm, sündinud 1931; Metsa talu)
+    rf'\s*\(\s*{N}\.\s*{S},?\s*(?:s\.|sünd\w*\.?)\s*\d{{4}}[^()]*\)',
+    rf'\s*\(\s*(?:[Kk]ülavanem|[Pp]eremees|[Pp]erenaine|[Ee]lanik)\s+{ISIK}[^()]*\)')]
+VALDAJA = re.compile(rf'(?<=\.)\s*(?:Rajaja ja |Proovitüki )?[Aa]ndmete valdaja:?\s+{ISIK}\.|,?\s*[Aa]ndmete valdaja:?\s+{ISIK}')
+VIIDE = re.compile(rf'\s*;?\s*<\s[^<]*?(?:<[^<]*?)*?\(\d{{4}}\)[.,]?|\s*;?\s*<\s[^<().]{{0,60}}?(?:{N}\.\s*)+{S}')      # arhiivi viites jääb number, koguja ja rääkija jäävad ära
+SAMM = [(re.compile(m), a) for m, a in (
+    (rf'\b((?:rääki|näita|jutusta|mäleta)(?:sid|s|vad))\s+{ISIK}{SULG}?(?:\s*(?:,|ja)\s+{ISIK}{SULG}?)+', r'\1 kohalikud elanikud'),
+    (rf'(?<![\w-]){ISIK}(?=\s+kuuldud\b)', 'teiselt elanikult'),
+    (rf'\b({UTLEB})\s+{ISIK}\s+(?=(?:vana)?(?:ema|isa)\b)', r'\1 kohaliku elaniku '),
+    (rf'((?i:\w*(?:{ROLL})))\s+{ISIK}{SULG}?(?=\s+(?:{MOEL}|{UTLEB}|elab\b))', r'\1'),
+    (rf'(^|[.!?:]\s+){ISIK}{SULG}?(?=\s+{MOEL})', r'\1Kohaliku elaniku'),
+    (rf'(?<![\w-]){ISIK}{SULG}?(?=\s+{MOEL})', 'kohaliku elaniku'),
+    (rf'(^|[.!?:]\s+){ISIK}{SULG}(?=\s+(?:andmetel|järgi))', r'\1Kohaliku elaniku'),
+    (rf'(^|[.!?:]\s+){ISIK}{SULG}?(?=\s+{UTLEB})', r'\1Kohalik elanik'),
+    (rf'(?<![\w-]){ISIK}{SULG}?(?=\s+{UTLEB})', 'kohalik elanik'),
+    (rf'\b((?:{UTLEB})(?:\s+rääkida)?)\s+{ISIK}{SULG}?(?![\w-])', r'\1 kohalik elanik'),
+    (rf'\b((?i:praegu\w*|nüüdne|nüüdse|tänane)\s+(?:maa)?(?:{ROLL}))\s+(?:on\s+)?{ISIK}{SULG}?(?=[\s.,;]|$)', r'\1'))]
+ELAB = re.compile(rf'(?=.*{ISIK}\s*\(s(?:ünd\w*)?\.?\s*19[3-9]\d\)\s+sünni)|(?=.*(?:\b[Pp]raegu\b|\bsiiani\b|\b19[5-9]\d|\b20\d\d|\bkes\b).*)(?=.*\bela(?:b|vad)\b)(?=.*(?:{ISIK}|{S} ja {ISIK}))')
+LAUSE = re.compile(rf'(?<=[a-zõäöüšž\d)”"“]{{2}}[.!?])\s+(?={N}|„|")|(?<=[a-zõäöüšž]{{4}}\.)\s+(?=\d)')
+
+
+def isikud(s):
+    a = s
+    for m in SULUD:
+        s = m.sub('', re.sub(rf'(?<=\.){m.pattern}\.', '', s))
+    s = VIIDE.sub('', VALDAJA.sub('', s))
+    for m, u in SAMM:
+        s = m.sub(u, s)
+    s = ' '.join(l for l in LAUSE.split(s) if not ELAB.match(l))
+    if s == a:
+        return s
+    s = re.sub(r'\s+([.,;](?!\.))', r'\1', re.sub(r'\s+', ' ', s)).strip(' ;,')
+    return s[:1].upper() + s[1:] if a[:1].isupper() else s
+
 
 def puhas(s):
     s = re.sub(r'\s+', ' ', (s or '').replace('_x000D_', ' ')).strip(); suur = s[:1].isupper()
     s = MARK.sub('', TEATAJA.sub('', JUTUSTAJA.sub('', KAARDISTAJA.sub(r'\1tud', s))))
     s = re.sub(r'\s+([.,;])', r'\1', s).replace('..', '.').strip(' ;,')
     s = s[:1].upper() + s[1:] if suur else s
+    s = isikud(s)
     return s if re.search(r'\w{2}', s) and not re.fullmatch(r'(?i)vt\.? ?(foto|pilt)\w*\.?', s) else ''      # „Vt. foto“: fotot meil ei ole
 
 
