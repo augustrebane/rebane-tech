@@ -101,7 +101,7 @@ export const ERANDID = {
     ["`${kunas(b) === 'täna' ? 'Täna' : 'Homme'} ${osaPaevast(b)} maksab elekter ${palju} rohkem${kohe ? '' : ' kui siis'}.`", "`Electricity costs ${palju} more ${kunas(b) === 'today' ? 'this' : 'tomorrow'} ${osaPaevast(b)}${kohe ? '' : ' than at that hour'}.`"],
     ["=== Hind.tana() ? 'täna' : 'homme'", "=== Hind.tana() ? 'today' : 'tomorrow'"],
     ["`Homme on päev ${m} ${m === 1 ? 'minut' : 'minutit'} ${d > 0 ? 'pikem' : 'lühem'}`", "`Tomorrow is ${m} ${m === 1 ? 'minute' : 'minutes'} ${d > 0 ? 'longer' : 'shorter'}`"],
-    ["`Elekter maksab praegu ${senti(r[1])} senti`", "`Electricity now costs ${senti(r[1])} cents`"], ["`, 30 päeva keskmine on ${senti(kuu)} senti`", "`, 30-day average ${senti(kuu)} cents`"],
+    ["`Praegu ${senti(r[1])} senti`", "`Now ${senti(r[1])} cents`"], [">Elektri hind, senti/kWh<", ">Electricity price, cents/kWh<"], ["`30 päeva keskmine on ${senti(kuu)} senti`", "`30-day average is ${senti(kuu)} cents`"],
     ["`${senti(nyyd[1])} senti`", "`${senti(nyyd[1])} cents`"], ["`${senti(o[q].h)} senti`", "`${senti(o[q].h)} cents`"],
     ["`kell ${a}–${b}` : `kell ${a} paiku`", "`${a}–${b}` : `around ${a}`"],
   ],
