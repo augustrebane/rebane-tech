@@ -138,7 +138,24 @@ async function looKaart(keskel, suum, asukoht, oo) {
     k.firstChild.addEventListener('click', () => leiaMind());
     m.addControl({ onAdd: () => k, onRemove: () => k.remove() }, 'top-right');
   }
-  await new Promise(r => m.once('style.load', r)); viited(m); return m;
+  await new Promise(r => m.once('style.load', r)); viited(m); if (leht) paneeliga(m); return m;
+}
+/** Telefonis liigub kaart koos paneeliga nagu joonistatud piltidel: vaba osa keskkoht jääb keskele ja kaart kahaneb või kasvab vastavalt ruumile.
+ * Vaade arvutatakse alati samast alusest (viimane vaade, mille valis inimene või leht), nii et paneeli tagasi tõmmates on kaart täpselt endine. Lehed saavad liikumise lõppu teada ühe korra ja täies kõrguses paneeli puhul üldse mitte. */
+function paneeliga(m) {
+  const otsi = document.querySelector('.otsi'), fire = m.fire, MIN = 120; let alus = null, oma = false, aeg = 0, korgus = leht.offsetHeight; if (!otsi) return;
+  m.fire = function (e, ...q) { return oma && /^(move|zoom)(start|end)$/.test(e.type || e) ? this : fire.call(this, e, ...q); };
+  const ruum = ylemine => { const y = otsi.getBoundingClientRect().bottom, h = Math.max(MIN, ylemine - y); return { h, kesk: y + h / 2 }; };
+  const jata = () => { alus = null; if (lai.matches) return; const h = parseFloat(document.documentElement.style.getPropertyValue('--h')) || leht.offsetHeight, C = m.getCenter(); alus = { ...ruum(leht.getBoundingClientRect().bottom - Math.min(h, innerHeight * .55)), z: m.getZoom(), C: maplibregl.MercatorCoordinate.fromLngLat(C) }; }; // leht ise arvestab kaarti sättides (varu) kuni 55% kõrgust paneeli
+  const sea = () => {
+    if (lai.matches || !alus || m.isMoving()) return; const W = innerWidth, H = m.getContainer().clientHeight, u = ruum(leht.getBoundingClientRect().top), log = v => Math.log2(v), kogu = v => log(Math.min(W, v * 1.3));
+    const z = Math.min(m.getMaxZoom(), Math.max(m.getMinZoom(), alus.z + (alus.z < 8 ? kogu(u.h) - kogu(alus.h) : Math.max(-.45, .5 * log(u.h / alus.h))))); // kogu Eesti vaade mahub laiusesse, seda suuremaks ei tee
+    // Maa kaugus kaardi keskkohast punktini, mis on ekraanil `o` pikslit kõrgemal (kallutatud kaardil perspektiiv)
+    const p = m.getPitch() * Math.PI / 180, b = m.getBearing() * Math.PI / 180, kesk = m.project(m.getCenter()).y, maa = (y, z) => { const o = kesk - y; return o / (Math.cos(p) - o / (1.5 * H) * Math.sin(p)) / (512 * 2 ** z); }, d = maa(alus.kesk, alus.z) - maa(u.kesk, z);
+    oma = true; try { m.jumpTo({ center: new maplibregl.MercatorCoordinate(alus.C.x + d * Math.sin(b), alus.C.y - d * Math.cos(b)).toLngLat(), zoom: z }); } finally { oma = false; }
+    clearTimeout(aeg); aeg = setTimeout(() => { if (leht.dataset.koht !== '2' && !m.isMoving()) { const A = alus; m.fire('moveend'); alus = A; } }, 180);
+  };
+  m.on('moveend', () => { if (!oma) jata(); }); jata(); new ResizeObserver(() => { const h = leht.offsetHeight; if (h === korgus) return; korgus = h; sea(); }).observe(leht);
 }
 /** Kaardi allikad tõmbuvad viie sekundi pärast või kaarti liigutades väikeseks nupuks. Nii lubab ka OpenStreetMapi juhis; päris ära neid peita ei tohi. */
 function viited(m) {
