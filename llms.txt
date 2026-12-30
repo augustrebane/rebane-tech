@@ -29,7 +29,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kui tihti on jõulud valged?](https://rebane.tech/eestiavaandmed/joulud/): Lumi 24. detsembril Eesti ilmajaamades alates 1991. aastast. Vaata, millal olid valged jõulud ja kui palju oli siis lund.
 - [Keera merd: mis jääb vee alla?](https://rebane.tech/eestiavaandmed/meri/): Tõsta või langeta mereveetaset. Vaata, mis jääb Eestis vee alla, kuhu saaks kuiva jalaga ja millal jõuaks vesi sinu koduni.
 - [Kuhu voolab sinu vihmapiisk?](https://rebane.tech/eestiavaandmed/vihmapiisk/): Vali koht Eestis ja vaata, mis ojadest ja jõgedest vihmapiisk merre jõuab ja mitu kilomeetrit see teel on.
-- [Matkarajad kaardil: kust saab kuiva jalaga?](https://rebane.tech/eestiavaandmed/matk/): Eesti matkarajad ühel kaardil: kus on kuiv, kus soine ja kus laudtee. Lisaks onnid, lõkkekohad ja vaatetornid.
+- [Matkarajad kaardil: kuhu matkama minna?](https://rebane.tech/eestiavaandmed/matk/): Eesti matkarajad ühel kaardil: kus on kuiv, kus soine ja kus laudtee. Lisaks onnid, lõkkekohad ja vaatetornid.
 - [Laevad kaardil: mis laev seal sõidab?](https://rebane.tech/eestiavaandmed/laevad/): Vaata, mis laevad praegu Eesti ümber sõidavad: nimi, kiirus, suund ja sihtkoht.
 - [Rändlinnud: millal linnud tagasi tulevad?](https://rebane.tech/eestiavaandmed/linnud/): Vali lind ja lohista aastat: kaart näitab, millal ta Eestisse jõuab ja kus teda sel ajal nähakse.
 - [Supluskohad: kas vesi on puhas?](https://rebane.tech/eestiavaandmed/suplus/): Üle 200 supluskoha Eestis: viimased veeproovid, vee temperatuur, tuul ja lähim rand sinu juures.
@@ -76,11 +76,11 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mitu haiget oli enne ja pärast vaktsiini?](https://rebane.tech/eestiavaandmed/vaktsiin/): Leetrid, mumps, difteeria, lastehalvatus ja läkaköha: vaata, mitu inimest haigestus Eestis aastas enne vaktsiini ja mitu haigestub nüüd.
 - [Mitu last saab aastaseks?](https://rebane.tech/eestiavaandmed/imikud/): 1924. aastal suri Eestis iga kümnes laps enne esimest sünnipäeva. Vaata, mitu last tuhandest sai aastaseks igal aastal sellest ajast alates.
 - [Mitu vähihaiget last jääb ellu?](https://rebane.tech/eestiavaandmed/lastevahk/): 1970. aastatel oli viis aastat pärast vähi leidmist elus 24 last sajast, aastatel 2010–2016 juba 73. Vaata, kuidas on see Eestis muutunud.
-- [Mis jääb järele, kui lahjendada 30 korda?](https://rebane.tech/eestiavaandmed/lahjendus/): Homöopaatias lahjendatakse ainet kuni 30 korda järjest. Vaata klaas klaasi haaval, kui palju suhkrut arvutuse järgi alles jääb.
+- [Kui palju ainet jääb pärast lahjendamist?](https://rebane.tech/eestiavaandmed/lahjendus/): Homöopaatias lahjendatakse ainet kuni 30 korda järjest. Vaata klaas klaasi haaval, kui palju suhkrut arvutuse järgi alles jääb.
 - [Kas leetrite vaktsiin põhjustab autismi?](https://rebane.tech/eestiavaandmed/autism/): Väide sai alguse 12 lapse uuringust. Hiljem on seost otsitud enam kui miljoni lapse andmetest. Vaata, mida kolm suurt uuringut leidsid.
-- [Mida saab sama raha eest nüüd?](https://rebane.tech/eestiavaandmed/hinnad/): Vaata sajast asjast riiulilt, kui palju kaupa sama raha eest veel saab ja mitu korda on hinnad Eestis alates 1998. aastast kasvanud.
+- [Kui palju on hinnad tõusnud?](https://rebane.tech/eestiavaandmed/hinnad/): Vaata sajast asjast riiulilt, kui palju kaupa sama raha eest veel saab ja mitu korda on hinnad Eestis alates 1998. aastast kasvanud.
 - [Kuhu läheb 100 eurot riigi raha?](https://rebane.tech/eestiavaandmed/riigiraha/): Vaata kümnest purgist, kuidas jaguneb sada eurot riigi raha: pensionid, tervishoid, haridus, teed, riigikaitse ja muu alates 1995. aastast.
-- [Kui palju ametid teenivad?](https://rebane.tech/eestiavaandmed/ametid/): Leia oma amet: sadade ametite keskmine brutotunnitasu Eestis, meeste ja naiste tunnitasu ning töötajate arv ühel pildil.
+- [Kui palju eri ametites teenitakse?](https://rebane.tech/eestiavaandmed/ametid/): Leia oma amet: sadade ametite keskmine brutotunnitasu Eestis, meeste ja naiste tunnitasu ning töötajate arv ühel pildil.
 - [Kui palju maksab kodulaen kuus?](https://rebane.tech/eestiavaandmed/kodulaen/): Vali laenusumma ja aastad ning vaata, kui suur oleks kodulaenu kuumakse Eesti keskmise intressiga eri aegadel.
 - [Kui palju maksab paagitäis?](https://rebane.tech/eestiavaandmed/kytus/): Vaata, kui palju on 50 liitrit bensiini või diislikütust Eestis igal nädalal alates 2005. aastast maksnud ja kui suur osa läks maksudeks.
 - [Kes maksab kõige rohkem makse?](https://rebane.tech/eestiavaandmed/maksud/): Eesti suurimad maksumaksjad planeetidena: kui palju on ettevõtted uusimate andmete järgi makse tasunud, eraldi kõik maksud ja tööjõumaksud.
