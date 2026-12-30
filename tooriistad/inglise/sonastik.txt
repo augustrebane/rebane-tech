@@ -248,6 +248,7 @@ Plaanis on veel => Also planned:
 . Neist => . Of these,
 jalakäija või ratturiga (punased punktid), ülejäänud on hallid => with a pedestrian or cyclist (red dots), the rest are grey
 lähima avaliku varjumiskohani: => to the nearest public shelter:
+Kodus või tööl jää ohu korral paigale. Avalik varjumiskoht on neile, kes on sel hetkel tänaval selle lähedal. => If there is danger, stay inside if you are at home or at work. A public shelter is for people who are outdoors near it at that moment.
 Oma kaev? => Own well?
 Vees oli viga => Water test failed
 mõne näitaja viimane proov ei vastanud nõuetele => the latest test of some indicators did not meet the limits
