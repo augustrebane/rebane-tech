@@ -1,8 +1,8 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
-// Registreeritud nakkushaiguste juhud aastate kaupa. Fail nakkus.json (tooriistad/avaandmed/tervishoid.py)
-let T, A0, A1, haigus = 'Whooping cough', aasta, riba, L;
+// Registreeritud nakkushaiguste juhud aastate kaupa. Mumps ja läkaköha on lehel vaktsiin. Fail nakkus.json (tooriistad/avaandmed/tervishoid.py)
+let T, A0, A1, haigus = 'Scarlet fever', aasta, riba, L;
 // [millesse haigestuti, värv, kas lapsi vaktsineeritakse riikliku kava järgi]
-const TEAVE = { 'Whooping cough': ['whooping cough', '#7fe0c4', 1], Mumps: ['mumps', '#ffd166', 1], Rubella: ['rubella', '#ff8fa3', 1], 'Hepatitis B': ['acute hepatitis B', '#ffb35c', 1], 'Scarlet fever': ['scarlet fever', '#ff7b72', 0], Chickenpox: ['chickenpox', '#c9a4ff', 0] }, IK = { 'Läkaköha': 'Whooping cough', Punetised: 'Rubella', 'B-viirushepatiit': 'Hepatitis B', Sarlakid: 'Scarlet fever', 'Tuulerõuged': 'Chickenpox' };
+const TEAVE = { 'Scarlet fever': ['scarlet fever', '#ff7b72', 0], Chickenpox: ['chickenpox', '#c9a4ff', 0], Rubella: ['rubella', '#7fe0c4', 1], 'Hepatitis B': ['acute hepatitis B', '#ffb35c', 1] }, IK = { Punetised: 'Rubella', 'B-viirushepatiit': 'Hepatitis B', Sarlakid: 'Scarlet fever', 'Tuulerõuged': 'Chickenpox' };
 const inimest = v => v === 1 ? '1 person' : `${nf(v)} people`, juhtu = v => v === 1 ? '1 case' : `${nf(v)} cases`, MAHUB = 420, yhik = () => [1, 2, 5, 10, 20, 25, 50, 100].find(u => Math.max(...T[haigus]) / u <= MAHUB) || 200;
 function naita() {
   const V = T[haigus], n = V[aasta - A0], mx = Math.max(...V), u = yhik(), [kuhu, , vaktsiin] = TEAVE[haigus]; $('pealkiri').textContent = n ? `In ${aasta}, ${inimest(n)} caught ${kuhu}` : `In ${aasta}, nobody caught ${kuhu}`; $('alapealkiri').textContent = `These are the cases registered in Estonia. The highest number was in ${A0 + V.indexOf(mx)}: ${nf(mx)}.`;

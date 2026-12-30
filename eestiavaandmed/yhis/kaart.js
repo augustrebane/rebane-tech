@@ -95,7 +95,7 @@ if ($('leht')) { // avaandmete loendil kaarti ei ole, sealt võetakse siit ainul
   };
   pea.addEventListener('pointerup', lahti); pea.addEventListener('pointercancel', lahti);
   // Vajutus jõuab päisele, sest see hoiab osutit kinni; klaviatuuril tuleb see nupult
-  pea.addEventListener('click', e => { if (!lai.matches && !liikus && !e.target.closest('a, .ajad')) sea(koht === 2 ? 0 : koht + 1); });
+  pea.addEventListener('click', e => { if (!lai.matches && !liikus && !e.target.closest('a, .ajad, .vaated')) sea(koht === 2 ? 0 : koht + 1); });
 }
 
 /** Avab kaardi; lubadus täitub, kui stiil on peal. `asukoht(lon, lat)` saab kasutaja asukoha, kui ta seda lubab. */

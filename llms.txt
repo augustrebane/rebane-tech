@@ -27,7 +27,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Äikese kaart: kuhu lõi välk?](https://rebane.tech/eestiavaandmed/aike/): Lohista aega ja vaata, kuidas äike üle Eesti liikus ja kui lähedal lõi välk su kodule.
 - [Milline ilm oli sinu sünnipäeval?](https://rebane.tech/eestiavaandmed/synnipaev/): Vali kuupäev ja vaata, mis ilm oli, mis nädalapäev see oli, milline oli kuu ja kes tuntud eestlastest on samal päeval sündinud.
 - [Kui tihti on jõulud valged?](https://rebane.tech/eestiavaandmed/joulud/): Lumi 24. detsembril Eesti ilmajaamades alates 1991. aastast. Vaata, millal olid valged jõulud ja kui palju oli siis lund.
-- [Keera merd: mis jääb vee alla?](https://rebane.tech/eestiavaandmed/meri/): Tõsta või langeta mereveetaset. Vaata, mis jääb Eestis vee alla, kuhu saaks kuiva jalaga ja millal jõuaks vesi sinu koduni.
+- [Kui kõrgele võib meri tõusta?](https://rebane.tech/eestiavaandmed/meri/): Vaata, kui kõrgel on meri praegu ja kui kõrgele tõusis see tormides. Tõsta siis merd kaardil ja vaata, mis jääb Eestis vee alla ja millal jõuaks vesi sinu koduni.
 - [Kuhu voolab sinu vihmapiisk?](https://rebane.tech/eestiavaandmed/vihmapiisk/): Vali koht Eestis ja vaata, mis ojadest ja jõgedest vihmapiisk merre jõuab ja mitu kilomeetrit see teel on.
 - [Matkarajad kaardil: kuhu matkama minna?](https://rebane.tech/eestiavaandmed/matk/): Eesti matkarajad ühel kaardil: kus on kuiv, kus soine ja kus laudtee. Lisaks onnid, lõkkekohad ja vaatetornid.
 - [Laevad kaardil: mis laev seal sõidab?](https://rebane.tech/eestiavaandmed/laevad/): Vaata, mis laevad praegu Eesti ümber sõidavad: nimi, kiirus, suund ja sihtkoht.
@@ -66,7 +66,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kus on lähim apteek?](https://rebane.tech/eestiavaandmed/apteegid/): Kirjuta aadress ja vaata, kui kaugel on lähim apteek, millised on järgmised ja kus Eestis on apteek kõige kaugemal.
 - [Milline on õhk, mida hingad?](https://rebane.tech/eestiavaandmed/ohk/): Vaata, kui palju on õhus praegu eriti peeneid osakesi Tallinnas, Tartus, Narvas, Kohtla-Järvel ja looduses.
 - [Millal on õhus õietolmu?](https://rebane.tech/eestiavaandmed/tolm/): Liiguta päeva ja vaata, millal on viies Eesti linnas õhus lepa, kase, kõrreliste ja puju õietolmu.
-- [Kas vanad nakkushaigused tulevad tagasi?](https://rebane.tech/eestiavaandmed/nakkus/): Läkaköha, mumps, punetised, sarlakid ja tuulerõuged: vaata, kui palju on neid haigusi Eestis alates 2000. aastast registreeritud.
+- [Kui levinud on sarlakid ja tuulerõuged?](https://rebane.tech/eestiavaandmed/nakkus/): Sarlakid, tuulerõuged, punetised ja B-viirushepatiit: vaata, kui palju on neid haigusi Eestis alates 2000. aastast registreeritud.
 - [Mida Eestis opereeritakse?](https://rebane.tech/eestiavaandmed/opid/): Vaata keha pealt, mida Eestis kõige rohkem opereeritakse ja kui palju on see alates 2003. aastast muutunud.
 - [Kui vanad on Eesti arstid ja õed?](https://rebane.tech/eestiavaandmed/arstid/): Vaata, kui vanad on Eesti arstid, perearstid, hambaarstid, õed, ämmaemandad ja hooldajad ning kui paljud neist on vähemalt 65-aastased.
 - [Kui vanalt saadakse emaks?](https://rebane.tech/eestiavaandmed/emad/): Vaata, kui vanalt on Eesti naised igal aastal alates 1992. aastast sünnitanud ja kui palju on esimese lapse saamine edasi nihkunud.
@@ -89,6 +89,12 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Millal on maanteed autosid täis?](https://rebane.tech/eestiavaandmed/maanteed/): Loendurid maanteede ääres näitavad, mitu autot igal tunnil mööda sõidab. Vaata, mis kell on sinu lähedal liiklust kõige rohkem.
 - [Kui kiiresti maanteel sõidetakse?](https://rebane.tech/eestiavaandmed/kiirus/): Vaata, kui kiiresti sõidab sada autot Tallinna–Tartu, Tallinna–Narva ja Tallinna–Pärnu maanteel igal kellaajal.
 - [Kuhu Tallinnast lennatakse?](https://rebane.tech/eestiavaandmed/lennud/): Vaata kaardil, mis riikide lendudel on Tallinna lennujaamas kõige rohkem reisijaid ja kuidas see iga kuu muutub.
+- [Mida näed täna öösel taevas?](https://rebane.tech/eestiavaandmed/tahed/): Vaata, millised tähtkujud, planeedid ja tähed paistavad täna öösel Eesti taevas, kust neid otsida ja millal tõuseb Kuu.
+- [Kui palju on ilm sinu eluajal soojenenud?](https://rebane.tech/eestiavaandmed/triibud/): Vali oma sünniaasta ja vaata, kui palju on ilm Tallinnas ja Tartus sellest ajast soojenenud. Iga triip on üks aasta, Tallinnas alates 1828. aastast.
+- [Kas öökülma võib veel tulla?](https://rebane.tech/eestiavaandmed/ookylm/): Vali kuupäev ja koht ning vaata, mitmel kevadel on seal nii hilja veel öökülma olnud. Aitab otsustada, millal taimed õue istutada.
+- [Kust puhub tuul?](https://rebane.tech/eestiavaandmed/tuul/): Vaata kuu kaupa, millisest ilmakaarest tuul Eesti eri paikades kõige sagedamini puhub ja kus on tuul keskmiselt kõige tugevam.
+- [Kui sügavad on Eesti järved?](https://rebane.tech/eestiavaandmed/jarved/): Vaata kõrvuti Eesti kõige sügavamaid ja kõige tuntumaid järvi ning seda, mitmes järves on vett vähemalt nii sügavalt, kui sina valid.
+- [Kui vana on Eesti mets?](https://rebane.tech/eestiavaandmed/mets/): Vaata saja puu järgi, kui suur osa Eesti metsast on üle 40, 80 või 100 aasta vana, millised puud kasvavad ja mis on muutunud alates 1999. aastast.
 
 ## Muu
 

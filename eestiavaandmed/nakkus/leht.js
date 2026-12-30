@@ -1,7 +1,7 @@
-// Registreeritud nakkushaiguste juhud aastate kaupa. Fail nakkus.json (tooriistad/avaandmed/tervishoid.py)
-let T, A0, A1, haigus = 'Läkaköha', aasta, riba, L;
+// Registreeritud nakkushaiguste juhud aastate kaupa. Mumps ja läkaköha on lehel vaktsiin. Fail nakkus.json (tooriistad/avaandmed/tervishoid.py)
+let T, A0, A1, haigus = 'Sarlakid', aasta, riba, L;
 // [millesse haigestuti, värv, kas lapsi vaktsineeritakse riikliku kava järgi]
-const TEAVE = { 'Läkaköha': ['läkaköhasse', '#7fe0c4', 1], Mumps: ['mumpsi', '#ffd166', 1], Punetised: ['punetistesse', '#ff8fa3', 1], 'B-viirushepatiit': ['ägedasse B-viirushepatiiti', '#ffb35c', 1], Sarlakid: ['sarlakitesse', '#ff7b72', 0], 'Tuulerõuged': ['tuulerõugetesse', '#c9a4ff', 0] };
+const TEAVE = { Sarlakid: ['sarlakitesse', '#ff7b72', 0], 'Tuulerõuged': ['tuulerõugetesse', '#c9a4ff', 0], Punetised: ['punetistesse', '#7fe0c4', 1], 'B-viirushepatiit': ['ägedasse B-viirushepatiiti', '#ffb35c', 1] };
 const inimest = v => v === 1 ? '1 inimene' : `${nf(v)} inimest`, juhtu = v => v === 1 ? '1 juht' : `${nf(v)} juhtu`, MAHUB = 420, yhik = () => [1, 2, 5, 10, 20, 25, 50, 100].find(u => Math.max(...T[haigus]) / u <= MAHUB) || 200;
 function naita() {
   const V = T[haigus], n = V[aasta - A0], mx = Math.max(...V), u = yhik(), [kuhu, , vaktsiin] = TEAVE[haigus]; $('pealkiri').textContent = n ? `${aasta}. aastal haigestus ${kuhu} ${inimest(n)}` : `${aasta}. aastal ei haigestunud ${kuhu} keegi`; $('alapealkiri').textContent = `Nii palju juhte registreeriti Eestis. Kõige rohkem oli neid ${A0 + V.indexOf(mx)}. aastal: ${nf(mx)}.`;
