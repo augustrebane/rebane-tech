@@ -95,6 +95,26 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kust puhub tuul?](https://rebane.tech/eestiavaandmed/tuul/): Vaata kuu kaupa, millisest ilmakaarest tuul Eesti eri paikades kõige sagedamini puhub ja kus on tuul keskmiselt kõige tugevam.
 - [Kui sügavad on Eesti järved?](https://rebane.tech/eestiavaandmed/jarved/): Vaata kõrvuti Eesti kõige sügavamaid ja kõige tuntumaid järvi ning seda, mitmes järves on vett vähemalt nii sügavalt, kui sina valid.
 - [Kui vana on Eesti mets?](https://rebane.tech/eestiavaandmed/mets/): Vaata saja puu järgi, kui suur osa Eesti metsast on üle 40, 80 või 100 aasta vana, millised puud kasvavad ja mis on muutunud alates 1999. aastast.
+- [Mis kasvab sinu lähedal põllul?](https://rebane.tech/eestiavaandmed/pollud/): Vali oma koht ja vaata, mis kasvab põldudel kuni 10 km kaugusel: teravili, raps, hein, hernes, kartul või mais.
+- [Millal minna seenele?](https://rebane.tech/eestiavaandmed/seened/): Vaata, mis kuudel on Eestis leitud kukeseeni, puravikke ja teisi söögiseeni. Mürgised seened on eraldi märgitud.
+- [Kus kasvab kõige rohkem mustikametsa?](https://rebane.tech/eestiavaandmed/marjad/): Vaata, mis valdades on kõige rohkem mustikale, pohlale ja jõhvikale sobivat metsa ja kui suur osa see on sealsest metsast.
+- [Mida Eesti kalurid püüavad?](https://rebane.tech/eestiavaandmed/kala/): Vaata, mis kala Eesti kalurid Läänemerest, Peipsist, Võrtsjärvest ja ookeanist püüavad ning kuidas saak on alates 1992. aastast muutunud.
+- [Kui palju piima annab üks lehm?](https://rebane.tech/eestiavaandmed/piim/): Vaata, mitu liitrit piima annab üks Eesti lehm päevas ja kuidas see on alates 1980. aastast kasvanud. Võrdle maakondi.
+- [Kas Eesti toidab end ise ära?](https://rebane.tech/eestiavaandmed/omatoit/): Vaata kaheteistkümnelt taldrikult, kui suure osa vajaminevast leivaviljast, kartulist, lihast, munadest ja piimast toodab Eesti ise.
+- [Mida ütleb kood sinu munal?](https://rebane.tech/eestiavaandmed/muna/): Kirjuta siia kood oma munalt ja vaata, kuidas elas kana, kes selle munes, ning kui palju on Eestis puurikanu.
+- [Kui palju mesilaid on sinu ümber?](https://rebane.tech/eestiavaandmed/mesilased/): Vaata kärjekaardilt, kui palju mesilaid on sinu kodu ümber, ja kui palju mett annab üks Eesti mesilaspere aastas.
+- [Kelle käes on Eesti põllumajandusmaa?](https://rebane.tech/eestiavaandmed/talud/): Vaata põlde õhust: kui suur osa Eesti põllumajandusmaast on suurte tootjate käes ja kui palju on tootjaid 2001. aastast vähemaks jäänud.
+- [Kus elavad Eesti lehmad?](https://rebane.tech/eestiavaandmed/kari/): Vaata kaardilt, kus elavad Eesti veised ja lüpsilehmad ning mitu looma on sinu maakonnas saja inimese kohta.
+- [Kuidas seda asja sinu kandis vanasti kutsuti?](https://rebane.tech/eestiavaandmed/murded/): Vaata kaardilt, kuidas kutsuti sipelgat, kartulit, lepatriinut, vikerkaart ja nahkhiirt vanasti Eesti eri kihelkondades.
+- [Kes annab Eestile Eurovisioonil punkte?](https://rebane.tech/eestiavaandmed/eurovisioon/): Vaata Euroopa kaardilt, millised riigid on Eestile Eurovisiooni finaalides punkte andnud ja kellele on punkte andnud Eesti. Vali aasta või riik.
+- [Mis trenni Eesti teeb?](https://rebane.tech/eestiavaandmed/trenn/): Vaata, mis trennis käib Eestis kõige rohkem inimesi: jõusaal, jalgpall, ujumine ja teised alad. Eraldi on lapsed, täiskasvanud, naised ja mehed.
+- [Mis keeli koolis õpitakse?](https://rebane.tech/eestiavaandmed/keeled/): Vaata, mitu õpilast sajast õpib põhikoolis inglise, vene, saksa, prantsuse või soome keelt, ja võrdle Eestit Läti, Leedu, Soome ja Rootsiga.
+- [Kui hea on sinu riigieksami tulemus?](https://rebane.tech/eestiavaandmed/riigieksam/): Vali oma riigieksami punktid ja vaata, mitu õpilast sajast sai vähem. Eesti keel, eesti keel teise keelena, lai ja kitsas matemaatika.
+- [Mitu kooli on Eestis alles?](https://rebane.tech/eestiavaandmed/koolid/): Vaata, mitu üldhariduskooli on Eestis olnud igal aastal alates 1980. aastast, kus on praegused koolid ja millised neist on sinu aadressile lähimad.
+- [Kui suur on laulupidu?](https://rebane.tech/eestiavaandmed/laulupeod/): Vaata laulukaare all, mitu lauljat ja pillimängijat on esinenud igal Eesti üldlaulupeol alates esimesest peost Tartus 1869. aastal.
+- [Milline Eesti film on kõige vaadatum?](https://rebane.tech/eestiavaandmed/kino/): Vaata kinosaalis, millised filmid on 1990. aastatest saadik Eesti kinodes kõige rohkem vaatajaid saanud: Eesti filmid ja kõik filmid.
+- [Kus käiakse kõige rohkem muuseumis?](https://rebane.tech/eestiavaandmed/muuseumid/): Vaata näituseseinalt, millises maakonnas käiakse elanike arvu kohta kõige rohkem muuseumis ja kuidas see on alates 1995. aastast muutunud.
+- [Kus laenutatakse raamatukogust kõige rohkem?](https://rebane.tech/eestiavaandmed/raamatukogud/): Vaata kaardilt, millises Eesti linnas või vallas laenutatakse raamatukogust elaniku kohta kõige rohkem, kus on enim lugejaid ja kui palju on teavikuid.
 
 ## Muu
 

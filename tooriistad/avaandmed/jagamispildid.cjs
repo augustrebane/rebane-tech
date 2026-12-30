@@ -92,6 +92,26 @@ const L = {
   tuul: ['Eesti tuuled kuu ja koha kaupa', 'Winds in Estonia by month and place'],
   jarved: ['Eesti sügavaimad ja tuntuimad järved', 'The deepest and best-known lakes'],
   mets: ['Sada puud ja sada protsenti metsast', 'A hundred trees for the whole forest'],
+  pollud: ['Vili, raps, hein ja kartul kuni 10 km kaugusel', 'Cereals, rapeseed, hay and potatoes within 10 km'],
+  seened: ['Mis kuul on seeni leitud?', 'When are mushrooms found in Estonia?'],
+  marjad: ['Kus kasvab mustikas, pohl ja jõhvikas?', 'Where do forest berries grow?'],
+  kala: ['Räim, kilu, ahven, koha ja teised', 'Herring, sprat, perch, pikeperch and others'],
+  piim: ['Iga pudel on üks liiter päevas', 'Each bottle is one litre a day'],
+  omatoit: ['Kaksteist taldrikut, oma ja toodud toit', 'Twelve plates of home-grown food'],
+  muna: ['Kirjuta kood ja vaata, kuidas kana elas', 'Type the code, see how the hen lived'],
+  mesilased: ['Kärjekaart sinu kodu ümber', 'A honeycomb map around your home'],
+  talud: ['Eesti põllud õhust, suured ja väikesed', 'Estonian fields from the air'],
+  kari: ['Iga lehm kaardil on tuhat looma', 'Every cow on the map is a thousand'],
+  murded: ['Sipelgas, kartul ja lepatriinu eri kihelkondades', 'Old local words, parish by parish'],
+  eurovisioon: ['Kes annab meile punkte ja kellele anname meie?', 'Who gives us points, and who gets ours?'],
+  trenn: ['Jõusaal, jalgpall, ujumine ja teised alad', 'Gym, football, swimming and more'],
+  keeled: ['Inglise, vene, saksa ja teised võõrkeeled', 'English, Russian, German and more'],
+  riigieksam: ['Mitu õpilast sajast sai vähem punkte?', 'How many students in 100 scored lower?'],
+  koolid: ['Koolide arv aastate kaupa ja koolid kaardil', 'Schools by year and on the map'],
+  laulupeod: ['Mitu inimest laulukaare all laulis?', 'How many people sang under the arch?'],
+  kino: ['Edetabel 1990. aastatest saadik', 'The chart since the 1990s'],
+  muuseumid: ['Külastused elaniku kohta, maakonniti', 'Visits per resident, county by county'],
+  raamatukogud: ['Laenutused elaniku kohta, kõik vallad ja linnad', 'Loans per resident in every municipality'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {
@@ -117,6 +137,7 @@ const V = {
   vaktsiin: { lava: 1 }, imikud: { lava: 1 }, lastevahk: { lava: 1 }, lahjendus: { lava: 1 }, autism: { lava: 1 }, hinnad: { lava: 1 }, riigiraha: { lava: 1 }, ametid: { lava: 1 }, kodulaen: { lava: 1 }, kytus: { lava: 1 }, maksud: { lava: 1 },
   onnetused: { c: [25.1, 58.95], z: 6.9, a: 'Transpordiamet, ' + O }, autod: { lava: 1 }, maanteed: { c: [25.1, 59], z: 6.9, a: 'Transpordiamet, ' + O }, kiirus: { lava: 1 }, lennud: { lava: 1 },
   tahed: { lava: 1 }, triibud: { lava: 1 }, ookylm: { lava: 1 }, tuul: { lava: 1 }, jarved: { lava: 1 }, mets: { lava: 1 },
+  pollud: { lava: 1 }, seened: { lava: 1 }, marjad: { lava: 1 }, kala: { lava: 1 }, piim: { lava: 1 }, omatoit: { lava: 1 }, muna: { lava: 1 }, mesilased: { lava: 1 }, talud: { lava: 1 }, kari: { lava: 1 }, murded: { lava: 1 }, eurovisioon: { lava: 1 }, trenn: { lava: 1 }, keeled: { lava: 1 }, riigieksam: { lava: 1 }, koolid: { lava: 1 }, laulupeod: { lava: 1 }, kino: { lava: 1 }, muuseumid: { lava: 1 }, raamatukogud: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {
