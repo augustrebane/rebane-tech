@@ -76,7 +76,7 @@ U.loo = (konteiner, mang) => {
   L.kodu = () => R.maailm.kodu(mang.ala ? mang.ala.id : mang.K && mang.K.edu ? mang.K.edu.ala : '');
   const pakkiEiOle = {}; L.pakk = id => { if (R.pakid && R.pakid[id]) return Promise.resolve(true); if (!R.lae || pakkiEiOle[id]) return Promise.resolve(false); return R.lae(['rpg/kunst/' + id + '.js']).then(() => !!(R.pakid && R.pakid[id]), () => { pakkiEiOle[id] = 1; return false; }); };
   const pakkKohale = id => L.pakk(id).then(on => { if (!on || !L.elus) return; P.lehed(id, () => { if (!L.elus) return; if (id === 'liidesepildid') L.pildid(); if (U.uuedPildid) U.uuedPildid(id); L.uuenda(); }); });
-  L.pakid = () => { for (const id of ['liidesepildid', 'oskusikoonid', 'ikoonid']) pakkKohale(id); L.pakid2(); };
+  L.pakid = () => { for (const id of ['liidesepildid', 'oskusikoonid', 'ikoonid', 'ikoonid6']) pakkKohale(id); L.pakid2(); };
   /* Teise saare esemete pildid laetakse alles siis, kui mõni kangelane on sinna jõudmas (tase 36); teised neid ei vaja */
   let teised = 0; L.pakid2 = () => { if (teised || !R.maailm || !R.maailm.alad || !R.maailm.alad[R.maailm.SAARED[2].kodu] || !((mang.profiil && mang.profiil.kangelased) || []).some(K => K && K.tase >= 36)) return; teised = 1; pakkKohale('ikoonid2'); pakkKohale('ikoonid3'); pakkKohale('ikoonid4'); pakkKohale('ikoonid5'); };
 

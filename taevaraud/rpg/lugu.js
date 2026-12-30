@@ -231,6 +231,12 @@ yl.alasi = { nimi: 'Nimetud kindad', peatykk: 5, andja: 'laas', etapid: [
   { id: 'raud', tekst: 'Mine Rauakotta suurte ahjude juurde, tõmba kindad kätte ja pane käsi valgesse rauda.', lyhi: 'Pane kindas käsi Rauakojas valgesse rauda.', siht: { k: 'kasuta', obj: 'valge_raud' } },
   { id: 'laas', tekst: 'Räägi Laasile, mida raud ütles.', siht: { k: 'raagi', npc: 'laas' } } ],
   tasu: { xp: KORV[4], tooraine: { taevas: 2 } } };
+/* Bossi nime otsimine: hakkab ise, kui esimene nimetükk on loetud, ja juhatab järgmise kirja juurde (siht 'nimi', vt yl.js). Kelle nimi see on, öeldakse alles siis, kui tähed on koos */
+const nimeYl = (boss, ptk, nimi, tekst, lopp, tasu) => { yl['nimi_' + boss] = { nimi, peatykk: ptk, etapid: [
+  { id: 'otsi', tekst, lyhi: 'Teada on {tahed:' + boss + '}. Otsi ülejäänud tähed.', siht: { k: 'nimi', boss } }, { id: 'hyya', tekst: lopp, lyhi: 'Hüüa võitluses: {tahed:' + boss + '}!', siht: { k: 'tapa', t: boss, n: 1 } } ], tasu: Object.assign({ xp: Math.round(KORV[ptk] / 2), ese: 'h2' }, tasu) }; };
+nimeYl('labidamees', 1, 'Kelle nimi see on?', 'Punase lõngaga õmmeldud nimest on loetav {tahed:labidamees}. Otsi ülejäänud tähed.', 'Nimi on {tahed:labidamees}. Seda otsib Labidamees: hüüa see võitluse ajal välja.', { taaler: 40 });
+nimeYl('ussikuningas', 2, 'Nimi laulu lõpus', 'Kellegi nimest on loetav {tahed:ussikuningas}. Otsi ülejäänud tähed.', 'Nimi on {tahed:ussikuningas}. Laps kutsus nii Ussikuningat: hüüa see võitluse ajal välja.', { taaler: 80 });
+nimeYl('suurtamm', 3, 'Maha kriipsutatud nimi', 'Hiiehoidja nimest on loetav {tahed:suurtamm}. Otsi ülejäänud tähed.', 'Nimi on {tahed:suurtamm}. Suur Tamm mäletab teda: hüüa see võitluse ajal välja.', { taaler: 120 });
 
 /* ---------- Seitse: kust tuleb eseme omaniku nimi. Kuni nimi puudub K.edu.nimed hulgast, on ese „Nimetu …" ---------- */
 L.seitse = {
@@ -550,8 +556,8 @@ L.puuduvSona = {
 
 /* ---------- Abilised ---------- */
 const loend = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
-/* {nimi} → kangelase nimi */
-L.tekst = (K, s) => String(s).replace(/\{nimi\}/g, (K && K.nimi) || '———');
+/* {nimi} = kangelase nimi · {tahed:boss} = mis bossi nimest on teada, näiteks ···su */
+L.tekst = (K, s) => String(s).replace(/\{nimi\}/g, (K && K.nimi) || '———').replace(/\{tahed:([a-z]+)\}/g, (q, b) => (L.nimeSeis ? L.nimeSeis(K, b).mask : '···'));
 /* Mitmes peatükk on käsil: 1–5, pärast esimese saare lõppu 6, teise saare peatükkide järel 7 ja 8 ning pärast selle lõppu 9 (lugu3.js) ja 10.
    Mitte rohkem kui üks üle viimase peatüki, mis loendis on: kuni järgmist kirjutatud ei ole, jääb „pärast lõppu" kestma */
 L.peatykk = K => {

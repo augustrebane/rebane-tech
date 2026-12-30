@@ -30,8 +30,9 @@ const mojub = (id, nahtud) => { const d = DL()[id]; if (!d || (nahtud = nahtud |
 Z.looMoju = id => mojub(id);
 /* Käsil sammud: [{ id (ülesanne), e (etapp), s (siht) }] */
 const sammud = K => { const V = []; for (const id in K.edu.yl) { const e = on(YL(), id) ? R.yl.etapp(K, id) : null, q = e && YL()[id].etapid.find(z => z.id === e); if (q) V.push({ id, e, s: q.siht || {} }); } return V; };
+const nimeOsa = k => { const q = on(LG().kirjad, k) ? LG().kirjad[k].nimeOsa : null; return q ? q.boss : ''; };      // kelle nime tähed selles kirjas on
 /* Kas mõni samm ootab just seda kirja või asja (kirje loendist R.lugu.paigutus) */
-const ootab = (K, q) => R.yl.kehtib(K, q.kui) && sammud(K).some(({ s }) => (s.k === 'kasuta' && s.obj === q.id) || (s.k === 'loe' && !!q.kiri && s.kiri === q.kiri) || (s.k === 'leia' && !!q.asi && s.asi === q.asi));
+const ootab = (K, q) => R.yl.kehtib(K, q.kui) && sammud(K).some(({ s }) => (s.k === 'kasuta' && s.obj === q.id) || (s.k === 'loe' && !!q.kiri && s.kiri === q.kiri) || (s.k === 'nimi' && !!q.kiri && nimeOsa(q.kiri) === s.boss) || (s.k === 'leia' && !!q.asi && s.asi === q.asi));
 const viib = (K, p, id) => !!p && on(DL(), p.id) && (DL()[p.id].valikud || []).some(v => v.viib === id && R.yl.kehtib(K, v.kui));      // kas pooleli jäänud jutust p saab valikuga juttu id
 const siinNpc = (K, npc, ala) => { const t = on(LG().tegelased, npc) ? LG().tegelased[npc] : null; return (!!t && t.ala === ala && R.yl.kehtib(K, t.kui)) || PA().some(q => q.npc === npc && q.ala === ala && R.yl.kehtib(K, q.kui)); };
 /* Milline jutt vastab külalise enda loos sellele, mille võõrustaja lõpuni rääkis: id või '' */

@@ -72,7 +72,7 @@ osk('tuulamine', { n: 'Tuulamine', haru: 'rehepeks', rida: 5, tase: 18, eeldus: 
   } });
 osk('raskekasi', { n: 'Raske käsi', haru: 'rehepeks', rida: 2, tase: 6, eeldus: 'koodilook', passiivne: 1, tuum: 'Kahe käe relvad löövad kõvemini, uimastavad ja kaitsevad lööjat.',
   arvud: a => ({ k: 5 + 2.5 * a, u: 2 + .5 * a, v: 14 + 1.6 * a }), modid: (a, A) => (A.kasi === 2 ? [['kahjup', 5 + 2.5 * a], ['uim', 2 + .5 * a]] : []),
-  kirjeldus: a => 'Kahe käe relvaga (koot, vikat) on kahju ' + F(5 + 2.5 * a, 1) + '% suurem ja iga tabamus uimastab ' + F(2 + .5 * a, 1) + '% tõenäosusega. Löögi ajal kaitseb pikk vars ka sind: saad ' + F(14 + 1.6 * a) + '% vähem kahju.' });
+  kirjeldus: a => 'Kahe käe relvaga (koot, vikat, oda) on kahju ' + F(5 + 2.5 * a, 1) + '% suurem ja iga tabamus uimastab ' + F(2 + .5 * a, 1) + '% tõenäosusega. Löögi ajal kaitseb pikk vars ka sind: saad ' + F(14 + 1.6 * a) + '% vähem kahju.' });
 osk('kuhilas', { n: 'Kuhilas', haru: 'rehepeks', rida: 4, tase: 14, eeldus: 'raskekasi', passiivne: 1, tuum: 'Iga tapetu on vihk; kümnes vihk teeb järgmise oskuse plahvatuseks.',
   arvud: a => ({ k: 170 + 20 * a, h: .9 + .15 * a }), kirjeldus: (a, A) => 'Iga tapetu annab vihu; ka iga kümnendik pealiku või bossi elust on üks vihk. Iga vihk taastab ' + F(A.elu * (.9 + .15 * a) / 100) + ' elu. Kümne vihuga teeb järgmine oskus plahvatuse: ' + Q.oskKahjuTekst(A, 170 + 20 * a, 'raud') + ' ümberringi.' });
 /* ---------- Kivimüür ---------- */
@@ -270,10 +270,12 @@ osk('kylmveri', { n: 'Külm veri', haru: 'vesiudu', rida: 4, tase: 14, eeldus: '
   kirjeldus: a => 'Aeglastele ja jäätunud vastastele teed ' + F(10 + 1.8 * a, 1) + '% rohkem kahju.' });
 /* ---------- Hinged ---------- */
 osk('hingekutse', { n: 'Hingekutse', haru: 'hinged', rida: 1, tase: 1, vagi: 14, taast: .4, liik: 'hing', lasunimi: '{hing|hinge}', eel: .2, kestus: .44, anim: 'loits', liigub: .5, ulatus: 11,
-  arvud: a => ({ k: 52 + 4.4 * a, max: 3 + Math.floor(a / 4), aeg: 22, e: .4 + .02 * a, l: 80 + 7 * a, p: 120 + 11 * a, r: 2.4 }), tuum: 'Laibast tõuseb hing sinu poolele.',
-  kirjeldus: (a, A) => { const q = P(A, 'hingekutse', a), t = A.osk.surnutetark || 0, m = q.max + q.lask + (t >= 5 ? 1 : 0) + (t >= 10 ? 1 : 0); return 'Lähimast laibast tõuseb hing: tõustes teeb ta ' + F(q.r * q.ala, 1) + ' m ringis ' + K(A, q, q.p) + ', siis võitleb ' + F(q.aeg * q.kest) + ' sekundit (löök ' + K(A, q, q.k) + '). Korraga kuni ' + m + '. Kui laipa ei ole, maksad lisaks 6% elust. Kui hingede arv on juba täis, vahetub vanim; laibata sööstavad kõik sihi kallale (' + K(A, q, q.l) + ' igaühelt, kord nelja sekundi jooksul).'; },
+  arvud: a => ({ k: 52 + 4.4 * a, max: 3 + Math.floor(a / 4), aeg: 22, e: .4 + .02 * a, l: 80 + 7 * a, p: 120 + 11 * a, r: 2.4 }), tuum: 'Laibast tõuseb hing sinu poolele. Tavalöök näitab hingedele, keda rünnata.',
+  kirjeldus: (a, A) => { const q = P(A, 'hingekutse', a), t = A.osk.surnutetark || 0, m = q.max + q.lask + (t >= 5 ? 1 : 0) + (t >= 10 ? 1 : 0); return 'Lähimast laibast tõuseb hing: tõustes teeb ta ' + F(q.r * q.ala, 1) + ' m ringis ' + K(A, q, q.p) + ', siis võitleb ' + F(q.aeg * q.kest) + ' sekundit (löök ' + K(A, q, q.k) + '). Korraga kuni ' + m + '. Kui laipa ei ole, maksad lisaks 6% elust. Kui hingede arv on juba täis, vahetub vanim; laibata sööstavad kõik sihi kallale (' + K(A, q, q.l) + ' igaühelt, kord nelja sekundi jooksul). Tavalöök saadab hinged tabatu kallale ja nad löövad teda 4 sekundit 30% tugevamini.'; },
   maks: (S, q) => q.max + q.lask + (S.P.surnutetark ? S.P.surnutetark.lisa : 0),
   laip(S, c) { const me = S.me; let b = null, bd = 9; for (const o of S.olendid) if (o.surnud && o.kes === 'kuri' && !o.kutsutudHing && !o.kaob && o.surnud < 30) { const d = Math.min(H(o.x - c.x, o.y - c.y), H(o.x - me.x, o.y - me.y) + 1); if (d < bd) { bd = d; b = o; } } return b; },
+  /* nupu arv: mitu hinge on väljas ja mitu mahub */
+  loend(S, q) { return [S.sobrad.filter(o => o.t === 'hing' && !o.surnud).length, this.maks(S, q)]; },
   /* hinged täis, laipa ei ole ja sööst alles taastub: väge ei võeta */
   saab(S, q, c) { return !(S.me.cd.hingesoost > 0 && !this.laip(S, c) && S.sobrad.filter(o => o.t === 'hing' && !o.surnud).length >= this.maks(S, q)); },
   tee(S, q, c) {

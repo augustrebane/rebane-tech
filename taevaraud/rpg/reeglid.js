@@ -7,10 +7,12 @@ const Q = R.reeglid = R.reeglid || {};
 const F = Q.arv = (v, d) => { const p = Math.pow(10, d || 0); return String(Math.round(v * p) / p).replace('.', ',').replace('-', '−'); };
 const vahe = (a, b) => { a = Math.round(a); b = Math.round(b); return a === b ? F(a) : F(a) + '–' + F(b); };
 Q.LIIGID = ['raud', 'tuli', 'kylm', 'pikne', 'myrk', 'hing'];
+/* Kui hästi seda liiki kahju vastasele mõjub: 1 hästi, 0 tavaliselt, −1 halvasti. Selle järgi on kahjuarv suur või tuhm ja vastase nime all on märgid. Raua puhul loeb kaitse sama taseme kangelase vastu */
+Q.moju = (o, liik) => { if (!o) return 0; if (liik === 'raud') { const k = (o.kaitse || 0) * (1 - (o.lahti ? o.lahti.v : 0)); return k / (k + Q.KOVER.C(o.tase || 1)) >= .4 ? -1 : 0; } const v = (o.vastu && o.vastu[liik]) || 0; return v <= -15 ? 1 : v >= 40 ? -1 : 0; };
 
 /* ---------- Kasvukõverad: keskmise (sinise ja kollase) varustuse tugevus tasemel t. Sama skaala on loot'il; koletised on tehtud selle järgi. ---------- */
 Q.KOVER = {
-  relv: t => 5.5 * Math.pow(1.068, t - 1),        // relva keskmine kahju × löögikiirus; kahe käe relv (koot, vikat) 1,45 korda rohkem
+  relv: t => 5.5 * Math.pow(1.068, t - 1),        // relva keskmine kahju × löögikiirus; kahe käe relv (koot, vikat, oda) 1,45 korda rohkem
   kaitse: t => 12 + 6.5 * t + .14 * t * t,        // kogu varustuse kaitse kokku
   C: t => 40 + 14 * t,                            // raudkahju väheneb: kaitse / (kaitse + C(ründaja tase)), kuni 75%
   pohi: t => 4 + 1.3 * t,                         // põhiomaduse lisa
@@ -47,7 +49,9 @@ Q.RASKUSED = [
 R.RELVAD = {
   koot:   { n: 'Koot',   kasi: 2, kiirus: 1.0,  eel: .44, ulatus: 2.5, nurk: 115, liigub: .3,  vap: 1.5, touge: 2.2, anim: 'lyo2', omadus: 'Iga kolmas löök käib vastu maad: tabab ümberringi ja võib uimastada.' },
   vikat:  { n: 'Vikat',  kasi: 2, kiirus: .9,   eel: .46, ulatus: 2.9, nurk: 175, liigub: .3,  vap: 1.2, touge: 1.2, anim: 'lyo2', omadus: 'Lai löök. Tera ots (kaugemal kui 1,7 m) teeb 35% rohkem kahju.' },
+  oda:    { n: 'Oda',    kasi: 2, kiirus: .85,  eel: .42, ulatus: 3.5, nurk: 20,  riba: 1.05, liigub: .3, vap: 1.3, touge: 2.4, anim: 'torge', omadus: 'Pikk torge läbib kõik, kes reas seisavad. Esimene neist saab 25% rohkem kahju.' },
   kirves: { n: 'Kirves', kasi: 1, kiirus: 1.2,  eel: .42, ulatus: 2.0, nurk: 85,  liigub: .3,  vap: 1.3, touge: 1.5, anim: 'lyo',  omadus: 'Iga tabamus võtab vastaselt kaitset, kuni viis korda.' },
+  nui:    { n: 'Nui',    kasi: 1, kiirus: 1.1,  eel: .44, ulatus: 2.1, nurk: 105, liigub: .35, vap: 2.1, touge: 2.6, anim: 'lyo',  omadus: 'Raske laks: lükkab eemale ja lööb kõige kergemini tasakaalust välja.' },
   mook:   { n: 'Mõõk',   kasi: 1, kiirus: 1.45, eel: .36, ulatus: 2.2, nurk: 100, liigub: .4,  vap: .9,  touge: .8,  anim: 'lyo',  omadus: 'Pärast põiget või tõrjet teeb järgmine löök 60% rohkem kahju.' },
   nuga:   { n: 'Nuga',   kasi: 1, kiirus: 2.0,  eel: .32, ulatus: 1.8, nurk: 75,  liigub: .55, vap: .5,  touge: .3,  anim: 'lyo',  omadus: 'Selja tagant 60% rohkem kahju.' },
   sirp:   { n: 'Sirp',   kasi: 1, kiirus: 1.6,  eel: .36, ulatus: 1.9, nurk: 95,  liigub: .45, vap: .6,  touge: .4,  anim: 'lyo',  omadus: 'Võib panna veritsema ja annab rohkem väge.' },
@@ -57,15 +61,15 @@ R.RELVAD = {
   sau:    { n: 'Sau',    kasi: 1, kiirus: 1.25, eel: .44, ulatus: 11,  nurk: 0,   liigub: .45, vap: .7,  touge: .5,  anim: 'lyo',  las: 'hing', lk: 14, liik: 'hing', omadus: 'Lendav hingelöök, mis pöörab ise vastase poole.' },
   kasi:   { n: 'Paljas käsi', kasi: 1, kiirus: 1.6, eel: .4, ulatus: 1.5, nurk: 80, liigub: .4, vap: .5, touge: .4, anim: 'lyo', omadus: '' }
 };
-const VASAK = ['kilp', 'raamat', 'latern', 'nuga'];
+const VASAK = ['kilp', 'raamat', 'latern', 'sarv', 'nuga'];
 
 Q.KLASS = {
   sulane: { n: 'Sulane', kelle: 'sulasele', pohi: 'joud', om: { joud: 20, osav: 12, tark: 8, visa: 18 }, elu0: 50, eluT: 11, eluV: 4.5, vagi0: 100, vagiT: 2.5, lyok: 8, tapp: 4, liik: 4.9,
-    relvad: ['koot', 'vikat', 'kirves', 'mook'], vasak: ['kilp'], harud: ['rehepeks', 'kivimyyr', 'raev'], esimene: 'koot', kirjeldus: 'Lai mees, kes on elu aeg teiste vilja peksnud. Kogub väge löökidega.' },
+    relvad: ['koot', 'vikat', 'oda', 'kirves', 'nui', 'mook'], vasak: ['kilp'], harud: ['rehepeks', 'kivimyyr', 'raev'], esimene: 'koot', kirjeldus: 'Lai mees, kes on elu aeg teiste vilja peksnud. Kogub väge löökidega.' },
   kytt: { n: 'Kütt', kelle: 'kütile', pohi: 'osav', om: { joud: 12, osav: 20, tark: 12, visa: 14 }, elu0: 54, eluT: 10.3, eluV: 4.4, vagi0: 100, vagiT: 5, lyok: 5, tapp: 3, liik: 5.2,
     relvad: ['vibu', 'amb', 'pyss', 'nuga'], vasak: ['nuga'], harud: ['vibu', 'pyynised', 'jalitus'], esimene: 'vibu', kirjeldus: 'Vibuga naine, kes tunneb jälge ka pimedas. Liigub, laseb ja jätab maha püüniseid.' },
   noid: { n: 'Nõid', kelle: 'nõiale', pohi: 'tark', om: { joud: 8, osav: 12, tark: 22, visa: 12 }, elu0: 53, eluT: 7.5, eluV: 3.6, vagi0: 110, vagiT: 8, lyok: 4, tapp: 2, liik: 4.9,
-    relvad: ['sau', 'sirp'], vasak: ['raamat', 'latern'], harud: ['tulepikne', 'vesiudu', 'hinged'], esimene: 'sau', kirjeldus: 'Vana mees, kelle sõnu kardetakse. Vägi taastub ise kõige kiiremini.' }
+    relvad: ['sau', 'sirp'], vasak: ['raamat', 'latern', 'sarv'], harud: ['tulepikne', 'vesiudu', 'hinged'], esimene: 'sau', kirjeldus: 'Vana mees, kelle sõnu kardetakse. Vägi taastub ise kõige kiiremini.' }
 };
 const OM = ['joud', 'osav', 'tark', 'visa'];
 Q.OMADUSED = { joud: 'Jõud', osav: 'Osavus', tark: 'Tarkus', visa: 'Visadus' };
@@ -103,6 +107,8 @@ Q.kunst = K => {
   let ryy = null; if (R.valimus && !naidis(K)) try { const x = R.valimus.tee(K); ryy = x.ryy; if (x.peakate) kihid.unshift('p_' + K.klass + '_' + x.peakate); } catch (er) { Q.viga = er; }      // peakate ja osade värvid
   return { kunst: 'k_' + K.klass + '_' + r, kihid, ryy };
 };
+/* Oda torge on eraldi väikestes pakkides (…_t): neid laetakse ainult siis, kui oda on käes. */
+Q.pakid = (kunst, kihid) => { const v = [kunst].concat(kihid || []).filter(Boolean); return v.some(p => /^r_sulane_oda/.test(p)) ? v.concat(v.filter(p => /^[kp]_sulane_/.test(p)).map(p => p + '_t')) : v; };
 
 /* ---------- Näitajad ---------- */
 const FLAT = { raud: 'raudK', tuli: 'tuliK', kylm: 'kylmK', pikne: 'pikneK', myrk: 'myrkK', hing: 'hingK' };
@@ -180,7 +186,7 @@ Q.oskKahjuTekst = (A, protsent, liik) => { const [a, b] = Q.oskKahju(A, protsent
 /* ---------- Kangelane ---------- */
 const TYHI = () => ({ pea: null, keha: null, kasi: null, jalg: null, voo: null, solg: null, sorm1: null, sorm2: null, relv: null, vasak: null });
 const EDU = () => ({ ala: 'rand', teekivid: [], lipud: {}, yl: {}, tapetud: {}, bossid: {}, nimed: [], loetud: [], maarad: {}, malestused: {} });
-const NIMED = { koot: 'Vana koot', vikat: 'Kulunud vikat', kirves: 'Nüri kirves', mook: 'Roostes mõõk', vibu: 'Vana vibu', amb: 'Vana amb', pyss: 'Roostes püss', nuga: 'Kööginuga', sau: 'Kõver kepp', sirp: 'Kulunud sirp', kilp: 'Laudkilp', raamat: 'Lagunenud raamat', latern: 'Tahmane latern' };
+const NIMED = { koot: 'Vana koot', vikat: 'Kulunud vikat', oda: 'Kõver hang', kirves: 'Nüri kirves', nui: 'Pragunenud kurikas', mook: 'Roostes mõõk', vibu: 'Vana vibu', amb: 'Vana amb', pyss: 'Roostes püss', nuga: 'Kööginuga', sau: 'Kõver kepp', sirp: 'Kulunud sirp', kilp: 'Laudkilp', raamat: 'Lagunenud raamat', latern: 'Tahmane latern', sarv: 'Mõranenud sarv' };
 /* Lihtne ese ilma loot'ita (algvarustus ja testid). */
 Q.lihtEse = (liik, tase, o) => {
   o = o || {}; const W = R.RELVAD[liik], e = { id: 'x' + liik + tase + (o.nr || ''), b: liik, liik, h: o.h || 0, t: tase, om: o.om || [], nimi: o.nimi || NIMED[liik] || liik, pesad: [], hind: Math.round(2 + tase * 3) }; if (o.naidis) e.naidis = 1;
