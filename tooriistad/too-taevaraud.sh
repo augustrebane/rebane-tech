@@ -39,5 +39,10 @@ if alus >= 0:
     s, n = re.subn(r'(?m)^\.tr-alus(?=(::after| i|( i::before))?\{(content:|position:absolute))', '.tr-lava .tr-alus', s)
     if n != 4: sys.exit('liides.css.js: aluse reegleid leiti %d, mitte 4' % n)
     open(p, 'w', encoding='utf-8').write(s)
+# Suurel ekraanil on liides suurendatud, aga versioonis 1.46 arvestas DEMO akna pilt suurendamata akna kõrgust ja Tagasi nupp jäi ekraani alt välja.
+v = '.tr-teeser{flex:none;width:min(100%,720px,calc((100vh - 370px)*1.778));min-width:min(100%,300px)}'
+if v in s and '100cqh' not in s:
+    s = s.replace(v, v + '\n.tr .tr-demokaart{container-type:size;justify-content:safe center;overflow-y:auto}\n@supports (width:1cqh){.tr:not(.madal) .tr-demokaart .tr-teeser{width:min(100%,720px,calc((100cqh - 264px - 120px*var(--ts,1))*1.778))}}')
+    open(p, 'w', encoding='utf-8').write(s)
 P
 echo "Toodud: $(git -C "$1" log -1 --format='%h %s')"
