@@ -1247,40 +1247,92 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
    "'other words'"
   ],
   [
-   "`Muud sõnad on kirjas ${A[sona][1].length} kihelkonnast` : `„${A[sona][0]}“ on kirjas ${A[sona][1].length} kihelkonnast`",
-   "`Other words are recorded in ${A[sona][1].length} ${A[sona][1].length === 1 ? 'parish' : 'parishes'}` : `“${A[sona][0]}” is recorded in ${A[sona][1].length} ${A[sona][1].length === 1 ? 'parish' : 'parishes'}`"
+   "`${S.slice(0, -1).join(', ')} ja ${S.at(-1)}`",
+   "`${S.slice(0, -1).join(', ')} and ${S.at(-1)}`"
   ],
   [
-   "`Murdesõnastikes on ${om} jaoks vähemalt ${n} sõna. Värv näitab, millises kihelkonnas mida öeldi.` : `Nii öeldi ${om} kohta. Teisi sõnu näed, kui vajutad sama rida uuesti.`",
-   "`Estonian dialect dictionaries have at least ${n} words for “${om}”. The standard Estonian word is ${asi}. The colours show which word was used in which parish.` : `This is what people called ${/^a/.test(om) ? 'an' : 'a'} ${om}. Press the same row again to see the other words.`"
+   "n === 'Setumaa' ? 'Setumaal' : `${n} kihelkonnas`",
+   "n === 'Setumaa' ? 'In Setumaa' : `In ${n} parish`"
   ],
   [
-   "${KI[kihel].n} kihelkond</h2>",
-   "${KI[kihel].n} parish</h2>"
+   "n === 'Setumaa' ? 'Setumaalt' : `${n} kihelkonnast`",
+   "n === 'Setumaa' ? 'Setumaa' : `${n} parish`"
   ],
   [
-   "'muu sõna'",
-   "'another word'"
+   "n === 'Setumaa' ? n : `${n} kihelkond`",
+   "n === 'Setumaa' ? n : `${n} parish`"
   ],
   [
-   "asi, 'Sõna')",
-   "asi, 'Word')"
+   "`${kust(k.n)} ei ole ${om} kohta teadet`",
+   "`No old word for “${om}” is recorded in ${kust(k.n)}`"
   ],
   [
-   "Vajuta kaardile ja näed, mida selles kihelkonnas öeldi.",
-   "Press the map to see what people said in that parish."
+   "'Allpool on teised sõnad, mis siit on kirjas. Võid puudutada ka naaberkihelkonda.'",
+   "'Other words recorded here are below. You can also tap a neighbouring parish.'"
   ],
   [
-   "Mitmes kihelkonnas seda öeldi?",
-   "How many parishes used it?"
+   "`${kus(k.n)} öeldi ka vanasti „${A[0][0]}”` : `${kus(k.n)} öeldi ${om} kohta ${loend(S.slice(0, 3).map(j => `„${A[j][0]}”`))}`",
+   "`${kus(k.n)} the old word for “${om}” was the same as today: “${A[0][0]}”` : `${kus(k.n)} ${/^a/.test(om) ? 'an' : 'a'} ${om} was called ${loend(S.slice(0, 3).map(j => `“${A[j][0]}”`))}`"
+  ],
+  [
+   "'Sinu koht jääb umbkaudu sellesse kihelkonda. '",
+   "'Your place is roughly in this parish. '"
+  ],
+  [
+   "`Kirjas on ka ${",
+   "`Also recorded: ${"
+  ],
+  [
+   "'Mujalt seda sõna kirjas ei ole.'",
+   "'The word is not recorded anywhere else.'"
+  ],
+  [
+   "`${uks ? 'Sama sõna' : 'Samu sõnu'} öeldi veel ${veel} kihelkonnas, need on kaardil värvilised.`",
+   "`${uks ? 'The same word was' : 'The same words were'} used in ${veel} more ${veel === 1 ? 'parish' : 'parishes'}, coloured on the map.`"
+  ],
+  [
+   "`Haruldasi sõnu on kirjas ${A[sona][1].length} kihelkonnast` : `„${A[sona][0]}” on kirjas ${A[sona][1].length} kihelkonnast`",
+   "`Rare words are recorded in ${A[sona][1].length} ${A[sona][1].length === 1 ? 'parish' : 'parishes'}` : `“${A[sona][0]}” is recorded in ${A[sona][1].length} ${A[sona][1].length === 1 ? 'parish' : 'parishes'}`"
+  ],
+  [
+   "`Nii öeldi ${om} kohta. Kõik sõnad saad tagasi, kui vajutad sama rida uuesti.`",
+   "`This is what people called ${/^a/.test(om) ? 'an' : 'a'} ${om}. Press the same row again to see all the words.`"
+  ],
+  [
+   "`Puuduta kaardil oma kanti ja näed, kuidas seal öeldi. Sõnastikes on ${om} jaoks vähemalt ${n} sõna.`",
+   "`Tap your area on the map to see what people said there. The dictionaries have at least ${n} words for “${om}”; the standard Estonian word is ${asi}.`"
+  ],
+  [
+   "${kus(k.n)} öeldi</h2>",
+   "${kus(k.n)} people said</h2>"
+  ],
+  [
+   "'teadet ei ole'}</b>",
+   "'no record'}</b>"
+  ],
+  [
+   "tagasiNool('Kogu Eesti')",
+   "tagasiNool('All of Estonia')"
+  ],
+  [
+   "Vali sõna",
+   "Choose a word"
+  ],
+  [
+   "Mitmes kihelkonnas mida öeldi",
+   "How many parishes used each word"
   ],
   [
    "`Muud sõnad: ${",
    "`Other words: ${"
   ],
   [
-   "`Eesti kaart kihelkondade kaupa. ${",
-   "`Map of Estonia by parish. ${"
+   "`Eesti kaart kihelkondade kaupa, ${",
+   "`Map of Estonia by parish, ${"
+  ],
+  [
+   "A[S[0]][0] : 'teadet ei ole'",
+   "A[S[0]][0] : 'no record'"
   ]
  ],
   [AVA + 'eurovisioon/leht.js']: [
