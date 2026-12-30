@@ -8,7 +8,7 @@
 Iga allikas on eraldi: kui üks ei vasta või annab kahtlaselt vähe ridu, jääb selle vana fail alles
 ja teised uuenevad ikka. Väljundis ei ole eksami sooritajate, eksamineerijate ega proovivõtjate andmeid.
 """
-import csv, collections, datetime, html, io, json, math, os, re, sys, time, urllib.parse, urllib.request, zipfile
+import csv, collections, datetime, html, io, json, math, multiprocessing, os, re, shutil, sys, tempfile, time, urllib.parse, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
@@ -19,11 +19,11 @@ TANA = datetime.date.today()
 VALJA = MALU = ''
 
 
-def lae(url, nimi, aeg=180):
+def lae(url, nimi, aeg=180, katseid=4):
     tee = os.path.join(MALU, nimi) if MALU else ''
     if tee and os.path.exists(tee):
         return open(tee, 'rb').read()
-    for k in range(4):
+    for k in range(katseid):
         try:
             r = urllib.request.Request(url, headers={'User-Agent': 'avaandmete-uuendaja'})
             with urllib.request.urlopen(r, timeout=aeg) as v:
@@ -32,7 +32,7 @@ def lae(url, nimi, aeg=180):
                 open(tee, 'wb').write(b)
             return b
         except Exception:
-            if k == 3:
+            if k == katseid - 1:
                 raise
             time.sleep(5 * 2**k)
 
@@ -461,7 +461,7 @@ def laadimine():
     osm = None
     for server in ('https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'):
         try:
-            osm = json.loads(lae(server + '?' + LAADIJAD, 'laadijad.json', 100))['elements']
+            osm = json.loads(lae(server + '?' + LAADIJAD, 'laadijad.json', 90, 1))['elements']
             break
         except Exception as e:
             print('laadijad:', server, type(e).__name__)
@@ -711,6 +711,34 @@ def kaes(tund, paev, nadal):
     return L
 
 
+OSA_AEG = 720      # sekundit; tavaliselt võtab kõige aeglasem osa (hind) umbes kuus minutit
+
+
+def eraldi(f, toru):
+    try:
+        f(); viga = ''
+    except Exception as e:
+        viga = f'{type(e).__name__}: {e}'
+    sys.stdout.flush(); toru.send(viga); toru.close()
+
+
+def proovi(f):
+    """Teeb ühe osa eraldi protsessis ja tagastab vea. Kui allikas jääb venima, lõpetab selle osa ja paneb vanad failid tagasi, et teiste osade uued andmed jõuaksid ikka lehele."""
+    with tempfile.TemporaryDirectory() as koopia:
+        shutil.copytree(VALJA, koopia, dirs_exist_ok=True)
+        yhis, algus = multiprocessing.get_context('fork'), time.time(); loe, saada = yhis.Pipe(False)
+        p = yhis.Process(target=eraldi, args=(f, saada)); p.start(); saada.close(); viga = None
+        try:
+            if loe.poll(OSA_AEG): viga = loe.recv()
+        except EOFError: pass
+        if viga is None:
+            viga = 'töö katkes' if time.time() - algus < OSA_AEG else f'allikas ei vastanud {OSA_AEG // 60} minuti jooksul'; p.kill(); p.join()
+            for n in set(os.listdir(VALJA)) - set(os.listdir(koopia)): os.remove(os.path.join(VALJA, n))
+            shutil.copytree(koopia, VALJA, dirs_exist_ok=True)
+        p.join(); print(f'{f.__name__}: {time.time() - algus:.0f} s', flush=True)
+        return viga
+
+
 if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
@@ -724,14 +752,12 @@ if __name__ == '__main__':
     if not osad:
         print('Kõik on värske.')
         sys.exit(0)
-    print('Uuendan:', ', '.join(f.__name__ for f in osad))
+    print('Uuendan:', ', '.join(f.__name__ for f in osad), flush=True)
     for f in osad:
-        try:
-            f()
-            tulemus[f.__name__] = ''
-        except Exception as e:
-            tulemus[f.__name__] = f'{type(e).__name__}: {e}'[:120]
+        viga = proovi(f)
+        tulemus[f.__name__] = viga[:120]
+        if viga:
             vead += mis not in ('tund', 'aeg')      # ajakava järgi uuendades teadet ei tule: haldus näitab viga ja järgmine katse tuleb ise
-            print(f'VIGA {f.__name__}: {type(e).__name__}: {e}')
+            print(f'VIGA {f.__name__}: {viga}', flush=True)
     seisud(tulemus)
     sys.exit(1 if vead else 0)
