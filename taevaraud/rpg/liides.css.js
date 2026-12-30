@@ -1975,6 +1975,7 @@ U.CSS = `
 .tr-demokaart .tr-demotekst{display:flex;flex-direction:column;align-items:center;gap:11px;min-width:0}
 .tr-demokaart h2{font-size:clamp(32px,7.4vmin,54px)}
 .tr-teeser{flex:none;width:min(100%,720px,calc((100vh - 370px)*1.778));min-width:min(100%,300px)}
+/* Suurel ekraanil on liides suurendatud (L.z), seal on 100vh tegelikust ruumist suurem: laius tuleb kaardi enda kõrgusest */
 .tr .tr-demokaart{container-type:size;justify-content:safe center;overflow-y:auto}
 @supports (width:1cqh){.tr:not(.madal) .tr-demokaart .tr-teeser{width:min(100%,720px,calc((100cqh - 264px - 120px*var(--ts,1))*1.778))}}
 .tr-teeserpilt{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:1px solid rgba(200,163,90,.5);border-radius:4px;background:#0c0906;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px #000,0 12px 40px #000}

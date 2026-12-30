@@ -178,6 +178,8 @@ const KUULAB = {
     else if (e.tegu === 'kasuta') { const q = PA().find(z => z.id === e.id && z.tegu === 'kasuta'); if (q && Y.kehtib(K, q.kui)) { if (q.vari && mooda(mang, q)) { V.push({ k: 'teade', tekst: tekst(K, q.vari) }); return; } kuulda(mang, 'asi', q.id); kasutas(K, E, q, mang, V); } }
     else if (e.tegu === 'mine' && e.andmed && e.andmed.ala === 'kaev') E.kaev.korrus = 1 + 5 * Math.floor(Math.max(0, E.kaev.parim - 1) / 5);          // kaev mäletab iga viiendat korrust
   },
+  /* Õlgkuju pandi maha omal maal (sim-piir.js): sama mis asja kasutamine */
+  kuju(K, E, e, mang, V) { const q = PA().find(z => z.id === e.id && z.kuju); if (q && !E.kasutatud[q.id] && Y.kehtib(K, q.kui)) { kuulda(mang, 'asi', q.id); kasutas(K, E, q, mang, V); } },
   surm(K, E, e, mang, V) {
     if ((e.kes && e.kes !== 'kuri') || !e.t) return; E.tapetud[e.t] = num(E.tapetud[e.t]) + 1; if (e.nid) E.nimega[e.nid] = num(E.nimega[e.nid]) + 1; if (e.boss) E.bossid[e.t] = num(E.bossid[e.t]) + 1;
     for (const id of kasil(K)) { const s = etapp(K, id).siht, q = E.yl[id]; if (!s || s.k !== 'tapa' || (s.t !== e.t && s.t !== e.nid)) continue; q.n++; if (q.n >= (s.n || 1)) edasi(K, id, mang, V); else V.push({ liik: 'loendur', id, nimi: YL()[id].nimi, n: q.n, vaja: s.n }); }
@@ -334,7 +336,7 @@ const TEED = Y.TEED = {
 const HIND = Y.HIND = { laeb: 15, rand: 35, koju: 30, nael: 23, kaks: 20, voor: 1.3, sihini: 45, kylas: 25, voit: 35, osa: .8, pysib: 20, paat: 40 };      // paat: sõit ühelt saarelt teisele; paik, mida tabelis TEED ei ole, on 75 m
 const teeVahe = (a, x, y) => { const T = TEED[a] || {}; return (T[x + ' ' + y] || T[y + ' ' + x] || 75) * ((ALAD()[a] || {}).rahulik ? 1 : HIND.voor); };
 /* kui kallis on jala käia teekond T; algus: teada pikkus esimese väljapääsuni või märk, kust esimeses paigas alustatakse (* või @) */
-const jalaHind = (T, algus) => { if (!T.length) return Infinity; const l = T[T.length - 1]; let s = l === kodu(l) ? HIND.kylas : HIND.sihini; for (let i = 0; i + 1 < T.length; i++) s += HIND.laeb + (saar(T[i]) !== saar(T[i + 1]) ? HIND.paat : 0) + (i ? teeVahe(T[i], T[i - 1], T[i + 1]) : typeof algus === 'number' ? algus : teeVahe(T[0], algus, T[1])); return s; };
+const jalaHind = (T, algus) => { if (!T.length) return Infinity; const l = T[T.length - 1]; let s = l === kodu(l) ? HIND.kylas : HIND.sihini; for (let i = 0; i + 1 < T.length; i++) s += HIND.laeb + (saar(T[i]) + saar(T[i + 1]) === 3 ? HIND.paat : 0) + (i ? teeVahe(T[i], T[i - 1], T[i + 1]) : typeof algus === 'number' ? algus : teeVahe(T[0], algus, T[1])); return s; };
 Y.otse = (K, v) => {
   const E = edu(K), A = ALAD(), siin = v.siin, siht = v.siht, W = {}, KODU = kodu(siin); if (!A[siin] || !A[siht] || siin === siht) return null;
   const poleb = a => (E.teekivid || []).includes(a);      // rännata saab ainult põlevate kivide vahel: ka see, mille juurest minnakse, peab olema puudutatud
@@ -361,7 +363,8 @@ Y.sihikoht = (K, S, ala, q) => {
   if (s.k === 'joua') p = s.koht && ala.kohad ? ala.kohad[s.koht] : null;
   else if (s.k === 'raagi') p = O.find(o => o.kes === 'npc' && !o.peidus && (o.npc || o.t) === s.npc);
   else if (s.k === 'loe' || s.k === 'kasuta') p = ((S && S.obj) || []).find(z => !z.peidus && ((s.kiri && z.kiri === s.kiri) || (s.obj && (z.id === s.obj || (z.andmed && z.andmed.obj === s.obj)))));
-  else if (s.k === 'tapa') {
+  { const c = S && S.me && S.me.kannab, o = c && s.k === 'kasuta' && PA().find(z => z.id === s.obj), z = o && o.kuju && PA().find(z => z.id === c.id), k = z && z.asi === o.asi && ala.kohad && ala.kohad[z.kodu]; if (k) p = k; }      // süles õlgkuju: juhatab selle kuju oma maale, mis on süles (10. peatükk)
+  if (s.k === 'tapa') {
     const me = S && S.me, sobib = o => o.kes === 'kuri' && !o.surnud && (o.t === s.t || o.nid === s.t), kaugus = o => (me ? Math.hypot(o.x - me.x, o.y - me.y) + (o.peidus ? 500 : 0) : 0); let b = 1e9; for (const o of O) if (sobib(o)) { const d = kaugus(o); if (d < b) { b = d; p = o; } }
     const M = S && (S._ylSiht || (S._ylSiht = {})), vana = M && M[q.id]; if (vana && vana !== p && p && sobib(vana) && O.includes(vana) && kaugus(vana) < b * 1.6 + 5) p = vana; if (M) M[q.id] = p;      // siht püsib: lähim koletis vahetub liikudes kogu aeg ja nool hüppaks ühelt teisele
     if (!p && s.n > 1) { const k = mujal(K, ala.id, s.t), e = k && v.find(z => z.ala === k[1]); if (e) return { x: e.x, y: e.y, valju: e.id, teel: k.slice(1) }; } }

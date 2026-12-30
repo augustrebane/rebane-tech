@@ -44,10 +44,10 @@ OSAD.lahing = {
     for (const o of v) {
       if (!info.labiSeina && !this.ruum.naeb(h.x, h.y, o.x, o.y) && !(kes && this.ruum.naeb(kes.x, kes.y, o.x, o.y))) continue;
       const n = kahju ? this.kahjusta(kes, o, typeof kahju === 'function' ? kahju(o) : kahju, Object.assign({}, info)) : 0; if (!(n > 0) && !info.alati && kahju) continue; t.push(o); if (!(o.elu > 0)) continue;
-      if (info.touge) { const a = h.kuju === 'ring' || info.keskelt || h.suund === undefined ? Math.atan2(o.y - h.y, o.x - h.x) : h.suund; this.touka(o, Math.cos(a), Math.sin(a), info.touge); }
+      if (info.touge && !(info.tuul && o.kannab)) { const a = h.kuju === 'ring' || info.keskelt || h.suund === undefined ? Math.atan2(o.y - h.y, o.x - h.x) : h.suund; this.touka(o, Math.cos(a), Math.sin(a), info.touge); }
       if (info.staatus) for (const s of info.staatus) this.staatus(o, s[0], s[1], s[2], kes);
     }
-    if (kahju && !(kes && kes.kes === 'kuri')) for (const b of this.purus()) if (!b.peidus && this.sees(h, b.x, b.y, (b.r || .5) / .6)) { this.lyoObj(b, typeof kahju === 'function' ? kahju(b) : kahju, info); t.push(b); }
+    if (kahju && !(kes && kes.kes === 'kuri')) for (const b of this.purus()) if (!b.peidus && this.sees(h, b.x, b.y, (b.r || .5) / .6)) { if (b.kuju) { this._kujuLook(b, typeof kahju === 'function' ? kahju(b) : kahju); continue; } this.lyoObj(b, typeof kahju === 'function' ? kahju(b) : kahju, info); t.push(b); }
     return t;
   },
   /* ---------- Kahju ---------- */
@@ -81,7 +81,7 @@ OSAD.lahing = {
     if (st.jaat > 0) k *= 1.2; if (st.nork > 0) k *= 1.1; if (siht.murtud > 0) k *= 1.3;
     if (kes && kes.st && kes.st.nork > 0) k *= 1 - (kes.stt.nork ? kes.stt.nork.v : .25);
     const nukk = siht.nukk; if (!nukk) { if (d.kaitseb) k *= d.kaitseb(this, siht, kes, kahju, info); for (const l of siht.lisa) if (l.kaitseb) k *= l.kaitseb(this, siht, kes, kahju, info); }
-    if (siht.kaitstud > 0) k *= .5;
+    if (siht.kaitstud > 0) k *= .5; if (this._piirS) { if (oma) k *= me.piirM; else if (otse && kes && kes.piirD) k *= kes.piirD; }      // õnnetus ja piir (sim-piir.js)
     // kaitse ja vastupanu
     let n = 0, liik = 'raud', sv = -1, toor = 'raud', tv = -1; const C = Q.KOVER.C(kes && kes.tase ? kes.tase : this.tase), kv = Math.max(0, siht.kaitse * (1 - (siht.lahti ? siht.lahti.v : 0)));
     for (const l in kahju) { let v = kahju[l]; if (!(v > 0)) continue; v *= k; if (v > tv) { tv = v; toor = l; } if (l === 'raud') { if (info.dot !== 'veri') v *= 1 - kv / (kv + C); } else v *= 1 - (siht.vastu[l] || 0) / 100; if (v > sv) { sv = v; liik = l; } n += v; }
@@ -117,7 +117,7 @@ OSAD.lahing = {
       if (!info.torjumatu && this.rnd() * 100 < A.blokk) { torje = 1; k *= .25; }
     }
     if (kes && kes.st && kes.st.nork > 0) k *= 1 - (kes.stt.nork ? kes.stt.nork.v : .25);
-    if (me.st.nork > 0) k *= 1.1; if (me.st.jaat > 0) k *= 1.2;
+    if (me.st.nork > 0) k *= 1.1; if (me.st.jaat > 0) k *= 1.2; if (otse && kes && kes.piirD) k *= kes.piirD;
     if (P.kitsasvarav) k *= 1 - Math.min(6, this.umber(4.5)) * P.kitsasvarav.k / 100;
     if (me.tegu) { if (me.tegu.vahem) k *= 1 - me.tegu.vahem; if (P.raskekasi && A.kasi === 2) k *= 1 - P.raskekasi.v / 100; } if (kes && kes !== me) { if (P.teravsilm && otse && (kes.x - me.x) * (kes.x - me.x) + (kes.y - me.y) * (kes.y - me.y) > 20) k *= 1 - P.teravsilm.v / 100; if (P.hooguvsyda && kes.st && kes.st.polet > 0) k *= 1 - P.hooguvsyda.v / 100; }
     k *= 1 - A.vahem / 100; if (me.haavatav > 0) k *= 1 + me.haavatav / 100;
@@ -136,7 +136,7 @@ OSAD.lahing = {
         if (!info.kaugelt) { const o = m.okas * (me.okkad ? me.okkad.kord : 1) + (me.okkad ? me.okkad.n : 0); if (o > 0) this.kahjusta(me, kes, { raud: o }, { osk: 'okas', krit: false, pk: 0, vap: 0 }); }
         for (const l of kes.lisa) if (l.tabas) l.tabas(this, kes, me, inf); if (kes.def && kes.def.tabas) kes.def.tabas(this, kes, me, inf);
       }
-      const osa = n / me.eluMax; if (osa > .12) this.fx({ k: 'raputus', v: Math.min(1, osa * 1.6) });
+      const osa = n / me.eluMax; if (osa > .12) this.fx({ k: 'raputus', v: Math.min(1, osa * 1.6) }); if (me.kannab && osa > R.piir.HOOP) this.paneKuju(me, kes ? Math.atan2(me.y - kes.y, me.x - kes.x) : me.suund, .9);
       if (osa > .22 && !(me.kindel > 0) && !me.kest && this.aeg > me.vigaT) { me.vigaT = this.aeg + 1.4; if (me.tegu && !me.tegu.tehtud && !me.tegu.kindel) this._katkesta(me); me.viga = .22; if (!me.tegu) this._anim(me, 'viga', 0, .22); }
     }
     if (me.elu <= 0) { me.elu = 0; this._mSurm(kes); }
@@ -251,7 +251,7 @@ OSAD.lahing = {
       if (!l.kuri) for (const b of this.purus()) if (b.plahvatab && H(b.x - l.x, b.y - l.y) < 1.1) { this.lyoObj(b, { tuli: 1 }, {}); break; }
       if (l.surnud) return true; if (l.labi > 0) { l.labi--; l.x = x1; l.y = y1; continue; } return true;
     }
-    if (!l.kuri) for (const b of this.purus()) if (!b.peidus && !l.tabatud.includes(b.id)) { const ex = b.x - l.x, ey = b.y - l.y, rr = l.r + (b.r || .5) + .15; if (ex * ex + ey * ey < rr * rr) { l.tabatud.push(b.id); this.lyoObj(b, l.kahju ? (typeof l.kahju === 'function' ? l.kahju(l, b) : l.kahju) : this.relvakahju(1), l.info || {}, l); if (l.labi > 0) { l.labi--; continue; } return true; } }
+    if (!l.kuri) for (const b of this.purus()) if (!b.peidus && !l.tabatud.includes(b.id)) { const ex = b.x - l.x, ey = b.y - l.y, rr = l.r + (b.r || .5) + .15; if (ex * ex + ey * ey < rr * rr) { l.tabatud.push(b.id); if (b.kuju) { this._kujuLook(b, l.kahju ? (typeof l.kahju === 'function' ? l.kahju(l, b) : l.kahju) : this.relvakahju(1)); continue; } this.lyoObj(b, l.kahju ? (typeof l.kahju === 'function' ? l.kahju(l, b) : l.kahju) : this.relvakahju(1), l.info || {}, l); if (l.labi > 0) { l.labi--; continue; } return true; } }
     return false;
   },
   /* ---------- Alad maas ----------
@@ -300,7 +300,7 @@ OSAD.lahing = {
   lisaObj(b) { b.id = b.id || 'o' + this._id++; if (b.elu > 0) b.eluMax = b.eluMax || b.elu; this.obj.push(b); this._purus = this.obj.filter(q => q.elu > 0); if (this.koos) this.koos.asi(b); return b; },
   votaObj(b) { const i = this.obj.indexOf(b); if (i >= 0) this.obj.splice(i, 1); this._purus = this.obj.filter(q => q.elu > 0); if (this.koos) this.koos.asiOtsas(b); },
   lyoObj(b, kahju, info, las) {
-    if (!(b.elu > 0) || !kahju) return 0; let n = 0; for (const l in kahju) n += kahju[l] > 0 ? kahju[l] * (info && info.korda || 1) : 0; if (b.sai) { const v = b.sai(this, b, n, info, las); if (typeof v === 'number') n = v; } if (!(n > 0)) return 0; b.elu -= n;
+    if (!(b.elu > 0) || !kahju) return 0; if (b.kuju) return this._kujuLook(b, kahju); let n = 0; for (const l in kahju) n += kahju[l] > 0 ? kahju[l] * (info && info.korda || 1) : 0; if (b.sai) { const v = b.sai(this, b, n, info, las); if (typeof v === 'number') n = v; } if (!(n > 0)) return 0; b.elu -= n;
     this.teata({ k: 'tabas', x: b.x, y: b.y, z: 1.1, n, krit: false, liik: 'raud', kes: this.me.id, siht: b.id, minule: false, asi: 1 }); this.fx({ k: 'sade', x: b.x, y: b.y, z: .9, n: 5, v: 2 });
     if (b.elu <= 0) { b.elu = 0; b.olek = b.katki || 'katki'; this._purus = this.obj.filter(q => q.elu > 0); if (b.ruudud) this.avaRuudud(b); this.teata({ k: 'objekt', id: b.id, tegu: 'purunes', olek: b.olek, p: b.p }); if (b.purunes) b.purunes(this, b); }
     return n;

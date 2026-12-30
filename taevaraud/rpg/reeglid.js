@@ -28,9 +28,13 @@ Q.ALGUS = { kahju: .5, kuni: 24, klass: { sulane: .35, kytt: .27, noid: .05 }, k
 Q.koletiseKahju = t => (8.5 + 2.5 * t * (1 + .008 * t)) * (1 - Q.ALGUS.kahju * R.piira((Q.ALGUS.kuni - t) / (Q.ALGUS.kuni - 1), 0, 1) + .15 * kasvab(t));
 Q.algaja = K => 1 - (Q.ALGUS.klass[K.klass] || 0) * R.piira((Q.ALGUS.klassini - K.tase) / (Q.ALGUS.klassini - 1), 0, 1);      // kangelase saadud kahju kordaja
 /* Kogemus. K.xp on edenemine praegusel tasemel (0 … xpPiir). */
-Q.MAX_TASE = 50;
+Q.MAX_TASE = 50;      // 10. peatükiga (lugu4.js) on piir 60. Üle 50 tõusnud kangelase tase on ka väljal edu.ule: leht, mis tunneb ainult 50 taset, kärbib K.tase ära, aga selle välja jätab alles
+Q.PIIR0 = 50;
+const jataUle = K => { if (K.tase > Q.PIIR0 && K.edu) K.edu.ule = K.tase; };
 /* Mitu mängijat on koos (koos.js): koletise elu ja löögi kordaja. Kogemuse ja saagi saab igaüks täies mahus. */
 Q.hulgaElu = n => 1 + .6 * (Math.max(1, n) - 1); Q.hulgaKahju = n => 1 + .08 * (Math.max(1, n) - 1);
+/* Mandri (10. peatükk) alad on kangelasest mitu taset kõrgemad: seal annab endast kõrgem vastane rohkem kogemust, iga taseme kohta 100% juurde. Kui tase on järel, lisa kaob */
+Q.jarele = (tase, vastane, ala) => (ala && R.loot && R.loot.mandril && R.loot.mandril(ala.id) ? 1 + R.piira(vastane - tase, 0, 5) : 1);
 Q.koletiseXp = t => 6 * (1 + .25 * (t - 1)) * Math.pow(1.03, t - 1);
 /* Mitu tavalist koletist on ühe taseme jaoks vaja. Pärast 38. taset on kõver laugem, sest seal käib teise saare lugu: 38 → 50 on 2026 tavalist. Q.saar2 = 0 annab vana kõvera (3346), seda vajavad ainult testid */
 Q.saar2 = Q.saar2 === undefined ? 1 : Q.saar2;
@@ -206,7 +210,7 @@ Q.uusKangelane = v => {
 Q.paranda = K => {
   if (!K || typeof K !== 'object' || !Q.KLASS[K.klass]) return null;
   const C = Q.KLASS[K.klass], n = Q.uusKangelane({ nimi: K.nimi, klass: K.klass, karm: K.karm });
-  if (typeof K.id === 'string' && K.id) n.id = K.id; n.tase = Math.round(R.arv(K.tase, 1, Q.MAX_TASE, 1)); n.xp = Math.floor(R.arv(K.xp, 0, 1e12, 0)); if (n.xp >= xpPiir1(n.tase)) n.xp = 0;
+  if (typeof K.id === 'string' && K.id) n.id = K.id; n.tase = Math.round(R.arv(K.tase, 1, Q.MAX_TASE, 1)); n.xp = Math.floor(R.arv(K.xp, 0, 1e12, 0)); if (n.xp >= xpPiir1(n.tase)) n.xp = 0; { const u = Math.round(R.arv(K.edu && K.edu.ule, 0, Q.MAX_TASE, 0)); if (n.tase >= Q.PIIR0 && u > n.tase) n.tase = u; }      // vana leht kärpis taseme: võtame tagasi
   while (n.tase < Q.MAX_TASE && n.xp >= Q.xpPiir(n.tase)) { n.xp -= Q.xpPiir(n.tase); if (++n.tase >= Q.MAX_TASE) n.xp = 0; }      // laugem kõver: vana salvestus, mis uue piiri juba ületas, tõuseb (punktid arvutatakse allpool)
   let om = (n.tase - 1) * 5; for (const o of OM) { const x = Math.round(R.piira(R.arv(K.om && K.om[o], 0, 999, C.om[o]) - C.om[o], 0, om)); n.om[o] = C.om[o] + x; om -= x; } n.omPunkte = om;
   const lisa = Math.round(R.arv(K.lisaOsk, 0, 20, 0)); let osk = n.tase + lisa; if (lisa) n.lisaOsk = lisa;                      // lisaOsk = ülesannete eest saadud oskuspunktid
@@ -217,7 +221,7 @@ Q.paranda = K => {
   if (K.varustus && typeof K.varustus === 'object') for (const p in n.varustus) n.varustus[p] = ese(K.varustus[p]);
   n.kott = Array.isArray(K.kott) ? K.kott.filter(q => q && ese(q.e) && q.x >= 0 && q.y >= 0) : []; n.taaler = Math.floor(R.arv(K.taaler, 0, 1e9, 0)); n.raskus = Math.round(R.arv(K.raskus, 0, 2, 0)); n.aeg = R.arv(K.aeg, 0, 1e9, 0); if (K.viimati) n.viimati = R.arv(K.viimati, 0, 1e14, 0);
   n.joogid = { elu: Math.round(R.arv(K.joogid && K.joogid.elu, 0, Q.JOOKE, 0)), vagi: Math.round(R.arv(K.joogid && K.joogid.vagi, 0, Q.JOOKE, 0)) };
-  const e = EDU(), k = (K.edu && typeof K.edu === 'object') ? K.edu : {}; for (const f in e) if (k[f] !== undefined && k[f] !== null && typeof k[f] === typeof e[f] && Array.isArray(k[f]) === Array.isArray(e[f])) e[f] = k[f]; for (const f in k) if (!(f in e)) e[f] = k[f]; n.edu = e;
+  const e = EDU(), k = (K.edu && typeof K.edu === 'object') ? K.edu : {}; for (const f in e) if (k[f] !== undefined && k[f] !== null && typeof k[f] === typeof e[f] && Array.isArray(k[f]) === Array.isArray(e[f])) e[f] = k[f]; for (const f in k) if (!(f in e)) e[f] = k[f]; n.edu = e; jataUle(n);
   if (e.lipud && e.lipud.lopp === 'anna' && !e.lipud.nimi_tagasi) n.nimi = '';      // kes oma nime ära andis, on ka pärast lehe avamist nimeta (kuni 1.27 sai ta siin klassi nime)
   if (n.raskus && !(e.lipud && e.lipud.lopp)) n.raskus = 0;      // raskust saab valida alles pärast oma loo lõppu; kuni 1.19 sai seda kogemata muuta sõbra maailmas, kus lugu oli läbi
   return n;
@@ -226,7 +230,7 @@ Q.paranda = K => {
 Q.lisaXp = (K, n) => {
   let t = 0; n = num(n); if (n <= 0 || K.tase >= Q.MAX_TASE) return 0; K.xp = num(K.xp) + n;
   while (K.tase < Q.MAX_TASE && K.xp >= Q.xpPiir(K.tase)) { K.xp -= Q.xpPiir(K.tase); K.tase++; K.omPunkte += 5; K.oskPunkte++; t++; }
-  if (K.tase >= Q.MAX_TASE) K.xp = 0; return t;
+  if (K.tase >= Q.MAX_TASE) K.xp = 0; jataUle(K); return t;
 };
 Q.panePunkt = (K, om, n) => { if (!OM.includes(om)) return { ok: false, miks: 'Sellist omadust ei ole.' }; n = Math.floor(R.arv(n, 1, 1000, 1)); if (!(K.omPunkte >= 1)) return { ok: false, miks: 'Omaduspunkte ei ole.' }; n = Math.min(n, K.omPunkte); K.om[om] += n; K.omPunkte -= n; return { ok: true, n }; };
 /* Millist taset on vaja, et võtta oskusele antud aste: iga järgmine aste nõuab kaks taset rohkem */

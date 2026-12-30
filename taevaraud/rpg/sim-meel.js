@@ -146,7 +146,7 @@ OSAD.meel = {
     const K = kaik(o); if (!w && !ux && !uy) { o.tx = o.ty = o.tb = 0; if (o.kp === 2 && K.poore) this._keha(o, o.ka, K.poore, dt); this._seisis(o, dt); return; }
     const T = this.aeg, vm = Math.max(.4, o.kiirus * o.hoog), u0 = Math.sqrt(ux * ux + uy * uy); let wx = 0, wy = 0, sx = 0, sy = 0, ls = 0;
     if (w) {
-      let ex = o.lx / w, ey = o.ly / w, lc = 1; const samas = ex * o.ex + ey * o.ey > .9; w *= this._aegl(o) * o.hoog; o.seis = 0; o.ll = w; o.ex = ex; o.ey = ey; o.kv = .35 + u0 * .16;
+      let ex = o.lx / w, ey = o.ly / w, lc = 1; const samas = ex * o.ex + ey * o.ey > .9; w *= this._aegl(o) * o.hoog * (o.piirK || 1); o.seis = 0; o.ll = w; o.ex = ex; o.ey = ey; o.kv = .35 + u0 * .16;
       if (K.rA) { const f = T / K.rT + o.id * .097; if (K.rK === 3) { const c = (1 + laine(f + .25)) / 2, c2 = c * c; w *= 1 + K.rA * (.29 - c2 * c2); } else w *= 1 + K.rA * laine(K.rK === 1 ? f : f + .11 * laine(f)); }
       if (K.lA && o.kp === 1 && o.wo && o.wd > .8) { const n = K.lA * laine(T / K.lT + o.id * .059) * Math.min(1, (o.wd - .8) * .6), x = ex; lc = 1 - n * n / 2; ls = n - n * n * n / 6; ex = x * lc - ey * ls; ey = x * ls + ey * lc; }
       wx = ex * w; wy = ey * w; if (this._kdt !== dt) { this._kdt = dt; this._kq = 1 - Math.exp(-9 * dt); } const q = this._kq; o.tx += (o.rx - o.tx) * q; o.ty += (o.ry - o.ty) * q; o.tb += (o.rb - o.tb) * q;

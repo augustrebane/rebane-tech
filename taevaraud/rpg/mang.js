@@ -15,7 +15,7 @@ const PUUDU = { heli: { ui() {}, sees() {}, syndmus() {}, muusika() {}, taust() 
 const PYSIVAD = ['yhis', 'pinnad1', 'pinnad2', 'seinad1', 'seinad2', 'n_jupp'];      // jäävad videomällu ka piirkonna vahetusel
 
 /* ---------- Profiil: vana, vigane või puuduv salvestus ei tee mängu katki ---------- */
-const KOOD = 5;      // kes seisu viimati kirjutas: vana leht (kuni 1.28) jätab selle välja ära, 1.29 kirjutab 2, 1.31–1.34 kirjutab 3, 1.35–1.37 kirjutab 4; siis võtame tema ära visatud asjad varust (L.varust)
+const KOOD = 6;      // kes seisu viimati kirjutas: vana leht (kuni 1.28) jätab selle välja ära, 1.29 kirjutab 2, 1.31–1.34 kirjutab 3, 1.35–1.37 kirjutab 4, 1.38–1.46 kirjutab 5; siis võtame tema ära visatud asjad varust (L.varust)
 function loeProfiil(toores) {
   const P = { v: 1, kangelased: [], aidakast: [], ootel: [], marked: {}, tooraine: { raud: 0, kiri: 0, hing: 0, taevas: 0 }, koodeks: {}, seaded: {}, malestussein: [], pood: {}, konto: {} };
   let q = null; try { q = toores && typeof toores === 'object' && toores.v === 1 ? R.koopia(toores) : null; } catch (e) { q = null; } const enne = q && R.konto ? R.konto.rasid(q) : null;
@@ -28,7 +28,7 @@ function loeProfiil(toores) {
       for (const k of ['lipud', 'yl', 'tapetud', 'bossid', 'kaidud']) E[k] = obj(E[k]); for (const k of ['teekivid', 'nimed', 'loetud']) E[k] = Array.isArray(E[k]) ? E[k].filter(q => typeof q === 'string') : []; if (typeof E.seeme !== 'number') delete E.seeme; return K;
     } catch (e) { return null; }
   }).filter(Boolean);
-  let tagasi = 0; const varu = P.seaded.varu, varu3 = P.seaded.varu3, varu4 = P.seaded.varu4, varu5 = P.seaded.varu5; delete P.seaded.varu; delete P.seaded.varu3; delete P.seaded.varu4; delete P.seaded.varu5; try { if (q && q.kood !== KOOD && R.loot && R.loot.varust) { if (varu && !(q.kood >= 2)) tagasi = R.loot.varust(P, varu); if (varu3 && !(q.kood >= 3)) tagasi += R.loot.varust(P, varu3, 2); if (varu4 && !(q.kood >= 4)) tagasi += R.loot.varust(P, varu4, 3); if (varu5) tagasi += R.loot.varust(P, varu5, 4); } } catch (e) { /* varu on vigane */ }
+  let tagasi = 0; const varu = P.seaded.varu, varu3 = P.seaded.varu3, varu4 = P.seaded.varu4, varu5 = P.seaded.varu5, varu6 = P.seaded.varu6; delete P.seaded.varu; delete P.seaded.varu3; delete P.seaded.varu4; delete P.seaded.varu5; delete P.seaded.varu6; try { if (q && q.kood !== KOOD && R.loot && R.loot.varust) { if (varu && !(q.kood >= 2)) tagasi = R.loot.varust(P, varu); if (varu3 && !(q.kood >= 3)) tagasi += R.loot.varust(P, varu3, 2); if (varu4 && !(q.kood >= 4)) tagasi += R.loot.varust(P, varu4, 3); if (varu5 && !(q.kood >= 5)) tagasi += R.loot.varust(P, varu5, 4); if (varu6) tagasi += R.loot.varust(P, varu6, 5); } } catch (e) { /* varu on vigane */ }
   try { if (R.loot && R.loot.kontrolliP) R.loot.kontrolliP(P); } catch (e) { P.aidakast = []; }
   if (G.RPG_VANAD && G.RPG_VANAK) {      // veebi DEMO: kes mängis enne DEMO-t, jääb täisversiooni omanikuks (vt demo/js/f6-taevaraud.js)
     for (const K of P.kangelased) if (G.RPG_VANAK(K)) K.edu.vana = 1; if (P.seaded.vana || P.kangelased.some(K => K.edu.vana)) { P.seaded.vana = 1; for (const K of P.kangelased) K.edu.vana = 1; }
@@ -61,7 +61,7 @@ let mootorita = 0;                        // mitu korda järjest mootor ei käiv
 R.mang = R.mang || {};
 R.mang.loeProfiil = loeProfiil;
 R.mang.loo = (kont, env, o) => {
-  if (!R.vari || (!G.RPG_DEMO && (!R.maailm.alad.sadam || !R.maailm.alad.valvemagi)) || !R.loot.baasid.koot5 || !R.loot.nimega.kirstunael || !R.koletised.kandja || !R.loot.nimega.ellisall || !R.koletised.ukseta) throw new Error('Leht on vanem kui mängu failid.');      // vana avatud leht laeb uued failid oma vana loendi järgi
+  if (!R.vari || (!G.RPG_DEMO && (!R.maailm.alad.sadam || !R.maailm.alad.valvemagi)) || !R.loot.baasid.koot5 || !R.loot.nimega.kirstunael || !R.koletised.kandja || !R.loot.nimega.ellisall || !R.loot.nimega.oleparg || !R.koletised.ukseta) throw new Error('Leht on vanem kui mängu failid.');      // vana avatud leht laeb uued failid oma vana loendi järgi
   o = o || {};
   const disk = env && env.disk || { load: () => null, save() {} };
   const mang = { profiil: loeProfiil(disk.load()), K: null, S: null, ala: null, M: null, H: null, L: null, olek: 'laeb', vead: [], paus: false, kont, aeg: 0, suum: 0 };
@@ -85,7 +85,7 @@ R.mang.loo = (kont, env, o) => {
   /* ---------- Salvestus ---------- */
   let konto = null, koos = null;                                          // enne liidest ja ilma failideta konto.js ja koos-mang.js neid ei ole
   mang.salvesta = kohe => { must = true; if (kohe) { kirjuta(); if (konto) konto.varsti(); } };
-  function kirjuta() { if (!must) return; must = false; salvAeg = 0; if (mang.K && mang.olek === 'mang') mang.K.viimati = Date.now(); ohutu('salvestus', () => { const q = R.koopia(mang.profiil); q.kood = KOOD; if (R.loot && R.loot.varu) { q.seaded.varu = R.loot.varu(q); q.seaded.varu3 = R.loot.varu(q, 2); q.seaded.varu4 = R.loot.varu(q, 3); q.seaded.varu5 = R.loot.varu(q, 4); } disk.save(q); }); }
+  function kirjuta() { if (!must) return; must = false; salvAeg = 0; if (mang.K && mang.olek === 'mang') mang.K.viimati = Date.now(); ohutu('salvestus', () => { const q = R.koopia(mang.profiil); q.kood = KOOD; if (R.loot && R.loot.varu) { q.seaded.varu = R.loot.varu(q); q.seaded.varu3 = R.loot.varu(q, 2); q.seaded.varu4 = R.loot.varu(q, 3); q.seaded.varu5 = R.loot.varu(q, 4); q.seaded.varu6 = R.loot.varu(q, 5); } disk.save(q); }); }
   mang.lahkumas = () => { must = true; if (konto) ohutu('konto', () => konto.enne()); kirjuta(); if (konto) ohutu('konto', () => konto.kohe()); };
   if (uusKeel) mang.salvesta(true);                                       // menüüst või lingilt teises keeles avatud: jääb meelde ka siis, kui mäng kohe suletakse
   /* Teine keel: seis salvestatakse, moodulid laetakse uuesti (f6-taevaraud.js) ja mäng algab avalehelt */

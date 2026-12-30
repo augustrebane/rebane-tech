@@ -19,6 +19,12 @@ R.PAKIASJAD = {
     lavelatern: { k: 'madal raudlatern lävekivil, põleb', r: .3, h: .55, l: { r: 5.5, v: [1, .62, .28], h: .5, vir: .12 }, lumeta: 1 },
     jaljerida: { k: 'lumelaik kolme jäljega, kõik ühele poole', m: 1, h: .05 }
   },
+  /* 10. peatükk (rpg/kunst/oled.py). Õlgkuju seisab või on süles; nägu tal ei ole */
+  oled: {
+    olgkuju: { k: 'õlgedest mees vanas kuues, krae üles tõmmatud. 1 Koidu küla (seljaga, seljal kootud paik), 2 kübaraga, 3 hall kuub raudnööbiga, 4 Miina mütsiga', v: 4, r: .34, h: 1.75, o: ['seisab', 'syles'], lumeta: 1 },
+    piirikivi: { k: 'kahe küljega piirikivi, kummalgi küljel oma küla märk', v: 2, r: .32, h: 1.1, lumeta: 1 }, jaaoks: { k: 'jäässe torgatud kadakaoks, tee märk', v: 2, r: .1, h: 1.4, lumeta: 1 },
+    pohk: { k: 'põhk maas', v: 3, m: 1, h: .05, lumeta: 1 }
+  },
   yhis: {
     kirst: { k: 'rautatud puukirst', a: [.9, .6], h: .7, o: ['kinni', 'lahti'] }, kirst_suur: { k: 'suur kirjatud pruudikirst, kuldne kiri', a: [1.2, .7], h: .9, o: ['kinni', 'lahti'] },
     tynn: { k: 'tammevaat', v: 2, r: .35, h: .9 }, kast: { k: 'laudadest kast', v: 2, a: [.7, .7], h: .7 }, kotid: { k: 'viljakotid hunnikus', r: .45, h: .6 }, korv: { k: 'vitstest korv', r: .25, h: .35 },
