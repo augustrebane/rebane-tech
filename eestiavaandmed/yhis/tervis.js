@@ -50,3 +50,11 @@ const mkNumber = k => {
   const X = (k.x - 360000) / 100, Y = (k.y - 6370000) / 100, sees = q => { let x, y, on = false; const P = []; for (let i = 0, a = 0, b = 0; i < q.length; i += 2) P.push([a += q[i], b += q[i + 1]]); [x, y] = P.at(-1); for (const [a, b] of P) { if ((b > Y) !== (y > Y) && X < (x - a) * (Y - b) / (y - b) + a) on = !on; x = a; y = b; } return on; };
   const n = MKD.k.findIndex(K => K.some(sees)); return n >= 0 ? n : MKD.kesk.map((_, i) => [Math.hypot(mkKoht(i)[0] - k.x, mkKoht(i)[1] - k.y), i]).sort((a, b) => a[0] - b[0])[0][1];
 };
+/* Täppidest ketas: täpid on päevalille seemnete moodi, kaugus keskkohast kasvab ruutjuure järgi, nii on neil igal pool ühepalju ruumi. Joonistame korra ja jätame meelde.
+   voti: ketta tunnus, n: täppe, p: täpi samm, R: raadius, varvid: keskelt serva poole, kokku: mitme täpi järgi värvid jagunevad */
+const KETTANURK = 2.399963, SOE = ['#fff0cf', '#ffcf8c', '#ffa35c', '#e87a44', '#c95a3a'], KYLM = ['#dfe6ff', '#aebcf3', '#8ea3e6', '#6f83d2', '#5a6cbc'], kettad = {}, tapiKoht = (i, p) => { const s = p * Math.sqrt(i + .5) * .564; return [s * Math.cos(i * KETTANURK), s * Math.sin(i * KETTANURK)]; };
+function tapiketas(voti, n, p, R, varvid = SOE, kokku = n) {
+  const tunnus = [n, p.toFixed(3), R.toFixed(1), varvid[0]].join(); if (kettad[voti]?.tunnus === tunnus) return kettad[voti].C; const D = Math.min(2, devicePixelRatio || 1), C = document.createElement('canvas'), g = (C.width = C.height = Math.ceil(R * 2 * D), C.getContext('2d')), r = Math.max(.75, p * .37), K = 18; g.scale(D, D); g.translate(R, R);
+  for (let k = 0; k < K; k++) { g.fillStyle = aste(varvid, k / (K - 1)); g.beginPath(); for (let i = Math.ceil(kokku * (k / K) ** 2); i < Math.min(n, kokku * ((k + 1) / K) ** 2); i++) { const [x, y] = tapiKoht(i, p); g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } g.fill(); }
+  kettad[voti] = { C, tunnus }; return C;
+}

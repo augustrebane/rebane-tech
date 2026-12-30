@@ -70,6 +70,17 @@ const L = {
   opid: ['Vaata keha pealt, mida kõige rohkem opereeritakse', 'See on the body what is operated on the most'], arstid: ['Arstid, õed, ämmaemandad ja hooldajad', 'Doctors, nurses, midwives and carers'],
   nakkus: ['Läkaköha, mumps, sarlakid ja teised alates 2000. aastast', 'Whooping cough, mumps and others since 2000'], emad: ['Emade vanus 1992. aastast tänaseni', 'The age of mothers from 1992 to today'],
   puugid: ['Borrelioos ja entsefaliit maakondades', 'Lyme disease and encephalitis by county'],
+  vaktsiin: ['Haiged Eestis enne vaktsiini ja nüüd', 'Cases in Estonia before the vaccine and now'],
+  imikud: ['Tuhat last igal aastal alates 1924', 'A thousand children, every year since 1924'],
+  lastevahk: ['Sada last viis aastat hiljem', 'A hundred children, five years later'],
+  lahjendus: ['Kolmkümmend klaasi, kümme grammi suhkrut', 'Thirty glasses, ten grams of sugar'],
+  autism: ['Kolm suurt uuringut seost ei leidnud', 'Three large studies found no link'],
+  hinnad: ['Hinnad Eestis alates 1998. aastast', 'Prices in Estonia since 1998'],
+  riigiraha: ['Kümme purki, sada münti', 'Ten jars, a hundred coins'],
+  ametid: ['Iga latern on üks amet', 'Every lantern is one occupation'],
+  kodulaen: ['Kuumakse eri aegade intressiga', 'Monthly payment at past interest rates'],
+  kytus: ['50 liitrit bensiini või diislikütust', '50 litres of petrol or diesel'],
+  maksud: ['Eesti ettevõtted planeetidena', 'Estonian companies as planets'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {
@@ -92,6 +103,7 @@ const V = {
   emo: { c: [26.62, 58.12], z: 9, siit: 'emo/#Otepää|646885|6437793', a: 'Mapterhorn, ' + O }, synnitus: { c: EESTI, z: 7, a: 'Mapterhorn, ' + O }, gripp: { c: EESTI, z: 7, a: MRA }, puugid: { c: EESTI, z: 7, a: MRA },
   veri: { lava: 1 }, soeluuring: { lava: 1 }, eluiga: { lava: 1 }, synnikaal: { lava: 1 }, vigastused: { lava: 1 }, ravimid: { lava: 1 },
   apteegid: { c: [25.83, 59.56], z: 9.8, siit: 'apteegid/#Käsmu|608221|6608903', a: 'Mapterhorn, ' + O }, ohk: { lava: 1 }, tolm: { lava: 1 }, helkur: { lava: 1 }, suits: { lava: 1 }, uni: { lava: 1 }, opid: { lava: 1 }, arstid: { lava: 1 }, nakkus: { lava: 1 }, emad: { lava: 1 },
+  vaktsiin: { lava: 1 }, imikud: { lava: 1 }, lastevahk: { lava: 1 }, lahjendus: { lava: 1 }, autism: { lava: 1 }, hinnad: { lava: 1 }, riigiraha: { lava: 1 }, ametid: { lava: 1 }, kodulaen: { lava: 1 }, kytus: { lava: 1 }, maksud: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {

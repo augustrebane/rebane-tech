@@ -73,6 +73,17 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kui paljud lapsed magavad liiga vähe?](https://rebane.tech/eestiavaandmed/uni/): Sada akent öises majas: vaata, kui paljud 11-, 13- ja 15-aastased magavad koolipäeval liiga vähe.
 - [Kui paljud suitsetavad iga päev?](https://rebane.tech/eestiavaandmed/suits/): Vaata, kui suur osa Eesti meestest ja naistest on alates 1990. aastast iga päev suitsetanud.
 - [Kui paljud kannavad pimedas helkurit?](https://rebane.tech/eestiavaandmed/helkur/): Sada inimest pimedal teel: vaata, kui paljud neist kannavad helkurit ja kuidas see on alates 1990. aastast muutunud.
+- [Mitu haiget oli enne ja pärast vaktsiini?](https://rebane.tech/eestiavaandmed/vaktsiin/): Leetrid, mumps, difteeria, lastehalvatus ja läkaköha: vaata, mitu inimest haigestus Eestis aastas enne vaktsiini ja mitu haigestub nüüd.
+- [Mitu last saab aastaseks?](https://rebane.tech/eestiavaandmed/imikud/): 1924. aastal suri Eestis iga kümnes laps enne esimest sünnipäeva. Vaata, mitu last tuhandest sai aastaseks igal aastal sellest ajast alates.
+- [Mitu vähihaiget last jääb ellu?](https://rebane.tech/eestiavaandmed/lastevahk/): 1970. aastatel oli viis aastat pärast vähi leidmist elus 24 last sajast, aastatel 2010–2016 juba 73. Vaata, kuidas on see Eestis muutunud.
+- [Mis jääb järele, kui lahjendada 30 korda?](https://rebane.tech/eestiavaandmed/lahjendus/): Homöopaatias lahjendatakse ainet kuni 30 korda järjest. Vaata klaas klaasi haaval, kui palju suhkrut arvutuse järgi alles jääb.
+- [Kas leetrite vaktsiin põhjustab autismi?](https://rebane.tech/eestiavaandmed/autism/): Väide sai alguse 12 lapse uuringust. Hiljem on seost otsitud enam kui miljoni lapse andmetest. Vaata, mida kolm suurt uuringut leidsid.
+- [Mida saab sama raha eest nüüd?](https://rebane.tech/eestiavaandmed/hinnad/): Vaata sajast asjast riiulilt, kui palju kaupa sama raha eest veel saab ja mitu korda on hinnad Eestis alates 1998. aastast kasvanud.
+- [Kuhu läheb 100 eurot riigi raha?](https://rebane.tech/eestiavaandmed/riigiraha/): Vaata kümnest purgist, kuidas jaguneb sada eurot riigi raha: pensionid, tervishoid, haridus, teed, riigikaitse ja muu alates 1995. aastast.
+- [Kui palju ametid teenivad?](https://rebane.tech/eestiavaandmed/ametid/): Leia oma amet: sadade ametite keskmine brutotunnitasu Eestis, meeste ja naiste tunnitasu ning töötajate arv ühel pildil.
+- [Kui palju maksab kodulaen kuus?](https://rebane.tech/eestiavaandmed/kodulaen/): Vali laenusumma ja aastad ning vaata, kui suur oleks kodulaenu kuumakse Eesti keskmise intressiga eri aegadel.
+- [Kui palju maksab paagitäis?](https://rebane.tech/eestiavaandmed/kytus/): Vaata, kui palju on 50 liitrit bensiini või diislikütust Eestis igal nädalal alates 2005. aastast maksnud ja kui suur osa läks maksudeks.
+- [Kes maksab kõige rohkem makse?](https://rebane.tech/eestiavaandmed/maksud/): Eesti suurimad maksumaksjad planeetidena: kui palju on ettevõtted uusimate andmete järgi makse tasunud, eraldi kõik maksud ja tööjõumaksud.
 
 ## Muu
 
