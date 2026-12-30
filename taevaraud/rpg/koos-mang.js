@@ -22,7 +22,7 @@
 (function (G) {
 const R = G.RPG = G.RPG || {}, Z = R.koos = R.koos || {};
 const onObj = v => !!v && typeof v === 'object' && !Array.isArray(v), num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d || 0), KELL = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
-Z.OTSIB = 20000; Z.TOUS = 4; Z.LUGU = 1500; Z.LAKS = 15000;              // kui kaua võõrustajat otsitakse (ms); mitu sekundit enne tõusmist; kui tihti vaadatakse, kas võõrustaja lugu läks edasi (ms); toast lahkunut oodatakse nii kaua (ms)
+Z.OTSIB = 20000; Z.LUGU = 1500; Z.LAKS = 15000;              // kui kaua võõrustajat otsitakse (ms); kui tihti vaadatakse, kas võõrustaja lugu läks edasi (ms); toast lahkunut oodatakse nii kaua (ms)
 Z.INFO = 2500; Z.TAGASI = 8000; Z.ALUS = 3000;                                          // nii kaua vaikinud sõbra koha saab uus tulija, kui kõik kohad on täis (ms): enamasti on see sama sõber, kelle leht laeti uuesti; nii kaua ootab uus tulija teiste kinnitust (ms)
 
 /* Kas leht üldse pakub tube? Claude'i lehel selgub see alles ühendust küsides. Oma kontodega leht (window.Konto) ütleb seda väljaga Konto.tuba; kuni seda ei ole, nuppu ei näidata. */
@@ -216,11 +216,11 @@ Z.loo = (mang, o) => {
   /* ---------- Maailm võõrustajalt külalistele ---------- */
   function saadaMaailm(kellele) {
     const S = mang.S, a = mang.ala, K = mang.K; if (!side || !tuntud().length || !S || !a || !K || mang.olek === 'laeb') return; if (!kellele) { seosLahti(); nr++; for (const z of liikmed.values()) { z.olek = 'laeb'; z.ootab = 0; } } else if (!nr) nr = 1;
-    if (!kellele || !seos) luguS = Z.looJalg(K.edu); side.suur(kellele || '', 'maailm', { nr, id: a.id, seeme: a.seeme, raskus: S.raskus, kord: num(a._kord), sim: S.seeme, soit: S._soit ? Math.round(S._soit.t * 10) / 10 : 0, koht: { x: Math.round(S.me.x * 100) / 100, y: Math.round(S.me.y * 100) / 100 }, edu: Z.looks(K.edu), ol: a.olendid }); if (!kohalolijad().length) sea('laeb');
+    if (!kellele || !seos) luguS = Z.looJalg(K.edu); side.suur(kellele || '', 'maailm', { nr, id: a.id, seeme: a.seeme, raskus: S.raskus, kord: num(a._kord), sim: S.seeme, soit: S._soit ? Math.round(S._soit.t * 10) / 10 : 0, koht: { x: Math.round(S.me.x * 100) / 100, y: Math.round(S.me.y * 100) / 100 }, hulk: a.hulk || 1, edu: Z.looks(K.edu), ol: a.olendid }); if (!kohalolijad().length) sea('laeb');
   }
-  const maailmaks = q => { if (!onObj(q) || !Object.prototype.hasOwnProperty.call(R.maailm.alad, q.id) || !Array.isArray(q.ol) || q.ol.length > 400 || !onObj(q.koht)) return null; return { nr: num(q.nr), id: q.id, seeme: num(q.seeme), raskus: Math.min(2, Math.max(0, Math.round(num(q.raskus)))), kord: num(q.kord), sim: num(q.sim), soit: Math.min(70, Math.max(0, num(q.soit))), saadud: kell(), koht: { x: num(q.koht.x), y: num(q.koht.y) }, edu: q.edu, ol: q.ol.filter(z => onObj(z) && Object.prototype.hasOwnProperty.call(R.koletised, z.t)).map(olendiks) }; };
+  const maailmaks = q => { if (!onObj(q) || !Object.prototype.hasOwnProperty.call(R.maailm.alad, q.id) || !Array.isArray(q.ol) || q.ol.length > 400 || !onObj(q.koht)) return null; return { nr: num(q.nr), id: q.id, seeme: num(q.seeme), raskus: Math.min(2, Math.max(0, Math.round(num(q.raskus)))), kord: num(q.kord), sim: num(q.sim), soit: Math.min(70, Math.max(0, num(q.soit))), saadud: kell(), koht: { x: num(q.koht.x), y: num(q.koht.y) }, hulk: Math.min(4, Math.max(1, Math.round(num(q.hulk, 1)))), edu: q.edu, ol: q.ol.filter(z => onObj(z) && Object.prototype.hasOwnProperty.call(R.koletised, z.t)).map(olendiks) }; };
   /* Võõrustaja koletise kirjest võtame ainult need väljad, mis ausas maailmas on, ja õiget liiki: taset ega tugevust ta ise öelda ei saa */
-  const sonaks = v => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>&"\\]/g, '').slice(0, 60) : undefined), olendiks = z => ({ t: z.t, x: num(z.x), y: num(z.y), suund: num(z.suund), eliit: num(z.eliit), grupp: typeof z.grupp === 'number' ? z.grupp : undefined, boss: z.boss ? 1 : undefined, nimi: sonaks(z.nimi) || '', meel: sonaks(z.meel), nid: sonaks(z.nid), annab: sonaks(z.annab), rada: Array.isArray(z.rada) ? z.rada.slice(0, 40).filter(p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p => [num(p[0]), num(p[1])]) : undefined });
+  const sonaks = v => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>&"\\]/g, '').slice(0, 60) : undefined), olendiks = z => ({ t: z.t, kari: num(z.kari) > 1 ? Math.min(4, num(z.kari)) : undefined, hulk: num(z.hulk) > 1 ? Math.min(2, num(z.hulk)) : undefined, x: num(z.x), y: num(z.y), suund: num(z.suund), eliit: num(z.eliit), grupp: typeof z.grupp === 'number' ? z.grupp : undefined, boss: z.boss ? 1 : undefined, nimi: sonaks(z.nimi) || '', meel: sonaks(z.meel), nid: sonaks(z.nid), annab: sonaks(z.annab), rada: Array.isArray(z.rada) ? z.rada.slice(0, 40).filter(p => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p => [num(p[0]), num(p[1])]) : undefined });
   async function laeMaailm(W) {
     ootel = W; if (laeb) return; laeb = true; const minu = kord;
     try {
@@ -277,7 +277,14 @@ Z.loo = (mang, o) => {
   /* ---------- Surm: tõused lähima sõbra kõrval ----------
      Kes on eemal (tema aken on teise all) või kelle ühendus just katkes, seisab maailmas edasi: kui kedagi lähemat ei ole, tõused seal, kus tema viimati oli. Muidu jääks langenu nupp lukku. */
   const lahim = () => { const S = mang.S; let b = null, bd = 1e9; if (S) for (const s of S.teised || []) { const d1 = Math.hypot(s.x - S.me.x, s.y - S.me.y) + (s.eemal ? 1e6 : 0); if (!s.surnud && d1 < bd) { bd = d1; b = s; } } return b; };
-  k.saabTousta = () => { const S = mang.S, s = k.olek === 'koos' || k.olek === 'katkes' ? lahim() : null, oota = Math.max(0, Z.TOUS - num(S && S.me.surnud)), z = s && liikmed.get(s.pid); return { saab: !!s && oota <= 0, oota: s ? oota : 0, molemad: !s, eemal: !!(s && s.eemal), kelle: z || null }; };
+  /* Langemine maksab: iga järgmine kord sama võitluse ajal ootab kauem (Q.LANGEB). Kui sõber seisab langenu juures, läheb aeg kiiremini. Arvab langenu enda seade: teistele uut sõnumit vaja ei ole. */
+  const langus = { n: 0, oota: 4, aeg: 0, t0: 0, tousis: -1e9, kaib: 0, abi: 0 };
+  const languseSamm = () => {
+    const S = mang.S, G = R.reeglid.LANGEB, t = kell(); if (!S || !(S.me.surnud > 0)) { if (langus.kaib) { langus.kaib = 0; langus.tousis = t; } return; }
+    if (!langus.kaib) { langus.kaib = 1; langus.n = t - langus.tousis < G.vahe * 1000 ? langus.n + 1 : 1; langus.oota = G.oota(langus.n); langus.aeg = 0; langus.t0 = t; }
+    langus.abi = (S.teised || []).some(s => !s.surnud && !s.eemal && Math.hypot(s.x - S.me.x, s.y - S.me.y) < G.ligi) ? 1 : 0; langus.aeg += Math.min(1, Math.max(0, t - langus.t0) / 1000) * (langus.abi ? G.abi : 1); langus.t0 = t;
+  };
+  k.saabTousta = () => { languseSamm(); const S = mang.S, s = k.olek === 'koos' || k.olek === 'katkes' ? lahim() : null, oota = Math.max(0, langus.oota - langus.aeg), z = s && liikmed.get(s.pid); return { saab: !!s && oota <= 0, oota: s ? oota : 0, molemad: !s, eemal: !!(s && s.eemal), kelle: z || null, abi: langus.abi, kord: langus.n }; };
   k.touse = () => {
     const S = mang.S, K = mang.K, q = k.saabTousta(); if (!S || !K || !S.me.surnud || !q.saab) return false; const s = lahim(), me = S.me, J = K.joogid || (K.joogid = {}); K.taaler = Math.max(0, K.taaler - Math.floor(K.taaler * .05)); J.elu = Math.max(num(J.elu), 3); J.vagi = Math.max(num(J.vagi), 1);
     Object.assign(me, { surnud: 0, st: {}, stt: {}, taast: {}, tegu: null, syst: null, vx: 0, vy: 0, poiked: S.A.poikeid, elu: me.eluMax * .6 }); me.vagi = Math.max(me.vagi, me.vagiMax * .5); S._anim(me, 'seis'); S.kohal(s.x + 1, s.y + .6); me.puutumatu = 2.5; S.fx({ k: 'sammas', x: me.x, y: me.y, h: 4, t: 1.1, varv: '#ffd27a' }); S._vaja = 1; mang.olek = 'mang'; mang.salvesta(true); return true;
@@ -286,7 +293,7 @@ Z.loo = (mang, o) => {
   /* ---------- Kaader ---------- */
   let sammuT = 0;
   k.samm = () => {
-    if (omalugu) omalugu.samm();
+    if (omalugu) omalugu.samm(); languseSamm();
     /* mängu ei leitud: ka siis, kui võõrustaja leht on toas näha, aga ei vasta (telefon magab) */
     if (!tuba && !side) return; const t = kell(); if (k.roll === 'k' && !tuntud().length && (k.olek === 'otsib' || k.olek === 'avab') && t - algus > Z.OTSIB) { if (sees) kylaLopp('eiLeia'); else lopeta('eiLeia'); return; }
     /* võõrustaja ei vasta: ütle uuesti, kelle juurde tuled. Teade võis kaduda või jõuda kohale enne vanemat teadet, siis ei tea ta tulijast midagi */

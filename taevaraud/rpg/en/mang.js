@@ -128,7 +128,7 @@ R.mang.loo = (kont, env, o) => {
     try {
       if (!W) MA.saabus(K, id);      // enne ala tegemist: sellest sõltuvad teisel saarel tasemed; külas loeb võõrustaja oma
       const raskus = W ? W.raskus : MA.raskus(K, id), eelmine = mang.ala && mang.ala.id, kord = W ? W.kord : (K.edu.kord && K.edu.kord[id]) || 0; if (!W) ohutu('kaev', () => R.kaev.enne(K, id, eelmine));
-      const ala = J ? J.ala : R.maailm.tee(id, Object.assign({ seeme: W ? W.seeme : alaSeeme(K, id), raskus, kord, K, kust: eelmine, koht }, lisa.ala)); if (J) ala.nahtud = J.nahtud; ala._kord = kord; if (W) R.koos.vastased(ala, W.ol);
+      const ala = J ? J.ala : R.maailm.tee(id, Object.assign({ seeme: W ? W.seeme : alaSeeme(K, id), raskus, kord, K, kust: eelmine, koht, hulk: W ? W.hulk : koos && koos.kaib && mang.S ? mang.S.hulk : 1 }, lisa.ala)); if (J) ala.nahtud = J.nahtud; ala._kord = kord; if (W) R.koos.vastased(ala, W.ol);
       const pakid = [...new Set(PYSIVAD.concat(ohutu('pakid', () => R.maailm.pakid(id, ala), []) || [], kangelasePakid(K), ala.npc && ala.npc.length ? ala.npc.map(MA.npcPakk) : []))];
       const vanad = pakidAlal.filter(p => !pakid.includes(p)); if (vanad.length) M.vabasta(vanad); pakidAlal = pakid;
       await M.lae(pakid, k => ohutu('liides', () => L.laeb(typeof k === 'number' ? k * .94 : 0))); if (!elus) return false;

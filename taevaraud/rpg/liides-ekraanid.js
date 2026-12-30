@@ -378,8 +378,8 @@ U.osad.ekraanid = L => {
     { id: 'teekivi', kui: S => lahi(S, 4, q => q.p === 'teekivi'), t: () => 'Puuduta <b>teekivi</b>. Siia saad hiljem kiiresti tagasi.' },
     { id: 'koju', kui: S => { const q = R.koju && m.koju ? R.koju.seis(m) : {}; return q.suund === 'koju' && !!q.ok && S.aeg > 5; }, t: () => E('Koju saad igalt poolt: <b>maja pildiga nupp</b> jookide kõrval.', 'Koju saad igalt poolt: <kbd>T</kbd>.') + (L.saareNr() > 1 ? '' : ' Ell hüüab sind nimepidi.'), s: () => (L.puude ? elKoht(L.kojuNupp) : null) },
     { id: 'valjas', kui: S => (S.valjad || []).some(v => v.silt && R.kaugus(v.x, v.y, S.me.x, S.me.y) < 13), t: () => E('Teise paika minekuks koputa <b>paiga nimele</b>. Kangelane läheb ise kohale.', 'Teise paika minekuks kliki <b>paiga nimel</b> või vajuta kohal <kbd>F</kbd>.') },
-    { id: 'oskus', kui: (S, K) => K.oskPunkte > 0 && L.tapid().oskused, t: () => E('Sul on <b>oskuspunkt</b>. Ava menüü ja vali oskus.', 'Sul on <b>oskuspunkt</b>. Vali oskus: <kbd>K</kbd>.'), s: menyyKoht },
-    { id: 'omadus', kui: (S, K) => K.omPunkte > 0 && op('oskus'), t: () => E('Jaga <b>omaduspunktid</b> kangelase lehel.', 'Jaga <b>omaduspunktid</b>: <kbd>C</kbd>.'), s: menyyKoht },
+    { id: 'oskus', kui: (S, K) => K.oskPunkte > 0 && !L.punktidEes() && L.tapid().oskused, t: () => E('Sul on <b>oskuspunkt</b>. Ava menüü ja vali oskus.', 'Sul on <b>oskuspunkt</b>. Vali oskus: <kbd>K</kbd>.'), s: menyyKoht },
+    { id: 'omadus', kui: (S, K) => K.omPunkte > 0 && !L.punktidEes() && op('oskus'), t: () => E('Jaga <b>omaduspunktid</b> kangelase lehel.', 'Jaga <b>omaduspunktid</b>: <kbd>C</kbd>.'), s: menyyKoht },
     { id: 'kott', kui: () => L.uued.size > 0, t: () => E('Leiud on <b>kotis</b>. Vaata, kas mõni on parem kui seljas olev.', 'Leiud on <b>kotis</b>: <kbd>I</kbd>.'), s: () => (L.puude ? elKoht('.tr-kiir .tr-nupp[aria-label="Kott"]') : null) },
     { id: 'tundmatu', kui: (S, K) => m.ala && m.ala.id === L.kodu().id && K.kott.some(q => q.e.tundmatu), t: () => '<b>' + L.kes('mall').tais + '</b> tunneb ära asjad, mida sina ei tunne.' }
   ];

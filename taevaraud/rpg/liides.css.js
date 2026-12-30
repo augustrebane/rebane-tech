@@ -426,6 +426,8 @@ U.CSS = `
 /* leitud ese: pilt, nimi ja mis läheb paremaks */
 .tr-leid{display:flex;align-items:center;gap:12px;width:min(268px,calc(100vw - 112px));padding:10px 12px 11px 14px;pointer-events:auto;cursor:pointer}
 .tr-leid>canvas{width:50px;height:62px;object-fit:contain;flex:none;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 60%,transparent))}
+.tr-punktipilt{display:block;flex:none;width:38px;height:38px;color:var(--c);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 50%,transparent))}
+.tr-punktipilt svg{width:100%;height:100%;display:block}
 .tr.madal .tr-leid{width:100%}
 /* püstises telefonis üks madal rida: pilt, nimi ja nupp kõrvuti */
 .tr.pysti.puude .tr-leid{width:min(360px,100%);gap:10px;padding:7px 8px 7px 12px}
