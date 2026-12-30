@@ -64,7 +64,7 @@ L.suurus = e => liigiInfo(e).s.slice();
 L.varv = e => (R.HARULDUS[P2(num(e && e.h), 0, 5)] || R.HARULDUS[0]).varv;
 /* Pildi nimi pakis `ikoonid`. Tundmatu nimega ese näitab ainult oma liiki. Kui paki oma pilti ei ole, siis baasi pilt. */
 L.ikoon = e => {
-  if (!e) return null; const oma = e.tundmatu ? e.b : e.u || e.tk || e.b; if (oma === e.b) return oma; let pakke = 0;
+  if (!e) return null; const oma = e.tundmatu ? e.b : e.u || e.tk || e.b; if (oma === e.b) return baas(e).muster && !e.tundmatu && e.h > 0 ? e.b + (e.h === 1 ? '_s' : '_k') : oma; let pakke = 0;
   for (const p in R.pakid || {}) if (/^ikoonid/.test(p) && R.pakid[p].nimed) { pakke++; if (R.pakid[p].nimed[oma]) return oma; } return pakke ? e.b : oma;
 };
 L.pesad = e => { const p = liigiInfo(e).pesa; if (p === 'sorm') return ['sorm1', 'sorm2']; if (baas(e).liik === 'nuga') return ['relv', 'vasak']; return p ? [p] : []; };
@@ -94,9 +94,10 @@ L.nimeta = (e, rnd) => {
   if (e.b === 'long') return 'Lõngakera'; if (e.algne && ALGNIMI[b.liik]) return ALGNIMI[b.liik]; if (e.side === 'kolmruutu') return '———';
   const ki = (e.ki || []).map(k => L.kirjad[k]).filter(Boolean);
   if (e.h <= 1) {
-    const om = ki.find(k => k.o), g = ki.find(k => k.g), j = ki.find(k => k.j), i = l.m ? 1 : 0; let ees = ''; if (om) ees = om.o[i]; if (g) ees = ees ? ees + ' ' + vaike(g.g) : g.g;
-    const teine = om && !g && !j ? ki.find(k => k.o && k !== om) : null; if (teine) ees = om.o[i] + ' ja ' + vaike(teine.o[i]);
-    return (ees ? ees + ' ' + vaike(b.n) : b.n) + (j ? ' ' + j.j : '');
+    if (!ki.length) return b.n;                                    // hall ese on lihtsalt see, mis ta on
+    const id = e.ki.find(k => L.kirjad[k]), k = L.kirjad[id], V = L.NALI[id] || (k.klass && L.NALI['~' + k.klass]) || L.NALI['~muu'];
+    const M = V.filter(v => v.length + b.n.length < 32), W = M.length ? M : [V.reduce((x, y) => (y.length < x.length ? y : x))];      // silt peab telefoni mahtuma
+    return W[Math.floor(R.juhus(e.id + id)() * W.length)] + ' ' + vaike(b.n);      // eseme id järgi: sama ese kannab alati sama nime
   }
   const oma = L.nimeKeel(e.nimi, b.liik); if (oma) return oma;      // nimi jääb samaks ka siis, kui vahepeal vahetati keelt
   const r = rnd || R.juhus(e.id), v = L.NIMI2[L.NIMERYHM[b.liik] || b.liik] || L.NIMI2.loh; return L.NIMI1[Math.floor(r() * L.NIMI1.length)] + ' ' + v[Math.floor(r() * v.length)];
@@ -115,7 +116,7 @@ L.baasLahti = K => { const E = (K && K.edu) || {}; return E.saabus2 > 0 || !!(E.
 let loendur = 0;
 const uusId = rnd => 'e' + Math.floor(rnd() * 4294967296).toString(36) + (loendur = (loendur + 1) % 46656).toString(36);
 const juhuRnd = () => R.juhus(Math.floor(Math.random() * 4294967296));
-const KLASSID = ['sulane', 'kytt', 'noid'], KLASSIRELV = { sulane: ['koot', 'vikat', 'kirves', 'mook'], kytt: ['vibu', 'amb', 'pyss', 'nuga'], noid: ['sau', 'sirp'] }, KLASSIVASAK = { sulane: ['kilp'], kytt: ['nuga'], noid: ['raamat', 'latern'] };
+const KLASSID = ['sulane', 'kytt', 'noid'], KLASSIRELV = { sulane: ['koot', 'vikat', 'oda', 'kirves', 'nui', 'mook'], kytt: ['vibu', 'amb', 'pyss', 'nuga'], noid: ['sau', 'sirp'] }, KLASSIVASAK = { sulane: ['kilp'], kytt: ['nuga'], noid: ['raamat', 'latern', 'sarv'] };
 const PEAOM = { sulane: 'joud', kytt: 'osav', noid: 'tark' };
 L.KLASSIRELV = KLASSIRELV; L.KLASSIVASAK = KLASSIVASAK;
 /* Millisest liigist ese tuleb. klass: kellele sobiv (null = ükskõik); K: eelistab relva, mis tal käes on */
@@ -307,7 +308,7 @@ L.kirjeldus = (e, K) => {
   if (e.tundmatu) { pane((e.h === 3 ? 'Pärand' : KESKSONA[e.h][i]) + (e.h === 3 ? ', mida keegi veel ära ei tunne' : ' ' + l.n + ', mida keegi veel ära ei tunne'), 'liik', HALL); }
   else pane((e.h === 3 ? 'Pärand: ' + L.komplektid[e.kp].n : KESKSONA[e.h][i] + ' ' + (u || e.h === 0 ? l.n : vaike(b.n))) + (e.nid ? ', neetud' : '') + (l.kaks ? ' · kahe käe relv' : ''), 'liik', HALL);
   if (e.kuld) pane('Kullatud. Kõik on kohe käes ja rohkem ei tule.', 'kuld', '#f3c34b');
-  const d = D(e, K), k = KA(e, K); if (d) { const n = x => (d[1] >= 10 ? String(Math.round(x)) : F(x)); pane('Kahju ' + n(d[0]) + '–' + n(d[1]) + ' · ' + F(l.ki) + (F(l.ki) === '1' ? ' löök' : ' lööki') + ' sekundis', 'arv', VALGE); } if (k) pane('Kaitse ' + k, 'arv', VALGE); if (b.blokk) pane('Tõrje ' + b.blokk + '%', 'arv', VALGE);
+  const d = D(e, K), k = KA(e, K); if (d) { const n = x => (d[1] >= 10 ? String(Math.round(x)) : F(x)); pane('Kahju ' + n(d[0]) + '–' + n(d[1]) + ' · ' + F(l.ki) + (F(l.ki) === '1' ? ' löök' : ' lööki') + ' sekundis', 'arv', VALGE); if (l.ul < 4) pane('Ulatus ' + F(l.ul) + ' m' + (l.klass === 'sulane' ? (l.kaks ? ' · kilpi juurde ei saa' : ' · kilp käib juurde') : ''), 'arv', VALGE); } if (k) pane('Kaitse ' + k, 'arv', VALGE); if (b.blokk) pane('Tõrje ' + b.blokk + '%', 'arv', VALGE);
   const nou = L.nouTase(e, K), kl = l.klass; if (nou > 1 || kl) { const liiga = K && num(K.tase) < nou, vale = K && kl && K.klass !== kl; const x = []; if (kl) x.push('Ainult ' + { sulane: 'sulasele', kytt: 'kütile', noid: 'nõiale' }[kl]); if (nou > 1) x.push((x.length ? 'nõutav tase ' : 'Nõutav tase ') + nou); pane(x.join(' · '), 'arv', liiga || vale ? PUNA : HALL); }
   for (const q of O) if (q.s === 'imp') rida(q, 'arv', VALGE);
   if (e.tundmatu) { pane(kes(K, 'mall').n + ' oskab öelda, mis see on. Võid seda ka kanda: ' + kannaTekst(e) + '.', 'lugu', LUGU); return v; }

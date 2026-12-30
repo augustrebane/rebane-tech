@@ -21,7 +21,7 @@ L.paevasaarel = K => { const M = R.maailm; return !!(K && K.edu && M && M.saar) 
 L.SKAALA.vsUnetu = [12, 38, 1];
 /* 7. peatüki valvaja Kustas: id „kustas“ on Loojasaarel juba Kubjas Kustase oma (viinaköök), seega on tema id teine. Saagi nimekiri leitakse ka liigi järgi (nimegaKoht, loot.js) */
 const KUSTAS = L.VALVAJA_KUSTAS = 'valvaja_kustas';
-const RELV = 'koot vikat kirves mook vibu amb pyss nuga sau sirp';
+const RELV = 'koot vikat oda kirves mook vibu amb pyss nuga sau sirp';
 lisa(L.kirjad, { unetutevastu: { j: 'unetute vastu', m: [['vsUnetu', 1]], l: RELV.split(' ').concat('latern', 'solg', 'sormus'), w: 5, al: 36, r: 'vs' } });
 
 /* ================= Baasid =================
@@ -30,7 +30,9 @@ lisa(L.kirjad, { unetutevastu: { j: 'unetute vastu', m: [['vsUnetu', 1]], l: REL
 lisa(L.baasid, {
   koot5: { n: 'Raudkoot', liik: 'koot', al: 40, x: 1.17, imp: [['uim', 1.43]], lause: 'Vili läheb sellega jahuks juba rehes.', pilt: 'üleni raudne koot: rautatud vars, lühike kett ja jäme kandiline raudvarb, servad viljapeksust siledad' },
   vikat5: { n: 'Pikkvikat', liik: 'vikat', al: 40, x: 1.17, imp: [['veri', 1.32], ['ala', .66]], lause: 'Ulatub üle kraavi. Teisel pool arvati, et nende kord ei ole veel käes.', pilt: 'väga pika sirge löega vikat, tera pikk ja kitsas nagu haugi selg' },
+  oda5: { n: 'Hülgeraud', liik: 'oda', al: 40, x: 1.17, imp: [['visa', 1.1], ['krit', .66]], lause: 'Käis jääl kaasas. Hüljes nägi seda alati enne kui mees.', pilt: 'hülgeraud: pikk hall vars, ühe kisaga terav raudots ja keerutatud köis' },
   kirves5: { n: 'Piilukirves', liik: 'kirves', al: 40, x: 1.17, imp: [['kritk', 1.38]], lause: 'Palgi tahub sellega siledaks. Kirves ei küsi, mis palk see on.', pilt: 'väga laia sirge teraga piilukirves, lühike kõrvale painutatud vars, tera läikima ihutud' },
+  nui4: { n: 'Paadikurikas', liik: 'nui', al: 40, x: 1.17, muster: 1, imp: [['uim', 1.1], ['kaitse', .44]], lause: 'Takk löödi pragudesse. Vesi leidis teise koha.', pilt: 'tõrvane lai puukurikas kahe raudvitsaga, paadipragude täis löömiseks' },
   mook5: { n: 'Vahimõõk', liik: 'mook', al: 40, x: 1.17, imp: [['krit', 1.38]], lause: 'Kandis mees, kelle vahikord ei lõppenud.', pilt: 'tornivahi pikk sirge mõõk, lihtne sõõrikujuline kaitse, käepide higist tume, teral sada väikest sälku ühes reas' },
   kilp5: { n: 'Plankkilp', liik: 'kilp', al: 40, x: 1.38, blokk: 23, imp: [['liik', -.3]], lause: 'Laevalaud, mis ujus koju. Laev ei ujunud.', pilt: 'kõrge kilp kolmest tõrvatud laevaplangust, soolaviirud, rauast naelapead ja jupp pardarauda serval' },
   vibu5: { n: 'Tormivibu', liik: 'vibu', al: 40, x: 1.17, imp: [['kiirus', 1], ['krit', .44]], lause: 'Pingul ka siis, kui tuult ei ole.', pilt: 'pikk hall ajupuust vibu, otsad tagasi paindes, nöör tõrvatud purjenöörist' },
@@ -40,6 +42,7 @@ lisa(L.baasid, {
   sau5: { n: 'Kadakasau', liik: 'sau', al: 40, x: 1.17, imp: [['loitsuk', 1], ['vagi', .55]], lause: 'Kasvas sada aastat ega paindunud kellegi ees.', pilt: 'vana keerdus kadakatüvest sau, hall ja hõbedane, ülemises otsas elav roheline oks marjadega' },
   sirp4: { n: 'Adrusirp', liik: 'sirp', al: 40, x: 1.17, imp: [['eluI', .55]], lause: 'Merest lõigatakse ka. Meri kasvab kiiremini kinni kui põld.', pilt: 'laia teraga sirp, soolast rohekas, käepideme ümber keeratud kuivanud adru' },
   raamat4: { n: 'Tähtraamat', liik: 'raamat', al: 40, x: 1, imp: [['vagi', 1.21], ['loitsuk', .66]], lause: 'Vana kalender. Kõik päevad on ette trükitud.', pilt: 'väike paks tähtraamat, kaanel kuu ja päikese puulõige, lehtede vahel nöörist järjehoidjad' },
+  sarv4: { n: 'Udusarv', liik: 'sarv', al: 40, x: 1, muster: 1, imp: [['kaaslK', .99], ['kaaslE', .55]], lause: 'Puhutakse udus. Vahel puhub keegi vastu.', pilt: 'sirge rohekaks tõmmanud udusarv metallvõrudega, köis küljes' },
   latern4: { n: 'Tornilatern', liik: 'latern', al: 40, x: 1, imp: [['valgus', 1.32], ['kaaslK', .66]], lause: 'Paistis kahe penikoorma taha. Keegi pidi ju nägema.', pilt: 'kuuekandiline vasest tornilatern läätsklaasidega, peal rõngas ja väike katus' },
   pea6: { n: 'Vahikiiver', liik: 'pea', al: 42, x: 1.43, raskus: 3, imp: [['vahem', .55]], lause: 'Seest pehme, et vahis tukkuda.', pilt: 'kõrge harjaga vahimehe raudkiiver, laiad põseraud, seest paistab lambanahkne vooder' },
   ryy8: { n: 'Purjekuub', liik: 'ryy', al: 40, x: .94, raskus: 1, imp: [['vagi', 1], ['loitsuk', .55]], lause: 'Õmmeldud purjest, mida enam vaja ei läinud.', pilt: 'pikk hele purjeriidest kuub, jämedad õmblused, õlal purje tugevdusrõngas' },

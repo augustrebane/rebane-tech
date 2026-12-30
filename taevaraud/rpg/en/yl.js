@@ -69,6 +69,7 @@ const juba = (K, s) => {
   switch (s.k) {
     case 'loe': return E.loetud.includes(s.kiri);
     case 'kasuta': return !!E.kasutatud[s.obj];
+    case 'nimi': return num(E.bossid[s.boss]) > 0 || !!(LG().nimeSeis && LG().nimeSeis(K, s.boss).valmis);
     case 'leia': return leitud(K, s.asi) >= (s.n || 1);
     case 'lipp': return !!E.lipud[s.lipp];
     case 'joua': return (kohal || E.ala) === s.ala && (!s.koht || !!E.kohad[s.ala + '/' + s.koht]);
@@ -173,7 +174,7 @@ const KUULAB = {
   },
   objekt(K, E, e, mang, V) {
     if (e.id === 'suleuks') { if (e.olek === 'kinni') V.push({ k: 'teade', tekst: 'The door is shut. It was closed from the inside.' }); }
-    else if (e.tegu === 'loe') { const kiri = e.kiri || (e.andmed && e.andmed.kiri), o = kiri && LG().kirjad && LG().kirjad[kiri] && LG().kirjad[kiri].nimeOsa; if (kiri) kuulda(mang, 'kiri', kiri); if (kiri && !E.loetud.includes(kiri)) E.loetud.push(kiri); if (o) bossiNimi(K, o.boss, V); }
+    else if (e.tegu === 'loe') { const kiri = e.kiri || (e.andmed && e.andmed.kiri), o = kiri && LG().kirjad && LG().kirjad[kiri] && LG().kirjad[kiri].nimeOsa; if (kiri) kuulda(mang, 'kiri', kiri); if (kiri && !E.loetud.includes(kiri)) E.loetud.push(kiri); if (o) { bossiNimi(K, o.boss, V); nimeOtsing(K, o.boss, mang, V); } }
     else if (e.tegu === 'kasuta') { const q = PA().find(z => z.id === e.id && z.tegu === 'kasuta'); if (q && Y.kehtib(K, q.kui)) { if (q.vari && mooda(mang, q)) { V.push({ k: 'teade', tekst: tekst(K, q.vari) }); return; } kuulda(mang, 'asi', q.id); kasutas(K, E, q, mang, V); } }
     else if (e.tegu === 'mine' && e.andmed && e.andmed.ala === 'kaev') E.kaev.korrus = 1 + 5 * Math.floor(Math.max(0, E.kaev.parim - 1) / 5);          // kaev mäletab iga viiendat korrust
   },
@@ -269,10 +270,19 @@ const jutuSaar = (npc, yl, e) => { let s = -1; for (const id in DL()) { const d 
 /* Kus tegelane praegu on. Kes seisab mõlemal saarel (Rein), on alati samal saarel kui kangelane; kui sammu jutt käib ainult ühel saarel (js), siis seal */
 const npcAla = (K, npc, js) => { const t = LG().tegelased && LG().tegelased[npc], L = t && t.ala && Y.kehtib(K, t.kui) ? [t.ala] : [], s = js || saar(Y.siin(K)); for (const z of PA()) if (z.npc === npc && Y.kehtib(K, z.kui)) L.push(z.ala); return L.find(a => saar(a) === s) || L[0] || (t && t.ala) || null; };
 const asjaAla = (K, f) => { const P = PA().filter(f), q = P.find(z => Y.kehtib(K, z.kui)) || P[0]; return q ? q.ala : null; };
+/* Bossi nime otsimine (siht { k: 'nimi', boss }): järgmine lugemata kiri, mis annab nimele uusi tähti. Lähim enne */
+const vihje = (K, boss) => {
+  const E = edu(K), KI = LG().kirjad || {}, s = LG().nimeSeis ? LG().nimeSeis(K, boss) : null; if (!s) return null; let b = null, bd = 1e9;
+  for (const z of PA()) { const o = z.kiri && KI[z.kiri] && KI[z.kiri].nimeOsa; if (!o || o.boss !== boss || E.loetud.includes(z.kiri) || !Y.kehtib(K, z.kui) || !nahtav(K, z.ala) || !Array.from(o.osa).some((c, i) => c !== '·' && s.mask[i] === '·')) continue; const d = z.ala === E.ala ? 0 : Y.teekond(E.ala, z.ala).length || 99; if (d < bd) { bd = d; b = z.kiri; } }
+  return b;
+};
+/* Esimene leitud nimetükk paneb nime otsimise käima (ülesanne nimi_<boss>, kui see on olemas) */
+const nimeOtsing = (K, boss, mang, V) => { const id = 'nimi_' + boss, y = YL()[id]; if (y && !edu(K).yl[id] && !juba(K, y.etapid[0].siht)) alusta(K, id, mang, V); };
 const LOPP = { k: 'kasuta', obj: 'vana_paike' }, LOPP2 = { k: 'raagi', npc: 'koit' };
 /* Eesmärgi ala ja täpsem eesmärk selles alas */
 const suuna = (K, s, yl, etapiId) => {
   const E = edu(K), A = ALAD(); let ala = null, t = s; if (!s) return null; if (s.k === 'lipp' && s.lipp === 'lopp') t = LOPP; else if (s.k === 'lipp' && s.lipp === 'lopp2') t = LOPP2; if (t.k === 'leia') { const q = PA().find(z => z.asi === t.asi && !(z.kiri ? E.loetud.includes(z.kiri) : E.kasutatud[z.id])); if (q) t = q.kiri ? { k: 'loe', kiri: q.kiri } : { k: 'kasuta', obj: q.id }; }
+  if (t.k === 'nimi') { const q = vihje(K, t.boss); if (!q) return null; t = { k: 'loe', kiri: q }; }
   if (t.k === 'joua') ala = t.ala; else if (t.k === 'raagi') ala = npcAla(K, t.npc, jutuSaar(t.npc, yl, etapiId)); else if (t.k === 'loe') ala = asjaAla(K, z => z.kiri === t.kiri); else if (t.k === 'kasuta') ala = asjaAla(K, z => z.id === t.obj);
   else if (t.k === 'tapa') { const N = LG().nimegaKoletised || {}; ala = Object.keys(A).find(a => A[a].boss === t.t) || (N[t.t] && N[t.t].ala) || ((LG().bossid || {})[t.t] || {}).ala || null; if (!ala) { const L = (R.maailm && R.maailm.LIIGID) || {}; if (L[E.ala] && L[E.ala].some(q => q[1] === t.t)) ala = E.ala; else { const V = []; for (const a in L) for (const q of L[a]) if (q[1] === t.t && A[a] && !A[a].lisa && nahtav(K, a)) V.push([a, q[0], Y.teekond(E.ala, a).length || 99]); const suurim = Math.max(...V.map(q => q[1])); V.sort((a, b) => a[2] - b[2] || b[1] - a[1]); const q = V.find(z => z[1] >= suurim * .6); if (q) ala = q[0]; } } }      // lähim paik, kus neid on palju
   return ala && ala !== E.ala ? { k: 'joua', ala, algne: s } : Object.assign(t === s ? {} : { algne: s }, t, ala ? { ala } : null);      // siinsamas olev siht ütleb samuti, mis alal ta on

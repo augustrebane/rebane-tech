@@ -26,7 +26,7 @@ L.SKAALA = {
 L.SKAALA_OSKM = { kahju: [12, 34, 1], ala: [10, 26, 1], lask: [1, 1, 1], korda: [1, 1, 1], hind: [-10, -24, 1], taast: [9, 22, 1], kestus: [14, 38, 1] };
 /* Vahemikuga kahju: [vähim, suurim] kordaja keskmisest */
 /* Lame lisakahju („Lisab 3–6 tulekahju") loeb kiirel ja väikese löögiga relval palju rohkem kui raskel. Kordajaga annab üks kiri igal relval umbes viiendiku kuni neljandiku kahju juurde. */
-L.LISAKAHJU = { kirves: .65, mook: .56, vibu: .6, amb: .74, nuga: .45, sau: .64, sirp: .5 };
+L.LISAKAHJU = { kirves: .65, nui: .66, mook: .56, vibu: .6, amb: .74, nuga: .45, sau: .64, sirp: .5 };
 L.VAHEMIK = { raudK: [.7, 1.3], tuliK: [.6, 1.4], kylmK: [.7, 1.3], pikneK: [.1, 1.9], myrkK: [.8, 1.2], hingK: [.6, 1.4] };
 /* Ühe kümnendkohaga näidatavad omadused */
 L.KYMNENDIK = { eluT: 1, vagiT: 1, vagiL: 1, eluI: 1, krit: 1, vaist: 1, vahem: 1, valgus: 1, korje: 1 };
@@ -38,7 +38,9 @@ L.T_MAX = 60;
 L.LIIGID = {
   koot:   { n: 'flail',   om: 3, s: [2, 3], pesa: 'relv', klass: 'sulane', kaks: 1, r: 'relv', kk: 1.45, ki: 1, ul: 2.5, lai: .25 },
   vikat:  { n: 'scythe',  om: 3, s: [2, 4], pesa: 'relv', klass: 'sulane', kaks: 1, r: 'relv', kk: 1.42, ki: .9, ul: 2.9, lai: .2 },
+  oda:    { n: 'spear',    om: 3, s: [2, 4], pesa: 'relv', klass: 'sulane', kaks: 1, r: 'relv', kk: 1.45, ki: .85, ul: 3.5, lai: .2 },
   kirves: { n: 'axe', om: 2, s: [2, 3], pesa: 'relv', klass: 'sulane', r: 'relv', kk: 1.04, ki: 1.2, ul: 2, lai: .3 },
+  nui:    { n: 'club',    om: 2, s: [1, 3], pesa: 'relv', klass: 'sulane', r: 'relv', kk: 1.03, ki: 1.1, ul: 2.1, lai: .25 },
   mook:   { n: 'sword',   om: 2, s: [1, 3], pesa: 'relv', klass: 'sulane', r: 'relv', kk: 1, ki: 1.45, ul: 2.2, lai: .15 },
   kilp:   { n: 'shield',   om: 3, s: [2, 3], pesa: 'vasak', klass: 'sulane', r: 'ryy', k: .3 },
   vibu:   { n: 'bow',   om: 3, s: [2, 3], pesa: 'relv', klass: 'kytt', r: 'relv', kk: 1, ki: 1.3, ul: 14, lai: .22 },
@@ -49,6 +51,7 @@ L.LIIGID = {
   sirp:   { n: 'sickle',   om: 2, s: [2, 2], pesa: 'relv', klass: 'noid', r: 'relv', kk: .94, ki: 1.6, ul: 1.9, lai: .15 },
   raamat: { n: 'book', om: 2, s: [2, 2], pesa: 'vasak', klass: 'noid', r: 'ehe' },
   latern: { n: 'lantern', om: 2, s: [1, 2], pesa: 'vasak', klass: 'noid', r: 'ehe' },
+  sarv:   { n: 'horn',   om: 2, s: [2, 2], pesa: 'vasak', klass: 'noid', r: 'ehe' },
   pea:    { n: 'headgear', om: 2, s: [2, 2], pesa: 'pea', r: 'ryy', k: .15 },
   ryy:    { n: 'armour',    om: 3, s: [2, 3], pesa: 'keha', r: 'ryy', k: .32 },
   kindad: { n: 'gloves', m: 1, om: 2, s: [2, 2], pesa: 'kasi', r: 'ryy', k: .12 },
@@ -74,16 +77,26 @@ L.baasid = {
   vikat2: { n: 'Rye scythe', liik: 'vikat', al: 10, x: 1.02, imp: [['veri', 1]], lause: 'The rye was left uncut that summer.', pilt: 'rukkivikat vitstest rehaga löe küljes, tera laiem' },
   vikat3: { n: 'War scythe', liik: 'vikat', al: 20, x: 1.04, imp: [['veri', 1.1], ['ala', .4]], lause: 'The blade is turned upright. No one makes hay with it any more.', pilt: 'sõjavikat: tera on needitud varre otsa püsti nagu odal, hambuline selg' },
   vikat4: { n: 'Grave scythe', liik: 'vikat', al: 30, x: 1.06, imp: [['veri', 1.2], ['ala', .6]], lause: 'It mows what grows on graves. And what rises from them.', pilt: 'must vikat: tõrvatud vars mähitud linaribaga, suur sünge tera kriibitud ristidega' },
+  oda1: { n: 'Hay fork', liik: 'oda', al: 1, x: 1, imp: [['visa', .7]], lause: 'The hay is up in the loft. The fork is down here, with nothing to do.', pilt: 'heinahang: pikk hele vars, otsas kolm puust piid, varrel punane mähis' },
+  oda2: { n: 'Fish spear', liik: 'oda', al: 10, x: 1.02, imp: [['visa', .8], ['krit', .3]], lause: 'At night, by torchlight, every fish looks like a pike.', pilt: 'kalaahing: pikk vars, viis kitsast kisadega raudpiid' },
+  oda3: { n: 'Sturgeon spear', liik: 'oda', al: 20, x: 1.04, imp: [['visa', .9], ['krit', .45]], lause: 'The sturgeon was two men long. The story was three.', pilt: 'pikk tuuraoda: rautatud vars ja neljakandiline kitsas terav leht' },
+  oda4: { n: 'Bear spear', liik: 'oda', al: 30, x: 1.06, imp: [['visa', 1], ['krit', .6]], lause: 'Set the butt against the ground. The bear does the rest itself.', pilt: 'karuoda: jäme tume vars, lai leht ja ristpulk, mis hoiab karu kaugel' },
   kirves1: { n: 'Splitting axe', liik: 'kirves', al: 1, x: 1, imp: [['kritk', .7]], lause: 'The chopping block is still there, the house is not.', pilt: 'väike halukirves, lühike vars, tera täkkes' },
   kirves2: { n: 'Hewing axe', liik: 'kirves', al: 10, x: 1.02, imp: [['kritk', .9]], lause: 'It hewed logs for a house that never got its roof.', pilt: 'laia teraga tahukirves, vars kõver, teral sepamärk' },
   kirves3: { n: 'War axe', liik: 'kirves', al: 20, x: 1.04, imp: [['kritk', 1.05]], lause: 'Grandfather said it was for trees. The trees knew better.', pilt: 'habemega sõjakirves, pikk vars rautatud, teral hõbedane lookjoon' },
   kirves4: { n: 'Headsman’s axe', liik: 'kirves', al: 30, x: 1.06, imp: [['kritk', 1.25]], lause: 'The headsman left it in the block. He had not been paid.', pilt: 'väga lai poolkuukujuline timukakirves, must raud, nahaga mähitud vars' },
+  /* muster: 1 = kolm pilti: harilik ilma mustrita, kirjatud ühe reaga (…_s), haruldasem üleni mustris (…_k) */
+  leivalabidas: { n: 'Bread peel', liik: 'oda', al: 5, x: 1.01, muster: 1, imp: [['vtuli', .9], ['visa', .7]], lause: 'Bread in, bread out. Ghosts are handled the same way.', pilt: 'pika varrega puust leivalabidas, laba servad ahjus tumedaks tõmmanud' },
+  nui1: { n: 'Laundry bat', liik: 'nui', al: 1, x: 1, muster: 1, imp: [['uim', .7]], lause: 'It got everything clean, if it held still.', pilt: 'lai nikerdatud puust pesukurikas ümara käepidemega' },
+  nui2: { n: 'Flax beater', liik: 'nui', al: 12, x: 1.03, muster: 1, imp: [['uim', .85]], lause: 'The flax was beaten until it gave in.', pilt: 'kitsas pikk puust kolgits lina pehmeks löömiseks, käepidemel nöör' },
+  nui3: { n: 'Mangle board', liik: 'nui', al: 25, x: 1.06, muster: 1, imp: [['uim', 1], ['kaitse', .4]], lause: 'The groom carved it for his bride. She found a better use for it.', pilt: 'tamme kurikas pesu rullimiseks, üleni nikerdatud, käepideme otsas nupp' },
   mook1: { n: 'Short sword', liik: 'mook', al: 1, x: 1, imp: [['krit', .7]], lause: 'The Crown’s mark has been filed off. In a hurry.', pilt: 'lühike sirge mõõk, lihtne ristkaitse, nahkne käepide, tera roostetäpiline' },
   mook2: { n: 'Crown sword', liik: 'mook', al: 10, x: 1.02, imp: [['krit', .9]], lause: 'Every soldier had one. Not every grave does.', pilt: 'Rootsi sõduri sirge mõõk vasest korvkaitsega' },
   mook3: { n: 'Cavalry sword', liik: 'mook', al: 20, x: 1.04, imp: [['krit', 1], ['kiirus', .3]], lause: 'The horse is gone. The sword itself remembers the height.', pilt: 'pikk kergelt kaardus ratsamõõk, messingist kaitse, punane tutt' },
   mook4: { n: 'Knight’s sword', liik: 'mook', al: 30, x: 1.06, imp: [['krit', 1.25]], lause: 'Older than the manor. Someone has kept it sharp all this time.', pilt: 'keskaegne lai rüütlimõõk, sirge ristkaitse, ümar nupp, verevagu teral' },
   kilp1: { n: 'Plank shield', liik: 'kilp', al: 1, x: .95, blokk: 14, imp: [], lause: 'Half a granary door. The other half stayed in the doorway.', pilt: 'laudadest naelutatud kilp, üks uksehing on küljes' },
   kilp2: { n: 'Hide shield', liik: 'kilp', al: 10, x: 1, blokk: 16, imp: [], lause: 'The ox whose hide this is lived longer than its master.', pilt: 'ümar puukilp härjanahaga kaetud, naastud äärel' },
+  vaadipohi: { n: 'Barrel head', liik: 'kilp', al: 15, x: 1.03, blokk: 17, muster: 1, imp: [['vkylm', .5]], lause: 'The beer ran out. The bottom stayed.', pilt: 'ümar õllevaadi põhi raudvitsaga, keskele lõigatud kaheksakand' },
   kilp3: { n: 'Ironclad shield', liik: 'kilp', al: 20, x: 1.05, blokk: 18, imp: [], lause: 'The dents show which way they came from.', pilt: 'raudvitstega puukilp, keskel raudkumerus, mõlgid' },
   kilp4: { n: 'Gate shield', liik: 'kilp', al: 30, x: 1.25, blokk: 21, imp: [['liik', -.3]], lause: 'You do not carry it. You stand with it.', pilt: 'kõrge kandiline raudplaatidest kilp nagu väravapool, needid ja lukuauk' },
   vibu1: { n: 'Juniper bow', liik: 'vibu', al: 1, x: 1, imp: [['kiirus', .5]], lause: 'Juniper does not break. It remembers.', pilt: 'lihtne kadakapuust vibu, koor on veel küljes, linane nöör' },
@@ -110,6 +123,9 @@ L.baasid = {
   raamat1: { n: 'ABC book', liik: 'raamat', al: 1, x: 1, imp: [['vagi', .8]], lause: 'There is a cockerel on the first page. Someone has poked out its eyes.', pilt: 'õhuke kulunud aabits, kaanel kukk' },
   raamat2: { n: 'Hymn book', liik: 'raamat', al: 13, x: 1, imp: [['vagi', .9], ['loitsuk', .4]], lause: 'The tunes are all there. One word has been cut out of one hymn.', pilt: 'paks nahkköites lauluraamat, vasest klambrid, üks leht lõigatud' },
   raamat3: { n: 'Witch’s book', liik: 'raamat', al: 26, x: 1, imp: [['vagi', 1.1], ['loitsuk', .6]], lause: 'The last page is empty and always warm.', pilt: 'tume käsitsi õmmeldud raamat, kaanel joonitud silmad ja sõlmed' },
+  sarv1: { n: 'Herding horn', liik: 'sarv', al: 1, x: 1, muster: 1, imp: [['kaaslK', .6]], lause: 'The cows came home. So did other things.', pilt: 'kõver karjasarv tohust võrudega, punase paelaga kaela riputamiseks' },
+  sarv2: { n: 'Billy-goat horn', liik: 'sarv', al: 13, x: 1, muster: 1, imp: [['kaaslK', .7], ['vagi', .4]], lause: 'The goat gave it willingly. At least it looked that way.', pilt: 'tume rõngaline sokusarv, otsas puust huulik' },
+  sarv3: { n: 'Ox horn', liik: 'sarv', al: 26, x: 1, muster: 1, imp: [['kaaslK', .9], ['kaaslE', .5]], lause: 'When it was blown, every dog in the parish raised its head.', pilt: 'suur hele härjasarv musta otsaga, vaskne serv' },
   latern1: { n: 'Stable lantern', liik: 'latern', al: 1, x: 1, imp: [['valgus', 1]], lause: 'It hung in the stable for seven winters and never once set the straw on fire.', pilt: 'plekist tallilatern sarvplaatidega, tuhm küünal sees' },
   latern2: { n: 'Watch lantern', liik: 'latern', al: 13, x: 1, imp: [['valgus', 1], ['vhing', .6]], lause: 'The watchman fell asleep. The lantern did not.', pilt: 'kandiline raudlatern klaasidega, rõngas peal, ere leek' },
   latern3: { n: 'Soul lantern', liik: 'latern', al: 26, x: 1, imp: [['valgus', 1.2], ['kaaslK', .6]], lause: 'It burns only while someone is looking at it.', pilt: 'mustaks tõmbunud vasklatern, sees sinakas leek näoga' },
@@ -150,132 +166,131 @@ L.baasid = {
 /* ---------- Kirjad (omadused) ----------
    Nimi: o [ainsus, mitmus] omadussõna ees, g omastav ees (ei käändu), j järel. m: [[mod, kordaja]]; l liigid; e kordaja, kui ese ei ole relv;
    w kaal; al vähim eseme tase; r rühm (samast rühmast üks eseme kohta); klass: ainult sellele klassile */
-const RELV = 'koot vikat kirves mook vibu amb pyss nuga sau sirp', KAUG = 'vibu amb pyss', TEINE = 'raamat latern', RYY = 'pea ryy kindad saapad voo kilp', EHE = 'solg sormus', NOID = 'sau sirp raamat latern', KOIK = [RELV, TEINE, RYY, EHE].join(' ');
+const RELV = 'koot vikat oda kirves nui mook vibu amb pyss nuga sau sirp', KAUG = 'vibu amb pyss', TEINE = 'raamat latern sarv', RYY = 'pea ryy kindad saapad voo kilp', EHE = 'solg sormus', NOID = 'sau sirp raamat latern sarv', KOIK = [RELV, TEINE, RYY, EHE].join(' ');
 const kirjad = L.kirjad = {};
 const K = (id, v) => { v.id = id; v.l = v.l.split(' '); v.w = v.w || 10; v.al = v.al || 1; v.r = v.r || v.m[0][0]; kirjad[id] = v; };
 // löögi kahju
-K('terav', { o: ['Sharp', 'Sharp'], m: [['kahjup', 1]], l: RELV, w: 16 });
-K('vihane', { o: ['Angry', 'Angry'], m: [['kahjup', .28]], l: 'kindad solg sormus pea', w: 9 });
-K('kuri', { o: ['Cruel', 'Cruel'], m: [['kahjup', .6], ['kiirus', .6]], l: RELV, w: 8, al: 6 });
-K('sakiline', { o: ['Jagged', 'Jagged'], m: [['raudK', 1]], e: .45, l: RELV + ' kindad sormus', w: 11 });
-K('tuline', { o: ['Fiery', 'Fiery'], m: [['tuliK', 1]], e: .45, l: RELV + ' ' + TEINE + ' kindad ' + EHE, w: 9, r: 'elemK' });
-K('hallane', { o: ['Frosty', 'Frosty'], m: [['kylmK', 1]], e: .45, l: RELV + ' ' + TEINE + ' kindad ' + EHE, w: 9, r: 'elemK' });
-K('pikse', { g: 'Lightning', m: [['pikneK', 1]], e: .45, l: RELV + ' ' + TEINE + ' kindad ' + EHE, w: 9, r: 'elemK' });
-K('myrgine', { o: ['Venomous', 'Venomous'], m: [['myrkK', 1]], e: .45, l: RELV + ' ' + TEINE + ' kindad ' + EHE, w: 8, r: 'elemK' });
-K('hingede', { g: 'Haunted', m: [['hingK', 1]], e: .45, l: RELV + ' ' + TEINE + ' ' + EHE, w: 7, r: 'elemK' });
-K('raudkasi', { j: 'of the iron hand', m: [['raudp', 1]], l: 'koot vikat kirves mook vibu amb pyss nuga kindad ' + EHE, e: .7, w: 8, r: 'elemp' });
-K('rehetuli', { j: 'of the barn fire', m: [['tulip', 1]], l: 'amb pyss nuga ' + NOID + ' pea ' + EHE, w: 6, r: 'elemp' });
-K('talvesyda', { j: 'of the winter heart', m: [['kylmp', 1]], l: NOID + ' pea ' + EHE, w: 6, r: 'elemp' });
-K('kouehaal', { j: 'of thunder’s voice', m: [['piknep', 1]], l: NOID + ' pea ' + EHE, w: 6, r: 'elemp' });
-K('ussikeel', { j: 'of the serpent’s tongue', m: [['myrkp', 1]], l: 'nuga vibu ' + NOID + ' ' + EHE, w: 5, r: 'elemp' });
-K('surnutesona', { j: 'of dead men’s words', m: [['hingp', 1]], l: NOID + ' pea ' + EHE, w: 6, r: 'elemp' });
+K('terav', { m: [['kahjup', 1]], l: RELV, w: 16 });
+K('vihane', { m: [['kahjup', .28]], l: 'kindad solg sormus pea', w: 9 });
+K('kuri', { m: [['kahjup', .6], ['kiirus', .6]], l: RELV, w: 8, al: 6 });
+K('sakiline', { m: [['raudK', 1]], e: .45, l: RELV + ' kindad sormus', w: 11 });
+K('tuline', { m: [['tuliK', 1]], e: .45, l: RELV + ' ' + TEINE + ' kindad ' + EHE, w: 9, r: 'elemK' });
+K('hallane', { m: [['kylmK', 1]], e: .45, l: RELV + ' ' + TEINE + ' kindad ' + EHE, w: 9, r: 'elemK' });
+K('pikse', { m: [['pikneK', 1]], e: .45, l: RELV + ' ' + TEINE + ' kindad ' + EHE, w: 9, r: 'elemK' });
+K('myrgine', { m: [['myrkK', 1]], e: .45, l: RELV + ' ' + TEINE + ' kindad ' + EHE, w: 8, r: 'elemK' });
+K('hingede', { m: [['hingK', 1]], e: .45, l: RELV + ' ' + TEINE + ' ' + EHE, w: 7, r: 'elemK' });
+K('raudkasi', { m: [['raudp', 1]], l: 'koot vikat oda kirves nui mook vibu amb pyss nuga kindad ' + EHE, e: .7, w: 8, r: 'elemp' });
+K('rehetuli', { m: [['tulip', 1]], l: 'amb pyss nuga ' + NOID + ' pea ' + EHE, w: 6, r: 'elemp' });
+K('talvesyda', { m: [['kylmp', 1]], l: NOID + ' pea ' + EHE, w: 6, r: 'elemp' });
+K('kouehaal', { m: [['piknep', 1]], l: NOID + ' pea ' + EHE, w: 6, r: 'elemp' });
+K('ussikeel', { m: [['myrkp', 1]], l: 'nuga vibu ' + NOID + ' ' + EHE, w: 5, r: 'elemp' });
+K('surnutesona', { m: [['hingp', 1]], l: NOID + ' pea ' + EHE, w: 6, r: 'elemp' });
 // kiirus ja täppislöök
-K('nobe', { o: ['Nimble', 'Nimble'], m: [['kiirus', 1]], e: .7, l: RELV + ' kindad sormus', w: 11 });
-K('sosistav', { o: ['Whispering', 'Whispering'], m: [['loitsuk', 1]], l: NOID + ' kindad pea solg', w: 9 });
-K('kullisilm', { j: 'of the hawk’s eye', m: [['krit', 1]], l: RELV + ' kindad pea ' + EHE, w: 11 });
-K('halastamatu', { o: ['Merciless', 'Merciless'], m: [['kritk', 1]], e: .75, l: RELV + ' kindad ' + EHE, w: 10 });
-K('kerge', { o: ['Light', 'Light'], m: [['liik', 1]], l: 'saapad', w: 26 });
-K('karsitu', { o: ['Impatient', 'Impatient'], m: [['taast', 1]], l: 'pea solg voo ' + TEINE + ' saapad', w: 8 });
+K('nobe', { m: [['kiirus', 1]], e: .7, l: RELV + ' kindad sormus', w: 11 });
+K('sosistav', { m: [['loitsuk', 1]], l: NOID + ' kindad pea solg', w: 9 });
+K('kullisilm', { m: [['krit', 1]], l: RELV + ' kindad pea ' + EHE, w: 11 });
+K('halastamatu', { m: [['kritk', 1]], e: .75, l: RELV + ' kindad ' + EHE, w: 10 });
+K('kerge', { m: [['liik', 1]], l: 'saapad', w: 26 });
+K('karsitu', { m: [['taast', 1]], l: 'pea solg voo ' + TEINE + ' saapad', w: 8 });
 // põhiomadused
-K('karu', { g: 'Bear’s', m: [['joud', 1]], l: KOIK, w: 11, r: 'om1' });
-K('ilvese', { g: 'Lynx’s', m: [['osav', 1]], l: KOIK, w: 11, r: 'om1' });
-K('targa', { g: 'Sage’s', m: [['tark', 1]], l: KOIK, w: 11, r: 'om1' });
-K('harja', { g: 'Ox’s', m: [['visa', 1]], l: KOIK, w: 10, r: 'visa' });
-K('peremehe', { g: 'Master’s', m: [['omad', 1]], l: 'pea ryy voo ' + EHE, w: 6, al: 5, r: 'om1' });
-K('sulase', { g: 'Farmhand’s', m: [['joud', .7], ['visa', .7]], l: 'koot vikat kirves mook kilp ' + RYY, w: 6, al: 4, r: 'om1' });
-K('kyti', { g: 'Hunter’s', m: [['osav', .7], ['krit', .5]], l: KAUG + ' nuga pea kindad saapad ryy', w: 6, al: 4, r: 'om1' });
-K('noia', { g: 'Witch’s', m: [['tark', .7], ['vagi', .6]], l: NOID + ' pea ryy voo solg', w: 6, al: 4, r: 'om1' });
+K('karu', { m: [['joud', 1]], l: KOIK, w: 11, r: 'om1' });
+K('ilvese', { m: [['osav', 1]], l: KOIK, w: 11, r: 'om1' });
+K('targa', { m: [['tark', 1]], l: KOIK, w: 11, r: 'om1' });
+K('harja', { m: [['visa', 1]], l: KOIK, w: 10, r: 'visa' });
+K('peremehe', { m: [['omad', 1]], l: 'pea ryy voo ' + EHE, w: 6, al: 5, r: 'om1' });
+K('sulase', { m: [['joud', .7], ['visa', .7]], l: 'koot vikat oda kirves nui mook kilp ' + RYY, w: 6, al: 4, r: 'om1' });
+K('kyti', { m: [['osav', .7], ['krit', .5]], l: KAUG + ' nuga pea kindad saapad ryy', w: 6, al: 4, r: 'om1' });
+K('noia', { m: [['tark', .7], ['vagi', .6]], l: NOID + ' pea ryy voo solg', w: 6, al: 4, r: 'om1' });
 // elu ja vägi
-K('tugev', { o: ['Strong', 'Strong'], m: [['elu', 1]], l: RYY + ' ' + EHE, w: 15 });
-K('karusyda', { j: 'of the bear’s heart', m: [['elup', 1]], l: 'ryy voo solg pea', w: 5, al: 8 });
-K('loitsitud', { o: ['Enchanted', 'Enchanted'], m: [['vagi', 1]], l: 'pea ryy voo sau ' + TEINE + ' ' + EHE, w: 9 });
-K('sonavagi', { j: 'of the word’s power', m: [['vagip', 1]], l: 'pea solg raamat', w: 5, al: 8 });
-K('kasemahl', { j: 'of birch sap', m: [['eluT', 1]], l: 'pea ryy voo kilp ' + EHE, w: 8 });
-K('allikavesi', { j: 'of spring water', m: [['vagiT', 1]], l: 'pea sau ' + TEINE + ' ' + EHE, w: 8 });
-K('kaanisuu', { j: 'of the leech’s mouth', m: [['eluL', 1]], e: .55, l: RELV + ' kindad sormus', w: 8, r: 'imu' });
-K('vereahne', { o: ['Blood-greedy', 'Blood-greedy'], m: [['eluI', 1]], e: .55, l: RELV + ' sormus', w: 7, al: 6, r: 'imu' });
-K('lihunik', { j: 'of the butcher’s luck', m: [['eluTap', 1]], l: RELV + ' voo ' + EHE, w: 8 });
-K('virvatuli', { j: 'of the will-o’-the-wisp', m: [['vagiL', 1]], l: RELV + ' sormus', w: 6 });
-K('hingetomme', { j: 'of the last breath', m: [['vagiTap', 1]], l: RELV + ' latern sormus', w: 6 });
+K('tugev', { m: [['elu', 1]], l: RYY + ' ' + EHE, w: 15 });
+K('karusyda', { m: [['elup', 1]], l: 'ryy voo solg pea', w: 5, al: 8 });
+K('loitsitud', { m: [['vagi', 1]], l: 'pea ryy voo sau ' + TEINE + ' ' + EHE, w: 9 });
+K('sonavagi', { m: [['vagip', 1]], l: 'pea solg raamat', w: 5, al: 8 });
+K('kasemahl', { m: [['eluT', 1]], l: 'pea ryy voo kilp ' + EHE, w: 8 });
+K('allikavesi', { m: [['vagiT', 1]], l: 'pea sau ' + TEINE + ' ' + EHE, w: 8 });
+K('kaanisuu', { m: [['eluL', 1]], e: .55, l: RELV + ' kindad sormus', w: 8, r: 'imu' });
+K('vereahne', { m: [['eluI', 1]], e: .55, l: RELV + ' sormus', w: 7, al: 6, r: 'imu' });
+K('lihunik', { m: [['eluTap', 1]], l: RELV + ' voo ' + EHE, w: 8 });
+K('virvatuli', { m: [['vagiL', 1]], l: RELV + ' sormus', w: 6 });
+K('hingetomme', { m: [['vagiTap', 1]], l: RELV + ' latern sormus', w: 6 });
 // kaitse
-K('paks', { o: ['Thick', 'Thick'], m: [['kaitse', 1]], l: RYY, w: 12, r: 'kaitse' });
-K('kindel', { o: ['Firm', 'Firm'], m: [['kaitsep', 1]], l: RYY + ' solg', w: 8, al: 5, r: 'kaitsep' });
-K('pysiv', { o: ['Lasting', 'Lasting'], m: [['kaitse', .7], ['elu', .6]], l: RYY, w: 8, al: 6, r: 'kaitse' });
-K('kivimyyr', { j: 'of the stone wall', m: [['blokk', 1]], l: 'kilp', w: 22 });
-K('janesejalg', { j: 'of the hare’s foot', m: [['vaist', 1]], l: 'saapad ryy kindad solg', w: 8 });
-K('tulevastu', { j: 'against fire', m: [['vtuli', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
-K('pakasevastu', { j: 'against frost', m: [['vkylm', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
-K('piksevastu', { j: 'against lightning', m: [['vpikne', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
-K('ussivastu', { j: 'against serpents', m: [['vmyrk', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
-K('kaijavastu', { j: 'against revenants', m: [['vhing', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
-K('kurjavastu', { j: 'against all evil', m: [['vkoik', 1]], l: 'ryy kilp pea ' + EHE, w: 5, al: 8 });
-K('okkaline', { o: ['Thorny', 'Thorny'], m: [['okas', 1]], l: 'ryy kilp voo kindad pea', w: 7 });
-K('hoidja', { j: 'of the keeper’s hand', m: [['vahem', 1]], l: 'ryy kilp pea voo', w: 6, al: 6 });
+K('paks', { m: [['kaitse', 1]], l: RYY, w: 12, r: 'kaitse' });
+K('kindel', { m: [['kaitsep', 1]], l: RYY + ' solg', w: 8, al: 5, r: 'kaitsep' });
+K('pysiv', { m: [['kaitse', .7], ['elu', .6]], l: RYY, w: 8, al: 6, r: 'kaitse' });
+K('kivimyyr', { m: [['blokk', 1]], l: 'kilp', w: 22 });
+K('janesejalg', { m: [['vaist', 1]], l: 'saapad ryy kindad solg', w: 8 });
+K('tulevastu', { m: [['vtuli', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
+K('pakasevastu', { m: [['vkylm', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
+K('piksevastu', { m: [['vpikne', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
+K('ussivastu', { m: [['vmyrk', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
+K('kaijavastu', { m: [['vhing', 1]], l: RYY + ' ' + TEINE + ' ' + EHE, w: 7 });
+K('kurjavastu', { m: [['vkoik', 1]], l: 'ryy kilp pea ' + EHE, w: 5, al: 8 });
+K('okkaline', { m: [['okas', 1]], l: 'ryy kilp voo kindad pea', w: 7 });
+K('hoidja', { m: [['vahem', 1]], l: 'ryy kilp pea voo', w: 6, al: 6 });
 // kasu
-K('harakasilm', { j: 'of the magpie’s eye', m: [['leid', 1]], l: 'pea saapad kindad latern ' + EHE, w: 7 });
-K('krationn', { j: 'of the kratt’s luck', m: [['raha', 1]], l: 'pea saapad kindad voo ' + EHE, w: 6 });
-K('opetlik', { o: ['Instructive', 'Instructive'], m: [['xp', 1]], l: 'pea solg raamat', w: 5 });
-K('kumav', { o: ['Glowing', 'Glowing'], m: [['valgus', 1]], l: 'pea sormus latern sau', w: 5 });
-K('kratikasi', { j: 'of the kratt’s hand', m: [['korje', 1]], l: 'kindad voo sormus', w: 5 });
-K('kortsmik', { j: 'of the innkeeper’s luck', m: [['jook', 1]], l: 'voo solg ryy', w: 7 });
-K('lai', { o: ['Broad', 'Broad'], m: [['ala', 1]], l: 'koot vikat pyss sau pea ' + TEINE, w: 7 });
-K('teinenool', { j: 'of the second arrow', m: [['lask', 1]], l: 'vibu amb', w: 4, al: 14 });
-K('labiv', { o: ['Piercing', 'Piercing'], m: [['labi', 1]], l: 'vibu amb pyss', w: 7, al: 6 });
-K('kestev', { o: ['Long-lasting', 'Long-lasting'], m: [['kestus', 1]], l: 'voo sau ' + TEINE, w: 7 });
-K('koeravile', { j: 'of the dog-caller’s whistle', m: [['kaaslK', 1]], l: 'vibu nuga sau pea voo solg ' + TEINE, w: 6, r: 'kaasl' });
-K('karjasehool', { j: 'of the herdsman’s care', m: [['kaaslE', 1], ['kaaslK', .4]], l: 'vibu nuga sau voo solg ' + TEINE, w: 5, r: 'kaasl' });
+K('harakasilm', { m: [['leid', 1]], l: 'pea saapad kindad latern ' + EHE, w: 7 });
+K('krationn', { m: [['raha', 1]], l: 'pea saapad kindad voo ' + EHE, w: 6 });
+K('opetlik', { m: [['xp', 1]], l: 'pea solg raamat', w: 5 });
+K('kumav', { m: [['valgus', 1]], l: 'pea sormus latern sau', w: 5 });
+K('kratikasi', { m: [['korje', 1]], l: 'kindad voo sormus', w: 5 });
+K('kortsmik', { m: [['jook', 1]], l: 'voo solg ryy', w: 7 });
+K('lai', { m: [['ala', 1]], l: 'koot vikat oda pyss sau pea ' + TEINE, w: 7 });
+K('teinenool', { m: [['lask', 1]], l: 'vibu amb', w: 4, al: 14 });
+K('labiv', { m: [['labi', 1]], l: 'vibu amb pyss', w: 7, al: 6 });
+K('kestev', { m: [['kestus', 1]], l: 'voo sau ' + TEINE, w: 7 });
+K('koeravile', { m: [['kaaslK', 1]], l: 'vibu nuga sau pea voo solg ' + TEINE, w: 6, r: 'kaasl' });
+K('karjasehool', { m: [['kaaslE', 1], ['kaaslK', .4]], l: 'vibu nuga sau voo solg ' + TEINE, w: 5, r: 'kaasl' });
 // kelle vastu
-K('koolnutevastu', { j: 'against the dead', m: [['vsKoolnu', 1]], l: RELV + ' latern ' + EHE, w: 5, r: 'vs' });
-K('kiskjatevastu', { j: 'against beasts', m: [['vsLoom', 1]], l: RELV + ' kindad ' + EHE, w: 5, r: 'vs' });
-K('kollidevastu', { j: 'against trolls', m: [['vsOlend', 1]], l: RELV + ' raamat ' + EHE, w: 5, r: 'vs' });
-K('krattidevastu', { j: 'against kratts', m: [['vsRaud', 1]], l: RELV + ' kindad ' + EHE, w: 4, al: 16, r: 'vs' });
-K('nimetutevastu', { j: 'against the nameless', m: [['vsNimetu', 1]], l: RELV + ' latern ' + EHE, w: 4, al: 16, r: 'vs' });
-K('isandatevastu', { j: 'against lords', m: [['vsBoss', 1]], l: RELV + ' pea ' + EHE, w: 5, al: 5, r: 'vsb' });
-K('parimatevastu', { j: 'against champions', m: [['vsEliit', 1]], l: RELV + ' kindad ' + EHE, w: 5, al: 5, r: 'vsb' });
+K('koolnutevastu', { m: [['vsKoolnu', 1]], l: RELV + ' latern ' + EHE, w: 5, r: 'vs' });
+K('kiskjatevastu', { m: [['vsLoom', 1]], l: RELV + ' kindad ' + EHE, w: 5, r: 'vs' });
+K('kollidevastu', { m: [['vsOlend', 1]], l: RELV + ' raamat ' + EHE, w: 5, r: 'vs' });
+K('krattidevastu', { m: [['vsRaud', 1]], l: RELV + ' kindad ' + EHE, w: 4, al: 16, r: 'vs' });
+K('nimetutevastu', { m: [['vsNimetu', 1]], l: RELV + ' latern ' + EHE, w: 4, al: 16, r: 'vs' });
+K('isandatevastu', { m: [['vsBoss', 1]], l: RELV + ' pea ' + EHE, w: 5, al: 5, r: 'vsb' });
+K('parimatevastu', { m: [['vsEliit', 1]], l: RELV + ' kindad ' + EHE, w: 5, al: 5, r: 'vsb' });
 // halvad mõjud vastasele
-K('kumisev', { o: ['Booming', 'Booming'], m: [['uim', 1]], e: .6, l: 'koot kirves pyss sau kilp kindad', w: 6, r: 'st1' });
-K('kammitsev', { o: ['Hobbling', 'Hobbling'], m: [['aegl', 1]], e: .6, l: RELV + ' kindad latern', w: 6, r: 'st2' });
-K('pakase', { g: 'Frost', m: [['jaat', 1]], e: .6, l: RELV + ' kindad raamat', w: 5, al: 8, r: 'st2' });
-K('hooguv', { o: ['Smouldering', 'Smouldering'], m: [['polet', 1]], e: .6, l: RELV + ' kindad latern', w: 6, r: 'st3' });
-K('rebiv', { o: ['Rending', 'Rending'], m: [['veri', 1]], e: .6, l: 'vikat kirves mook vibu amb nuga sirp kindad', w: 6, r: 'st3' });
-K('rastiku', { g: 'Viper’s', m: [['myrgi', 1]], e: .6, l: RELV + ' kindad raamat', w: 6, r: 'st3' });
+K('kumisev', { m: [['uim', 1]], e: .6, l: 'koot kirves pyss sau kilp kindad', w: 6, r: 'st1' });
+K('kammitsev', { m: [['aegl', 1]], e: .6, l: RELV + ' kindad latern', w: 6, r: 'st2' });
+K('pakase', { m: [['jaat', 1]], e: .6, l: RELV + ' kindad raamat', w: 5, al: 8, r: 'st2' });
+K('hooguv', { m: [['polet', 1]], e: .6, l: RELV + ' kindad latern', w: 6, r: 'st3' });
+K('rebiv', { m: [['veri', 1]], e: .6, l: 'vikat oda kirves mook vibu amb nuga sirp kindad', w: 6, r: 'st3' });
+K('rastiku', { m: [['myrgi', 1]], e: .6, l: RELV + ' kindad raamat', w: 6, r: 'st3' });
 // kahe otsaga kirjad: palju üht, natuke teist ära
-K('raevukas', { o: ['Frenzied', 'Frenzied'], m: [['kiirus', 1.6], ['vahem', -1.1]], e: .75, l: RELV + ' kindad', w: 4, al: 8, r: 'kiirus' });
-K('kiuslik', { o: ['Spiteful', 'Spiteful'], m: [['kahjup', 1.55], ['elup', -.7]], e: .35, l: RELV + ' kindad sormus', w: 4, al: 8, r: 'kahjup' });
-K('kangekaelne', { o: ['Stubborn', 'Stubborn'], m: [['kaitsep', 2], ['kiirus', -.4]], l: RYY, w: 4, al: 8, r: 'kaitsep' });
-K('tormakas', { o: ['Headlong', 'Headlong'], m: [['liik', 1.5], ['kaitsep', -.8]], l: 'saapad', w: 7, al: 6, r: 'liik' });
-K('naljane', { o: ['Hungry', 'Hungry'], m: [['eluI', 1.6], ['jook', -1]], e: .6, l: RELV + ' sormus', w: 3, al: 10, r: 'imu' });
-K('ahne', { o: ['Greedy', 'Greedy'], m: [['leid', 1.6], ['elup', -.6]], l: 'pea kindad saapad ' + EHE, w: 3, al: 8, r: 'leid' });
+K('raevukas', { m: [['kiirus', 1.6], ['vahem', -1.1]], e: .75, l: RELV + ' kindad', w: 4, al: 8, r: 'kiirus' });
+K('kiuslik', { m: [['kahjup', 1.55], ['elup', -.7]], e: .35, l: RELV + ' kindad sormus', w: 4, al: 8, r: 'kahjup' });
+K('kangekaelne', { m: [['kaitsep', 2], ['kiirus', -.4]], l: RYY, w: 4, al: 8, r: 'kaitsep' });
+K('tormakas', { m: [['liik', 1.5], ['kaitsep', -.8]], l: 'saapad', w: 7, al: 6, r: 'liik' });
+K('naljane', { m: [['eluI', 1.6], ['jook', -1]], e: .6, l: RELV + ' sormus', w: 3, al: 10, r: 'imu' });
+K('ahne', { m: [['leid', 1.6], ['elup', -.6]], l: 'pea kindad saapad ' + EHE, w: 3, al: 8, r: 'leid' });
 
 /* Oskuste nimede omastav (kirjade nimede jaoks) ja see, milliseid muutjaid oskus toetab */
 L.OSKUSED = {
   sulane: {
-    rehepeks: { g: 'Thresher’s', o: { koodilook: ['Flail strike', 'kahju ala lask'], rehering: ['Threshing ring', 'kahju ala hind'], viljapeks: ['Pounding', 'kahju ala lask'], tuulamine: ['Winnowing', 'ala taast kestus'], raskekasi: ['Heavy hand'], kuhilas: ['Stook'] } },
-    kivimyyr: { g: 'Mason’s', o: { kilbilook: ['Shield bash', 'kahju ala taast'], okastara: ['Thorn fence', 'kahju kestus taast'], kivinahk: ['Stone skin', 'kestus taast hind'], karjatus: ['Bellow', 'ala kestus taast'], vanaraud: ['Old iron'], kitsasvarav: ['Narrow gate'] } },
-    raev: { g: 'Berserker’s', o: { soost: ['Charge', 'kahju ala taast'], harjahype: ['Ox leap', 'kahju ala taast'], verevihm: ['Blood rain', 'kahju ala hind'], viha: ['Rage', 'kestus taast hind'], verejanu: ['Bloodthirst'], viimnejoud: ['Last strength'] } }
+    rehepeks: { o: { koodilook: ['Flail strike', 'kahju ala lask'], rehering: ['Threshing ring', 'kahju ala hind'], viljapeks: ['Pounding', 'kahju ala lask'], tuulamine: ['Winnowing', 'ala taast kestus'], raskekasi: ['Heavy hand'], kuhilas: ['Stook'] } },
+    kivimyyr: { o: { kilbilook: ['Shield bash', 'kahju ala taast'], okastara: ['Thorn fence', 'kahju kestus taast'], kivinahk: ['Stone skin', 'kestus taast hind'], karjatus: ['Bellow', 'ala kestus taast'], vanaraud: ['Old iron'], kitsasvarav: ['Narrow gate'] } },
+    raev: { o: { soost: ['Charge', 'kahju ala taast'], harjahype: ['Ox leap', 'kahju ala taast'], verevihm: ['Blood rain', 'kahju ala hind'], viha: ['Rage', 'kestus taast hind'], verejanu: ['Bloodthirst'], viimnejoud: ['Last strength'] } }
   },
   kytt: {
-    vibu: { g: 'Bowman’s', o: { kaksiknool: ['Twin arrow', 'kahju lask hind'], noolevihm: ['Rain of arrows', 'kahju ala kestus'], labinool: ['Piercing arrow', 'kahju taast hind'], tulinool: ['Fire arrow', 'kahju ala lask'], teravsilm: ['Keen eye'], tuulejalg: ['Windfoot'] } },
-    pyynised: { g: 'Trapper’s', o: { hundirauad: ['Wolf trap', 'kahju lask kestus'], vorguheide: ['Net throw', 'ala kestus taast'], torvapada: ['Tar pot', 'ala kestus taast'], pyssirohi: ['Powder keg', 'kahju ala lask'], kannatlik: ['Patient'], rebasekaval: ['Fox’s cunning'] } },
-    jalitus: { g: 'Stalker’s', o: { jahikoer: ['Hound', 'kahju lask taast'], jaljemark: ['Hunter’s mark', 'kahju kestus hind'], varjumine: ['Hide', 'kahju kestus taast'], tagasihype: ['Leap back', 'kahju lask taast'], karjavaist: ['Pack sense'], jaljekytt: ['Tracker'] } }
+    vibu: { o: { kaksiknool: ['Twin arrow', 'kahju lask hind'], noolevihm: ['Rain of arrows', 'kahju ala kestus'], labinool: ['Piercing arrow', 'kahju taast hind'], tulinool: ['Fire arrow', 'kahju ala lask'], teravsilm: ['Keen eye'], tuulejalg: ['Windfoot'] } },
+    pyynised: { o: { hundirauad: ['Wolf trap', 'kahju lask kestus'], vorguheide: ['Net throw', 'ala kestus taast'], torvapada: ['Tar pot', 'ala kestus taast'], pyssirohi: ['Powder keg', 'kahju ala lask'], kannatlik: ['Patient'], rebasekaval: ['Fox’s cunning'] } },
+    jalitus: { o: { jahikoer: ['Hound', 'kahju lask taast'], jaljemark: ['Hunter’s mark', 'kahju kestus hind'], varjumine: ['Hide', 'kahju kestus taast'], tagasihype: ['Leap back', 'kahju lask taast'], karjavaist: ['Pack sense'], jaljekytt: ['Tracker'] } }
   },
   noid: {
-    tulepikne: { g: 'Fire-keeper’s', o: { tulekera: ['Fireball', 'kahju ala lask'], piksenool: ['Lightning bolt', 'kahju lask hind'], tulering: ['Ring of fire', 'kahju ala kestus'], kouehaal: ['Voice of thunder', 'kahju ala kestus'], hooguvsyda: ['Glowing heart'], pinge: ['Tension'] } },
-    vesiudu: { g: 'Rain-caller’s', o: { jaanool: ['Ice bolt', 'kahju lask hind'], halla: ['Hoarfrost', 'kahju ala taast'], udukate: ['Shroud of mist', 'ala kestus taast'], veepeegel: ['Water mirror', 'kahju kestus taast'], kylmveri: ['Cold blood'], allikas: ['Spring'] } },
-    hinged: { g: 'Soul-caller’s', o: { hingekutse: ['Call of souls', 'kahju lask kestus'], eluimu: ['Life drain', 'kahju lask hind'], needmine: ['Cursing', 'kahju ala kestus'], esivanemad: ['Ring of ancestors', 'kahju lask kestus'], surnutetark: ['Sage of the dead'], hingehind: ['Price of the soul'] } }
+    tulepikne: { o: { tulekera: ['Fireball', 'kahju ala lask'], piksenool: ['Lightning bolt', 'kahju lask hind'], tulering: ['Ring of fire', 'kahju ala kestus'], kouehaal: ['Voice of thunder', 'kahju ala kestus'], hooguvsyda: ['Glowing heart'], pinge: ['Tension'] } },
+    vesiudu: { o: { jaanool: ['Ice bolt', 'kahju lask hind'], halla: ['Hoarfrost', 'kahju ala taast'], udukate: ['Shroud of mist', 'ala kestus taast'], veepeegel: ['Water mirror', 'kahju kestus taast'], kylmveri: ['Cold blood'], allikas: ['Spring'] } },
+    hinged: { o: { hingekutse: ['Call of souls', 'kahju lask kestus'], eluimu: ['Life drain', 'kahju lask hind'], needmine: ['Cursing', 'kahju ala kestus'], esivanemad: ['Ring of ancestors', 'kahju lask kestus'], surnutetark: ['Sage of the dead'], hingehind: ['Price of the soul'] } }
   }
 };
-const MUUTJA = { kahju: 'strong', ala: 'wide', lask: 'plentiful', hind: 'easy', taast: 'swift', kestus: 'lasting' };
 /* kaitseesemed ja ehted võivad kanda iga klassi oskusi, relvad ainult oma klassi omi */
-const OSKL = { sulane: 'koot vikat kirves mook kilp', kytt: 'vibu amb pyss nuga', noid: 'sau sirp raamat latern' };
+const OSKL = { sulane: 'koot vikat oda kirves nui mook kilp', kytt: 'vibu amb pyss nuga', noid: 'sau sirp raamat latern sarv' };
 L.oskuseKlass = {}; L.oskuseGen = {};
 for (const kl in L.OSKUSED) for (const h in L.OSKUSED[kl]) {
   const H = L.OSKUSED[kl][h];
-  K('haru_' + h, { g: H.g, m: [['haru', 1, h]], l: OSKL[kl] + ' pea solg', w: 3, al: 8, r: 'haru', klass: kl });
+  K('haru_' + h, { m: [['haru', 1, h]], l: OSKL[kl] + ' pea solg', w: 3, al: 8, r: 'haru', klass: kl });
   for (const o in H.o) {
     const [gen, muud] = H.o[o]; L.oskuseKlass[o] = kl; L.oskuseGen[o] = gen;
-    K('osk_' + o, { j: 'of ' + gen + ' lore', m: [['osk', 1, o]], l: OSKL[kl] + ' pea kindad solg sormus', w: 1.1, r: 'osk', klass: kl });
-    if (muud) for (const x of muud.split(' ')) K('om_' + o + '_' + x, { j: 'of ' + MUUTJA[x] + ' ' + gen, m: [['oskm', 1, o, x]], l: OSKL[kl] + ' pea ryy kindad saapad voo', w: x === 'lask' ? .35 : .7, al: x === 'lask' ? 12 : 3, r: 'oskm', klass: kl });
+    K('osk_' + o, { m: [['osk', 1, o]], l: OSKL[kl] + ' pea kindad solg sormus', w: 1.1, r: 'osk', klass: kl });
+    if (muud) for (const x of muud.split(' ')) K('om_' + o + '_' + x, { m: [['oskm', 1, o, x]], l: OSKL[kl] + ' pea ryy kindad saapad voo', w: x === 'lask' ? .35 : .7, al: x === 'lask' ? 12 : 3, r: 'oskm', klass: kl });
   }
 }
 
@@ -289,6 +304,7 @@ const N2 = /* mõlemas keeles */ {
   kilp: [['uks', 'door'], ['müür', 'rampart'], ['luuk', 'hatch'], ['värav', 'gate'], ['sein', 'wall'], ['laud', 'board'], ['kants', 'stronghold']],
   raamat: [['kiri', 'writing'], ['salm', 'verse'], ['palve', 'prayer'], ['lehekülg', 'page'], ['pihtimus', 'confession'], ['nimekiri', 'list'], ['saladus', 'secret']],
   latern: [['tuli', 'fire'], ['säde', 'spark'], ['silm', 'eye'], ['valgus', 'light'], ['küünal', 'candle'], ['vaht', 'watchman']],
+  sarv: [['hüüd', 'call'], ['kaja', 'echo'], ['kutse', 'summons'], ['hääl', 'voice'], ['tuututus', 'toot'], ['karje', 'cry'], ['hingus', 'breath']],
   pea: [['vari', 'shadow'], ['mõte', 'thought'], ['uni', 'dream'], ['mure', 'worry'], ['kroon', 'crown'], ['katus', 'roof'], ['tarkus', 'wisdom']],
   ryy: [['nahk', 'skin'], ['kest', 'shell'], ['koorem', 'burden'], ['soojus', 'warmth'], ['loor', 'veil'], ['süli', 'embrace'], ['kaitse', 'shelter'], ['saatus', 'fate']],
   kindad: [['küüned', 'claws'], ['sõrmed', 'fingers'], ['pihud', 'palms'], ['käed', 'hands'], ['haarded', 'grips'], ['silitused', 'caresses']],
@@ -297,10 +313,104 @@ const N2 = /* mõlemas keeles */ {
   solg: [['silm', 'eye'], ['täht', 'star'], ['pisar', 'tear'], ['mälestus', 'memory'], ['süda', 'heart'], ['kilp', 'shield'], ['õnn', 'luck']],
   sormus: [['silm', 'eye'], ['lubadus', 'promise'], ['vanne', 'oath'], ['ring', 'ring'], ['säde', 'spark'], ['saladus', 'secret'], ['truudus', 'loyalty'], ['võlg', 'debt']]
 };
-{ const k = R.keel === 'en' ? 1 : 0; L.NIMI1 = N1.map(q => q[k]); L.NIMI2 = {}; for (const r in N2) L.NIMI2[r] = N2[r].map(q => q[k]);
+/* ---------- Sinise leiu nimi: kelle oma see oli või mis sellega juhtus ----------
+   Võti on kirja (omaduse) id; '~klass' on oskuste kirjadele ja '~muu' kõigele, mida siin ei ole. Eesti lisand ei käändu, seega sobib nii ainsusele kui mitmusele; kõige rohkem 21 tähemärki, muidu ei mahu silt telefoni.
+   Omadused on kaardil sees ja nimi neid ei loetle. */
+const NALI = /* mõlemas keeles */ {
+  terav: [['Habemeajaja', 'Barber’s'], ['Ihuja pojapoja', 'Whetstone boy’s'], ['Vorstivarga', 'Sausage thief’s']],
+  vihane: [['Ämma', 'Mother-in-law’s'], ['Äratatud karu', 'Woken bear’s'], ['Kitsa kinga', 'Tight shoe’s']],
+  kuri: [['Naabri kuke', 'Neighbour’s rooster’s'], ['Kurja koka', 'Cross cook’s'], ['Tigeda hane', 'Angry goose’s']],
+  sakiline: [['Hambutu sepa', 'Toothless smith’s'], ['Vana sae', 'Old saw’s'], ['Kivile löödud', 'Stone-struck']],
+  tuline: [['Ahju unustatud', 'Left-in-the-oven'], ['Kuuma pudru', 'Hot porridge'], ['Saunalava', 'Sauna-bench']],
+  hallane: [['Lahtise akna', 'Open window’s'], ['Jäise kempsu', 'Icy outhouse'], ['Külmunud saba', 'Frozen-tail']],
+  pikse: [['Kõrvetatud katuse', 'Scorched roof’s'], ['Püstise juukse', 'Hair-on-end'], ['Äikest kartva', 'Thunder-shy']],
+  myrgine: [['Kahtlase seene', 'Dubious mushroom’s'], ['Hapuks läinud', 'Gone-sour'], ['Vana räime', 'Old herring’s']],
+  hingede: [['Vanaema kummituse', 'Granny’s ghost’s'], ['Tühja maja', 'Empty house'], ['Öise ohkaja', 'Night-sigher’s']],
+  raudkasi: [['Raske käe', 'Heavy-handed'], ['Hobuserautaja', 'Horseshoer’s'], ['Naelaneelaja', 'Nail-swallower’s']],
+  rehetuli: [['Kõrbenud kulmu', 'Singed eyebrow'], ['Rehepapi', 'Barn keeper’s'], ['Suitsusilmse', 'Smoke-eyed']],
+  talvesyda: [['Külmade jalgade', 'Cold-feet'], ['Lumme eksinud', 'Lost-in-snow'], ['Jääpurika', 'Icicle']],
+  kouehaal: [['Norskava vanaisa', 'Snoring grandpa’s'], ['Kõva häälega', 'Loud-voiced'], ['Trummilööja', 'Drummer’s']],
+  ussikeel: [['Keelepeksja', 'Gossip’s'], ['Kaevu solvaja', 'Well-insulter’s'], ['Ussi hammustaja', 'Snake-biter’s']],
+  surnutesona: [['Matuselise', 'Funeral guest’s'], ['Haudadel laulja', 'Grave-singer’s'], ['Surnuaiavahi', 'Sexton’s']],
+  nobe: [['Näpuka', 'Light-fingered'], ['Võlgniku', 'Runaway debtor’s'], ['Pudrule ruttava', 'Late-for-porridge']],
+  sosistav: [['Seinaga rääkija', 'Wall-talker’s'], ['Omaette pomiseja', 'Mumbler’s'], ['Kuulujutu', 'Rumour’s']],
+  kullisilm: [['Uudishimuliku naabri', 'Nosy neighbour’s'], ['Võtmeauku piiluja', 'Keyhole peeper’s'], ['Nõela leidnud', 'Needle-finder’s']],
+  halastamatu: [['Maksukoguja', 'Tax collector’s'], ['Kubja', 'Overseer’s'], ['Leeriõpetaja', 'Catechist’s']],
+  kerge: [['Kõrtsist põgeneja', 'Tavern dodger’s'], ['Tuulest viidud', 'Wind-blown'], ['Jänest taga ajava', 'Hare-chaser’s']],
+  karsitu: [['Ootamatu külalise', 'Early guest’s'], ['Seitsme lapse isa', 'Father-of-seven’s'], ['Paigal püsimatu', 'Fidgety']],
+  karu: [['Karuga maadleja', 'Bear wrestler’s'], ['Kivitõstja', 'Stone lifter’s'], ['Vankri kergitaja', 'Cart-heaver’s']],
+  ilvese: [['Õunavarga', 'Apple thief’s'], ['Aia taha jääja', 'Fence-hopper’s'], ['Sääsepüüdja', 'Mosquito-catcher’s']],
+  targa: [['Kõike teadja', 'Know-it-all’s'], ['Kolm raamatut lugenu', 'Three-book scholar’s'], ['Köstri', 'Parish clerk’s']],
+  harja: [['Kolme venna', 'Three brothers’'], ['Pudrupoti', 'Porridge pot'], ['Uksest mitte mahtuja', 'Too-wide-for-doors']],
+  peremehe: [['Peremehe hoitud', 'Master’s treasured'], ['Kihnus kiidetud', 'Kihnu-praised'], ['Pühapäevane', 'Sunday-best']],
+  sulase: [['Söömata sulase', 'Unfed farmhand’s'], ['Palgata jäetu', 'Unpaid farmhand’s'], ['Heinakuu', 'Haymaking']],
+  kyti: [['Põdrast mööda lasknu', 'Moose-missing'], ['Salaküti', 'Poacher’s'], ['Valetava küti', 'Fibbing hunter’s']],
+  noia: [['Nõia õpipoisi', 'Witch’s apprentice’s'], ['Soolapuhuja', 'Salt-blower’s'], ['Loitsu unustaja', 'Spell-forgetter’s']],
+  tugev: [['Kolm korda sööja', 'Thrice-fed'], ['Leivakannika', 'Bread-heel'], ['Raudse tervise', 'Iron-health']],
+  karusyda: [['Karu tädipoja', 'Bear’s cousin’s'], ['Talveunest tõusnu', 'Winter-sleeper’s'], ['Suure südame', 'Big-hearted']],
+  loitsitud: [['Kogemata loitsitud', 'Spelled-by-mistake'], ['Kuuvalgel leitud', 'Moonlight-found'], ['Kolm korda sülitatud', 'Thrice-spat-upon']],
+  sonavagi: [['Pika jutu', 'Long story’s'], ['Viimase sõna', 'Last word’s'], ['Mõistatuse', 'Riddle']],
+  kasemahl: [['Kasemahla joonu', 'Birch-sap drinker’s'], ['Haava lakkuja', 'Wound-licker’s'], ['Naabri kase', 'Neighbour’s birch']],
+  allikavesi: [['Allikasse kukkunu', 'Fell-in-the-spring'], ['Janu unustanu', 'Never-thirsty'], ['Allika leidja', 'Spring finder’s']],
+  kaanisuu: [['Kaanipüüdja', 'Leech catcher’s'], ['Külakupja', 'Village cupper’s'], ['Sääseema', 'Mother mosquito’s']],
+  vereahne: [['Verivorsti', 'Blood sausage'], ['Talvekirbu', 'Winter flea’s'], ['Näljase kaani', 'Hungry leech’s']],
+  lihunik: [['Külalihuniku', 'Village butcher’s'], ['Jõululaupäeva', 'Christmas Eve'], ['Supikondi', 'Soup-bone']],
+  virvatuli: [['Soos eksinu', 'Bog wanderer’s'], ['Virvatule näpatud', 'Wisp-stolen'], ['Soosilla tagune', 'Beyond-the-bog']],
+  hingetomme: [['Trepil hingeldaja', 'Stair-wheezer’s'], ['Viimase ohke', 'Last sigh’s'], ['Pillipuhuja', 'Piper’s']],
+  paks: [['Paksu naha', 'Thick-skinned'], ['Üheksa kasuka', 'Nine-coat'], ['Talvekapsa', 'Winter cabbage']],
+  kindel: [['Lukus aida', 'Locked barn'], ['Kahe vöörihma', 'Belt-and-braces'], ['Seitsme luku', 'Seven-lock']],
+  pysiv: [['Kolm põlve kantud', 'Three-generation'], ['Igaveseks tehtud', 'Built-to-last'], ['Vanaisalt saadud', 'Grandpa’s old']],
+  kivimyyr: [['Kirikumüüri', 'Church wall'], ['Ukse ees seisja', 'Doorstopper’s'], ['Kellegi saunaukse', 'Someone’s sauna door']],
+  janesejalg: [['Argliku jänese', 'Timid hare’s'], ['Koera eest põgenenu', 'Dog-dodger’s'], ['Peret vältija', 'Chore-dodger’s']],
+  tulevastu: [['Pritsimehe', 'Fire warden’s'], ['Märja teki', 'Wet blanket'], ['Pudrupõletaja', 'Porridge-burner’s']],
+  pakasevastu: [['Villase vanaema', 'Woolly granny’s'], ['Ahjupealse', 'Stove-sleeper’s'], ['Karvase naabri', 'Hairy neighbour’s']],
+  piksevastu: [['Laua all istuja', 'Under-the-table'], ['Kõuega leppinu', 'Thunder-friendly'], ['Pilve pahandaja', 'Cloud-scolder’s']],
+  ussivastu: [['Ussisõnade õppija', 'Snake-word pupil’s'], ['Kõike söönu', 'Eat-anything'], ['Kapsasupi', 'Cabbage soup']],
+  kaijavastu: [['Kodukäija hirmutaja', 'Ghost-scarer’s'], ['Pihlakase', 'Rowanwood'], ['Surnule võlgu jäänu', 'Dead man’s debtor’s']],
+  kurjavastu: [['Kolme risti', 'Three-cross'], ['Lävepaku', 'Threshold'], ['Kurja silma', 'Evil-eye-proof']],
+  okkaline: [['Siilipüüdja', 'Hedgehog catcher’s'], ['Kibuvitsa', 'Dog-rose'], ['Näppu torkava', 'Finger-pricking']],
+  hoidja: [['Lapsehoidja', 'Nursemaid’s'], ['Munakandja', 'Egg-carrier’s'], ['Kanaema', 'Mother hen’s']],
+  harakasilm: [['Harakapesa', 'Magpie nest'], ['Sahtlis sobraja', 'Drawer-rummager’s'], ['Läikivat armastava', 'Shiny-lover’s']],
+  krationn: [['Pangata pankuri', 'Bankless banker’s'], ['Ahju tagant leitud', 'Found-behind-the-stove'], ['Ihnuri', 'Miser’s']],
+  opetlik: [['Koolipoisi', 'Schoolboy’s'], ['Üle õla lugeja', 'Shoulder-reader’s'], ['Nurgas seisnu', 'Stood-in-the-corner']],
+  kumav: [['Öösel sahvris käija', 'Midnight snacker’s'], ['Jaaniussi', 'Glow-worm’s'], ['Küünla neelanud', 'Candle-swallower’s']],
+  kratikasi: [['Pikkade näppude', 'Long-fingered'], ['Krati õpipoisi', 'Kratt’s apprentice’s'], ['Kõike omaks pidava', 'All-mine']],
+  kortsmik: [['Kõrtsmiku', 'Innkeeper’s'], ['Õllevaadi põhja', 'Barrel-bottom'], ['Viimase kruusi', 'Last mug’s']],
+  lai: [['Laia žesti', 'Grand-gesture'], ['Kõiki kutsuja', 'Everyone-invited'], ['Laua hõivaja', 'Table-hogger’s']],
+  teinenool: [['Kahtleja', 'Second-guesser’s'], ['Ühega mitte leppiva', 'One’s-not-enough'], ['Kaksikute', 'Twins’']],
+  labiv: [['Kolme jänese', 'Three-hare'], ['Seina läbistaja', 'Wall-piercer’s'], ['Tuuletõmbe', 'Draughty']],
+  kestev: [['Pika jutluse', 'Long sermon'], ['Vihmase suve', 'Rainy summer'], ['Lõpuks jääja', 'Last-to-leave']],
+  koeravile: [['Koerakutsuja', 'Dog-whistler’s'], ['Hundi lellepoja', 'Wolf’s cousin’s'], ['Kuuletumata koera', 'Bad dog’s']],
+  karjasehool: [['Karjapoisi', 'Herd boy’s'], ['Lambaid lugeja', 'Sheep counter’s'], ['Lehma sõbra', 'Cow’s best friend’s']],
+  koolnutevastu: [['Hauakaevaja', 'Gravedigger’s'], ['Pealuu koputaja', 'Skull-knocker’s'], ['Uuesti matja', 'Second-burial']],
+  kiskjatevastu: [['Hundi solvaja', 'Wolf-insulter’s'], ['Karjakoera', 'Sheepdog’s'], ['Hammustada saanu', 'Once-bitten']],
+  kollidevastu: [['Voodialuse vahi', 'Under-bed guard’s'], ['Kolli kõdistaja', 'Bogey-tickler’s'], ['Pimedat kartva', 'Afraid-of-the-dark']],
+  krattidevastu: [['Kratipetja', 'Kratt-cheater’s'], ['Vanaraua korjaja', 'Scrap dealer’s'], ['Kruvikeeraja', 'Bolt-loosener’s']],
+  nimetutevastu: [['Nimepanija', 'Name-giver’s'], ['Ristimisvee', 'Christening'], ['Mis-ta-nimi-oligi', 'What’s-his-name’s']],
+  unetutevastu: [['Hällilaulja', 'Lullaby singer’s'], ['Kella tagasi keeranu', 'Clock-turner’s'], ['Päevaunele jäänu', 'Afternoon napper’s']],
+  isandatevastu: [['Mõisa vihkaja', 'Manor-hater’s'], ['Parunit narrinud', 'Baron-teaser’s'], ['Kummardamata', 'Never-bowed']],
+  parimatevastu: [['Uhkuse murdja', 'Pride-breaker’s'], ['Kubjast kiusanud', 'Overseer-teaser’s'], ['Nina püsti ajaja', 'Nose-in-the-air']],
+  kumisev: [['Kõrvus kumiseva', 'Ear-ringing'], ['Kellalööja', 'Bell-ringer’s'], ['Uksega pihta saanu', 'Door-in-the-face']],
+  kammitsev: [['Paelte sõlmija', 'Shoelace-tier’s'], ['Porise tee', 'Muddy road'], ['Lahkuda ei lubanud', 'Won’t-let-you-go']],
+  pakase: [['Posti külge külmunu', 'Tongue-on-the-pole'], ['Näärikuu', 'January'], ['Jääauku kukkunu', 'Fell-through-the-ice']],
+  hooguv: [['Sütel kõndija', 'Ember-walker’s'], ['Kõrvetaja koka', 'Burnt-supper'], ['Triikraua', 'Flat-iron']],
+  rebiv: [['Kassi küünte', 'Cat-claw'], ['Püksid lõhki teinud', 'Trouser-ripping'], ['Pahura kassi', 'Grumpy cat’s']],
+  rastiku: [['Marjulise ehmataja', 'Berry-picker’s fright'], ['Rästikut paitanu', 'Adder-petter’s'], ['Mätta all elaja', 'Tussock-dweller’s']],
+  raevukas: [['Purjus pulmalise', 'Drunk wedding guest’s'], ['Herilase', 'Wasp’s'], ['Rahu tahtva', 'Leave-me-alone']],
+  kiuslik: [['Kiusliku kitse', 'Spiteful goat’s'], ['Kratti kiusanud', 'Kratt-teaser’s'], ['Väikevenna', 'Little brother’s']],
+  kangekaelne: [['Kangekaelse eesli', 'Mule-headed'], ['Hiidlase', 'Hiiu-stubborn'], ['Alati õiguse saanu', 'Always-right']],
+  tormakas: [['Pea ees jooksja', 'Headfirst'], ['Trepist kukkunu', 'Fell-downstairs'], ['Aeda tormanud pulli', 'Bull-in-the-garden']],
+  naljane: [['Hommikusöögita', 'Breakfastless'], ['Peolt lahkuja', 'Snack-pocketer’s'], ['Tühja kõhu', 'Empty-belly']],
+  ahne: [['Kahe suupoole', 'Two-mouthfuls'], ['Pillaja poja', 'Spendthrift son’s'], ['Viimase tüki võtja', 'Last-piece-taker’s']],
+  '~sulane': [['Söögivahe', 'Between-meals'], ['Tugeva Tõnise', 'Strong Tõnis’s'], ['Laisa sulase', 'Lazy farmhand’s'], ['Kolmanda katse', 'Third-try'], ['Kartulikoorija', 'Potato peeler’s'], ['Heinaküüni', 'Hayloft'], ['Mõisast laenatud', 'Borrowed-from-the-manor']],
+  '~kytt': [['Pardist mööda lasknu', 'Duck-missing'], ['Puu otsas istuja', 'Tree-sitter’s'], ['Vaikse astuja', 'Tiptoer’s'], ['Rebase petnud', 'Fox-fooler’s'], ['Metsavahi', 'Forester’s'], ['Jälje kaotanu', 'Lost-the-trail'], ['Kõrvalt vaataja', 'Onlooker’s']],
+  '~noid': [['Kuu peale haukuja', 'Moon-barker’s'], ['Pööningult leitud', 'Attic-found'], ['Kolme kassi', 'Three-cat'], ['Ilma valesti arvaja', 'Bad forecaster’s'], ['Teelehe', 'Plantain-leaf'], ['Põhja kõrbenud paja', 'Burnt-cauldron'], ['Posija', 'Hedge-healer’s']],
+  '~muu': [['Kellegi teise', 'Somebody else’s'], ['Naabrile lubatud', 'Promised-to-the-neighbour'], ['Laadalt ostetud', 'Fair-bought'], ['Heinast leitud', 'Haystack-found'], ['Võlgu võetud', 'Bought-on-credit']]
+};
+{ const k = R.keel === 'en' ? 1 : 0; L.NIMI1 = N1.map(q => q[k]); L.NIMI2 = {}; for (const r in N2) L.NIMI2[r] = N2[r].map(q => q[k]); L.NALI = {}; for (const r in NALI) L.NALI[r] = NALI[r].map(q => q[k]);
   /* salvestatud nimi ükskõik kummas keeles → sama nimi selles keeles, mida praegu mängitakse; null, kui see ei ole niisugune nimi */
   L.nimeKeel = (nimi, liik) => { if (typeof nimi !== 'string') return null; const V = N2[L.NIMERYHM[liik] || liik] || N2.loh; for (const p of N1) for (const s of p) if (nimi.startsWith(s + ' ')) { const o = nimi.slice(s.length + 1), q = V.find(z => z[0] === o || z[1] === o); if (q) return p[k] + ' ' + q[k]; } return null; }; }
-L.NIMERYHM = { koot: 'loh', vikat: 'loh', kirves: 'loh', mook: 'loh', nuga: 'loh', sirp: 'loh', vibu: 'kaug', amb: 'kaug', pyss: 'kaug' };
+L.NIMERYHM = { koot: 'loh', vikat: 'loh', oda: 'loh', kirves: 'loh', nui: 'loh', mook: 'loh', nuga: 'loh', sirp: 'loh', vibu: 'kaug', amb: 'kaug', pyss: 'kaug' };
 /* Kes vägevat eset kandis. Peremärk oma talu esemel on tugevam. (Bosside tõelisi nimesid siin ei ole.) */
 L.KANDJAD = ['Mart', 'Jaak', 'Hans', 'Toomas', 'Mihkel', 'Jüri', 'Peet', 'Andres', 'Villem', 'Kustas', 'Siim', 'Ado', 'Juhan', 'Kaarel', 'Matis', 'Laur', 'Hindrek', 'Tõnu', 'Leenu', 'Mall', 'Kadri', 'Anu', 'Epp', 'Triinu', 'Mai', 'Kai', 'Madli', 'Eeva', 'Ann', 'Krõõt', 'Tiiu', 'Leelo', 'Hedvig', 'Kersti', 'Mari', 'Elts'];
 

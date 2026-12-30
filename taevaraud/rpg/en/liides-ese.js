@@ -7,6 +7,19 @@ const TAU = Math.PI * 2, piira = (v, a, b) => (v < a ? a : v > b ? b : v), num =
 
 /* Eseme aste: viiest rombist on täidetud nii mitu, kui hea ese on (harilikul ei ühtegi) */
 U.aste = n => U.h('span.tr-aste', { role: 'img', 'aria-label': 'Rank ' + n + ' of five', style: '--c:' + R.HARULDUS[n].varv }, [1, 2, 3, 4, 5].map(i => U.h('i', { klass: i <= n ? 'on' : '' })));
+/* Kirivöö eseme kaardi ülaservas: 13 lõnga lai, muster kordub iga 26 lõnga järel. Mida haruldasem ese, seda tihedam kiri. Linane põhi, villane kiri; kaheksakand ja rombid nagu vanadel vöödel. */
+const VOOD = [                                                            // põhi, kiri, serv ja teine kiri, kui tihe (0 = kirjata, 1 = rombid, 2 = kaheksakannad rombide vahel)
+  ['#3a2f24', '#51422f', '#51422f', 0], ['#cbbd9c', '#2f4672', '#7a231c', 1], ['#cbbd9c', '#5b3a78', '#7a231c', 2], ['#c4ba98', '#2c6145', '#8a5a1f', 2], ['#c9a23e', '#6e1d18', '#23365c', 2], ['#1c1614', '#c8452a', '#7e6a55', 2]], voopilt = [];
+U.kirivoo = h => {
+  if (voopilt[h]) return voopilt[h]; const s = 4, c = U.pildid.louend(26 * s, 13 * s), x = c.getContext('2d'), [al, m1, m2, t] = VOOD[h] || VOOD[0];
+  for (let i = 0; i < 26; i++) for (let j = 0; j < 13; j++) {
+    const a = Math.abs(i - 13), b = Math.abs(j - 6); let q = al; if (b === 6) q = m2;
+    else if (t === 2) { if ((a >= 1 && a <= 3 && b > a && b <= a + 2) || (b >= 1 && b <= 3 && a > b && a <= b + 2)) q = m1; else if (Math.abs(13 - a + b - 4) < 1 || (a === 13 && b === 0)) q = m2; }
+    else if (t === 1) { if (Math.abs(((i + 6) % 13) - 6) + b === 5 || (Math.abs(((i + 6) % 13) - 6) + b === 1)) q = m1; } else if ((i + j) % 4 === 0 && b < 5) q = m1;
+    x.fillStyle = q; x.fillRect(i * s, j * s, s, s); x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(i * s, j * s + s - 1, s, 1); x.fillStyle = 'rgba(255,240,210,.10)'; x.fillRect(i * s, j * s, s - 1, 1);
+  }
+  return (voopilt[h] = 'url(' + c.toDataURL() + ')');
+};
 U.esenimi = e => (e && R.loot && R.loot.nimi ? R.loot.nimi(e) : (e && e.nimi) || '');
 const PESANIMI = { sorm1: 'left ring', sorm2: 'right ring' };
 /* otsuse märgid: parem, halvem, sama hea */
@@ -34,7 +47,7 @@ U.osad.ese = L => {
 
   /* ---------- Kaart ---------- */
   L.tykk = (e, o) => {                                                    // → element. o: { vordlus: 0|1, pesa, silt }
-    o = o || {}; const K = m.K, v = U.varv(e), read = R.loot && R.loot.kirjeldus ? R.loot.kirjeldus(e, K) : [{ t: e.nimi, s: 'nimi' }], sees = h('div.tr-kaardisisu', h('div.poolA'), h('div.poolB')), kaart = h('div.tr-kaart.h' + (e.h || 0), { style: '--c:' + v }, sees); let sisu = sees.firstChild; if (o.silt) kaart.append(h('div.tr-silt2', o.silt));
+    o = o || {}; const K = m.K, v = U.varv(e), read = R.loot && R.loot.kirjeldus ? R.loot.kirjeldus(e, K) : [{ t: e.nimi, s: 'nimi' }], sees = h('div.tr-kaardisisu', h('div.poolA'), h('div.poolB')), kaart = h('div.tr-kaart.h' + (e.h || 0), { style: '--c:' + v }, h('div.tr-kirivoo', { 'aria-hidden': 'true', style: 'background-image:' + U.kirivoo(e.tundmatu ? 0 : e.h || 0) }), sees); let sisu = sees.firstChild; if (o.silt) kaart.append(h('div.tr-silt2', o.silt));
     const nimi = read.find(q => q.s === 'nimi'), liik = read.find(q => q.s === 'liik'), kuld = read.find(q => q.s === 'kuld'); sisu.append(h('div.tr-kaardipea', h('div.tr-nisk', U.eseEl(e)), h('div', h('h3', nimi ? nimi.t : U.esenimi(e)), liik ? h('p', liik.t) : null, U.aste(e.h))));
     if (kuld) sisu.append(h('div.r.kuld', { style: 'color:' + kuld.c }, h('i', { 'aria-hidden': 'true', style: 'display:inline-block;width:.5em;height:.5em;margin-right:.45em;border:2px solid;border-radius:50%' }), kuld.t));      // väike ring on kullatud eseme märk; haruldusvärv jääb samaks
     /* üks suur arv (relval kahju sekundis, rüül kaitse) ja kohe selle kõrval otsus: parem või halvem kui see, mis on seljas */
