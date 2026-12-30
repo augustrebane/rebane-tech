@@ -2334,9 +2334,9 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   "eestiavaandmed/seadused/leht.js": [
     ["n === 1 ? '1 kord' : `${n} korda`", "n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`"],
     ["m < 1 ? 'alla minuti' : m < 60 ? Math.round(m) === 1 ? 'umbes 1 minut' : `umbes ${Math.round(m)} minutit` : h === 1 ? 'umbes 1 tund' : `umbes ${h} tundi`", "m < 1 ? 'less than a minute' : m < 60 ? Math.round(m) === 1 ? 'about 1 minute' : `about ${Math.round(m)} minutes` : h === 1 ? 'about 1 hour' : `about ${h} hours`"],
-    ["nupp: 'Pikimad ees', pealkiri: 'Kõige pikemad, sõnu'", "nupp: 'Longest first', pealkiri: 'The longest, in words'"],
-    ["nupp: 'Enim muudetud ees', pealkiri: 'Kõige rohkem muudetud'", "nupp: 'Most amended first', pealkiri: 'Amended most often'"],
-    ["nupp: 'Vanimad ees', pealkiri: 'Kõige vanemad'", "nupp: 'Oldest first', pealkiri: 'The oldest'"],
+    ["nupp: 'Pikimad', pealkiri: 'Pikimad seadused <small>Sõnade arv</small>'", "nupp: 'Longest', pealkiri: 'Longest laws <small>Number of words</small>'"],
+    ["nupp: 'Enim muudetud', pealkiri: 'Enim muudetud seadused'", "nupp: 'Most amended', pealkiri: 'Most amended laws'"],
+    ["nupp: 'Vanimad', pealkiri: 'Vanimad kehtivad seadused <small>Vastuvõtmise aasta</small>'", "nupp: 'Oldest', pealkiri: 'Oldest laws in force <small>Year passed</small>'"],
     ["$('pealkiri').textContent = `${on.n}: ${nf(on.s)} sõna`", "$('pealkiri').textContent = `${on.n}: ${nf(on.s)} words`"],
     ["`Vastu võetud ${on.a}. aastal. ${on.m ? `Muudetud ${korda(on.m)}, viimati ${on.v}. aastal` : 'Ei ole kordagi muudetud'}. Läbilugemiseks kulub ${lugemisaeg(on.s)}.`", "`Passed in ${on.a}. ${on.m ? `Amended ${korda(on.m)}, most recently in ${on.v}` : 'Never amended'}. Reading it takes ${lugemisaeg(on.s)}.`"],
     ["`Kehtib ${S.length} Eesti seadust, kokku umbes ${k1(KOKKU / 1e6)} miljonit sõna`", "`Estonia has ${S.length} laws in force, about ${k1(KOKKU / 1e6)} million words in all`"],
