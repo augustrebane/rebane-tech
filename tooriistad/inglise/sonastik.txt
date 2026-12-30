@@ -4015,3 +4015,6 @@ Mõõdetud meri => Measured sea
 >Näita seda vett kaardil => >Show this water on the map
 Kas 2005. aasta torm on kaardil täpne? => Is the 2005 storm exact on the map?
 Peaaegu. Tookordne 2,75 m on mõõdetud vanast Kroonlinna nullist. Tänasest nullist lugedes on kõrgused Eestis 15–24 cm suuremad, nii et vesi oli veel veidi kõrgem, kui kaart näitab. => Almost. The 2.75 m of that time was measured from the old Kronstadt zero. Counted from today's zero, heights in Estonia are 15–24 cm greater, so the water was a little higher still than the map shows.
+Liiklus&shy;õnnetused => Traffic accidents
+Vaktsi&shy;neerimine => Vaccination
+Maksu&shy;maksjad => Taxpayers

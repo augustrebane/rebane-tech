@@ -180,7 +180,7 @@ if s != vana:
     print('uuendatud esilehe ikoonid')
 
 # Pikad sõnad võivad kitsas telefonis poolituda; inglise vaste on sõnastikus sama kujuga
-POOLITUS = {n: n.replace(a, a + '&shy;') for n, a in (('Nakkushaigused', 'Nakkus'), ('Sünnitushaiglad', 'Sünnitus'), ('Puugihaigused', 'Puugi'), ('Operatsioonid', 'Operat'), ('Kooliõpilaste uni', 'Kooli'), ('Vabadussõda', 'Vabadus'))}
+POOLITUS = {n: n.replace(a, a + '&shy;') for n, a in (('Nakkushaigused', 'Nakkus'), ('Sünnitushaiglad', 'Sünnitus'), ('Puugihaigused', 'Puugi'), ('Operatsioonid', 'Operat'), ('Kooliõpilaste uni', 'Kooli'), ('Vabadussõda', 'Vabadus'), ('Liiklusõnnetused', 'Liiklus'), ('Vaktsineerimine', 'Vaktsi'), ('Maksumaksjad', 'Maksu'))}
 KEEL = '<a class="keel" data-keel href="en.html" hreflang="en" lang="en" title="In English">EN</a>'
 # Otsinguriba algus: nool ja teema märk on üks suur nupp, mis viib tagasi selle teema juurde, kus leht esilehel on
 TAGASI = {}
