@@ -173,7 +173,7 @@ export const ERANDID = {
     ["${kus} Eestis äikest ei olnud.", "There were no thunderstorms in Estonia on ${kus}."],
     ["`Veel ${kordi(D.pilves)} sähvatas välk pilvedes. `", "`There ${D.pilves === 1 ? 'was one more flash' : `were ${nf(D.pilves)} more flashes`} inside the clouds. `"],
     ["`Naabrite juures ja merel lõi see maha ${kordi(D.umber)}.`", "`In neighbouring countries and at sea it struck ${kordi(D.umber)}.`"],
-    ["`Kell ${kell(a).split('.')[0]}–${kell(a + 36e5).split('.')[0]}`, `oli äike kõige ägedam: välk lõi maasse ${kordi(D.tihedus)}, umbes ${nf(D.tihedus / 60, D.tihedus < 120 ? 1 : 0)} korda minutis.`", "`${kell(a).split(':')[0]}:00–${kell(a + 36e5).split(':')[0]}:00`, `was when the storm was fiercest: lightning hit the ground ${kordi(D.tihedus)}, about ${nf(D.tihedus / 60, D.tihedus < 120 ? 1 : 0)} times a minute.`"],
+    ["`Kell ${kell(a).split('.')[0]}–${kell(a + 36e5).split('.')[0]}`, `oli äike kõige ägedam: välk lõi maasse ${kordi(D.tihedus)}, umbes ${D.tihedus < 60 ? `iga ${nf(60 / D.tihedus, 1)} minuti tagant` : `${nf(D.tihedus / 60, D.tihedus < 120 ? 1 : 0)} korda minutis`}.`", "`${kell(a).split(':')[0]}:00–${kell(a + 36e5).split(':')[0]}:00`, `was when the storm was fiercest: lightning hit the ground ${kordi(D.tihedus)}, about ${D.tihedus < 60 ? `every ${nf(60 / D.tihedus, 1)} minutes` : `${nf(D.tihedus / 60, D.tihedus < 120 ? 1 : 0)} times a minute`}.`"],
     ["amprit`, `oli päeva tugevaimas välgus kell ${kell(D.tugevaim.t)}. Kodune pistikupesa kannab 16 amprit. ", "amperes`, `was the current in the strongest lightning of the day, at ${kell(D.tugevaim.t)}. A socket at home carries 16 amperes. "],
     ["`Küsin ${paeval(p)} löönud välke …`", "`Loading the lightning of ${paeval(p)} …`"],
     ["`Vali päev alates ${+ESIMENE.slice(0, 4)}. aastast kuni tänaseni.`", "`Pick a day from ${+ESIMENE.slice(0, 4)} up to today.`"],
@@ -403,7 +403,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["Kell ${taistund(s.t)} on seal pilvi umbes ${nf(s.c)}%.", "At ${taistund(s.t)} cloud cover there is about ${nf(s.c)}%."],
     ["'Siit ' + nf(s.km) + ' km'}", "nf(s.km) + ' km away'}"],
     ["${paev(p.algus)}${/i$/.test(paev(p.algus)) ? \"\" : \"i\"} paiku.`", "${paev(p.algus)}.`"],
-    ["'loojub'} kell ${kell(x.t)}`).join(' ja ') : 'paistab terve öö'; return `Kuust on valge ${nf(k.osa * 100)}%, see ${millal}.", "'sets'} at ${kell(x.t)}`).join(' and ') : 'is up all night'; return `The moon is ${nf(k.osa * 100)}% lit and ${millal}."],
+    ["'loojub'} kell ${kell(x.t)}`).join(' ja ') : o.pooleli ? 'paistab hommikuni' : 'paistab terve öö'; return `Kuust on valge ${nf(k.osa * 100)}%, see ${millal}.", "'sets'} at ${kell(x.t)}`).join(' and ') : o.pooleli ? 'is up until morning' : 'is up all night'; return `The moon is ${nf(k.osa * 100)}% lit and ${millal}."],
     ["`Kell ${kell(t)}: ` + ", "`${kell(t)}: ` + "],
     ["`pilvi ${nf(c)}%`", "`clouds ${nf(c)}%`"],
   ],
@@ -1104,7 +1104,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   ],
   [AVA + 'jarved/leht.js']: [
     ["`Vähemalt ${nf(sygav, 1)} meetrit sügav on ainult üks veekogu` : `Vähemalt ${nf(sygav, 1)} ${sygav === 1 ? 'meeter' : 'meetrit'} sügav on ${n} veekogu`", "`Only one lake is at least ${nf(sygav, 1)} metres deep` : `${n} lakes are at least ${nf(sygav, 1)} ${sygav === 1 ? 'metre' : 'metres'} deep`"],
-    ["`Loetud on ${D.sygavused.length} Eesti järve, tiiki ja karjääri, mille sügavus on teada.`", "`Out of ${D.sygavused.length} lakes, ponds and flooded quarries in Estonia whose depth is known.`"],
+    ["`Loetud on ${D.sygavused.length} Eesti järve, paisjärve ja tehisjärve, mille sügavus on teada.`", "`Out of ${D.sygavused.length} lakes, reservoirs and man-made lakes in Estonia whose depth is known.`"],
     ["`${v} m` : 'pind'", "`${v} m` : '0 m'"], ["`${korrust} korrust`", "`${korrust} floors`"], ["`${nf(v, 1)} meetrit`", "`${nf(v, 1)} metres`"],
   ],
   [AVA + 'mets/leht.js']: [

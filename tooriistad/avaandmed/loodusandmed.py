@@ -136,7 +136,7 @@ def ookylm(kaust):
 
 # ---------- Tuul ----------
 def tuul(kaust):
-    """Kust tuul puhub: viimase kümne täisaasta tunnid jaama, kuu ja 16 ilmakaare kaupa. Rida: [jaam, pikkus, laius, [12 kuud × [16 ilmakaart põhjast päripäeva, tuulevaikus]], keskmine m/s, tunde kokku]. Tuulevaikus on alla 1 m/s."""
+    """Kust tuul puhub: viimase kümne täisaasta tunnid jaama, kuu ja 16 ilmakaare kaupa. Rida: [jaam, pikkus, laius, [12 kuud × [16 ilmakaart põhjast päripäeva, tuulevaikus, samad tunnid 8 ilmakaarena]], keskmine m/s, tunde kokku]. Tuulevaikus on alla 1 m/s."""
     lopp = TANA.year - 1
     if vana(kaust, 'tuul').get('kuni') == str(lopp):
         return print('tuul: uut täisaastat ei ole')
@@ -149,12 +149,13 @@ def tuul(kaust):
             s, w = v.get('WD10M'), v.get('WS10M')
             if w is not None and (w < 1 or s is not None):
                 q = C[j, 16 if w < 1 else round(s / 22.5) % 16]; q[0] += 1; q[1] += w
+                if w >= 1: C[j, 17 + int((s + 22.5) % 360 // 45)][0] += 1
         return m, dict(C)
-    J, W, S = ilmajaamad('WD10M'), collections.defaultdict(lambda: [[0] * 17 for _ in range(12)]), collections.Counter()
+    J, W, S = ilmajaamad('WD10M'), collections.defaultdict(lambda: [[0] * 25 for _ in range(12)]), collections.Counter()
     for m, C in korraga(kuu, [(y, m) for y in range(lopp - 9, lopp + 1) for m in range(1, 13)], 5):
         for (j, s), (n, v) in C.items():
             W[j][m - 1][s] += n; S[j] += v
-    n = {j: sum(map(sum, K)) for j, K in W.items()}
+    n = {j: sum(sum(k[:17]) for k in K) for j, K in W.items()}
     kirjuta(kaust, 'tuul', dict(kuni=str(lopp), algus=lopp - 9, read=sorted([*J[j], K, round(S[j] / n[j], 2), n[j]] for j, K in W.items() if n[j] >= 60000 and j in J)), 20)
 
 
@@ -237,7 +238,7 @@ JARVENIMI = {'Suurjärv (Rõuge Suurjärv)': 'Rõuge Suurjärv', 'Väiku-Palkna 
 
 def jarved(kaust):
     """Järved, tiigid ja karjäärid, mille suurim sügavus on keskkonnaregistris. Rida: [nimi, s = seitse kõige sügavamat või t = tuntud, suurim sügavus m, keskmine sügavus m või null, pindala ha, pikkus m]. sygavused: kõigi veekogude suurimad sügavused alates suurimast."""
-    A = [r for r in ka('f_veekogud?select=nimi,tyyp,vee_pindala,kesk_sygavus,max_sygavus,jv_pikkus&max_sygavus=gt.0&tyyp=in.(21,22,23)&order=max_sygavus.desc,vee_pindala.desc')]
+    A = [r for r in ka('f_veekogud?select=nimi,tyyp,vee_pindala,kesk_sygavus,max_sygavus,jv_pikkus&max_sygavus=gt.0&tyyp=in.(21,22,23)&keht_staatus=eq.Kehtiv&order=max_sygavus.desc,vee_pindala.desc')]
     J = [r for r in A if r['tyyp'] in ('22', '23')]; V = [(JARVENIMI.get(r['nimi'], r['nimi'].split(' (')[-1].rstrip(')')), 's', r) for r in J[:7]] + [(l, 't', next(r for r in J if r['nimi'] == n)) for n, l in TUNTUD.items()]
     kirjuta(kaust, 'jarved', dict(kuni=TANA.isoformat(), sygavused=[r['max_sygavus'] for r in A], read=[[n, g, r['max_sygavus'], r['kesk_sygavus'], r['vee_pindala'], r['jv_pikkus']] for n, g, r in V]), 14)
 

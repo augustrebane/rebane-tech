@@ -2,8 +2,8 @@
 // Kust tuul puhub: viimase kümne aasta tunnid 16 ilmakaare kaupa. Fail tuul.json (tooriistad/avaandmed/loodusandmed.py)
 let J, A0, A1, on, kuu = new Date().getMonth() + 1, riba, L, suund = 0, TRIIBUD, viimane = 0; const TERVE = 13, NUPUD = ['Harku', 'Kihnu', 'Sõrve', 'Tõravere', 'Pärnu', 'Kunda'];
 const KUST = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], KUUD = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'whole year'], KUUS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** 16 ilmakaarest kaheksa: kõrvalkaar jaguneb pooleks. */
-const kaheksa = O => KUST.map((_, i) => O[2 * i] + (O[(2 * i + 15) % 16] + O[2 * i + 1]) / 2), suurim = K => K.indexOf(Math.max(...K)), pros = v => `${Math.round(v * 100)}%`, kiirus = v => `${nf(v, 1)}\u00a0m/s`;
+/** Kaheksa ilmakaare osakaalud on faili ridades pärast 16 ilmakaart ja tuulevaikust. */
+const kaheksa = O => O.slice(17), suurim = K => K.indexOf(Math.max(...K)), pros = v => `${Math.round(v * 100)}%`, kiirus = v => `${nf(v, 1)}\u00a0m/s`;
 function naita() {
   const O = on.O[kuu - 1], K = kaheksa(O), i = suund = suurim(K), j = K.indexOf(Math.min(...K)), T = [...J].sort((a, b) => b.k - a.k), koht = T.indexOf(on); TRIIBUD = null;
   $('pealkiri').textContent = kuu === TERVE ? `At ${on.n} the wind blows most often from the ${KUST[i]}` : `In ${KUUS[kuu - 1]} the wind at ${on.n} blows most often from the ${KUST[i]}`; $('alapealkiri').textContent = `This was the case for ${pros(K[i])} of hours in ${A0}–${A1}. A longer petal means more frequent wind.`;
@@ -35,7 +35,7 @@ function joonista(t) {
 const mod16 = i => (i % 16 + 16) % 16;
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { a = await andmed('tuul'); } catch (e) { return viga($('info'), e); }
-  A0 = a.algus; A1 = +a.kuni; J = a.read.map(([n, lo, la, K, k]) => ({ n, lo, la, k, O: [...K, K.reduce((s, q) => s.map((v, i) => v + q[i]), Array(17).fill(0))].map(q => { const s = q.reduce((x, y) => x + y, 0); return q.map(v => v / s); }) })); on = J.find(j => j.n === 'Kihnu') || J[0];
+  A0 = a.algus; A1 = +a.kuni; J = a.read.map(([n, lo, la, K, k]) => ({ n, lo, la, k, O: [...K, K.reduce((s, q) => s.map((v, i) => v + q[i]), Array(25).fill(0))].map(q => { const s = q.slice(0, 17).reduce((x, y) => x + y, 0); return q.map(v => v / s); }) })); on = J.find(j => j.n === 'Kihnu') || J[0];
   const lahim = (x, y) => J.filter(j => j.xy).map(j => [Math.hypot(j.xy[0] - x, j.xy[1] - y), j]).sort((p, q) => p[0] - q[0])[0]; L = lava(joonista, { klops: (x, y) => { const q = lahim(x, y); if (q?.[0] < 60) { on = q[1]; naita(); } } }); L.C.addEventListener('pointermove', e => L.osutab(lahim(e.clientX, e.clientY)?.[0] < 40)); laePind(L.uuesti);
   riba = ajariba({ min: 1, max: 12, v: kuu, nimi: 'Month', tekst: v => KUUD[v - 1], margid: [[1, 'Jan'], [4, 'Apr'], [7, 'July'], [10, 'Oct']], mangi: 1.1, puhkab: 0, muutus: v => { kuu = v; naita(); } }); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-j], [data-k]'); if (!b) return; if (b.dataset.j) on = J.find(j => j.n === b.dataset.j); else kuu = kuu === TERVE ? riba.v() : TERVE; riba.peata(); naita(); };
