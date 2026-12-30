@@ -56,7 +56,7 @@ function hinnad(a) {
   const korter = R.find(r => r[0][1]), kov = D.kov[a.kov], lai = koht => koht === a.kov && !!a.asula && a.asula !== a.kov, voti = `${a.asula}|${a.kov}`,
     eramu = [[u && D.asum[u.kood], u?.nimi, u && D.maja3?.asum[u.kood]], [D.koht[voti], a.asula, D.maja3?.koht[voti]], [u && D.kov[u.kood], u?.nimi], [D.kov[a.asula], a.asula], [kov, a.kov]].map(([r, koht, kolm]) => r?.[3] ? { h: r[3], n: r[4], koht, aastaid: 1 } : kolm && { h: kolm[0], n: kolm[1], koht, aastaid: 3 }).find(Boolean), g = R.find(r => r[0][5]); return { lugu: g && { h: g[0][1], a: g[0][5], koht: g[1] }, korter: korter && { n: korter[0][0], h: korter[0][1], v: korter[0][2], koht: korter[1], lai: lai(korter[1]) }, eramu: eramu && { ...eramu, lai: lai(eramu.koht) }, kov: kov?.[1] && korter?.[1] !== a.kov ? kov[1] : 0 };
 }
-const vanus = y => [1939, 1970, 1990, 2000, 2010, 2015, 2020, 2025].findIndex(x => y <= x), AJANIMI = ['enne 1940', '1940–1970', '1971–1990', '1991–2000', '2001–2010', '2011–2015', '2016–2020', '2021–2025'];
+const vanus = y => [1939, 1970, 1990, 2000, 2010, 2015, 2020, 2025, 9999].findIndex(x => y <= x), AJANIMI = ['enne 1940', '1940–1970', '1971–1990', '1991–2000', '2001–2010', '2011–2015', '2016–2020', '2021–2025', '2026 ja uuemad'];
 /* ---- Hinna käik ---- */
 const muutus = (uus, vana) => { const p = Math.round((uus / vana - 1) * 100); return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)}%`; };
 /** Aastate read: [aasta, hind], viimane on viimased 12 kuud. Aastat, kus tehinguid oli alla 20, siin ei ole. */
@@ -80,13 +80,13 @@ function hinnaOsa(r) {
   return `<h2>${r.ehr?.tyyp === 'eramu' ? 'Korterite hind aastate kaupa' : 'Hind aastate kaupa'}</h2><p>${esc(g.koht)}${M.length ? ': ' + M.join(', ') : ''}.</p>${hinnaPilt(g)}<p class="mut">Hind on tehingute mediaan. Näitame ainult aastaid, kus tehinguid oli vähemalt 20.</p>`;
 }
 /* ---- Kraanivesi ---- */
-/** Asula veevärgid viimase aasta proovide järgi. Vanema proovi põhjal ei ütle, kas vesi on praegu korras. */
+/** Asula veevärgid ameti andmete viimase aasta proovide järgi. Vanema proovi põhjal ei ütle, kas vesi on praegu korras. Veevärki, millel tarbijaid ei ole, ei näita. */
 function veeOsa(r) {
-  const a = r.a, vana = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10), viide = ` <a href="../vesi/#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">Vaata proove</a>`; if (!r.w.length) return fakt('tilk', '#0b6e84', 'Kraanivesi', 'Selle asula ühisveevärgi proove andmetes ei ole.');
-  const paha = r.w.map(x => ({ x, N: Object.entries(x.a).filter(([, q]) => !q[3] && q[0] >= vana) })).filter(z => z.N.length), varske = r.w.filter(x => x.l >= vana), mitmes = r.w.length > 1 ? ` Selles asulas on ${r.w.length} veevärki, me ei tea, milline neist selle maja juurde tuleb.` : '';
+  const a = r.a, w = r.w.some(x => x.t) ? r.w.filter(x => x.t) : r.w, vana = new Date(new Date(SEIS.vesi) - 365 * 864e5).toISOString().slice(0, 10), viide = ` <a href="../vesi/#${encodeURIComponent([a.asula, a.kov, a.mk].join('|'))}">Vaata proove</a>`; if (!w.length) return fakt('tilk', '#0b6e84', 'Kraanivesi', 'Selle asula ühisveevärgi proove andmetes ei ole.');
+  const paha = w.map(x => ({ x, N: Object.entries(x.a).filter(([, q]) => !q[3] && q[0] >= vana) })).filter(z => z.N.length), varske = w.filter(x => x.l >= vana), mitmes = w.length > 1 ? ` Selles asulas on ${w.length} veevärki, me ei tea, milline neist selle maja juurde tuleb.` : '';
   if (paha.length) { const { x, N } = paha[0]; return fakt('tilk', '#0b6e84', 'Proov ei vastanud nõuetele', `${esc(x.n)}: nõuetele ei vastanud ${esc(N.map(([n, q]) => `${n.toLowerCase()} (${kp(q[0])})`).join(', '))}.${mitmes}${viide}`); }
-  if (varske.length === r.w.length) return fakt('tilk', '#0b6e84', 'Proovid vastasid nõuetele', `${esc(r.w[0].n)}: viimane proov ${kp(r.w[0].l)}.${mitmes}${viide}`);
-  return fakt('tilk', '#0b6e84', 'Värsket proovi ei ole', `${esc((r.w.find(x => x.l < vana)).n)}: viimane proov on ${kp(r.w.find(x => x.l < vana).l)}. Nii vana proovi järgi ei saa öelda, kas vesi on praegu korras.${mitmes}${viide}`);
+  if (varske.length === w.length) return fakt('tilk', '#0b6e84', 'Proovid vastasid nõuetele', `${esc(w[0].n)}: viimane proov ${kp(w[0].l)}.${mitmes}${viide}`);
+  return fakt('tilk', '#0b6e84', 'Värsket proovi ei ole', `${esc(w.find(x => x.l < vana).n)}: viimane proov on ${kp(w.find(x => x.l < vana).l)}. Nii vana proovi järgi ei saa öelda, kas vesi on praegu korras.${mitmes}${viide}`);
 }
 /** Kõik, mis selle koha kohta kohe teada on; aeglasemad osad (maja, ehitused) lisanduvad hiljem. */
 function arvuta(a) {
@@ -165,9 +165,9 @@ const OSA = {
   },
   transport(r) {
     if (liinOn(r)) return liiniVaade(r);
-    const b = r.peatus, k = new Set(b.flatMap(z => [...z.l])).size;
+    const b = r.peatus, lahedal = (r.liinid || []).filter(g => g.d <= 1000).length;
     const soit = z => kirje(z, `${[...z.t].map(t => SOIDUK[t]).join(', ')}${z.l.size ? ` ${esc([...z.l].slice(0, 9).join(', '))}${z.l.size > 9 ? ' …' : ''}` : ''}`, `<strong>${nf(z.v)}</strong>väljumist`);
-    return vastus(b[0] ? `Peatus ${vm(b[0].d)}` : 'Peatust ei ole', b[0] ? b[0].d <= 1000 ? `${esc(b[0].n)}. Kuni 1 km kaugusel peatub ${mitu(k, 'liin', 'liini')}.` : 'Kuni 1 km kaugusel peatust ei ole.' : 'Kuni 12 km kaugusel ei ole ühtegi peatust.')
+    return vastus(b[0] ? `Peatus ${vm(b[0].d)}` : 'Peatust ei ole', b[0] ? b[0].d <= 1000 ? `${esc(b[0].n)}.${lahedal ? ` Kuni 1 km kaugusel peatub ${mitu(lahedal, 'liin', 'liini')}.` : ''}` : 'Kuni 1 km kaugusel peatust ei ole.' : 'Kuni 12 km kaugusel ei ole ühtegi peatust.')
       + liinideOsa(r) + loend('Peatused', b, 4, 'Lähedal peatusi ei ole.', soit) + loend('Rong', r.rong, 2, 'Kuni 40 km kaugusel rongipeatust ei ole.', soit) + `<p class="mut">Väljumised on tavalise tööpäeva sõiduplaanist, ${kp(T.paev)}, mõlemad suunad kokku.</p>`;
   },
   poed: r => vastus(`Toidupood ${vm(r.pood[0].d)}`, poode(r)) + loend('Lähimad toidupoed', r.pood, 8, '') + '<p class="mut">Näitame Coopi, Grossi, Lidli, Maxima, Rimi ja Selveri poode. Väiksemaid poode siin ei ole, sest nende andmeid me ei saanud kinnitada.</p>',

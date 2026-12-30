@@ -34,7 +34,7 @@ const luhidalt = q => !q.teada ? 'Virmaliste ennustust selle öö kohta veel ei 
 const pilveLause = q => { const C = q.H.filter(x => x.c !== null && x.p <= -9); if (!C.length) return ''; const s = C.filter(x => x.c <= 40).length / C.length; return s > .8 ? 'taevas on selge' : s > .25 ? 'taevas on osa ööst selge' : 'taevas on pilves'; };
 const valgeJutt = (la, lo) => { const p = pimedusTuleb(Date.now(), la, lo, -9); return `Päike ei lähe piisavalt sügavale silmapiiri alla.${p ? ` Piisavalt pimedad ööd algavad siin ${paev(p.algus)}${/i$/.test(paev(p.algus)) ? "" : "i"} paiku.` : ''}`; };
 function kuuJutt(o, la, lo) {
-  const a = Math.max(o.D.algus, o.pooleli ? Date.now() : 0), b = o.D.lopp, k = kuu((a + b) / 2, la, lo), M = kuuMuutus(a, b, la, lo), yleval = kuu(a, la, lo).korgus > -.6; if (!yleval && !M.length) return 'Kuud taevas ei ole, see on hea.';
+  const a = Math.max(o.D.algus, o.pooleli ? Date.now() : 0), b = o.D.lopp, k = kuu((a + b) / 2, la, lo), M = kuuMuutus(a, b, la, lo), yleval = kuu(a, la, lo).korgus > KUUSERV; if (!yleval && !M.length) return 'Kuud taevas ei ole, see on hea.';
   const millal = M.length ? M.map(x => `${x.touseb ? 'tõuseb' : 'loojub'} kell ${kell(x.t)}`).join(' ja ') : o.pooleli ? 'paistab hommikuni' : 'paistab terve öö'; return `Kuust on valge ${nf(k.osa * 100)}%, see ${millal}.${k.osa > .5 ? ' Hele kuu peidab nõrgad virmalised.' : ''}`;
 }
 /** Lähim koht, kus taevas on virmaliste parimal ajal selge. Ainult siis, kui kodu kohal on pilvi rohkem. */

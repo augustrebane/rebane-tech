@@ -105,7 +105,11 @@ def katki(nimi, n): raise RuntimeError(f'{nimi}: ridu ainult {n}')
 
 # ---------- teenused ----------
 def apteek():
-    return [(*lest(*f['geometry']['coordinates']), re.sub(r'\s+HA\s*\d+$', '', f['properties']['Apteegi nimetus'].strip())) for f in json.loads(lae('https://apteegid.ravimiamet.ee/data/apteegid.json', 'apteegid.json'))['features'] if f['properties']['Tegevusala täpsustus'] == 'Üldapteek' and f['geometry']]
+    # haruapteek kannab registris oma põhiapteegi nime („Võru Rimi Apteek HA1“ on Otepääl), seepärast on tema nimeks koht ja aadress
+    def nimi(p):
+        if p['Põhiapteek/haruapteek'] != 'Haruapteek': return re.sub(r'\s+HA\s*\d+$', '', p['Apteegi nimetus'].strip())
+        *_, asula, a = p['Aadress'].split(', '); return f"Haruapteek, {re.sub(' (linn|alevik|alev)$', '', asula)}" + (f', {a}' if re.search(r'\d', a) else '')
+    return [(*lest(*f['geometry']['coordinates']), nimi(f['properties'])) for f in json.loads(lae('https://apteegid.ravimiamet.ee/data/apteegid.json', 'apteegid.json'))['features'] if f['properties']['Tegevusala täpsustus'] == 'Üldapteek' and f['geometry']]
 
 
 def lyhike(a):
@@ -119,7 +123,7 @@ def arst():
 
 
 def pakk():
-    O = [(*lest(float(o['X_COORDINATE']), float(o['Y_COORDINATE'])), 'Omniva, ' + re.sub(r' pakiautomaat$', '', o['NAME'].strip())) for o in json.loads(lae('https://www.omniva.ee/locations.json', 'omniva.json')) if o['A0_NAME'] == 'EE' and o['TYPE'] == '0' and o['A1_NAME'] and not re.search('eelistus|picapac', o['NAME'], re.I)]
+    O = [(*lest(float(o['X_COORDINATE']), float(o['Y_COORDINATE'])), 'Omniva, ' + re.sub(r' pakiautomaat$', '', o['NAME'].strip())) for o in json.loads(lae('https://www.omniva.ee/locations.json', 'omniva.json')) if o['A0_NAME'] == 'EE' and o['TYPE'] == '0' and o['A1_NAME'] and not re.search('eelistus|picapac|ettevõttesisene', o['NAME'], re.I)]
     S = [(*lest(float(i.findtext('lng')), float(i.findtext('lat'))), 'Smartpost, ' + re.sub(r' \(.*?\)$', '', i.findtext('name').strip())) for i in ET.fromstring(lae('https://my.smartpost.ee/api/ext/v1/places?country=EE', 'smartpost.xml')).iter('item') if i.findtext('country') == 'EE' and not i.findtext('name').startswith('PAKIPUNKT')]      # pakipunkt on poelett, mitte automaat
     V = []
     for i in json.loads(lae('https://go.venipak.lt/ws/get_pickup_points?country=EE', 'venipak.json')):      # liik 3 on automaat, 1 on poelett; uDrop on Venipaki automaat poe juures

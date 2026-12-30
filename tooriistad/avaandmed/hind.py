@@ -8,7 +8,7 @@ ajalugu = korteri mediaan €/m² igal aastal alates `lugu_alates`; aasta, kus t
 import concurrent.futures as C, datetime, json, os, urllib.parse, urllib.request
 
 Q = 'https://statistika.kataster.ee/api/tehingud/'
-AJAD = ['<1939', '1940-1970', '1971-1990', '1991-2000', '2001-2010', '2011-2015', '2016-2020', '2021-2025']  # sama jaotus mis ametil
+AJAD = ['<1939', '1940-1970', '1971-1990', '1991-2000', '2001-2010', '2011-2015', '2016-2020', '2021-2025', '2026 ...']  # sama jaotus mis ametil
 LUGU_VAHIM = 20
 
 

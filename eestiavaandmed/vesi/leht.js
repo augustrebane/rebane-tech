@@ -1,7 +1,7 @@
 // Piirnorm ja selgitus; 0 tähendab, et ainet ei tohi vees olla
 const NORM = {'Escherichia coli':[0,'Näitab, et vette võib olla sattunud roojareostust. Peab olema 0.'],'Soole enterokokid':[0,'Samuti roojareostuse märk. Peab olema 0.'],'Coli-laadsed bakterid':[0,'Hoiatusmärk: kontrollitakse, kas torustikku on midagi sattunud. Peab olema 0.'],Raud:[200,'Annab veele roosteka värvi ja maitse ning jätab plekke.'],Mangaan:[50,'Võib jätta musta sette ja plekid.'],Nitraat:[50,'Tuleb enamasti väetistest. Eriti oluline imikute puhul.'],Nitrit:[.5,'Eriti oluline imikute puhul.'],Ammoonium:[.5,'Näitab, kas vesi vajab lisapuhastust.'],Fluoriid:[1.5,'Parajal hulgal hammastele hea, liiga suur hulk võib hambaid kahjustada.'],Kloriid:[250,'Suur hulk annab soolase maitse.'],Sulfaat:[250,'Suur hulk annab mõrkja maitse.'],Naatrium:[200,'Suur hulk annab soolase maitse.'],Plii:[10,'Tuleb enamasti vanadest torudest.']};
 const arv = s => parseFloat(String(s).replace(/[<>≤ ]/g, '').replace(',', '.')), halb = x => Object.values(x.a).some(a => !a[3]), koma = s => esc(String(s).replace('.', ',')), yhik = (u, v) => esc(u.replace(/^(?:PMÜ|MPN)\/(\d+) ?ml$/, String(v) === '1' ? 'bakter $1 ml vees' : 'bakterit $1 ml vees'));
-let D, m, valitud, valik = [], kodu, koduMark;
+let D, m, valitud, valik = [], kodu, koduMark, vanad = '';
 /** Otsitud või kaardilt valitud maja, et oleks näha, kus see veevärgi suhtes on. */
 const majaMark = k => { kodu = k?.maja && k.x ? k : null; koduMark?.remove(); koduMark = kodu && m ? mark(m, kodu.x, kodu.y, { ikoon: 'kodu', varv: '#f2701c', nimi: kodu.t, valitud: true }) : null; };
 const punktid = () => FC(D.filter(x => x.xy).map(x => punkt(...x.xy, { i: x.i, t: x.t, halb: +halb(x) })));
@@ -9,7 +9,7 @@ function naita(x, lend = true) {
   valitud = x; const pahad = Object.entries(x.a).filter(([, a]) => !a[3]), asula = x.p[0].split(',')[0];
   $('pealkiri').textContent = pahad.length ? 'Proov ei vastanud nõuetele' : 'Viimased proovid vastasid nõuetele'; $('alapealkiri').textContent = x.n + (x.p.length === 1 && !x.n.includes(asula.split(' ')[0]) ? ', ' + asula : '');
   $('leht').dataset.olek = pahad.length ? 'viga' : 'korras';
-  $('info').innerHTML = (valik.length > 1 ? `<p class="mut">Siin on mitu veevärki. Vali oma:</p><div class="kiibid">${valik.map(y => `<button type="button" data-i="${y.i}" aria-pressed="${y === x}">${esc(y.n)}</button>`).join('')}</div>` : '')
+  $('info').innerHTML = vanad + (valik.length > 1 ? `<p class="mut">Siin on mitu veevärki. Vali oma:</p><div class="kiibid">${valik.map(y => `<button type="button" data-i="${y.i}" aria-pressed="${y === x}">${esc(y.n)}</button>`).join('')}</div>` : '')
     + `<div class="rohk">${pahad.length ? `<p><strong>Nõuetele ei vastanud: ${esc(pahad.map(b => b[0].toLocaleLowerCase('et')).join(', '))}.</strong></p>` : ''}<p style="margin:0">Vett annab ${esc(x.k)}, tarbijaid on umbes ${nf(x.t)}. Kahe viimase aasta jooksul on proove võetud ${nf(x.c)}, viimane ${kp(x.l)}. Kui näitaja juures on kuupäev, on selle viimane proov varasem.</p></div>`
     + Object.keys(NORM).filter(k => x.a[k]).map(k => { const [d, v, u, ok] = x.a[k], [piir, t] = NORM[k], q = arv(v), w = piir ? Math.min(100, q / piir * 100) : q > 0 ? 100 : 0; return `<div class="lahter ${ok ? 'korras' : 'halb'}"><p class="pea"><b>${k}</b><span>${koma(v)} ${piir ? yhik(u, v) : ''}</span></p>${piir ? `<div class="riba"><s style="width:${w}%"></s></div>` : ''}<p class="mut">${piir ? `Lubatud kuni ${nf(piir, 1)} ${yhik(u)}. ` : ''}${t}${ok && piir && q > piir ? ' Tulemus on veidi üle piiri, aga Terviseamet hindas proovi nõuetele vastavaks.' : ''}${d === x.l ? '' : ` Proov ${kp(d)}.`}</p></div>`; }).join('')
     + (x.b.length ? `<h2>Varem ei vastanud nõuetele</h2><ul>${x.b.map(b => `<li>${kp(b[0])}: ${esc(b[1])} ${koma(b[2])} ${yhik(b[3], b[2])}${b[4] > 1 ? `, kokku ${b[4]} proovi` : ''}</li>`).join('')}</ul><p class="mut">Kui samal päeval oli mitu halba proovi, on kirjas halvim tulemus. Kui sama näitaja juures on ülal linnuke, siis hilisem proov juba vastas nõuetele.</p>` : '<p>Kõik kahe viimase aasta proovid vastasid nõuetele.</p>');
@@ -32,9 +32,9 @@ function otsitud(k, kirjuta) {
 }
 (async () => {
   let a; try { a = await andmed('vesi'); } catch (e) { return viga($('info'), e); }
-  D = a.read; const v = D.filter(halb).length;
+  D = a.read; const v = D.filter(halb).length; if (Date.now() - new Date(a.kuni) > 60 * 864e5) vanad = `<div class="rohk"><p style="margin:0"><strong>Uuemaid proove ei ole.</strong> Terviseameti avaandmetes on viimane proov ${kp(a.kuni)}. Näitame viimaseid avaldatud proove.</p></div>`;
   $('seis').textContent = `Viimane proov on võetud ${kp(a.kuni)}. Andmed on seisuga ${kp(a.seis)}.`;
-  $('info').innerHTML = `<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} veevärki. Neist ${nf(v)} puhul ei vastanud mõne näitaja viimane proov nõuetele.</p></div>`;
+  $('info').innerHTML = `${vanad}<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} veevärki. Neist ${nf(v)} puhul ei vastanud mõne näitaja viimane proov nõuetele.</p></div>`;
   const algusse = algvaade(), kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = norm(q), O = D.filter(x => norm(x.n).includes(n)).slice(0, 2).map(x => ({ t: x.n, pikk: 'Veevärk', v: x })); return [...await aadressid(q).catch(e => { if (!O.length) throw e; return []; }), ...O].slice(0, 9); }, k => { leheKoht(1); otsitud(k); }, () => { valik = []; valitud = null; majaMark(); if (m) m.setFilter('valitud', ['==', ['get', 'i'], -1]); algusse(m); });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(x => x.i == b.dataset.i)); };
   const algus = decodeURIComponent(location.hash.slice(1)).split('|'), L0 = lingiKoht();

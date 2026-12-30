@@ -45,7 +45,7 @@ function avaLiin(k, s = 0) { liin = k ? { k, s } : null; joonista(true); kaart(!
 
 /* ---- Majade vanus ---- */
 /** Viis ajajärku kaheksast hinnareast: [esimene rida, viimane rida, nimi, värv]. Vanem on heledam ja soojem, uuem tumedam ja sinisem. */
-const AJAD = [[0, 0, 'Enne 1940', '#eeb02a'], [1, 1, '1940–1970', '#e2623d'], [2, 2, '1971–1990', '#b0308a'], [3, 4, '1991–2010', '#6a42b8'], [5, 7, 'Pärast 2010', '#1f2f6b']], ajaVarv = j => AJAD.find(a => j <= a[1])[3];
+const AJAD = [[0, 0, 'Enne 1940', '#eeb02a'], [1, 1, '1940–1970', '#e2623d'], [2, 2, '1971–1990', '#b0308a'], [3, 4, '1991–2010', '#6a42b8'], [5, 8, 'Pärast 2010', '#1f2f6b']], ajaVarv = j => AJAD.find(a => j <= a[1])[3];
 async function vanused(r) {
   if (r.majad !== undefined || r.laebMaju) return; r.laebMaju = true; const { x, y } = r.a, R = 1000;
   try {

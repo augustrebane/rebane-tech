@@ -9,7 +9,7 @@ function naita() {
   const vanus = [0, 1, 2, 3].map(j => margid.reduce((s, q) => s + q[j + 1], 0) + muud[j]), vf = sajaks(vanus); L && (L.on = on);
   $('pealkiri').textContent = on === MUUD ? `Sajast autost ${mitu} olid muud margid` : MITMUS[on] ? `Sajast autost ${mitu} olid ${MITMUS[on]}` : `Sajast autost ${mitu} olid margiga ${on}`;
   $('alapealkiri').textContent = `${aasta}. aastal võeti Eestis esimest korda arvele ${nf(n)} sõiduautot, uued ja kasutatud kokku.${kuni ? ` Andmed on seisuga ${kp(kuni)}.` : ''}`;
-  sisuks(`<h2>Autosid margi järgi, ${aasta}</h2>${tulbaread([...M.slice(0, 8), M.at(-1)].map(([k, v]) => [v, k, nf(v), k]), 'm', on)}<h2>Kui vanad need autod olid?</h2>${seisuread([['Uued', vf[0]], ['Kuni 5 aastat', vf[1]], ['6–10 aastat', vf[2]], ['Üle 10 aasta', vf[3]]].map(([t, v]) => [v, t, `${v}%`]))}<h2>Kõige rohkem toodi neid mudeleid</h2>${faktid(mudelid.map(([a, b, v]) => [`${a} ${b}`, autot(v)]))}<h2>Autosid igal aastal</h2><div id="aastad"></div>`);
+  sisuks(`<h2>Autosid margi järgi, ${aasta}</h2>${tulbaread(M.map(([k, v]) => [v, k, nf(v), k]), 'm', on)}<h2>Kui vanad need autod olid?</h2>${seisuread([['Uued', vf[0]], ['Kuni 5 aastat', vf[1]], ['6–10 aastat', vf[2]], ['Üle 10 aasta', vf[3]]].map(([t, v]) => [v, t, `${v}%`]))}<h2>Kõige rohkem toodi neid mudeleid</h2>${faktid(mudelid.map(([a, b, v]) => [`${a} ${b}`, autot(v)]))}<h2>Autosid igal aastal</h2><div id="aastad"></div>`);
   aastagraaf($('aastad'), { algus: A[0][0], V: A.map(r => r[2]), esile: aasta, nimi: 'Esimest korda arvele võetud sõiduautosid aastas', loe: autot, vali: a => riba.sea(a) }); L?.nimi(`Sada autot parklas, ${aasta}. aasta. ${on}: ${mitu} autot sajast.`); L?.uuesti();
 }
 /** Auto pealtvaates, ninaga alla. `s`: kui oranž see on (0–1). */

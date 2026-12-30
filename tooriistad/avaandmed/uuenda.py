@@ -120,7 +120,8 @@ def asula(s):
 
 def vesi():
     S, B, N, viimane = collections.defaultdict(dict), collections.defaultdict(dict), collections.Counter(), {}
-    for a in (TANA.year - 1, TANA.year):
+    algus = (TANA - datetime.timedelta(days=730)).isoformat()      # kaks aastat tagasi tänasest, mitte aasta algusest
+    for a in range(int(algus[:4]), TANA.year + 1):
         try:
             puu = ET.fromstring(lae(f'{VTIAV}veevargi_veeproovid_{a}.xml', f'proovid_{a}.xml'))
         except Exception as e:
@@ -131,7 +132,7 @@ def vesi():
             if not m or p.findtext('veeliik') != 'Joogivesi':
                 continue
             d, i = f'{m[3]}-{m[2]}-{m[1]}', p.findtext('veevark_id')
-            if d > TANA.isoformat():
+            if not algus <= d <= TANA.isoformat():
                 continue
             N[i] += 1; viimane[i] = max(d, viimane.get(i, ''))
             for q in p.iter('naitaja'):

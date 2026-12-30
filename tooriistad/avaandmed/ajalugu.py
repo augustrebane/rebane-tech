@@ -650,7 +650,7 @@ def vanapilt():
     kitsas = lambda q: q in O and O[q]['l'] and not any(LAIAD.search(t) for t in O[q]['t'])
     def aasta(p, m):
         d = re.sub('<[^>]+>', '', (m.get('DateTimeOriginal') or {}).get('value', ''))
-        r = re.search(r'(?<!\d)1[89]\d\d(?!\d)', d) or re.search(r'(?<!\d)1[89]\d\d(?!\d)', p['title'])
+        r = re.search(r'(?<!\d)1[89]\d\d(?!\d)', d) or re.search(r'(?<!\d)1[89]\d\d(?!\d)', re.sub(r'Bild \d+-\S+', '', p['title']))      # „Bild 146-1988-031-06“ on arhiivinumber, mitte aasta
         return int(r[0]) if r else 0
     punkt = lambda s: tuple(map(float, re.findall(r'[-\d.]+', s)[:2]))
     # Koordinaadiga pilt läheb lähima objekti juurde (kuni 45 m); kui sellist ei ole, siis kuni 60 m kaugusel oleva teise pildi juurde
