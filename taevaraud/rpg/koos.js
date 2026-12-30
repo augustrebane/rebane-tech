@@ -30,7 +30,7 @@
    Test: node demo/test/suur/f6-koos.js; katki tegemise katsed: f6-koos-kiusaja.js */
 (function (G) {
 const R = G.RPG = G.RPG || {}, Z = R.koos = R.koos || {};
-Z.V = 3; Z.MAX = 4;                                                      // sõnumite kuju (kui see muutub, ei saa eri versiooniga lehed kokku mängida); mitu mängijat kokku
+Z.V = 4; Z.MAX = 4;                                                      // sõnumite kuju (kui see muutub, ei saa eri versiooniga lehed kokku mängida); mitu mängijat kokku
 Z.LAGI = 3900; Z.YKS = 3400; Z.KIIRE = 100; Z.RAHU = 330; Z.VAHE = 45; Z.KORDUS = 420;  // pakk baitides (toa piir on 4096), suurim sõnum ühes tükis, pakkide vahe võitluses ja rahus, väikseim vahe, kordamise aeg (ms)
 Z.VIIVE = 130;                                                           // nukke näidatakse nii palju minevikus (ms): kahe pildi vahel liiguvad nad ühtlaselt ka siis, kui pakid tulevad kõikudes
 Z.KADU = 2500; Z.LOPP = 120000;                                          // nii kaua vaikust: koletised võtab üle see, kes alles on; külaskäik lõpeb (telefon võib vahepeal teist rakendust näidata)
@@ -115,13 +115,13 @@ class Side {
 Z.Side = Side;
 
 /* ==================== SEOS: ühe ala ühine seis ==================== */
-const ANIM = ['seis', 'liigu', 'jooks', 'lyo', 'lyo2', 'eri', 'eri2', 'loits', 'poige', 'viga', 'surm', 'ark', 'loige', 'valve', 'siht', 'taak', 'raagib', 'too'], STAAT = ['uim', 'aegl', 'jaat', 'polet', 'veri', 'myrk', 'hirm', 'nork', 'kinni'], KUJU = ['ring', 'koonus', 'riba'];
+const ANIM = ['seis', 'liigu', 'jooks', 'lyo', 'lyo2', 'eri', 'eri2', 'loits', 'poige', 'viga', 'surm', 'ark', 'loige', 'valve', 'siht', 'taak', 'raagib', 'too', 'torge'], STAAT = ['uim', 'aegl', 'jaat', 'polet', 'veri', 'myrk', 'hirm', 'nork', 'kinni'], KUJU = ['ring', 'koonus', 'riba'];
 const bitid = st => { let b = 0; for (let i = 0; i < STAAT.length; i++) if (st[STAAT[i]] > 0) b |= 1 << i; return b; }, KRD = 50, kh = v => Math.round(v * KRD), nk = a => ((Math.round(a / TAU * 64) % 64) + 64) % 64;
 /* Saatja ajatempel käib ringi (1e7 ms): vahe a − b märgiga */
 const AEG = (a, b) => ((a - b + 1.5e7) % 1e7) - 5e6;
 const lyhike = v => { let n = v.length; while (n > 5 && !v[n - 1]) n--; v.length = n; return v; };
 /* Efektid, mida teised näevad: kõik, mis on maas või õhus. Veri, sädemed ja kaamera värin jäävad enda omaks. */
-const FXID = new Set(['kaar', 'laine', 'leek', 'jaa', 'valk', 'kiir', 'sammas', 'ring', 'koonus', 'riba', 'stopp', 'juured', 'kilp', 'jalg', 'udu', 'plekk', 'suits', 'hing', 'kolmsammu', 'parv', 'koitolm', 'tukub', 'koitlaheb']), HOIATUS = new Set(['ring', 'koonus', 'riba', 'stopp']);
+const FXID = new Set(['kaar', 'torge', 'laine', 'leek', 'jaa', 'valk', 'kiir', 'sammas', 'ring', 'koonus', 'riba', 'stopp', 'juured', 'kilp', 'jalg', 'udu', 'plekk', 'suits', 'hing', 'kolmsammu', 'parv', 'koitolm', 'tukub', 'koitlaheb']), HOIATUS = new Set(['ring', 'koonus', 'riba', 'stopp']);
 const OLENDIL = new Set(['kilp', 'jalg', 'tukub', 'koitlaheb']);      // efekt, mis on ühe olendi oma: id läheb teise seadme keelde
 const FXV = ['r', 'r0', 'suund', 'nurk', 'l', 'w', 't', 'z', 'x2', 'y2', 'z2', 'n', 'v', 'h', 'valgus'];
 const kerge = f => { const q = {}; for (const k in f) { const v = f[k]; if (typeof v === 'number') { if (isFinite(v)) q[k] = r2(v); } else if (typeof v === 'string') q[k] = v; else if (Array.isArray(v) && v.length < 5 && v.every(z => typeof z === 'number')) q[k] = v.map(r2); } return q; };

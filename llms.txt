@@ -1,0 +1,101 @@
+# rebane.tech
+
+> Eesti avaandmed kaartidena ja lihtsas keeles: kirjuta aadress ja näed, mis selle ümber on. Lisaks mäng Taevaraud ja teised väikesed projektid. Lehe teeb August Rebane.
+
+Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaandmetest; allikas ja kuupäev on kirjas igal lehel. Sama leht inglise keeles on aadressil, mille lõpus on en.html.
+
+## Eesti avaandmed
+
+- [Eesti avaandmed: mis su kodu ümber toimub?](https://rebane.tech/eestiavaandmed/): Kirjuta oma aadress ja vaata kodu ümbrust, kinnisvara hindu, vanu kaarte ja tulevasi ehitusi. Lisaks virmalised, matkarajad, laevad ja palju muud.
+- [Kodu ümbrus: hinnad, transport ja turvalisus](https://rebane.tech/eestiavaandmed/kodu/): Kirjuta aadress ja vaata, mis selle ümber on: kinnisvara hinnad, bussid, poed, koolid, vargused, liiklus ja tulevased ehitused.
+- [Vanad kaardid: mis siin enne oli?](https://rebane.tech/eestiavaandmed/vanad/): Vaata oma kodukohta läbi aja: 1900, 1935, 1950, 1980, 1995 ja täna. Lohista aega ja kaart muutub.
+- [Ehitused ja planeeringud: mis tulevik toob?](https://rebane.tech/eestiavaandmed/tulevik/): Mida su kodu ümber ehitatakse ja plaanitakse? Pooleliolevad majad, planeeringud, raiutavad metsad ja suured ehitused ühel kaardil.
+- [Kui kaugele jõuad bussi ja rongiga?](https://rebane.tech/eestiavaandmed/bussiga/): Kirjuta aadress ja vaata kaardilt, kuhu jõuad bussi, rongi, trammi ja laevaga veerand tunni, tunni või kahe tunniga.
+- [Majade vanus: kui vana on su kodukant?](https://rebane.tech/eestiavaandmed/majad/): Lohista aega ja vaata, kuidas su kodukant maja maja haaval kasvas. Iga maja värv näitab selle ehitusaega.
+- [Päike ja varjud: millal paistab päike su aeda?](https://rebane.tech/eestiavaandmed/paike/): Vaata majade ja puude varje igal päeval ja kellaajal. Kui kaua paistab päike su aeda, rõdule või terrassile?
+- [Fotod õhust: milline su kodukoht välja nägi?](https://rebane.tech/eestiavaandmed/fotod/): Vanad aerofotod aastatest 1939–1992 ja värvilised fotod sinu kodukohast õhust. Kirjuta aadress ja vaata.
+- [Eesti maapõu: mis on su kodu all?](https://rebane.tech/eestiavaandmed/maasees/): Kaeva kodust otse alla: liiv, savi, lubjakivi ja miljonite aastate vanused kihid päris puurkaevude järgi.
+- [Maapind: mis on puude all peidus?](https://rebane.tech/eestiavaandmed/maapind/): Vaata maapinda ilma metsata: kraatrid, linnused, kaevikud ja vanad teed. Lohista joont ja võrdle fotoga.
+- [Vaade tornist ja mäelt: kui kaugele sa näed?](https://rebane.tech/eestiavaandmed/vaade/): Vali torn, mägi või oma katus ja vaata, kui kaugele sealt selge ilmaga näeb.
+- [Koolitee: lühim ja rahulikum tee kooli](https://rebane.tech/eestiavaandmed/koolitee/): Võrdle lühimat kooliteed teega, mille ääres on jalakäijate ja ratturitega vähem õnnetusi juhtunud. Kogu Eesti.
+- [Kes siin elab? Loomad ja linnud kodu lähedal](https://rebane.tech/eestiavaandmed/loomad/): Vaata, milliseid loomi, linde ja putukaid on sinu kodu lähedal nähtud. Kus Eestis kohtab rebast, karu või hunti?
+- [Kraanivesi: mis tuleb sinu kraanist?](https://rebane.tech/eestiavaandmed/vesi/): Vaata oma kodukoha kraanivee proove lihtsas keeles: bakterid, raud, mangaan, nitraat ja teised näitajad.
+- [Küla lugu: nimed, laulud ja pühapaigad](https://rebane.tech/eestiavaandmed/kula/): Kõik Eesti külad: kust tuli nimi, kuidas seda vanasti kirjutati ja millised pühapaigad on lähedal.
+- [Virmaliste ennustus: kas täna näeb virmalisi?](https://rebane.tech/eestiavaandmed/virmalised/): Kas täna õhtul näeb su kodukohas virmalisi? Vastus virmaliste tugevuse, pilvede ja pimeduse järgi.
+- [Eesti satelliidipildid: milline oli see päev?](https://rebane.tech/eestiavaandmed/kosmos/): Satelliidipilt Eestist igast päevast alates aastast 2000: jääs meri, õitsev vesi, lumi ja kevad.
+- [Valgusreostus: kui pime on su kodu kohal?](https://rebane.tech/eestiavaandmed/oo/): Kui pime on öö su kodu kohal? Leia lähim koht, kus näeb Linnuteed ja virmalisi.
+- [Äikese kaart: kuhu lõi välk?](https://rebane.tech/eestiavaandmed/aike/): Lohista aega ja vaata, kuidas äike üle Eesti liikus ja kui lähedal lõi välk su kodule.
+- [Milline ilm oli sinu sünnipäeval?](https://rebane.tech/eestiavaandmed/synnipaev/): Vali kuupäev ja vaata, mis ilm oli, mis nädalapäev see oli, milline oli kuu ja kes tuntud eestlastest on samal päeval sündinud.
+- [Kui tihti on jõulud valged?](https://rebane.tech/eestiavaandmed/joulud/): Lumi 24. detsembril Eesti ilmajaamades alates 1991. aastast. Vaata, millal olid valged jõulud ja kui palju oli siis lund.
+- [Kui kõrgele võib meri tõusta?](https://rebane.tech/eestiavaandmed/meri/): Vaata, kui kõrgel on meri praegu ja kui kõrgele tõusis see tormides. Tõsta siis merd kaardil ja vaata, mis jääb Eestis vee alla ja millal jõuaks vesi sinu koduni.
+- [Kuhu voolab sinu vihmapiisk?](https://rebane.tech/eestiavaandmed/vihmapiisk/): Vali koht Eestis ja vaata, mis ojadest ja jõgedest vihmapiisk merre jõuab ja mitu kilomeetrit see teel on.
+- [Matkarajad kaardil: kuhu matkama minna?](https://rebane.tech/eestiavaandmed/matk/): Eesti matkarajad ühel kaardil: kus on kuiv, kus soine ja kus laudtee. Lisaks onnid, lõkkekohad ja vaatetornid.
+- [Laevad kaardil: mis laev seal sõidab?](https://rebane.tech/eestiavaandmed/laevad/): Vaata, mis laevad praegu Eesti ümber sõidavad: nimi, kiirus, suund ja sihtkoht.
+- [Rändlinnud: millal linnud tagasi tulevad?](https://rebane.tech/eestiavaandmed/linnud/): Vali lind ja lohista aastat: kaart näitab, millal ta Eestisse jõuab ja kus teda sel ajal nähakse.
+- [Supluskohad: kas vesi on puhas?](https://rebane.tech/eestiavaandmed/suplus/): Üle 200 supluskoha Eestis: viimased veeproovid, vee temperatuur, tuul ja lähim rand sinu juures.
+- [Eesti saared: mitu neid on ja mis on kadunud?](https://rebane.tech/eestiavaandmed/saared/): Eesti saared kaardil: suurus, kõrgus ja kirjeldus. Vaata ka kadunud saari ja lähimat saart sinu juures.
+- [Mis käib käsikäes? Palk, haridus ja töötus Eestis](https://rebane.tech/eestiavaandmed/rahvastik/): Vali kaks teemat ja vaata, kas need käivad Eesti valdades ja linnades koos: palk, töötus, haridus, korteri hind, vanus ja rahvastiku tihedus.
+- [Kuidas Eesti liigub?](https://rebane.tech/eestiavaandmed/oopaev/): Bussid, trammid, rongid ja laevad ühel tööpäeval kaardil. Vaata, millal on teel kõige rohkem sõidukeid ja millal peaaegu mitte ühtegi.
+- [Kui suure kodu saab aastapalgaga? Vallad ja linnad](https://rebane.tech/eestiavaandmed/palgakodu/): Vali oma vald või linn ja vaata, mitu ruutmeetrit korterit saab seal ühe aastapalga eest. Kaks korterit on kõrvuti samas mõõtkavas.
+- [Elektriauto laadimine: kohad ja hinnad](https://rebane.tech/eestiavaandmed/laadimine/): Elektriauto laadijad kogu Eestis: lähim laadija, võimsus, pistikud ja hinnad. Võrdle võrke ja vaata, millal on kodus kõige odavam laadida.
+- [Elektri hind: millal on vool odav?](https://rebane.tech/eestiavaandmed/elekter/): Elektri hind täna ja homme tundide kaupa. Vaata, millal on vool kõige odavam ja mis maksab saun, pesu või auto laadimine.
+- [Sõidueksam: kus ja kellega läbi saada?](https://rebane.tech/eestiavaandmed/eksam/): Kui paljud B-kategooria sõidueksamid saadakse läbi eri büroodes ja autokoolides ning milliste vigade taha eksam jääb.
+- [Hankeradar: riigihanked väikeettevõttele](https://rebane.tech/eestiavaandmed/hanked/): Kirjelda oma tööd oma sõnadega ja leia avatud riigihanked, mis sulle sobivad. Uueneb iga päev.
+- [Muistsed kohad: linnused, kalmed ja kiviaeg](https://rebane.tech/eestiavaandmed/muistne/): Kui kaugel on sinu kodust lähim linnus, kivikalme või kiviaja asula? Üle 6500 kaitstud koha ühel kaardil.
+- [Mõisate kaart: milline mõis siin oli?](https://rebane.tech/eestiavaandmed/moisad/): Ligi 2500 Eesti mõisat, enamik koos vana nime ja kihelkonnaga. Vaata, mis on sinu kodu lähedal.
+- [Kadunud raudteed: kus kord rong sõitis?](https://rebane.tech/eestiavaandmed/raudteed/): Suletud raudteed, jaamad, sillad ja veetornid üle Eesti. Vaata, kui lähedalt sinu kodust rong kunagi läks.
+- [Vabadussõda sinu kodukandis](https://rebane.tech/eestiavaandmed/vabadussoda/): Lahingupaigad, mälestussambad ja sõjahauad üle Eesti. Kirjuta aadress ja vaata, mis on sulle lähim.
+- [Laevavrakid: mis laevad on Eesti merepõhjas?](https://rebane.tech/eestiavaandmed/vrakid/): Allveelaevad, sõjalaevad, purjelaevad ja aurikud: üle saja kaitstud laevavraki Eesti vetes ühel kaardil.
+- [Eesti tuletornid kaardil](https://rebane.tech/eestiavaandmed/tuletornid/): 60 tuletorni ja meremärki: millal need valmisid, kui kõrged need on ja milline on sulle lähim.
+- [Kui Eesti värises: maavärinad ja kraatrid](https://rebane.tech/eestiavaandmed/varinad/): Maavärinad Eestis alates aastast 1670 ja meteoriidikraatrid. Vaata, kas värin oli tunda ka sinu kodus.
+- [Vana pilt: milline oli see koht vanasti?](https://rebane.tech/eestiavaandmed/vanapilt/): Vanad fotod kaardil: linnad, mõisad, kirikud ja raudteejaamad. Vaata vana pilti ja sama kohta nüüd.
+- [Sinu nime lugu: mitu nimekaimu sul on?](https://rebane.tech/eestiavaandmed/nimed/): Kirjuta eesnimi või perekonnanimi ja vaata, mitmel inimesel Eestis see on, kus nad elavad, kui vanad nad on ja kes on su tuntud nimekaimud.
+- [Mis seisis selle päeva ajalehes?](https://rebane.tech/eestiavaandmed/ajaleht/): Otsi vanadest Eesti ajalehtedest sõna või nime, lappa sünnipäeva lehte ja loe, mida kirjutati sinu kodukohast.
+- [Miks lõpeb küla nimi -vere?](https://rebane.tech/eestiavaandmed/kohanimed/): Eesti külade, alevike, alevite ja linnade nimed kaardil. Kirjuta nimi või selle lõpp, näiteks -vere, ja vaata, kus selliseid nimesid on.
+- [Pärandi kaart: veskid, kõrtsid, hiied ja lood](https://rebane.tech/eestiavaandmed/parand/): Üle 50 000 koha üle Eesti: vanad talud, veskid, kõrtsid, ohvrikivid, põlispuud ja punkrid. Vaata, mis on sinu lähedal.
+- [Kus on lähim EMO?](https://rebane.tech/eestiavaandmed/emo/): Kirjuta aadress ja vaata, kui kaugel on lähim erakorralise meditsiini osakond ja kui palju patsiente seal käib.
+- [Millist verd on praegu vaja?](https://rebane.tech/eestiavaandmed/veri/): Vaata, millise veregrupi verd on verekeskusel praegu vähe, kellele sinu veri sobib ja kus saab lähiajal verd anda.
+- [Kui paljud on gripi vastu vaktsineeritud?](https://rebane.tech/eestiavaandmed/gripp/): Vaata, kui suur osa inimestest on sel talvel igas maakonnas gripi vastu vaktsineeritud, ja võrdle vanuseid.
+- [Kas oli sinu kord uuringule minna?](https://rebane.tech/eestiavaandmed/soeluuring/): Vali sünniaasta ja vaata, kas oli sinu kord minna rinnavähi, emakakaelavähi või soolevähi sõeluuringule.
+- [Kui palju aastaid on ees?](https://rebane.tech/eestiavaandmed/eluiga/): Vali oma vanus ja vaata, mitu aastat on inimestel selles vanuses keskmiselt veel ees ning kui palju see on kasvanud.
+- [Kus Eesti lapsed sünnivad?](https://rebane.tech/eestiavaandmed/synnitus/): Vaata kaardilt, kus haiglates on lapsed sündinud alates 1992. aastast, ja leia lähim sünnitushaigla.
+- [Kui suur sa sündides olid?](https://rebane.tech/eestiavaandmed/synnikaal/): Vali oma sünnikaal ja sünniaasta ning vaata, kui paljud lapsed sündisid sama suurena.
+- [Kuidas kodus viga saadakse?](https://rebane.tech/eestiavaandmed/vigastused/): Kukkumised, põletused ja muud kodused õnnetused: vaata maja läbilõikelt, millega käiakse kõige rohkem arsti juures.
+- [Mis on Eesti ravimikapis?](https://rebane.tech/eestiavaandmed/ravimid/): Vaata, kui palju ravimeid Eestis kasutatakse: vererõhk, kolesterool, valu, diabeet ja teised rühmad.
+- [Kus jäädakse puugihaigustesse?](https://rebane.tech/eestiavaandmed/puugid/): Puukborrelioos ja puukentsefaliit Eesti maakondades ning haigestunute arv igal aastal alates 2000. aastast.
+- [Kus on lähim apteek?](https://rebane.tech/eestiavaandmed/apteegid/): Kirjuta aadress ja vaata, kui kaugel on lähim apteek, millised on järgmised ja kus Eestis on apteek kõige kaugemal.
+- [Milline on õhk, mida hingad?](https://rebane.tech/eestiavaandmed/ohk/): Vaata, kui palju on õhus praegu eriti peeneid osakesi Tallinnas, Tartus, Narvas, Kohtla-Järvel ja looduses.
+- [Millal on õhus õietolmu?](https://rebane.tech/eestiavaandmed/tolm/): Liiguta päeva ja vaata, millal on viies Eesti linnas õhus lepa, kase, kõrreliste ja puju õietolmu.
+- [Kui levinud on sarlakid ja tuulerõuged?](https://rebane.tech/eestiavaandmed/nakkus/): Sarlakid, tuulerõuged, punetised ja B-viirushepatiit: vaata, kui palju on neid haigusi Eestis alates 2000. aastast registreeritud.
+- [Mida Eestis opereeritakse?](https://rebane.tech/eestiavaandmed/opid/): Vaata keha pealt, mida Eestis kõige rohkem opereeritakse ja kui palju on see alates 2005. aastast muutunud.
+- [Kui vanad on Eesti arstid ja õed?](https://rebane.tech/eestiavaandmed/arstid/): Vaata, kui vanad on Eesti arstid, perearstid, hambaarstid, õed, ämmaemandad ja hooldajad ning kui paljud neist on vähemalt 65-aastased.
+- [Kui vanalt saadakse emaks?](https://rebane.tech/eestiavaandmed/emad/): Vaata, kui vanalt on Eesti naised igal aastal alates 1992. aastast sünnitanud ja kui palju on esimese lapse saamine edasi nihkunud.
+- [Kui paljud lapsed magavad liiga vähe?](https://rebane.tech/eestiavaandmed/uni/): Sada akent öises majas: vaata, kui paljud 11-, 13- ja 15-aastased magavad koolipäeval liiga vähe.
+- [Kui paljud suitsetavad iga päev?](https://rebane.tech/eestiavaandmed/suits/): Vaata, kui suur osa Eesti meestest ja naistest on alates 1990. aastast iga päev suitsetanud.
+- [Kui paljud kannavad pimedas helkurit?](https://rebane.tech/eestiavaandmed/helkur/): Sada inimest pimedal teel: vaata, kui paljud neist kannavad helkurit ja kuidas see on alates 1990. aastast muutunud.
+- [Mitu haiget oli enne ja pärast vaktsiini?](https://rebane.tech/eestiavaandmed/vaktsiin/): Leetrid, mumps, difteeria, lastehalvatus ja läkaköha: vaata, mitu inimest haigestus Eestis aastas enne vaktsiini ja mitu haigestub nüüd.
+- [Mitu last saab aastaseks?](https://rebane.tech/eestiavaandmed/imikud/): 1924. aastal suri Eestis iga kümnes laps enne esimest sünnipäeva. Vaata, mitu last tuhandest sai aastaseks igal aastal sellest ajast alates.
+- [Mitu vähihaiget last jääb ellu?](https://rebane.tech/eestiavaandmed/lastevahk/): 1970. aastatel oli viis aastat pärast vähi leidmist elus 24 last sajast, aastatel 2010–2016 juba 73. Vaata, kuidas on see Eestis muutunud.
+- [Kui palju ainet jääb pärast lahjendamist?](https://rebane.tech/eestiavaandmed/lahjendus/): Homöopaatias lahjendatakse ainet sageli 30 korda järjest. Vaata klaas klaasi haaval, kui palju suhkrut arvutuse järgi alles jääb.
+- [Kas leetrite vaktsiin põhjustab autismi?](https://rebane.tech/eestiavaandmed/autism/): Väide sai alguse 12 lapse uuringust. Hiljem on seost otsitud enam kui miljoni lapse andmetest. Vaata, mida kolm suurt uuringut leidsid.
+- [Kui palju on hinnad tõusnud?](https://rebane.tech/eestiavaandmed/hinnad/): Vaata sajast asjast riiulilt, kui palju kaupa sama raha eest veel saab ja mitu korda on hinnad Eestis alates 1998. aastast kasvanud.
+- [Kuhu läheb 100 eurot riigi raha?](https://rebane.tech/eestiavaandmed/riigiraha/): Vaata kümnest purgist, kuidas jaguneb sada eurot riigi raha: pensionid, tervishoid, haridus, teed, riigikaitse ja muu alates 1995. aastast.
+- [Kui palju eri ametites teenitakse?](https://rebane.tech/eestiavaandmed/ametid/): Leia oma amet: sadade ametite keskmine brutotunnitasu Eestis, meeste ja naiste tunnitasu ning töötajate arv ühel pildil.
+- [Kui palju maksab kodulaen kuus?](https://rebane.tech/eestiavaandmed/kodulaen/): Vali laenusumma ja aastad ning vaata, kui suur oleks kodulaenu kuumakse Eesti keskmise intressiga eri aegadel.
+- [Kui palju maksab paagitäis?](https://rebane.tech/eestiavaandmed/kytus/): Vaata, kui palju on 50 liitrit bensiini või diislikütust Eestis igal nädalal alates 2005. aastast maksnud ja kui suur osa läks maksudeks.
+- [Kes maksab kõige rohkem makse?](https://rebane.tech/eestiavaandmed/maksud/): Eesti suurimad maksumaksjad planeetidena: kui palju on ettevõtted uusimate andmete järgi makse tasunud, eraldi kõik maksud ja tööjõumaksud.
+- [Kus juhtub liiklusõnnetusi?](https://rebane.tech/eestiavaandmed/onnetused/): Kaart näitab, kus Eestis on liikluses viga saadud alates 2013. aastast. Vaata oma kodukohta ja seda, mis kell õnnetusi kõige rohkem juhtub.
+- [Mis autosid Eestisse tuuakse?](https://rebane.tech/eestiavaandmed/autod/): Mis marki ja kui vanad on autod, mis Eestis esimest korda arvele võetakse? Vaata iga aasta autosid saja auto pildil.
+- [Millal on maanteed autosid täis?](https://rebane.tech/eestiavaandmed/maanteed/): Loendurid maanteede ääres näitavad, mitu autot igal tunnil mööda sõidab. Vaata, mis kell on sinu lähedal liiklust kõige rohkem.
+- [Kui kiiresti maanteel sõidetakse?](https://rebane.tech/eestiavaandmed/kiirus/): Vaata, kui kiiresti sõidab sada autot Tallinna–Tartu, Tallinna–Narva ja Tallinna–Pärnu maanteel igal kellaajal.
+- [Kuhu Tallinnast lennatakse?](https://rebane.tech/eestiavaandmed/lennud/): Vaata kaardil, mis riikide lendudel on Tallinna lennujaamas kõige rohkem reisijaid ja kuidas see iga kuu muutub.
+- [Mida näed täna öösel taevas?](https://rebane.tech/eestiavaandmed/tahed/): Vaata, millised tähtkujud, planeedid ja tähed paistavad täna öösel Eesti taevas, kust neid otsida ja millal tõuseb Kuu.
+- [Kui palju on ilm sinu eluajal soojenenud?](https://rebane.tech/eestiavaandmed/triibud/): Vali oma sünniaasta ja vaata, kui palju on ilm Tallinnas ja Tartus sellest ajast soojenenud. Iga triip on üks aasta, Tallinnas alates 1828. aastast.
+- [Kas öökülma võib veel tulla?](https://rebane.tech/eestiavaandmed/ookylm/): Vali kuupäev ja koht ning vaata, mitmel kevadel on seal nii hilja veel öökülma olnud. Aitab otsustada, millal taimed õue istutada.
+- [Kust puhub tuul?](https://rebane.tech/eestiavaandmed/tuul/): Vaata kuu kaupa, millisest ilmakaarest tuul Eesti eri paikades kõige sagedamini puhub ja kus on tuul keskmiselt kõige tugevam.
+- [Kui sügavad on Eesti järved?](https://rebane.tech/eestiavaandmed/jarved/): Vaata kõrvuti Eesti kõige sügavamaid ja kõige tuntumaid järvi ning seda, mitmes järves on vett vähemalt nii sügavalt, kui sina valid.
+- [Kui vana on Eesti mets?](https://rebane.tech/eestiavaandmed/mets/): Vaata saja puu järgi, kui suur osa Eesti metsast on üle 40, 80 või 100 aasta vana, millised puud kasvavad ja mis on muutunud alates 1999. aastast.
+
+## Muu
+
+- [Taevaraud: eestikeelse rollimängu demo brauseris](https://rebane.tech/taevaraud/): Eestikeelne rollimäng rahvausundi ainetel. Sügis 1711: rüüsta ja leia nimed, mille keegi ära viis. Mängi demo kohe brauseris, täisversioon tuleb Steami.

@@ -73,7 +73,7 @@ osk('tuulamine', { n: 'Winnow', haru: 'rehepeks', rida: 5, tase: 18, eeldus: 'vi
   } });
 osk('raskekasi', { n: 'Heavy hand', haru: 'rehepeks', rida: 2, tase: 6, eeldus: 'koodilook', passiivne: 1, tuum: 'Two-handed weapons hit harder, stun and protect the one who swings them.',
   arvud: a => ({ k: 5 + 2.5 * a, u: 2 + .5 * a, v: 14 + 1.6 * a }), modid: (a, A) => (A.kasi === 2 ? [['kahjup', 5 + 2.5 * a], ['uim', 2 + .5 * a]] : []),
-  kirjeldus: a => 'With a two-handed weapon (flail, scythe) damage is ' + F(5 + 2.5 * a, 1) + '% higher and every hit has a ' + F(2 + .5 * a, 1) + '% chance to stun. The long shaft also guards you while you strike: you take ' + F(14 + 1.6 * a) + '% less damage.' });
+  kirjeldus: a => 'With a two-handed weapon (flail, scythe, spear) damage is ' + F(5 + 2.5 * a, 1) + '% higher and every hit has a ' + F(2 + .5 * a, 1) + '% chance to stun. The long shaft also guards you while you strike: you take ' + F(14 + 1.6 * a) + '% less damage.' });
 osk('kuhilas', { n: 'Stook', haru: 'rehepeks', rida: 4, tase: 14, eeldus: 'raskekasi', passiivne: 1, tuum: 'Every kill is a sheaf; the tenth sheaf makes your next skill explode.',
   arvud: a => ({ k: 170 + 20 * a, h: .9 + .15 * a }), kirjeldus: (a, A) => 'Every kill gives a sheaf; so does every tenth of an elite’s or boss’s life. Each sheaf restores ' + F(A.elu * (.9 + .15 * a) / 100) + ' life. With ten sheaves the next skill causes an explosion: ' + Q.oskKahjuTekst(A, 170 + 20 * a, 'raud') + ' all around.' });
 /* ---------- Kivimüür ---------- */
@@ -271,10 +271,12 @@ osk('kylmveri', { n: 'Cold blood', haru: 'vesiudu', rida: 4, tase: 14, eeldus: '
   kirjeldus: a => 'You deal ' + F(10 + 1.8 * a, 1) + '% more damage to slowed and frozen enemies.' });
 /* ---------- Hinged ---------- */
 osk('hingekutse', { n: 'Call of souls', haru: 'hinged', rida: 1, tase: 1, vagi: 14, taast: .4, liik: 'hing', lasunimi: '{soul|souls}', eel: .2, kestus: .44, anim: 'loits', liigub: .5, ulatus: 11,
-  arvud: a => ({ k: 52 + 4.4 * a, max: 3 + Math.floor(a / 4), aeg: 22, e: .4 + .02 * a, l: 80 + 7 * a, p: 120 + 11 * a, r: 2.4 }), tuum: 'A soul rises from a corpse to your side.',
-  kirjeldus: (a, A) => { const q = P(A, 'hingekutse', a), t = A.osk.surnutetark || 0, m = q.max + q.lask + (t >= 5 ? 1 : 0) + (t >= 10 ? 1 : 0); return 'A soul rises from the nearest corpse: as it rises it deals ' + K(A, q, q.p) + ' within ' + F(q.r * q.ala, 1) + ' m, then fights for ' + F(q.aeg * q.kest) + ' seconds (hits for ' + K(A, q, q.k) + '). Up to ' + m + ' at once. If there is no corpse, you also pay 6% of your life. If you already have all the souls you can, the oldest is replaced; without a corpse they all rush your target (' + K(A, q, q.l) + ' from each, once every four seconds).'; },
+  arvud: a => ({ k: 52 + 4.4 * a, max: 3 + Math.floor(a / 4), aeg: 22, e: .4 + .02 * a, l: 80 + 7 * a, p: 120 + 11 * a, r: 2.4 }), tuum: 'A soul rises from a corpse to your side. Your basic attack shows the souls whom to strike.',
+  kirjeldus: (a, A) => { const q = P(A, 'hingekutse', a), t = A.osk.surnutetark || 0, m = q.max + q.lask + (t >= 5 ? 1 : 0) + (t >= 10 ? 1 : 0); return 'A soul rises from the nearest corpse: as it rises it deals ' + K(A, q, q.p) + ' within ' + F(q.r * q.ala, 1) + ' m, then fights for ' + F(q.aeg * q.kest) + ' seconds (hits for ' + K(A, q, q.k) + '). Up to ' + m + ' at once. If there is no corpse, you also pay 6% of your life. If you already have all the souls you can, the oldest is replaced; without a corpse they all rush your target (' + K(A, q, q.l) + ' from each, once every four seconds). Your basic attack sends the souls at whoever it hits, and for 4 seconds they strike that enemy 30% harder.'; },
   maks: (S, q) => q.max + q.lask + (S.P.surnutetark ? S.P.surnutetark.lisa : 0),
   laip(S, c) { const me = S.me; let b = null, bd = 9; for (const o of S.olendid) if (o.surnud && o.kes === 'kuri' && !o.kutsutudHing && !o.kaob && o.surnud < 30) { const d = Math.min(H(o.x - c.x, o.y - c.y), H(o.x - me.x, o.y - me.y) + 1); if (d < bd) { bd = d; b = o; } } return b; },
+  /* nupu arv: mitu hinge on väljas ja mitu mahub */
+  loend(S, q) { return [S.sobrad.filter(o => o.t === 'hing' && !o.surnud).length, this.maks(S, q)]; },
   /* hinged täis, laipa ei ole ja sööst alles taastub: väge ei võeta */
   saab(S, q, c) { return !(S.me.cd.hingesoost > 0 && !this.laip(S, c) && S.sobrad.filter(o => o.t === 'hing' && !o.surnud).length >= this.maks(S, q)); },
   tee(S, q, c) {

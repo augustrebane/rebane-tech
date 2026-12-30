@@ -99,6 +99,7 @@ def arvud(kaust):
         kesk = lambda L: round(sum(r[n][0] for n in L if r[n]) / sum(r[n][1] for n in L if r[n]) * next(r[n][2] for n in L if r[n]), koma)
         T[t] = {'v': [round(r[n][0] / r[n][1] * r[n][2], koma) if r[n] else None for n in ov], 'h': kesk([n for n, k in zip(ov, mk) if k == 0]), 'm': kesk([n for n, k in zip(ov, mk) if k]), 'e': round(r[EE][0] / r[EE][1] * r[EE][2], koma) if r[EE] else kesk(ov)}
         if abs(kesk(ov) - T[t]['e']) > max(.4, abs(T[t]['e']) * .03): raise RuntimeError(f'{t}: omavalitsused kokku {kesk(ov)}, Eesti {T[t]["e"]}')
+        if t == 'tulu': T[t]['aastas'] = [round(tulu.v(n, Näitaja='2') / tulu.v(n, Näitaja='1')) for n in [EE, *ov]]      # [Eesti, omavalitsused …], eurot aastas
         print(t.ljust(8), 'Harju', T[t]['h'], 'mujal', T[t]['m'], 'Eesti', T[t]['e'], 'puudu', puudu)
     kuu = lambda q: f'{q[0]}-{int(q[1]):02d}'
     return dict(seis=datetime.date.today().isoformat(), kuni=kuu(kuud[-1]), aeg=dict(algus=int(algus), rahvas=int(nyyd), tulu=int(next(iter(tulu.silt['Aasta']))), tootus=[kuu(kuud[0]), kuu(kuud[-1])], hind=[hinnad['alates'], hinnad['kuni']]),

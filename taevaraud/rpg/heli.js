@@ -257,6 +257,8 @@ ef('lyok_koot', .5, -27, r => { ketid(r, .02, .26, 14, .6); vihin(r, .05, .36, [
 ef('lyok_koot_maha', .62, -24, r => { ketid(r, .02, .32, 18, .75); vihin(r, .08, .42, [130, 620, 180], 1, 1.1); vihin(r, .14, .34, [560, 1700, 500], 1.2, .5); });
 ef('maa_koot', .7, -17, r => { myts(r, 0, 205, 47, .34, 1.1); r.moodid(PUU, { g: .42, tc: .001 }).myra({ f: 340, f2: 170, q: .7, k: .16, g: .7 }).myra({ l: 'hp', f: 2400, k: .02, d: .05, g: .3 }); ketid(r, .015, .2, 12, .3); r.terad({ t: .03, d: .4, n: 18, j: 'exp', f: [700, 2600], k: [.006, .016], g: .22 }).kyllasta(1.8); }, { v: 2 });
 ef('lyok_vikat', .62, -26, r => { vihin(r, .06, .46, [900, 3500, 1500], 6, .8); vihin(r, .08, .44, [2500, 6400, 2900], 4, .5); vihin(r, .04, .5, [260, 620, 300], 1.2, .5); r.moodid([[2140, .5, .5, 2], [3390, .35, .42], [4710, .22, .3]], { t: .22, g: .1, a: .05 }); }, { v: 2 });
+ef('lyok_oda', .46, -26, r => { r.salv(yks(r, 'lyok_nuga', 2), { k: -5, t: .02, g: 0 }).salv(yks(r, 'lyok_vikat', 2), { k: 3, t: .03, d: .34, v: .14, g: -5, hp: 500 }).salv(yks(r, 'lyok_kirves', 2), { k: 2, lp: 1200, g: -9 }); }, { v: 2, segu: 1 });      // torge: kiire ja kitsas, vikati sahin all
+ef('lyok_nui', .44, -26, r => { r.salv(yks(r, 'lyok_kirves', 2), { k: -3, g: 0 }).salv(yks(r, 'lyok_vikat', 2), { k: -5, lp: 1400, d: .4, v: .1, g: -8 }); }, { v: 2, segu: 1 });
 ef('lyok_kirves', .44, -26, r => { vihin(r, .03, .36, [190, 640, 230], 1.4, 1.1); vihin(r, .08, .26, [620, 1450, 640], 1.6, .3); }, { v: 2 });
 ef('lyok_mook', .46, -26, r => { vihin(r, .02, .3, [950, 3500, 1400], 5, .85); vihin(r, .03, .28, [420, 1000, 480], 1.4, .25); r.moodid([[2960, .5, .4, 3], [4420, .4, .3], [6180, .2, .2]], { t: .08, g: .16, a: .02 }); }, { v: 2 });
 ef('lyok_nuga', .22, -28, r => { vihin(r, .005, .14, [2000, 5200, 2600], 3, .8); vihin(r, .01, .12, [800, 1700, 900], 1.6, .35); }, { v: 2 });
@@ -275,9 +277,11 @@ ef('lask_sau', .6, -23, r => { vihin(r, 0, .42, [420, 1500, 560], 2.6, .9); r.ha
 
 /* ---------- Tabamus: relva puude ---------- */
 RYHM = 'tabamus';
+ef('tab_nui', .32, -19, r => { r.salv(yks(r, 'tab_kirves', 3), { k: -4, lp: 2600, g: 0 }).salv(yks(r, 'm_villane', 2), { k: -3, g: -4 }).salv(yks(r, 's_puit', 4), { k: -2, g: -5 }); }, { v: 3, segu: 1 });      // puu vastu keha, ilma terata
 ef('tab_koot', .36, -19, r => { myts(r, 0, 210, 62, .17, 1.1); r.myra({ f: 430, f2: 250, q: .9, k: .08, g: .85 }).myra({ f: 1900, q: .8, k: .025, g: .4 }).moodid(PUU, { g: .3, tc: .0011 }); ketid(r, .02, .14, 9, .22); r.kyllasta(1.8); }, { v: 3 });
 /* Vikat rebib (pikk sahin alla, kiud katkevad üksteise järel), mõõk jääb helisema, nuga torkab ja imeb välja, sirp tõmbab konksuga ülespoole ja naksatab */
 ef('tab_vikat', .5, -20, r => { r.myra({ d: .34, f: [[0, 5600], [.1, 2900], [.34, 900]], q: 1.3, g: .95, e: [[0, 0], [.012, 1], [.16, .7], [.34, 0]], am: [52, .55] }).terad({ t: .02, d: .28, n: 20, f: [1500, 4200], k: [.004, .012], g: .5 }); myts(r, .07, 165, 70, .13, .8); }, { v: 3 });
+ef('tab_oda', .44, -20, r => { r.salv(yks(r, 'tab_nuga', 3), { k: -5, g: 0 }).salv(yks(r, 'tab_vikat', 3), { k: 2, d: .2, v: .1, g: -7 }).salv(yks(r, 'm_villane', 2), { t: .01, k: -5, g: -5 }); }, { v: 3, segu: 1 });
 ef('tab_kirves', .32, -19, r => { r.moodid(PUU, { g: .85, tc: .0006, m: 1.1 }).myra({ l: 'hp', f: 2300, k: .012, d: .03, g: .7 }).myra({ f: 620, f2: 360, q: 1, k: .08, g: .7 }); myts(r, 0, 240, 72, .12, .9); r.terad({ t: .012, d: .12, n: 9, j: 'exp', f: [1300, 4300], k: [.005, .014], g: .5 }).kyllasta(1.7); }, { v: 3 });
 ef('tab_mook', .62, -20, r => { r.myra({ l: 'hp', f: 3600, k: .014, d: .04, g: .7 }).myra({ t: .006, f: 800, f2: 460, q: 1.2, k: .05, g: .5 }).moodid([[1720, .8, .5, 2.2], [2960, .9, .42, 3], [4420, .6, .3, 4], [6180, .3, .2]], { g: .62, tc: .0002 }); myts(r, 0, 200, 96, .06, .6); }, { v: 3 });
 ef('tab_nuga', .24, -22, r => { r.myra({ l: 'hp', f: 2800, k: .007, d: .02, g: .8 }); myts(r, 0, 290, 150, .04, .9); r.myra({ t: .075, d: .09, f: [[0, 620], [.09, 1900]], q: 2.4, g: .75, e: [[0, 0], [.06, 1], [.09, 0]] }); }, { v: 3 });
@@ -1488,7 +1492,7 @@ const looMuusika = m => {
 
 /* ==================== 11. SÜNDMUSED ==================== */
 /* Relv: [hoog, millal hoog kõige kiirem on s, tabamus, lask] */
-const RELV = { koot: ['lyok_koot', .17, 'tab_koot'], vikat: ['lyok_vikat', .21, 'tab_vikat'], kirves: ['lyok_kirves', .18, 'tab_kirves'], mook: ['lyok_mook', .15, 'tab_mook'], nuga: ['lyok_nuga', .07, 'tab_nuga'], sirp: ['lyok_sirp', .13, 'tab_sirp'], kasi: ['lyok_kasi', .09, 'tab_kasi'], vibu: ['pinge_vibu', .34, 'tab_nool', 'lask_vibu'], amb: ['kukk', .07, 'tab_polt', 'lask_amb'], pyss: ['kukk', .07, 'tab_kuul', 'lask_pyss'], sau: ['', 0, 'tab_hing', 'lask_sau'] };
+const RELV = { koot: ['lyok_koot', .17, 'tab_koot'], vikat: ['lyok_vikat', .21, 'tab_vikat'], oda: ['lyok_oda', .13, 'tab_oda'], kirves: ['lyok_kirves', .18, 'tab_kirves'], nui: ['lyok_nui', .18, 'tab_nui'], mook: ['lyok_mook', .15, 'tab_mook'], nuga: ['lyok_nuga', .07, 'tab_nuga'], sirp: ['lyok_sirp', .13, 'tab_sirp'], kasi: ['lyok_kasi', .09, 'tab_kasi'], vibu: ['pinge_vibu', .34, 'tab_nool', 'lask_vibu'], amb: ['kukk', .07, 'tab_polt', 'lask_amb'], pyss: ['kukk', .07, 'tab_kuul', 'lask_pyss'], sau: ['', 0, 'tab_hing', 'lask_sau'] };
 /* Millest vastane on (muu: liigi järgi) */
 const MATER = { kondine: 'luu', laskur: 'luu', kannukoll: 'puu', suurtamm: 'puu', raudkratt: 'raud', rauauss: 'raud', tuhaparun: 'raud', soekoll: 'kivi', sulevaht: 'kivi', kild: 'klaas', peegelneid: 'klaas', mudakoll: 'muda', uppunu: 'muda', virvatuli: 'vaim', luupainaja: 'vaim', tuulispask: 'vaim', vari: 'vaim', vanapaike: 'raud', koolnu: 'liha', loom: 'liha', olend: 'liha', raud: 'raud', nimetu: 'vaim' };
 const ASJAMATER = { tynn: 'puu', kast: 'puu', korv: 'puu', kirst: 'puu', kotid: 'muda', urnid: 'savi', nimetahvel: 'raud', haud: 'muda', vaik: 'klaas', lohkeaine: 'puu', puusark: 'puu' };
@@ -1536,7 +1540,7 @@ const alusnimi = p => String(p || '').replace(/\d+$/, '').replace(/_[xy]$/, '');
 /* Sündmused, millele teadlikult ise häält ei anta (heli teeb liides või mõni teine sündmus) */
 const VAIKSED = { peatus: 1, teekivi: 1, malestus: 1, yl: 1, koht: 1, utlus: 1, opetus: 1, objektiSeis: 1, uus: 1, valmis: 1, etapp: 1, nimi: 1 };
 /* Efektid (fx), mille heli tuleb mujalt või mida ei ole vaja kuulda */
-const VAIKSED_FX = { sade: 1, veri: 1, suits: 1, tolm: 1, hing: 1, sammas: 1, ring: 1, koonus: 1, riba: 1, kilp: 1, jalg: 1, udu: 1, plekk: 1, raputus: 1, valge: 1, stopp: 1 };
+const VAIKSED_FX = { sade: 1, veri: 1, suits: 1, tolm: 1, hing: 1, sammas: 1, ring: 1, koonus: 1, riba: 1, kilp: 1, jalg: 1, udu: 1, plekk: 1, raputus: 1, valge: 1, stopp: 1, torge: 1 };      // torge: oda hoog kõlab relva helina (RELV.oda)
 
 const looSyndmused = (m, Z, X) => {
   const mangi = m.mangi, rnd = Math.random; let tabatud = 0, oieA = 0, viimLoits = '', loitsA = -9, viljaNr = 0, kukub = [], kirstust = 0;

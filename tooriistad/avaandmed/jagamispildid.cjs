@@ -37,7 +37,7 @@ const L = {
   oo: ['Leia lähim koht, kus näeb Linnuteed', 'Find the nearest place to see the Milky Way'],
   aike: ['Vaata, kuidas äike üle Eesti liikus', 'See how a storm moved across Estonia'],
   synnipaev: ['Sama kuupäev igal aastal alates 1991', 'The same day, every year since 1991'],
-  meri: ['Tõsta merd ja vaata, millal jõuab vesi koduni', 'See when the water reaches your home'],
+  meri: ['Mõõdetud vesi, tormid ja kaart su koduni', 'Measured water, storms and a map'],
   matk: ['Matkarajad, laudteed, onnid ja lõkkekohad', 'Trails, boardwalks, cabins and campfire sites'],
   laevad: ['Laevad Eesti ümber praegu', 'Ships around Estonia right now'],
   linnud: ['Kaart näitab, millal kes Eestisse jõuab', 'The map shows when each bird reaches Estonia'],
@@ -55,6 +55,43 @@ const L = {
   joulud: ['Lumi 24. detsembril alates aastast 1991', 'Snow on 24 December since 1991'],
   kohanimed: ['Kõik Eesti külad ja nende nimede lõpud', 'Estonian villages by the ending of their name'],
   oopaev: ['Bussid, rongid ja laevad ühel tööpäeval', 'Buses, trains and ferries on one working day'],
+  emo: ['Haiglad ja kaugus sinu kodust', 'Hospitals and how far they are from your home'],
+  veri: ['Verekeskuse varu veregruppide kaupa', 'The blood centre’s stock by blood group'],
+  gripp: ['Vaktsineeritud igas maakonnas ja vanuses', 'Vaccinated people by county and age'],
+  soeluuring: ['Vali sünniaasta ja vaata järele', 'Pick your year of birth and check'],
+  eluiga: ['Vali oma vanus ja vaata keskmist', 'Pick your age and see the average'],
+  synnitus: ['Sünnitushaiglad alates aastast 1992', 'Maternity hospitals since 1992'],
+  synnikaal: ['Vastsündinute kaal alates aastast 1992', 'Birth weight in Estonia since 1992'],
+  vigastused: ['Kukkumised, põletused ja teised õnnetused', 'Falls, burns and other accidents'],
+  ravimid: ['Milliseid ravimeid kõige rohkem võetakse', 'The medicines people use the most'],
+  apteegid: ['Kirjuta aadress ja näed lähimaid apteeke', 'Type an address to see the nearest pharmacies'], ohk: ['Osakesed õhus praegu, kaheksas kohas', 'Particles in the air right now in eight places'],
+  tolm: ['Lepp, kask, kõrrelised ja puju päeva kaupa', 'Alder, birch, grasses and mugwort day by day'], helkur: ['Sada inimest pimedal teel, 1990 kuni tänaseni', 'A hundred people on a dark road, from 1990 to today'],
+  suits: ['Mehed ja naised alates 1990. aastast', 'Men and women since 1990'], uni: ['11-, 13- ja 15-aastased koolipäeval', 'Pupils aged 11, 13 and 15 on school days'],
+  opid: ['Vaata keha pealt, mida kõige rohkem opereeritakse', 'See on the body what is operated on the most'], arstid: ['Arstid, õed, ämmaemandad ja hooldajad', 'Doctors, nurses, midwives and carers'],
+  nakkus: ['Haigestunud Eestis igal aastal alates 2000', 'Cases in Estonia every year since 2000'], emad: ['Emade vanus 1992. aastast tänaseni', 'The age of mothers from 1992 to today'],
+  puugid: ['Borrelioos ja entsefaliit maakondades', 'Lyme disease and encephalitis by county'],
+  vaktsiin: ['Haiged Eestis enne vaktsiini ja nüüd', 'Cases in Estonia before the vaccine and now'],
+  imikud: ['Tuhat last igal aastal alates 1924', 'A thousand children, every year since 1924'],
+  lastevahk: ['Sada last viis aastat hiljem', 'A hundred children, five years later'],
+  lahjendus: ['Kolmkümmend klaasi, kümme grammi suhkrut', 'Thirty glasses, ten grams of sugar'],
+  autism: ['Kolm suurt uuringut seost ei leidnud', 'Three large studies found no link'],
+  hinnad: ['Hinnad Eestis alates 1998. aastast', 'Prices in Estonia since 1998'],
+  riigiraha: ['Kümme purki, sada münti', 'Ten jars, a hundred coins'],
+  ametid: ['Üks münt on üks euro tunnis', 'One coin is one euro an hour'],
+  kodulaen: ['Kuumakse eri aegade intressiga', 'Monthly payment at past interest rates'],
+  kytus: ['50 liitrit bensiini või diislikütust', '50 litres of petrol or diesel'],
+  maksud: ['Eesti ettevõtted planeetidena', 'Estonian companies as planets'],
+  onnetused: ['Vaata, mis on juhtunud sinu kodu lähedal', 'See what has happened near your home'],
+  autod: ['Vaata saja auto pilti iga aasta kohta', 'A hundred cars for every year'],
+  maanteed: ['Vaata, mis kell liigub kõige rohkem autosid', 'See when most cars are on the move'],
+  kiirus: ['Sada autot ja nende kiirus igal kellaajal', 'A hundred cars and their speed at every hour'],
+  lennud: ['Vaata kaardil iga kuu lennureisijaid', 'See each month’s passengers on the map'],
+  tahed: ['Tähtkujud, planeedid ja Kuu Eesti taevas', 'Constellations, planets and the Moon'],
+  triibud: ['Iga triip on üks aasta, alates 1828', 'Each stripe is one year, since 1828'],
+  ookylm: ['Millal on kevade viimane öökülm?', 'When is the last frost of spring?'],
+  tuul: ['Eesti tuuled kuu ja koha kaupa', 'Winds in Estonia by month and place'],
+  jarved: ['Eesti sügavaimad ja tuntuimad järved', 'The deepest and best-known lakes'],
+  mets: ['Sada puud ja sada protsenti metsast', 'A hundred trees for the whole forest'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {
@@ -62,18 +99,24 @@ const rahvastik = kast => {
   const varv = v => { const u = Math.min(.9999, R.indexOf(v) / (R.length - 1)) * 5, i = Math.floor(u); return `rgb(${C[i].map((a, k) => Math.round(a + (C[i + 1][k] - a) * (u - i)))})`; }, joon = q => q.map(r => { let x = 0, y = 0, s = ''; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; s += (i ? 'L' : 'M') + x + ' ' + (2700 - y); } return s + 'z'; }).join('');
   return `<svg viewBox="${kast ? '-670 150 4925 2586' : '-3150 -840 7230 3796'}" width="1200" height="630"><rect x="-4000" y="-2000" width="9000" height="9000" fill="#232356"/><g transform="translate(0 34)" fill="#10143a">${d.ov.map(n => `<path d="${joon(p.k[n])}"/>`).join('')}</g><g stroke="#1b2256" stroke-width="7">${d.ov.map((n, i) => `<path d="${joon(p.k[n])}" fill="${varv(H[i])}"/>`).join('')}</g><path d="${joon(p.harju)}" fill="none" stroke="#ff9a5c" stroke-width="26" stroke-linejoin="round"/></svg>`;
 };
-// Kaardi vaade: keskpunkt [pikkus, laius] ja suum. Keskpunkt satub pildi parempoolse osa keskele. koht: 1 = lehel on valitud avalik näidisaadress või [x, y], siit: täpsem aadress, p ja s: kalle ja pööre, eel: mida teha enne pildistamist, foto: pildista avatud fotot, joon: võrdluse joone koht, svg: kaart joonistatakse siin
+// Kaardi vaade: keskpunkt [pikkus, laius] ja suum. Keskpunkt satub pildi parempoolse osa keskele. koht: 1 = lehel on valitud avalik näidisaadress või [x, y], siit: täpsem aadress, p ja s: kalle ja pööre, eel: mida teha enne pildistamist, foto: pildista avatud fotot, joon: võrdluse joone koht, svg: kaart joonistatakse siin, lava: joonis tuleb lehe enda lõuendilt (yhis/lava.js)
 const EESTI = [25.3, 58.75], O = 'OpenStreetMap', MRA = 'Maa- ja Ruumiamet, ' + O;
 const V = {
   muistne: { c: EESTI, z: 6.9 }, moisad: { c: EESTI, z: 6.9 }, parand: { c: EESTI, z: 6.9 }, raudteed: { c: EESTI, z: 7 }, vabadussoda: { c: EESTI, z: 6.9 },
   vrakid: { c: [23.9, 59.1], z: 7.2 }, tuletornid: { c: [23.6, 58.85], z: 7 }, varinad: { c: [24.4, 58.8], z: 6.7 }, saared: { c: [22.8, 58.55], z: 8 }, suplus: { c: [25.2, 58.8], z: 7.1 }, vesi: { c: EESTI, z: 7.1 }, laadimine: { c: [24.64, 59.41], z: 10.2 },
   loomad: { c: [25.2, 58.9], z: 7, a: O + ', GBIF' }, linnud: { c: [25.2, 58.9], z: 7, a: O + ', GBIF' }, maasees: { c: EESTI, z: 7, a: 'Keskkonnaagentuur, ' + O }, tulevik: { c: [24.752, 59.43], z: 13, siit: 'tulevik/#Tallinn|542900|6587500', a: MRA }, matk: { c: [25.8, 59.5], z: 9.4, a: 'RMK, ' + O },
-  meri: { c: [23.4, 58.9], z: 7.4 }, aike: { c: [24.87, 58.62], z: 6.95, siit: 'aike/#|||2019-06-13', a: 'Soome Ilmateenistus, ' + O }, laevad: { c: [24.6, 59.65], z: 8, a: 'Fintraffic, ' + O }, kosmos: { c: [24.6, 58.8], z: 7, a: 'NASA, ' + O }, oo: { c: [23.85, 59.1], z: 7.2, a: 'NASA, ' + O },
+  meri: { c: [23.4, 58.9], z: 7.4, siit: 'meri/#|||0', a: 'Mapterhorn, EMODnet, ' + O }, aike: { c: [24.87, 58.62], z: 6.95, siit: 'aike/#|||2019-06-13', a: 'Soome Ilmateenistus, ' + O }, laevad: { c: [24.6, 59.65], z: 8, a: 'Fintraffic, ' + O }, kosmos: { c: [24.6, 58.8], z: 7, a: 'NASA, ' + O }, oo: { c: [23.85, 59.1], z: 7.2, a: 'NASA, ' + O },
   kula: { c: [25.88, 59.585], z: 11, siit: 'kula/#Käsmu|608900|6608400' }, kodu: { c: [26.6885, 58.3642], z: 13.9, koht: 1 }, koolitee: { c: [26.6935, 58.3638], z: 14.05, koht: 1 }, majad: { c: [26.7235, 58.3798], z: 14.9, p: 48, s: 8, koht: 1, a: MRA }, fotod: { c: [26.728, 58.379], z: 14.8, siit: 'fotod/#Tartu|659300|6474000', foto: 1948, a: MRA }, vanad: { c: [26.722, 58.378], z: 15, koht: 1, a: MRA },
   paike: { c: [26.7215, 58.38095], z: 16.95, siit: 'paike/#Tartu|659184|6474417|2027-06-21|1080', a: MRA }, vaade: { c: [26.75, 57.95], z: 8.6, siit: 'vaade/#Suur Munamägi|682100|6401500', a: 'Mapterhorn, ' + O },
   maapind: { c: [22.6693, 58.3727], z: 16.9, joon: 905, eel: () => { document.head.append(Object.assign(document.createElement('style'), { textContent: ':root { --x: 905px !important }' })); }, a: MRA },
   vihmapiisk: { c: EESTI, z: 7.1, a: 'Keskkonnaagentuur, ' + O }, kohanimed: { c: EESTI, z: 7, a: MRA }, bussiga: { c: [26.45, 58.5], z: 8.1, a: 'Ühistranspordi register, ' + O }, oopaev: { c: EESTI, z: 7.1, eel: () => { riba.peata(); riba.sea(460); }, a: 'Ühistranspordi register, ' + O }, joulud: { c: EESTI, z: 7, eel: () => riba.sea(2010), a: 'Keskkonnaagentuur, ' + O },
   rahvastik: { svg: rahvastik },
+  emo: { c: [26.62, 58.12], z: 9, siit: 'emo/#Otepää|646885|6437793', a: 'Mapterhorn, ' + O }, synnitus: { c: EESTI, z: 7, a: 'Mapterhorn, ' + O }, gripp: { c: EESTI, z: 7, a: MRA }, puugid: { c: EESTI, z: 7, a: MRA },
+  veri: { lava: 1 }, soeluuring: { lava: 1 }, eluiga: { lava: 1 }, synnikaal: { lava: 1 }, vigastused: { lava: 1 }, ravimid: { lava: 1 },
+  apteegid: { c: [25.83, 59.56], z: 9.8, siit: 'apteegid/#Käsmu|608221|6608903', a: 'Mapterhorn, ' + O }, ohk: { lava: 1 }, tolm: { lava: 1 }, helkur: { lava: 1 }, suits: { lava: 1 }, uni: { lava: 1 }, opid: { lava: 1 }, arstid: { lava: 1 }, nakkus: { lava: 1 }, emad: { lava: 1 },
+  vaktsiin: { lava: 1 }, imikud: { lava: 1 }, lastevahk: { lava: 1 }, lahjendus: { lava: 1 }, autism: { lava: 1 }, hinnad: { lava: 1 }, riigiraha: { lava: 1 }, ametid: { lava: 1 }, kodulaen: { lava: 1 }, kytus: { lava: 1 }, maksud: { lava: 1 },
+  onnetused: { c: [25.1, 58.95], z: 6.9, a: 'Transpordiamet, ' + O }, autod: { lava: 1 }, maanteed: { c: [25.1, 59], z: 6.9, a: 'Transpordiamet, ' + O }, kiirus: { lava: 1 }, lennud: { lava: 1 },
+  tahed: { lava: 1 }, triibud: { lava: 1 }, ookylm: { lava: 1 }, tuul: { lava: 1 }, jarved: { lava: 1 }, mets: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {
@@ -83,15 +126,21 @@ const J = {
 const LAIUS = { px: 1200, py: 630, ruum: { left: 0, top: 0, right: 0, bottom: 330 } }, LAI = { kodu: { c: [26.727, 58.3778], z: 14.9, koht: [659300, 6474000] }, tulevik: { c: [24.752, 59.4245], z: 12.9 }, muistne: { c: [25.3, 59], z: 6.9 }, laadimine: { c: [24.74, 59.42], z: 10.3 }, meri: { c: [23.1, 58.75], z: 7.4 }, kosmos: { c: [24.9, 58.9], z: 6.9 } };
 const LJ = { virmalised: [1900, -420, 0], synnipaev: [1200, 0, -20], vanapilt: [1200, 0, 0], elekter: [1200, 0, -40] }; // virmaliste kasti rebase paneb peale stiil.css, nii istub ta alati teksti kohal ja jalad ei kao värvi alla
 // Esilehe kitsas kast: sama kaart püsti, tähtis koht ülal ja tekst all. Siin on ainult see, mis erineb jagamispildist
-const KITSAS = { px: 640, py: 680, all: 250 }, K = { maapind: { z: 16.4, joon: 320, eel: () => { document.head.append(Object.assign(document.createElement('style'), { textContent: ':root { --x: 320px !important }' })); } }, koolitee: { z: 13.9 }, majad: { z: 14.7 }, oo: { c: [24.6, 59.2], z: 7.2 }, laevad: { c: [24.75, 59.72], z: 7.8 }, vrakid: { c: [24.3, 59.35], z: 7 }, tuletornid: { c: [23.4, 58.75], z: 6.8 }, varinad: { c: [24.2, 58.95], z: 6.7 }, matk: { z: 9.1 }, saared: { z: 7.7 }, vaade: { c: [26.95, 57.85] } };
-const lai = new Set([...loe(A + 'index.html').matchAll(/<a href="\w+\/" class="(\w+) lai"/g)].map(m => m[1])), pealkirjad = f => Object.fromEntries([...loe(f).matchAll(/<a href="(\w+)\/(?:en\.html)?"(?:(?!<\/a>)[\s\S])*?<h3>(.*?)<\/h3>/g)].map(m => [m[1], m[2]]));
+const KITSAS = { px: 640, py: 680, all: 250, lava: 330 }, K = { maapind: { z: 16.4, joon: 320, eel: () => { document.head.append(Object.assign(document.createElement('style'), { textContent: ':root { --x: 320px !important }' })); } }, koolitee: { z: 13.9 }, majad: { z: 14.7 }, oo: { c: [24.6, 59.2], z: 7.2 }, laevad: { c: [24.75, 59.72], z: 7.8 }, vrakid: { c: [24.3, 59.35], z: 7 }, tuletornid: { c: [23.4, 58.75], z: 6.8 }, varinad: { c: [24.2, 58.95], z: 6.7 }, matk: { z: 9.1 }, saared: { z: 7.7 }, vaade: { c: [26.95, 57.85] }, emo: { siit: '', c: [25.1, 58.85], z: 6.8 }, synnitus: { c: [25.1, 58.85], z: 6.8 } };
+const lai = new Set('kodu vanad vanapilt muistne kohanimed parand virmalised kosmos meri rahvastik'.split(' ')), pealkirjad = f => Object.fromEntries([...loe(f).matchAll(/<a href="(\w+)\/(?:en\.html)?"(?:(?!<\/a>)[\s\S])*?<h3>(.*?)<\/h3>/g)].map(m => [m[1], m[2]]));
 const KEELED = [['jagamine.jpg', pealkirjad(A + 'index.html')], ['jagamine.en.jpg', pealkirjad(A + 'en.html')]];
 
 /** Pildistab lehe päris kaardi ja sama vaate paljast aluskaardist, kus ei ole nimesid ega lehe enda kihte. */
 async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' või 'kitsas' esilehe kast
-  const kitsas = kast === 'kitsas', { c, z, p: kalle = 0, s: poore = 0, koht, siit, eel, foto, svg } = kitsas ? { ...V[k], z: V[k].z - .25, ...K[k] } : kast ? { ...V[k], ...LAI[k] } : V[k], ruum = kitsas ? { left: 0, top: 0, right: 0, bottom: KITSAS.all } : kast ? LAIUS.ruum : { left: 500, top: 0, right: 0, bottom: 0 }, x = await b.newContext({ viewport: kitsas ? { width: KITSAS.px, height: KITSAS.py } : { width: 1200, height: 630 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce' }), p = await x.newPage(), valmis = () => p.waitForFunction(() => window.KK?.loaded(), null, { timeout: 30000 }), klops = n => p.screenshot({ path: `${KAUST}/${n}${kast ? '-' + kast : ''}.png` });
+  const kitsas = kast === 'kitsas', { c, z, p: kalle = 0, s: poore = 0, koht, siit, eel, foto, svg, lava } = kitsas ? { ...V[k], z: V[k].z - .25, ...K[k] } : kast ? { ...V[k], ...LAI[k] } : V[k], ruum = kitsas ? { left: 0, top: 0, right: 0, bottom: KITSAS.all } : kast ? LAIUS.ruum : { left: 500, top: 0, right: 0, bottom: 0 }, x = await b.newContext({ viewport: kitsas ? { width: KITSAS.px, height: lava ? KITSAS.lava : KITSAS.py } : { width: 1200, height: 630 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce' }), p = await x.newPage(), valmis = () => p.waitForFunction(() => window.KK?.loaded(), null, { timeout: 30000 }), klops = n => p.screenshot({ path: `${KAUST}/${n}${kast ? '-' + kast : ''}.png` });
   if (svg) { await p.setContent('<style>body{margin:0}svg{display:block}</style>' + svg(kast)); await klops(k); return x.close(); }
   await x.addInitScript(koht => { localStorage.setItem('kaart-tuttav', '1'); localStorage.setItem('moot', '0'); if (koht) localStorage.setItem('koht', JSON.stringify({ x: koht[0] || 657296, y: koht[1] || 6472486, t: 'Nooruse tn 9, Tartu linn', nimi: 'Nooruse tn 9, Tartu linn', kov: 'Tartu linn', mk: 'Tartu maakond' })); }, koht || false);
+  if (lava) { // peidetud paneel jätab joonisele sama vaba osa, mis pildil: jagamispildil parem pool, kastis kogu pind
+    // verevaru muutub iga tund: pildil on kõik tilgad ühepalju täis
+    await p.route(/andmed\/veri\.json/, async r => { const v = await r.fetch(), d = await v.json(); d.read = d.read.map(q => [q[0], 4, 0]); r.fulfill({ response: v, json: d }); });
+    for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart) { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : '590px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
+    await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
+  }
   await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });
   await p.goto(u + 'eestiavaandmed/' + (siit || k + '/')); await valmis(); await p.waitForTimeout(koht || siit ? 3500 : 1800);
   if (foto) { // sama koht vana aerofoto pealt
@@ -125,14 +174,14 @@ async function mahuta() {
   const valik = process.argv.slice(2).filter(x => x[0] !== '-'), uued = process.argv.includes('--uued'), T = Object.keys(L).filter(k => !valik.length || valik.includes(k)); fs.mkdirSync(KAUST, { recursive: true });
   const s = http.createServer((q, r) => { const a = decodeURIComponent(q.url.split('?')[0]), f = a.startsWith('/@/') ? path.join(KAUST, a.slice(3)) : path.join(R, a.endsWith('/') ? a + 'index.html' : a); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': LIIK[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
   await new Promise(ok => s.listen(0, ok)); const u = `http://localhost:${s.address().port}/`, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), koik = (R, n, f) => Promise.all(Array.from({ length: n }, async () => { for (let k; (k = R.shift());) await f(k); }));
-  const puudu = k => V[k] && (uued || !fs.existsSync(`${KAUST}/${k}${V[k].svg ? '' : '-alus'}.png`)), P = T.filter(puudu); if (T.some(k => J[k] || V[k].svg) && !P.includes('moisad') && !fs.existsSync(KAUST + '/moisad-alus.png')) P.push('moisad'); // kaardita lehtede taga on sama Eesti kaart
+  const puudu = k => V[k] && (uued || !fs.existsSync(`${KAUST}/${k}${V[k].svg || V[k].lava ? '' : '-alus'}.png`)), P = T.filter(puudu); if (T.some(k => J[k] || V[k].svg) && !P.includes('moisad') && !fs.existsSync(KAUST + '/moisad-alus.png')) P.push('moisad'); // kaardita lehtede taga on sama Eesti kaart
   await koik(P, 4, k => pildista(b, u, k));
   const rebane = `<i class="kyngas"></i><img class="reb" src="${u}eestiavaandmed/yhis/rebane.webp">`; // virmaliste jagamispilt: sama rebane mis avaandmete esilehel
   if (process.argv.includes('--kastid')) {
     const kuju = k => lai.has(k) ? 'lai' : 'kitsas'; await koik(T.filter(k => V[k] && (uued || !fs.existsSync(`${KAUST}/${k}-${kuju(k)}.png`))), 4, k => pildista(b, u, k, kuju(k)));
     const p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto(u + 'privaatsus/');
     for (const k of T) { // kaardita kitsa kasti pilt on joonis pilt.svg ise
-      if (!V[k] && !lai.has(k)) continue; const kitsas = !lai.has(k), [w, h] = kitsas ? [KITSAS.px, KITSAS.py] : [LAIUS.px, LAIUS.py], [jw, x, y] = LJ[k] || [], joon = K[k]?.joon;
+      if (!V[k] && !lai.has(k)) continue; const kitsas = !lai.has(k), [w, h] = kitsas ? [KITSAS.px, V[k].lava ? KITSAS.lava : KITSAS.py] : [LAIUS.px, LAIUS.py], [jw, x, y] = LJ[k] || [], joon = K[k]?.joon;
       await p.setViewportSize({ width: w, height: h }); await p.setContent(`<style>*{margin:0}body{width:${w}px;height:${h}px;overflow:hidden;position:relative}.i{position:absolute;inset:0;width:100%;height:100%}.d{position:absolute}${JOONESTIIL}</style>${V[k] ? `<img class="i" src="${u}@/${k}-${kuju(k)}.png">` : `<img class="d" src="${u}eestiavaandmed/${k}/pilt.svg" style="width:${jw}px;left:${x}px;top:${y}px">`}${joon ? `<div class="j" style="left:${joon}px;--k:${kitsas ? 50 : 78}%"></div>` : ''}`);
       await p.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
       const png = (await p.screenshot()).toString('base64'); fs.writeFileSync(`${process.env.VALJA ? process.env.VALJA + '/' + k + '-' : A + k + '/'}pilt.webp`, Buffer.from(await p.evaluate(async a => { const i = new Image(); i.src = 'data:image/png;base64,' + a; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }); c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', .8).split(',')[1]; }, png), 'base64'));
@@ -146,8 +195,8 @@ async function mahuta() {
       await p.setContent(`<!doctype html><meta charset="utf-8"><style>@font-face{font-family:B;src:url(${u}font/bricolage.woff2);font-weight:200 800}*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:B;color:${hele ? '#1d1604' : '#f6f7ff'};background:${v}}.i{position:absolute;left:0;top:0;width:1200px;height:630px}
 .k{mask-image:linear-gradient(90deg,#000 42%,rgba(0,0,0,.92) 48%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.1) 62%,transparent 66%)}.k::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,${v},transparent 56%);opacity:.5}.d{position:absolute;mask:linear-gradient(90deg,transparent var(--a),#000 calc(var(--a) + 270px)),linear-gradient(transparent,#000 var(--u));mask-composite:intersect}
 .kyngas{position:absolute;right:-190px;bottom:-330px;width:820px;height:440px;border-radius:50%;background:linear-gradient(#2f8f73,#0f4a42 45%)}.reb{position:absolute;height:400px;right:64px;bottom:62px}.m{position:absolute;left:60px;top:48px;display:flex;align-items:center;gap:13px;font-size:36px;line-height:1.2;font-weight:800;letter-spacing:-.035em}.m img{width:50px;height:50px}.m i{font-style:normal;color:${hele ? '#8a3503' : '#ffc59a'}}.t{position:absolute;left:60px;top:112px;bottom:36px;width:570px;display:flex;flex-direction:column;justify-content:center}h1{width:570px;line-height:.99;letter-spacing:-.045em;font-weight:800;text-wrap:balance}p{margin-top:22px;width:470px;font-size:32px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance;opacity:.94}${JOONESTIIL}.o{position:absolute;right:16px;bottom:14px;font-size:15px;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.84);color:#17181a}</style>
-${kaart ? `<img class="i" src="${u}@/${k}.png">` : ''}<div class="i ${kaart ? 'k' : ''}"><canvas id="varv" class="i"></canvas></div>${kaart ? '' : `<img class="d" src="${u}eestiavaandmed/${k}/pilt.svg" style="width:${w}px;left:${x}px;top:${y}px;--a:${450 - x}px;--u:${Math.min(y, 60)}px">${k === 'virmalised' ? rebane : ''}`}${kaart?.joon ? `<div class="j" style="left:${kaart.joon}px"></div>` : ''}<div class="m"><img src="${u}favicon.svg"><span>rebane<i>.tech</i></span></div><div class="t"><h1>${H[k]}</h1><p>${L[k][n]}</p></div><div class="o">© ${kaart?.a || O}</div>`);
-      await p.evaluate(varvi, [`${u}@/${kaart && !kaart.svg ? k : 'moisad'}-alus.png`, v]); await p.evaluate(mahuta); await p.screenshot({ path: `${process.env.VALJA ? process.env.VALJA + '/' + k + '-' : A + k + '/'}${fail}`, type: 'jpeg', quality: 86 });
+${kaart ? `<img class="i" src="${u}@/${k}${kaart.lava && n ? '-en' : ''}.png">` : ''}${kaart?.lava ? `<div class="i" style="background:linear-gradient(90deg,${v} 34%,color-mix(in srgb,${v} 82%,transparent) 44%,transparent 62%)"></div>` : `<div class="i ${kaart ? 'k' : ''}"><canvas id="varv" class="i"></canvas></div>`}${kaart ? '' : `<img class="d" src="${u}eestiavaandmed/${k}/pilt.svg" style="width:${w}px;left:${x}px;top:${y}px;--a:${450 - x}px;--u:${Math.min(y, 60)}px">${k === 'virmalised' ? rebane : ''}`}${kaart?.joon ? `<div class="j" style="left:${kaart.joon}px"></div>` : ''}<div class="m"><img src="${u}favicon.svg"><span>rebane<i>.tech</i></span></div><div class="t"><h1>${H[k]}</h1><p>${L[k][n]}</p></div>${kaart?.lava ? '' : `<div class="o">© ${kaart?.a || O}</div>`}`);
+      if (kaart?.lava) await p.evaluate(() => Promise.all([...document.images].map(i => i.decode()))); else await p.evaluate(varvi, [`${u}@/${kaart && !kaart.svg ? k : 'moisad'}-alus.png`, v]); await p.evaluate(mahuta); await p.screenshot({ path: `${process.env.VALJA ? process.env.VALJA + '/' + k + '-' : A + k + '/'}${fail}`, type: 'jpeg', quality: 86 });
     }
     await p.close();
   });

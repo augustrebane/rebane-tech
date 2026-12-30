@@ -615,6 +615,63 @@ def joulud():
     kirjuta('joulud', L, f'{b}-12-24', aastad=[a, b])
 
 
+def tervishoid():
+    import tervishoid as T
+    T.statistika(VALJA)
+
+
+def toimib():
+    import toimib as T
+    T.statistika(VALJA)
+
+
+def raha():
+    import raha as T
+    T.koik(VALJA)
+
+
+def liiklus():
+    import liiklus as T
+    T.liiklus(VALJA)
+
+
+def loodus():
+    import loodusandmed as T
+    vead = []
+    for f in (T.jarved, T.mets, T.triibud, T.ookylm, T.tuul):
+        try:
+            f(VALJA)
+        except Exception as e:
+            vead.append(f'{f.__name__}: {type(e).__name__} {e}'); print('VIGA', vead[-1])
+    if vead:
+        raise RuntimeError('jäi vanaks: ' + '; '.join(vead))
+
+
+def meretase():
+    import loodusandmed as T
+    T.meretase(VALJA)
+
+
+def veri():
+    import tervishoid as T
+    T.veri(VALJA)
+
+
+def gripp():
+    import tervishoid as T
+    T.gripp(VALJA)
+
+
+def ohk():
+    import tervishoid as T
+    T.ohk(VALJA)
+
+
+def tolm():
+    import tervishoid as T
+    T.tolm(VALJA)
+
+
 # ---------- Haldusele: millal iga osa viimati õnnestus ----------
 def seisud(tulemus):
     tee = os.path.join(VALJA, 'seis.json')
@@ -627,8 +684,8 @@ def seisud(tulemus):
             R[nimi] = {**R.get(nimi, {}), 'viga': viga, 'proov': int(time.time())}
             continue
         R[nimi] = dict(aeg=int(time.time()), proov=int(time.time()))
-        fail = os.path.join(VALJA, {'vargus': 'vargused', 'hind': 'hinnad', 'tulevik': 'raie'}.get(nimi, nimi) + '.json')
-        kuni = os.path.exists(fail) and re.search(r'"kuni": ?"([^"]{4,10})"', open(fail, encoding='utf-8').read(400))
+        fail = os.path.join(VALJA, {'vargus': 'vargused', 'hind': 'hinnad', 'tulevik': 'raie', 'tervishoid': 'emo', 'toimib': 'vaktsiin', 'raha': 'tarbijahind', 'liiklus': 'maanteed', 'loodus': 'jarved'}.get(nimi, nimi) + '.json')
+        kuni = os.path.exists(fail) and re.search(r'"kuni": ?"([^"T]{4,10})["T]', open(fail, encoding='utf-8').read(400))
         if kuni:
             R[nimi]['kuni'] = kuni[1]
     json.dump(dict(aeg=int(time.time()), read=R), open(tee, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -657,9 +714,10 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud], [hanked, elekter, suplus, rannailm, aike]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid, toimib, raha, liiklus, loodus], [hanked, elekter, meretase, suplus, rannailm, aike, veri, gripp, ohk, tolm]
+    tund = [rannailm, veri, ohk]
     vead, tulemus = 0, {}
-    osad = kaes([rannailm], paev, nadal) if mis == 'aeg' else {'tund': [rannailm], 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]
+    osad = kaes(tund, paev, nadal) if mis == 'aeg' else {'tund': tund, 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]
     if os.environ.get('GITHUB_OUTPUT'):
         open(os.environ['GITHUB_OUTPUT'], 'a').write(f'osi={len(osad)}\n')
     if not osad:
@@ -675,13 +733,4 @@ if __name__ == '__main__':
             vead += mis not in ('tund', 'aeg')      # ajakava järgi uuendades teadet ei tule: haldus näitab viga ja järgmine katse tuleb ise
             print(f'VIGA {f.__name__}: {type(e).__name__}: {e}')
     seisud(tulemus)
-    try:      # paar arvu avalehele
-        D = lambda n: json.load(open(os.path.join(VALJA, n + '.json'), encoding='utf-8'))
-        b = collections.defaultdict(lambda: [0, 0])
-        for r in D('eksam')['read']:
-            b[r['b']][0] += r['ok']; b[r['b']][1] += r['n']
-        o = sorted((round(100 * x / n), k) for k, (x, n) in b.items() if n >= 300)
-        json.dump(dict(eksam=[*o[-1], *o[0]], vesi=len(D('vesi')['read']), hanked=len(D('hanked')['read']), suplus=len(D('suplus')['read']), laadimine=len(D('laadimine')['read'])), open(os.path.join(VALJA, 'kokku.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    except Exception as e:
-        print('kokkuvõte', e)
     sys.exit(1 if vead else 0)

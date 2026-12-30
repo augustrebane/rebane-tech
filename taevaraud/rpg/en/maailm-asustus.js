@@ -105,6 +105,7 @@ A.kambad = function (U, o) {
   const kaugus = q => H(q.x - this.algus.x, q.y - this.algus.y), mx = Math.max(1, ...valitud.map(kaugus));
   valitud.forEach((q, k) => {
     let t = q.liik ? (Array.isArray(q.liik) ? rnd.vali(q.liik) : q.liik) : rnd.kaal(L.map(z => [Math.max(.05, kaal[z[1]]) * (kaugus(q) / mx < .35 && z[2] ? .2 : 1), z[1]]));
+    if (k === valitud.length - 1 && !q.liik && !vaike && !this.olendid.some(z => z.t === L[0][1])) t = L[0][1];      // ala peamine koletis on alati olemas: ülesanne võib just teda siit otsima saata
     if (kaal[t] !== undefined) kaal[t] *= .55; const e = ej.indexOf(k); this.kamp(q, t, U, { eliit: e < 0 ? 0 : e === 0 && eliite > 1 ? 2 : 1, lisa: (this.o.raskus || 0) + (o.lisa || 0), esimene: q.esimene });
   });
   return valitud.length;

@@ -83,12 +83,12 @@ OSAD.lahing = {
     const nukk = siht.nukk; if (!nukk) { if (d.kaitseb) k *= d.kaitseb(this, siht, kes, kahju, info); for (const l of siht.lisa) if (l.kaitseb) k *= l.kaitseb(this, siht, kes, kahju, info); }
     if (siht.kaitstud > 0) k *= .5;
     // kaitse ja vastupanu
-    let n = 0, liik = 'raud', sv = -1; const C = Q.KOVER.C(kes && kes.tase ? kes.tase : this.tase), kv = Math.max(0, siht.kaitse * (1 - (siht.lahti ? siht.lahti.v : 0)));
-    for (const l in kahju) { let v = kahju[l]; if (!(v > 0)) continue; v *= k; if (l === 'raud') { if (info.dot !== 'veri') v *= 1 - kv / (kv + C); } else v *= 1 - (siht.vastu[l] || 0) / 100; if (v > sv) { sv = v; liik = l; } n += v; }
+    let n = 0, liik = 'raud', sv = -1, toor = 'raud', tv = -1; const C = Q.KOVER.C(kes && kes.tase ? kes.tase : this.tase), kv = Math.max(0, siht.kaitse * (1 - (siht.lahti ? siht.lahti.v : 0)));
+    for (const l in kahju) { let v = kahju[l]; if (!(v > 0)) continue; v *= k; if (v > tv) { tv = v; toor = l; } if (l === 'raud') { if (info.dot !== 'veri') v *= 1 - kv / (kv + C); } else v *= 1 - (siht.vastu[l] || 0) / 100; if (v > sv) { sv = v; liik = l; } n += v; }
     if (!(n > 0) || !isFinite(n)) return 0;
     if (siht.surematu && siht.elu - n < 1) n = Math.max(0, siht.elu - 1);
     const enne = siht.elu; siht.elu -= n; if (nukk) { this.koos.loin(siht, n, liik, krit, info); if (siht.elu < .5) siht.elu = .5; } siht.saiT = this.aeg; if (siht.kes === 'kuri' && !siht.arkvel) this.arata(siht, kes);
-    this.teata({ k: 'tabas', x: siht.x, y: siht.y, z: siht.z + 1.3 * siht.m, n, krit, liik, kes: kes ? kes.id : 0, siht: siht.id, minule: false, dot: info.dot ? 1 : 0, osk: info.osk || null });
+    this.teata({ k: 'tabas', x: siht.x, y: siht.y, z: siht.z + 1.3 * siht.m, n, krit, liik, toor, kes: kes ? kes.id : 0, siht: siht.id, minule: false, dot: info.dot ? 1 : 0, osk: info.osk || null });
     const pk = info.pk === undefined ? 1 : info.pk, inf = { n, liik, krit: krit ? 1 : 0, osk: info.osk || null, enne, kaugus: info.kaugus || 0, lask: info.lask || 0, dot: info.dot || 0, ala: info.ala || 0, lyok: info.lyok || 0 };
     if (otse) {
       if (kahju.kylm > 0 && oma && siht.elu > 0 && !(st.jaat > 0)) this.staatus(siht, 'aegl', 1.5, .2, kes);

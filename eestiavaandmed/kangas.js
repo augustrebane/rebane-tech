@@ -7,6 +7,7 @@ const Kudum = { koht() {} };
   const juhus = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   /* Enne aastat L.amet ja jaama lünkades on arv meie arvutus, seda näitab sõna „umbes" */
   const umbes = i => ALGUS + i < L.amet || !!jaam?.u.includes(ALGUS + i), kraad = i => (umbes(i) ? (en ? 'about ' : 'umbes ') : '') + (ILM[i] / 10).toFixed(1).replace('.', en ? '.' : ',') + ' °C';
+  const margil = k.insertAdjacentElement('afterend', Object.assign(document.createElement('div'), { className: 'kangasilt' })); margil.setAttribute('aria-hidden', true); let laius = 0; /* silt on rebasest eespool */
   const jutt = pea?.querySelector('.kangajutt'), lahim = k => k?.x && k?.y ? L.jaamad.reduce((a, b) => Math.hypot(a.x - k.x, a.y - k.y) <= Math.hypot(b.x - k.x, b.y - k.y) ? a : b) : null;
   const ilm = j => { jaam = j; ILM = j ? j.t : L.eesti; const n = ILM.slice(1961 - ALGUS, 1991 - ALGUS); KESK = n.reduce((a, b) => a + b, 0) / n.length; jutt.innerHTML = (en ? 'Average yearly temperature: ' : 'Iga triip on aasta keskmine temperatuur: ') + `<b>${j ? j.n : en ? 'Estonia' : 'Eesti'}</b>`; };
   /* Temperatuur värviks jaama aastate 1961–1990 keskmise järgi: 2 kraadi külmem on tumesinine, 3 kraadi soojem tumepunane */
@@ -14,6 +15,7 @@ const Kudum = { koht() {} };
   const varv = v => { const u = piir(0, .9999, (v - KESK + 20) / 50) * (TOONID.length - 1), i = Math.floor(u); return TOONID[i].map((q, n) => Math.round(q + (TOONID[i + 1][n] - q) * (u - i))); };
   const TAHT = ['..#.....#..', '.###...###.', '###.#.#.###', '.#.##.##.#.', '..#.#.#.#..', '.....#.....'], POHI = [43,58,122], HELE = [196,208,240], TUME = [30,41,95]; /* muster on rahulik sinine, värv jääb triipudele */
   let W, H, D, tel, R, rx, jalg, lai, kangas, vana = null, vahetus = 0, valik = null, kuni = 0, nahtav = true, tootab = false, eelmine = 0;
+  let mx = null, joud = 0, silt = 0, enne = 0, naps = null, sallY = null; /* valitud aasta märk libiseb sujuvalt: mx on märgi koht, joud 0–1 näitab, kas salli hoitakse, silt on sildi tõus, naps on näpu või kursori kõrgus */
   const MOOT = () => tel ? { rida: 3.8, ridu: 37, narmas: 14, all: W < 381 ? 81 : 67 } : { rida: 5.2, ridu: 31, narmas: 23, all: 88 };
   /* Kudum joonistatakse üks kord valmis, edasi ainult lainetab */
   const koo = () => {
@@ -38,7 +40,10 @@ const Kudum = { koht() {} };
   };
   const kuma = (x, y, r, v) => { c.save(); c.translate(x, y); c.scale(1, .1); const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${v},.6)`); g.addColorStop(1, `rgba(${v},0)`); c.fillStyle = g; c.fillRect(-r, -r, 2 * r, 2 * r); c.restore(); };
   const joonista = t => {
-    const all = MOOT().all, y0 = H - lai - all, A = tel ? 7 : 14, lame = x => Math.exp(-Math.pow((x - rx) / (R * .52), 4)), y = x => { const l = Math.sin(x / (tel ? 46 : 128) + t * .55) * A + Math.sin(x / (tel ? 21 : 57) - t * .4) * A * .35; return y0 + l * (1 - lame(x)) + (tel ? 4 : 8) * lame(x); };
+    const all = MOOT().all, y0 = H - lai - all, A = tel ? 7 : 14, lame = x => Math.exp(-Math.pow((x - rx) / (R * .52), 4)), y = x => { const l = Math.sin(x / (tel ? 46 : 128) + t * .55) * A + Math.sin(x / (tel ? 21 : 57) - t * .4) * A * .35, h = joud * Math.exp(-Math.pow((x - mx) / (tel ? 46 : 120), 2)); return y0 + (l * (1 - h * .8) - h * (tel ? 7 : 12)) * (1 - lame(x)) + (tel ? 4 : 8) * lame(x); };
+    /* Hoitud koht kerkib ja lainetab vähem, nagu tõstaks keegi salli kergelt üles */
+    if (valik !== null && t > kuni) { valik = null; naps = null; seis(); } const siht = ((valik ?? N - 1) + .5) / N * W, dt = Math.min(.1, Math.max(0, t - enne)), kiirus = q => vaikne.matches ? 1 : 1 - Math.exp(-dt / q); enne = t;
+    if (mx === null) mx = siht; mx += (siht - mx) * kiirus(valik === null ? .28 : .045); joud += ((valik === null ? 0 : 1) - joud) * kiirus(.13); sallY = y;
     c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
     const sl = tel ? 3 : Math.max(5, Math.ceil(W / 320)), ees = vana ? (t - vahetus) / 1.3 * W : W; if (ees >= W) vana = null; /* uus kudum tuleb vasakult */
     for (let x = 0; x < W; x += sl) { const u = y(x), v = piir(-.26, .26, (y(x + sl) - u) / sl * 1.1), w = Math.min(sl, W - x); c.drawImage(vana && x > ees ? vana : kangas, x * D, 0, w * D, kangas.height, x, u, w + .6, lai); c.fillStyle = v > 0 ? `rgba(8,10,45,${v})` : `rgba(255,255,255,${-v * .6})`; c.fillRect(x, u, w + .3, lai - MOOT().narmas); }
@@ -51,24 +56,35 @@ const Kudum = { koht() {} };
     kera(kx, kr, '#f0762f', '#ffb27a', 0); }
     kuma(rx + R * .02, y(rx) + 1, R * .52, '60,36,40');
     /* Valitud aasta */
-    if (valik !== null && t > kuni) { valik = null; seis(); } const i = valik ?? N - 1, lw = Math.max(W / N, 5), x = piir(1.5, W - lw - 1.5, i / N * W), m = MOOT(), yb = y(x + lw / 2) + 18 * m.rida, hh = (m.ridu - 20) * m.rida; c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(x, yb, lw, hh);
-    c.textAlign = 'left'; c.textBaseline = 'middle'; const f1 = '700 14px Bricolage, sans-serif', f2 = '800 17px Bricolage, sans-serif', t1 = String(ALGUS + i), t2 = kraad(i); c.font = f1; const w1 = c.measureText(t1).width; c.font = f2; const w = w1 + c.measureText(t2).width + 38, px = piir(8, W - w - (i === N - 1 ? lw + 8 : 8), x + lw / 2 - w / 2), py = yb + hh / 2 - 18;
-    c.fillStyle = 'rgba(16,22,58,.94)'; c.beginPath(); c.roundRect(px, py, w, 36, 18); c.fill(); c.strokeStyle = 'rgba(255,154,92,.65)'; c.lineWidth = 1; c.stroke(); c.font = f1; c.fillStyle = '#c3cdea'; c.fillText(t1, px + 15, py + 19); c.font = f2; c.fillStyle = '#fff'; c.fillText(t2, px + w1 + 23, py + 19); if (vana && ees < W) { c.fillStyle = '#ff9a5c'; c.beginPath(); c.arc(ees, y(ees) + 9 * m.rida, tel ? 4 : 6, 0, 7); c.fill(); }
-    c.font = '600 13px Bricolage, sans-serif'; c.fillStyle = '#c3cdea'; for (const q of [1940, 1960, 1980, 2000, LOPP]) { c.textAlign = q === ALGUS ? 'left' : q === LOPP ? 'right' : 'center'; c.fillText(q, q === ALGUS ? 14 : q === LOPP ? W - 14 : (q - ALGUS + .5) / N * W, H - all + (tel ? 21 : 27)); }
+    const m = MOOT(), i = piir(0, N - 1, Math.floor(mx / W * N)), samm = W / N, lw = Math.max(samm + 4, tel ? 13 : 16), x = piir(2, W - lw - 2, mx - lw / 2), yv = y(mx), yb = yv + 18 * m.rida - 5, hh = (m.ridu - 20) * m.rida + 10;
+    c.save(); c.shadowColor = `rgba(8,10,45,${.25 + .35 * joud})`; c.shadowBlur = 14; c.shadowOffsetY = 4; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x - 2, yb - 2, lw + 4, hh + 4, 7); c.fill(); c.restore();
+    c.save(); c.beginPath(); c.roundRect(x, yb, lw, hh, 5); c.clip(); c.drawImage(kangas, (i + .1) * samm * D, 18.2 * m.rida * D, samm * .8 * D, (m.ridu - 20.4) * m.rida * D, x, yb, lw, hh); c.restore();
+    /* Silt on triibu kohal; kui näpp või kursor on kõrgemal, tõuseb silt temast üle */
+    const alus = yb - 11; silt += ((naps === null ? 0 : piir(0, 18 * m.rida + 34, alus - naps[0] + naps[1])) - silt) * kiirus(.09);
+    if (margil.dataset.i !== i + ILM[i] + '') { margil.dataset.i = i + ILM[i] + ''; margil.innerHTML = `<span>${ALGUS + i}</span><b>${kraad(i)}</b><i></i>`; laius = margil.offsetWidth; }
+    const px = piir(8, W - laius - 8, mx - laius / 2); margil.style.transform = `translate(${px.toFixed(1)}px,${(alus - 36 - silt).toFixed(1)}px)`; margil.lastChild.style.left = piir(20, laius - 20, mx - px).toFixed(1) + 'px';
+    if (vana && ees < W) { c.fillStyle = '#ff9a5c'; c.beginPath(); c.arc(ees, y(ees) + 9 * m.rida, tel ? 4 : 6, 0, 7); c.fill(); }
+    c.textBaseline = 'middle'; c.font = '600 13px Bricolage, sans-serif'; c.fillStyle = '#c3cdea'; for (const q of [1940, 1960, 1980, 2000, LOPP]) { c.textAlign = q === ALGUS ? 'left' : q === LOPP ? 'right' : 'center'; c.fillText(q, q === ALGUS ? 14 : q === LOPP ? W - 14 : (q - ALGUS + .5) / N * W, H - all + (tel ? 21 : 27)); }
   };
   const seis = () => { const i = valik ?? N - 1; k.setAttribute('aria-valuenow', ALGUS + i); k.setAttribute('aria-valuetext', `${ALGUS + i}: ${kraad(i)}`); };
   const aeg = () => vaikne.matches ? 20 : performance.now() / 1000 + 20;
-  const kaader = p => { if (!nahtav || document.hidden) { tootab = false; return; } if (p - eelmine > 30) { eelmine = p; joonista(aeg()); } if (vaikne.matches) { tootab = false; return; } requestAnimationFrame(kaader); };
+  const kaader = p => { if (!nahtav || document.hidden) { tootab = false; return; } if (joud > .01 || p - eelmine > 30) { eelmine = p; joonista(aeg()); } if (vaikne.matches) { tootab = false; return; } requestAnimationFrame(kaader); };
   const kaivita = () => { if (!tootab && kangas) { tootab = true; eelmine = 0; requestAnimationFrame(kaader); } };
   const sea = () => {
     const w = k.clientWidth, h = k.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; const uus = w !== W || h !== H || d !== D; W = w; H = h; D = d; tel = W < 620;
-    if (uus) { R = reb.offsetHeight; rx = reb.offsetLeft + reb.offsetWidth / 2; k.width = W * D; k.height = H * D; vana = null; kangas = koo(); joonista(aeg()); } ristid(); kaivita();
+    if (uus) { R = reb.offsetHeight; rx = reb.offsetLeft + reb.offsetWidth / 2; k.width = W * D; k.height = H * D; vana = null; mx = null; margil.dataset.i = ''; kangas = koo(); joonista(aeg()); } ristid(); kaivita();
   };
-  const vali = i => { valik = piir(0, N - 1, i); kuni = vaikne.matches ? 1e9 : aeg() + 6; seis(); if (vaikne.matches) joonista(aeg()); };
-  const naita = e => vali(Math.floor((e.clientX - k.getBoundingClientRect().left) / W * N));
+  const vali = (i, aega = 6) => { valik = piir(0, N - 1, i); kuni = vaikne.matches ? 1e9 : aeg() + aega; seis(); if (vaikne.matches) joonista(aeg()); };
+  /* Hiir: piisab kursorist salli peal. Telefonis: puudutus või lohistamine, silt jääb pärast veel lugemiseks ette. Salli kohal olev taevas ei vali midagi */
+  let hoian = false; const lahti = aega => { hoian = false; naps = null; if (valik === null) return; if (vaikne.matches) { if (aega < 2) { valik = null; seis(); joonista(aeg()); } } else kuni = aeg() + aega; };
+  const naita = e => {
+    const b = k.getBoundingClientRect(), x = e.clientX - b.left, u = e.clientY - b.top, sees = sallY && u > sallY(piir(0, W, x)) - 8 && u < H - 30, hiir = e.pointerType === 'mouse'; k.style.cursor = sees ? 'ew-resize' : 'default';
+    if (e.type === 'pointerdown' && !hiir && sees) hoian = true; if (!sees && !hoian) { if (hiir && naps) lahti(1.2); return; }
+    naps = [u, hiir ? 16 : 40]; vali(Math.floor(x / W * N), 1e9);
+  };
   Kudum.koht = q => { const j = lahim(q); if (j === jaam) return; ilm(j); valik = null; seis(); if (!kangas) return; vana = vaikne.matches ? null : kangas; kangas = koo(); vahetus = aeg(); if (vaikne.matches) joonista(aeg()); else kaivita(); };
   ilm(typeof valitudKoht === 'function' ? lahim(valitudKoht()) : null); k.setAttribute('role', 'slider'); k.tabIndex = 0; k.setAttribute('aria-label', en ? 'Average temperature by year' : 'Keskmine temperatuur aastate kaupa'); k.setAttribute('aria-valuemin', ALGUS); k.setAttribute('aria-valuemax', LOPP); seis();
-  k.addEventListener('pointerdown', naita); k.addEventListener('pointermove', naita);
+  k.addEventListener('pointerdown', naita); k.addEventListener('pointermove', naita); for (const q of ['pointerup', 'pointercancel', 'pointerleave']) k.addEventListener(q, e => { if (e.pointerType !== 'mouse') lahti(q === 'pointercancel' ? .3 : 4); else if (q !== 'pointerup') lahti(1.2); });
   k.addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10, Home: -N, End: N }[e.key]; if (!n) return; e.preventDefault(); vali((valik ?? N - 1) + n); });
   new IntersectionObserver(e => { nahtav = e[0].isIntersecting; if (nahtav) kaivita(); }).observe(k); document.addEventListener('visibilitychange', kaivita); vaikne.addEventListener?.('change', kaivita);
   document.fonts.load('800 17px Bricolage').catch(() => 0).then(() => { sea(); new ResizeObserver(sea).observe(pea); });

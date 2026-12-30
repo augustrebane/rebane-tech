@@ -14,7 +14,7 @@ async function otsiKyla(q) {
   const hinne = k => k.l === n ? 0 : k.l.startsWith(n) ? 1 : lame(k.muu || '').startsWith(n) ? 2 : k.l.includes(n) ? 3 : sonad.every(s => k.koik.some(w => w.startsWith(s))) ? (k.l.startsWith(sonad[0]) ? 4 : 5) : 9;
   const L = D.map(k => [hinne(k) + (k.q.includes(o) ? 0 : .5), k]).filter(r => r[0] < 9).sort((p, r) => p[0] - r[0] || p[1].n.localeCompare(r[1].n, 'et')).slice(0, 12).map(([, k]) => rida(k));
   if (L.length) return L;
-  if (n.startsWith('tallinn')) return Object.assign([], { teade: 'Tallinn is not in this list.' });
+  if (/^(tallinn|kohtla-järve)/.test(n)) return Object.assign([], { teade: 'Tallinn and Kohtla-Järve are not in this list.' });
   const A = (await aadressid(q)).map(a => [a, kylaks(a)]).filter(r => r[1]);
   return A.filter((r, i) => A.findIndex(z => z[1] === r[1]) === i).map(([a, k]) => ({ ...rida(k), pikk: 'Address: ' + a.pikk }));
 }
@@ -48,7 +48,7 @@ function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, 
   const h = decodeURIComponent(location.hash.slice(1)).split('|'), algus = id.get(h[0]) || h[1] && D.find(k => k.q === norm(h[0]).replace(/ (kula|küla|alevik|alev|linn)$/, '') && k.ov[0] === h[1]);
   if (algus) vali(algus);
   meenuta(a => { const k = kylaks(a); return k ? void vali(k) : false; });
-  const siit = (lon, lat) => kaardilt(lon, lat, a => { const k = kylaks(a); k ? vali(k) : teade(a.kov === 'Tallinn' ? 'Tallinn is not in this list.' : 'There is no story of this name here.'); });
+  const siit = (lon, lat) => kaardilt(lon, lat, a => { const k = kylaks(a); k ? vali(k) : teade(/^(Tallinn|Kohtla-Järve)/.test(a.kov) ? 'Tallinn and Kohtla-Järve are not in this list.' : 'There is no story of this name here.'); });
   m = await avaKaart({ asukoht: siit });
   m.addSource('kulad', { type: 'geojson', cluster: true, clusterRadius: 60, clusterMaxZoom: 9, data: FC(D.map(k => punkt(k.x, k.y, { i: k.i, n: k.n }))) }); allikas(m, 'pyha', FC(PY.map(p => punkt(p[1], p[2], { t: p[0] || 'Unnamed sacred place' }))));
   m.addLayer({ id: 'pyha', type: 'circle', source: 'pyha', minzoom: 10, paint: { 'circle-radius': 6, 'circle-color': '#f2c14e', 'circle-stroke-color': '#17181a', 'circle-stroke-width': 1.5 } });

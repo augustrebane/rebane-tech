@@ -22,7 +22,7 @@ L.paevasaarel = K => { const M = R.maailm; return !!(K && K.edu && M && M.saar) 
 L.SKAALA.vsUnetu = [12, 38, 1];
 /* 7. peatüki valvaja Kustas: id „kustas“ on Loojasaarel juba Kubjas Kustase oma (viinaköök), seega on tema id teine. Saagi nimekiri leitakse ka liigi järgi (nimegaKoht, loot.js) */
 const KUSTAS = L.VALVAJA_KUSTAS = 'valvaja_kustas';
-const RELV = 'koot vikat kirves mook vibu amb pyss nuga sau sirp';
+const RELV = 'koot vikat oda kirves mook vibu amb pyss nuga sau sirp';
 lisa(L.kirjad, { unetutevastu: { j: 'against the sleepless', m: [['vsUnetu', 1]], l: RELV.split(' ').concat('latern', 'solg', 'sormus'), w: 5, al: 36, r: 'vs' } });
 
 /* ================= Baasid =================
@@ -31,7 +31,9 @@ lisa(L.kirjad, { unetutevastu: { j: 'against the sleepless', m: [['vsUnetu', 1]]
 lisa(L.baasid, {
   koot5: { n: 'Iron flail', liik: 'koot', al: 40, x: 1.17, imp: [['uim', 1.43]], lause: 'It turns the grain to flour right there in the barn.', pilt: 'üleni raudne koot: rautatud vars, lühike kett ja jäme kandiline raudvarb, servad viljapeksust siledad' },
   vikat5: { n: 'Long scythe', liik: 'vikat', al: 40, x: 1.17, imp: [['veri', 1.32], ['ala', .66]], lause: 'It reaches across the ditch. On the other side they thought it was not their turn yet.', pilt: 'väga pika sirge löega vikat, tera pikk ja kitsas nagu haugi selg' },
+  oda5: { n: 'Seal harpoon', liik: 'oda', al: 40, x: 1.17, imp: [['visa', 1.1], ['krit', .66]], lause: 'It went along on the ice. The seal always saw it before the man did.', pilt: 'hülgeraud: pikk hall vars, ühe kisaga terav raudots ja keerutatud köis' },
   kirves5: { n: 'Broadaxe', liik: 'kirves', al: 40, x: 1.17, imp: [['kritk', 1.38]], lause: 'It hews a log smooth. The axe does not ask which log.', pilt: 'väga laia sirge teraga piilukirves, lühike kõrvale painutatud vars, tera läikima ihutud' },
+  nui4: { n: 'Caulking mallet', liik: 'nui', al: 40, x: 1.17, muster: 1, imp: [['uim', 1.1], ['kaitse', .44]], lause: 'Tow was hammered into the cracks. The water found another place.', pilt: 'tõrvane lai puukurikas kahe raudvitsaga, paadipragude täis löömiseks' },
   mook5: { n: 'Watchman’s sword', liik: 'mook', al: 40, x: 1.17, imp: [['krit', 1.38]], lause: 'Worn by a man whose watch never ended.', pilt: 'tornivahi pikk sirge mõõk, lihtne sõõrikujuline kaitse, käepide higist tume, teral sada väikest sälku ühes reas' },
   kilp5: { n: 'Hull shield', liik: 'kilp', al: 40, x: 1.38, blokk: 23, imp: [['liik', -.3]], lause: 'A ship’s plank that floated home. The ship did not.', pilt: 'kõrge kilp kolmest tõrvatud laevaplangust, soolaviirud, rauast naelapead ja jupp pardarauda serval' },
   vibu5: { n: 'Storm bow', liik: 'vibu', al: 40, x: 1.17, imp: [['kiirus', 1], ['krit', .44]], lause: 'Taut even when there is no wind.', pilt: 'pikk hall ajupuust vibu, otsad tagasi paindes, nöör tõrvatud purjenöörist' },
@@ -41,6 +43,7 @@ lisa(L.baasid, {
   sau5: { n: 'Juniper staff', liik: 'sau', al: 40, x: 1.17, imp: [['loitsuk', 1], ['vagi', .55]], lause: 'It grew for a hundred years and bent for no one.', pilt: 'vana keerdus kadakatüvest sau, hall ja hõbedane, ülemises otsas elav roheline oks marjadega' },
   sirp4: { n: 'Seaweed sickle', liik: 'sirp', al: 40, x: 1.17, imp: [['eluI', .55]], lause: 'The sea is harvested too. It grows over faster than a field.', pilt: 'laia teraga sirp, soolast rohekas, käepideme ümber keeratud kuivanud adru' },
   raamat4: { n: 'Almanac', liik: 'raamat', al: 40, x: 1, imp: [['vagi', 1.21], ['loitsuk', .66]], lause: 'An old calendar. All the days are printed in advance.', pilt: 'väike paks tähtraamat, kaanel kuu ja päikese puulõige, lehtede vahel nöörist järjehoidjad' },
+  sarv4: { n: 'Fog horn', liik: 'sarv', al: 40, x: 1, muster: 1, imp: [['kaaslK', .99], ['kaaslE', .55]], lause: 'Blown in fog. Sometimes someone blows back.', pilt: 'sirge rohekaks tõmmanud udusarv metallvõrudega, köis küljes' },
   latern4: { n: 'Tower lantern', liik: 'latern', al: 40, x: 1, imp: [['valgus', 1.32], ['kaaslK', .66]], lause: 'It could be seen two leagues away. Someone must have seen it.', pilt: 'kuuekandiline vasest tornilatern läätsklaasidega, peal rõngas ja väike katus' },
   pea6: { n: 'Watchman’s helm', liik: 'pea', al: 42, x: 1.43, raskus: 3, imp: [['vahem', .55]], lause: 'Soft inside, for dozing on watch.', pilt: 'kõrge harjaga vahimehe raudkiiver, laiad põseraud, seest paistab lambanahkne vooder' },
   ryy8: { n: 'Sailcloth coat', liik: 'ryy', al: 40, x: .94, raskus: 1, imp: [['vagi', 1], ['loitsuk', .55]], lause: 'Sewn from a sail that was no longer needed.', pilt: 'pikk hele purjeriidest kuub, jämedad õmblused, õlal purje tugevdusrõngas' },

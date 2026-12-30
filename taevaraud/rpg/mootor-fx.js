@@ -599,6 +599,9 @@ function loo(api) {
       q.x = f.x; q.y = f.y; q.z = num(f.z, .95); q.r = r; q.suund = s; q.nurk = n; q.w = f.vastu ? -1 : 1; if (!api.naebKoht(f.x, f.y, viimS && viimS.me)) q.tug = .12; if (r > 1.2) valgus(f.x + Math.cos(s) * r * .6, f.y + Math.sin(s) * r * .6, 1, r * 1.5, c, .35, .22);
       if (hoog) for (let i = 0, m = hulk(10 + r * 3); i < m; i++) { const a = s + vah(-.5, .5) * n * .94, d = vah(.3, .3 + r * .35), v = (r - d) * vah(2.6, 4.2), k = vah(-.12, .12), z = vah(.1, 1.5), e = vah(.30, .62); osa(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, z, Math.cos(a + k) * v, Math.sin(a + k) * v, vah(-.2, .5), e, 0, 2.7, vah(.03, .05), .016, kor(c, .8, cA), .20, kor(c, .5, cB), L.tapp + VA, 0, 0, .045, 0, juh() * .12); if (i % 4 === 0) osa(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, .08, Math.cos(a) * v * .72, Math.sin(a) * v * .72, vah(.1, .5), vah(.5, .9), .3, 2.6, .12, vah(.32, .50), [c[0] * .42, c[1] * .42, c[2] * .42], .24, [c[0] * .36, c[1] * .36, c[2] * .36], 1 + ((juh() * 3) | 0) + VA, juh() * TAU, vah(-1, 1), 0, 0); }
     },
+    torge(f) {      // oda torge: kitsas hele joon jookseb käest otsani ja kustub käe poolt
+      const c = varv(f.varv, HELE), r = num(f.r, 3.5), s = num(f.suund, 0), q = lint(11, num(f.t, .26), c, 1); q.x = f.x; q.y = f.y; q.z = num(f.z, .98); q.r = r; q.suund = s; q.w = num(f.w, 1); if (!api.naebKoht(f.x, f.y, viimS && viimS.me)) q.tug = .12; valgus(f.x + Math.cos(s) * r * .75, f.y + Math.sin(s) * r * .75, 1, r, c, .3, .18);
+    },
     laine(f) {      // löögi laine on valgus, mis jookseb üle maa (valguslaine); maas liigub kaasas ainult see, mida ta kannab: tolm, leek, härm, säde või loor. valgus: 1 = ainult valgus, midagi kaasa ei lenda (pidulik hetk)
       const c = varv(f.varv, KULD), r = num(f.r, 2), t = num(f.t, .45), l = laad(f.varv, c), k = piira(r / 2.4, .55, 1.25), kest = Math.max(.44, t * 1.45); valguslaine(f.x, f.y, r * 1.04, c, (l === 1 ? 2.6 : 2.1) * k, kest).kiir = 1; if (f.valgus) return; maha(10, f.x, f.y, r * 1.08, r * 1.08, 0, kest, c, 1, piira(r / 3, .55, 1.2), l); if (r <= .8) return;
       const n = hulk(l ? 4 + r * 3 : 6 + r * 5), v = r * .80 * (l ? 2 : 2.4); for (let i = 0; i < n; i++) { const a = (i + juh() * .8) / n * TAU, C = Math.cos(a), S = Math.sin(a), x = f.x + C * r * .25, y = f.y + S * r * .25, h = vah(.75, 1.1) * v;
@@ -817,6 +820,14 @@ function loo(api) {
       if (esi && ln > 0) { kordus(); lv(X0, Y0, x0 - y0, 0, F * L2, 0, q.seeme, t, q.c, a); } esi = 0; lv(X0, Y0, x0 - y0, 0, F * L2, 0, q.seeme, t, q.c, a); lv(X1, Y1, x1 - y1 + .3, 0, F * L2, 1, q.seeme, t, q.c, a);
     }
   }
+  /* Oda torge: kaks poolt, terav serv keskel ja hajub külgedele; ots on kitsas, kõige laiem veidi enne otsa */
+  function torkeJoon(q) {
+    const TH = .08, e = 1 - (1 - piira(q.t / TH, 0, 1)) ** 2, KF = q.kestus - TH, n = 14, C = Math.cos(q.suund), S = Math.sin(q.suund), l0 = .55, l = l0 + (q.r - l0) * e; for (let h = -1; h <= 1; h += 2) {
+      let esi = 1; if (ln + n * 2 + 4 >= LF) return; for (let i = 0; i < n; i++) {
+        const f = i / (n - 1), d = l0 + (l - l0) * f, t = piira((q.t - TH * f) / KF + (1 - f) * .35, 0, 1), a = q.tug * Math.min(1, f * 2.2) * (1 - t * .3), w = h * .17 * q.w * Math.pow(Math.sin(Math.PI * piira(.12 + f * .88, 0, 1)), .7) * (.35 + .65 * f), x0 = q.x + C * d - S * w, y0 = q.y + S * d + C * w, x1 = q.x + C * d, y1 = q.y + S * d, Z = q.z * PZ, X0 = (x0 + y0) * PX, Y0 = (x0 - y0) * PY - Z;
+        if (esi && ln > 0) { kordus(); lv(X0, Y0, x0 - y0, 0, d, 0, q.seeme, t, q.c, a); } esi = 0; lv(X0, Y0, x0 - y0, 0, d, 0, q.seeme, t, q.c, a); lv((x1 + y1) * PX, (x1 - y1) * PY - Z, x1 - y1 + .3, 0, d, 1, q.seeme, t, q.c, a);
+      } }
+  }
   const kordus = () => { const e = (ln - 1) * 12; for (let j = 0; j < 12; j++) lf[ln * 12 + j] = lf[e + j]; ln++; };      // uus riba samasse jadasse: eelmise viimane tipp kaks korda
   /* Puhang: kaks õhukest kihti eri kõrgusel, jutid jooksevad lööjast eemale (šeideri liik 10) */
   function puhang(q, t) {
@@ -835,7 +846,7 @@ function loo(api) {
     tuleLaine();
     for (const q of lintV) {
       if (!q.on) continue; q.t += dt; if (q.t >= q.kestus) { q.on = 0; q.kild = 0; continue; } if (q.t < 0) continue; const t = q.t / q.kestus;
-      if (q.liik === 0) loogiKaar(q); else if (q.liik === 10) puhang(q, t);
+      if (q.liik === 0) loogiKaar(q); else if (q.liik === 11) torkeJoon(q); else if (q.liik === 10) puhang(q, t);
       else if (q.liik === 2) valguJoon(q, q.w, q.c, q.tug * (Math.exp(-q.t * 24) + .55 * Math.exp(-(((q.t - .085) / .022) ** 2)) + .40 * (1 - t)));      // esimene löök, nõrgem järellöök ja hajuv jälg
       else if (q.liik === 3) { const e = q.e = Math.min(1, q.t / .06) * piira((q.kestus - q.t) / .10, 0, 1), s = q.s, m = 1 - Math.exp(-dt * (Math.hypot(s[3] - s[0], s[4] - s[1]) > Math.hypot(q.x2 - q.x, q.y2 - q.y) + 1.5 ? 60 : 16)); q.x += (s[0] - q.x) * m; q.y += (s[1] - q.y) * m; q.z += (s[2] - q.z) * m; { const h = q.vn * (piira(q.t - q.vt - dt, 0, .13) + (dt > 1e-4 ? dt * (1 - m) / m : .06)), C = Math.cos(h), S = Math.sin(h), X = s[3] - s[0], Y = s[4] - s[1]; q.x2 += (s[0] + X * C - Y * S - q.x2) * m; q.y2 += (s[1] + X * S + Y * C - q.y2) * m; } q.z2 += (s[5] - q.z2) * m; const l0 = Math.hypot(q.x2 - q.x, q.y2 - q.y), k = q.ots = kiirePikkus(q.x, q.y, q.x2 - q.x, q.y2 - q.y, l0) / (l0 || 1), l = l0 * k, n = 6, X2 = sega(q.x, q.x2, k), Y2 = sega(q.y, q.y2, k), Z2 = sega(q.z, q.z2, k); for (let i = 0; i < n; i++) { const f = i / (n - 1); pt(i, sega(q.x, X2, f), sega(q.y, Y2, f), sega(q.z, Z2, f)); } lindiks(3, n, (q.w * 80 + 9) * (.6 + .4 * e), (q.w * 80 + 9) * (.6 + .4 * e), 0, q.c, q.tug * e, l * .5, t, 0, l * .5); kpane(2, X2, Y2, Z2, q.w * 1.7, q.w * 1.7, t, q.c, 1.6 * e, 1.6, 1, q.seeme, 1); kpane(2, q.x, q.y, q.z, q.w * 1.2, q.w * 1.2, t, q.c, 1.1 * e, 1, 1, q.seeme, 1); }      // 60: sambast möödunud kiir ulatub kohe seinani, muidu lööks ta kohas, kus teda pildil veel ei ole
       else if (q.liik === 9) { const k = .22 * (1 - Math.min(1, q.t / .09)); pt(0, q.x, q.y, q.z + k); pt(1, q.x2, q.y2, q.z2 + k); lindiks(9, 2, q.w, q.w, 0, q.c, q.tug * Math.min(1, (q.kestus - q.t) / .15), q.seeme, Math.min(1, q.t / q.a)); }

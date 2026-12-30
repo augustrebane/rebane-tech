@@ -100,7 +100,7 @@ const tallinnasOn = () => { const [lo, la] = LEST.ll(siin.x, siin.y); return tal
 function yldine(e) {
   $('pealkiri').textContent = 'What will the future bring?'; $('alapealkiri').textContent = 'Enter an address to see what is coming there.'; const K = [...asjad.values()].filter(kaasa).sort((p, q) => p.algab.localeCompare(q.algab));
   e.innerHTML = '<p class="suur">We only show confirmed construction.<small>Tap the map or search for an address. We ask the Building Register what is being built and planned around that place.</small></p>' + kihid()
-    + (sees.has('raie') && raieE?.ha ? `<div class="rohk"><p style="margin:0">Across Estonia there are permits to log <strong>${nf(raieE.ha)} hectares</strong> of forest in ways that remove the old forest. et vana mets kaob. Seis ${kp(raieE.seis)}. Zoom in to see every patch of forest.</p></div>` : '')
+    + (sees.has('raie') && raieE?.ha ? `<div class="rohk"><p style="margin:0">Across Estonia there are permits to log <strong>${nf(raieE.ha)} hectares</strong> of forest in ways that remove the old forest. As of ${kp(raieE.seis)}. Zoom in to see every patch of forest.</p></div>` : '')
     + (K.length ? `<h2>Have your say in Tallinn</h2><p class="mut">The public discussion or display of these plans is under way or coming up.</p><ul class="kohad">${K.slice(0, lahti.has('K') ? 99 : 4).map(a => rida(a, millal(a))).join('')}</ul>${K.length > 4 ? `<button type="button" class="nupp vaikne veelgi" data-veel="K">${lahti.has('K') ? 'Show fewer' : `Show all, total ${K.length}`}</button>` : ''}` : '')
     + `<h2>Big projects</h2><ul class="kohad">${suured.filter(a => !a.tuul || /antud/.test(a.s)).map(a => rida(a, '')).join('')}</ul>`;
 }
