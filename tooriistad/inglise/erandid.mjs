@@ -1122,5 +1122,617 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["Metsa oli ${aasta}. aastal ${nf(kokku / 1000, 2)} miljonit hektarit.", "There were ${nf(kokku / 1000, 2)} million hectares of forest in ${aasta}."],
     ["`Sada puud, heledad on üle ${vanus} aasta vanad. ${", "`A hundred trees, the bright ones over ${vanus} years old. ${"], ["`üle ${v} aasta`", "`over ${v} years`"], ["`${v} a` : 'kõik'", "`${v} y` : 'all'"],
   ],
+  // Uued lehed: toita
+  [AVA + 'pollud/leht.js']: [
+    ["['Nisu', '#e8b440'], ['Oder', '#f2dfa0'], ['Kaer, rukis, tritikale', '#c08850'], ['Raps', '#ffe64f'], ['Hernes ja uba', '#8fd9a0'], ['Hein ja rohumaa', '#2e8b72'], ['Kartul, köögivili, marjad', '#ff8276'], ['Mais ja muu',", "['Wheat', '#e8b440'], ['Barley', '#f2dfa0'], ['Oats, rye, triticale', '#c08850'], ['Rapeseed', '#ffe64f'], ['Peas and beans', '#8fd9a0'], ['Grass and hay', '#2e8b72'], ['Potatoes, veg, berries', '#ff8276'], ['Maize and other',"],
+    ["[['teravilja', 'Teravilja', [0, 1, 2]], ['heina', 'Heina ja rohumaa', [5]], ['rapsi', 'Rapsi', [3]], ['hernest ja uba', 'Herne ja oa', [4]], ['kartulit, köögivilja ja marju', 'Kartuli, köögivilja ja marjade', [6]], ['maisi ja muid kultuure', 'Maisi ja muude kultuuride', [7]]], VILI = ['nisu', 'otra', 'kaera, rukist ja tritikalet']", "[['cereals', 'Cereals cover', [0, 1, 2]], ['grass and hay', 'Grass and hay cover', [5]], ['rapeseed', 'Rapeseed covers', [3]], ['peas and beans', 'Peas and beans cover', [4]], ['potatoes, vegetables and berries', 'Potatoes, vegetables and berries cover', [6]], ['maize and other crops', 'Maize and other crops cover', [7]]], VILI = ['wheat', 'barley', 'oats, rye and triticale']"],
+    ["`${esc(n)} on ${esc(vallas(k.kov))}. `", "`${esc(n)} is in ${esc(k.kov)}. `"],
+    ["onVilja && !ainultHein ? `Teraviljadest kasvab kõige rohkem ${VILI[vili[1]]}.` : 'Teravilja siin ei kasva.'", "onVilja && !ainultHein ? `The main cereal is ${VILI[vili[1]]}.` : 'No cereals grow here.'"],
+    ["`${n}: põlde peaaegu ei ole` : ainultHein ? `${n}: ainult hein ja rohumaa` : `${n}: ${e[1][0].toLowerCase() + e[1].slice(1)} all on ${p}% põldudest`", "`${n}: hardly any fields` : ainultHein ? `${n}: only grass and hay` : `${n}: ${e[0]} on ${p}% of the farmland`"],
+    ["'Näide on Tartu. '", "'Tartu is the example. '"],
+    ["'Kuni 10 km kaugusel on alla 10 hektari põldu.' : `Kuni 10 km kaugusel on umbes ${kymme(S)} hektarit põldu. ${mille}`", "'There are less than 10 hectares of fields within 10 km.' : `There are about ${kymme(S)} hectares of fields within 10 km. ${mille}`"],
+    ["' Kirjuta aadress või puuduta kaarti ja vali oma koht.'", "' Type an address or tap the map to pick your own place.'"],
+    ["[['eesti', 'Terve Eesti'], ['lahi', 'Lähemalt']], vaade, 'Kaardi vaade'", "[['eesti', 'All of Estonia'], ['lahi', 'Closer']], vaade, 'Map view'"],
+    ["Kuni 10 km kaugusel, hektarit (umbes)", "Within 10 km, hectares (approx.)"], ["'alla 10' : kymme(h)", "'under 10' : kymme(h)"], ["Vajuta reale ja näed kaardil ainult seda kultuuri.", "Tap a row to see only that crop on the map."],
+    ["Kogu Eesti, hektarit", "All of Estonia, hectares"], ["['Põldu kokku', A", "['All fields', A"], ["['Hein ja rohumaa', E", "['Grass and hay', E"], ["['Teravili kokku', E", "['All cereals', E"], ["['Kartul, köögivili, marjad', E", "['Potatoes, veg, berries', E"],
+    ["Iga lapp kaardil on ${`${lapp()} × ${lapp()}`} km maad: mida suurem lapp, seda rohkem põldu, ja värvid näitavad, mis seal kasvab. Põllud, millele küsiti ${A.aasta}. aastal toetust, seisuga ${kp(A.kuni)}. Rühmad ja summad on meie arvutus.", "Each patch on the map is ${`${lapp()} × ${lapp()}`} km of land: the larger the patch, the more fields there are, and the colours show what grows there. Fields for which support was applied for in ${A.aasta}, as of ${kp(A.kuni)}. The groups and totals are our calculation."],
+    ["`Eesti kaart: mis põldudel kasvab. ${", "`Map of Estonia: what grows in the fields. ${"],
+  ],
+  [AVA + 'seened/leht.js']: [
+    ["['jaanuari', 'veebruari', 'märtsi', 'aprilli', 'mai', 'juuni', 'juuli', 'augusti', 'septembri', 'oktoobri', 'novembri', 'detsembri'], kuus = i => KUU_G[i] + 's'", "['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], kuus = i => KUU_G[i]"],
+    ["'Kukeseen', 'Kukeseene', 'Kukeseent'", "'Chanterelle', 'chanterelle', 'Chanterelles'"], ["'Lehter-kukeseen', 'Lehter-kukeseene', 'Lehter-kukeseent'", "'Funnel chanterelle', 'funnel chanterelle', 'Funnel chanterelles'"], ["'Võitatik', 'Võitatiku', 'Võitatikku'", "'Slippery jack', 'slippery jack', 'Slippery jacks'"], ["'Kitsemampel', 'Kitsemampli', 'Kitsemamplit', 'kübar'", "'Gypsy mushroom', 'gypsy mushroom', 'Gypsy mushrooms', 'kubar'"],
+    ["'Kivipuravik', 'Kivipuraviku', 'Kivipuravikku'", "'Penny bun', 'penny bun', 'Penny buns'"], ["'Kasepuravik', 'Kasepuraviku', 'Kasepuravikku'", "'Birch bolete', 'birch bolete', 'Birch boletes'"], ["'Haavapuravik', 'Haavapuraviku', 'Haavapuravikku'", "'Orange bolete', 'orange bolete', 'Orange boletes'"], ["'Kuuseriisikas', 'Kuuseriisika', 'Kuuseriisikat'", "'False\\u00a0saffron milkcap', 'false saffron milkcap', 'False saffron milkcaps'"],
+    ["'Valge kärbseseen', 'Surmavalt mürgine.', 'surmav', 'kübar'", "'Destroying angel', 'Deadly poisonous.', 'deadly', 'kubar'"], ["'Roheline kärbseseen', 'Surmavalt mürgine.', 'surmav', 'kübar'", "'Death cap', 'Deadly poisonous.', 'deadly', 'kubar'"], ["'Punane kärbseseen', 'Mürgine.', 'mürgine', 'täpiline'", "'Fly agaric', 'Poisonous.', 'poisonous', 'tapiline'"], ["'Kevadkogrits', 'Mürgine, võib tappa.', 'mürgine'", "'False morel', 'Poisonous, can kill.', 'poisonous'"],
+    ["`${kuus(s.a)} ja ${kuus(s.b)}` : `${KUU_G[s.a]}st ${KUU_G[s.b]}ni`", "`${kuus(s.a)} and ${kuus(s.b)}` : `${KUU_G[s.a]} to ${KUU_G[s.b]}`"],
+    ["`Ära korja: ${s.n.toLowerCase()}` : `${s.g} leide on tehtud kõige rohkem ${kuud(s)}`", "`Do not pick: ${s.n.toLowerCase()}` : `Most ${s.g} finds are from ${kuud(s)}`"],
+    ["Teda on Eestis leitud ${KUU_G[s.a]}st ${KUU_G[s.b]}ni, aga mürgine on ta alati.", "It has been found in Estonia from ${KUU_G[s.a]} to ${KUU_G[s.b]}, but it is poisonous all year round."],
+    ["`${s.o} on Eestis kirja pandud ${s.N} eri päeval, neist ${s.S} ${kuud(s)}.`", "`${s.o} have been recorded in Estonia on ${s.N} different days, ${s.S} of them in ${kuud(s)}.`"],
+    ["${suurt(kuus(kuu))} on ${s.o.toLowerCase()} leitud ${v} ${v === 1 ? 'päeval' : 'eri päeval'}.", "${s.o} have been found in ${kuus(kuu)} on ${v} ${v === 1 ? 'day' : 'different days'}."],
+    ["<h2>Vali seen</h2>", "<h2>Pick a mushroom</h2>"], ["[...'JVMAMJJASOND']", "[...'JFMAMJJASOND']"], ["Ära korja: mürgised seened", "Do not pick: poisonous mushrooms"], ["q.silt === 'surmav' ? 'surmavalt mürgine' : 'mürgine'", "q.silt === 'deadly' ? 'deadly poisonous' : 'poisonous'"],
+    ["Mida heledam ruut, seda rohkematel päevadel on seent sel kuul leitud. Kõik aastad on koos, päevad lugesime kokku ise. Andmed seisuga ${kp(seis)}.", "The brighter the square, the more days the mushroom was found in that month. All years together; we counted the days ourselves. Data as of ${kp(seis)}."],
+    ["`Kaksteist seent metsas, ${KUU[kuu]}. Neli alumist on mürgised. ${", "`Twelve mushrooms in a forest, ${KUU[kuu]}. The bottom four are poisonous. ${"],
+    ["if (l === 'täpiline')", "if (l === 'tapiline')"],
+    ["Korja ainult seeni, mida kindlalt tunned. See leht ei aita seent ära tunda.", "Pick only mushrooms you know for certain. This page cannot help you identify a mushroom."],
+    ["[[0, 'jaan'], [3, 'apr'], [6, 'juuli'], [9, 'okt']]", "[[0, 'Jan'], [3, 'Apr'], [6, 'July'], [9, 'Oct']]"],
+  ],
+  [AVA + 'marjad/leht.js']: [
+    ["['Mustikas', 'mustikametsa', '#4f6be0', '#26358f', 'mustikamets', 40], p: ['Pohl', 'pohlametsa', '#f0473a', '#96180f', 'pohlamets', 10], j: ['Jõhvikas', 'rabametsa', '#c22a50', '#6a0f2c', 'rabamets', 10]", "['Bilberry', 'bilberry forest', '#4f6be0', '#26358f', 'bilberry forest', 40], p: ['Lingonberry', 'lingonberry forest', '#f0473a', '#96180f', 'lingonberry forest', 10], j: ['Cranberry', 'bog forest', '#c22a50', '#6a0f2c', 'bog forest', 10]"],
+    ["kus = n => n === 'Tallinn' ? 'Tallinnas' : n.replace(/ vald$/, ' vallas').replace(/ linn$/, ' linnas')", "kus = n => n"],
+    ["' Lage raba, kus jõhvikas samuti kasvab, siin arvus ei ole.'", "' Open bog, where cranberries also grow, is not included.'"],
+    ["`Suurim osa metsast on ${mets} ${seal}: ${p}%` : `${suurt(seal)} on ${mets} ${p}% metsast` : koht === 1 ? `Kõige rohkem on ${mida} ${seal}` : `${suurt(seal)} on ${mida} ${km(q[mari])} ruutkilomeetrit`", "`${seal} has the largest share of ${mets}: ${p}%` : `${seal}: ${mets} is ${p}% of its forest` : koht === 1 ? `${seal} has the most ${mida}` : `${seal} has ${km(q[mari])} square kilometres of ${mida}`"],
+    ["`Seal on ${km(q[mari])} ruutkilomeetrit ${mida}.` : koht === 1 ? `Seal on ${km(q[mari])} ruutkilomeetrit ${mida}, ${p}% sealsest metsast.` : `See on ${p}% sealsest metsast.`} Eestis on seda kokku ${nf(kokku, 0)} ruutkilomeetrit.${lage} Puuduta kaardil oma valda.`", "`It has ${km(q[mari])} square kilometres of ${mida}.` : koht === 1 ? `That is ${km(q[mari])} square kilometres, ${p}% of the forest there.` : `That is ${p}% of the forest there.`} Estonia has ${nf(kokku, 0)} square kilometres in all.${lage} Tap your municipality on the map.`"],
+    ["mari, 'Mari')", "mari, 'Berry')"], ["[['km', 'Ruutkilomeetrid'], ['osa', 'Osa metsast']], viis, 'Mida võrdleme'", "[['km', 'Square kilometres'], ['osa', 'Share of forest']], viis, 'What to compare'"], ["o ? 'Suurim osa metsast' : 'Kõige rohkem, ruutkilomeetrit'", "o ? 'Largest share of forest' : 'Most, square kilometres'"],
+    ["'Koht omavalitsuste seas', o && q.M < 10 ? '–' : koht + '.'", "'Rank among municipalities', o && q.M < 10 ? '–' : koht"], ["'Mustikametsa', km", "'Bilberry forest', km"], ["'Pohlametsa', km", "'Lingonberry forest', km"], ["'Rabametsa', km", "'Bog forest', km"], ["'Metsa kokku', km", "'All forest', km"],
+    ["Iga suur mari kaardil on ${suurus} ruutkilomeetrit metsa. See näitab, kus mari kasvada saab, mitte saaki. ${o ? 'Järjestuses on need, kus on vähemalt 10 ruutkilomeetrit metsa. ' : ''}Metsaregister seisuga ${kp(seis)}, summad ja osad on meie arvutus.", "Each large berry on the map is ${suurus} square kilometres of forest. It shows where the berry can grow, not the crop. ${o ? 'The ranking covers municipalities with at least 10 square kilometres of forest. ' : ''}Forest register as of ${kp(seis)}; the totals and shares are our calculation."],
+    ["`Eesti valdade kaart, iga mari on ${suurus} ruutkilomeetrit metsa. ${", "`Map of Estonian municipalities, each berry is ${suurus} square kilometres of forest. ${"],
+  ],
+  [AVA + 'kala/leht.js']: [
+    ["['räime', '#bc", "['Baltic herring', '#bc"], ["['kilu', '#7f", "['sprat', '#7f"], ["['ahvenat',", "['perch',"], ["['koha', '#ec", "['pikeperch', '#ec"], ["['latikat',", "['bream',"], ["['haugi',", "['pike',"], ["['nurgu ja särge',", "['silver bream and roach',"], ["['tinti',", "['smelt',"], ["['turska',", "['cod',"], ["['angerjat',", "['eel',"], ["['lesta',", "['flounder',"], ["['tuulehaugi',", "['garfish',"], ["['krevetti',", "['shrimp',"], ["['Atlandi turska',", "['Atlantic cod',"], ["['karelesta',", "['American plaice',"], ["['meriahvenat',", "['redfish',"], ["['süvalesta',", "['Greenland halibut',"],
+    ["['pikksaba',", "['roughhead grenadier',"], ["['kalmaari',", "['squid',"], ["['raid',", "['skate',"], ["['rääbist',", "['vendace',"], ["['stauriidi',", "['horse mackerel',"], ["['putassuud',", "['blue whiting',"], ["['sardinelli',", "['sardinella',"], ["['sardiini',", "['sardine',"], ["['lutsu',", "['burbot',"], ["['siiga',", "['Peipus whitefish',"], ["['makrelli',", "['mackerel',"], ["['kaheksajalgu',", "['octopus',"], ["['kalju-tömppeakala', '#9a", "['roundnose grenadier', '#9a"], ["['hõbeheiki',", "['silver hake',"], ["['ruske-soomuslesta',", "['yellowtail flounder',"], ["['muud kala',", "['other fish',"],
+    ["{ meri: ['Läänemeri', 'Läänemerest'], peipsi: ['Peipsi', 'Peipsist'], vorts: ['Võrtsjärv', 'Võrtsjärvest'], ookean: ['Ookean', 'Ookeanist'] }", "{ meri: ['Baltic', 'the Baltic Sea'], peipsi: ['Peipus', 'Lake Peipus'], vorts: ['Võrtsjärv', 'Lake Võrtsjärv'], ookean: ['Ocean', 'the ocean'] }"],
+    ["MUU = 'Muu kala'", "MUU = 'Muu k\\u0061la'"],
+    ["k === 'Nurg / Särg' ? 'Nurg ja särg' : k === MUU && veekogu === 'ookean' ? 'Muu saak' : k;", "k === MUU && veekogu === 'ookean' ? 'Other catch' : LIIK[k][0][0].toUpperCase() + LIIK[k][0].slice(1);"],
+    ["`${kust} ${mitu ? 'liigi järgi ' : ''}kõige rohkem ${LIIK[e[0]][0]}: ${e[1]}% saagist`", "`${e[1]}% of the catch from ${kust} is ${LIIK[e[0]][0]}`"],
+    ["`${aasta}. aastal püüdsid Eesti kalurid ${veekogu === 'ookean' ? 'ookeanist' : kust} ${nf(kokku, 0)} tonni kala. Iga kala pildil on 1% saagist.${mitu ? ` ${Math.round(liigita / kokku * 100)}% saagist on kirjas liigita.` : ''}`", "`In ${aasta}, Estonian fishers caught ${nf(kokku, 0)} tonnes in ${kust}. Each fish in the picture is 1% of the catch.${mitu ? ` For ${Math.round(liigita / kokku * 100)}% of the catch, no species is recorded.` : ''}`"],
+    ["veekogu, 'Kust', 1)", "veekogu, 'Where from', 1)"], ["Osa saagist, ${aasta}", "Share of the catch, ${aasta}"], ["Saak kokku, tonni aastas", "Total catch, tonnes a year"], ["`Suurim saak, ${parim}`, nf(B[parim].kokku, 0) + ' tonni'", "`Largest catch, ${parim}`, nf(B[parim].kokku, 0) + ' tonnes'"],
+    ["'Saak aastate kaupa, tonni'", "'Catch by year, tonnes'"], ["loe: v => nf(v, 0) + ' tonni'", "loe: v => nf(v, 0) + ' tonnes'"], ["`Sada kala vees, iga kala on 1% saagist. ${", "`A hundred fish in the water, each is 1% of the catch. ${"],
+  ],
+  [AVA + 'piim/leht.js']: [
+    ["`Üks lehm ${praegu ? 'annab' : 'andis'} päevas ${n} liitrit piima`", "`One cow ${praegu ? 'gives' : 'gave'} ${n} litres of milk a day`"],
+    ["`Iga pudel on üks liiter. See on ${aasta}. aasta Eesti keskmine.${aasta === A0 ? '' : ` ${A0}. aastal oli see ${n0} liitrit.`}`", "`Each bottle is one litre. This is the Estonian average for ${aasta}.${aasta === A0 ? '' : ` In ${A0} it was ${n0} litres.`}`"],
+    ["<h2>Liitrit päevas ühelt lehmalt</h2>", "<h2>Litres a day from one cow</h2>"], ["<h2>Lüpsilehmi Eestis</h2>", "<h2>Dairy cows in Estonia</h2>"], ["`${a}. aasta lõpus`", "`End of ${a}`"], ["Maakonnad ${MKA}, liitrit päevas ühelt lehmalt", "Counties in ${MKA}, litres a day from one cow"],
+    ["'Liitrit päevas ühelt lehmalt aastate kaupa'", "'Litres a day from one cow, by year'"], ["nf(v, 0) + ' liitrit'", "nf(v, 0) + ' litres'"], ["`Lehm ja riiulil piimapudelid, iga pudel on üks liiter. ${", "`A cow and milk bottles on a shelf, each bottle is one litre. ${"],
+  ],
+  // Uued lehed: toitb
+  [AVA + 'mesilased/index.html']: [['Mesilad on <span id="seis"></span> seisuga.', 'The apiary figures are as of <span id="seis"></span>.']],
+  [AVA + 'omatoit/leht.js']: [
+    ["vili: ['Nisu', 'Nisu',", "vili: ['Wheat', 'wheat',"], ["kartul: ['Kartul', 'Kartulit',", "kartul: ['Potatoes', 'potatoes',"], ["koogivili: ['Köögivili', 'Köögivilja',", "koogivili: ['Vegetables', 'vegetables',"], ["puuvili: ['Puuvili, marjad', 'Puuvilja ja marju', 'oun', 'Puuvili']", "puuvili: ['Fruit, berries', 'fruit and berries', 'oun', 'Fruit']"],
+    ["siga: ['Sealiha', 'Sealiha',", "siga: ['Pork', 'pork',"], ["lind: ['Linnuliha', 'Linnuliha',", "lind: ['Poultry', 'poultry meat',"], ["veis: ['Veiseliha', 'Veiseliha',", "veis: ['Beef', 'beef',"], ["muna: ['Munad', 'Mune',", "muna: ['Eggs', 'eggs',"],
+    ["piim: ['Piim, keefir, jogurt', 'Piima ja värskeid piimatooteid', 'klaas', 'Piim', 1]", "piim: ['Milk, kefir, yoghurt', 'milk and fresh dairy products', 'klaas', 'Milk', 1]"], ["juust: ['Juust, kohupiim', 'Juustu ja kohupiima', 'juust', 'Juust', 1]", "juust: ['Cheese, curd', 'cheese and curd', 'juust', 'Cheese', 1]"], ["voi: ['Või', 'Võid',", "voi: ['Butter', 'butter',"], ["mesi: ['Mesi', 'Mett',", "mesi: ['Honey', 'honey',"],
+    ["`${nf(v)} tonni`", "`${nf(v)} tonnes`"], ["`${k1(v / 1000)} tuhat tonni`", "`${k1(v / 1000)} thousand tonnes`"],
+    ["`${mida} ${oli ? 'toodeti' : 'toodetakse'} Eestis ${s >= 150 ? `${k1(s / 100)} korda nii palju, kui vaja ${oli ? 'läks' : 'läheb'}` : s >= 99.5 ? `nii palju, kui vaja ${oli ? 'läks' : 'läheb'}` : `${pros(s)} sellest, mida vaja ${oli ? 'läks' : 'läheb'}`}`", "`Estonia ${oli ? 'produced' : 'produces'} ${s >= 150 ? `${k1(s / 100)} times` : s >= 99.5 ? 'all' : `${pros(s)} of`} the ${mida} it ${oli ? 'needed' : 'needs'}`"],
+    ["`Arvud on ${l}.\\u00a0${saak ? 'aasta saagi' : 'aasta'} kohta. Kaheteistkümnest toidust ${oli ? 'toodeti' : 'toodetakse'} Eestis piisavalt ${yle}. Osa toidust viiakse välja, osa tuuakse sisse.${toit === 'vili' ? ' Vaja läheb nisu ka loomasöödaks ja seemneks.' : ''}`", "`The figures are for ${saak ? `the ${l} harvest` : l}. Of the twelve foods, Estonia ${oli ? 'produced' : 'produces'} enough of ${yle}. Some food is exported, some is imported.${toit === 'vili' ? ' Wheat is also needed for animal feed and seed.' : ''}`"],
+    ["`${nf(soob[1])} muna`", "`${nf(soob[1])} eggs`"], ["`${TOIT[k][0]}: viimane aasta on ${rida(k)[0]}, sest hilisemat veel ei ole.`", "`${TOIT[k][0]}: the last year is ${rida(k)[0]}, because later figures are not out yet.`"],
+  ],
+  [AVA + 'muna/leht.js']: [
+    ["[['Mahemuna', 'mahekana', 'Kana elab mahetalus, saab õue ja sööb mahesööta.'], ['Vabapidamine', 'vabalt peetav kana', 'Kana pääseb õue.'], ['Õrrekana', 'õrrekana', 'Kana elab laudas lahtiselt, aga õue ei saa.'], ['Puurikana', 'puurikana', 'Kana elab laudas, täiustatud puuris.']]", "[['Organic', 'an organic hen', 'The hen lives on an organic farm, can go outdoors and eats organic feed.'], ['Free range', 'a free-range hen', 'The hen can go outdoors.'], ['Barn', 'a barn hen', 'The hen lives loose in a barn but cannot go outdoors.'], ['Cage', 'a caged hen', 'The hen lives indoors in an enriched cage.']]"],
+    ["{ EE: 'Eestist', LV: 'Lätist', LT: 'Leedust', FI: 'Soomest', SE: 'Rootsist', PL: 'Poolast', DE: 'Saksamaalt', NL: 'Hollandist', DK: 'Taanist', AT: 'Austriast', BE: 'Belgiast', BG: 'Bulgaariast', HR: 'Horvaatiast', CY: 'Küproselt', CZ: 'Tšehhist', FR: 'Prantsusmaalt', EL: 'Kreekast', GR: 'Kreekast', HU: 'Ungarist', IE: 'Iirimaalt', IT: 'Itaaliast', LU: 'Luksemburgist', MT: 'Maltalt', PT: 'Portugalist', RO: 'Rumeeniast', SK: 'Slovakkiast', SI: 'Sloveeniast', ES: 'Hispaaniast', UA: 'Ukrainast', NO: 'Norrast', UK: 'Ühendkuningriigist', GB: 'Ühendkuningriigist' }", "{ EE: 'Estonia', LV: 'Latvia', LT: 'Lithuania', FI: 'Finland', SE: 'Sweden', PL: 'Poland', DE: 'Germany', NL: 'the Netherlands', DK: 'Denmark', AT: 'Austria', BE: 'Belgium', BG: 'Bulgaria', HR: 'Croatia', CY: 'Cyprus', CZ: 'Czechia', FR: 'France', EL: 'Greece', GR: 'Greece', HU: 'Hungary', IE: 'Ireland', IT: 'Italy', LU: 'Luxembourg', MT: 'Malta', PT: 'Portugal', RO: 'Romania', SK: 'Slovakia', SI: 'Slovenia', ES: 'Spain', UA: 'Ukraine', NO: 'Norway', UK: 'the United Kingdom', GB: 'the United Kingdom' }"],
+    ["vale ? 'Sellist koodi ei ole' : `${liik} tähendab: ${kes}`", "vale ? 'There is no such code' : `${liik} means ${kes}`"],
+    ["'Munakood algab numbriga 0, 1, 2 või 3. Edasi tulevad riigi kaks tähte ja tootja number. Vaata muna pealt uuesti.' : `${kuidas}${teada ? ` Muna on ${RIIK[r]}.` : ''} Eesti farmides on selliseid kanakohti ${KOHTI[liik]} sajast (${D.kuni}).`", "'An egg code starts with 0, 1, 2 or 3. Then come the two letters of the country and the number of the producer. Look at the egg again.' : `${kuidas}${teada ? ` The egg is from ${RIIK[r]}.` : ''} On Estonian farms ${KOHTI[liik]} of every 100 hen places are like this (${D.kuni}).`"],
+    ["`Muna, millel on kood ${vale ? kood : `${liik}${r || 'EE'}`}, ja sada kana. ${", "`An egg with the code ${vale ? kood : `${liik}${r || 'EE'}`}, and a hundred hens. ${"],
+    ["`${nf(m1)} muna`", "`${nf(m1)} eggs`"], ["`${nf(m0)} muna`", "`${nf(m0)} eggs`"], ["`${nf(D.soob[1])} muna`", "`${nf(D.soob[1])} eggs`"],
+  ],
+  [AVA + 'mesilased/leht.js']: [
+    ["'ei ole mesilaid' : n < 3 ? 'on alla 3 mesila' : `on umbes ${nf(n)} mesilat`", "'no apiaries' : n < 3 ? 'fewer than 3 apiaries' : `about ${nf(n)} apiaries`"], ["`${kohanimi()}: kuni ${raadius}\\u00a0km kaugusel ${mitu}`", "`${kohanimi()}: ${mitu} within ${raadius}\\u00a0km`"],
+    ["`Mesila on koht, kus tarud seisavad. Eestis on neid registris ${nf(D.kokku)}. ${siin.naide ? 'Siin on näiteks Tartu. ' : ''}Puuduta kaarti ja vali oma koht.`", "`An apiary is a place where beehives stand. The Estonian register lists ${nf(D.kokku)} of them. ${siin.naide ? 'Tartu is shown as an example. ' : ''}Tap the map and choose your own place.`"], ["`${nf(kokku)} tonni`", "`${nf(kokku)} tonnes`"],
+  ],
+  [AVA + 'talud/leht.js']: [
+    ["['5–9 hektarit',", "['5–9 hectares',"], ["['10–19 hektarit',", "['10–19 hectares',"], ["['20–49 hektarit',", "['20–49 hectares',"], ["['50–99 hektarit',", "['50–99 hectares',"],
+    ["`${sajast} hektarit sajast ${nr < AA.length - 1 ? 'oli' : 'on'} suurte tootjate käes`", "`Large producers ${nr < AA.length - 1 ? 'held' : 'hold'} ${sajast} of every 100 hectares`"],
+    ["`Tootja on siin nii talu kui ka ettevõte. ${y}.\\u00a0aastal oli suuri, vähemalt 100 hektariga tootjaid ${nf(Q[4][0])}. Vähemalt 5 hektariga tootjaid oli kokku ${nr ? `${kokku}, ${y0}.\\u00a0aastal ${nf(summa(T[y0][0], 0))}` : kokku}.`", "`Producers here are both family farms and companies. In ${y} there were ${nf(Q[4][0])} large producers with at least 100 hectares. Producers with at least 5 hectares numbered ${nr ? `${kokku}, compared with ${nf(summa(T[y0][0], 0))} in ${y0}` : kokku}.`"],
+  ],
+  [AVA + 'kari/leht.js']: [
+    ["{ veis: ['Kõik veised', 'veist'], piim: ['Lüpsilehmad', 'lüpsilehma'] }", "{ veis: ['All cattle', 'cattle'], piim: ['Dairy cows', 'dairy cows'] }"], ["nimi = `${MKN[mk]}l`", "nimi = MKN[mk]"],
+    ["`${nimi} on saja inimese kohta ${Math.round(sajale(mk))} ${mida}` : `${nimi} oli ${arv(v)} ${mida}`", "`${nimi} has ${Math.round(sajale(mk))} ${mida} per 100 people` : `${nimi} had ${arv(v)} ${mida}`"],
+    ["`${arv(v)} looma ja ${nf(RAHVAS[mk])} inimest ${aasta}.\\u00a0aasta lõpus. ${liik === 'veis' ? 'Veised on lehmad, pullid ja vasikad kokku.' : 'Lüpsilehm on piima andev lehm.'} Puuduta oma maakonda.` : `Nii oli ${aasta}.\\u00a0aasta lõpus. Kogu Eestis oli neid ${arv(kokku)}.`", "`${arv(v)} animals and ${nf(RAHVAS[mk])} people at the end of ${aasta}. ${liik === 'veis' ? 'Cattle are cows, bulls and calves together.' : 'A dairy cow is a cow that gives milk.'} Tap your county.` : `This was at the end of ${aasta}. All of Estonia had ${arv(kokku)}.`"],
+    ["valik('l', Object.entries(LIIK).map(([k, q]) => [k, q[0]]), liik, 'Loomad')", "valik('l', Object.entries(LIIK).map(([k, q]) => [k, q[0]]), liik, 'Animals')"], ["<h2>Maakonnad, ${aasta}. aasta lõpp</h2>", "<h2>Counties, end of ${aasta}</h2>"], ["<h2>Saja inimese kohta, ${aasta}</h2>", "<h2>Per 100 people, ${aasta}</h2>"], 
+  ],
+  // Uued lehed: koola
+  [AVA + 'murded/leht.js']: [
+  [
+   "['Sipelgas', 'sipelga', 'Sipelgas oli Lõuna\\u2011Eestis kusikuklane, Saaremaal siplane', 'Narblane, raudlane ja rusklane olid ainult teatud sipelgad, näiteks väikesed punased.']",
+   "['Ant', 'ant', 'An ant was kusikuklane in southern Estonia and siplane on Saaremaa', 'Narblane, raudlane and rusklane meant only certain ants, such as small red ones.']"
+  ],
+  [
+   "['Kartul', 'kartuli', 'Kartul oli saartel tuhlis, Kagu\\u2011Eestis kartohk', 'Lõuna-Eestis öeldi ubin nii õuna kui ka kartuli kohta. Sõnastik ei näita, kus kumba, seepärast seda sõna kaardil ei ole.']",
+   "['Potato', 'potato', 'A potato was tuhlis on the islands and kartohk in the south-east', 'In southern Estonia ubin meant both an apple and a potato. The dictionary does not show which one was meant where, so the word is not on the map.']"
+  ],
+  [
+   "['Lepatriinu', 'lepatriinu', 'Lepatriinu oli Lõuna\\u2011Eestis käokirjas, Hiiumaal lambrine', 'Osa sõnu tähendas mitut asja: lepalind oli enamasti lind ja lambrine lambakarjane. Selliseid sõnu näitame ainult seal, kus need olid kindlalt lepatriinu.']",
+   "['Ladybird', 'ladybird', 'A ladybird was käokirjas in southern Estonia and lambrine on Hiiumaa', 'Some words had several meanings: lepalind was mostly a bird and lambrine a shepherd. We show such words only where they certainly meant a ladybird.']"
+  ],
+  [
+   "['Vikerkaar', 'vikerkaare', 'Vikerkaar oli Võrumaal vikakaar, Hiiumaal vesikaar']",
+   "['Rainbow', 'rainbow', 'A rainbow was vikakaar in Võrumaa and vesikaar on Hiiumaa']"
+  ],
+  [
+   "['Nahkhiir', 'nahkhiire', 'Nahkhiir oli Saaremaal nahklapp, Hiiumaal nahknäär']",
+   "['Bat', 'bat', 'A bat was nahklapp on Saaremaa and nahknäär on Hiiumaa']"
+  ],
+  [
+   "'muud sõnad'",
+   "'other words'"
+  ],
+  [
+   "`Muud sõnad on kirjas ${A[sona][1].length} kihelkonnast` : `„${A[sona][0]}“ on kirjas ${A[sona][1].length} kihelkonnast`",
+   "`Other words are recorded in ${A[sona][1].length} ${A[sona][1].length === 1 ? 'parish' : 'parishes'}` : `“${A[sona][0]}” is recorded in ${A[sona][1].length} ${A[sona][1].length === 1 ? 'parish' : 'parishes'}`"
+  ],
+  [
+   "`Murdesõnastikes on ${om} jaoks vähemalt ${n} sõna. Värv näitab, millises kihelkonnas mida öeldi.` : `Nii öeldi ${om} kohta. Teisi sõnu näed, kui vajutad sama rida uuesti.`",
+   "`Estonian dialect dictionaries have at least ${n} words for “${om}”. The standard Estonian word is ${asi}. The colours show which word was used in which parish.` : `This is what people called ${/^a/.test(om) ? 'an' : 'a'} ${om}. Press the same row again to see the other words.`"
+  ],
+  [
+   "${KI[kihel].n} kihelkond</h2>",
+   "${KI[kihel].n} parish</h2>"
+  ],
+  [
+   "'muu sõna'",
+   "'another word'"
+  ],
+  [
+   "asi, 'Sõna')",
+   "asi, 'Word')"
+  ],
+  [
+   "Vajuta kaardile ja näed, mida selles kihelkonnas öeldi.",
+   "Press the map to see what people said in that parish."
+  ],
+  [
+   "Mitmes kihelkonnas seda öeldi?",
+   "How many parishes used it?"
+  ],
+  [
+   "`Muud sõnad: ${",
+   "`Other words: ${"
+  ],
+  [
+   "`Eesti kaart kihelkondade kaupa. ${",
+   "`Map of Estonia by parish. ${"
+  ]
+ ],
+  [AVA + 'eurovisioon/leht.js']: [
+  [
+   "const RIIK = { AL: 'Albaania', AM: 'Armeenia', AU: 'Austraalia', AT: 'Austria', AZ: 'Aserbaidžaan', BY: 'Valgevene', BE: 'Belgia', BA: 'Bosnia ja Hertsegoviina', BG: 'Bulgaaria', HR: 'Horvaatia', CY: 'Küpros', CZ: 'Tšehhi', DK: 'Taani', FI: 'Soome', FR: 'Prantsusmaa', GE: 'Gruusia', DE: 'Saksamaa', EL: 'Kreeka', HU: 'Ungari', IS: 'Island', IE: 'Iirimaa', IL: 'Iisrael', IT: 'Itaalia', LV: 'Läti', LT: 'Leedu', LU: 'Luksemburg', MK: 'Põhja-Makedoonia', MT: 'Malta', MD: 'Moldova', ME: 'Montenegro', NL: 'Holland', NO: 'Norra', PL: 'Poola', PT: 'Portugal', XX: 'Muu maailm', RO: 'Rumeenia', RU: 'Venemaa', SM: 'San Marino', RS: 'Serbia', SK: 'Slovakkia', SI: 'Sloveenia', ES: 'Hispaania', SE: 'Rootsi', CH: 'Šveits', TR: 'Türgi', UA: 'Ukraina', UK: 'Suurbritannia' };",
+   "const RIIK = { AL: 'Albania', AM: 'Armenia', AU: 'Australia', AT: 'Austria', AZ: 'Azerbaijan', BY: 'Belarus', BE: 'Belgium', BA: 'Bosnia and Herzegovina', BG: 'Bulgaria', HR: 'Croatia', CY: 'Cyprus', CZ: 'Czechia', DK: 'Denmark', FI: 'Finland', FR: 'France', GE: 'Georgia', DE: 'Germany', EL: 'Greece', HU: 'Hungary', IS: 'Iceland', IE: 'Ireland', IL: 'Israel', IT: 'Italy', LV: 'Latvia', LT: 'Lithuania', LU: 'Luxembourg', MK: 'North Macedonia', MT: 'Malta', MD: 'Moldova', ME: 'Montenegro', NL: 'Netherlands', NO: 'Norway', PL: 'Poland', PT: 'Portugal', XX: 'Rest of the World', RO: 'Romania', RU: 'Russia', SM: 'San Marino', RS: 'Serbia', SK: 'Slovakia', SI: 'Slovenia', ES: 'Spain', SE: 'Sweden', CH: 'Switzerland', TR: 'Turkey', UA: 'Ukraine', UK: 'United Kingdom' };"
+  ],
+  [
+   "${v === 1 ? 'punkt' : 'punkti'}",
+   "${v === 1 ? 'point' : 'points'}"
+  ],
+  [
+   "map(r => RIIK[r[0]])",
+   "map(r => RIIK[r[0]].replace(/^(?=Neth|United|Rest)/, 'the '))"
+  ],
+  [
+   "`${esi.length} riiki`",
+   "`${esi.length} countries`"
+  ],
+  [
+   "} ja ${esi.at(-1)}`",
+   "} and ${esi.at(-1)}`"
+  ],
+  [
+   "`igaüks ${mx}`",
+   "`${mx} each`"
+  ],
+  [
+   "`${y}. aastal ${mitu ? 'andsid' : 'andis'} Eestile kõige rohkem punkte ${kes}: ${arv}` : `Eestile on kõige rohkem punkte andnud ${kes}: ${arv}`",
+   "`In ${y}, Estonia got the most points from ${kes}: ${arv}` : `Estonia has received the most points from ${kes}: ${arv}`"
+  ],
+  [
+   "`${y}. aastal ${mitu ? 'said' : 'sai'} Eestilt kõige rohkem punkte ${kes}: ${arv}` : `Eestilt on kõige rohkem punkte saanud ${kes}: ${arv}`",
+   "`In ${y}, Estonia gave the most points to ${kes}: ${arv}` : `Estonia has given the most points to ${kes}: ${arv}`"
+  ],
+  [
+   "`${y}. aasta finaalis sai Eesti kokku ${punkti(su)}.` : `Kõik ${A.length} finaali, kus Eesti aastatel ${A[0]}–${A.at(-1)} laulis. Kokku sai Eesti ${punkti(su)}.`",
+   "`Estonia got ${punkti(su)} in total in the ${y} final.` : `All ${A.length} finals in which Estonia sang, ${A[0]}–${A.at(-1)}. Estonia got ${punkti(su)} in total.`"
+  ],
+  [
+   "`Nii jagas Eesti punkte ${y}. aasta finaalis.` : `Kõik ${A.length} finaali aastatel ${A[0]}–${A.at(-1)}, kus Eesti punkte andis, ka siis, kui Eesti ise finaalis ei laulnud.`",
+   "`How Estonia shared out its points in the ${y} final.` : `All ${A.length} finals in which Estonia gave points, ${A[0]}–${A.at(-1)}, including those in which Estonia did not sing.`"
+  ],
+  [
+   "<h2>${n}: ${T.length} finaali, kus Eesti laulis</h2>",
+   "<h2>${n}: the ${T.length} finals in which Estonia sang</h2>"
+  ],
+  [
+   "`${n} andis Eestile`",
+   "`${n} gave Estonia`"
+  ],
+  [
+   "'Eesti andis samades finaalides'",
+   "'Estonia gave in the same finals'"
+  ],
+  [
+   "<h2>Kõik ${B.length} finaali, kus Eesti punkte jagas</h2>",
+   "<h2>All ${B.length} finals in which Estonia gave points</h2>"
+  ],
+  [
+   "`${n} sai Eestilt`",
+   "`${n} got from Estonia`"
+  ],
+  [
+   "[['to', 'Eestile'], ['by', 'Eestilt']], suund, 'Kelle punktid'",
+   "[['to', 'To Estonia'], ['by', 'From Estonia']], suund, 'Whose points'"
+  ],
+  [
+   "${to ? 'Kes andis Eestile' : 'Kellele Eesti andis'}, ${y || 'kõik aastad'}",
+   "${to ? 'Who gave to Estonia' : 'Who Estonia gave to'}, ${y || 'all years'}"
+  ],
+  [
+   "Vajuta riigile ja näed, kui palju punkte on Eesti ja see riik teineteisele andnud.",
+   "Press a country to see how many points it and Estonia have given each other."
+  ],
+  [
+   "Euroopa kaart, riikide peal on punktid.",
+   "Map of Europe with points on the countries."
+  ],
+  [
+   "nimi: 'Aasta', tekst: v => v ? `${A[v - 1]}` : 'kõik aastad', margid: [[0, 'kõik']",
+   "nimi: 'Year', tekst: v => v ? `${A[v - 1]}` : 'all years', margid: [[0, 'all']"
+  ],
+  [
+   "silt('Eesti', ex",
+   "silt('Estonia', ex"
+  ],
+  [
+   "laius('Eesti', ek",
+   "laius('Estonia', ek"
+  ]
+ ],
+  [AVA + 'trenn/leht.js']: [
+  [
+   "  'Kulturism ja fitness': ['jõusaal', 'saal', '#343b5e', 'käiakse|jõusaalis']",
+   "  'Kulturism ja fitness': ['gym', 'saal', '#343b5e']"
+  ],
+  [
+   "  'Jalgpall': ['jalg­pall', 'jalg', '#3f7f58', 'mängitakse|jalgpalli']",
+   "  'Jalgpall': ['foot­ball', 'jalg', '#3f7f58']"
+  ],
+  [
+   "  'Ujumine': ['ujumine', 'ujula', '#2f7fb0', 'käiakse|ujumas']",
+   "  'Ujumine': ['swim­ming', 'ujula', '#2f7fb0']"
+  ],
+  [
+   "  'Aeroobika ja rühmatreeningud': ['rühma­treening', 'ryhm', '#6b5795', 'käiakse|rühmatreeningus']",
+   "  'Aeroobika ja rühmatreeningud': ['group classes', 'ryhm', '#6b5795']"
+  ],
+  [
+   "  'Kergejõustik': ['kerge­jõustik', 'rada', '#b1583f']",
+   "  'Kergejõustik': ['ath­letics', 'rada', '#b1583f']"
+  ],
+  [
+   "  'Korvpall': ['korv­pall', 'korv', '#b98049']",
+   "  'Korvpall': ['basket­ball', 'korv', '#b98049']"
+  ],
+  [
+   "  'Võrkpall': ['võrk­pall', 'vork', '#2f6d85']",
+   "  'Võrkpall': ['volley­ball', 'vork', '#2f6d85']"
+  ],
+  [
+   "  'Muud sportlikud tantsud': ['muu tants', 'tants', '#8a4f86']",
+   "  'Muud sportlikud tantsud': ['other dance', 'tants', '#8a4f86']"
+  ],
+  [
+   "  'Harrastusvõimlemine': ['harrastus­võimlemine', 'vahvel', '#4f8a9c']",
+   "  'Harrastusvõimlemine': ['leisure gym­nastics', 'vahvel', '#4f8a9c']"
+  ],
+  [
+   "  'Sulgpall': ['sulg­pall', 'sulg', '#33755f']",
+   "  'Sulgpall': ['bad­minton', 'sulg', '#33755f']"
+  ],
+  [
+   "  'Ilu- ja rühmvõimlemine': ['ilu­võimlemine', 'lint', '#7c86c4']",
+   "  'Ilu- ja rühmvõimlemine': ['rhythmic gym­nastics', 'lint', '#7c86c4']"
+  ],
+  [
+   "  'Võistlustants': ['võistlus­tants', 'tants', '#a8803f']",
+   "  'Võistlustants': ['competitive dance', 'tants', '#a8803f']"
+  ],
+  [
+   "  'Male': ['male', 'male', '#7a6250']",
+   "  'Male': ['chess', 'male', '#7a6250']"
+  ],
+  [
+   "  'Orienteerumisjooks': ['orien­teerumine', 'kaart', '#cf9f55']",
+   "  'Orienteerumisjooks': ['orien­teering', 'kaart', '#cf9f55']"
+  ],
+  [
+   "  'Murdmaasuusatamine': ['suusa­tamine', 'suusk', '#c3d0e6']",
+   "  'Murdmaasuusatamine': ['skiing', 'suusk', '#c3d0e6']"
+  ],
+  [
+   "  'Maastikusõit': ['maastiku­ratas', 'tee', '#5b7a4c']",
+   "  'Maastikusõit': ['mountain biking', 'tee', '#5b7a4c']"
+  ],
+  [
+   "  'Kiiljahipurjetamine': ['purje­tamine', 'meri', '#2c6796']",
+   "  'Kiiljahipurjetamine': ['sailing', 'meri', '#2c6796']"
+  ],
+  [
+   "  'Praktikal laskmine': ['praktiline laskmine', 'lask', '#555c78']",
+   "  'Praktikal laskmine': ['practical shooting', 'lask', '#555c78']"
+  ],
+  [
+   "  'Laskmine': ['laskmine', 'lask', '#4d5a70']",
+   "  'Laskmine': ['shooting', 'lask', '#4d5a70']"
+  ],
+  [
+   "  'Muay Thai': ['tai poks', 'ring', '#3f4d86']",
+   "  'Muay Thai': ['Thai boxing', 'ring', '#3f4d86']"
+  ],
+  [
+   "  'Jäähoki': ['jäähoki', 'jaa', '#bcd3e6']",
+   "  'Jäähoki': ['ice hockey', 'jaa', '#bcd3e6']"
+  ],
+  [
+   "  'Vesiaeroobika': ['vesi­aeroobika', 'meri', '#3a92a8']",
+   "  'Vesiaeroobika': ['water aerobics', 'meri', '#3a92a8']"
+  ],
+  [
+   "  'Akrobaatiline võimlemine': ['akro­baatika', 'vahvel', '#5570b8']",
+   "  'Akrobaatiline võimlemine': ['acro­batics', 'vahvel', '#5570b8']"
+  ],
+  [
+   "  'Käsipall': ['käsi­pall', 'kasi', '#c39a4c']",
+   "  'Käsipall': ['hand­ball', 'kasi', '#c39a4c']"
+  ],
+  [
+   "  'Kreeka-Rooma maadlus': ['maadlus', 'matt', '#b98a3a']",
+   "  'Kreeka-Rooma maadlus': ['wrestling', 'matt', '#b98a3a']"
+  ],
+  [
+   "  'Maanteesõit': ['maantee­ratas', 'tee', '#56774f']",
+   "  'Maanteesõit': ['road cycling', 'tee', '#56774f']"
+  ],
+  [
+   "  'Tervisejooks ja -kõnd': ['tervise­jooks', 'tee', '#4d7d58']",
+   "  'Tervisejooks ja -kõnd': ['running, walking', 'tee', '#4d7d58']"
+  ],
+  [
+   "  'Iluuisutamine': ['ilu­uisutamine', 'jaa', '#c5d8ea']",
+   "  'Iluuisutamine': ['figure skating', 'jaa', '#c5d8ea']"
+  ],
+  [
+   "{ k: ['Kõik', 'treenijat'], n: ['Lapsed ja noored', 'kuni 19-aastast treenijat'], t: ['Täiskasvanud', 'täiskasvanud treenijat'], N: ['Naised', 'naist ja tüdrukut'], M: ['Mehed', 'meest ja poissi'] }",
+   "{ k: ['Everyone', 'participants'], n: ['Children and young people', 'participants aged 19 or under'], t: ['Adults', 'adult participants'], N: ['Women', 'women and girls'], M: ['Men', 'men and boys'] }"
+  ],
+  [
+   "`${kes}: ${nf(n)} treenijat` : `${ryhm === 'k' ? 'Kõige rohkem' : `${rn}: kõige rohkem`} ${lause ? `${lause[0]} ${lause[1]}` : yl}, ${nf(n)} treenijat`",
+   "`${kes}: ${nf(n)} participants` : `${suur} is the most popular${ryhm === 'k' ? '' : ` among ${rn.toLowerCase()}`}: ${nf(n)} participants`"
+  ],
+  [
+   "`${aasta}. aasta lõpus oli spordiklubides ja spordikoolides ${nf(J.kokku[ryhm][j])} ${keda}. Kes käib mitmes klubis, on arvus mitu korda. Üks kuju on ${KUJU} treenijat.`",
+   "`At the end of ${aasta}, sports clubs and sports schools had ${nf(J.kokku[ryhm][j])} ${keda}. Anyone who trains at several clubs is counted several times. One figure is ${KUJU} participants.`"
+  ],
+  [
+   "[['Lapsed ja noored, kuni 19-aastased', osa(R.n[j])], ['Täiskasvanud', osa(R.t[j])], ['Naised', osa(R.N[j])], ['Mehed', osa(R.M[j])]]",
+   "[['Children and young people, 19 or under', osa(R.n[j])], ['Adults', osa(R.t[j])], ['Women', osa(R.N[j])], ['Men', osa(R.M[j])]]"
+  ],
+  [
+   "[`${A0}. aastal`, v0 ? `${nf(v0)} treenijat` : 'andmeid ei ole']",
+   "[`In ${A0}`, v0 ? `${nf(v0)} participants` : 'no data']"
+  ],
+  [
+   "'Kes treenib'",
+   "'Who trains'"
+  ],
+  [
+   "${ryhm === 'k' ? 'Suurimad alad' : `${rn}: suurimad alad`}",
+   "${ryhm === 'k' ? 'Largest sports' : `${rn}: largest sports`}"
+  ],
+  [
+   "Vajuta väljakule või reale ja näed üht ala eraldi.",
+   "Press a court or a row to see one sport on its own."
+  ],
+  [
+   "Spordiväljakud, suurem väljak tähendab rohkem treenijaid.",
+   "Sports grounds: a larger one means more participants."
+  ]
+ ],
+  [AVA + 'keeled/leht.js']: [
+  [
+   "{ ENG: ['inglise', 'Hello!', '#7fb2ec'], RUS: ['vene', 'Привет!', '#f0a068'], GER: ['saksa', 'Hallo!', '#e9c46a'], FRE: ['prantsuse', 'Salut!', '#b58be0'], SPA: ['hispaania', '¡Hola!', '#e07a94'], FIN: ['soome', 'Moi!', '#63b7a4'], SWE: ['rootsi', 'Hej!', '#a7c66b'] }",
+   "{ ENG: ['English', 'Hello!', '#7fb2ec'], RUS: ['Russian', 'Привет!', '#f0a068'], GER: ['German', 'Hallo!', '#e9c46a'], FRE: ['French', 'Salut!', '#b58be0'], SPA: ['Spanish', '¡Hola!', '#e07a94'], FIN: ['Finnish', 'Moi!', '#63b7a4'], SWE: ['Swedish', 'Hej!', '#a7c66b'] }"
+  ],
+  [
+   "{ EE: ['Eesti', 'Eesti'], LV: ['Läti', 'Läti'], LT: ['Leedu', 'Leedu'], FI: ['Soome', 'Soome'], SE: ['Rootsi', 'Rootsi'], EU27_2020: ['Euroopa Liit', 'Euroopa Liidu'] }",
+   "{ EE: ['Estonia', 'Estonia'], LV: ['Latvia', 'Latvia'], LT: ['Lithuania', 'Lithuania'], FI: ['Finland', 'Finland'], SE: ['Sweden', 'Sweden'], EU27_2020: ['European Union', 'the European Union'] }"
+  ],
+  [
+   "v < 1 ? 'alla 1 õpilase' : Math.round(v) === 1 ? '1 õpilane' : `${Math.round(v)} õpilast`",
+   "v < 1 ? 'Fewer than 1 student in 100 learns' : Math.round(v) === 1 ? '1 student in 100 learns' : `${Math.round(v)} students in 100 learn`"
+  ],
+  [
+   "`${suur(KEEL[keel][0])} keelt õpib ${opilast(on[1])} sajast` : `${suur(KEEL[a[0]][0])} keelt õpib ${Math.round(a[1])} ja ${KEEL[b[0]][0]} keelt ${opilast(b[1])} sajast`",
+   "`${opilast(on[1])} ${KEEL[keel][0]}` : `${opilast(a[1])} ${KEEL[a[0]][0]} and ${b[1] < 1 ? 'fewer than 1 learns' : Math.round(b[1]) === 1 ? '1 learns' : `${Math.round(b[1])} learn`} ${KEEL[b[0]][0]}`"
+  ],
+  [
+   "`${MAA[maa][1]} põhikoolide ${maa === 'EE' ? '7.–9. klass' : 'vanemad klassid'}, ${oppeaasta(y)}. õppeaasta.${vana ? ' Uuemat arvu selle piirkonna kohta veel ei ole.' : ''}${on && v0 !== null && y > A0 ? ` ${oppeaasta(A0)}. õppeaastal oli neid ${v0 < 1 ? 'alla ühe' : Math.round(v0)} sajast.` : ''}`",
+   "`${maa === 'EE' ? 'Years 7–9' : 'Lower secondary school'} in ${MAA[maa][1]}, school year ${oppeaasta(y)}.${vana ? ' There is no newer figure for this region yet.' : ''}${on && v0 !== null && y > A0 ? ` In ${oppeaasta(A0)} it was ${v0 < 1 ? 'fewer than 1' : Math.round(v0)} in 100.` : ''}`"
+  ],
+  [
+   "'Rootsi keel on Soome teine riigikeel.'",
+   "'Swedish is the second official language of Finland.'"
+  ],
+  [
+   "'Soome keele õppijaid rootsikeelsetes koolides siin ei ole.'",
+   "'Students who learn Finnish in Swedish-language schools are not included.'"
+  ],
+  [
+   "'Eesti keelt teise keelena siin ei ole.'",
+   "'Estonian as a second language is not included.'"
+  ],
+  [
+   "`Eurostat märgib, et alates ${oppeaasta(M[0])}. õppeaastast on ${MAA[maa][1]} õpilasi loetud teistmoodi kui varem. Võrdle neid arve varasemaga ettevaatlikult.`",
+   "`Eurostat notes that since ${oppeaasta(M[0])} students in ${MAA[maa][1]} have been counted differently than before. Compare these figures with earlier ones with care.`"
+  ],
+  [
+   "maa, 'Riik')",
+   "maa, 'Country')"
+  ],
+  [
+   "<h2>Mitu õpilast sajast õpib?</h2>",
+   "<h2>How many students in 100 learn it?</h2>"
+  ],
+  [
+   "</em>${KEEL[k][0]} keel`",
+   "</em>${KEEL[k][0]}`"
+  ],
+  [
+   "Vajuta jutumullile või reale ja näed üht keelt eraldi.",
+   "Press a speech bubble or a row to see one language on its own."
+  ],
+  [
+   "`Jutumullid eri keeltes. ${S.map(([k, v]) => `${suur(KEEL[k][0])} keel: ${arv(v)}`)",
+   "`Speech bubbles in different languages. ${S.map(([k, v]) => `${KEEL[k][0]}: ${arv(v)}`)"
+  ],
+  [
+   "nimi: 'Õppeaasta'",
+   "nimi: 'School year'"
+  ]
+ ],
+  [AVA + 'riigieksam/leht.js']: [
+  [
+   "{ l: ['Lai matemaatika', 'Laia matemaatika eksamil'], k: ['Kitsas matemaatika', 'Kitsa matemaatika eksamil'], e: ['Eesti keel', 'Eesti keele eksamil'], t: ['Eesti keel teise keelena', 'Eesti keele teise keelena eksamil'] }",
+   "{ l: ['Advanced maths', 'advanced maths'], k: ['Standard maths', 'standard maths'], e: ['Estonian', 'Estonian'], t: ['Estonian as a second language', 'Estonian as a second language'] }"
+  ],
+  [
+   "${p === 1 ? 'punkt' : 'punkti'}",
+   "${p === 1 ? 'point' : 'points'}"
+  ],
+  [
+   "${n === 1 ? 'õpilane' : 'õpilast'}",
+   "${n === 1 ? 'student' : 'students'}"
+  ],
+  [
+   "`${AINE[aine][1]} ${alla === 0 ? `ei saanud keegi alla ${Math.max(1, punkte)} punkti` : `sai alla ${punkte} punkti ${alla < .5 ? 'vähem kui 1 õpilane' : alla > 99.5 ? 'üle 99 õpilase' : opilast(q)} sajast`}`",
+   "`${punkti(punkte)} in ${AINE[aine][1]}: ${alla === 0 ? 'nobody scored lower' : `${alla < .5 ? 'fewer than 1 student' : alla > 99.5 ? 'more than 99 students' : opilast(q)} in 100 scored lower`}`"
+  ],
+  [
+   "`${J.aasta}. aasta eksam. Loetud on kõik ${nf(n)} eksamitegijat. Lohista ja vaata, mitu õpilast jäi sinu tulemusest allapoole.`",
+   "`The ${J.aasta} exam, with all ${nf(n)} people who took it. Drag to see how many students scored lower than you.`"
+  ],
+  [
+   "aine, 'Eksam')",
+   "aine, 'Exam')"
+  ],
+  [
+   "<h2>${J.aasta}. aasta eksam</h2>",
+   "<h2>The ${J.aasta} exam</h2>"
+  ],
+  [
+   "`Täpselt ${punkti(punkte)} sai`",
+   "`Scored exactly ${punkti(punkte)}`"
+  ],
+  [
+   "'Pooled said vähemalt'",
+   "'Half scored at least'"
+  ],
+  [
+   "'Täpselt 100 punkti sai'",
+   "'Scored exactly 100 points'"
+  ],
+  [
+   "'Alla 20 punkti sai'",
+   "'Scored below 20 points'"
+  ],
+  [
+   "<h2>Keskmine tulemus</h2>",
+   "<h2>Average score</h2>"
+  ],
+  [
+   "`${J.algus + i}. aastal${J.algus + i === J.esialgne ? ', esialgne' : ''}`, `${nf(v, 1)} punkti`",
+   "`In ${J.algus + i}${J.algus + i === J.esialgne ? ', preliminary' : ''}`, `${nf(v, 1)} points`"
+  ],
+  [
+   "${J.algus + K.length - 1}. aastal oli keskmine tulemus ${Math.abs(d) < 1 ? 'eelmise aastaga peaaegu sama' : `eelmisest aastast ${nf(Math.abs(d), 1)} punkti ${d > 0 ? 'kõrgem' : 'madalam'}`}.",
+   "In ${J.algus + K.length - 1}, the average score was ${Math.abs(d) < 1 ? 'almost the same as the year before' : `${nf(Math.abs(d), 1)} points ${d > 0 ? 'higher' : 'lower'} than the year before`}."
+  ],
+  [
+   "Trepp saja õpilasega, kõrgemal astmel on parem tulemus.",
+   "Stairs with a hundred students; a higher step means a better score."
+  ],
+  [
+   "nimi: 'Tulemus punktides'",
+   "nimi: 'Score in points'"
+  ]
+ ],
+  // Uued lehed: koolb
+  [AVA + 'koolid/leht.js']: [
+    ["SAMAS = 'samas kohas'", "SAMAS = 'same place'"],
+    ["`${n} ${n === 1 ? 'kool' : 'kooli'}`", "`${n} ${n === 1 ? 'school' : 'schools'}`"],
+    ["`Lähim kool on ${k.n}`", "`The nearest school is ${k.n}`"],
+    ["`${kui(d) === SAMAS ? 'See kool on samas kohas' : `${vm(d)} linnulennult`}. Valitud koht: ${siin.t}.`", "`${kui(d) === SAMAS ? 'This school is right here' : `${vm(d)} as the crow flies`}. Chosen place: ${siin.t}.`"],
+    ["`Eestis on ${koole(n)}, ${SUURIM[0]}. aastal oli ${SUURIM[1]}` : `${y}. aastal oli Eestis ${koole(n)}`", "`Estonia has ${koole(n)}; in ${SUURIM[0]} it had ${SUURIM[1]}` : `In ${y} Estonia had ${koole(n)}`"],
+    ["'Teised on suletud või teise kooliga liidetud. Kaardil on ainult praegused koolid, vajuta kaardile ja näed lähimaid.'", "'The others have closed or been merged with another school. The map shows only today’s schools; tap it to see the nearest ones.'"],
+    ["`${n === nn ? 'Sama palju' : n > nn ? `${n - nn} rohkem` : `${nn - n} vähem`} kui ${A1}. aastal. Kaardil on ainult praegused koolid.`", "`${n === nn ? 'As many as' : n > nn ? `${n - nn} more than` : `${nn - n} fewer than`} in ${A1}. The map shows only today’s schools.`"],
+    ["<h2>Lähimad koolid sellele kohale</h2>", "<h2>Schools nearest to this place</h2>"],
+    ["Kaugus on linnulennult, meie arvutus.", "Distance as the crow flies, our own calculation."],
+    ["Sinu asukoht on umbkaudne, eksimus kuni ${vm(siin.umbes)}.", "Your location is approximate, accurate to within ${vm(siin.umbes)}."],
+    ["<h2>Kus vähenes koolide arv kõige rohkem, ${J.mkalgus}–${A1}</h2>", "<h2>Where the number of schools fell most, ${J.mkalgus}–${A1}</h2>"],
+    ["<h2>Pikem lugu</h2>", "<h2>The longer story</h2>"],
+    ["`${y}. aastal koole`", "`Schools in ${y}`"],
+    ["<h2>Kõige vähem õpilasi, ${J.opilased}</h2>", "<h2>Fewest pupils, ${J.opilased}</h2>"],
+    ["`${n} õpilast`", "`${n} pupils`"],
+    ["Koolide arv on ${A1}. aasta sügise kohta, koolide aadressid on ${kp(K.seis)} seisuga.", "The number of schools is for autumn ${A1}, the school addresses are as of ${kp(K.seis)}."],
+    ["`Eesti kaart praeguste koolidega ja majade rida ${R[0][0]}–${A1}. ${$('pealkiri').textContent}.`", "`Map of Estonia with today’s schools and a row of houses for ${R[0][0]}–${A1}. ${$('pealkiri').textContent}.`"],
+    ["Laen koole …", "Loading schools …"],
+  ],
+  [AVA + 'laulupeod/leht.js']: [
+    ["`${y}. aastal esines ${nf(n)} inimest${kah ? ', kui arv õige on' : ''}`", "`${nf(n)} people performed in ${y}${kah ? ', if the figure is right' : ''}`"],
+    ["`${j + 1}. laulupidu oli ${tartus ? 'Tartus' : 'Tallinnas'}. ${j ? `Esimesel laulupeol ${e[0]}. aastal oli esinejaid ${nf(e[3])}, ${korda < 2 ? 'peaaegu sama palju' : `see on ${nf(korda)} korda vähem`}.` : `Sellest ajast on peetud ${P.length} üldlaulupidu.`}${kah ? ' Laulupeo sihtasutus hoiatab, et selle aasta arv võib olla propaganda pärast liiga suur.' : ''}`", "`Song festival no. ${j + 1} was held in ${tartus ? 'Tartu' : 'Tallinn'}. ${j ? `The first one, in ${e[0]}, had ${nf(e[3])} performers, ${korda < 2 ? 'almost as many' : `${nf(korda)} times fewer`}.` : `${P.length} national song festivals have been held since then, including this one.`}${kah ? ' The song festival foundation warns that this year’s figure may be inflated for propaganda.' : ''}`"],
+    ["<h2>Esinejaid igal laulupeol</h2>", "<h2>Performers at every festival</h2>"],
+    ["<h2>${y}. aasta laulupidu</h2>", "<h2>The ${y} festival</h2>"],
+    ["['Kes esines', `${nf(q)} koori ja orkestrit`], ['Keskmiselt ühes', `${nf(n / q)} inimest`]", "['Who performed', `${nf(q)} choirs and orchestras`], ['Average size', `${nf(n / q)} people`]"],
+    ["<h2>Kõige rohkem esinejaid</h2>", "<h2>Most performers</h2>"],
+    ["`${l[0]}. aasta`, nf(l[3])", "`${l[0]}`, nf(l[3])"],
+    ["Iga kuju pildil on ${KUJU} esinejat. Tuhmid tulbad on ${KAHTLASED.slice(0, -1).map(a => a + '.').join(', ')} ja ${KAHTLASED.at(-1)}. aasta, mille arvud võivad olla liiga suured.", "Each figure in the picture is ${KUJU} performers. The faded bars are ${KAHTLASED.slice(0, -1).join(', ')} and ${KAHTLASED.at(-1)}, whose figures may be too high."],
+    ["nimi: 'Esinejaid igal laulupeol'", "nimi: 'Performers at every festival'"],
+    ["`${nf(v)} esinejat`", "`${nf(v)} performers`"],
+    ["`Laululava kaar, mille all on ${nf(n / KUJU)} kuju. ${$('pealkiri').textContent}.`", "`The arch of the song festival stage with ${nf(n / KUJU)} figures under it. ${$('pealkiri').textContent}.`"],
+    ["'arv võib olla liiga suur'", "'the figure may be too high'"],
+    ["nimi: 'Laulupidu', tekst: v => `${P[v][0]}. aasta`", "nimi: 'Song festival', tekst: v => `${P[v][0]}`"],
+  ],
+  [AVA + 'kino/leht.js']: [
+    ["TEINE = {}", "TEINE = { 'Avatar 2': 'Avatar: The Way of Water', 'Jääaeg 3': 'Ice Age: Dawn of the Dinosaurs', 'Jääaeg 4': 'Ice Age: Continental Drift', 'Käsilased': 'Minions' }"],
+    ["['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember']", "['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']"],
+    ["`${+p}. ${KUUD[k - 1]} ${y}`", "`${+p} ${KUUD[k - 1]} ${y}`"],
+    ["`${koht1 > 1 ? `${koht1}. koht: ` : ''}${film(e)}, ${nf(e[2])} vaatajat`", "`${koht1 > 1 ? `No. ${koht1}: ` : ''}${film(e)}, ${nf(e[2])} viewers`"],
+    ["`${eesti ? 'Eesti filmide edetabel' : 'Kõigi filmide edetabel Eesti kinodes'} 1990. aastatest saadik. Film jõudis kinno ${e[1]}. aastal. Üks koht saalis on 1000 vaatajat, täis on ${nf(e[2] / KOHT)} kohta.`", "`${eesti ? 'The chart of Estonian films' : 'The chart of all films in Estonian cinemas'} since the 1990s. Released in ${e[1]}. One seat in the hall is 1000 viewers, ${nf(e[2] / KOHT)} seats are taken.`"],
+    ["[['ee', 'Eesti filmid'], ['koik', 'Kõik filmid']], mis, 'Edetabel'", "[['ee', 'Estonian films'], ['koik', 'All films']], mis, 'Chart'"],
+    ["${eesti ? 'Eesti filmid' : 'Kõik filmid'}, vaatajaid", "${eesti ? 'Estonian films' : 'All films'}, viewers"],
+    ["Vaatajad on kinopiletite arv, üks inimene võis käia mitu korda. Tabeli seis: ${kuu(eesti ? D.kuni : D.koikseis)}.", "Viewers means cinema tickets; one person may have gone several times. Estonian films are listed under their Estonian titles. Chart as of ${kuu(eesti ? D.kuni : D.koikseis)}."],
+    ["<h2>Kinoskäik Eestis, ${D.aasta}</h2>", "<h2>Going to the cinema in Estonia, ${D.aasta}</h2>"],
+    ["['Kinos käidi', `${k1(D.kylastusi / 1000)} mln korda`], ['Elaniku kohta', `${k1(D.sajale / 100)} korda`], ['Keskmine pilet', `", "['Cinema visits', `${k1(D.kylastusi / 1000)} million`], ['Per resident', `${k1(D.sajale / 100)} visits`], ['Average ticket', `€"],
+    ["maximumFractionDigits: 2 })} €`]", "maximumFractionDigits: 2 })}`]"],
+    ["['Eesti filme kinodes', ", "['Estonian films in cinemas', "],
+    ["`Kinosaal, kus on 300 kohast täis ${nf(e[2] / KOHT)}. Ekraanil: ${film(e)}.`", "`A cinema hall with ${nf(e[2] / KOHT)} of 300 seats taken. On the screen: ${film(e)}.`"],
+    ["silt(`${nf(e[2])} vaatajat, ${e[1]}`", "silt(`${nf(e[2])} viewers, ${e[1]}`"],
+    ["nimi: 'Koht edetabelis', tekst: v => `${v}. koht, ", "nimi: 'Place in the chart', tekst: v => `No. ${v}, "],
+    ["[[1, '1. koht'], [n / 2, `${n / 2}.`], [n, `${n}.`]]", "[[1, 'No. 1'], [n / 2, `${n / 2}`], [n, `${n}`]]"],
+  ],
+  [AVA + 'muuseumid/leht.js']: [
+    ["`${t} ${t === '1' ? 'külastus' : 'külastust'} elaniku kohta`", "`${t} ${t === '1' ? 'visit' : 'visits'} per resident`"],
+    ["`${mitmes === 1 ? 'Kõige rohkem Eestis' : `${mitmes}. koht ${S.length} maakonna seas`}, ${aasta}. aasta. Kogu Eesti keskmine oli ${k1(e[3] / 1000)}. Loetud on kõik külastused, ka turistide ja teiste maakondade omad.`", "`${mitmes === 1 ? 'The most in Estonia' : `No. ${mitmes} of ${S.length} counties`} in ${aasta}. The Estonian average was ${k1(e[3] / 1000)}. All visits are counted, including those by tourists and people from other counties.`"],
+    ["<h2>Külastusi elaniku kohta, ${aasta}</h2>", "<h2>Visits per resident, ${aasta}</h2>"],
+    ["['Muuseume', q[0]", "['Museums', q[0]"],
+    ["['Külastusi', q[2]", "['Visits', q[2]"],
+    ["['Esemeid kogudes', q[1]", "['Items in collections', q[1]"],
+    ["`${k1(q[1] / 1000)} mln`", "`${k1(q[1] / 1000)} million`"],
+    ["`${nf(q[1])} tuhat`", "`${nf(q[1])} thousand`"],
+    ["<h2>Kogu Eesti, ${aasta}</h2>${faktid([['Muuseume', nf(e[0])], ['Külastusi', `${k1(e[2] / 1000)} mln`]])}", "<h2>All of Estonia, ${aasta}</h2>${faktid([['Museums', nf(e[0])], ['Visits', `${k1(e[2] / 1000)} million`]])}"],
+    ["Külastused elaniku kohta on meie arvutus.", "Visits per resident are our own calculation."],
+    ["`Näitusesein, kus iga maakond on raamitud pilt. ${aasta}. aasta, elaniku kohta: ", "`A gallery wall where every county is a framed picture. ${aasta}, visits per resident: "],
+    ["let n = NIMED[i], k = k0;", "let n = m ? NIMED[i].replace(/ County$/, '') : NIMED[i], k = k0;"],
+  ],
+  [AVA + 'raamatukogud/leht.js']: [
+    ["['Laenutusi', 'Kõige rohkem laenutusi', 'laenutust elaniku kohta', 'Laenutusi elaniku kohta', ", "['Loans', 'The most loans', 'loans per resident', 'Loans per resident', "],
+    ["['Lugejaid', 'Kõige rohkem lugejaid', 'lugejat 100 elaniku kohta', 'Lugejaid 100 elaniku kohta', ", "['Readers', 'The most readers', 'readers per 100 residents', 'Readers per 100 residents', "],
+    ["['Teavikuid', 'Kõige rohkem raamatuid ja muid teavikuid', 'teavikut elaniku kohta', 'Teavikuid elaniku kohta', ", "['Items', 'The most books and other items', 'items per resident', 'Items per resident', "],
+    ["`${mitmes === 1 ? kysimus : `${mitmes}. koht`} ${R.length} linna ja valla seas, ${y}. aasta. Kogu Eesti keskmine on ${arv(f([0, ...D.eesti]))}. ${q[0] === 'Jõhvi vald' ? 'Jõhvi ja Toila vald on nüüd üks vald, nende arvud on siin kokku.' : 'Vajuta kaardile ja vaata oma kodukohta.'}`", "`${mitmes === 1 ? kysimus : `No. ${mitmes}`} among ${R.length} towns and municipalities, ${y}. The Estonian average is ${arv(f([0, ...D.eesti]))}. ${q[0] === 'Jõhvi vald' ? 'Jõhvi and Toila are now one municipality, their figures are added together here.' : 'Tap the map to see your home area.'}`"],
+    ["'Mida kaart näitab'", "'What the map shows'"],
+    ["Linn või vald<select", "Town or municipality<select"],
+    ["['Rahvaraamatukogusid', nf(q[1])], ['Lugejaid', nf(q[3])], ['Laenutusi', nf(q[4])], ['Raamatuid ja muid teavikuid', nf(q[2])], ['Elanikke, aasta keskmine', nf(q[5])]", "['Public libraries', nf(q[1])], ['Readers', nf(q[3])], ['Loans', nf(q[4])], ['Books and other items', nf(q[2])], ['Residents, average for the year', nf(q[5])]"],
+    ["<h2>${esi}, esikümme</h2>", "<h2>${esi}, top ten</h2>"],
+    ["<h2>Rahvaraamatukogud Eestis</h2>", "<h2>Public libraries in Estonia</h2>"],
+    ["`${y}. aastal`, nf(n)", "`In ${y}`, nf(n)"],
+    ["'üks laenutus elaniku kohta', '5 laenutust elaniku kohta'", "'one loan per resident', '5 loans per resident'"],
+    ["'üks lugeja 100 elaniku kohta', '5 lugejat 100 elaniku kohta'", "'one reader per 100 residents', '5 readers per 100 residents'"],
+    ["'üks teavik elaniku kohta', '5 teavikut elaniku kohta'", "'one item per resident', '5 items per resident'"],
+    ["Iga raamat virnas on ${raamatus(v) > 1 ? viis : yks}. ", "Each book in the pile is ${raamatus(v) > 1 ? viis : yks}. "],
+    ["Teavik on raamat, ajakiri, plaat või muu asi, mida raamatukogu laenutab. Arvud elaniku kohta on meie arvutus.", "An item is a book, magazine, record or anything else a library lends. Figures per resident are our own calculation."],
+    ["`Eesti kaart valdade ja linnade kaupa: ${esi.toLowerCase()}, ${y}. aasta. ${$('pealkiri').textContent}.`", "`Map of Estonia by town and municipality: ${esi.toLowerCase()}, ${y}. ${$('pealkiri').textContent}.`"],
+  ],
   // LOPP uued
 };
