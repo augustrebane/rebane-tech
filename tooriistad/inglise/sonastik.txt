@@ -3564,3 +3564,6 @@ Tagasi teema juurde: Taevas ja ilm => Back to topic: Sky and weather
 Tagasi teema juurde: Meri ja loodus => Back to topic: Sea and nature
 Tagasi teema juurde: Liikumine => Back to topic: Getting around
 Tagasi teema juurde: Raha ja arvud => Back to topic: Money and numbers
+Lähim või valitud EMO => Nearest or selected department
+Teised EMO-d => Other emergency departments
+Ala, kus see EMO on lähim => Area where this department is nearest

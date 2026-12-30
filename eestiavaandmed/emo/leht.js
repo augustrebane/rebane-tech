@@ -1,5 +1,5 @@
-// Lähim erakorralise meditsiini osakond ehk EMO. Haiglad ja patsientide arvud on failis emo.json, asulate asukohad failis asulad.json (tooriistad/avaandmed/tervishoid.py)
-let m, E, ASULAD, siin, haigla, koduM, aasta, kirjuta = () => {};
+// Lähim erakorralise meditsiini osakond ehk EMO. Haiglad ja patsientide arvud on failis emo.json (tooriistad/avaandmed/tervishoid.py)
+let m, E, siin, haigla, koduM, aasta, kirjuta = () => {};
 const NAITED = [['Otepää', 646885, 6437793], ['Mustvee', 669439, 6526888], ['Paldiski', 505647, 6579842], ['Ikla', 524361, 6415756], ['Ruhnu', 455038, 6406863]], LASTE = 'Tallinna Lastehaigla';
 const kaugus = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), jarjest = k => E.filter(h => h.emo).map(h => [kaugus(h, k), h]).sort((a, b) => a[0] - b[0]), nr = h => E.indexOf(h);
 const kiire = '<p class="kiire"><b>112</b><span>Kui elu on ohus, helista kohe. Kui asi ei ole kiire, saad nõu perearsti nõuandetelefonilt 1220.</span></p>';
@@ -18,33 +18,46 @@ function naitaHaiglat(h) {
   haigla = h; leheKoht(1); $('pealkiri').textContent = h.n; $('alapealkiri').textContent = h.emo ? 'Erakorralise meditsiini osakond ehk EMO.' : h.n === LASTE ? 'Erakorraline vastuvõtt lastele.' : 'Erakorraline vastuvõtt, aga mitte EMO.';
   $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kogu Eesti')}${kiire}${faktid([[`Erakorralisi patsiente, ${aasta}`, nf(h.kokku)], ['Keskmiselt ühes päevas', nf(h.kokku / 365)], ['Jäi haiglasse', `${nf(h.sisse)} ehk ${Math.round(h.sisse / h.kokku * 100)}%`], ...(siin ? [['Kaugus linnulennult', vm(kaugus(h, siin))]] : [])])}`; ules(); kaardile(); if (m) mahutaKohad(m, siin ? [[siin.x, siin.y], [h.x, h.y]] : [[h.x - 25000, h.y - 18000], [h.x + 25000, h.y + 18000]], { maxZoom: 12, padding: varu(70) });
 }
+/** Kogu Eesti. Telefonis jääb paremale ruumi, muidu oleks Narva nuppude all. */
+const koguEesti = duration => m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: { ...varu(10), ...(lai.matches ? {} : { left: 4, right: 78 }) }, duration: rahulik.matches ? 0 : duration });
 function vali(k) { ajalukku(kohaAadress(k)); leheKoht(1); naita(k); }
 /* ---- Kaart ---- */
+/* Kogu Eesti vaates on iga EMO oma ala: seal on see EMO linnulennult lähim. Valitud koha juures on kolm lähimat EMO-t numbri ja kaugusega. */
+const z = (...a) => ['interpolate', ['linear'], ['zoom'], ...a], TOONID = ['#2c3a86', '#37489c', '#24316f', '#4256ad']; let ALAD = [], PIIRID;
+/** Lõikab hulknurga pooltasandiga: alles jääb osa, mis on punktile a lähemal kui punktile b. */
+const loika = (P, a, b) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, nx = b.x - a.x, ny = b.y - a.y, f = p => (p[0] - mx) * nx + (p[1] - my) * ny, R = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], u = f(p), v = f(q); if (u <= 0) R.push(p); if (u < 0 !== v < 0 && u !== v) { const t = u / (u - v); R.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return R; };
+function alad() {
+  const H = E.filter(h => h.emo), RING = PIIRID.k.flatMap(K => K.map(q => { let x = 0, y = 0; const r = []; for (let i = 0; i < q.length; i += 2) r.push([360000 + (x += q[i]) * 100, 6370000 + (y += q[i + 1]) * 100]); return r; }));
+  ALAD = H.map(h => { const T = []; for (const r of RING) { let P = r; for (const g of H) if (g !== h && P.length) P = loika(P, h, g); if (P.length > 2) T.push([[...P, P[0]].map(p => LEST.ll(...p))]); } return { h, T }; });
+  const naaber = (a, b) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, d = Math.hypot(a.x - mx, a.y - my); return !H.some(q => q !== a && q !== b && Math.hypot(q.x - mx, q.y - my) < d); };      // kõrvuti alad saavad eri tooni
+  for (const a of ALAD) { const K = new Set(ALAD.filter(b => b !== a && b.v !== undefined && naaber(a.h, b.h)).map(b => b.v)); a.v = [0, 1, 2, 3].find(i => !K.has(i)) ?? 0; }
+}
 function kaardile(raami) {
-  if (!m) return; const on = haigla || siin && jarjest(siin)[0][1]; m.setFilter('kiiredon', ['==', ['get', 'i'], on ? nr(on) : -1]);
-  allikas(m, 'haiglad', FC(E.map((h, i) => punkt(h.x, h.y, { i, n: h.n, v: h.kokku, emo: !!h.emo, on: h === on })))); allikas(m, 'tee', FC(siin && on ? [joon([[siin.x, siin.y], [on.x, on.y]])] : []));
+  if (!m) return; const L = siin ? jarjest(siin).slice(0, 3) : [], koht = h => L.findIndex(r => r[1] === h), on = haigla || L[0]?.[1], tel = !lai.matches;
+  allikas(m, 'alad', FC(ALAD.map(a => ({ type: 'Feature', properties: { v: a.h === on ? '#d9662a' : TOONID[a.v], o: a.h === on ? .62 : siin ? .5 : .8 }, geometry: { type: 'MultiPolygon', coordinates: a.T } }))));
+  allikas(m, 'haiglad', FC(E.filter(h => h.emo || h === on || !siin).map(h => { const i = koht(h), esi = h === on, tahtis = esi || i >= 0; return punkt(h.x, h.y, { i: nr(h), n: siin && !tahtis ? '' : h.n, l: h.n.replace(/ (Keskh|Regionaalh|Lasteh|H)aigla$| Ülikooli Kliinikum$/, ''), y: siin && h.y > siin.y ? 1 : 0, d: i >= 0 ? vm(L[i][0]) : '', k: i >= 0 ? String(i + 1) : '+', r: esi ? 13 : i >= 0 ? 11 : h.emo && !siin ? 8 : 6, s: esi ? 9 : i >= 0 ? 8 - i : h.emo ? h.kokku / 1e5 : -1, v: esi ? '#ff9a5c' : i >= 0 || h.emo && !siin ? '#f3f6ff' : '#8ea3e6', kv: esi ? '#3a1605' : '#27327c', nv: esi ? '#ffd6b8' : '#fff' }); })));
+  allikas(m, 'teed', FC((koht(on) < 0 && siin && on ? [[0, on], ...L] : L).map(([, h]) => joon([[siin.x, siin.y], [h.x, h.y]], { e: h === on }))));
   koduM?.remove(); koduM = siin ? mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }) : null;
-  if (raami && siin) mahutaKohad(m, [[siin.x, siin.y], ...jarjest(siin).slice(0, 2).map(r => [r[1].x, r[1].y])], { maxZoom: 12.5, padding: varu(70) });
+  if (raami && siin) mahutaKohad(m, [[siin.x, siin.y], ...L.filter(r => r[0] <= Math.max(L[0][0] * 1.8, 6e3)).map(r => [r[1].x, r[1].y])], { maxZoom: 12.5, padding: { ...varu(tel ? 74 : 110, true), ...(tel ? { top: 150 } : {}) } });
 }
 function joonista() {
-  reljeef(m, '../yhis/reljeef-oo.webp', { kuni: [9.5, 11.5] }); const N = nimedeAlla(m), z = (...a) => ['interpolate', ['linear'], ['zoom'], ...a], J = E.map(() => []);
-  // Iga asula juurest kiir lähima EMO-ni: nii on näha, milline ala on ühe haigla lähedal
-  for (let i = 0, x = 0, y = 0; i < ASULAD.length; i += 2) { x += ASULAD[i]; y += ASULAD[i + 1]; const k = { x: x * 100, y: 6370000 + y * 100 }, h = jarjest(k)[0][1]; J[nr(h)].push([LEST.ll(k.x, k.y), LEST.ll(h.x, h.y)]); }
-  allikas(m, 'kiired', FC(J.map((L, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'MultiLineString', coordinates: L } })))); for (const i of ['tee', 'haiglad']) allikas(m, i, FC([]));
-  m.addLayer({ id: 'kiired', type: 'line', source: 'kiired', paint: { 'line-color': '#8ea3e6', 'line-width': z(6, .7, 10, 1.6), 'line-opacity': z(6, .34, 11, .16) } }, N); m.addLayer({ id: 'kiiredon', type: 'line', source: 'kiired', filter: ['==', ['get', 'i'], -1], paint: { 'line-color': '#ff9a5c', 'line-width': z(6, .9, 10, 2), 'line-opacity': z(6, .6, 11, .3) } }, N);
-  m.addLayer({ id: 'tee', type: 'line', source: 'tee', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-width': 3, 'line-dasharray': [.1, 2.2] } });
-  const r = k => ['+', k * 6, ['*', k * .032, ['sqrt', ['get', 'v']]]]; m.addLayer({ id: 'haiglad', type: 'circle', source: 'haiglad', layout: { 'circle-sort-key': ['case', ['get', 'on'], 1, 0] }, paint: { 'circle-radius': z(6, r(1), 9, r(1.35), 12, r(1.7)), 'circle-color': ['case', ['get', 'on'], '#ff9a5c', ['get', 'emo'], '#f3f6ff', '#8ea3e6'], 'circle-stroke-color': '#10163a', 'circle-stroke-width': 2 } });
-  m.addLayer({ id: 'rist', type: 'symbol', source: 'haiglad', layout: { 'text-field': '+', 'text-font': ['Noto Sans Bold'], 'text-size': z(6, 17, 9, 24, 12, 30), 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-offset': [0, -.06] }, paint: { 'text-color': '#33418f' } });
-  m.addLayer({ id: 'haigla-nimi', type: 'symbol', source: 'haiglad', layout: { 'text-field': ['step', ['zoom'], ['case', ['get', 'on'], ['get', 'n'], ''], 7.8, ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': z(6, 13, 9, 15), 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 1.25, 'symbol-sort-key': ['case', ['get', 'on'], 0, 1] }, paint: { 'text-color': ['case', ['get', 'on'], '#ffd6b8', '#fff'], 'text-halo-color': '#10163a', 'text-halo-width': 1.8 } });
-  legend(m, [['punkt', '#f3f6ff', 'EMO; suurem ring, rohkem patsiente'], ['punkt', '#8ea3e6', 'Muu erakorraline vastuvõtt'], ['joon ohuke', '#8ea3e6', 'Kiir asulast lähima EMO-ni']]); osutab(m, 'haiglad');
+  reljeef(m, '../yhis/reljeef-oo.webp', { kuni: [9.5, 11.5] }); alad(); const N = nimedeAlla(m); for (const i of ['alad', 'teed', 'haiglad']) allikas(m, i, FC([]));
+  for (const l of m.getStyle().layers) if (/^label_/.test(l.id)) m.setLayerZoomRange(l.id, Math.max(l.minzoom ?? 0, 8.4), l.maxzoom ?? 24);      // haigla nimi ütleb linna enamasti juba ära
+  m.addLayer({ id: 'alad', type: 'fill', source: 'alad', paint: { 'fill-color': ['get', 'v'], 'fill-opacity': z(6, ['get', 'o'], 8.5, ['*', ['get', 'o'], .75], 11.5, ['*', ['get', 'o'], .28]), 'fill-antialias': false } }, N);
+  m.addLayer({ id: 'teed', type: 'line', source: 'teed', layout: { 'line-cap': 'round' }, paint: { 'line-color': ['case', ['get', 'e'], '#ff9a5c', '#f3f6ff'], 'line-width': ['case', ['get', 'e'], 4.5, 2.2], 'line-opacity': ['case', ['get', 'e'], 1, .55] } });
+  m.addLayer({ id: 'haiglad', type: 'circle', source: 'haiglad', layout: { 'circle-sort-key': ['get', 's'] }, paint: { 'circle-radius': z(6, ['get', 'r'], 10, ['*', ['get', 'r'], 1.45]), 'circle-color': ['get', 'v'], 'circle-stroke-color': '#10163a', 'circle-stroke-width': 2.5 } });
+  m.addLayer({ id: 'rist', type: 'symbol', source: 'haiglad', layout: { 'text-field': ['get', 'k'], 'text-font': ['Noto Sans Bold'], 'text-size': z(6, ['*', ['get', 'r'], 1.35], 10, ['*', ['get', 'r'], 1.9]), 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-offset': [0, -.05] }, paint: { 'text-color': ['get', 'kv'] } });
+  // Kaugel suumil on nimi lühike. Kodust põhja poole jääva haigla nimi läheb märgi kohale, et kodu märk seda ei kataks
+  for (const y of [0, 1]) m.addLayer({ id: 'haigla-nimi' + y, type: 'symbol', source: 'haiglad', filter: ['==', ['get', 'y'], y], layout: { 'text-field': ['step', ['zoom'], ['case', ['==', ['get', 'd'], ''], ['get', 'l'], ['concat', ['get', 'n'], '\n', ['get', 'd']]], 6.9, ['format', ['get', 'n'], {}, ['case', ['==', ['get', 'd'], ''], '', '\n'], {}, ['get', 'd'], { 'font-scale': 1.15 }]], 'text-font': ['Noto Sans Bold'], 'text-size': z(6, 12.5, 10, 15.5), 'text-variable-anchor': y ? ['bottom', 'left', 'right', 'top'] : ['top', 'bottom', 'left', 'right'], 'text-radial-offset': z(6, 1.25, 10, 1.6), 'text-max-width': 9, 'text-line-height': 1.15, 'symbol-sort-key': ['-', 0, ['get', 's']] }, paint: { 'text-color': ['get', 'nv'], 'text-halo-color': '#0d1233', 'text-halo-width': 2 } });
+  legend(m, [['punkt', '#ff9a5c', 'Lähim või valitud EMO'], ['punkt', '#f3f6ff', 'Teised EMO-d'], ['punkt', '#8ea3e6', 'Muu erakorraline vastuvõtt'], ['ruut', '#4256ad', 'Ala, kus see EMO on lähim']]); osutab(m, 'haiglad');
 }
 (async () => {
   let siitOk; const valmis = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ oo: true, asukoht: (...c) => valmis.then(() => siit(...c)) }); kaartP.catch(() => {});
-  $('info').innerHTML = '<p class="ootab">Laen haiglaid …</p>'; let a; try { [a, ASULAD] = await Promise.all([andmed('emo'), hangi('asulad.json')]); } catch (e) { return viga($('info'), e); }
+  $('info').innerHTML = '<p class="ootab">Laen haiglaid …</p>'; let a; try { [a, PIIRID] = await Promise.all([andmed('emo'), hangi('../yhis/maakonnad.json')]); } catch (e) { return viga($('info'), e); }
   aasta = a.kuni; E = a.read.map(([n, x, y, emo, kokku, sisse]) => ({ n, x, y, emo, kokku, sisse }));
-  const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), algusesse = () => { naitaAlgust(); m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); };
+  const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), algusesse = () => { naitaAlgust(); koguEesti(700); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse);
   $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; const { n, h } = b.dataset; if (b.classList.contains('tagasi')) { if (haigla) return siin ? naita(siin) : algusesse(); kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (h) naitaHaiglat(E[h]); else if (n) { const k = { t: NAITED[n][0], x: NAITED[n][1], y: NAITED[n][2] }; kirjuta(k.t); vali(k); } };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naita(link); } else { naitaAlgust(); meenuta(k => { kirjuta(k.t); vali(k); }); }
-  m = await kaartP; siitOk(); joonista(); if (!siin) m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 }); kaardile(true); m.on('click', e => { const f = vajutatud(m, e.point, ['haiglad']); if (f) naitaHaiglat(E[f.properties.i]); else siit(e.lngLat.lng, e.lngLat.lat); });
+  m = await kaartP; siitOk(); joonista(); if (!siin) koguEesti(0); kaardile(true); m.on('click', e => { const f = vajutatud(m, e.point, ['haiglad']); if (f) naitaHaiglat(E[f.properties.i]); else siit(e.lngLat.lng, e.lngLat.lat); });
 })();
