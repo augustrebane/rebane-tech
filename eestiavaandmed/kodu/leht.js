@@ -178,7 +178,7 @@ const OSA = {
   turva(r) {
     const v = r.v, { palju, lause } = varguseHinnang(r), n = r.o.length;
     return vastus(`<span class="${palju ? 'palju' : ''}">${mitu(v.kokku, 'vargus', 'vargust')} kahe aastaga</span>`, `Nii palju oli neid kaardil märgitud ruudus, mille külg on ${v.k === 500 ? '500 m' : '1 km'}. ${lause}`) + (v.kokku ? `<div class="kolm"><div><b>${nf(v.kodu)}</b>kodust, keldrist või trepikojast</div><div><b>${nf(v.ratas)}</b>jalgratast või mopeedi</div><div><b>${nf(v.muu)}</b>mujalt</div></div>` : '')
-      + fakt('auto', '#c8102e', `${mitu(n, 'liiklusõnnetus', 'liiklusõnnetust')} viie aastaga`, `Kuni 500 m kaugusel. Loeme neid, kus keegi sai viga või hukkus.${n ? ` Punane punkt: jalakäija või ratturiga (${nf(r.oj)}). Hall punkt: muu õnnetus (${nf(n - r.oj)}).` : ''}`, 'sonaga') + fakt('vari', '#3c5c46', vm(r.h.d), `lähima avaliku varjumiskohani: ${esc(r.h.n)}, ${esc(aadress(r.h.a))}.`);
+      + fakt('auto', '#c8102e', `${mitu(n, 'liiklusõnnetus', 'liiklusõnnetust')} viie aastaga`, `Kuni 500 m kaugusel. Loeme neid, kus keegi sai viga või hukkus.${n ? ` Punane punkt: jalakäija või ratturiga (${nf(r.oj)}). Hall punkt: muu õnnetus (${nf(n - r.oj)}).` : ''}`, 'sonaga') + fakt('vari', '#3c5c46', vm(r.h.d), `lähima avaliku varjumiskohani: ${esc(r.h.n)}, ${esc(aadress(r.h.a))}. ` + 'Kodus või tööl jää ohu korral paigale. Avalik varjumiskoht on neile, kes on sel hetkel tänaval selle lähedal.');
   },
   tulevik(r) {
     const E = r.ehitus; if (!E) return '<p class="mut">Vaatan ehitusregistrit ja planeeringuid …</p>'; if (E.viga) return `${vastus('Register praegu ei vasta', 'Ehituste andmed tulevad otse Maa- ja Ruumiametilt.')}<button type="button" class="nupp" id="uuesti">Proovi uuesti</button>`;
