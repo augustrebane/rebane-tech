@@ -84,6 +84,11 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kui palju maksab kodulaen kuus?](https://rebane.tech/eestiavaandmed/kodulaen/): Vali laenusumma ja aastad ning vaata, kui suur oleks kodulaenu kuumakse Eesti keskmise intressiga eri aegadel.
 - [Kui palju maksab paagitäis?](https://rebane.tech/eestiavaandmed/kytus/): Vaata, kui palju on 50 liitrit bensiini või diislikütust Eestis igal nädalal alates 2005. aastast maksnud ja kui suur osa läks maksudeks.
 - [Kes maksab kõige rohkem makse?](https://rebane.tech/eestiavaandmed/maksud/): Eesti suurimad maksumaksjad planeetidena: kui palju on ettevõtted uusimate andmete järgi makse tasunud, eraldi kõik maksud ja tööjõumaksud.
+- [Kus juhtub liiklusõnnetusi?](https://rebane.tech/eestiavaandmed/onnetused/): Kaart näitab, kus Eestis on liikluses viga saadud alates 2013. aastast. Vaata oma kodukohta ja seda, mis kell õnnetusi kõige rohkem juhtub.
+- [Mis autosid Eestisse tuuakse?](https://rebane.tech/eestiavaandmed/autod/): Mis marki ja kui vanad on autod, mis Eestis esimest korda arvele võetakse? Vaata iga aasta autosid saja auto pildil.
+- [Millal on maanteed autosid täis?](https://rebane.tech/eestiavaandmed/maanteed/): Loendurid maanteede ääres näitavad, mitu autot igal tunnil mööda sõidab. Vaata, mis kell on sinu lähedal liiklust kõige rohkem.
+- [Kui kiiresti maanteel sõidetakse?](https://rebane.tech/eestiavaandmed/kiirus/): Vaata, kui kiiresti sõidab sada autot Tallinna–Tartu, Tallinna–Narva ja Tallinna–Pärnu maanteel igal kellaajal.
+- [Kuhu Tallinnast lennatakse?](https://rebane.tech/eestiavaandmed/lennud/): Vaata kaardil, mis riikide lendudel on Tallinna lennujaamas kõige rohkem reisijaid ja kuidas see iga kuu muutub.
 
 ## Muu
 

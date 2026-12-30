@@ -1,5 +1,7 @@
 // Ühe faili asendused: [eestikeelne kood, ingliskeelne kood]. Iga algus peab failis olema täpselt üks kord.
 const AVA = 'eestiavaandmed/';
+// Kellaajad liikumise lehtedel
+const KELL = ["const kell = t => `kell ${t}–${t + 1}`", "const kell = t => `${t}:00–\\u2060${t + 1}:00`"], AJAD = ["[[0, '0.00'], [6, '6.00'], [12, '12.00'], [18, '18.00'], [23, '23.00']]", "[[0, '0:00'], [6, '6:00'], [12, '12:00'], [18, '18:00'], [23, '23:00']]"];
 export const ERANDID = {
   'index.html': [
     ['"inLanguage":"et"', '"inLanguage":"en"'],
@@ -896,7 +898,8 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["'Töötajaid Eestis'", "'Employees in Estonia'"],
     ["`${TUNDE} töötunni eest (meie arvutus)`", "`For ${TUNDE} hours of work (our calculation)`"],
     ["Peaaegu sama tunnitasu", "Almost the same hourly pay"],
-    ["`${n} laternat, iga latern on üks amet. ${nimi(q)}: ${euro(q[1])} eurot tunnis.`", "`${n} lanterns, each lantern is one occupation. ${nimi(q)}: ${euro(q[1])} euros an hour.`"],
+    ["`Ametid ridadena, üks münt on üks euro tunnis. ${nimi(q)}: ${euro(q[1])} eurot tunnis.`", "`Occupations in rows, one coin is one euro an hour. ${nimi(q)}: ${euro(q[1])} euros an hour.`"],
+    ["1 münt = 1 euro tunnis", "1 coin = 1 euro an hour"],
     ["localeCompare(b[0], 'et')", "localeCompare(b[0], 'en')"],
     ["`Praegu on uusim ${KUNI}. aasta uuring, praegused palgad on teistsugused.`", "`The latest survey is from ${KUNI}, so pay is different now.`"],
     ["'Amet tunnitasu järgi'", "'Occupation by hourly pay'"],
@@ -975,6 +978,60 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["Mida värv näitab?", "What does the colour show?"],
     ["`${N.length} planeeti, iga planeet on üks ettevõte. ${on}: ${mln(q[mis])} miljonit eurot.`", "`${N.length} planets, each planet is one company. ${on}: ${mln(q[mis])} million euros.`"],
     ["`Maksu- ja Tolliameti andmed on seisuga ${kp(a.kuupaev)}.`", "`The Tax and Customs Board data are as of ${kp(a.kuupaev)}.`"],
+  ],
+  [AVA + 'onnetused/leht.js']: [
+    ["Array.from({ length: 24 }, (_, h) => `kell ${h}–${h + 1}`)", "Array.from({ length: 24 }, (_, h) => `${h}:00–${h + 1}:00`)"],
+    ["n => n === 1 ? '1 õnnetus' : `${nf(n)} õnnetust`", "n => n === 1 ? '1 accident' : `${nf(n)} accidents`, VALD = k => k.replace(/ linn$/, '').replace(/ vald$/, ' Municipality')"],
+    ["n < 3 ? 'alla 3' : nf(n)", "n < 3 ? 'fewer than 3' : nf(n)"],
+    ["n < 3 ? 'Siin lähedal juhtus alla 3 õnnetuse' : `Siin lähedal juhtus ${onnetust(n)}`", "n < 3 ? 'There were fewer than 3 accidents near here' : `There were ${onnetust(n)} near here`"],
+    ["`${siin.t}. ${mida}, kuni 5 km kaugusel aastatel ${vahemik(d)}.`", "`${siin.t}. ${mida} within 5 km, ${vahemik(d)}.`"],
+    ["koht === 'Tallinn' ? `Tallinnas juhtus ${s} õnnetust sajast` : `Kõige rohkem õnnetusi: ${koht}, ${s} sajast`", "`${s} in 100 accidents happened in ${VALD(koht)}`"],
+    ["`${mida}, oli Eestis aastatel ${vahemik(d)} kokku ${nf(d.n)}.`", "`${mida}: ${nf(d.n)} in Estonia in ${vahemik(d)}.`"],
+    ["<h2>${D.kuni}. aastal</h2>", "<h2>In ${D.kuni}</h2>"],
+    ["d.o.map(([k, v]) => [v, k, nf(v)])", "d.o.map(([k, v]) => [v, VALD(k), nf(v)])"],
+    ["Õnnetusi linnas või vallas aastatel ${vahemik(d)}.", "Accidents in the city or municipality, ${vahemik(d)}."],
+  ],
+  [AVA + 'autod/leht.js']: [
+    ["{ BMW: 'BMW-d', Toyota: 'Toyotad', 'Škoda': 'Škodad', Volkswagen: 'Volkswagenid', 'Mercedes-Benz': 'Mercedesed', Volvo: 'Volvod', Audi: 'Audid', Renault: 'Renault’d', Kia: 'Kiad', Peugeot: 'Peugeot’d', Ford: 'Fordid', Dacia: 'Daciad', Tesla: 'Teslad', Hyundai: 'Hyundaid', Subaru: 'Subarud', Nissan: 'Nissanid', Porsche: 'Porsched', 'Citroën': 'Citroënid', Opel: 'Opelid', Honda: 'Hondad', Mazda: 'Mazdad', Lexus: 'Lexused', BYD: 'BYD-d', MG: 'MG-d', Mini: 'Minid', Cupra: 'Cuprad' }", "{ Lexus: 'Lexuses', 'Mercedes-Benz': 'Mercedes' }"],
+    ["n === 1 ? '1 auto' : `${nf(n)} autot`", "n === 1 ? '1 car' : `${nf(n)} cars`"],
+    ["on === MUUD ? `Sajast autost ${mitu} olid muud margid` : MITMUS[on] ? `Sajast autost ${mitu} olid ${MITMUS[on]}` : `Sajast autost ${mitu} olid margiga ${on}`", "on === MUUD ? `${mitu} in 100 cars were other makes` : `${mitu} in 100 cars were ${MITMUS[on] || on + 's'}`"],
+    ["`${aasta}. aastal võeti Eestis esimest korda arvele ${nf(n)} sõiduautot, uued ja kasutatud kokku.${kuni ? ` Andmed on seisuga ${kp(kuni)}.` : ''}`", "`${nf(n)} passenger cars, new and used, were registered in Estonia for the first time in ${aasta}.${kuni ? ` Data as of ${kp(kuni)}.` : ''}`"],
+    ["`Sada autot parklas, ${aasta}. aasta. ${on}: ${mitu} autot sajast.`", "`A hundred cars in a car park, ${aasta}. ${on}: ${mitu} cars in 100.`"],
+  ],
+  [AVA + 'maanteed/leht.js']: [
+    KELL, AJAD,
+    ["n === 1 ? '1 sõiduk' : `${nf(n)} sõidukit`", "n === 1 ? '1 vehicle' : `${nf(n)} vehicles`, TEE = t => t.replace('Tallinna ringtee', 'Tallinn ring road').replace('Viljandi tee', 'Viljandi road')"],
+    ["`${jaam.n}: ${soidukit(T(jaam)[h])} tunnis`", "`${jaam.n}: ${soidukit(T(jaam)[h])} an hour`"],
+    ["`${mil} ${kell(h)}, mõlemad suunad kokku. Maantee nr ${jaam.nr}, ${jaam.tee}.`", "`${mil}, ${kell(h)}, both directions together. Road no. ${jaam.nr}, ${TEE(jaam.tee)}.`"],
+    ["h === vaikne ? `Kõige vaiksem on ${kell(h)}` : korda < 2 ? `Kell ${h}–${h + 1} on maanteedel vaikne` : `Kell ${h}–${h + 1} sõidab ${korda < 3 ? komaga(korda) : Math.round(korda)} korda rohkem autosid kui öösel`", "h === vaikne ? `The quietest hour is ${kell(h)}` : korda < 2 ? `The roads are quiet at ${kell(h)}` : `${korda < 3 ? komaga(korda) : Math.round(korda)} times more cars at ${kell(h)} than at night`"],
+    ["`${mil}. Kõige rohkem sõidetakse ${kell(tipp)}.` : `${mil}, võrreldes kõige vaiksema tunniga (${kell(vaikne)}). Kõige rohkem sõidetakse ${kell(tipp)}.`", "`${mil}. The busiest hour is ${kell(tipp)}.` : `${mil}, compared with the quietest hour (${kell(vaikne)}). The busiest hour is ${kell(tipp)}.`"],
+    ["<h2>Kõige rohkem ${kell(h)}</h2>", "<h2>Busiest at ${kell(h)}</h2>"],
+    ["kiri(`kell ${h}`,", "kiri(`${h}:00`,"],
+  ],
+  [AVA + 'kiirus/leht.js']: [
+    KELL, AJAD,
+    ["['kuni 89', 0,", "['up to 89', 0,"],
+    ["['130 ja üle', 10,", "['130+', 10,"],
+    ["{ 'Kose-Risti': 'Kose-Ristil', Aruvalla: 'Aruvallas', Viitna: 'Viitnal', Kanama: 'Kanamas', Pikknurme: 'Pikknurmes', 'Kärevere': 'Käreveres', Are: 'Ares' }, TEE = { 1: 'Tallinna–Narva', 2: 'Tallinna–Tartu', 4: 'Tallinna–Pärnu' }", "{ 'Kose-Risti': 'Kose-Risti', Aruvalla: 'Aruvalla', Viitna: 'Viitna', Kanama: 'Kanama', Pikknurme: 'Pikknurme', 'Kärevere': 'Kärevere', Are: 'Are' }, TEE = { 1: 'Tallinn–Narva', 2: 'Tallinn–Tartu', 4: 'Tallinn–Pärnu' }"],
+    ["u ? `Vähemalt 120\\u00a0km/h sõitis ${u} autot sajast` : 'Vähemalt 120\\u00a0km/h sõitis alla ühe auto sajast'", "u ? `${u} in 100 cars drove at 120\u00a0km/h or faster` : 'Fewer than 1 in 100 cars drove at 120\u00a0km/h or faster'"],
+    ["`${KUS[asub]} ${kell(h)}. See loendur on ${TEE[r[1]]} maantee ${r[2]}. kilomeetril.`", "`${KUS[asub]}, ${kell(h)}. This counter is at kilometre ${r[2]} of the ${TEE[r[1]]} road.`"],
+    ["Kõige rohkem ${kell(mt)}: ${pros(T[mt])}.", "Highest at ${kell(mt)}: ${pros(T[mt])}."],
+    ["`Sada autot kuues reas kiiruse järgi. ${asub}, ${kell(h)}: vähemalt 120 km/h sõitis ${u} autot sajast.`", "`A hundred cars in six lanes by speed. ${asub}, ${kell(h)}: ${u} in 100 cars drove at 120 km/h or faster.`"],
+    ["k === 1 ? '1 auto' : k ? `${k} autot` : 'alla ühe'", "k === 1 ? '1 car' : k ? `${k} cars` : 'fewer than 1'"],
+  ],
+  [AVA + 'lennud/leht.js']: [
+    ["KUUS = ['jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis', 'juulis', 'augustis', 'septembris', 'oktoobris', 'novembris', 'detsembris']", "NIMED = { Belgia: 'Belgium', Bulgaaria: 'Bulgaria', Horvaatia: 'Croatia', 'Küpros': 'Cyprus', Taani: 'Denmark', Eesti: 'Estonia', Soome: 'Finland', Prantsusmaa: 'France', Saksamaa: 'Germany', Kreeka: 'Greece', Iirimaa: 'Ireland', Itaalia: 'Italy', 'Läti': 'Latvia', Leedu: 'Lithuania', Holland: 'Netherlands', Norra: 'Norway', Poola: 'Poland', Hispaania: 'Spain', Rootsi: 'Sweden', 'Šveits': 'Switzerland', 'Türgi': 'Türkiye', 'Muud riigid': 'Other countries' }, ingl = n => NIMED[n] || n"],
+    ["const OMA = { 'Küpros': 'Küprose', Holland: 'Hollandi', Portugal: 'Portugali', 'Šveits': 'Šveitsi', 'Türgi': 'Türgi' }, omastav = n => OMA[n] || n, ", "const omastav = n => n === 'Netherlands' ? 'the Netherlands' : n, "],
+    ["n === null ? 'andmeid ei ole' : n === 1 ? '1 reisija' : `${nf(n)} reisijat`", "n === null ? 'no data' : n === 1 ? '1 passenger' : `${nf(n)} passengers`"],
+    ["k = KUUS[kuuNr(i) % 12], eesti = D.read.find(q => q[0] === 'Eesti')", "eesti = D.read.find(q => q[0] === 'Estonia')"],
+    ["valitud ? `${omastav(on)} lendudel oli ${reisijat(n(r))}` : `Kõige rohkem reisijaid oli ${omastav(on)} lendudel`", "valitud ? `${reisijat(n(r))} flew to or from ${omastav(on)}` : `Most passengers flew to or from ${omastav(on)}`"],
+    ["`${aastaNr(i)}. aasta ${k} käis Tallinna lennujaamast läbi ${reisijat(D.kokku[i])}, saabujad ja lahkujad kokku.`", "`${reisijat(D.kokku[i])} went through Tallinn Airport in ${kuu(i)}, arrivals and departures together.`"],
+    ["<h2>${on}, reisijaid iga kuu</h2>", "<h2>${on}, passengers each month</h2>"],
+    ["nimi: `${on}, reisijaid iga kuu`", "nimi: `${on}, passengers each month`"],
+    ["`Euroopa kaart, kaared Tallinnast. ${kuu(i)}, ${on}: ${reisijat(n(r))}.`", "`Map of Europe with arcs from Tallinn. ${kuu(i)}, ${on}: ${reisijat(n(r))}.`"],
+    ["n === 'Soome' ? [[x,", "n === 'Finland' ? [[x,"],
+    ["  E = e; maa = new Path2D();", "  for (const r of a.read) r[0] = ingl(r[0]); e.koht = Object.fromEntries(Object.entries(e.koht).map(([n, k]) => [ingl(n), k])); E = e; maa = new Path2D();"],
+    ["!e.koht[r[0]] && r[0] !== 'Eesti'", "!e.koht[r[0]] && r[0] !== 'Estonia'"],
   ],
   // LOPP uued
 };

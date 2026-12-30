@@ -77,10 +77,15 @@ const L = {
   autism: ['Kolm suurt uuringut seost ei leidnud', 'Three large studies found no link'],
   hinnad: ['Hinnad Eestis alates 1998. aastast', 'Prices in Estonia since 1998'],
   riigiraha: ['Kümme purki, sada münti', 'Ten jars, a hundred coins'],
-  ametid: ['Iga latern on üks amet', 'Every lantern is one occupation'],
+  ametid: ['Üks münt on üks euro tunnis', 'One coin is one euro an hour'],
   kodulaen: ['Kuumakse eri aegade intressiga', 'Monthly payment at past interest rates'],
   kytus: ['50 liitrit bensiini või diislikütust', '50 litres of petrol or diesel'],
   maksud: ['Eesti ettevõtted planeetidena', 'Estonian companies as planets'],
+  onnetused: ['Vaata, mis on juhtunud sinu kodu lähedal', 'See what has happened near your home'],
+  autod: ['Vaata saja auto pilti iga aasta kohta', 'A hundred cars for every year'],
+  maanteed: ['Vaata, mis kell liigub kõige rohkem autosid', 'See when most cars are on the move'],
+  kiirus: ['Sada autot ja nende kiirus igal kellaajal', 'A hundred cars and their speed at every hour'],
+  lennud: ['Vaata kaardil iga kuu lennureisijaid', 'See each month’s passengers on the map'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {
@@ -104,6 +109,7 @@ const V = {
   veri: { lava: 1 }, soeluuring: { lava: 1 }, eluiga: { lava: 1 }, synnikaal: { lava: 1 }, vigastused: { lava: 1 }, ravimid: { lava: 1 },
   apteegid: { c: [25.83, 59.56], z: 9.8, siit: 'apteegid/#Käsmu|608221|6608903', a: 'Mapterhorn, ' + O }, ohk: { lava: 1 }, tolm: { lava: 1 }, helkur: { lava: 1 }, suits: { lava: 1 }, uni: { lava: 1 }, opid: { lava: 1 }, arstid: { lava: 1 }, nakkus: { lava: 1 }, emad: { lava: 1 },
   vaktsiin: { lava: 1 }, imikud: { lava: 1 }, lastevahk: { lava: 1 }, lahjendus: { lava: 1 }, autism: { lava: 1 }, hinnad: { lava: 1 }, riigiraha: { lava: 1 }, ametid: { lava: 1 }, kodulaen: { lava: 1 }, kytus: { lava: 1 }, maksud: { lava: 1 },
+  onnetused: { c: [25.1, 58.95], z: 6.9, a: 'Transpordiamet, ' + O }, autod: { lava: 1 }, maanteed: { c: [25.1, 59], z: 6.9, a: 'Transpordiamet, ' + O }, kiirus: { lava: 1 }, lennud: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {
