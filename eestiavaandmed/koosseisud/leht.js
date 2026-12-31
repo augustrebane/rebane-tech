@@ -46,6 +46,6 @@ function joonista(t) {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a; try { a = await andmed('koosseisud'); } catch (e) { return viga($('info'), e); }
-  R = a.read; i = R.length - 1; const vali = v => { vaade = v; moodu(); naita(); }; L = lava(joonista, { klops: () => { const V = Object.keys(VAADE); vali(V[(V.indexOf(vaade) + 1) % V.length]); } }); riba = ajariba({ min: 0, max: i, v: i, nimi: 'Koosseis', tekst: v => `${y(R[v])}, ${ROOMA[R[v][0]]} koosseis`, margid: R.map((q, j) => [j, y(q)]), mangi: 1, muutus: v => { i = v; naita(); } });
+  R = a.read; i = R.length - 1; const vali = v => { vaade = v; moodu(); naita(); }; L = lava(joonista, { klops: () => { const V = Object.keys(VAADE); vali(V[(V.indexOf(vaade) + 1) % V.length]); } }); riba = ajariba({ min: 0, max: i, v: i, nimi: 'Koosseis', tekst: v => `${y(R[v])}, ${ROOMA[R[v][0]]} koosseis`, margid: R.map((q, j) => [j, `’${y(q).slice(2)}`]), mangi: 1, muutus: v => { i = v; naita(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.k) return riba.sea(+b.dataset.k); vali(b.dataset.v); }; naita(); moodu = pysikorgus(() => R.map(q => tekstid(q, vaade)));
 })();
