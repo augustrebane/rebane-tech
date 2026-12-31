@@ -157,7 +157,7 @@ def tulemused(kaust, uus=UUS):
     if valmis(kaust, 'kohahind', uus, 0) and valmis(kaust, 'haaletusaeg', uus, 0) and valmis(kaust, 'valimisosalus', uus, 0): return
     A = tulemus('RK_2023'); U = tulemus(uus) if TANA >= VALIMISPAEV[uus] else None; y = VALIMISPAEV[uus].year
     if not A or sum(A['haali']) != 610299: raise RuntimeError('2023. aasta tulemus')
-    lisa = dict(esialgne=1) if U and TANA < VALIMISPAEV[uus] + datetime.timedelta(30) else {}; kuni = VALIMISPAEV[uus].isoformat() if U else '2023-03-05'
+    lisa = dict(esialgne=1) if U and TANA < VALIMISPAEV[uus] + datetime.timedelta(45) else {}; kuni = VALIMISPAEV[uus].isoformat() if U else '2023-03-05'
     kirjuta(kaust, 'kohahind', dict(kuni=kuni if U else '2026-12-03', **lisa, read=[[2023, KOHTI['RK_2023'], A['haali'], A['mandaadid']], [2027, KOHTI['RK_2027'], *([U['haali'], U['mandaadid']] if U else [None, None])]]), 2)
     E = [[v, RIIGIKOGU[v][1], e, a + b, RIIGIKOGU[v][1] - e - a - b] for v, (e, a, b) in EEL.items()]
     if U: E.append([y, U['haaletajaid'], U['internetis'], U['enne'], U['haaletajaid'] - U['internetis'] - U['enne']])
