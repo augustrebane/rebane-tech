@@ -19,8 +19,8 @@ function tekstid() {
   const q = R[kes], s = summa(R.map(arv));
   if (q) return [`${q.n}: ${{ l: () => `${nf(q.l[0])} members`, h: v => `${nf(v)} votes in ${aasta()}`, k: v => `${v} seats in its parliamentary group`, r: v => `${rahas(v)} in ${q.raha[0]}` }[arv(q) ? vaade : 'l'](arv(q))}`, `${q.t}. Registered since ${kuupaev(q.r)}.${q.s === 'L' ? ' According to the register, the party is being wound up.' : ''}`];
   if (vaade === 'l') return [`Parties have ${nf(s)} members`, `There are ${R.length} parties in the register. Member numbers are as of ${kp(D.kuni)}.`];
-  if (vaade === 'h' && uued()) { const [x, n, e] = D.haaled[0]; return x === n && e ? [`Parties received ${nf(s)} votes`, 'The 2027 Riigikogu election. All votes have been counted.'] : [`Parties have ${nf(s)} votes`, `The 2027 Riigikogu election. Polling stations counted: ${nf(x)} of ${nf(n)}${e ? ', and all online votes' : ''}.`]; }
-  if (vaade === 'h') return [`Parties received ${nf(s)} votes`, 'The 2023 Riigikogu election. New votes will appear here on the evening of 7 March.'];
+  if (vaade === 'h' && uued()) { const [x, n, e] = D.haaled[0]; return x === n && e ? [`Parties received ${nf(s)} votes`, 'The 2027 parliamentary election. All votes have been counted.'] : [`Parties have ${nf(s)} votes`, `The 2027 parliamentary election. Polling stations counted: ${nf(x)} of ${nf(n)}${e ? ', and all online votes' : ''}.`]; }
+  if (vaade === 'h') return [`Parties received ${nf(s)} votes`, 'The 2023 parliamentary election. New votes will appear here on the evening of 7 March.'];
   if (vaade === 'k') return [`The Riigikogu has ${R.filter(q => q.f).length} parliamentary groups`, `They have ${s} members in total. Another ${D.vabad} members of the Riigikogu do not belong to any group.`];
   const y = R.find(q => q.raha).raha[0]; return [`Parties received ${rahas(s)} in a year`, `Income in ${y}, including loans. State funding made up ${rahas(summa(R.map(q => q.raha?.[2] || 0)))} of it.`];
 }

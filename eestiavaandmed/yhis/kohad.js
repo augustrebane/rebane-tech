@@ -42,7 +42,7 @@ async function vali(i, { lend = true } = {}) {
     + (d.m ? `<p class="mut">Mälestis nr ${d.m} registris</p>` : '') + `<h2>Teised kohad lähedal</h2>${kohad(lahimad(k, i, () => true).slice(0, 5))}${juhuNupp()}`;
   document.querySelector('.sisu').scrollTop = 0; margi(lend);
   const uuesti = `<button type="button" class="nupp vaikne" data-i="${i}">Proovi uuesti</button>`, pane = (id, L, veaks) => L.then(h => { if (nr === jrk) $(id).innerHTML = h; }, e => { console.warn(e); if (nr === jrk) $(id).innerHTML = veaks; });
-  if (LEHT.pildid || d.p) pane('pilt', pildid(LEHT.pildid?.(d) || [[d.p, '']], n).then(h => { setTimeout(() => LEHT.avatud?.(r, d)); return h; }), `<p class="mut">Pilti ei saanud praegu laadida.</p>${LEHT.pildid ? uuesti : ''}`); if (d.w) pane('viki', viki(d.w), `<p>Lugu ei saanud praegu laadida.</p>${uuesti} <a href="${vikiLink(d.w)}" target="_blank" rel="noopener">Loe Vikipeediast</a>`);
+  if (LEHT.pildid || d.p) pane('pilt', pildid(LEHT.pildid?.(d) || [[d.p, '']], n).then(h => { setTimeout(() => LEHT.avatud?.(r, d)); return h; }), `<p class="mut">Pilti ei saanud praegu laadida.</p>${LEHT.pildid ? uuesti : ''}`); if (d.w) pane('viki', viki(d.w), `<p>Lugu ei saanud praegu laadida.</p>${uuesti}`);
 }
 function margi(lend) { if (!m || valitud === null) return; const r = K[valitud]; LEHT.valitud?.(r); nool?.remove(); nool = mark(m, r[X], r[Y], { ikoon: LEHT.ikoon, varv: '#f2701c', nimi: nimi(r), valitud: true }); const s = LEHT.ulatus?.(r); if (lend && s) mahutaKohad(m, [[r[X] - s, r[Y] - s], [r[X] + s, r[Y] + s]], { padding: varu(16) }); else if (lend) lenda(m, r[X], r[Y], Math.max(LEHT.merel ? 10 : 13, m.getZoom())); }
 /** Pildirida on kohe pealkirja all, enne nuppe ja loendit. */

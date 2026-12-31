@@ -7,7 +7,7 @@ const summa = V => V.reduce((a, b) => a + b, 0), raha = v => v >= 1e6 ? `${k1(v 
 const arvud = (j = i, o = vaade, e = kes) => { const Z = R[j][1], Q = e === '' ? Object.values(Z) : Z[e] ? [Z[e]] : []; return RYHM[o].map(([, V]) => summa(Q.map(q => summa(V.map(k => q[o === 't' ? 0 : 1][k]))))); };
 const nimi = () => kes === '' ? 'Kõik erakonnad kokku' : D.erakonnad[kes];
 function tekstid(j) {
-  const y = R[j][0], s = summa(arvud(j)), T = vaade === 't'; return [s ? `${T ? 'Tulu' : 'Kulu'} oli ${raha(s)}` : 'Andmeid ei ole', `${nimi()}. ${!s ? `${y}. aasta aruannetes selle nimega erakonnal ${T ? 'tulusid' : 'kulusid'} ei ole.` : y % 4 === 3 ? `${y}. aastal olid Riigikogu valimised.` : `Aruanded ${y}. aasta kohta.`}`];
+  const y = R[j][0], s = summa(arvud(j)), T = vaade === 't'; return [s ? `${kes === '' ? T ? 'Erakondade tulu' : 'Erakondade kulu' : T ? 'Tulu' : 'Kulu'} oli ${y}. aastal ${raha(s)}` : 'Andmeid ei ole', `${nimi()}. ${!s ? `${y}. aasta aruannetes selle nimega erakonnal ${T ? 'tulusid' : 'kulusid'} ei ole.` : y % 4 === 3 ? `${y}. aastal olid Riigikogu valimised.` : `Aruanded ${y}. aasta kohta.`}`];
 }
 function naita() {
   const T = vaade === 't', V = arvud(), s = summa(V), y = R[i][0], A = R.map((_, j) => summa(arvud(j))); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(i);

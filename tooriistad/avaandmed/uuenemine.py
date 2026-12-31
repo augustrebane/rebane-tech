@@ -1,0 +1,90 @@
+"""Kui tihti iga avaandmete leht uueneb. menyy.py kirjutab märgi lehele, yhis/uueneb.js lisab viimase ja järgmise aja.
+
+Rida: sagedus, siis iga kogumise osa (uuenda.py funktsiooni nimi) lehed. Osa on „-“, kui arvud lisame käsitsi.
+Sagedus ütleb, kui tihti tulevad uued arvud: meie küsime neid osa järgi iga tund, iga päev või igal esmaspäeval.
+  avades   leht küsib andmed allikast siis, kui see avatakse      pidev    leht küsib uuesti ka siis, kui see on lahti
+  arvutus  arvutame iga päeva jaoks uuesti, andmeid ei küsita      iga_tund paev borss nadal kuu kvartal aasta      harva_uus: harvem kui kord aastas
+  valimised  pärast valimisi                                      ei       ajaloo, looduse või valmis uuringu andmed, mis ei muutu"""
+import re
+
+TABEL = '''
+pidev     | -          | laevad
+avades    | -          | aike virmalised loomad maasees
+arvutus   | -          | tahed oo paike valimiskalender kosmos
+iga_tund  | rannailm   | suplus
+iga_tund  | veri       | veri
+iga_tund  | ohk        | ohk
+borss     | elekter    | elekter
+paev      | gripp      | gripp
+paev      | tolm       | tolm
+paev      | hanked     | hanked
+paev      | meretase   | meri
+paev      | valimine   | erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal
+nadal     | liinid     | bussiga oopaev
+nadal     | kodu       | kodu
+nadal     | toompea    | algatajad eelnoutee istungid kohalolek koned koosseisud kysimused lahetused
+nadal     | riik       | riigikogu saadik fraktsioonid rahvaalgatus seadused
+nadal     | tervishoid | apteegid emo
+nadal     | liiklus    | autod
+nadal     | energia    | kaitseala
+nadal     | talu       | mesilased
+nadal     | raha       | kytus
+nadal     | turva      | kodutuli kulutuli uppumine vabatahtlikud valjakutsed vargus
+nadal     | onnetus    | koolitee
+nadal     | laadimine  | laadimine
+nadal     | tulevik    | tulevik
+nadal     | varju      | varjumiskoht
+nadal     | vesi       | vesi
+nadal     | rahvastik  | vordle
+kuu       | eksam      | eksam
+kuu       | riik       | eresidendid xtee
+kuu       | raha       | hinnad kodulaen
+kuu       | liiklus    | kiirus maanteed lennud
+kuu       | maailm     | turistid
+kuu       | energia    | ulepiiri
+kuu       | rahvastik  | palgakodu rahvastik
+kuu       | -          | kyber
+kvartal   | raha       | maksud
+kvartal   | -          | internet
+aasta     | tervishoid | arstid eluiga emad nakkus opid puugid ravimid soeluuring synnikaal synnitus vigastused
+aasta     | toimib     | imikud vaktsiin
+aasta     | maailm     | esimene euroopahinnad euroopapalk kaubad rahulolu
+aasta     | kooliaeg   | eurovisioon keeled trenn
+aasta     | kultuur    | kino koolid muuseumid raamatukogud
+aasta     | joulud     | joulud
+aasta     | pold       | kala piim
+aasta     | talu       | kari omatoit
+aasta     | rahvas     | kolimine pulmad sinuvanused synnikuu yksi
+aasta     | loodus     | mets ookylm triibud tuul
+aasta     | energia    | ohusaaste prygi toasoe veekulu vool
+aasta     | liiklus    | onnetused
+aasta     | raha       | riigiraha
+aasta     | riik       | vallaraha
+aasta     | turva      | torm
+aasta     | -          | eestisuurus linnud matk muna nimed pettus pollud riigieksam seened
+harva_uus | raha       | ametid
+harva_uus | tervishoid | helkur suits uni
+harva_uus | talu       | talud
+harva_uus | loodus     | jarved
+harva_uus | energia    | polevkivi
+harva_uus | -          | emakeel fotod kodanikud koduvaru kylarahvas laulupeod linnarahvas maapind majad marjad paevakava paikesepaneel saared tuulikud usk
+valimised | riik       | ehaal
+valimised | -          | osalus valimised
+ei        | -          | ajaleht autism kohanimed kula lahjendus lastevahk moisad muistne murded otse parand pikkus raudteed synnipaev tuletornid vaade vabadussoda vanad vanapilt varinad vihmapiisk vrakid
+'''
+UUENEB = {k: (kui, '' if osa == '-' else osa) for kui, osa, L in ([x.strip() for x in r.split('|')] for r in TABEL.strip().splitlines()) for k in L.split()}
+SILT = dict(pidev='Uueneb kogu aeg', avades='Alati värske', arvutus='Uueneb iga päev', iga_tund='Uueneb iga tund', borss='Uueneb iga päev', paev='Uueneb iga päev', nadal='Uueneb iga nädal', kuu='Uueneb iga kuu',
+            kvartal='Uueneb iga kvartal', aasta='Uueneb kord aastas', harva_uus='Uueneb harva', valimised='Uueneb valimistel', ei='Andmed ei muutu')
+
+
+VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal'.split())
+
+
+def mark(k):
+    """Nupp lehe päisesse. Valimiste lehtedel (data-leht) kirjutab teksti yhis/otse.js."""
+    kui, osa = UUENEB[k]
+    klass = {'ei': ' ei', 'harva_uus': ' ei'}.get(kui, '')
+    silt = re.sub(r'^(Uueneb|Andmed) ', r'<i>\1 </i>', SILT[kui])  # kitsal telefonil jääb ainult „Iga päev“
+    if k in VALIMISTE:
+        return f'<button type="button" id="uueneb" class="otseseis ootab" data-leht="{k}" data-kui="{kui}" data-osa="{osa}" aria-haspopup="dialog"><s></s><span>{silt}</span></button>'
+    return f'<button type="button" id="uueneb" class="otseseis{klass}" data-kui="{kui}" data-osa="{osa}" aria-haspopup="dialog"><s></s><span>{silt}</span></button>'

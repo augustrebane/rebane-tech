@@ -11,7 +11,7 @@ function tekstid(v) {
 }
 function naita() {
   const q = R[i], V = kokku(q, kes); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(i);
-  sisuks(`${valik('v', [['', 'All'], ...KES.map((t, k) => [k, t])], kes, 'Who introduced it')}<h2>Whose bills become law? <small>Became law, out of 100 bills${nuud() ? ', not counting those in progress' : ''}</small></h2>${tulbaread(q[2].map((V, k) => [sajast(V), KES[k], `${sajast(V)}`, k]), 'k', kes === '' ? -1 : +kes)}
+  sisuks(`${valik('v', [['', 'All'], ...KES.map((t, k) => [k, t])], kes, 'Who introduced it')}<h2>Whose bills become law? <small>Became law, out of 100 finished bills</small></h2>${tulbaread(q[2].map((V, k) => [sajast(V), KES[k], `${sajast(V)}`, k]), 'k', kes === '' ? -1 : +kes)}
     <h2>What happened to the bills? <small>${kes === '' ? 'All sponsors' : KES[kes]}, number of bills</small></h2>${faktid(PIKK.map((t, j) => [`<em style="--c:${VARV[j]}"></em>${t}`, nf(V[j]), V[j]]).filter(r => r[2]))}<p class="mut">The data do not say why some bills become law less often than others. To pass, a bill usually needs more MPs voting for than against.${q[3] ? ` The picture leaves out ${q[3]} ${q[3] === 1 ? 'bill' : 'bills'} introduced by the President or without a recorded initiator.` : ''}${nuud() ? ' The current Riigikogu cannot be compared directly with earlier ones, because pending bills lapse when its term ends.' : V[2] || kes !== '' ? '' : ' The data for this Riigikogu do not list withdrawn bills separately.'}</p>`);
   L?.nimi(`Four streams run down a limestone cliff; each drop is one bill. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

@@ -87,3 +87,5 @@ keel taht
 \.teema:not\(#lemmikud\).*|cubic-bezier\([\d.,]+\)
 (loendur|praegu|tulemus) \? kaart.*|tulemus \? f tulemus kaart.*|Ida-\\u2060|.*Ida-\(\?=Viru.*
 valimisekraan|tühi vastus|kokku (tulemus )?\? .*
+CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D|Path2D
+päeval

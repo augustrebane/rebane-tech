@@ -6,6 +6,7 @@ Pärast seda: node tooriistad/inglise/tee.mjs     (ingliskeelsed lehed)
 import os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uuenemine
 from ikoonid import IKOONID, MUUD as MUUD_IKOONID
 
 SIIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed')
@@ -392,6 +393,11 @@ for k, nimi, _ in LEHED:
     assert n, f'otsinguriba puudub: {k}'
     s = re.sub(r'<a class="reb" href="/".*?</a>', '', s, flags=re.S)
     s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
+    # Uuenemise märk (yhis/uueneb.js): paneeliga lehtedel sanga järel, teistel pealkirja kohal
+    s = re.sub(r'<button type="button" id="uueneb".*?</button>|<p id="otseseis".*?</p>', '', s, flags=re.S)
+    if k in uuenemine.UUENEB:
+        s, n = re.subn(r'(<button id="kang"[^>]*></button>|<div class="peakiri"><a class="keel".*?</a>)', lambda m: m[1] + uuenemine.mark(k), s, count=1, flags=re.S)
+        assert n, f'uuenemise märk ei mahu: {k}'
     if s != vana:
         open(tee, 'w', encoding='utf-8').write(s)
         print('uuendatud', k)

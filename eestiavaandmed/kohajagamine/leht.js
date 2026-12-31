@@ -1,6 +1,6 @@
 // Kuidas häältest saab koht Riigikogus: 101 tooli kolmes ringis ja oma nimekirja kastid ühes ringkonnas. Fail kohahind.json (tooriistad/avaandmed/valimine.py), rida on [aasta, kohti ringkondades, kehtivaid hääli ringkondades, isiku-, ringkonna- ja kompensatsioonimandaate]
 let Y, KOHTI, HAALI, MANDAADID, KOKKU, vaade = 's', jark = 3, ringkond = 4, osa = 20, L, riba, moodu; const nait = {};
-const MANDAAT = [['Isikumandaat', '#ffd98a'], ['Ringkonnamandaat', '#ff8a47'], ['Kompensatsioonimandaat', '#a99bff']], RING = ['Hääled on loetud', 'Esimene ring: inimesed', 'Teine ring: nimekirjad ringkonnas', 'Kolmas ring: kogu Eesti'];
+const MANDAAT = [['Isikumandaat', '#ffd98a'], ['Ringkonnamandaat', '#ff8a47'], ['Kompensatsioonimandaat', '#a99bff']], RING = ['Hääled on loetud', 'Esimene ring: inimesed', 'Teine ring: nimekirjad', 'Kolmas ring: kogu Eesti'];
 const SELGITUS = [() => `${Y}. aastal anti ${nf(KOKKU)} kehtivat häält. Nende järgi jagati 101 kohta kolmes ringis.`,
   () => 'Igas ringkonnas jagatakse häälte arv kohtade arvuga. Nii selgub, mitu häält üks koht maksab. Kes kogub üksi nii palju hääli, on valitud.',
   () => 'Kokku lähevad kõik nimekirja hääled selles ringkonnas. Iga täis koha hinna eest saab nimekiri ühe koha. Ka 75% koha hinnast loeb täis kohaks. Osalevad erakonnad, kes said üle Eesti vähemalt 5% häältest.',

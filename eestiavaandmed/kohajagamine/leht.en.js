@@ -1,7 +1,7 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Kuidas häältest saab koht Riigikogus: 101 tooli kolmes ringis ja oma nimekirja kastid ühes ringkonnas. Fail kohahind.json (tooriistad/avaandmed/valimine.py), rida on [aasta, kohti ringkondades, kehtivaid hääli ringkondades, isiku-, ringkonna- ja kompensatsioonimandaate]
 let Y, KOHTI, HAALI, MANDAADID, KOKKU, vaade = 's', jark = 3, ringkond = 4, osa = 20, L, riba, moodu; const nait = {};
-const MANDAAT = [['Personal mandate', '#ffd98a'], ['District mandate', '#ff8a47'], ['Compensation mandate', '#a99bff']], RING = ['The votes have been counted', 'Round one: people', 'Round two: lists in the district', 'Round three: all of Estonia'];
+const MANDAAT = [['Personal mandate', '#ffd98a'], ['District mandate', '#ff8a47'], ['Compensation mandate', '#a99bff']], RING = ['The votes have been counted', 'Round one: people', 'Round two: party lists', 'Round three: all of Estonia'];
 const SELGITUS = [() => `In ${Y}, ${nf(KOKKU)} valid votes were cast. They decided how 101 seats were shared out in three rounds.`,
   () => 'In each district, the number of votes is divided by the number of seats. That shows how many votes one seat takes. Anyone who wins that many votes alone is elected.',
   () => 'All votes for a list in the district are added up. The list wins one seat for each full quota. A remainder of 75% of the quota also counts as a seat. Only parties with at least 5% of the votes nationwide take part.',
