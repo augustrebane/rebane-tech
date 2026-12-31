@@ -173,6 +173,16 @@ const L = {
   algatajad: ['Riigikogu eelnõud alates 1999. aastast', 'Bills in the Riigikogu since 1999'],
   kysimused: ['Saadikute arupärimised ja kirjalikud küsimused', 'MPs’ interpellations and written questions'],
   koosseisud: ['Koosseisud alates 1992. aastast', 'Its members since 1992'],
+  valimiskalender: ['Mis päeval saab hääletada?', 'When can you vote in 2027?'],
+  haaletuskoht: ['Kus on lähim hääletuskoht?', 'Where is your nearest polling place?'],
+  kandidaadid: ['Kes kandideerivad Riigikokku?', 'Who is running for the Riigikogu?'],
+  kohajagamine: ['Kuidas saab häältest koht?', 'How do votes become seats?'],
+  kohahind: ['Mitu häält maksab üks koht?', 'How many votes does one seat take?'],
+  haaletusaeg: ['Millal käiakse hääletamas?', 'When do people actually vote?'],
+  valismaal: ['Kus saab välismaal hääletada?', 'Where can you vote abroad?'],
+  erakonnaraha: ['Kust tuleb erakondade raha?', 'Where do parties get their money?'],
+  valimisosalus: ['Kui paljud käivad valimas?', 'How many people turn out to vote?'],
+  valimisohtu: ['Kuidas osalus kasvab?', 'How does turnout grow?'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {
@@ -202,6 +212,7 @@ const V = {
   sinuvanused: { lava: 1 }, pulmad: { lava: 1 }, yksi: { lava: 1 }, kolimine: { lava: 1 }, kylarahvas: { lava: 1 }, emakeel: { lava: 1 }, usk: { lava: 1 }, synnikuu: { lava: 1 }, linnarahvas: { lava: 1 }, paevakava: { lava: 1 }, varjumiskoht: { lava: 1 }, kodutuli: { lava: 1 }, kulutuli: { lava: 1 }, valjakutsed: { lava: 1 }, vargus: { lava: 1 }, uppumine: { lava: 1 }, vabatahtlikud: { lava: 1 }, koduvaru: { lava: 1 }, pettus: { lava: 1 }, torm: { lava: 1 }, vool: { lava: 1 }, paikesepaneel: { lava: 1 }, tuulikud: { lava: 1 }, polevkivi: { lava: 1 }, prygi: { lava: 1 }, veekulu: { lava: 1 }, ohusaaste: { lava: 1 }, toasoe: { lava: 1 }, kaitseala: { lava: 1 }, ulepiiri: { lava: 1 }, eestisuurus: { lava: 1 }, otse: { lava: 1 }, kodanikud: { lava: 1 }, turistid: { lava: 1 }, kaubad: { lava: 1 }, euroopahinnad: { lava: 1 }, euroopapalk: { lava: 1 }, rahulolu: { lava: 1 }, esimene: { lava: 1 }, pikkus: { lava: 1 }, valimised: { lava: 1 }, ehaal: { lava: 1 }, osalus: { lava: 1 }, seadused: { lava: 1 }, rahvaalgatus: { lava: 1 }, riigikogu: { lava: 1 }, vallaraha: { lava: 1 }, kyber: { lava: 1 }, eresidendid: { lava: 1 }, internet: { lava: 1 },
   saadik: { lava: 1 }, fraktsioonid: { lava: 660 }, xtee: { lava: 1 }, lahetused: { lava: 1 }, kohalolek: { lava: 660 }, istungid: { lava: 1 }, koned: { lava: 1 },
   eelnoutee: { lava: 1 }, algatajad: { lava: 1 }, kysimused: { lava: 1 }, koosseisud: { lava: 1 },
+  valimiskalender: { lava: 1 }, haaletuskoht: { aadress: 1 }, kandidaadid: { lava: 1 }, kohajagamine: { lava: 1 }, kohahind: { lava: 1 }, haaletusaeg: { lava: 1 }, valismaal: { lava: 1 }, erakonnaraha: { lava: 1 }, valimisosalus: { lava: 1 }, valimisohtu: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {

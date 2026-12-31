@@ -28,7 +28,8 @@ const kaardil = f => { c.save(); c.translate(PIND.x, PIND.y); c.scale(PIND.s, PI
 /** Mis vallas või linnas lõuendi punkt on: VALD kirje või undefined. */
 const valdSiin = (x, y) => VALD.find(v => ringeSees(v.K, (x - PIND.x) / PIND.s, (y - PIND.y) / PIND.s));
 /** Vaade läheneb pehmelt: `sihi([lääs, lõuna, ida, põhi])` või `sihi()` kogu Eesti jaoks; `liigub()` enne joonistaPind() kutset igal kaadril ütleb, kas pilt veel liigub. */
-const KOGU_EESTI = [...PIND.eesti]; let SIHT = KOGU_EESTI; const sihi = (B = KOGU_EESTI) => { SIHT = B; };
+const KOGU_EESTI = [...PIND.eesti]; let SIHT = KOGU_EESTI; /** Kui inimene on kaarti ise liigutanud, ei hüppa see talle uut kohta valides käest: vaata SUUM.ankur. */
+const sihi = (B = KOGU_EESTI) => { const A = SIHT, w = A[2] - A[0], k = (B[2] - B[0]) / w, lahi = E => E[2] - E[0] < (KOGU_EESTI[2] - KOGU_EESTI[0]) * .8, nihe = Math.max(Math.abs(B[0] + B[2] - A[0] - A[2]) / w, Math.abs(B[1] + B[3] - A[1] - A[3]) / (A[3] - A[1])) / 2; SIHT = B; if (SUUM.nihkes() && (lahi(A) || lahi(B)) && (k < .8 || k > 1.25 || nihe > .12)) SUUM.ankur(B, lahi(A) && lahi(B)); };
 const liigub = () => { const E = PIND.eesti; if (E.every((v, i) => Math.abs(v - SIHT[i]) < 1e-4)) { PIND.eesti = [...SIHT]; return false; } PIND.eesti = rahulik.matches ? [...SIHT] : E.map((v, i) => v + (SIHT[i] - v) * .14); return true; };
 /** Ruut ümber riigi koordinaatidega punkti, `r` meetrites. */
 const ymbrus = (x, y, r) => { const a = LEST.ll(x - r, y - r), b = LEST.ll(x + r, y + r); return [a[0], a[1], b[0], b[1]]; };
