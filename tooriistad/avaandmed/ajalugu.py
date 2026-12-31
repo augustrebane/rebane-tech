@@ -766,7 +766,12 @@ def vikitekst(t):
     t = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', t)
     t = re.sub(r"\[https?://\S+ ([^\]]*)\]|\[https?://\S+\]", r'\1', t)
     t = re.sub(r"'{2,}|<[^>]+>", '', html.unescape(t))
-    return re.sub(r'\s+', ' ', t).replace(' .', '.').strip()
+    return re.sub(r'(?<!\.)\.\.(?!\.)', '.', re.sub(r'\s+', ' ', t).replace(' .', '.').strip(' |'))
+
+
+# Vead Vikipeedia tekstis, mis on üle kontrollitud
+PARANDUS = (('Eesti Evangeeliumi Luteriusu Kirik', 'Eesti Evangeeliumi Luteri Usu Kirik'), ('Sõlmiti Montreali protokoll', 'Jõustus Montreali protokoll'))
+AASTAPARANDUS = {('1984', 'Hispaania ja Portugal astusid Euroopa Ühendusse.'): 1986}
 
 
 def ajaleht():
@@ -790,8 +795,10 @@ def ajaleht():
                 if not k or '{{kas' in r.lower() or int(k[1]) < 1000:   # {{kas}}: Vikipeedia ise kahtleb
                     continue
                 x = vikitekst(k[2])
+                for a, b in PARANDUS:
+                    x = x.replace(a, b)
                 if 12 < len(x) and '{{' not in x and '[[' not in x:
-                    L.append([int(k[1]), x[0].upper() + x[1:], eesti])
+                    L.append([AASTAPARANDUS.get((k[1], x), int(k[1])), x[0].upper() + x[1:], eesti])
             O[d] = L
             kokku += len(L)
         json.dump(O, open(os.path.join(kaust, f'{m + 1}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))

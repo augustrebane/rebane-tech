@@ -49,7 +49,7 @@ function umbrus(k, vaade = true) {
   const P = [[k.x, k.y], ...L.slice(0, 4).map(([, r]) => r.xy)], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 14.5, duration: rahulik.matches ? 0 : 700 });
 }
 function algus() {
-  valitud = null; $('pealkiri').textContent = 'Kus autot laadida?'; $('alapealkiri').textContent = 'Vajuta laadijale või kirjuta aadress.'; $('valik').hidden = false; const n = D.filter(sobib).length;
+  valitud = null; $('pealkiri').textContent = 'Kus saab elektriautot laadida?'; $('alapealkiri').textContent = 'Vajuta laadijale või kirjuta aadress.'; $('valik').hidden = false; const n = D.filter(sobib).length;
   $('info').innerHTML = `<div class="rohk"><p style="margin:0">${n ? `Kaardil on ${nf(n)} ${n === 1 ? 'laadimiskoht' : 'laadimiskohta'}.${kiirus || vork ? '' : ` Vähemalt ${nf(D.filter(r => tase(r) > 1).length)} neist on kiired.`}` : 'Sellise valikuga laadijaid ei ole.'}</p></div>${vordlus()}${kodus()}`; margi(false);
 }
 const uuesti = () => valitud ? naita(valitud, false) : kodu ? umbrus(kodu, false) : algus();

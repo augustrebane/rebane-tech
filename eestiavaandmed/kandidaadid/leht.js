@@ -1,5 +1,5 @@
 // Riigikogu kandidaadid: kõik seisavad vanuse järgi ühes pikas järjekorras lossi ukse taga. Fail kandidaadid.json (tooriistad/avaandmed/valimine.py), rida on [vanus valimispäeval, kas naine, ringkond, kas osutus valituks], nooremad ees. Nimed on eraldi failis kandidaadinimed.json, mis tekib siis, kui 2027. aasta ametlik nimekiri on avaldatud: [nimi, number, erakond, ringkond]; vanust seal ei ole
-let D, K, ryhm = 'n', ringkond = 0, L, LABI, N = null, avatud = -1, kes = null, kirjuta;      // LABI: valimised on läbi ja valitud on teada
+let D, K, ryhm = 'k', ringkond = 0, L, LABI, N = null, avatud = -1, kes = null, kirjuta;      // LABI: valimised on läbi ja valitud on teada
 const RYHM = { k: ['Kõik', () => true], n: ['Naised', q => q[1]], a: ['Alla 35', q => q[0] < 35], y: ['65+', q => q[0] > 64], e: ['Valiti', q => q[3]] };
 const siin = q => !ringkond || q[2] === ringkond, valitud = q => !kes && siin(q) && RYHM[ryhm][1](q), kesk = Q => k1(Q.reduce((s, q) => s + q[0], 0) / Q.length);
 /** Nimed erakondade kaupa: erakonnad tähestiku, inimesed ametliku numbri järjekorras. */

@@ -93,7 +93,7 @@ function vastus(r) {
 }
 function paised() {
   const plaanis = seis?.tulemas.some(p => p[1].tulev === 2), tulekul = seis?.tulemas.length; $('aasta').hidden = aeg === TANA || aeg > TANA && !tulekul; $('aasta').textContent = aeg <= TANA ? aeg : plaanis && aeg >= SAMM[2] ? 'Planned' : 'Under construction';
-  $('pealkiri').textContent = siin.naide ? 'How old is your area?' : siin.t; if (!seis) { $('alapealkiri').textContent = katkes ? 'The building data could not be loaded right now.' : 'Looking for houses …'; return; }
+  $('pealkiri').textContent = siin.naide ? 'How old are the houses around your home?' : siin.t; if (!seis) { $('alapealkiri').textContent = katkes ? 'The building data could not be loaded right now.' : 'Looking for houses …'; return; }
   if (aeg > TANA) { const E = seis.tulemas.filter(p => p[1].tulev === 1).length, P = seis.tulemas.length - E; $('alapealkiri').textContent = E && P ? `Within 1 km: ${nf(E)} under construction, ${nf(P)} planned.` : E ? `Within 1 km: ${nf(E)} under construction.` : P ? `Within 1 km: ${nf(P)} planned.` : 'The register shows no new buildings coming here.'; return; }
   const n = seis.A.filter(p => p[1].a <= aeg).length; $('alapealkiri').textContent = aeg >= TANA || !seis.A.length ? 'Drag through time and the houses rise.' : n ? `By ${aeg}, ${arvud(n, 'house was', 'houses were')} standing.` : 'None of today’s buildings existed yet.';
 }

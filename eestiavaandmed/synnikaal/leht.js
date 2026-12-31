@@ -1,11 +1,11 @@
 // Vastsündinute kaal: mitu last sündis igas kaalurühmas. Fail synnikaal.json tuleb sünniregistrist (tooriistad/avaandmed/tervishoid.py)
 let R, A0, A1, aasta, kg = 3.6, L;
-const RYHMAD = ['alla 2,5', '2,5–3', '3–3,5', '3,5–4', '4–4,5', '4,5–5', 'üle 5'], ryhm = () => kg < 2.5 ? 0 : kg >= 5 ? 6 : 1 + Math.floor((kg - 2.5) * 2 + 1e-9), pr = v => `${komaga(v)}%`, g = v => `${nf(v)} g`;
+const RYHMAD = ['alla 2,5', '2,5–3', '3–3,5', '3,5–4', '4–4,5', '4,5–5', 'vähemalt 5'], ryhm = () => kg < 2.5 ? 0 : kg >= 5 ? 6 : 1 + Math.floor((kg - 2.5) * 2 + 1e-9), pr = v => `${komaga(v)}%`, g = v => `${nf(v)} g`;
 function naita() {
   const r = ryhm(), [, V, P, T, KOKKU] = R[aasta], n = V[r], kerg = V.slice(0, r).reduce((a, b) => a + b, 0), rask = V.slice(r + 1).reduce((a, b) => a + b, 0);
   $('pealkiri').textContent = `${pr(n / KOKKU * 100)} lastest oli sinuga samas kaalurühmas`; $('alapealkiri').textContent = `${aasta}. aastal sündis ${nf(n)} last, kes kaalusid ${RYHMAD[r]} kg. Sinu kaal on ${komaga(kg)} kg.`;
-  $('info').innerHTML = `<label class="aastavalik">Sinu sünniaasta<select id="aasta">${Object.keys(R).reverse().map(a => `<option${+a === aasta ? ' selected' : ''}>${a}</option>`).join('')}</select></label>${faktid([['Sinu rühmast kergemaid lapsi', pr(kerg / KOKKU * 100)], ['Sinu rühmast raskemaid lapsi', pr(rask / KOKKU * 100)], ['Poisid kaalusid keskmiselt', g(P)], ['Tüdrukud kaalusid keskmiselt', g(T)], [`${aasta}. aastal sündis kokku`, `${nf(KOKKU)} last`]])}<h2>Mitu last sajast kaalus sündides üle 4 kg?</h2><div id="graafik"></div>`;
-  aastagraaf($('graafik'), { algus: A0, V: Object.values(R).map(q => q[1].slice(4).reduce((a, b) => a + b, 0) / q[4] * 100), nimi: 'Üle 4 kg kaalunud lapsi sajast', loe: v => `${komaga(v)} last sajast`, esile: aasta, vali: a => { aasta = a; naita(); } });
+  $('info').innerHTML = `<label class="aastavalik">Sinu sünniaasta<select id="aasta">${Object.keys(R).reverse().map(a => `<option${+a === aasta ? ' selected' : ''}>${a}</option>`).join('')}</select></label>${faktid([['Sinu rühmast kergemaid lapsi', pr(kerg / KOKKU * 100)], ['Sinu rühmast raskemaid lapsi', pr(rask / KOKKU * 100)], ['Poisid kaalusid keskmiselt', g(P)], ['Tüdrukud kaalusid keskmiselt', g(T)], [`${aasta}. aastal sündis kokku`, `${nf(KOKKU)} last`]])}<h2>Mitu last sajast kaalus sündides vähemalt 4 kg?</h2><div id="graafik"></div>`;
+  aastagraaf($('graafik'), { algus: A0, V: Object.values(R).map(q => q[1].slice(4).reduce((a, b) => a + b, 0) / q[4] * 100), nimi: 'Vähemalt 4 kg kaalunud lapsi sajast', loe: v => `${komaga(v)} last sajast`, esile: aasta, vali: a => { aasta = a; naita(); } });
   $('aasta').onchange = e => { aasta = +e.target.value; naita(); $('aasta').focus({ preventScroll: true }); }; L?.nimi(`${aasta}. aastal sündinud lapsed kaalu järgi: ${V.map((v, i) => `${RYHMAD[i]} kg ${nf(v)}`).join(', ')}`); L?.uuesti();
 }
 function joonista(t) {

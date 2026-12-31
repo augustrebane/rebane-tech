@@ -227,7 +227,7 @@ def lahetused(kaust):
     """Riigikogu liikmete välislähetused kuude kaupa, ilma nimedeta. kuud: [kuu, lähetusi, päevi, tundmatu riigiga]; read: [kuu, riik, lähetusi, päevi]. Üks lähetus on üks saadik ühel sõidul; kui käidi mitmes riigis, on lähetus kirjas igas riigis. Kuu on alguse järgi. Viimased kolm kuud küsime iga kord uuesti."""
     E = vana(kaust, 'lahetused'); piir = str(TANA - datetime.timedelta(92))[:7]; K = [q for q in E.get('kuud', []) if q[0] < piir]; R = [q for q in E.get('read', []) if q[0] < piir]; tundmatud = []
     for kuu, a, b in kuud(piir if K else ALGUS):
-        U = {(q['user']['uuid'], q['startDate'], q['endDate'], re.sub(r'\s+', ' ', q['description'] or '').strip()) for d in rk('events', startDate=a, endDate=b, type='SECONDMENTS', lang='et') or [] for q in d['secondments'] if q['startDate'][:7] == kuu and not re.match('(Tartu|Eesti)\\b', q['description'] or '')}
+        U = {(q['user']['uuid'], q['startDate'], q['endDate'], re.sub(r'\s+', ' ', q['description'] or '').strip()) for d in rk('events', startDate=a, endDate=b, type='SECONDMENTS', lang='et') or [] for q in d['secondments'] if q['startDate'][:7] == kuu and q['startDate'] <= str(TANA) and not re.match('(Tartu|Eesti)\\b', q['description'] or '')}
         kestab = lambda q: (datetime.date.fromisoformat(q[2]) - datetime.date.fromisoformat(q[1])).days + 1; S = collections.defaultdict(lambda: [0, 0]); n = 0
         for q in U:
             L = riigid(q[3])

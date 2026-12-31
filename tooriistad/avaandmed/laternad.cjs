@@ -1,4 +1,4 @@
-// Avaandmete esilehe suure kasti „Kuidas osalus kasvab?“ taust: samad laternad mis lehel valimisohtu, aga ilma joonte ja nimedeta, et loendur oleks loetav.
+// Avaandmete esilehe suure kasti „Kui paljud on juba hääletanud?“ taust: samad laternad mis lehel valimisohtu, aga ilma joonte ja nimedeta, et loendur oleks loetav.
 // Kasutus: node tooriistad/avaandmed/laternad.cjs → eestiavaandmed/valimisohtu/taust.webp (1200 × 640)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 (async () => {

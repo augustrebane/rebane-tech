@@ -5,9 +5,9 @@ const KUU = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli',
 const LIIK = [['Kõik', '', [0, 1, 2]], ['Järv, jõgi, tiik', 'järves, jões või tiigis ', [0]], ['Meri ja piiriveekogud', 'meres või piiriveekogus ', [1]]], VARV = ['#ffd76a', '#5cb0ff', '#b9c0da'];
 const mitu = (n, a, b) => `${nf(n)} ${n === 1 ? a : b}`, arv = k => summa(LIIK[liik][2].map(g => D.read[g][k]));
 /** Mitmel aastal on see kuu andmetes olemas: pooleli aasta tulevasi kuid ei loe. */
-const aastaid = k => D.aastad.length - (k > +D.kuni.slice(5, 7) - 1 ? 1 : 0);
+const aastaid = k => D.aastad.length - (A1 === +D.kuni.slice(0, 4) && k > +D.kuni.slice(5, 7) - 1 ? 1 : 0);
 function naita() {
-  KUUS = KUU.map((_, k) => arv(k)); const tipp = KUUS.indexOf(Math.max(...KUUS)), U = D.aastad, V = (D.kuni.slice(5) < '12' ? U.slice(0, -1) : U).slice(-5), em = (i, t) => `<span><em style="--c:${VARV[i]}"></em>${t}</span>`;
+  KUUS = KUU.map((_, k) => arv(k)); const tipp = KUUS.indexOf(Math.max(...KUUS)), U = D.aastad, V = (D.kuni.slice(5, 7) === '12' ? U : U.slice(0, +D.kuni.slice(0, 4) - D.algus)).slice(-5), em = (i, t) => `<span><em style="--c:${VARV[i]}"></em>${t}</span>`;
   $('pealkiri').textContent = `${suurt(KUU_S[kuu])} on ${aastaid(kuu)} aastaga ${LIIK[liik][1]}uppunud ${mitu(KUUS[kuu], 'inimene', 'inimest')}`;
   $('alapealkiri').textContent = `${kuu === tipp ? 'See on kõige raskem kuu.' : `Kõige rohkem upub ${KUU_S[tipp]}: ${mitu(KUUS[tipp], 'inimene', 'inimest')}.`} Kolme suvekuusse jääb ${Math.round((KUUS[5] + KUUS[6] + KUUS[7]) / summa(KUUS) * 100)}% uppumistest, aga inimesi upub igal kuul.`;
   sisuks(`${valik('l', LIIK.map((q, i) => [i, q[0]]), liik, 'Veekogu', true)}<p class="mut varvid">${liik ? em(LIIK[liik][2][0], 'üks inimene') : em(0, 'järv, jõgi, tiik') + em(1, 'meri ja piiriveekogud') + em(2, 'muu veekogu')}</p><h2>Uppunud aastate kaupa <small>Kõik veekogud</small></h2><div id="aastad"></div><p>Uppunuid on jäänud vähemaks: viimasel viiel aastal on neid olnud ${Math.min(...V)}–${Math.max(...V)} aastas, ${D.algus}. aastal oli ${U[0]}.</p>

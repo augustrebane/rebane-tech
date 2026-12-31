@@ -8,7 +8,7 @@
 Iga allikas on eraldi: kui üks ei vasta või annab kahtlaselt vähe ridu, jääb selle vana fail alles
 ja teised uuenevad ikka. Väljundis ei ole eksami sooritajate, eksamineerijate ega proovivõtjate andmeid.
 """
-import csv, collections, datetime, html, io, json, math, multiprocessing, os, re, shutil, sys, tempfile, time, urllib.parse, urllib.request, zipfile
+import csv, collections, datetime, html, io, json, math, multiprocessing, os, re, shutil, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
@@ -74,7 +74,7 @@ PILV = 'https://pilv.transpordiamet.ee/s/Iiee4OAYFq4lT1v/download?path=%2F&files
 
 def eksam():
     R = []
-    for a in (TANA.year - 1, TANA.year):
+    for a in (TANA.year - 2, TANA.year - 1, TANA.year):      # aasta alguses on uue aasta fail veel tühi
         try:
             t = lae(f'{PILV}se_{a}.csv', f'se_{a}.csv').decode('utf-8', 'replace').lstrip('\ufeff')
             R += [r for r in csv.DictReader(io.StringIO(t)) if r['KATEGOORIA'] == 'B' and r['SEISUND'] in ('SOORITATUD', 'MITTE_SOORITATUD')]
@@ -253,7 +253,7 @@ def kool():
     for o in ET.fromstring(lae('http://enda.ehis.ee/avaandmed/rest/oppeasutused/-/-/-/-/-/-/-/-/-/-/0/0/XML', 'koolid.xml', 300)).iter('oppeasutus'):
         if o.findtext('staatus') == 'Registreeritud' and o.findtext('tyyp') == 'põhikool või gümnaasium' and kooliliik(o):
             a = o.find('juriidilineAadress'); g = lambda k: a.findtext(k) or ''
-            K.append([o.findtext('nimetus'), g('aadress'), g('kov'), g('maakond'), g('koordinaatY'), g('koordinaatX'), kooliliik(o)])
+            K.append([re.sub(r"''(.+?)''", r'„\1“', o.findtext('nimetus')), g('aadress'), g('kov'), g('maakond'), g('koordinaatY'), g('koordinaatX'), kooliliik(o)])
 
     def koht(k):
         xy = (round(float(k[4])), round(float(k[5]))) if k[5] else geokoodi(f'{k[1]}, {k[2]}, {k[3]}')
@@ -280,7 +280,13 @@ def hanked():
         return (z.text or '').strip() if z is not None else ''
     H, a, k = {}, TANA.year, TANA.month
     for _ in range(4):
-        b = lae(f'https://riigihanked.riik.ee/rhr/api/public/v1/opendata/notice/{a}/month/{k}/xml', f'hanked_{a}_{k}.xml', 300)
+        try:
+            b = lae(f'https://riigihanked.riik.ee/rhr/api/public/v1/opendata/notice/{a}/month/{k}/xml', f'hanked_{a}_{k}.xml', 300)
+        except urllib.error.HTTPError as v:     # kuu esimestel päevadel ei ole uue kuu faili veel olemas
+            if v.code != 412 or (a, k) != (TANA.year, TANA.month):
+                raise
+            a, k = (a, k - 1) if k > 1 else (a - 1, 12)
+            continue
         for _, e in ET.iterparse(io.BytesIO(b)):
             if silt(e) != 'ContractNotice':
                 continue
@@ -312,7 +318,8 @@ def hanked():
 # ---------- supluskohad ----------
 def suplus():
     P, viimane = collections.defaultdict(dict), ''
-    for a in (TANA.year - 1, TANA.year):
+    algus = (TANA - datetime.timedelta(days=730)).isoformat()      # leht ütleb „viimase kahe aasta proove“
+    for a in range(int(algus[:4]), TANA.year + 1):
         try:
             puu = ET.fromstring(lae(f'{VTIAV}supluskoha_veeproovid_{a}.xml', f'suplusproovid_{a}.xml'))
         except Exception as e:      # aasta alguses ei ole uue aasta faili veel olemas
@@ -320,7 +327,7 @@ def suplus():
             continue
         for p in puu.iter('proovivott'):
             m = re.match(r'(\d\d)\.(\d\d)\.(\d{4})', p.findtext('proovivotu_aeg') or '')
-            if not m or (d := f'{m[3]}-{m[2]}-{m[1]}') > TANA.isoformat():
+            if not m or not algus <= (d := f'{m[3]}-{m[2]}-{m[1]}') <= TANA.isoformat():
                 continue
             r = None
             for q in p.iter('naitaja'):

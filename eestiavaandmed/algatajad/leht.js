@@ -6,7 +6,7 @@ const SAI = ['Sai seaduseks', 'Lükati tagasi', 'Võeti tagasi', 'Langes välja'
 const sajast = V => { const n = summa(V) - V[5]; return n ? Math.round(V[0] / n * 100) : 0; }, y = q => q[1].slice(0, 4);
 /** Pealkiri ja alapealkiri koosseisu `v` kohta. */
 function tekstid(v) {
-  const q = R[v], V = kokku(q, kes), n = summa(V), nuud = () => v === R.length - 1; return [`${kes === '' ? `${ROOMA[q[0]]} Riigikogu` : KELLE[kes]} ${nf(n)} eelnõust ${nuud() ? 'on saanud seaduseks' : 'sai seaduseks'} ${nf(V[0])}`, `${ROOMA[q[0]]} koosseis, ${nuud() ? `alates ${y(q)}. aastast` : `${y(q)}–${y(R[v + 1])}`}. Iga tilk on üks eelnõu.`];
+  const q = R[v], V = kokku(q, kes), n = summa(V), nuud = () => v === R.length - 1; return [`${kes === '' ? `${ROOMA[q[0]]} Riigikogu` : KELLE[kes]} ${nf(n)} eelnõust ${nuud() ? 'on saanud seaduseks' : 'sai seaduseks'} ${nf(V[0])}`, `${ROOMA[q[0]]} koosseis, ${nuud() ? `alates ${y(q)}. aastast` : `${y(q)}–${y(R[v + 1])}`}.${kes === '' ? ` Neist ${nf(q[2][0][0])} algatas valitsus.` : ''} Iga tilk on üks eelnõu.`];
 }
 function naita() {
   const q = R[i], V = kokku(q, kes); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(i);

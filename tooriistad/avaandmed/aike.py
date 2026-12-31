@@ -29,9 +29,15 @@ def piir():
 
 
 def loe(paev, sees, lae):
+    """Välkude arv Eestis. Allikas annab vahel ka äikesepäeva kohta tühja vastuse: küsime siis uuesti, iga kord sekundi võrra lühema ajaga. None: jäi tühjaks."""
     a = dt.datetime.combine(paev, dt.time(), VOOND); b = dt.datetime.combine(paev + dt.timedelta(1), dt.time(), VOOND) - dt.timedelta(seconds=1)
     iso = lambda t: t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    x = lae('https://opendata.fmi.fi/wfs?' + urllib.parse.urlencode(dict(service='WFS', version='2.0.0', request='getFeature', storedquery_id='fmi::observations::lightning::multipointcoverage', bbox='20.5,57,29,60.3', starttime=iso(a), endtime=iso(b))), f'aike-{paev}.xml', 60).decode()
+    for i in range(5):
+        x = lae('https://opendata.fmi.fi/wfs?' + urllib.parse.urlencode(dict(service='WFS', version='2.0.0', request='getFeature', storedquery_id='fmi::observations::lightning::multipointcoverage', bbox='20.5,57,29,60.3', starttime=iso(a), endtime=iso(b - dt.timedelta(seconds=i)))), f'aike-{paev}-{i}.xml', 60).decode()
+        if 'numberMatched="0"' not in x:
+            break
+    else:
+        return None
     if 'FeatureCollection' not in x[:400]:
         raise RuntimeError('välguandmed')
     osa = lambda n: [float(q) for q in (re.search(n + r'[^>]*>([^<]*)<', x) or ['', ''])[1].split()]
@@ -51,6 +57,8 @@ def aike(valja, lae, alates=None):
     sees = piir()
     with ThreadPoolExecutor(6) as p:
         for q, n in zip(L, p.map(lambda q: loe(q, sees, lae), L)):
+            if n is None:       # tühi vastus ei tõenda, et äikest ei olnud: vana arv jääb alles
+                continue
             D.pop(q.isoformat(), None)
             if n >= KOIGE_VAHEM:
                 D[q.isoformat()] = n

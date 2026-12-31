@@ -10,7 +10,7 @@ function naita() {
 const KUUS = () => 'Each square is one vote, grouped by month; the colour shows how the MP voted.';
 function nimekiri() {
   const n = R.length - 1, praegu = S.filter(s => haal(s, n) >= 0), endised = S.filter(s => haal(s, n) < 0), nimed = L => `<ul class="nimeruudud">${L.map(s => `<li><a href="#${encodeURIComponent(s.n)}">${esc(s.n)}${haal(s, n) < 0 ? `<small>${suur(liikmeKohta(fraktsioon(viimati(s))))}</small>` : ''}</a></li>`).join('')}</ul>`, rida = (i, t, L) => L.length ? `<li><button type="button" data-f="${i}" aria-expanded="${avatud === i}"><span>${t}</span><b>${L.length}</b></button>${avatud === i ? nimed(L) : ''}</li>` : '';
-  $('pealkiri').textContent = 'How did your MP vote?'; $('alapealkiri').textContent = 'Search by name or choose an MP from the list.';
+  $('pealkiri').textContent = 'How has each MP voted?'; $('alapealkiri').textContent = 'Search by name or choose an MP from the list.';
   sisuks(`<h2>MPs by parliamentary group <small>Tap a group to see the names</small></h2><ul class="voldik">${F.map(f => rida(f.i, f.n, praegu.filter(s => fraktsioonis(s, n) === f.i))).join('')}${rida(99, `MPs for part of ${AASTA}`, endised)}</ul>`);
 }
 function saadikust() {

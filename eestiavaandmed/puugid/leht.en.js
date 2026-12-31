@@ -5,7 +5,7 @@ const NIMI = { b: ['Lyme disease', 'Lyme disease', 'It is treated with antibioti
 const arv = v => v < 100 ? komaga(v) : nf(v);
 function naita(raami) {
   const [riik, V] = D[haigus], n = riik.at(-1), L = MKD.mk.map((k, i) => [V[i], MAAKOND[k], arv(V[i]), i]).sort((a, b) => b[0] - a[0]), mx = Math.max(...riik);
-  $('pealkiri').textContent = siin >= 0 ? `${MAAKOND[MKD.mk[siin]]}: ${arv(V[siin])} cases per 100,000 residents a year` : 'Where do people fall ill from ticks?';
+  $('pealkiri').textContent = siin >= 0 ? `${MAAKOND[MKD.mk[siin]]}: ${arv(V[siin])} cases per 100,000 residents a year` : 'Where do people catch tick-borne diseases?';
   $('alapealkiri').textContent = siin >= 0 ? `This is the average for ${NIMI[haigus][1]} in ${KESK[0]}–${KESK[1]}.` : `In ${KUNI}, ${nf(n)} people in Estonia fell ill with ${NIMI[haigus][1]}. Of all years since ${ALGUS}, the number was highest in ${ALGUS + riik.indexOf(mx)}.`;
   $('info').innerHTML = `${siin >= 0 ? tagasiNool('All of Estonia') : ''}<h2>Pick a disease</h2><div class="kiibid" role="group" aria-label="Disease">${Object.keys(NIMI).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === haigus}">${NIMI[k][0]}</button>`).join('')}</div><p>${NIMI[haigus][2]}</p><h2>Cases in Estonia per year</h2><div id="graafik"></div><h2>Cases by county <small>Per 100,000 residents a year, average for ${KESK[0]}–${KESK[1]}</small></h2>${tulbaread(L, 'i', siin)}`;
   aastagraaf($('graafik'), { algus: ALGUS, V: riik, nimi: 'Cases in Estonia per year', loe: v => `${nf(v)} people` });

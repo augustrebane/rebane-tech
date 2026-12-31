@@ -57,7 +57,7 @@ def onnetused(kaust):
     with failist(fail) as v:
         R = list(csv.DictReader(io.StringIO(v.read().decode('utf-8-sig')), delimiter=';'))
     kuni = max(r['Toimumisaeg'][:10] for r in R)
-    aasta = int(kuni[:4]) - (kuni[5:7] != '12')      # ainult lõppenud aastad
+    aasta = int(kuni[:4]) - (kuni[5:] < '12-30')      # ainult lõppenud aastad
     R = [r for r in R if ALATES <= int(r['Toimumisaeg'][:4]) <= aasta]
     ruudud, N, kohata, sama = collections.defaultdict(lambda: [0] * 5), {}, 0, collections.defaultdict(set)
     for r in R:

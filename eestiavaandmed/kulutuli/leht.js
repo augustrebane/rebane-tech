@@ -3,7 +3,7 @@ let D, A1, R, KUUS, KOKKU, TIPP, SUURIM, kuu = 3, on, naide = true, L, riba, var
 const KUU = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'], KUU_S = ['jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis', 'juulis', 'augustis', 'septembris', 'oktoobris', 'novembris', 'detsembris'];
 const MAAVARV = ['#c9d6ea', '#c9d6ea', '#c9ab66', '#dcb552', '#8fb757', '#5d9f51', '#5a9a4b', '#7d9d4a', '#a8994a', '#b67f43', '#80706a', '#b7c4dc'], vallas = n => n === 'Tallinn' ? 'Tallinnas' : n.replace(/ vald$/, ' vallas').replace(/ linn$/, ' linnas');
 /** Mitmel aastal on see kuu andmetes olemas: pooleli aasta tulevasi kuid ei loe. */
-const aastaid = k => D.aastad.length - (k > +D.kuni.slice(5, 7) - 1 ? 1 : 0);
+const aastaid = k => D.aastad.length - (A1 === +D.kuni.slice(0, 4) && k > +D.kuni.slice(5, 7) - 1 ? 1 : 0);
 function naita() {
   const [n, pind, ...V] = R[on], S = summa(V), o = V.indexOf(Math.max(...V)), osa = KUUS[kuu] / KOKKU * 100, [p, pn] = D.tipp;
   $('pealkiri').textContent = `${suurt(KUU_S[kuu])} on ${aastaid(kuu)} aastaga olnud ${nf(KUUS[kuu])} metsa- ja maastikutulekahju`;

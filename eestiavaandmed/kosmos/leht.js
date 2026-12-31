@@ -98,7 +98,7 @@ let aastad0 = '', ribaA = 0, paus, uurib = 0;
 function aastaRiba() {
   const a = kuup(praegu).getUTCFullYear(); if (a === ribaA) return; ribaA = a; const n = a % 4 ? 365 : 366, e0 = nr(a + '-01-01'), c = $('triip'), g = c.getContext('2d'), tume = matchMedia('(prefers-color-scheme: dark)').matches; c.width = n; c.height = 1; let k = 0;
   for (let d = 0; d < n; d++) { const p = pilves(e0 + d), x = typeof p === 'number' ? Math.max(0, 1 - p / .45) : 0; if (selge(e0 + d)) k++; g.fillStyle = tume ? `rgba(${Math.round(150 - 40 * x)},${Math.round(165 + 40 * x)},255,${.2 + .8 * x})` : `rgba(${Math.round(110 - 90 * x)},${Math.round(130 - 15 * x)},${Math.round(155 + 70 * x)},${.26 + .74 * x})`; g.fillRect(d, 0, 1, 1); }
-  const r = $('ajad').querySelector('input'); r.max = n - 1; $('aastalugu').innerHTML = k ? `<p>${a}. aastal oli <b>${k}</b> ${k === 1 ? 'päev' : 'päeva'}, kui peaaegu kogu Eesti oli pildil selge. Ajaribal on need sinised.</p>` : '';
+  const r = $('ajad').querySelector('input'); r.max = n - 1; $('aastalugu').innerHTML = k && nr(a + '-12-20') < (A?.t.length ?? 0) ? `<p>${a}. aastal oli <b>${k}</b> ${k === 1 ? 'päev' : 'päeva'}, kui peaaegu kogu Eesti oli pildil selge. Ajaribal on need sinised.</p>` : '';
 }
 function teisedAastad() {
   const d = iso(praegu).slice(5), y0 = kuup(praegu).getUTCFullYear(); $('samaPaev').textContent = `${sona(praegu, false)} teistel aastatel`;

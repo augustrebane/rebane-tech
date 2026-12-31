@@ -82,7 +82,7 @@ function naita() {
 function loetelu() {
   const L = [...naha].reverse(), osa = koik ? L : L.slice(0, 6); $('nahapea').hidden = false; $('naha').innerHTML = L.length ? `<ul class="kohad naha">${osa.map(k => `<li><button type="button" data-n="${esc(k.t)}" aria-pressed="${sihiks === k.t}"><i style="--v:${VARVID2[k.l]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[PILT[k.l]]}</svg></i><b>${esc(k.t)}</b><u>${km(k.d)} ${ilm(k.a)[1]}</u></button></li>`).join('')}</ul>${L.length > 6 ? `<button type="button" class="nupp vaikne" id="koik">${koik ? 'Näita vähem' : `Näita kõiki ${L.length} kohta`}</button>` : ''}<p class="mut">Linn, mägi või saar on kirjas siis, kui seal paistaks 20 m kõrgune maja või puu. Tornidel ja korstnatel paistab tipp.</p>` : '<p>Suuremaid linnu, saari ega torne siit ei paista. Proovi kõrgemalt.</p>';
 }
-function kumerus() { const d = Math.max(5, Math.round(tulem.kuni / 5000) * 5), v = (d * 1000) ** 2 * KUMER; $('kumerus').innerHTML = fakt('vaade', '#2f6b3a', `${nf(v)} m`, `võtab ära maakera kumerus, kui vaatad ${d} km kaugusele. Seepärast aitab kõrgemale ronimine rohkem kui hea binokkel.`); }
+function kumerus() { const d = Math.max(5, Math.round(tulem.kuni / 1000)), v = (d * 1000) ** 2 * KUMER; $('kumerus').innerHTML = fakt('vaade', '#2f6b3a', `${nf(v)} m`, `võtab ära maakera kumerus, kui vaatad ${d} km kaugusele. Seepärast aitab kõrgemale ronimine rohkem kui hea binokkel.`); }
 /** Joon vaataja juurest valitud kohani. */
 function siht2(t) {
   const k = naha.find(k => k.t === t); sihtnool?.remove(); sihtnool = null; if (!k || sihiks === t) { sihiks = null; if (m) allikas(m, 'siht', FC([])); return loetelu(); } sihiks = t; loetelu(); if (!m) return;

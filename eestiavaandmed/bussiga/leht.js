@@ -50,7 +50,7 @@ function arvuta(raami = true) { tulemus = otsiTeed(kohake(), algus); valitudP = 
 function vali(k) { siin = k; ajalukku(kohaAadress(k)); leheKoht(1); arvuta(); document.querySelector('.sisu').scrollTop = 0; }
 /** Kuidas sellesse peatusse jõuab. */
 function peatus(p) {
-  const R = tulemus, r = R.T.find(z => z.p === p); if (!r) return; valitudP = p; leheKoht(1); $('pealkiri').textContent = `${S.P[p][2]}: ${r.min} minutit`; $('alapealkiri').textContent = `${kmt(r.km)} linnulennult, lähed välja kell ${kell(algus)}, kohal kell ${kell(Math.ceil(R.A[p]))}.`;
+  const R = tulemus, r = R.T.find(z => z.p === p); if (!r) return; valitudP = p; leheKoht(1); $('pealkiri').textContent = `${S.P[p][2]}: ${r.min} ${r.min === 1 ? 'minut' : 'minutit'}`; $('alapealkiri').textContent = `${kmt(r.km)} linnulennult, lähed välja kell ${kell(algus)}, kohal kell ${kell(Math.ceil(R.A[p]))}.`;
   $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Tartu')}<h2>Nii jõuad sinna</h2><ol class="soiduread">${osad(R, p).filter(o => o.liik !== 'jala' || o.d > 30).map(o => o.liik === 'jala' ? `<li class="jala"><b>Kõnni ${vm(o.d * 1.25)}</b><small>${Math.max(1, Math.round(o.d * KOND))} min, peatusesse ${esc(S.P[o.kuhu][2])}</small></li>` : `<li><b>${LIIK[o.l.liik]} ${esc(o.l.nr)}</b><small>kell ${kell(o.valja)}–${kell(o.kohal)}, ${esc(S.P[o.kust][2])} → ${esc(S.P[o.kuhu][2])}</small></li>`).join('')}</ol><p class="mut">See on meie arvutus tööpäeva sõiduplaani järgi (${kp(S.paev)}). Enne sõitu vaata aega sõiduplaanist.</p><div class="lingid">${siia({ t: S.P[p][2], x: S.P[p][0], y: S.P[p][1] }, ['kodu', 'matk', 'parand', 'suplus'])}</div>`; document.querySelector('.sisu').scrollTop = 0; joonistaTee();
 }
 /* ---- Kaart ---- */

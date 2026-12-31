@@ -96,8 +96,8 @@ function naita(seis) {
 }
 const tallinnasOn = () => { const [lo, la] = LEST.ll(siin.x, siin.y); return tallinnas([lo, la, lo, la]); };
 function yldine(e) {
-  $('pealkiri').textContent = 'Mis tulevik toob?'; $('alapealkiri').textContent = 'Kirjuta aadress ja vaata, mis sinna tulemas on.'; const K = [...asjad.values()].filter(kaasa).sort((p, q) => p.algab.localeCompare(q.algab));
-  e.innerHTML = '<p class="suur">Näitame ainult kinnitatud ehitusi.<small>Vajuta kaardile või otsi aadress. Küsime ehitisregistrist, mida selle koha ümber praegu ehitatakse ja plaanitakse.</small></p>' + kihid()
+  $('pealkiri').textContent = 'Mis on sinu kandis tulemas?'; $('alapealkiri').textContent = 'Kirjuta aadress ja vaata, mis sinna tulemas on.'; const K = [...asjad.values()].filter(kaasa).sort((p, q) => p.algab.localeCompare(q.algab));
+  e.innerHTML = '<p class="suur">Näitame ehitusi, mis on ehitisregistris kirjas.<small>Vajuta kaardile või otsi aadress. Küsime ehitisregistrist, mida selle koha ümber praegu ehitatakse ja plaanitakse.</small></p>' + kihid()
     + (sees.has('raie') && raieE?.ha ? `<div class="rohk"><p style="margin:0">Üle Eesti on praegu luba raiuda <strong>${nf(raieE.ha)} hektarit</strong> metsa nii, et vana mets kaob. Seis ${kp(raieE.seis)}. Suurenda kaarti, et näha iga metsatükki.</p></div>` : '')
     + (K.length ? `<h2>Tallinnas saad kaasa rääkida</h2><p class="mut">Nende planeeringute avalik arutelu või väljapanek käib praegu või on tulemas.</p><ul class="kohad">${K.slice(0, lahti.has('K') ? 99 : 4).map(a => rida(a, '')).join('')}</ul>${K.length > 4 ? `<button type="button" class="nupp vaikne veelgi" data-veel="K">${lahti.has('K') ? 'Näita vähem' : `Näita kõiki, kokku ${K.length}`}</button>` : ''}` : '')
     + `<h2>Suured ehitused</h2><ul class="kohad">${suured.filter(a => !a.tuul || /antud/.test(a.s)).map(a => rida(a, '')).join('')}</ul>`;

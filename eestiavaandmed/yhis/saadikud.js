@@ -34,9 +34,9 @@ const haaletuseTunnus = i => `${HA.R[i][0]}|${i - HA.R.findIndex(q => q[0] === H
 const leheLink = (leht, t) => `../${leht}/${INGLISE ? 'en.html' : ''}#${encodeURIComponent(t)}`, haaletuseLink = i => leheLink('riigikogu', haaletuseTunnus(i)), saadikuLink = s => leheLink('saadik', s.n);
 
 /* ---- Istekohad ---- */
-/** 101 kohta kuues reas poolkaarel vasakult paremale; `L` on rühmade suurused, rühmade vahel on kitsas vahe. P = [x, y, rühma number], kaared = rühma algus- ja lõppnurk välisringil. */
-function kohad(L = [KOHTI], vari = 0) {
-  const r = vaba(), m = MOB(), G = L.length, S = Math.min(r.w * (m ? .47 : .44) - vari, (r.h - vari - (m ? 40 : 110)) * .95), cx = r.x + r.w / 2, cy = r.y + r.h / 2 + S * .5 + vari / 2 - (m ? 4 : 20), read = Array.from({ length: 6 }, (_, i) => S * (.42 + .116 * i)), kokku = read.reduce((a, b) => a + b, 0), N = read.map(x => Math.round(KOHTI * x / kokku)), vahe = S * .045; N[5] += KOHTI - N.reduce((a, b) => a + b, 0);
+/** 101 kohta kuues reas poolkaarel vasakult paremale; `L` on rühmade suurused, rühmade vahel on kitsas vahe. `vari` on ruum kaarenimedele, `alla` ruum kirjadele kaare all. P = [x, y, rühma number], kaared = rühma algus- ja lõppnurk välisringil. */
+function kohad(L = [KOHTI], vari = 0, alla = 0) {
+  const r = vaba(), m = MOB(), G = L.length, S = Math.min(r.w * (m ? .47 : .44) - vari, (r.h - vari - alla - (m ? 40 : 110)) * .95), cx = r.x + r.w / 2, cy = r.y + r.h / 2 + S * .5 + (vari - alla) / 2 - (m ? 4 : 20), read = Array.from({ length: 6 }, (_, i) => S * (.42 + .116 * i)), kokku = read.reduce((a, b) => a + b, 0), N = read.map(x => Math.round(KOHTI * x / kokku)), vahe = S * .045; N[5] += KOHTI - N.reduce((a, b) => a + b, 0);
   const otsad = L.map((_, g) => L.slice(0, g + 1).reduce((a, b) => a + b, 0)), kaared = L.map(() => [9, 0]);
   const P = read.flatMap((x, i) => Array.from({ length: N[i] }, (_, k) => [k / (N[i] - 1), x, i])).sort((a, b) => a[0] - b[0] || a[2] - b[2]).map(([u, x, i], n) => { const g = Math.max(0, otsad.findIndex(o => n < o)), a = Math.PI + u * (Math.PI - (G - 1) * vahe / x) + g * vahe / x; kaared[g] = [Math.min(kaared[g][0], a), Math.max(kaared[g][1], a)]; return [cx + Math.cos(a) * x, cy + Math.sin(a) * x, g]; });
   return { cx, cy, S, P, kaared, d: S * .045 };

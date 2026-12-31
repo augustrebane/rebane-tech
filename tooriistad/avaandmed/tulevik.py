@@ -1,4 +1,4 @@
-"""Lehe „Mis tulevik toob?“ andmed: planeeringud.json ja raie.json (Maa- ja Ruumiamet, metsaregister). Ehitusi küsib leht ise otse ehitisregistrist.
+"""Lehe „Mis on sinu kandis tulemas?“ andmed: planeeringud.json ja raie.json (Maa- ja Ruumiamet, metsaregister). Ehitusi küsib leht ise otse ehitisregistrist.
 
 Kasutus: python3 tooriistad/avaandmed/tulevik.py <väljundkaust>   (uuenda.py teeb seda kord nädalas)
 """

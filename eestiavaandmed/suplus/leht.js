@@ -45,7 +45,7 @@ function umbrus(k) {
 (async () => {
   try { [A, I] = await Promise.all([andmed('suplus'), andmed('rannailm').catch(() => null)]); } catch (e) { return viga($('info'), e); } if (I && Date.now() / 1000 - I.aeg > 4 * 3600) I = null; D = A.read; const korras = D.filter(r => olek(r) === 1).length, viga1 = D.filter(r => olek(r) === 0);
   $('seis').textContent = `Viimane proov on võetud ${kp(A.kuni)}. Andmed on seisuga ${kp(A.seis)}.`;
-  $('info').innerHTML = `<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} supluskohta. ${nf(korras)} kohas vastas viimane proov nõuetele${viga1.length ? `, ${nf(viga1.length)} kohas ei vastanud` : ''}.</p></div>${meri()}`;
+  $('info').innerHTML = `<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} supluskohta. ${nf(korras)} kohas vastas viimane proov nõuetele${viga1.length ? `, ${nf(viga1.length)} kohas ei vastanud` : ''}. ${nf(D.length - korras - viga1.length)} koha kohta ei ole viimase kahe aasta proove.</p></div>${meri()}`;
   const otsi = async q => { const n = lame(q), O = D.filter(r => lame(`${r.n} ${r.v}`).includes(n)).sort((a, b) => lame(b.n).startsWith(n) - lame(a.n).startsWith(n)).slice(0, 5).map(r => ({ t: r.n, pikk: [r.v !== r.n && r.v, asu(r)].filter(Boolean).join(', '), r })); return [...O, ...(await aadressid(q).catch(e => { if (!O.length) throw e; return []; })).slice(0, 6)]; };
   const algusse = algvaade(), algusesse = () => { kodu = valitud = null; margi(); algusse(m); }, rand = i => { const r = D.find(r => r.i === +i); if (r) { if (!kodu) kirjuta(r.n); naita(r); } return r; };
   kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.r) { kodu = null; naita(k.r); } else umbrus(k); }, algusesse); ajalugu.taasta = h => /^\d+$/.test(h) && rand(h);

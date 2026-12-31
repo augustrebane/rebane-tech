@@ -68,6 +68,10 @@ const votaLingist = () => { const k = lingiKoht(), o = omaKoht(); if (k) jataKoh
 const jagatud = !loendil && !document.referrer.startsWith(location.origin + '/') && !!lingiKoht();
 if (jagatud && performance.getEntriesByType('navigation')[0]?.type === 'navigate') votaLingist();
 
+/** Kui pealkirjas on juba vastus, siis on selle kohal väike rida lehe küsimusega: nii on kohe selge, millele leht vastab. */
+{ const h = $('pealkiri'), k = h?.textContent.trim(); if (k && h.parentElement.id === 'lehepea' && !document.body.classList.contains('ava')) {
+  const e = document.createElement('p'), sea = () => { e.hidden = h.textContent.trim() === k; }; e.id = 'kysimus'; e.textContent = k; e.hidden = true; h.before(e); new MutationObserver(sea).observe(h, { childList: true, characterData: true, subtree: true });
+} }
 /** Pärast valikut läheb fookus uuele pealkirjale: klaviatuuriga ja ekraanilugejaga on siis teada, et sisu vahetus. */
 const fookusesse = () => { const e = $('pealkiri'); if (e && !document.querySelector('dialog[open]')) { e.tabIndex = -1; e.focus({ preventScroll: true }); } };
 document.addEventListener('click', e => { if (e.detail === 0 && e.target.closest?.('.sisu button')) setTimeout(() => { if (document.activeElement === document.body) fookusesse(); }, 60); });

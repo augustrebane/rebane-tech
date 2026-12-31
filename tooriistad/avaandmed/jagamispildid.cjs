@@ -185,7 +185,7 @@ const L = {
   erakonnaraha: ['Tulud ja kulud alates 2014. aastast', 'Income and spending since 2014'],
   valimisosalus: ['Riigikogu valimised alates 1992. aastast', 'Riigikogu elections since 1992'],
   valimisohtu: ['Osalus maakondades, päev-päevalt', 'Turnout by county, day by day'],
-  valimisekraan: ['Tulemused, faktid ja küsimused telerisse', 'Results, facts and a quiz for your TV'],
+  valimisekraan: ['Loendur, kaardid ja mälumäng telerisse', 'A countdown, maps and a quiz for your TV'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {

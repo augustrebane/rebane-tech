@@ -61,8 +61,10 @@ function hinnad(a) {
 const vanus = y => [1939, 1970, 1990, 2000, 2010, 2015, 2020, 2025, 9999].findIndex(x => y <= x), AJANIMI = ['before 1940', '1940–1970', '1971–1990', '1991–2000', '2001–2010', '2011–2015', '2016–2020', '2021–2025', '2026 and newer'];
 /* ---- Hinna käik ---- */
 const muutus = (uus, vana) => { const p = Math.round((uus / vana - 1) * 100); return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)}%`; };
+/** Viimase 12 kuu hind läheb selle aasta kohale, mille kuid on aknas rohkem: jaanuaris lõppev aken on veel eelmise aasta oma. */
+const hinnaAasta = () => +D.kuni.slice(0, 4) - (+D.kuni.slice(5, 7) < 7);
 /** Aastate read: [aasta, hind], viimane on viimased 12 kuud. Aastat, kus tehinguid oli alla 20, siin ei ole. */
-const kaik = g => [...g.a.map((h, i) => [D.lugu_alates + i, h]), [+D.kuni.slice(0, 4), g.h]].filter(r => r[1]);
+const kaik = g => [...g.a.map((h, i) => [D.lugu_alates + i, h]).filter(r => r[0] < hinnaAasta()), [hinnaAasta(), g.h]].filter(r => r[1]);
 const HV = 54;      // vasak äär hinnasiltide jaoks
 function hinnaPilt(g) {
   const L = kaik(g), W = Math.max(250, Math.min(420, $('info').clientWidth || 350)), H = 190, a0 = L[0][0], a1 = L.at(-1)[0], max = Math.max(...L.map(r => r[1])) * 1.06, x = a => HV + (a - a0) / (a1 - a0) * (W - HV - 8), y = h => H - 24 - h / max * (H - 40), samm = [250, 500, 1000, 2000, 4000].find(s => max / s <= 5), T = Array.from({ length: Math.floor(max / samm) }, (_, i) => (i + 1) * samm), keskel = a0 + Math.round((a1 - a0) / 2);
@@ -78,7 +80,7 @@ function hinnaOsuti(g) {
   svg.addEventListener('pointermove', kust); svg.addEventListener('pointerdown', kust); e.addEventListener('keydown', v => { const s = { ArrowLeft: -1, ArrowRight: 1 }[v.key]; if (s) { v.preventDefault(); naita(i + s); } }); naita(i);
 }
 function hinnaOsa(r) {
-  const g = r.hind?.lugu; if (!g) return ''; const L = kaik(g), a = +D.kuni.slice(0, 4), M = [[5, 'five'], [10, 'ten']].map(([n, t]) => { const v = L.find(q => q[0] === a - n); return v && `<b>${muutus(g.h, v[1])}</b> in ${t} years`; }).filter(Boolean);
+  const g = r.hind?.lugu; if (!g) return ''; const L = kaik(g), a = hinnaAasta(), M = [[5, 'five'], [10, 'ten']].map(([n, t]) => { const v = L.find(q => q[0] === a - n); return v && `<b>${muutus(g.h, v[1])}</b> in ${t} years`; }).filter(Boolean);
   return `<h2>Flat prices by year <small>Price per square metre</small></h2><p>${esc(KOV(g.koht))}${M.length ? ': ' + M.join(', ') : ''}.</p>${hinnaPilt(g)}<p class="mut">The price is the median of sales: half of the flats sold for more per square metre and half for less. We only show years with at least 20 sales.</p>`;
 }
 /* ---- Kraanivesi ---- */
@@ -135,7 +137,7 @@ const rida = (k, suur, vaike, klass = '') => `<li><button type="button" data-jag
 const vabaPea = r => r.sport[0] ? [`Sports place ${vm(r.sport[0].d)} away`, loetle(lah(r.raamat, 'Library'), lah(r.kultuur, 'cultural centre'), lah(r.suplus, 'swimming spot'))] : [`Swimming spot ${vm(r.suplus[0].d)} away`, esc(r.suplus[0].n) + '.'];
 const loetle = (...L) => { const t = L.filter(Boolean).join(', '); return t && t[0].toUpperCase() + t.slice(1) + '.'; };
 /** Korteri hinna muutus viie aastaga; vähese müügi puhul seda ülevaates ei näita, sest hind kõigub palju. */
-const viisTekst = h => { const v = h?.lugu && kaik(h.lugu).find(q => q[0] === +D.kuni.slice(0, 4) - 5); return v && h.lugu.n >= 60 && `price in five years ${muutus(h.lugu.h, v[1])}`; };
+const viisTekst = h => { const v = h?.lugu && kaik(h.lugu).find(q => q[0] === hinnaAasta() - 5); return v && h.lugu.n >= 60 && `price in five years ${muutus(h.lugu.h, v[1])}`; };
 /** Hind käib maja järgi: kortermajas korteri ja eramus kogu maja hind. Kui maja liiki ei tea või see ei ole selge (näiteks paarismaja), sobivad mõlemad. */
 const majaLiik = t => /üksikelamu|^eramu|suvila/i.test(t) ? 'eramu' : /kolme või enama korteriga|^korter|ühiselamu/i.test(t) ? 'korter' : /elamu/i.test(t) || !t ? '' : 'muu';
 const linnOn = n => /linn$/i.test(n), majaEnne = h => !!h?.eramu && !h.eramu.lai && (!h.korter || h.korter.lai); // maja liiki ei tea: ees on see hind, mis on selle koha oma
@@ -290,7 +292,7 @@ function tabel() {
   let siitOk; const siitP = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ asukoht: (...c) => siitP.then(f => f(...c)) }); kaartP.catch(() => {}); // kaart ei oota andmeid
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let vesi, varju, kodu, suplus;
   try { [V, O, varju, vesi, kodu, suplus, P, D] = await Promise.all([...['vargused', 'onnetus', 'varju', 'vesi', 'kodu', 'suplus'].map(andmed), hangi('asumid.json'), andmed('hinnad').catch(() => null)]); } catch (e) { return viga($('info'), e); }
-  H = varju.read; W = vesi.read; L = suplus.read.filter(s => !s.u); T = lahti(kodu.peatused, 6); T.paev = kodu.paev; S = Object.fromEntries(Object.entries(kodu.kohad).map(([k, v]) => [k, lahti(v, 3)])); S.seisud = kodu.seisud; V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4);
+  H = varju.read; W = vesi.read; L = suplus.read.filter(s => !s.u); T = lahti(kodu.peatused, 6); T.paev = kodu.paev; S = Object.fromEntries(Object.entries(kodu.kohad).map(([k, v]) => [k, lahti(v, 3)])); S.seisud = kodu.seisud; V.k = new Map(V.read.map(r => [r.slice(0, 3).join(), r.slice(3)])); O.aasta = +O.kuni.slice(0, 4) - (+O.kuni.slice(5, 7) < 7);
   SEIS = { vargused: V.kuni, onnetused: O.kuni, vesi: vesi.kuni, kohad: kodu.seis };
   $('jaod').innerHTML = JAOD.map(([k, n, , v]) => `<button type="button" data-jagu="${k}" style="--v:${v}" aria-pressed="false"><i><svg viewBox="0 0 24 24" aria-hidden="true">${JAOMARK[k]}</svg></i>${n}</button>`).join('');
   $('jaod').addEventListener('click', e => { const b = e.target.closest('[data-jagu]'); if (b) vali(b.dataset.jagu); }); $('jaod').addEventListener('wheel', e => { if ($('jaod').scrollWidth > $('jaod').clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('jaod').scrollLeft += e.deltaY; } }, { passive: false }); const servad = () => { const j = $('jaod'); j.classList.toggle('algus', j.scrollLeft < 8); j.classList.toggle('lopus', j.scrollLeft + j.clientWidth >= j.scrollWidth - 8); }; $('jaod').addEventListener('scroll', servad, { passive: true }); new ResizeObserver(servad).observe($('jaod'));
