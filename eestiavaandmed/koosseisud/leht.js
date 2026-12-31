@@ -8,7 +8,7 @@ const tekstid = (q, vaade) => [vaade === 'n' ? `${y(q)}. aastal alustas Riigikog
 function naita() {
   const q = R[i], V = VAADE[vaade]; [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(q, vaade);
   sisuks(`${valik('v', Object.entries(VAADE).map(([k, q]) => [k, q.nupp]), vaade, 'Mida pilt näitab')}<h2>${V.pealkiri}</h2>${tulbaread(R.map((q, j) => [V.v(q) ?? 0, y(q), V.v(q) === null ? '–' : V.t?.(q) ?? `${V.v(q)}`, j]), 'k', i)}
-    ${vaade === 'u' ? '<p class="mut">1992. aasta koosseisu varasematega ei võrdle: eelmine Riigikogu tegutses enne sõda.</p>' : ''}<h2>Kogu koosseisu jooksul <small>${ROOMA[q[0]]} koosseis koos asendusliikmetega</small></h2>${faktid([['Liikmeid kokku', `${q[6]}`], ['Neist naisi', `${q[7]}`]])}`);
+    ${vaade === 'u' ? '<p class="mut">1992. aasta koosseisu varasematega ei võrdle: eelmine Riigikogu tegutses enne sõda.</p>' : ''}<h2>Kogu koosseisu jooksul <small>${ROOMA[q[0]]} koosseis koos asendusliikmetega${i === R.length - 1 ? ', seni' : ''}</small></h2>${faktid([['Liikmeid kokku', `${q[6]}`], ['Neist naisi', `${q[7]}`]])}`);
   L?.nimi(`Rühmapilt lossi trepil, 101 inimest on 101 saadikut. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* Joonis */

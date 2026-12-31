@@ -1238,8 +1238,6 @@ konkurss S konkurs ~i ~s ~id ~il ~se ~ita ~si ~iga ~ile ~sidel ~side ~sidega ~si
 konsensus S konsensus ~ ~ega ~t ~e ~ele ~est ~el ~ena ~eni ~es
 konsensuslik A konsensuslik ~ ~ud ~u ~ku ~ule ~e ~ke ~est ~uks ~us
 konsensuslikult M konsensuslikult ~
-konservatiiv S konservatiiv ~id ~ide ~ ~e Konservatiivid ~idel ~idena ~idele ~ina ~iks Konservatiivide ~i
-konservatiivne A konservatiiv ~ne ~se ~sed ~sete ~set ~seid ~seks ~sest ~sele ~ses ~setest ~setes ~sena ~sel ~setelt ~setele
 konstruktiivne A konstruktiiv ~ne ~set ~sed ~seid ~se ~sele ~ses ~sete ~sel
 konstruktsioon S konstruktsioon ~ ~i ~ide ~id ~e ~iga ~ist ~ile ~ina ~idele
 konsultatsioon S konsultatsioon ~e ~i ~id ~ide ~ ~idele ~idest ~idel ~ides ~ideks ~iks ~idesse ~ile
@@ -1555,8 +1553,6 @@ leppima V lep ~itud ~pida ~pinud ~iti ~pisime ~pima ~itakse ~ime ~ivad ~pisid ~p
 levik S levik ~u ~ ~ut ~uga ~ule ~ust ~uks
 levima V levi ~nud ~b ~vad ~ma ~s ~tama ~ks ~mas ~da ~sid
 levitama V levita ~da ~takse ~vad ~nud ~b ~te ~tud ~ ~ge ~ti ~des ~s ~site ~ks ~me ~n ~mas ~sid ~ksin
-liberaal S liberaal ~id ~ide ~ ~idel ~idele ~ina ~ideks ~e ~i ~idest ~idega ~idelt ~ist
-liberaalne A liberaal ~ne ~se ~sed ~set ~sete ~sele ~seid ~sest ~seks Liberaalne ~setel ~setele ~sel ~ses ~setest
 ligikaudu M ligikaudu ~
 ligipääs S ligipääs ~u ~ ~uga ~uks ~ust ~ude ~uta ~ul ~us
 lihtne A liht ~ne ~sa ~sad ~sat ~sal ~saks ~said ~sate ~sast ~sale ~sas ~satest ~satele ~sates ~sasse ~satel ~sana

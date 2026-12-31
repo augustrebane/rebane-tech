@@ -106,9 +106,9 @@ def loe_sonad(L, V):
 def koned(kaust):
     """Sõnade sagedus Riigikogu kõnedes kuude kaupa. kuud ja sonu: kuu ja sõnade arv selles kuus; read: [algvorm, sõnaliik, kordi igas kuus (vt `pakk`)]. Sõnade loend on failis sonavormid.txt. Teksti ega kõnelejaid faili ei lähe. Uued on ainult päevad pärast faili lõppu."""
     E = vana(kaust, 'koned'); piir, V, LIIK = vormid(); kuni = E.get('kuni')
-    if E and {q[0] for q in E['read']} != set(LIIK): E, kuni = {}, None      # sõnade loend on muutunud: loeme kõik uuesti
+    if E and not set(LIIK) <= {q[0] for q in E['read']}: E, kuni = {}, None      # loendisse on lisatud sõnu: loeme kõik uuesti
     M = E.get('kuud', []); K = {k: [n, collections.Counter()] for k, n in zip(M, E.get('sonu', []))}
-    for a, _, t in E.get('read', []):
+    for a, _, t in (q for q in E.get('read', []) if q[0] in LIIK):
         for k, n in zip(M, lahti(t)): K[k][1][a] = n
     for p, L in steno(jargmine(kuni) if kuni else ALGUS):
         n, S = loe_sonad(L, V); q = K.setdefault(p[:7], [0, collections.Counter()]); q[0] += n; q[1] += S; kuni = p

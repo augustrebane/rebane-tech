@@ -90,7 +90,8 @@ def erakonnad(kaust, lae, xml, vana, uus, kandideerib):
     for k, q in V.items():
         if 'rk' in q: q['rk'] = [*q['rk'][:4], *suurim(W, k)]
     for m in rk('plenary-members', lang='et'):
-        n = next((f['name'] for f in m.get('factions') or [] if not (f.get('membership') or {}).get('endDate') and f.get('active', True)), 'mittekuuluvad'); k = next((k for t, k in FRAKTSIOON.items() if t in n), None)
+        # Lahkunul on avatud rida „mittekuuluvad“. Kui avatud rida ei ole üldse (näiteks ameti vahetuse ajal), siis loeb viimati lõppenud rida, nagu ka ametlikes hääletustulemustes
+        n = max((((f.get('membership') or {}).get('endDate') or '9', f['name']) for f in m.get('factions') or [] if f.get('active', True)), default=('', 'mittekuuluvad'))[1]; k = next((k for t, k in FRAKTSIOON.items() if t in n), None)
         if k is None: raise RuntimeError(f'tundmatu fraktsioon: {n}')
         F[k] += 1
     if not 95 <= sum(F.values()) <= 101: raise RuntimeError(f'Riigikogus {sum(F.values())} liiget')

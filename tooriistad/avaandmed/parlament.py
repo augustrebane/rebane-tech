@@ -63,13 +63,16 @@ def inglise(nimi, tuntud):
 
 
 def ajalugu(n):
-    """Algataja rühm iga seaduseelnõu kohta alates IX koosseisust: {eelnõu tunnus: rühm}. Küsime algatajate kaupa valitsuse, komisjonide ja fraktsioonide eelnõud; ülejäänud algatasid saadikud. Kestab mitu minutit ja seda on vaja ainult siis, kui varasemad koosseisud on failist puudu."""
+    """Algataja rühm iga seaduseelnõu kohta alates IX koosseisust: {eelnõu tunnus: rühm}. Küsime algatajate kaupa valitsuse, komisjonide ja fraktsioonide eelnõud; ülejäänute algataja (saadikud, president või loendist puuduv rühm) on eelnõu enda kirjes. Kestab umbes veerand tundi ja seda on vaja ainult siis, kui varasemad koosseisud on failist puudu."""
     kelle = {}
     for a in rk('lists/draft-initiators'):
         r = ryhm([a])
         if r == SAADIK or a['name'] == '-': continue
         for v in [dict(membership=k) for k in range(n, ALGATAJAD_ALATES - 1, -1)] if a['name'] == 'Vabariigi Valitsus' else [{}]:      # valitsuse eelnõusid on ühe loendi jaoks liiga palju
             for q in terve('volumes/drafts', **v, initiatorUuid=a['uuid'], draftTypeCode='SE'): kelle[q['uuid']] = min(r, kelle.get(q['uuid'], r))
+    for k in range(ALGATAJAD_ALATES, n):
+        for q in terve('volumes/drafts', membership=k, draftTypeCode='SE'):
+            if q['uuid'] not in kelle: kelle[q['uuid']] = ryhm(rk('volumes/drafts/' + q['uuid'])['initiators'])
     return kelle
 
 
