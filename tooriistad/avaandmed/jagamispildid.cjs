@@ -180,6 +180,7 @@ const L = {
   kohahind: ['Hääled ja kohad 12 ringkonnas', 'Votes and seats in 12 districts'],
   haaletusaeg: ['Internetis, enne valimispäeva või valimispäeval', 'Online, in advance or on election day'],
   valismaal: ['Eesti saatkonnad ja konsulaadid maakeral', 'Estonian embassies and consulates on a globe'],
+  vordle: ['Vallad, maakonnad, riigid, erakonnad ja saadikud', 'Municipalities, counties, countries, parties and MPs'],
   erakonnad: ['Liikmed, hääled, kohad ja raha', 'Members, votes, seats and money'],
   erakonnaraha: ['Tulud ja kulud alates 2014. aastast', 'Income and spending since 2014'],
   valimisosalus: ['Riigikogu valimised alates 1992. aastast', 'Riigikogu elections since 1992'],
@@ -213,7 +214,7 @@ const V = {
   sinuvanused: { lava: 1 }, pulmad: { lava: 1 }, yksi: { lava: 1 }, kolimine: { lava: 1 }, kylarahvas: { lava: 1 }, emakeel: { lava: 1 }, usk: { lava: 1 }, synnikuu: { lava: 1 }, linnarahvas: { lava: 1 }, paevakava: { lava: 1 }, varjumiskoht: { lava: 1 }, kodutuli: { lava: 1 }, kulutuli: { lava: 1 }, valjakutsed: { lava: 1 }, vargus: { lava: 1 }, uppumine: { lava: 1 }, vabatahtlikud: { lava: 1 }, koduvaru: { lava: 1 }, pettus: { lava: 1 }, torm: { lava: 1 }, vool: { lava: 1 }, paikesepaneel: { lava: 1 }, tuulikud: { lava: 1 }, polevkivi: { lava: 1 }, prygi: { lava: 1 }, veekulu: { lava: 1 }, ohusaaste: { lava: 1 }, toasoe: { lava: 1 }, kaitseala: { lava: 1 }, ulepiiri: { lava: 1 }, eestisuurus: { lava: 1 }, otse: { lava: 1 }, kodanikud: { lava: 1 }, turistid: { lava: 1 }, kaubad: { lava: 1 }, euroopahinnad: { lava: 1 }, euroopapalk: { lava: 1 }, rahulolu: { lava: 1 }, esimene: { lava: 1 }, pikkus: { lava: 1 }, valimised: { lava: 1 }, ehaal: { lava: 1 }, osalus: { lava: 1 }, seadused: { lava: 1 }, rahvaalgatus: { lava: 1 }, riigikogu: { lava: 1 }, vallaraha: { lava: 1 }, kyber: { lava: 1 }, eresidendid: { lava: 1 }, internet: { lava: 1 },
   saadik: { lava: 1 }, fraktsioonid: { lava: 660 }, xtee: { lava: 1 }, lahetused: { lava: 1 }, kohalolek: { lava: 660 }, istungid: { lava: 1 }, koned: { lava: 1 },
   eelnoutee: { lava: 1 }, algatajad: { lava: 1 }, kysimused: { lava: 1 }, koosseisud: { lava: 1 },
-  valimiskalender: { lava: 1 }, haaletuskoht: { lava: 1 }, kandidaadid: { lava: 1 }, kohajagamine: { lava: 1 }, kohahind: { lava: 1 }, haaletusaeg: { lava: 1 }, valismaal: { lava: 1 }, erakonnad: { lava: 1 }, erakonnaraha: { lava: 1 }, valimisosalus: { lava: 1 }, valimisohtu: { lava: 1 },
+  valimiskalender: { lava: 1 }, haaletuskoht: { lava: 1 }, kandidaadid: { lava: 1 }, kohajagamine: { lava: 1 }, kohahind: { lava: 1 }, haaletusaeg: { lava: 1 }, valismaal: { lava: 1 }, vordle: { lava: 1 }, erakonnad: { lava: 1 }, erakonnaraha: { lava: 1 }, valimisosalus: { lava: 1 }, valimisohtu: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {
@@ -236,7 +237,7 @@ async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' võ
     // verevaru muutub iga tund: pildil on kõik tilgad ühepalju täis
     await p.route(/andmed\/veri\.json/, async r => { const v = await r.fetch(), d = await v.json(); d.read = d.read.map(q => [q[0], 4, 0]); r.fulfill({ response: v, json: d }); });
     for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart) { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
-    await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
+    if (kitsas) await p.evaluate(() => window.pildiks?.()); await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
   }
   await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });
   await p.goto(u + 'eestiavaandmed/' + (siit || k + '/')); await valmis(); await p.waitForTimeout(koht || siit ? 3500 : 1800);

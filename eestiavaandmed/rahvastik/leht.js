@@ -119,6 +119,7 @@ function tabel() {
 /** Valitud koha kõik arvud: kus on see koht väikseima ja suurima vahel ja mitmes ta reas on. */
 function kohakast() {
   const i = minu; $('kohanimi').textContent = i < 0 ? 'Sinu vald või linn' : D.ov[i]; $('kohalugu').textContent = i < 0 ? 'Vali koht loendist või kaardilt. Seni näed Eesti keskmist ning väikseimat ja suurimat arvu.' : `${MAAK[D.mk[i]]} maakond, ${nf(D.in[i])} elanikku. Punkt on see koht, kriips on Eesti keskmine. Järjekord algab suurimast arvust.`;
+  $('kohavordlus').hidden = i < 0; $('kohavordlus').innerHTML = i < 0 ? '' : vordleNupp(`vald=${D.ov[i]}`, 'Võrdle teise kohaga');
   $('kohaarvud').innerHTML = TEEMAD.map(q => { const v = V(q)[i], R = rivi(q), e = D.t[q].e, a = R.at(-1), b = R[0]; return i < 0 ? `<li><button type="button" data-q="${q}"><span>${T(q).n}<small>${LAHTI[q]}${q === 'muutus' ? '' : `, ${aeg(q)}`}</small></span><b>${arv(q, e)}</b><i style="--k:${(osa(q, e) * 100).toFixed(1)}%"></i><small>${esc(D.ov[a])} ${arv(q, V(q)[a])}</small><small>${esc(D.ov[b])} ${arv(q, V(q)[b])}</small></button></li>` : `<li><button type="button" data-q="${q}"><span>${T(q).n}<small>${LAHTI[q]}${q === 'muutus' ? '' : `, ${aeg(q)}`}</small></span><b>${arv(q, v)}</b><i style="--e:${(osa(q, e) * 100).toFixed(1)}%${v == null ? '' : `;--k:${(osa(q, v) * 100).toFixed(1)}%`}"></i><small>Eestis ${arv(q, e)}</small><small>${v == null ? '' : `${R.indexOf(i) + 1}. koht ${R.length} seas`}</small></button></li>`; }).join('');
 }
 /** Koha rida kaardi juures: nimi ja selle teema arv. */

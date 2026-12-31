@@ -14,7 +14,7 @@ function leia(t) {
 }
 function kandidaat() {
   $('pealkiri').textContent = kes[0]; $('alapealkiri').textContent = `${LABI ? 'Kandideeris' : 'Kandideerib'} ${D.aasta}. aastal Riigikokku.`;
-  sisuks(`${tagasiNool('Kõik kandidaadid')}${faktid([['Number', kes[1]], ['Erakond', esc(N.erakonnad[kes[2]] || 'üksikkandidaat')], ['Ringkond', kes[3]]])}<h2>${erakond(kes[2])} <small>Kandidaadid ringkonnas nr ${kes[3]}, ${RINGKOND[kes[3] - 1]}</small></h2>${numbriread(N.read.filter(q => q[2] === kes[2] && q[3] === kes[3]))}`);
+  sisuks(`${tagasiNool('Kõik kandidaadid')}${faktid([['Number', kes[1]], ['Erakond', esc(N.erakonnad[kes[2]] || 'üksikkandidaat')], ['Ringkond', kes[3]]])}${vordleNupp(`kandidaat=${kes[1]}`, 'Võrdle teise kandidaadiga')}<h2>${erakond(kes[2])} <small>Kandidaadid ringkonnas nr ${kes[3]}, ${RINGKOND[kes[3] - 1]}</small></h2>${numbriread(N.read.filter(q => q[2] === kes[2] && q[3] === kes[3]))}`);
 }
 function naita() {
   const R = K.filter(siin), Q = R.filter(RYHM[ryhm][1]), n = Q.length, s = R.length, p = Math.round(n / s * 100), kohti = ringkond ? D.kohti[ringkond - 1] : 101, oli = LABI ? 'oli' : 'on', kus = ringkond ? `Ringkond nr ${ringkond}, ${RINGKOND[ringkond - 1]}` : 'Kogu Eesti', valimised = `${D.aasta}. aasta Riigikogu valimistel`;

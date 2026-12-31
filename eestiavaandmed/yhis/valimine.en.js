@@ -1,6 +1,6 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Valimiste lehtede ühine osa: Riigikogu valimisringkonnad ja read, millele saab vajutada. Vajab alus.js ja tervis.js; kaardiga lehel ka vallakaart.js
-const INGLISE = document.documentElement.lang === 'en';
+var INGLISE = document.documentElement.lang === 'en';      // var: sama nimi on ka failis saadikud.js ja võrdluse leht laeb mõlemad
 /** Ringkondade nimed numbri järgi, esimene on number 1. */
 const RINGKOND = ['Haabersti, Põhja-Tallinn and Kristiine', 'Kesklinn, Lasnamäe and Pirita', 'Mustamäe and Nõmme', 'Harju and Rapla counties', 'Hiiu, Lääne and Saare counties', 'Lääne-Viru County', 'Ida-Viru County', 'Järva and Viljandi counties', 'Jõgeva and Tartu counties', 'Tartu city', 'Võru, Valga and Põlva counties', 'Pärnu County'];
 /** Mis ringkonnas on maakond; järjekord on sama mis failis yhis/maakonnad.json. */

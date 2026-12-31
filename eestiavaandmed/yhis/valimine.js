@@ -1,5 +1,5 @@
 // Valimiste lehtede ühine osa: Riigikogu valimisringkonnad ja read, millele saab vajutada. Vajab alus.js ja tervis.js; kaardiga lehel ka vallakaart.js
-const INGLISE = document.documentElement.lang === 'en';
+var INGLISE = document.documentElement.lang === 'en';      // var: sama nimi on ka failis saadikud.js ja võrdluse leht laeb mõlemad
 /** Ringkondade nimed numbri järgi, esimene on number 1. */
 const RINGKOND = ['Haabersti, Põhja-Tallinn ja Kristiine', 'Kesklinn, Lasnamäe ja Pirita', 'Mustamäe ja Nõmme', 'Harju- ja Raplamaa', 'Hiiu-, Lääne- ja Saaremaa', 'Lääne-Virumaa', 'Ida-Virumaa', 'Järva- ja Viljandimaa', 'Jõgeva- ja Tartumaa', 'Tartu linn', 'Võru-, Valga- ja Põlvamaa', 'Pärnumaa'];
 /** Mis ringkonnas on maakond; järjekord on sama mis failis yhis/maakonnad.json. */
