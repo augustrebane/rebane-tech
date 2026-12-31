@@ -41,8 +41,8 @@ function joonista(t) {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a; try { a = await andmed('kodutuli'); } catch (e) { return viga($('info'), e); }
-  D = a; aasta = A1 = a.algus + a.read.length - 1; const kes = (x, y) => { const [d, i] = POHJUS.slice(0, 7).map((q, i) => [Math.hypot((x - RAAM[0]) / RAAM[2] - q[2], (y - RAAM[1]) / RAAM[2] - q[3] + 14), i]).sort((a, b) => a[0] - b[0])[0]; return d < 48 ? i : -1; };
+  D = a; A1 = a.algus + a.read.length - 1; aasta = summa(a.read[a.read.length - 1]) < 300 ? A1 - 1 : A1; const kes = (x, y) => { const [d, i] = POHJUS.slice(0, 7).map((q, i) => [Math.hypot((x - RAAM[0]) / RAAM[2] - q[2], (y - RAAM[1]) / RAAM[2] - q[3] + 14), i]).sort((a, b) => a[0] - b[0])[0]; return d < 48 ? i : -1; };
   L = lava(joonista, { klops: (x, y) => { const i = kes(x, y); if (i >= 0) { on = i; naita(); } } }); L.C.addEventListener('pointermove', e => { if (RAAM && e.pointerType === 'mouse') L.osutab(kes(e.clientX, e.clientY) >= 0); });
-  riba = ajariba({ min: D.algus, max: A1, v: A1, nimi: 'Aasta', tekst: v => `${v}. aasta`, margid: [D.algus, D.algus + 4, D.algus + 8, A1].map(v => [v, `${v}`]), mangi: 1.2, muutus: v => { aasta = v; naita(); } });
+  riba = ajariba({ min: D.algus, max: A1, v: aasta, nimi: 'Aasta', tekst: v => `${v}. aasta`, margid: [D.algus, D.algus + 4, D.algus + 8, A1].map(v => [v, `${v}`]), mangi: 1.2, muutus: v => { aasta = v; naita(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-p], [data-g]'); if (!b) return; if (b.dataset.g) on = +b.dataset.g; else { vaade = b.dataset.p; riba.peata(); if (vaade === 'surm') on = 1; } naita(); }; naita();
 })();

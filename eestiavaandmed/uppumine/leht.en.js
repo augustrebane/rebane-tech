@@ -8,7 +8,7 @@ const mitu = (n, a, b) => `${nf(n)} ${n === 1 ? a : b}`, arv = k => summa(LIIK[l
 /** Mitmel aastal on see kuu andmetes olemas: pooleli aasta tulevasi kuid ei loe. */
 const aastaid = k => D.aastad.length - (k > +D.kuni.slice(5, 7) - 1 ? 1 : 0);
 function naita() {
-  KUUS = KUU.map((_, k) => arv(k)); const tipp = KUUS.indexOf(Math.max(...KUUS)), U = D.aastad, V = U.slice(-5), em = (i, t) => `<span><em style="--c:${VARV[i]}"></em>${t}</span>`;
+  KUUS = KUU.map((_, k) => arv(k)); const tipp = KUUS.indexOf(Math.max(...KUUS)), U = D.aastad, V = (D.kuni.slice(5) < '12' ? U.slice(0, -1) : U).slice(-5), em = (i, t) => `<span><em style="--c:${VARV[i]}"></em>${t}</span>`;
   $('pealkiri').textContent = `In ${aastaid(kuu)} years, ${mitu(KUUS[kuu], 'person has', 'people have')} drowned${LIIK[liik][1]} in ${KUU_S[kuu]}`;
   $('alapealkiri').textContent = `${kuu === tipp ? 'This is the worst month.' : `The worst month is ${KUU_S[tipp]}: ${mitu(KUUS[tipp], 'person', 'people')}.`} The three summer months account for ${Math.round((KUUS[5] + KUUS[6] + KUUS[7]) / summa(KUUS) * 100)}% of drownings, but people drown in every month of the year.`;
   sisuks(`${valik('l', LIIK.map((q, i) => [i, q[0]]), liik, 'Body of water', true)}<p class="mut varvid">${liik ? em(LIIK[liik][2][0], 'one person') : em(0, 'lake, river, pond') + em(1, 'sea and border waters') + em(2, 'other waters')}</p><h2>Drownings by year <small>All waters</small></h2><div id="aastad"></div><p>There are fewer drownings now: ${Math.min(...V)}–${Math.max(...V)} a year in the last five years, compared with ${U[0]} in ${D.algus}.</p>
