@@ -9,9 +9,9 @@ const paev = (d, lopp) => `${+d.slice(8)}${INGLISE ? '' : '.'}\u00a0${kuunimi(+d
 const eelnou = q => INGLISE ? q[2] || `“${q[1]}”` : q[1], lyhem = (s, n) => s.length <= n ? s : s.slice(0, n).replace(/[ ,]+\S*$/, '') + ' …', haali = s => s[0] + s[1] + s[2];
 /** Eelnõu nimi inimese keeles: [mida hääletati, täpsustus]. „Alkoholiseaduse ja teiste seaduste muutmise seadus (bürokraatia vähendamine)“ → „Bürokraatia vähendamine“ ja „Alkoholiseaduse ja teiste seaduste muutmine“. Ametlik nimi on eelnou(q). */
 const lihtne = q => {
-  let n = eelnou(q), teema = ''; const m = n.match(/ \(([^()]{6,})\)$/); if (m && !m[1].startsWith('RT I')) { teema = m[1][0].toUpperCase() + m[1].slice(1); n = n.slice(0, m.index); }
+  let n = eelnou(q), teema = ''; const m = n.match(/ \(([^()]{6,})\)$/); if (m && !m[1].startsWith('RT I') && !(INGLISE && / and [A-Z]/.test(m[1]))) { teema = m[1][0].toUpperCase() + m[1].slice(1); n = n.slice(0, m.index); }
   n = INGLISE ? n.replace(/^Act amending /, 'Changes to ').replace(/^Act supplementing /, 'Additions to ').replace(/^Act ([a-z]+ing) /, (_, s) => s[0].toUpperCase() + s.slice(1) + ' ')
-    : n.replace(/ muutmise (?:ja|ning) sell\S+ (?:seonduvalt|tulenevalt|seoses) teiste seaduste muutmise seadus$/, ' ja teiste seaduste muutmine').replace(/(muut|täienda|ratifitseeri|heakskiit|kehtetuks tunnista)mise seadus$/, '$1mine').replace(/^Riigikogu otsuse (.+) muutmine$/, 'Riigikogu otsuse muutmine: $1').replace(' Eesti riigi rahvusvaheliste kohustuste täitmisel', '');
+    : n.replace(/ muutmise ning (.+) kehtetuks tunnistamise seadus$/, ' muutmine ning $1 kehtetuks tunnistamine').replace(/ muutmise (?:ja|ning) sell\S+ (?:seonduvalt|tulenevalt|seoses) teiste seaduste muutmise seadus$/, ' ja teiste seaduste muutmine').replace(/(muut|täienda|ratifitseeri|heakskiit|kehtetuks tunnista)mise seadus$/, '$1mine').replace(/^Riigikogu otsuse (.+) muutmine$/, 'Riigikogu otsuse muutmine: $1').replace(' Eesti riigi rahvusvaheliste kohustuste täitmisel', '');
   return teema ? [teema, n] : [n, ''];
 };
 

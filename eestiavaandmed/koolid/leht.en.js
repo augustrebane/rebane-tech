@@ -3,20 +3,23 @@
 let J, K, R, SUURIM, i, siin, kohast = false, LAHIMAD = [], RIDA, L, riba, kirjuta, algus = true;      // R: [aasta, koole]; kohast: pealkiri räägib valitud kohast, mitte aastast; RIDA: majade rea koht lõuendil
 const LINNAD = [['Tallinn', 542200, 6589800], ['Tartu', 659800, 6474100], ['Pärnu', 529500, 6471800], ['Narva', 736200, 6587600], ['Kuressaare', 411200, 6457900], ['Viljandi', 593600, 6471000], ['Rakvere', 634500, 6581100], ['Võru', 678300, 6416100]];
 $('kaarditeade') || $('kaart').insertAdjacentHTML('afterend', '<p id="kaarditeade" class="kaarditeade" role="status" hidden></p>');
-const kaugus = (k, a) => Math.hypot(k.x - a.x, k.y - a.y), SAMAS = 'same place', kui = d => d < 30 ? SAMAS : vm(d), koole = n => `${n} ${n === 1 ? 'school' : 'schools'}`;
+const kaugus = (k, a) => Math.hypot(k.x - a.x, k.y - a.y), SAMAS = 'same place', kui = r => r.d < 30 ? SAMAS : r.min === null ? `${vm(r.d)} as the crow flies` : Teed.km(r.m), koole = n => `${n} ${n === 1 ? 'school' : 'schools'}`;
 
 function naita() {
-  const [y, n] = R[i], [A1, nn] = R.at(-1), viim = i === R.length - 1, [d, k] = LAHIMAD[0] || [], MK = Object.values(MAAKOND).map((m, j) => [m, J.mk[j][0], J.mk[j].at(-1)]).sort((a, b) => a[2] - a[1] - b[2] + b[1]);
-  if (kohast) { $('pealkiri').textContent = `The nearest school is ${k.n}`; $('alapealkiri').textContent = `${kui(d) === SAMAS ? 'This school is right here' : `It is ${vm(d)} away as the crow flies`}. Chosen place: ${siin.t}.`; } else {
+  const [y, n] = R[i], [A1, nn] = R.at(-1), viim = i === R.length - 1, r = LAHIMAD[0], k = r?.o, MK = Object.values(MAAKOND).map((m, j) => [m, J.mk[j][0], J.mk[j].at(-1)]).sort((a, b) => a[2] - a[1] - b[2] + b[1]);
+  if (kohast) { $('pealkiri').textContent = `The nearest school is ${k.n}`; $('alapealkiri').textContent = `${kui(r) === SAMAS ? 'This school is right here' : r.min === null ? `It is ${vm(r.d)} away as the crow flies` : `It is ${Teed.km(r.m)} by road, ${Teed.kuidas(r)}`}. Chosen place: ${siin.t}.`; } else {
     $('pealkiri').textContent = viim ? `Estonia has ${koole(n)}; in ${SUURIM[0]} it had ${SUURIM[1]}` : `In ${y} Estonia had ${koole(n)}`;
     $('alapealkiri').textContent = viim ? 'Many schools have since closed or been merged with another school. Tap the map to see the nearest ones.' : `That was ${n === nn ? 'as many as' : n > nn ? `${n - nn} more than` : `${nn - n} fewer than`} in ${A1}.`;
   }
-  sisuks(`${siin ? `${tagasiNool('Back to start')}<h2>Schools nearest to this place</h2>${faktid(LAHIMAD.map(([d, k]) => [esc(k.n), kui(d)]))}<p class="mut">Distance as the crow flies, our own calculation.</p>${siin.umbes ? `<p class="mut umbkaudne">Your location is approximate, accurate to within ${vm(siin.umbes)}.</p>` : ''}<h2 class="veel">More about this place</h2><div class="lingid">${siia(siin, ['koolitee', 'kodu', 'bussiga'])}</div>` : ''}<h2>Where did the number of schools fall most? <small>From ${J.mkalgus} to ${A1}</small></h2>${faktid(MK.slice(0, 5).filter(q => q[2] < q[1]).map(([m, a, b]) => [m, `${a} → ${b}`]))}
+  sisuks(`${siin ? `${tagasiNool('Back to start')}<h2>Schools nearest to this place</h2>${faktid(LAHIMAD.map(r => [esc(r.o.n), kui(r)]))}<p class="mut">Distance by road, our own calculation.</p>${siin.umbes ? `<p class="mut umbkaudne">Your location is approximate, accurate to within ${vm(siin.umbes)}.</p>` : ''}<h2 class="veel">More about this place</h2><div class="lingid">${siia(siin, ['koolitee', 'kodu', 'bussiga'])}</div>` : ''}<h2>Where did the number of schools fall most? <small>From ${J.mkalgus} to ${A1}</small></h2>${faktid(MK.slice(0, 5).filter(q => q[2] < q[1]).map(([m, a, b]) => [m, `${a} → ${b}`]))}
     <h2>How many schools has Estonia had?</h2>${faktid([...J.ennem, R.at(-1)].map(([y, n]) => [`In ${y}`, nf(n)]))}<h2>Where are there the fewest students? <small>In ${J.opilased}</small></h2>${faktid(J.vaikesed.map(([v, n]) => [v, `${n} students`]))}<p class="mut">The number of schools is for autumn ${A1}; the school addresses are as of ${kp(K.seis)}.</p><p class="mut">The map shows only today’s schools.</p>`);
   L?.nimi(`Map of Estonia with today’s schools and a row of houses for ${R[0][0]}–${A1}. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
-function naitaKohta(k) { siin = k; LAHIMAD = K.map(a => [kaugus(k, a), a]).sort((a, b) => a[0] - b[0]).slice(0, 3); kohast = true; naita(); document.querySelector('.sisu').scrollTop = 0; }
-function algusesse() { siin = null; LAHIMAD = []; kohast = false; naita(); }
+let ootel; async function naitaKohta(k) {
+  ootel = k; if (!Teed.valmis) { $('info').innerHTML = '<p class="ootab">Finding the way to the school …</p>'; try { await Teed.lae(); } catch (e) { return viga($('info'), e); } if (ootel !== k) return; }
+  siin = k; LAHIMAD = Teed.jarjest(k, K.map(o => [kaugus(k, o), o]).sort((a, b) => a[0] - b[0]).slice(0, 25).map(q => q[1]), 'm').slice(0, 3); kohast = true; naita(); document.querySelector('.sisu').scrollTop = 0;
+}
+function algusesse() { siin = ootel = null; LAHIMAD = []; kohast = false; naita(); }
 
 /* Joonis */
 const laiuskraad = y => (Math.atan(Math.exp(y * Math.PI / 180)) * 2 - Math.PI / 2) * 180 / Math.PI;
@@ -37,14 +40,14 @@ function majarida(r, th, m) {
   const [y, n] = R[i], k = m ? 14 : 22, t = `${y}: ${koole(n)}`, tw = laius(t, k, 800) / 2; silt(t, piir(T.x + tw, T.x + T.w - tw, T.x + (i + .4) * w), T.y + T.h - korgus(n) - (m ? 6 : 10), { k, p: 800 });
 }
 function joonista() {
-  const m = MOB(), r = vaba(), th = m ? Math.min(46, r.h * .2) : 104; if (R) sihi(raam(siin ? ymbrus(siin.x, siin.y, piir(5000, 60000, LAHIMAD[2][0] * 1.25)) : KOGU_EESTI, r, th + (m ? 14 : 30))); if (algus && R) { PIND.eesti = [...SIHT]; algus = false; } if (liigub()) L.uuesti();
+  const m = MOB(), r = vaba(), th = m ? Math.min(46, r.h * .2) : 104; if (R) sihi(raam(siin ? ymbrus(siin.x, siin.y, piir(5000, 60000, Math.max(...LAHIMAD.map(r => r.d)) * 1.25)) : KOGU_EESTI, r, th + (m ? 14 : 30))); if (algus && R) { PIND.eesti = [...SIHT]; algus = false; } if (liigub()) L.uuesti();
   joonistaPind(); if (!R) return; const km = kilomeeter(), s = m ? piir(3.6, 13, km * 6.6) : piir(13, 22, 11 + km * .8);
   vahele('koolid', K.length + '|' + VALD.length, () => {
     const u = piir(0, 1, (km - 5) / 25); if (u && VALD.length) kaardil(() => { c.strokeStyle = `rgba(200,214,255,${.3 * u})`; c.lineWidth = px(1.2); for (const v of VALD) c.stroke(v.tee); });
     c.fillStyle = 'rgba(11,15,45,.24)'; c.fillRect(0, 0, W, H); const P = K.map(k => lestis(k.x, k.y)).filter(([x, y]) => x > -30 && x < W + 30 && y > -30 && y < H + 30); if (!m) for (const [x, y] of P) hele(x, y, s * 1.5, '#ffb765', .2); for (const [x, y] of P) maja(x, y, s);
   });
   KATE = []; hoia(siin?.t, 0, 0, true); if (siin) {
-    const [x, y] = lestis(siin.x, siin.y), P = LAHIMAD.map(([, k]) => [...lestis(k.x, k.y), k.n]), [a, b, n] = P[0], k = m ? 14 : 19; c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(x, y); c.lineTo(a, b); c.stroke(); c.setLineDash([]);
+    const [x, y] = lestis(siin.x, siin.y), P = LAHIMAD.map(({ o }) => [...lestis(o.x, o.y), o.n]), [a, b, n] = P[0], k = m ? 14 : 19; c.strokeStyle = '#fff'; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); Teed.rada(siin, LAHIMAD[0].o).forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...lestis(...q))); c.stroke();
     for (const [x, y] of P) maja(x, y, s * 1.25); maja(a, b, s * 1.7, '#fff'); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, m ? 6 : 8, 0, 7); c.fill(); c.fillStyle = '#e0621c'; c.beginPath(); c.arc(x, y, m ? 3.6 : 5, 0, 7); c.fill();
     const w = laius(n, k, 800) / 2 + 6, X = servas(a, w), Y = b < y || b - s * 2 - 6 > y ? b - s * 1.7 - 4 : b + s * 1.2 + k; mahub(x, y + 9, 18, 18); mahub(X, Y, w * 2 - 8, k + 2); silt(n, X, Y, { k, p: 800 });
     for (const [x, y, n] of P.slice(1)) pisisilt(n, servas(x, laius(n, m ? 12 : 15) / 2 + 6), y - s * 1.25 - 3, { k: m ? 12 : 15, s: '#0b0f2d', v: '#ffd9bd' });

@@ -31,7 +31,9 @@ void main() { vec2 e = q / K; float f = dot(e, e), z = (4. - f) / (4. + f); vec3
     const w = Math.round(r.W * .6), h = Math.round(r.H * .6); if (G.width !== w || G.height !== h) { G.width = w; G.height = h; } gl.viewport(0, 0, w, h); gl.useProgram(P.p); P('R', ...r.B.R); P('U', ...r.B.U); P('F', ...r.B.F); P('K', 2 * r.s / r.W, 2 * r.s / r.H); P('aeg', aeg); P('liht', liht); gl.uniform1i(gl.getUniformLocation(P.p, 'A'), 0); gl.bindTexture(gl.TEXTURE_2D, T); gl.drawArrays(gl.TRIANGLES, 0, 3);
     c.save(); c.globalCompositeOperation = 'lighter'; c.imageSmoothingQuality = 'high'; c.drawImage(G, 0, 0, r.W, r.H); c.restore();
   }
+  function taasta() { if (gl?.isContextLost()) gl = undefined; if (gl === undefined) try { vork = ''; alusta(); } catch (e) { console.warn(e.message); gl = null; } }      // telefon võib videokaardi mälu ära võtta, kui leht on taustal
   function joonista(_, raam) {
+    if (gl?.isContextLost()) taasta();
     r = raam; const t = hetk(), [lo, la] = pikk(siin), S = paike(t, la, lo), pk = naide ? Math.min(-14, S.korgus) : S.korgus, { oo } = Ringi.taevas(c, r, pk), pime = piir(0, 1, (-pk - 5) / 7), linn = piir(0, 1, Math.log10(1 + valgus) / 1.4) * pime, nyyd = performance.now(); if (viimane && !rahulik.matches) aeg += Math.min(.1, (nyyd - viimane) / 1000); viimane = nyyd;
     const p = naide ? 0 : (pilvAjal(W0, 0, t) ?? 0) / 100; katte += (p - katte) * (rahulik.matches ? 1 : .12); if (Math.abs(p - katte) < .003) katte = p; Ringi.kuma(c, r, linn);
     if (Math.abs(t - taheaeg) > 3e5) { taheaeg = t; Ringi.tahed(la, lo, t, 52).then(q => { tahed = q; Ringi.uuenda(); }, () => {}); } const nork = piirsuurus(valgus) * 10, tuhm = 1 - .78 * katte ** 2;
@@ -46,7 +48,7 @@ void main() { vec2 e = q / K; float f = dot(e, e), z = (4. - f) / (4. + f); vec3
   const silt = () => { if (naide && tund !== naideTund) sea(false); return naide ? 'Example: strong northern lights look like this.' : $('alapealkiri').textContent; };   // liugurit nihutades tuleb tagasi selle öö ennustus
   function sea(v) { naide = v; naideTund = tund; lyliti.setAttribute('aria-checked', v); if (Ringi.lahti) Ringi.uuenda(); }
   return { ava(sulgus) {
-    if (gl === undefined) try { alusta(); } catch (e) { console.warn(e.message); gl = null; } if (gl?.isContextLost()) gl = null;
+    taasta();
     if (!lyliti) { lyliti = Object.assign(document.createElement('button'), { type: 'button', className: 'tervik olunupp', id: 'olunupp', innerHTML: 'Show strong northern lights<s></s>' }); lyliti.setAttribute('role', 'switch'); lyliti.onclick = () => sea(!naide); document.body.append(lyliti); } lyliti.hidden = false; sea(false); taheaeg = 0; viimane = 0; const o = siin;
     if (typeof HEL !== 'undefined' && HEL) valgus = heledus(siin.x, siin.y); else fetch('../oo/heledus.bin').then(q => q.ok ? q.arrayBuffer() : Promise.reject(Error(q.status))).then(b => { HEL = new Uint8Array(b); if (o === siin) valgus = heledus(siin.x, siin.y); if (Ringi.lahti) Ringi.uuenda(); }).catch(e => console.warn(e.message));
     Ringi.pilt({ nimi: 'The night sky above your place', az: 0, tous: Ringi.kalle(), koht: pikk(siin), ajad: $('ajad'), joonista: (l, q) => { c = l; return joonista(l, q); }, silt, vajutus: () => { const p = r?.P(0, 14); if (!p || p[0] < 0 || p[0] > r.W) Ringi.poora(0, Ringi.kalle()); }, sulgus: () => { lyliti.hidden = true; sulgus?.(); } });

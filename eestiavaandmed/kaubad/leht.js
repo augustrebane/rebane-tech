@@ -9,7 +9,7 @@ const osad = () => { const d = rida()[2], K = Object.keys(RYHM), P = sajaks(K.ma
 function naita() {
   const o = osad(), [, kokku] = rida(), J = [...o].sort((a, b) => (a.g === 'muu') - (b.g === 'muu') || b.e - a.e), top = J[0].g; ryhm ??= top; const q = o.find(a => a.g === ryhm), koht = R.indexOf(rida()), kellele = RIIGILE[riik], on = $('pealkiri');
   on.textContent = ryhm === top ? `${kellele ? `${kellele} müüb Eesti` : 'Eesti müüb välismaale'} kõige rohkem ${RYHM[top][1]}` : `${RYHM[ryhm][0]}: ${q.n || 'alla 1'}% ${kellele ? `sellest, mida Eesti müüb ${kellele}` : 'kõigest, mida Eesti välismaale müüb'}`;
-  $('alapealkiri').textContent = `${AASTA}. aastal müüs Eesti ${kellele ? `${kellele} kaupu ${raha(kokku)} euro eest ehk ${Math.round(100 * kokku / R[0][1])}% kogu müügist` : `teistesse riikidesse kaupu ${raha(kokku)} euro eest`}. Iga konteiner on 1% sellest.`;
+  $('alapealkiri').textContent = `${AASTA}. aastal müüs Eesti ${kellele ? `${kellele} kaupu ${raha(kokku)} euro eest ehk ${Math.round(100 * kokku / R[0][1])}% kogu müügist` : `teistesse riikidesse kaupu ${raha(kokku)} euro eest`}. Iga konteiner on 1% ${kellele ? `${kellele} müüdud kaubast` : 'sellest'}.`;
   sisuks(`${valik('k', R.map(([k]) => [k, k === '*' ? 'Kõik riigid' : RIIGID[k]]), riik, 'Kellele')}<h2>Mis on laeval?</h2>${tulbaread(J.map(a => [a.e, RYHM[a.g][0], a.e && !a.n ? 'alla 1%' : `${a.n}%`, a.g]), 'g', ryhm)}${faktid([[RYHM[ryhm][0], `${nf(Math.round(q.e))} miljonit eurot`], ...koht ? [['Koht Eesti kaupade ostjate seas', `${koht}.`]] : []])}`);
   L.nimi(`Kaubalaev 100 konteineriga. ${on.textContent}.`); L.uuesti();
 }

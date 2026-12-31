@@ -7,7 +7,7 @@ const SAI = ['Became law', 'Rejected', 'Withdrawn', 'Lapsed', 'Merged', 'In prog
 const sajast = V => { const n = summa(V) - V[5]; return n ? Math.round(V[0] / n * 100) : 0; }, y = q => q[1].slice(0, 4);
 /** Pealkiri ja alapealkiri koosseisu `v` kohta. */
 function tekstid(v) {
-  const q = R[v], V = kokku(q, kes), n = summa(V), nuud = () => v === R.length - 1; return [kes === '' ? `${nf(n)} bills were submitted to the Riigikogu and ${nf(V[0])} became law` : `${nf(V[0])} of ${nf(n)} ${KELLE[kes]} became law`, `${nuud() ? `Since ${y(q)}` : `In ${y(q)}–${y(R[v + 1])}`} (${ROOMA[q[0]]} Riigikogu).${kes === '' ? ` The government initiated ${nf(q[2][0][0])} of the laws.` : ''} Each drop is one bill.`];
+  const q = R[v], V = kokku(q, kes), n = summa(V), nuud = () => v === R.length - 1; return [kes === '' ? `${nf(n)} bills were submitted to the Riigikogu and ${nf(V[0])} became law` : `${nf(V[0])} of ${nf(n)} bills from ${KELLE[kes]} became law`, `${nuud() ? `Since ${y(q)}` : `In ${y(q)}–${y(R[v + 1])}`} (${ROOMA[q[0]]} Riigikogu).${kes === '' ? ` The government initiated ${nf(q[2][0][0])} of the laws.` : ''} Each drop is one bill.`];
 }
 function naita() {
   const q = R[i], V = kokku(q, kes); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(i);

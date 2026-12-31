@@ -1,4 +1,6 @@
 {"read":[
+{"p":"2027-01-01","l":"emo","et":"Lähim EMO: nüüd näed sõiduaega ja teekonda mööda päris teid","en":"Nearest emergency department: now with driving time and the route along real roads"},
+{"p":"2027-01-01","l":"apteegid","et":"Lähim apteek, sünnitushaigla ja kool: kaugus mööda päris teid, mitte linnulennult","en":"Nearest pharmacy, maternity hospital and school: distance by real roads, not as the crow flies"},
 {"p":"2026-12-31","l":"paike","et":"Päike üle kogu ekraani: pööra telefoni ja näed, millal päike maja või puu taha jääb","en":"The Sun on the full screen: turn your phone and see when the Sun goes behind a building or a tree"},
 {"p":"2026-12-31","l":"virmalised","et":"Virmalised üle kogu ekraani: pööra telefoni ja näed, kus pool nad paistavad","en":"Northern lights on the full screen: turn your phone and see where they appear"},
 {"p":"2026-12-31","l":"riigikogu","et":"Hääletused: näed kohe, mida hääletati ja kui palju saadikuid oli poolt","en":"Votes: see at once what the vote was on and how many MPs voted for it"},

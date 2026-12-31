@@ -6,7 +6,7 @@ const osad = ([, lut, oig, usk, ei, vaikib, teadmata]) => sajaks([oig, lut, usk 
 function naita() {
   const p = osad(R[ryhm]);
   $('pealkiri').textContent = ryhm ? `${KES[ryhm]} peab mõnda usku omaks ${p[0] + p[1] + p[2]} sajast` : `Mõnda usku peab omaks ${p[0] + p[1] + p[2]} inimest sajast`;
-  $('alapealkiri').textContent = `${p[3]} inimest sajast ei pea omaks ühtegi usku. Iga küünal on üks inimene sajast.`;
+  $('alapealkiri').textContent = `2021. aastal ei pidanud ${p[3]} inimest sajast omaks ühtegi usku, ${p[4]} inimese kohta vastust ei ole. Iga küünal on üks inimene sajast.`;
   sisuks(`${valik('v', VANUSED.map((n, i) => [i, n]), ryhm, 'Vanus')}<h2>Millist usku omaks peetakse? <small>Mitu inimest sajast</small></h2>${tulbaread(NIMED.map((n, i) => [p[i], `<em style="--c:${VARV[i]}"></em>${n}`, p[i], i]), 'r', valitud)}<h2>Kui paljud pidasid mõnda usku omaks? <small>Kõik vanused kokku</small></h2>${faktid(A.map(([y, kokku, usk]) => [`${y}. aastal`, `${Math.round(usk / kokku * 100)} inimest sajast`]))}<p class="mut">${ryhm ? 'Nii vastati 2021. aasta lõpus.' : 'Nii vastasid 2021. aasta lõpus vähemalt 15\u2011aastased.'} ${p[4]} inimest sajast ei soovinud vastata või nende vastus puudub.</p>`);
   L?.nimi(`Sada küünalt, põlevad on usklikud. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

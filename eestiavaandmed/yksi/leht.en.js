@@ -4,7 +4,7 @@ let R, RAHVAS, j, ryhm = 0, L, riba;
 const NIMED = ['1 person', '2 people', '3 people', '4 people', '5 or more'], VARV = ['#ff9a5c', '#8ea3e6', '#7385cf', '#5f70b8', '#4f5ea3'], MITMES = ['', '', 'two', 'three', 'four', 'five', 'six'];
 function naita() {
   const [y, p, n1, n] = R[j], [y0, [e0]] = R[0], viim = j === R.length - 1, mitmes = MITMES[Math.round(RAHVAS / 1000 / n1)];
-  $('pealkiri').textContent = `${Math.round(p[0])} homes in a hundred have just one person`;
+  $('pealkiri').textContent = `In ${y}, ${Math.round(p[0])} homes in a hundred had just one person`;
   $('alapealkiri').textContent = `${j ? `In ${y0} it was ${Math.round(e0)} in a hundred. ` : ''}Each table is one home${ryhm === null ? ' and each chair one person' : `; the bright ones have ${ryhm === 4 ? '5 or more people' : NIMED[ryhm].replace(' ', '\u00a0')}`}.`;
   sisuks(`<h2>How many people live in a home? <small>Homes out of a hundred</small></h2>${tulbaread(sajaks(p).map((v, i) => [v, `<em style="--c:${VARV[i]}"></em>${NIMED[i]}`, v, i]), 'r', ryhm)}<p class="mut">In ${y} there were ${nf(n * 1000)} households in Estonia, and ${nf(n1 * 1000)} of them had just one person.${viim && mitmes ? ` About one person in ${mitmes} lives alone.` : ''}</p>`);
   L?.nimi(`A hundred dining tables seen from above. ${$('pealkiri').textContent}.`); L?.uuesti();
