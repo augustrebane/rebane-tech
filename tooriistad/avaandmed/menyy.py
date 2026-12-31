@@ -194,6 +194,15 @@ LEHED = [
     ('valimisosalus', 'Osalus läbi aja'),
     ('valimisohtu', 'Valimisõhtu'),
     ('valimisekraan', 'Valimiste suur ekraan'),
+    ('suletud', 'Suletud rajad'),
+    ('keeluaeg', 'Liikumiskeeld'),
+    ('metsaoo', 'Öö metsas'),
+    ('lokkekohad', 'Lõkkekohad'),
+    ('pikkmatk', 'Pikk matk'),
+    ('bussmetsa', 'Bussiga metsa'),
+    ('pimedat', 'Enne pimedat'),
+    ('ratastool', 'Ratastooliga metsa'),
+    ('nutimang', 'Nutimängud'),
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
@@ -345,6 +354,15 @@ SEOTUD = {k: v.split() for k, v in {
     'valimisosalus': 'osalus haaletusaeg valimisohtu ehaal valimised kohalolek',
     'valimisohtu': 'valimisekraan valimisosalus osalus haaletusaeg valimiskalender haaletuskoht',
     'valimisekraan': 'valimisohtu valimiskalender erakonnad kandidaadid haaletuskoht osalus',
+    'suletud': 'keeluaeg matk lokkekohad metsaoo bussmetsa pikkmatk',
+    'keeluaeg': 'kaitseala suletud matk linnud loomad metsaoo',
+    'metsaoo': 'lokkekohad matk pikkmatk suletud oo tahed',
+    'lokkekohad': 'metsaoo matk suplus kulutuli suletud nutimang',
+    'pikkmatk': 'metsaoo matk suletud keeluaeg pimedat lokkekohad',
+    'bussmetsa': 'matk bussiga pimedat nutimang suletud ratastool',
+    'pimedat': 'matk helkur paike bussmetsa pikkmatk tahed',
+    'ratastool': 'nutimang matk bussmetsa lokkekohad suplus muuseumid',
+    'nutimang': 'matk bussmetsa ratastool pimedat loomad koolid',
 }.items()}
 LEHED = [(k, n, IKOONID[k]) for k, n in LEHED]
 KORD = {k: (k, n, p) for k, n, p in LEHED}

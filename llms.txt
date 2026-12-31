@@ -189,6 +189,15 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kui paljud käivad valimas?](https://rebane.tech/eestiavaandmed/valimisosalus/): Vaata, mitu valijat sajast on käinud Riigikogu valimistel hääletamas igal korral alates 1992. aastast ja mitu kandidaati oli ühe koha kohta.
 - [Kui paljud on juba hääletanud?](https://rebane.tech/eestiavaandmed/valimisohtu/): Vaata, kuidas osalus maakondades valimiste ajal päev-päevalt kasvab. 1.–7. märtsil 2027 uuenevad arvud lehel ise.
 - [Valimiste suur ekraan: loendur, kaardid ja tulemused](https://rebane.tech/eestiavaandmed/valimisekraan/): Pane telerisse, arvutisse või telefoni käima. Vaated vahetuvad ise: loendur, kaardid ja mälumäng. Valimisõhtul näed kohe loetud hääli.
+- [Suletud rajad: mis on metsas praegu kinni](https://rebane.tech/eestiavaandmed/suletud/): RMK teated matkaradade, tornide, lõkkekohtade ja külastuskeskuste kohta. Vaata enne teele minekut, kas sinu koht on avatud.
+- [Liikumiskeeld looduses: kus ja millal ei tohi käia](https://rebane.tech/eestiavaandmed/keeluaeg/): Kaitsealad ja elupaigad, kus liikumine on osa aastast keelatud. Vaata, mis kehtib täna ja mis su matka ajal.
+- [Öö metsas: metsaonnid, metsamajad ja telkimiskohad](https://rebane.tech/eestiavaandmed/metsaoo/): Kus saab Eestis metsas ööbida? RMK tasuta metsaonnid, broneeritavad metsamajad ja telkimiskohad ühel kaardil.
+- [Lõkkekohad: kus saab metsas lõket teha](https://rebane.tech/eestiavaandmed/lokkekohad/): RMK lõkkekohad kaardil: kus on varjualune, grillrest, puukuur või vesi. Vaata, mis on sinu lähedal.
+- [Pikk matk läbi Eesti: jaga matkatee päevadeks](https://rebane.tech/eestiavaandmed/pikkmatk/): Vali RMK pikk matkatee ja päeva pikkus. Näed, mitu päeva matk kestab ja kus saab iga päeva lõpus ööbida.
+- [Bussiga metsa: rajad, mille lähedal on peatus](https://rebane.tech/eestiavaandmed/bussmetsa/): Vali tööpäev, laupäev või pühapäev ja vaata, millise RMK matka- või õpperajani pääseb bussi või rongiga.
+- [Kui pika raja jõuad enne pimedat läbi?](https://rebane.tech/eestiavaandmed/pimedat/): Vali kellaaeg ja kõndimise kiirus. Näed, mitu kilomeetrit jõuad enne loojangut ja millised lähedased rajad selleks ajaks valmis saavad.
+- [Ratastooliga metsa: kuhu pääseb](https://rebane.tech/eestiavaandmed/ratastool/): Rajad, lõkkekohad ja külastuskeskused, mille RMK on märkinud ratastooliga ligipääsetavaks, koos kirjeldusega.
+- [Nutimängud metsas: rajad, kus saab telefoniga mängida](https://rebane.tech/eestiavaandmed/nutimang/): RMK nutimängud matka- ja õpperadadel. Leia lähim mäng ja vaata, kui pikk rada on ja kust saad mängu koodi.
 
 ## Muu
 

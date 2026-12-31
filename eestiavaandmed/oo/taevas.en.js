@@ -38,14 +38,5 @@ const KUUSERV = -.833;
 /** Millal kuu ajavahemikus tõuseb ja loojub, mõne sekundi täpsusega: [{ t, touseb }]. */
 const kuuMuutus = (a, b, la, lo) => { const M = [], f = t => kuu(t, la, lo).korgus > KUUSERV; for (let t = a; t < b; t += 6e5) { const touseb = f(t + 6e5); if (f(t) === touseb) continue; let x = t, y = t + 6e5; for (let i = 0; i < 7; i++) { const z = (x + y) / 2; if (f(z) === touseb) y = z; else x = z; } M.push({ t: y, touseb }); } return M; };
 
-/** Pilvisus tundide kaupa kõigis punktides [[laius, pikkus]]: { t0, C: [[%…]…] }. Jääb vahekaardi mällu 45 minutiks. */
-async function pilved(P) {
-  const v = 'pilved|' + P.map(p => p.map(x => x.toFixed(2))).join(';'); try { const m = JSON.parse(sessionStorage.getItem(v)); if (m && Date.now() - m.aeg < 27e5) return m; } catch { /* salvestus keelatud */ }
-  const r = await fetch('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({ latitude: P.map(p => p[0].toFixed(2)).join(), longitude: P.map(p => p[1].toFixed(2)).join(), hourly: 'cloud_cover', forecast_days: 5, timeformat: 'unixtime', timezone: 'GMT' }), { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw Error('pilved ' + r.status);
-  const D = [].concat(await r.json()), m = { aeg: Date.now(), t0: D[0].hourly.time[0] * 1000, C: D.map(d => d.hourly.cloud_cover) }; if (!m.t0 || m.C.length !== P.length) throw Error('pilved'); try { sessionStorage.setItem(v, JSON.stringify(m)); } catch { /* salvestus keelatud */ } return m;
-}
-/** Pilvisus punktis `i` ajal `t`, tundide vahel sujuvalt; väljaspool ennustust null. */
-const pilvAjal = (W, i, t) => { if (!W) return null; const x = (t - W.t0) / TUND, a = Math.floor(x), C = W.C[i], p = C[a], q = C[a + 1] ?? p; return p == null || x < 0 ? null : p + (q - p) * (x - a); };
-const pilvSona = c => c < 20 ? 'clear' : c < 45 ? 'almost clear' : c < 75 ? 'partly cloudy' : 'overcast';
 /** Kaugus kilomeetrites kahe koha [pikkus, laius] vahel. */
 const kmVahe = (a, b) => { const R = Math.PI / 180, x = Math.sin((b[1] - a[1]) * R / 2) ** 2 + Math.cos(a[1] * R) * Math.cos(b[1] * R) * Math.sin((b[0] - a[0]) * R / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };

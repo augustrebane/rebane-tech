@@ -78,7 +78,16 @@ function naita() {
   const { kaugus, kuhupoole, tavaline, kuni } = tulem; naha = kokku(); const madal = silm < 12 && !(torn && silm === torn[3]), T = torn && silm === torn[3], E = [...naha].reverse(), esile = [...new Set([...E.filter(k => k.l !== 't').slice(0, 4), ...E.slice(0, 3)])].slice(0, 5).sort((a, b) => b.d - a.d);
   $('vastus2').innerHTML = `<p class="suur">${madal ? 'Without trees and houses you would see' : 'In clear weather you can see'} up to ${km(kuni)} away<small>${kaugus > kuni * 1.15 ? `Some higher places in the ${ilm(kuhupoole)[1]} can be seen even ${km(kaugus)} away. ` : `The view reaches furthest to the ${ilm(kuhupoole)[0]}. `}${esile.length ? `You can also see ${loend(esile.map(k => esc(k.t.replace(', ', ' (') + (k.t.includes(', ') ? ')' : ''))))}.` : ''}</small></p>`
     + (madal ? '<div class="rohk"><p style="margin:0"><strong>In reality trees and houses are in the way.</strong> The calculation knows only the ground. From this low, the real view is usually much shorter.</p></div>' : '') + (T && silm < 20 ? '<p class="mut">The tower is lower than an old forest. You can see well across open land, but further away trees may be in the way.</p>' : '') + (T && !torn[4] ? '<p class="mut">We do not know the exact height of the viewing platform, so we worked it out from the top of the tower.</p>' : '');
-  loetelu(); kumerus();
+  loetelu(); kumerus(); $('tais').hidden = false; ohk();
+}
+/* Kui kaugele praegune õhk näha laseb (ilmaennustus) */
+let nahtavus = 2e4;
+async function ohk() {
+  const nr = jrk, { lon, lat } = tulem; nahtavus = 2e4; $('ohk').textContent = ''; let n = null; try { const w = await pilved([[lat, lon]]); n = pilvAjal(w, 0, Date.now(), w.N); } catch (e) { console.warn(e.message); } if (nr !== jrk || n === null) return; nahtavus = n;
+  $('ohk').textContent = n >= 2e4 ? 'The air is clear right now: visibility is over 20 km.' : n < 1000 ? 'It is foggy right now: visibility is under 1 km.' : `Visibility is about ${Math.round(n / 1000)} km right now, so places further away cannot be seen.`;
+}
+function ringi() {
+  const k = naha.find(q => q.t === sihiks); ringipilt.ava({ ...tulem, nahtavus, az: k ? k.a : tulem.kuhupoole, nimi: `View all round: ${siin.t}`, naha: naha.map(q => ({ t: q.t, a: q.a, d: q.d, varv: VARVID2[q.l], kaugel: km(q.d) })), sulgus: () => $('tais').focus({ preventScroll: true }) });
 }
 function loetelu() {
   const L = [...naha].reverse(), osa = koik ? L : L.slice(0, 6); $('nahapea').hidden = false; $('naha').innerHTML = L.length ? `<ul class="kohad naha">${osa.map(k => `<li><button type="button" data-n="${esc(k.t)}" aria-pressed="${sihiks === k.t}"><i style="--v:${VARVID2[k.l]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[PILT[k.l]]}</svg></i><b>${esc(k.t)}</b><u>${km(k.d)} ${ilm(k.a)[1].split('-').map(x => x[0].toUpperCase()).join('')}</u></button></li>`).join('')}</ul>${L.length > 6 ? `<button type="button" class="nupp vaikne" id="koik">${koik ? 'Show fewer' : `Show all ${L.length} places`}</button>` : ''}<p class="mut">A town, hill or island is listed if a house or tree 20 m high would be visible there. For towers and chimneys the top is visible.</p>` : '<p>No larger towns, islands or towers can be seen from here. Try from higher up.</p>';
@@ -104,12 +113,12 @@ async function vali(k, h, vaade = true) {
   if (!tulem) $('vastus2').innerHTML = '<p class="suur" data-viga>Calculating …<small>Loading ground heights and looking in every direction.</small></p>'; $('leht').classList.add('arvutab'); const aeg = setTimeout(() => { if (nr === jrk && !$('leht').dataset.viga) teade('Working out the view …', 30000); }, 700);
   try {
     const r = await korda({ lon: k.lon, lat: k.lat, silm: silm <= 1.7 ? SILM : silm + SILM, ulatus: 110000, kohad: KOHAD.map(q => [q.lon, q.lat]) }, nr); if (nr !== jrk) return; clearTimeout(aeg); vaikus(); tulem = { ...r, lon: k.lon, lat: k.lat }; naita(); kaardile(vaade);
-  } catch (e) { clearTimeout(aeg); if (nr !== jrk) return; vaikus(); console.warn(e); tulem = null; m?.triggerRepaint(); $('nahapea').hidden = true; $('naha').innerHTML = $('kumerus').innerHTML = ''; if (m) { allikas(m, 'ringid', FC([])); allikas(m, 'ringinimed', FC([])); } $('vastus2').innerHTML = '<p class="suur" data-viga>The heights could not be loaded<small>Mapterhorn maps are not responding. Check your connection and try again.</small></p><button type="button" class="nupp" id="uuesti">Try again</button>'; $('uuesti').onclick = () => vali(k, silm); kaardile(false); } finally { if (nr === jrk) $('leht').classList.remove('arvutab'); }
+  } catch (e) { clearTimeout(aeg); if (nr !== jrk) return; vaikus(); console.warn(e); tulem = null; m?.triggerRepaint(); $('nahapea').hidden = $('tais').hidden = true; $('ohk').textContent = ''; $('naha').innerHTML = $('kumerus').innerHTML = ''; if (m) { allikas(m, 'ringid', FC([])); allikas(m, 'ringinimed', FC([])); } $('vastus2').innerHTML = '<p class="suur" data-viga>The heights could not be loaded<small>Mapterhorn maps are not responding. Check your connection and try again.</small></p><button type="button" class="nupp" id="uuesti">Try again</button>'; $('uuesti').onclick = () => vali(k, silm); kaardile(false); } finally { if (nr === jrk) $('leht').classList.remove('arvutab'); }
 }
 const tornist = t => { const [x, y] = LEST.xy(t[1], t[2]); return { t: t[0], x, y, lon: t[1], lat: t[2], oma: true }; };
 
 (async () => {
-  tornid(); const uus = k => { kirjuta(k.t); leheKoht(1); document.querySelector('.sisu').scrollTop = 0; vali({ ...k, oma: true }); };
+  tornid(); $('tais').innerHTML = `${Ringi.LAIENDA}Look around from here`; $('tais').onclick = ringi; const uus = k => { kirjuta(k.t); leheKoht(1); document.querySelector('.sisu').scrollTop = 0; vali({ ...k, oma: true }); };
   $('tornid').onclick = e => { const t = TORNID[e.target.dataset.i]; if (t) uus(tornist(t)); };
   $('korgused').onclick = e => { const h = +e.target.dataset?.h; if (!h || h === silm) return; const k = { ...siin, oma: true }; vali(k, h); document.querySelector(`#korgused [data-h="${h}"]`)?.focus({ preventScroll: true }); };
   $('naha').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'koik') { koik = !koik; loetelu(); $('koik').focus({ preventScroll: true }); return; } siht2(b.dataset.n); document.querySelector(`#naha [data-n="${CSS.escape(b.dataset.n)}"]`)?.focus({ preventScroll: true }); };

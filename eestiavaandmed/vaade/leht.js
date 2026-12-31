@@ -77,7 +77,16 @@ function naita() {
   const { kaugus, kuhupoole, tavaline, kuni } = tulem; naha = kokku(); const madal = silm < 12 && !(torn && silm === torn[3]), T = torn && silm === torn[3], E = [...naha].reverse(), esile = [...new Set([...E.filter(k => k.l !== 't').slice(0, 4), ...E.slice(0, 3)])].slice(0, 5).sort((a, b) => b.d - a.d);
   $('vastus2').innerHTML = `<p class="suur">${madal ? 'Ilma puude ja majadeta näeksid' : 'Selge ilmaga näed'} kuni ${km(kuni)} kaugusele<small>${kaugus > kuni * 1.15 ? `Üksikud kõrgemad kohad ${ilm(kuhupoole)[1]} paistavad ka ${km(kaugus)} kauguselt. ` : `Kõige kaugemale ulatub vaade ${ilm(kuhupoole)[0]}. `}${esile.length ? `Näha on ka ${loend(esile.map(k => esc(k.t.replace(', ', ' (') + (k.t.includes(', ') ? ')' : ''))))}.` : ''}</small></p>`
     + (madal ? '<div class="rohk"><p style="margin:0"><strong>Puud ja majad jäävad tegelikult ette.</strong> Arvutus tunneb ainult maapinda. Nii madalalt vaadates on päris vaade enamasti palju lühem.</p></div>' : '') + (T && silm < 20 ? '<p class="mut">Torn on madalam kui vana mets. Üle lageda näeb hästi, aga kaugemal võivad puud ette jääda.</p>' : '') + (T && !torn[4] ? '<p class="mut">Vaaterõdu täpset kõrgust me ei tea, arvutasime torni tipust.</p>' : '');
-  loetelu(); kumerus();
+  loetelu(); kumerus(); $('tais').hidden = false; ohk();
+}
+/* Kui kaugele praegune õhk näha laseb (ilmaennustus) */
+let nahtavus = 2e4;
+async function ohk() {
+  const nr = jrk, { lon, lat } = tulem; nahtavus = 2e4; $('ohk').textContent = ''; let n = null; try { const w = await pilved([[lat, lon]]); n = pilvAjal(w, 0, Date.now(), w.N); } catch (e) { console.warn(e.message); } if (nr !== jrk || n === null) return; nahtavus = n;
+  $('ohk').textContent = n >= 2e4 ? 'Praegu on õhk selge: nähtavus on üle 20 km.' : n < 1000 ? 'Praegu on udu: nähtavus on alla 1 km.' : `Praegu on nähtavus umbes ${Math.round(n / 1000)} km, kaugemad kohad ei paista.`;
+}
+function ringi() {
+  const k = naha.find(q => q.t === sihiks); ringipilt.ava({ ...tulem, nahtavus, az: k ? k.a : tulem.kuhupoole, nimi: `Vaade ringi: ${siin.t}`, naha: naha.map(q => ({ t: q.t, a: q.a, d: q.d, varv: VARVID2[q.l], kaugel: km(q.d) })), sulgus: () => $('tais').focus({ preventScroll: true }) });
 }
 function loetelu() {
   const L = [...naha].reverse(), osa = koik ? L : L.slice(0, 6); $('nahapea').hidden = false; $('naha').innerHTML = L.length ? `<ul class="kohad naha">${osa.map(k => `<li><button type="button" data-n="${esc(k.t)}" aria-pressed="${sihiks === k.t}"><i style="--v:${VARVID2[k.l]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[PILT[k.l]]}</svg></i><b>${esc(k.t)}</b><u>${km(k.d)} ${ilm(k.a)[1]}</u></button></li>`).join('')}</ul>${L.length > 6 ? `<button type="button" class="nupp vaikne" id="koik">${koik ? 'Näita vähem' : `Näita kõiki ${L.length} kohta`}</button>` : ''}<p class="mut">Linn, mägi või saar on kirjas siis, kui seal paistaks 20 m kõrgune maja või puu. Tornidel ja korstnatel paistab tipp.</p>` : '<p>Suuremaid linnu, saari ega torne siit ei paista. Proovi kõrgemalt.</p>';
@@ -103,12 +112,12 @@ async function vali(k, h, vaade = true) {
   if (!tulem) $('vastus2').innerHTML = '<p class="suur" data-viga>Arvutan …<small>Laen maapinna kõrgused ja vaatan igasse suunda.</small></p>'; $('leht').classList.add('arvutab'); const aeg = setTimeout(() => { if (nr === jrk && !$('leht').dataset.viga) teade('Arvutan vaadet …', 30000); }, 700);
   try {
     const r = await korda({ lon: k.lon, lat: k.lat, silm: silm <= 1.7 ? SILM : silm + SILM, ulatus: 110000, kohad: KOHAD.map(q => [q.lon, q.lat]) }, nr); if (nr !== jrk) return; clearTimeout(aeg); vaikus(); tulem = { ...r, lon: k.lon, lat: k.lat }; naita(); kaardile(vaade);
-  } catch (e) { clearTimeout(aeg); if (nr !== jrk) return; vaikus(); console.warn(e); tulem = null; m?.triggerRepaint(); $('nahapea').hidden = true; $('naha').innerHTML = $('kumerus').innerHTML = ''; if (m) { allikas(m, 'ringid', FC([])); allikas(m, 'ringinimed', FC([])); } $('vastus2').innerHTML = '<p class="suur" data-viga>Kõrgusi ei saanud laadida<small>Mapterhorni kaardid praegu ei vasta. Kontrolli ühendust ja proovi uuesti.</small></p><button type="button" class="nupp" id="uuesti">Proovi uuesti</button>'; $('uuesti').onclick = () => vali(k, silm); kaardile(false); } finally { if (nr === jrk) $('leht').classList.remove('arvutab'); }
+  } catch (e) { clearTimeout(aeg); if (nr !== jrk) return; vaikus(); console.warn(e); tulem = null; m?.triggerRepaint(); $('nahapea').hidden = $('tais').hidden = true; $('ohk').textContent = ''; $('naha').innerHTML = $('kumerus').innerHTML = ''; if (m) { allikas(m, 'ringid', FC([])); allikas(m, 'ringinimed', FC([])); } $('vastus2').innerHTML = '<p class="suur" data-viga>Kõrgusi ei saanud laadida<small>Mapterhorni kaardid praegu ei vasta. Kontrolli ühendust ja proovi uuesti.</small></p><button type="button" class="nupp" id="uuesti">Proovi uuesti</button>'; $('uuesti').onclick = () => vali(k, silm); kaardile(false); } finally { if (nr === jrk) $('leht').classList.remove('arvutab'); }
 }
 const tornist = t => { const [x, y] = LEST.xy(t[1], t[2]); return { t: t[0], x, y, lon: t[1], lat: t[2], oma: true }; };
 
 (async () => {
-  tornid(); const uus = k => { kirjuta(k.t); leheKoht(1); document.querySelector('.sisu').scrollTop = 0; vali({ ...k, oma: true }); };
+  tornid(); $('tais').innerHTML = `${Ringi.LAIENDA}Vaata siit ringi`; $('tais').onclick = ringi; const uus = k => { kirjuta(k.t); leheKoht(1); document.querySelector('.sisu').scrollTop = 0; vali({ ...k, oma: true }); };
   $('tornid').onclick = e => { const t = TORNID[e.target.dataset.i]; if (t) uus(tornist(t)); };
   $('korgused').onclick = e => { const h = +e.target.dataset?.h; if (!h || h === silm) return; const k = { ...siin, oma: true }; vali(k, h); document.querySelector(`#korgused [data-h="${h}"]`)?.focus({ preventScroll: true }); };
   $('naha').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'koik') { koik = !koik; loetelu(); $('koik').focus({ preventScroll: true }); return; } siht2(b.dataset.n); document.querySelector(`#naha [data-n="${CSS.escape(b.dataset.n)}"]`)?.focus({ preventScroll: true }); };

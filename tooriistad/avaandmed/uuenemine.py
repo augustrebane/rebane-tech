@@ -19,8 +19,10 @@ paev      | gripp      | gripp
 paev      | tolm       | tolm
 paev      | hanked     | hanked
 paev      | meretase   | meri
-paev      | valimine   | erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal
+paev      | valimine   | erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal valimisekraan
+paev      | metsateated | suletud
 nadal     | liinid     | bussiga oopaev
+nadal     | rmk        | bussmetsa keeluaeg lokkekohad metsaoo nutimang pikkmatk pimedat ratastool
 nadal     | kodu       | kodu
 nadal     | toompea    | algatajad eelnoutee istungid kohalolek koned koosseisud kysimused lahetused
 nadal     | riik       | riigikogu saadik fraktsioonid rahvaalgatus seadused
@@ -77,7 +79,14 @@ SILT = dict(pidev='Uueneb kogu aeg', avades='Alati värske', arvutus='Uueneb iga
             kvartal='Uueneb iga kvartal', aasta='Uueneb kord aastas', harva_uus='Uueneb harva', valimised='Uueneb valimistel', ei='Andmed ei muutu')
 
 
-VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal'.split())
+VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal valimisekraan'.split())
+
+
+# Mis failist tuleb andmete kuupäev (väli kuni või seis), kui faili nimi ei ole sama mis lehel
+ANDMED = dict(suplus='rannailm', hinnad='tarbijahind', palgakodu='rahvastik', vordle='rahvastik', fraktsioonid='riigikogu', saadik='riigikogu', koolitee='onnetus', varjumiskoht='varju', meri='meretase',
+              kohajagamine='kohahind', valimisekraan='erakonnad', suletud='metsateated', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()})
+# Kuupäev lehtedel, mille andmetel oma faili kaustas andmed/ ei ole
+KUNI = dict(koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', matk='2026-12-01')
 
 
 def mark(k):
@@ -85,6 +94,7 @@ def mark(k):
     kui, osa = UUENEB[k]
     klass = {'ei': ' ei', 'harva_uus': ' ei'}.get(kui, '')
     silt = re.sub(r'^(Uueneb|Andmed) ', r'<i>\1 </i>', SILT[kui])  # kitsal telefonil jääb ainult „Iga päev“
+    lisa = f' data-andmed="{ANDMED.get(k, k)}"' + (f' data-kuni="{KUNI[k]}"' if k in KUNI else '')
     if k in VALIMISTE:
-        return f'<button type="button" id="uueneb" class="otseseis ootab" data-leht="{k}" data-kui="{kui}" data-osa="{osa}" aria-haspopup="dialog"><s></s><span>{silt}</span></button>'
-    return f'<button type="button" id="uueneb" class="otseseis{klass}" data-kui="{kui}" data-osa="{osa}" aria-haspopup="dialog"><s></s><span>{silt}</span></button>'
+        return f'<button type="button" id="uueneb" class="otseseis ootab" data-leht="{k}" data-kui="{kui}" data-osa="{osa}"{lisa} aria-haspopup="dialog"><s></s><span>{silt}</span></button>'
+    return f'<button type="button" id="uueneb" class="otseseis{klass}" data-kui="{kui}" data-osa="{osa}"{lisa} aria-haspopup="dialog"><s></s><span>{silt}</span></button>'

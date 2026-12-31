@@ -186,6 +186,15 @@ const L = {
   valimisosalus: ['Riigikogu valimised alates 1992. aastast', 'Riigikogu elections since 1992'],
   valimisohtu: ['Osalus maakondades, päev-päevalt', 'Turnout by county, day by day'],
   valimisekraan: ['Loendur, kaardid ja mälumäng telerisse', 'A countdown, maps and a quiz for your TV'],
+  suletud: ['RMK teated radade, tornide ja lõkkekohtade kohta', 'RMK notices on trails, towers and campfire sites'],
+  keeluaeg: ['Kaitsealad, kuhu osa aastast minna ei tohi', 'Protected areas closed for part of the year'],
+  metsaoo: ['Metsaonnid, metsamajad ja telkimiskohad', 'Forest huts, cabins and places to camp'],
+  lokkekohad: ['RMK lõkkekohad: varjualune, grill, puud ja vesi', 'RMK sites with shelter, grill, firewood and water'],
+  pikkmatk: ['Neli RMK matkateed, päev päeva haaval', 'Four RMK hiking routes, day by day'],
+  nutimang: ['Nutimängud matka- ja õpperadadel', 'Phone games on hiking and nature trails'],
+  ratastool: ['Rajad, lõkkekohad ja külastuskeskused', 'Trails, campfire sites and visitor centres'],
+  bussmetsa: ['RMK rajad bussi- ja rongipeatuste lähedal', 'RMK trails near bus and train stops'],
+  pimedat: ['Vali kellaaeg ja kõndimise kiirus', 'Pick a start time and walking speed'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {
@@ -215,6 +224,7 @@ const V = {
   sinuvanused: { lava: 1 }, pulmad: { lava: 1 }, yksi: { lava: 1 }, kolimine: { lava: 1 }, kylarahvas: { lava: 1 }, emakeel: { lava: 1 }, usk: { lava: 1 }, synnikuu: { lava: 1 }, linnarahvas: { lava: 1 }, paevakava: { lava: 1 }, varjumiskoht: { lava: 1 }, kodutuli: { lava: 1 }, kulutuli: { lava: 1 }, valjakutsed: { lava: 1 }, vargus: { lava: 1 }, uppumine: { lava: 1 }, vabatahtlikud: { lava: 1 }, koduvaru: { lava: 1 }, pettus: { lava: 1 }, torm: { lava: 1 }, vool: { lava: 1 }, paikesepaneel: { lava: 1 }, tuulikud: { lava: 1 }, polevkivi: { lava: 1 }, prygi: { lava: 1 }, veekulu: { lava: 1 }, ohusaaste: { lava: 1 }, toasoe: { lava: 1 }, kaitseala: { lava: 1 }, ulepiiri: { lava: 1 }, eestisuurus: { lava: 1 }, otse: { lava: 1 }, kodanikud: { lava: 1 }, turistid: { lava: 1 }, kaubad: { lava: 1 }, euroopahinnad: { lava: 1 }, euroopapalk: { lava: 1 }, rahulolu: { lava: 1 }, esimene: { lava: 1 }, pikkus: { lava: 1 }, valimised: { lava: 1 }, ehaal: { lava: 1 }, osalus: { lava: 1 }, seadused: { lava: 1 }, rahvaalgatus: { lava: 1 }, riigikogu: { lava: 1 }, vallaraha: { lava: 1 }, kyber: { lava: 1 }, eresidendid: { lava: 1 }, internet: { lava: 1 },
   saadik: { lava: 1 }, fraktsioonid: { lava: 660 }, xtee: { lava: 1 }, lahetused: { lava: 1 }, kohalolek: { lava: 660 }, istungid: { lava: 1 }, koned: { lava: 1 },
   eelnoutee: { lava: 1 }, algatajad: { lava: 1 }, kysimused: { lava: 1 }, koosseisud: { lava: 1 },
+  suletud: { c: [25.6, 58.95], z: 7.1, a: 'RMK, ' + O }, keeluaeg: { c: [25.3, 58.95], z: 7.2, a: 'RMK, ' + O }, metsaoo: { c: [25.4, 58.9], z: 7.1, a: 'RMK, ' + O }, lokkekohad: { c: [24.152, 59.0965], z: 13.6, siit: 'lokkekohad/#508706.6550830', a: 'RMK, ' + O }, pikkmatk: { c: [25.2, 58.75], z: 6.9, a: 'RMK, ' + O }, nutimang: { c: [26.0895, 59.5699], z: 13.7, siit: 'nutimang/#618683.6604981', a: 'RMK, ' + O }, ratastool: { c: [25.6440, 59.4727], z: 13.1, siit: 'ratastool/#592912.6593017', a: 'RMK, ' + O }, bussmetsa: { c: [27.0250, 58.1282], z: 12.5, siit: 'bussmetsa/#677752.6448261', a: 'RMK, peatus.ee, ' + O }, pimedat: { lava: 1 },
   valimiskalender: { lava: 1 }, haaletuskoht: { lava: 1 }, kandidaadid: { lava: 1 }, kohajagamine: { lava: 1 }, kohahind: { lava: 1 }, haaletusaeg: { lava: 1 }, valismaal: { lava: 1 }, vordle: { lava: 1 }, erakonnad: { lava: 1 }, erakonnaraha: { lava: 1 }, valimisosalus: { lava: 1 }, valimisohtu: { lava: 1 }, valimisekraan: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa

@@ -14,7 +14,7 @@ function joonistaPind() {
   c.fillStyle = '#0b0f2d'; c.fillRect(0, 0, W, H); if (!PIND.pilt) return; const [l, u, i, o] = PIND.nurk, [x, y] = punktiks(l, o), [p, v] = punktiks(i, u); c.drawImage(PIND.pilt, x, y, p - x, v - y);
 }
 /** Kust algab arvutis joonise nähtav osa; telefonis on see vasak serv. */
-const vasakult = () => MOB() ? 0 : leht.getBoundingClientRect().right + 6;
+const vasakult = () => MOB() || document.body.classList.contains('ringis') ? 0 : leht.getBoundingClientRect().right + 6;
 /** Sildi keskkoht nii, et silt laiusega 2 × `w` jääb nähtavale. Kui punkt ise on suurendatud kaardil ekraanist väljas, jääb silt tema juurde. */
 const servas = (x, w, v = w) => x < vasakult() || x > W ? x : piir(vasakult() + w, W - v, x), laes = (y, soov, lagi) => y < lagi - 30 ? soov : Math.max(lagi + (SUUM.nupp ? 48 : 0), soov);
 /** Kui valitakse uus koht (`id` muutub) ja see on suurendatud kaardil ekraanist väljas, näitame jälle kogu kaarti. */
