@@ -7,7 +7,7 @@ function naita() {
   const [y, kokku, polev, gaas, ...M] = R[i], taastuv = M[0] + M[1] + M[2] + M[3], sisse = R[i][9], enim = R.reduce((a, b) => b[1] > a[1] ? b : a), z = v => osana(v, kokku);
   $('pealkiri').textContent = polev > taastuv ? `${z(polev)} Eestis tehtud elektrist tuli ${y}. aastal põlevkivist` : `${z(taastuv)} Eestis tehtud elektrist tuli ${y}. aastal puidust, tuulest, päikesest ja veest`;
   $('alapealkiri').textContent = `Kokku tehti Eestis ${nf(kokku)} GWh elektrit. ${polev > taastuv ? `Puidust, tuulest, päikesest ja veest tuli kokku ${z(taastuv)}, õlitehaste põlevkivigaasist ${z(gaas)}.` : `Põlevkivist tuli ${z(polev)} ja õlitehaste põlevkivigaasist ${z(gaas)}.`}`;
-  sisuks(`<h2>Osa Eestis tehtud elektrist, ${y}</h2>${tulbaread(VOOL.map(([n, v], k) => [R[i][k + 2], tapiga(v, n), z(R[i][k + 2]), k]).filter(q => q[0]), 'g', valitud ?? -1)}<h2>Elekter kokku, ${y}</h2>${faktid([['Eestis tehti', `${nf(kokku)} GWh`], [sisse > 0 ? 'Mujalt tuli juurde' : 'Mujale läks', `${nf(Math.abs(sisse))} GWh`], [`Kõige rohkem tehti ${enim[0]}. aastal`, `${nf(enim[1])} GWh`]])}`);
+  sisuks(`<h2>Millest elektrit tehti? <small>Osa kogu Eestis tehtud elektrist ${y}. aastal</small></h2>${tulbaread(VOOL.map(([n, v], k) => [R[i][k + 2], tapiga(v, n), z(R[i][k + 2]), k]).filter(q => q[0]), 'g', valitud ?? -1)}<h2>Kui palju elektrit tehti? <small>${y}. aastal</small></h2>${faktid([['Eestis tehti', `${nf(kokku)} GWh`], [sisse > 0 ? 'Mujalt tuli juurde' : 'Mujale läks', `${nf(Math.abs(sisse))} GWh`], [`Kõige rohkem tehti ${enim[0]}. aastal`, `${nf(enim[1])} GWh`]])}`);
   L?.nimi(`Kümnekorruseline maja, igal korrusel kümme akent. Iga aken on 1% Eestis tehtud elektrist. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 function joonista(t) {

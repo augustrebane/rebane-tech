@@ -81,7 +81,7 @@ function naita() {
   loetelu(); kumerus();
 }
 function loetelu() {
-  const L = [...naha].reverse(), osa = koik ? L : L.slice(0, 6); $('nahapea').hidden = false; $('naha').innerHTML = L.length ? `<ul class="kohad naha">${osa.map(k => `<li><button type="button" data-n="${esc(k.t)}" aria-pressed="${sihiks === k.t}"><i style="--v:${VARVID2[k.l]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[PILT[k.l]]}</svg></i><b>${esc(k.t)}</b><u>${km(k.d)} ${ilm(k.a)[1]}</u></button></li>`).join('')}</ul>${L.length > 6 ? `<button type="button" class="nupp vaikne" id="koik">${koik ? 'Show fewer' : `Show all, ${L.length} places`}</button>` : ''}<p class="mut">A town, hill or island is listed if a house or tree 20 m high would be visible there. For towers and chimneys the top is visible.</p>` : '<p>No larger towns, islands or towers can be seen from here. Try from higher up.</p>';
+  const L = [...naha].reverse(), osa = koik ? L : L.slice(0, 6); $('nahapea').hidden = false; $('naha').innerHTML = L.length ? `<ul class="kohad naha">${osa.map(k => `<li><button type="button" data-n="${esc(k.t)}" aria-pressed="${sihiks === k.t}"><i style="--v:${VARVID2[k.l]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[PILT[k.l]]}</svg></i><b>${esc(k.t)}</b><u>${km(k.d)} ${ilm(k.a)[1].split('-').map(x => x[0].toUpperCase()).join('')}</u></button></li>`).join('')}</ul>${L.length > 6 ? `<button type="button" class="nupp vaikne" id="koik">${koik ? 'Show fewer' : `Show all ${L.length} places`}</button>` : ''}<p class="mut">A town, hill or island is listed if a house or tree 20 m high would be visible there. For towers and chimneys the top is visible.</p>` : '<p>No larger towns, islands or towers can be seen from here. Try from higher up.</p>';
 }
 function kumerus() { const d = Math.max(5, Math.round(tulem.kuni / 5000) * 5), v = (d * 1000) ** 2 * KUMER; $('kumerus').innerHTML = fakt('vaade', '#2f6b3a', `${nf(v)} m`, `is hidden by the curve of the Earth when you look ${d} km away. That is why climbing higher helps more than good binoculars.`); }
 /** Joon vaataja juurest valitud kohani. */
@@ -94,7 +94,7 @@ function siht2(t) {
 
 /* Koht ja kõrgus */
 const hash = () => { if (siin.oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), silm].join('|'))); };
-const korgused = () => { const L = torn ? [[torn[3], `${/tuletorn/.test(torn[0]) ? 'From the lighthouse' : 'From the tower'}, ${nf(torn[3])} m`], [1.7, 'From its foot']] : KORGUSED; $('korgused').innerHTML = L.map(([h, t]) => `<button type="button" data-h="${h}" aria-pressed="${h === silm}">${t}</button>`).join(''); };
+const korgused = () => { const L = torn ? [[torn[3], `${/tuletorn/.test(torn[0]) ? 'From the lighthouse' : 'From the tower'}, ${nf(torn[3])} m`], [1.7, 'From the foot']] : KORGUSED; $('korgused').innerHTML = L.map(([h, t]) => `<button type="button" data-h="${h}" aria-pressed="${h === silm}">${t}</button>`).join(''); };
 const tornid = () => { $('tornid').innerHTML = TORNID.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${t === torn}">${t[0]}</button>`).join(''); };
 async function vali(k, h, vaade = true) {
   const nr = ++jrk; if (!k.lon) [k.lon, k.lat] = LEST.ll(k.x, k.y); siin = k; torn = TORNID.find(t => vahe(t[1], t[2], k.lon, k.lat) < (t[0] === k.t ? 2000 : 60)) || null; if (torn) { k.lon = torn[1]; k.lat = torn[2]; }

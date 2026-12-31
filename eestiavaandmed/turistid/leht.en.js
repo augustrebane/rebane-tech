@@ -9,9 +9,9 @@ const JRK = ['FI', 'LV', 'DE', 'LT', 'GB', 'US', 'SE', 'PL', 'RU'];
 
 function naita() {
   const o = kuu(), D = R.get(y)['*'], n = o.find(q => q[0] === riik)[1], z = viimane(y), aasta = D.reduce((a, b) => a + (b || 0), 0);
-  $('pealkiri').textContent = `${KUUS[k]} ${y}, ${nf(n)} people ${riik === 'muu' ? 'from other countries' : RIIGIST[riik]} stayed the night in Estonia`;
+  $('pealkiri').textContent = `${KUUS[k]} ${y}, ${nf(n)} visitors ${riik === 'muu' ? 'from other countries' : RIIGIST[riik]} stayed overnight in Estonia`;
   $('alapealkiri').textContent = `In all, ${nf(D[k])} foreign visitors stayed in hotels and other accommodation that month. One traveller in the picture is ${nf(YKS)} people.`;
-  sisuks(`${valik('y', [...new Set([R.size + 2004, TAIS, 2019, 2005])].map(a => [a, a]), y, 'Year')}<h2>Where they came from: ${KUUD[k]} ${y}</h2>${tulbaread([...o].sort((a, b) => (a[0] === 'muu') - (b[0] === 'muu') || b[1] - a[1]).map(([g, v]) => [v, nimi(g), nf(v), g]), 'g', riik)}${faktid([[z < 11 ? `${y}, January to ${KUUD[z]}` : `Total for ${y}`, nf(aasta)]])}`);
+  sisuks(`${valik('y', [...new Set([R.size + 2004, TAIS, 2019, 2005])].map(a => [a, a]), y, 'Year')}<h2>Where did the visitors come from? <small>Number of people in ${KUUD[k]} ${y}</small></h2>${tulbaread([...o].sort((a, b) => (a[0] === 'muu') - (b[0] === 'muu') || b[1] - a[1]).map(([g, v]) => [v, nimi(g), nf(v), g]), 'g', riik)}${faktid([[z < 11 ? `January to ${KUUD[z]} ${y}` : `Total for ${y}`, nf(aasta)]])}`);
   L.nimi(`Travellers at the harbour in front of a ship. ${$('pealkiri').textContent}; ${nf(D[k])} foreign visitors in all.`); L.uuesti();
 }
 function liugur() {

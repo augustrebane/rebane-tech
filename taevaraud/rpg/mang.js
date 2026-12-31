@@ -30,6 +30,7 @@ function loeProfiil(toores) {
   }).filter(Boolean);
   let tagasi = 0; const varu = P.seaded.varu, varu3 = P.seaded.varu3, varu4 = P.seaded.varu4, varu5 = P.seaded.varu5, varu6 = P.seaded.varu6; delete P.seaded.varu; delete P.seaded.varu3; delete P.seaded.varu4; delete P.seaded.varu5; delete P.seaded.varu6; try { if (q && q.kood !== KOOD && R.loot && R.loot.varust) { if (varu && !(q.kood >= 2)) tagasi = R.loot.varust(P, varu); if (varu3 && !(q.kood >= 3)) tagasi += R.loot.varust(P, varu3, 2); if (varu4 && !(q.kood >= 4)) tagasi += R.loot.varust(P, varu4, 3); if (varu5 && !(q.kood >= 5)) tagasi += R.loot.varust(P, varu5, 4); if (varu6) tagasi += R.loot.varust(P, varu6, 5); } } catch (e) { /* varu on vigane */ }
   try { if (R.loot && R.loot.kontrolliP) R.loot.kontrolliP(P); } catch (e) { P.aidakast = []; }
+  if (G.RPG_TESTIJA) P.seaded.vana = P.seaded.testija = 1;      // testija link (demo/js/f6-taevaraud.js)
   if (G.RPG_VANAD && G.RPG_VANAK) {      // veebi DEMO: kes mängis enne DEMO-t, jääb täisversiooni omanikuks (vt demo/js/f6-taevaraud.js)
     for (const K of P.kangelased) if (G.RPG_VANAK(K)) K.edu.vana = 1; if (P.seaded.vana || P.kangelased.some(K => K.edu.vana)) { P.seaded.vana = 1; for (const K of P.kangelased) K.edu.vana = 1; }
   }
@@ -127,7 +128,7 @@ R.mang.loo = (kont, env, o) => {
     try {
       if (!W) MA.saabus(K, id);      // enne ala tegemist: sellest sõltuvad teisel saarel tasemed; külas loeb võõrustaja oma
       const raskus = W ? W.raskus : MA.raskus(K, id), eelmine = mang.ala && mang.ala.id, kord = W ? W.kord : (K.edu.kord && K.edu.kord[id]) || 0; if (!W) ohutu('kaev', () => R.kaev.enne(K, id, eelmine));
-      const ala = J ? J.ala : R.maailm.tee(id, Object.assign({ seeme: W ? W.seeme : alaSeeme(K, id), raskus, kord, K, kust: eelmine, koht }, lisa.ala)); if (J) ala.nahtud = J.nahtud; ala._kord = kord; if (W) R.koos.vastased(ala, W.ol);
+      const ala = J ? J.ala : R.maailm.tee(id, Object.assign({ seeme: W ? W.seeme : alaSeeme(K, id), raskus, kord, K, kust: eelmine, koht, hulk: W ? W.hulk : koos && koos.kaib && mang.S ? mang.S.hulk : 1 }, lisa.ala)); if (J) ala.nahtud = J.nahtud; ala._kord = kord; if (W) R.koos.vastased(ala, W.ol);
       const pakid = [...new Set(PYSIVAD.concat(ohutu('pakid', () => R.maailm.pakid(id, ala), []) || [], kangelasePakid(K), ala.npc && ala.npc.length ? ala.npc.map(MA.npcPakk) : []))];
       const vanad = pakidAlal.filter(p => !pakid.includes(p)); if (vanad.length) M.vabasta(vanad); pakidAlal = pakid;
       await M.lae(pakid, k => ohutu('liides', () => L.laeb(typeof k === 'number' ? k * .94 : 0))); if (!elus) return false;
@@ -296,6 +297,7 @@ R.mang.loo = (kont, env, o) => {
   /* ---------- Algus ---------- */
   mang.L = R.liides.loo(kont, mang); ohutu('heli', () => { if (seaded().muusika === false && H.muusikaSees) H.muusikaSees(false); if (seaded().heli === false) H.sees(false); });      // selles järjekorras: kui mõlemad on väljas, ei ärka helimasin hetkekski
   konto = mang.konto = ohutu('konto', () => (R.konto && R.konto.loo ? R.konto.loo(mang, { loeProfiil, disk, salvesta() { must = true; kirjuta(); } }) : null));
+  if (G.RPG_TESTIJA) mang.salvesta(true);      // märk jääb seadmesse ka siis, kui testija lahkub kohe avalehelt
   koos = mang.koos = ohutu('koos', () => (R.koos && R.koos.loo && R.koos.olemas() ? R.koos.loo(mang, { viga }) : null)) || null;
   mang.valmis = (async () => { ohutu('liides', () => mang.L.laeb(0, 'Taevaraud')); await M.lae(['yhis', 'avapilt'], k => ohutu('liides', () => mang.L.laeb(typeof k === 'number' ? k : 0))).catch(e => viga('laadimine', e)); if (elus && mang.L.kaardiPildid) await Promise.race([Promise.resolve().then(() => mang.L.kaardiPildid()).catch(() => null), new Promise(ok => setTimeout(ok, 6000))]);      /* avalehe taust on kaart: aeglase võrguga ilmub see hiljem */ if (elus) { mang.olek = 'avaleht'; ohutu('heli', () => { H.taust('avaleht'); H.muusika('avaleht', 0); }); } })();
   return mang;

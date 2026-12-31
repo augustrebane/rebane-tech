@@ -81,12 +81,12 @@ function naita() {
   const i = praegu, L = pildid(i), c = sat ? tabel(i, sat) : undefined, V = vaade(), teada = i < (A?.t.length ?? 0) || ['t', 'n', 'a'].some(s => uued.has(i + s)), tuleb = i >= (A?.t.length ?? 0) - 1; let pea, lause, k = -1;
   const pime = /-1[12]-|-01-/.test(iso(i)) && iso(i) > '2026-11-15';
   if (V) { pea = V[2]; lause = V[3]; } else if (sat) { pea = ilmaks(c); lause = protsent(c) + (auk(i, sat) ? ' Part of the picture is missing.' : ''); if (c >= .25) k = lahim(i); }
-  else if (!teada) { pea = 'Looking at the picture'; lause = 'Working out how cloudy the day is.'; } else { pea = 'No picture for this day'; lause = pime ? 'In midwinter the sun is so low that the satellites do not photograph Estonia at the moment.' : tuleb ? 'The picture usually arrives by the evening of the same day.' : 'The satellite gave no picture that day.'; k = lahim(i); }
-  if (pildiViga) { pea = 'The picture could not be loaded'; lause = 'NASA pictures are not responding. Check your connection and try again.'; k = -1; }
+  else if (!teada) { pea = 'Looking at the picture'; lause = 'Working out how cloudy the day is.'; } else { pea = 'No picture for this day'; lause = pime ? 'In midwinter the sun is so low that the satellites do not photograph Estonia at the moment.' : tuleb ? 'The picture usually arrives by the evening of the same day.' : 'There is no satellite picture for that day.'; k = lahim(i); }
+  if (pildiViga) { pea = 'The picture could not be loaded'; lause = 'NASA pictures cannot be loaded right now. Check your connection and try again.'; k = -1; }
   $('pealkiri').textContent = sona(i); $('alapealkiri').textContent = puudutud || siin ? (V ? V[2] : pea) : 'What did Estonia look like that day?';
   $('seis').innerHTML = `<p class="suur">${pea}<small>${lause}</small></p>${pildiViga ? '<p><button type="button" class="nupp" data-t="uuesti">Try again</button></p>' : k >= 0 ? `<p><button type="button" class="nupp" data-p="${k}">Nearest clear day: ${sona(k, kuup(k).getUTCFullYear() !== kuup(i).getUTCFullYear())}</button></p>` : ''}
     ${L.length > 1 ? `<div class="kiibid read kaks" role="group" aria-label="Two pictures from the same day">${L.map((s, n) => `<button type="button" data-s="${s}" aria-pressed="${s === sat}">${n ? 'Later picture' : 'Earlier picture'}<small>${luhike(tabel(i, s))}</small></button>`).join('')}</div>` : ''}
-    <div class="kiibid read kaks"><button type="button" data-o="-1">${nool(-1)}Previous clear</button><button type="button" data-o="1">Next clear${nool(1)}</button></div>`;
+    <div class="kiibid read kaks"><button type="button" data-o="-1">${nool(-1)}Previous clear day</button><button type="button" data-o="1">Next clear day${nool(1)}</button></div>`;
   for (const [d, e] of [[-1, 0], [1, 1]]) $('seis').querySelector(`[data-o="${d}"]`).disabled = !A || otsiSelge(i, d) < 0;
   for (const b of $('ilusad').children) b.setAttribute('aria-pressed', V && VALIK[b.dataset.v] === V ? 'true' : 'false'); kohaRida();
 }
@@ -99,7 +99,7 @@ let aastad0 = '', ribaA = 0, paus, uurib = 0;
 function aastaRiba() {
   const a = kuup(praegu).getUTCFullYear(); if (a === ribaA) return; ribaA = a; const n = a % 4 ? 365 : 366, e0 = nr(a + '-01-01'), c = $('triip'), g = c.getContext('2d'), tume = matchMedia('(prefers-color-scheme: dark)').matches; c.width = n; c.height = 1; let k = 0;
   for (let d = 0; d < n; d++) { const p = pilves(e0 + d), x = typeof p === 'number' ? Math.max(0, 1 - p / .45) : 0; if (selge(e0 + d)) k++; g.fillStyle = tume ? `rgba(${Math.round(150 - 40 * x)},${Math.round(165 + 40 * x)},255,${.2 + .8 * x})` : `rgba(${Math.round(110 - 90 * x)},${Math.round(130 - 15 * x)},${Math.round(155 + 70 * x)},${.26 + .74 * x})`; g.fillRect(d, 0, 1, 1); }
-  const r = $('ajad').querySelector('input'); r.max = n - 1; $('aastalugu').innerHTML = k ? `<p>In ${a} there were <b>${k}</b> days when almost all of Estonia was clear in the picture. They are blue on the time bar.</p>` : '';
+  const r = $('ajad').querySelector('input'); r.max = n - 1; $('aastalugu').innerHTML = k ? `<p>In ${a} there ${k === 1 ? 'was' : 'were'} <b>${k}</b> ${k === 1 ? 'day' : 'days'} when almost all of Estonia was clear in the picture. They are blue on the time bar.</p>` : '';
 }
 function teisedAastad() {
   const d = iso(praegu).slice(5), y0 = kuup(praegu).getUTCFullYear(); $('samaPaev').textContent = `${sona(praegu, false)} in other years`;

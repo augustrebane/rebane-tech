@@ -4,7 +4,7 @@ let D, P, paev, tunde = 2; const sent = v => v / 10 * ($('km').checked ? KM : 1)
 const tunnid = r => { const T = []; for (let i = 0; i < r[2].length; i += 4) T.push({ t: r[1] + i * VEERAND, v: r[2].slice(i, i + 4), h: kesk(r[2].slice(i, i + 4)) }); return T; };
 
 function praegu() {
-  const r = Hind.praegune(P); if (!r) { $('praegu').innerHTML = `<p>Praegust hinda ei ole. Viimased andmed on ${kp(D.at(-1)[0])}.</p>`; return; }
+  const r = Hind.praegune(P); if (!r) { $('praegu').innerHTML = `<p>Praegust hinda ei ole teada. Viimased andmed on seisuga ${kp(D.at(-1)[0])}.</p>`; return; }
   const [m, nool] = Hind.tase(r[1], tavaline());
   $('praegu').innerHTML = `<b>${s1(r[1])} <small>senti</small></b><span class="tase"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${nool}"/></svg>${m}</span><p>Nii palju maksab praegu üks kilovatt-tund.</p>`;
 }
@@ -45,11 +45,11 @@ function maksab() {
 /** Päevade keskmised hinnad ja see, mis kell on viimase kuu jooksul olnud odav ja kallis. */
 function kuu() {
   const R = D.filter(r => r[0] <= tana()).slice(-30).map(r => ({ d: r[0], h: kesk(r[2]) })), f = $('kuu'), W = Math.max(240, Math.min(620, f.clientWidth)), H = 150, X = R.map(r => sent(r.h)), max = Math.max(...X, 1), min = Math.min(0, ...X), y = v => 8 + (max - v) / (max - min) * (H - 34), w = W / R.length, g = SVG('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Päeva keskmine hind, viimased 30 päeva' });
-  const paevake = d => kp(d).replace(/\.\d{4}$/, '.'), ma = R.reduce((a, b) => b.h > a.h ? b : a), mi = R.reduce((a, b) => b.h < a.h ? b : a), algul = `Kõige kallim oli ${paevake(ma.d)}: <b>${s1(ma.h)} senti</b>. Kõige odavam ${paevake(mi.d)}: <b>${s1(mi.h)} senti</b>.`;
+  const paevake = d => kp(d).replace(/\.\d{4}$/, ''), ma = R.reduce((a, b) => b.h > a.h ? b : a), mi = R.reduce((a, b) => b.h < a.h ? b : a), algul = `Kõige kallim päev oli ${paevake(ma.d)} (keskmiselt <b>${s1(ma.h)} senti</b>) ja kõige odavam ${paevake(mi.d)} (<b>${s1(mi.h)} senti</b>).`;
   R.forEach((r, i) => { const l = Math.max(3, Math.min(16, w - 2)), a = y(Math.max(0, X[i])), b = y(Math.min(0, X[i])), e = SVG('g', { tabindex: i ? -1 : 0, role: 'img', 'aria-label': `${paevake(r.d)}: ${s1(r.h)} senti` }); if (r === R.at(-1) && r.d === tana()) e.classList.add('nyyd'); e.append(SVG('rect', { class: 'pind', x: i * w, y: 0, width: w, height: H - 26, fill: 'transparent' }), SVG('rect', { class: 'tulp', x: i * w + (w - l) / 2, y: a, width: l, height: Math.max(2, b - a), rx: Math.min(3, l / 2) })); e.vali = () => { $('kuulause').innerHTML = `${paevake(r.d)} oli päeva keskmine hind <b>${s1(r.h)} senti</b>.`; e.classList.add('sees'); }; g.append(e); });
   g.append(SVG('line', { x1: 0, x2: W, y1: y(0), y2: y(0), class: 'null' })); for (const [i, x, k] of [[0, 0, 'start'], [Math.floor(R.length / 2), W / 2, 'middle'], [R.length - 1, W, 'end']]) { const t = SVG('text', { x, y: H - 6, 'text-anchor': k }); t.textContent = paevake(R[i].d); g.append(t); }
   f.replaceChildren(g); $('kuulause').innerHTML = algul; libista(g, e => { f.querySelector('.sees')?.classList.remove('sees'); if (e) e.vali(); else $('kuulause').innerHTML = algul; });
-  const T = Array.from({ length: 24 }, (_, h) => [h, kesk(D.filter(r => r[0] < tana()).slice(-30).map(r => kesk(r[2].slice(h * 4, h * 4 + 4))))]).sort((a, b) => a[1] - b[1]), kl = h => `${h}–${h + 1}`; $('kellalause').textContent = `Kuu keskmisena oli odavaim tund kell ${kl(T[0][0])} (${s1(T[0][1])} senti) ja kalleim kell ${kl(T.at(-1)[0])} (${s1(T.at(-1)[1])} senti).`;
+  const T = Array.from({ length: 24 }, (_, h) => [h, kesk(D.filter(r => r[0] < tana()).slice(-30).map(r => kesk(r[2].slice(h * 4, h * 4 + 4))))]).sort((a, b) => a[1] - b[1]), kl = h => `${h}–${h + 1}`; $('kellalause').textContent = `Kuu keskmisena oli vool kõige odavam kell ${kl(T[0][0])} (${s1(T[0][1])} senti) ja kõige kallim kell ${kl(T.at(-1)[0])} (${s1(T.at(-1)[1])} senti).`;
 }
 /** Tabelis on iga hinna kõrval riba, sama mõõduga mõlemal päeval. */
 function tabel() {

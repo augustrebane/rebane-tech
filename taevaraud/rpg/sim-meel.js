@@ -97,7 +97,13 @@ OSAD.meel = {
   /* Äratab olendi ja tema kamba. Teade levib lainena: kes on märkajale lähemal, pöörab ja reageerib enne. */
   arata(o, kes) {
     if (o.arkvel || o.surnud || o.kes !== 'kuri') return; if (o.nukk) { if (this.koos) this.koos.arata(o); return; } const kamp = o.grupp !== null && o.grupp !== undefined; for (const k of this.kurjad) { if (k.arkvel || k.surnud || k.nukk || (k !== o && (o.def.kuju || k.def.kuju || !(kamp ? k.grupp === o.grupp : this.d(k, o) < 5 && this.naeb(k, o))))) continue; k.arkvel = 1; if (k.eiSihi && k.def.kuju) k.eiSihi = 0; k.siht = kes && (kes.kes === 'kaaslane' || kes.kes === 'sober') ? kes : this.me; k.sihtT = 1; k.ootab = k === o ? .1 : Math.min(.95, .14 + this.d(k, o) * .08 + this.rnd() * .14); if (k.def.arkas) k.def.arkas(this, k); if (k.boss && this.boss !== k) { this.boss = k; k.jark = 1; this.teata({ k: 'boss', id: k.t, jark: 1, x: k.x, y: k.y }); } }
-    this._voogUus = 1;
+    this._jaga(o); this._voogUus = 1;
+  },
+  /* Koos mängides ei lähe kogu kamp ühe kallale: iga teine vastane läheb selle sõbra poole, kelle kallal on praegu kõige vähem (kuni 16 m kaugusel). Nii jätkub tegevust ka tagumisele. */
+  _jaga(o) {
+    if (!this.koos || !this.teised.length || o.boss || o.def.kuju) return; const L = [this.me].concat(this.teised).filter(s => !s.surnud && !s.eemal && !(s.varjus > 0) && this.d(o, s) < 16); if (L.length < 2) return;
+    const n = new Map(L.map(s => [s, 0])); for (const k of this.kurjad) if (k.arkvel && !k.surnud) { const s = k.nukk ? L.find(z => z.pid && z.pid === k.om) : k.siht || this.me; if (n.has(s)) n.set(s, n.get(s) + 1); }
+    let i = 0; for (const k of this.kurjad) { if (!k.arkvel || k.surnud || k.nukk || k.aj || k.kutsutud || k.boss || (k !== o && k.grupp !== o.grupp) || (o.grupp === null && k !== o) || !(i++ & 1)) continue; let b = null; for (const s of L) if (!b || n.get(s) < n.get(b)) b = s; if (!b || b === k.siht || n.get(b) + 1 >= n.get(k.siht || this.me)) continue; n.set(b, n.get(b) + 1); n.set(k.siht || this.me, n.get(k.siht || this.me) - 1); k.siht = b; k.sihtT = 2.5; }
   },
   /* Lärm äratab ka seina taga */
   lara(x, y, r) { for (const o of this.kurjad) if (!o.arkvel && !o.boss && !o.def.kuju && H(o.x - x, o.y - y) < r) this.arata(o); },

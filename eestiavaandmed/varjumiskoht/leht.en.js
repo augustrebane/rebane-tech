@@ -8,16 +8,16 @@ const OLUKORD = {
   kodus: ['At home or work', 'Stay in the building. If it has a shelter, go there at once. If not, choose a room “on as low a floor as possible”, “behind as many solid walls as possible” and “as far as possible” from windows. A basement, corridor or stairwell will do.'],
   tanaval: ['In the street', '“Move to the nearest indoor space.” A public shelter is a good choice if it is very close. If you cannot get inside anywhere, lie down behind a solid wall or in a ditch and protect your head and neck.'],
   bussis: ['In a bus or car', 'When the vehicle stops, get out and “take cover in the nearest indoor space”. If you cannot get out, crouch as low as possible, below the windows, and protect your head and neck.'],
-  looduses: ['In the open', '“Move to the nearest indoor space.” If there is no building nearby, lie down in a ditch or behind a bank or wall and protect your head and neck.']
+  looduses: ['In the countryside', '“Move to the nearest indoor space.” If there is no building nearby, lie down in a ditch or behind a bank or wall and protect your head and neck.']
 };
 const valdOn = k => { const [a, b] = yhikuks(k.x, k.y); return VALD.find(v => ringeSees(v.K, a, b)); }, vallas = v => K.filter(a => a.v === v.n).length, kui = d => d < 30 ? 'right here' : vm(d);
 function naita() {
   const v = valdOn(paik()), n = v && vallas(v), [d] = LAHI[0] || [];
   $('pealkiri').textContent = !siin ? `Estonia has ${K.length} public shelters` : !LAHI.length ? 'There is no public shelter nearby' : d < 30 ? 'A public shelter is right here' : `The nearest public shelter is ${vm(d)} away`;
-  $('alapealkiri').textContent = 'Rescue Board: “Take cover where you are!” In danger, stay inside if you are at home or at work. A public shelter is for people who are outdoors near it at that moment.';
+  $('alapealkiri').textContent = 'Rescue Board: “Take cover where you are!” If there is danger, stay inside if you are at home or at work. A public shelter is for people who are outdoors near it at that moment.';
   sisuks(`${siin ? tagasiNool('Back to start') : ''}<h2>Where to take cover if you are …</h2>${valik('g', Object.entries(OLUKORD).map(([k, q]) => [k, q[0]]), olukord, 'Where you are')}<p>${OLUKORD[olukord][1]}</p>
     ${v ? `<h2>${v.n}: ${n ? kohti(n) : 'no public shelters'}</h2>` : ''}${siin ? '' : '<p>Tartu is an example. Type your address or tap the map.</p>'}${LAHI.length ? `<p class="mut">Up to 1 km away as the crow flies:</p>${faktid(LAHI.map(([d, a]) => [esc(a.n), kui(d)]))}` : '<p>There is no public shelter within 1 km. The best place is the nearest indoor space: on a low floor, behind several solid walls and far from windows.</p>'}${siin?.umbes ? `<p class="mut umbkaudne">Your location is approximate, off by up to ${vm(siin.umbes)}.</p>` : ''}
-    <h2>Shelters on the map</h2>${valik('p', [['eesti', 'All of Estonia'], ['lahi', 'Closer']], vaade, 'Map view')}${faktid([['In Tallinn', kohti(K.filter(a => a.v === 'Tallinn').length)], ['In all of Estonia', kohti(K.length)]])}
+    <h2>Shelters on the map</h2>${valik('p', [['eesti', 'All of Estonia'], ['lahi', 'Close-up']], vaade, 'Map view')}${faktid([['In Tallinn', kohti(K.filter(a => a.v === 'Tallinn').length)], ['In all of Estonia', kohti(K.length)]])}
     <h2>Are they open now?</h2><p>In peacetime the shelters may be closed. They “are opened in an emergency by decision of the Government”.</p>${siin ? `<h2 class="veel">More about this place</h2><div class="lingid">${siia(siin, ['kodu', 'emo', 'apteegid'])}</div>` : ''}<p class="mut">Each light on the map is one public shelter. The list is as of ${kp(SEIS)}.</p>`);
   L?.nimi(`Map of Estonia where each light is one public shelter. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

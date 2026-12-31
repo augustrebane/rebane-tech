@@ -10,9 +10,9 @@ function read() {
   return `<ul class="lained">${D[linn].map((Q, k) => { const mx = Math.max(...Q, 1), v = V[k]; return `<li><span><b>${TAIM[k][0]}</b>${v < 1 ? '' : `${nf(v)} grains, `}${hulk(v, k)}</span><svg viewBox="0 0 260 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30${Q.map((v, j) => `L${x(j)} ${(30 - Math.sqrt(v / mx) * 28).toFixed(1)}`).join('')}V30Z" fill="${TAIM[k][2]}"/><path class="nyyd" d="M${x(d)} 0V30" vector-effect="non-scaling-stroke"/></svg></li>`; }).join('')}</ul>`;
 }
 function naita() {
-  const V = nyyd(), i = suurim(V), v = V[i], aasta = kuupaev(0).getUTCFullYear(); $('pealkiri').textContent = v < 1 ? d === TANA ? 'No pollen in the air today' : `No pollen ${d > TANA && TANA >= 0 ? 'expected ' : ''}on ${sona(d)}` : d === TANA ? `Today ${TAIM[i][1]} pollen is highest` : d > TANA && TANA >= 0 ? `On ${sona(d)}, ${TAIM[i][1]} pollen will be highest` : `On ${sona(d)}, ${TAIM[i][1]} pollen was highest`;
+  const V = nyyd(), i = suurim(V), v = V[i], aasta = kuupaev(0).getUTCFullYear(); $('pealkiri').textContent = v < 1 ? d === TANA ? 'No pollen in the air today' : `No pollen ${d > TANA && TANA >= 0 ? 'expected ' : ''}on ${sona(d)}` : d === TANA ? `Today the main pollen is ${TAIM[i][1]}` : d > TANA && TANA >= 0 ? `On ${sona(d)}, the main pollen will be ${TAIM[i][1]}` : `On ${sona(d)}, the main pollen was ${TAIM[i][1]}`;
   $('alapealkiri').textContent = `${v < 1 ? '' : `${nf(v)} grains per cubic metre of air, daily average. `}${linn}, ${aasta}.`;
-  sisuks(`${valik('l', Object.keys(D).map(k => [k, k]), linn, 'Town')}<h2>Pollen on ${sona(d)}</h2>${read()}<p class="mut">The waves show when each plant’s pollen is highest.</p>`); L?.nimi(`Alder, birch, grass and mugwort on ${sona(d)}. ${TAIM.map((q, k) => `${q[0]}: ${hulk(V[k], k)}`).join(', ')}.`); L?.uuesti();
+  sisuks(`${valik('l', Object.keys(D).map(k => [k, k]), linn, 'Town')}<h2>Pollen on ${sona(d)}</h2>${read()}<p class="mut">Each wave shows when that plant’s pollen is highest.</p>`); L?.nimi(`Alder, birch, grass and mugwort on ${sona(d)}. ${TAIM.map((q, k) => `${q[0]}: ${hulk(V[k], k)}`).join(', ')}.`); L?.uuesti();
 }
 /** Puu tüvi, oksad ja võra. `leh`: kui palju lehti on (0–1). */
 function puu(x, y, h, tyvi, oks, v, leh, tuul, kask) {

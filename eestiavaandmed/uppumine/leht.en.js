@@ -9,10 +9,10 @@ const mitu = (n, a, b) => `${nf(n)} ${n === 1 ? a : b}`, arv = k => summa(LIIK[l
 const aastaid = k => D.aastad.length - (k > +D.kuni.slice(5, 7) - 1 ? 1 : 0);
 function naita() {
   KUUS = KUU.map((_, k) => arv(k)); const tipp = KUUS.indexOf(Math.max(...KUUS)), U = D.aastad, V = U.slice(-5), em = (i, t) => `<span><em style="--c:${VARV[i]}"></em>${t}</span>`;
-  $('pealkiri').textContent = `${mitu(KUUS[kuu], 'person has', 'people have')} drowned${LIIK[liik][1]} in ${KUU_S[kuu]} in ${aastaid(kuu)} years`;
+  $('pealkiri').textContent = `In ${aastaid(kuu)} years, ${mitu(KUUS[kuu], 'person has', 'people have')} drowned${LIIK[liik][1]} in ${KUU_S[kuu]}`;
   $('alapealkiri').textContent = `${kuu === tipp ? 'This is the worst month.' : `The worst month is ${KUU_S[tipp]}: ${mitu(KUUS[tipp], 'person', 'people')}.`} The three summer months account for ${Math.round((KUUS[5] + KUUS[6] + KUUS[7]) / summa(KUUS) * 100)}% of drownings, but people drown in every month of the year.`;
-  sisuks(`${valik('l', LIIK.map((q, i) => [i, q[0]]), liik, 'Body of water')}<p class="mut varvid">${liik ? em(LIIK[liik][2][0], 'one person') : em(0, 'lake, river, pond') + em(1, 'sea and border waters') + em(2, 'other waters')}</p><h2>Drownings a year, all waters</h2><div id="aastad"></div><p>There are fewer drownings now: ${Math.min(...V)}–${Math.max(...V)} a year in the last five years, ${U[0]} in ${D.algus}.</p>
-    <h2>The Rescue Board says</h2><p>“Do not jump into the water in an unfamiliar place!” “Do not let a drunk friend go into the water!”</p><p>If someone is in trouble, call 112. From the shore, reach out with a strong branch or an oar; if the person is further away, throw a lifebuoy or “any floating object”. “Your own safety comes first.”</p><p class="mut">Each lantern on the lake is one person who drowned, and the lanterns are lined up by month. In ${D.algus}–${A1}, ${nf(summa(U))} people drowned. ${A1} is as of ${kp(D.kuni)}.</p>`);
+  sisuks(`${valik('l', LIIK.map((q, i) => [i, q[0]]), liik, 'Body of water', true)}<p class="mut varvid">${liik ? em(LIIK[liik][2][0], 'one person') : em(0, 'lake, river, pond') + em(1, 'sea and border waters') + em(2, 'other waters')}</p><h2>Drownings by year <small>All waters</small></h2><div id="aastad"></div><p>There are fewer drownings now: ${Math.min(...V)}–${Math.max(...V)} a year in the last five years, compared with ${U[0]} in ${D.algus}.</p>
+    <h2>The Rescue Board says</h2><p>“Do not jump into the water in an unfamiliar place!” “Do not let a drunk friend go into the water!”</p><p>If someone is in trouble, call 112. From the shore, reach out with a strong branch or an oar; if the person is further away, throw a lifebuoy or “any floating object”. “Your own safety comes first.”</p><p class="mut">Each lantern on the lake is one person who drowned, and the lanterns are lined up by month. In ${D.algus}–${A1}, ${nf(summa(U))} people drowned. The figures for ${A1} are as of ${kp(D.kuni)}.</p>`);
   aastagraaf($('aastad'), { algus: D.algus, V: U, nimi: 'Drownings by year', loe: v => mitu(v, 'person', 'people') });
   L?.nimi(`A lake at night where each lantern is one person who drowned. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
@@ -43,6 +43,6 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { a = await andmed('uppumine'); } catch (e) { return viga($('info'), e); }
   D = a; A1 = a.algus + a.aastad.length - 1; const K = KUU.map((_, k) => arv(k)); kuu = K.indexOf(Math.max(...K));
   const kes = x => { const r = vaba(), k = Math.floor((x - r.x) / r.w * 12); return k >= 0 && k < 12 ? k : -1; }; L = lava(joonista, { klops: x => { const k = kes(x); if (k >= 0) riba.sea(k); } }); L.C.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') L.osutab(kes(e.clientX) >= 0); });
-  riba = ajariba({ min: 0, max: 11, v: kuu, nimi: 'Month', tekst: v => KUU[v], margid: [0, 3, 6, 11].map(i => [i, KUU[i]]), mangi: 1.2, puhkab: kuu, muutus: v => { kuu = v; naita(); } });
+  riba = ajariba({ min: 0, max: 11, v: kuu, nimi: 'Month', tekst: v => KUU[v], margid: [0, 3, 6, 11].map(i => [i, KUU[i].slice(0, 3)]), mangi: 1.2, puhkab: kuu, muutus: v => { kuu = v; naita(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { liik = +b.dataset.l; naita(); } }; naita();
 })();

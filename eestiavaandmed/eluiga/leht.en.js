@@ -1,12 +1,12 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Keskmiselt elada jäänud aastad vanuse ja soo järgi. Fail eluiga.json tuleb Statistikaametist (tooriistad/avaandmed/tervishoid.py)
 let T, SYND, A1, A0, sugu = 'k', vanus = 40, L;
-const SOOD = [['k', 'All', 'person'], ['n', 'Women', 'woman'], ['m', 'Men', 'man']], EEL = 1994, ees = (s, a) => T[s][a][vanus], aastat = v => `${komaga(v)} years`;
+const SOOD = [['k', 'All', '', '', 'Life expectancy at birth'], ['n', 'Women', ' woman', '', 'Life expectancy at birth for girls'], ['m', 'Men', ' man', '', 'Life expectancy at birth for boys']], SYNDINU = () => SOOD.find(s => s[0] === sugu), EEL = 1994, ees = (s, a) => T[s][a][vanus], aastat = v => `${komaga(v).replace('-', '−')} years`;
 function naita() {
   const n = ees(sugu, A1), v = ees(sugu, EEL), kes = SOOD.find(s => s[0] === sugu)[2];
-  $('pealkiri').textContent = vanus ? `${/^(8|11$|18$)/.test(vanus) ? 'An' : 'A'} ${vanus}-year-old ${kes} has ${aastat(n)} ahead on average` : `A newborn lives ${aastat(n)} on average`; $('alapealkiri').textContent = `In ${EEL} it was ${komaga(v)}. Move the slider to pick your age.`;
-  $('info').innerHTML = `<div class="kiibid" role="group" aria-label="About whom">${SOOD.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${k === sugu}">${t}</button>`).join('')}</div>${faktid([[vanus ? `A woman aged ${vanus}` : 'A newborn girl', aastat(ees('n', A1))], [vanus ? `A man aged ${vanus}` : 'A newborn boy', aastat(ees('m', A1))], [`Change since ${EEL}`, (n > v ? '+' : '') + aastat(n - v)]])}<h2>Average life span at birth</h2><p class="mut">How long a child born that year would live if death rates stayed the same. Since 1989 it was lowest in ${EEL}.</p><div id="graafik"></div>`;
-  aastagraaf($('graafik'), { algus: A0, V: SYND[sugu], nimi: 'Average life span at birth', loe: aastat }); L?.nimi(`A path of a hundred lights. At age ${vanus} there are ${aastat(n)} ahead on average; in ${EEL} it was ${aastat(v)}.`); L?.uuesti();
+  $('pealkiri').textContent = vanus ? `${/^(8|11$|18$)/.test(vanus) ? 'An' : 'A'} ${vanus}-year-old${kes} has ${aastat(n)} ahead on average` : `A newborn${{ n: ' girl', m: ' boy' }[sugu] || ''} can expect to live ${aastat(n)} on average`; $('alapealkiri').textContent = `In ${EEL} it was ${komaga(v)}. Move the slider to pick your age.`;
+  $('info').innerHTML = `<div class="kiibid" role="group" aria-label="Show results for">${SOOD.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${k === sugu}">${t}</button>`).join('')}</div>${faktid([[vanus ? `A woman aged ${vanus}` : 'A newborn girl', aastat(ees('n', A1))], [vanus ? `A man aged ${vanus}` : 'A newborn boy', aastat(ees('m', A1))], [`Change since ${EEL}`, (n > v ? '+' : '') + aastat(n - v)]])}<h2>${SYNDINU()[4]}</h2><p class="mut">How long a child born that year would live if death rates stayed the same. Since 1989 it was lowest in ${EEL}.</p><div id="graafik"></div>`;
+  aastagraaf($('graafik'), { algus: A0, V: SYND[sugu], nimi: SYNDINU()[4], loe: aastat }); L?.nimi(`A path of a hundred lights. At age ${vanus} there are ${aastat(n)} ahead on average; in ${EEL} it was ${aastat(v)}.`); L?.uuesti();
 }
 const tee = u => { const r = vaba(), t = MOB(); return [r.x + r.w * (.05 + .9 * u), r.y + r.h * .8 - r.h * .5 * u - Math.sin(u * Math.PI * 3) * r.h * (t ? .1 : .085)]; };
 function joonista(t) {
@@ -23,6 +23,6 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { a = await andmed('eluiga'); } catch (e) { return viga($('info'), e); }
   A1 = Math.max(...a.read.map(r => r[1])); A0 = a.aastad[0]; SYND = a.synnil; T = {}; for (const [s, y, V] of a.read) (T[s] ??= {})[y] = V;
-  ajariba({ min: 0, max: 100, v: vanus, nimi: 'Your age', tekst: v => `${v} years`, margid: [0, 20, 40, 60, 80, 100].map(v => [v, `${v}`]), muutus: v => { vanus = v; naita(); } }); L = lava(joonista); naita();
+  ajariba({ min: 0, max: 100, v: vanus, nimi: 'Your age', tekst: v => v === 1 ? '1 year' : `${v} years`, margid: [0, 20, 40, 60, 80, 100].map(v => [v, `${v}`]), muutus: v => { vanus = v; naita(); } }); L = lava(joonista); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { sugu = b.dataset.s; naita(); $('info').querySelector(`[data-s="${sugu}"]`).focus({ preventScroll: true }); } };
 })();

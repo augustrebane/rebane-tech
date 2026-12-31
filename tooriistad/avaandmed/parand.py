@@ -133,7 +133,7 @@ def nimeks(s):
 
 def main():
     tyybid, ruudud, liik = {}, collections.defaultdict(list), collections.Counter()
-    R = [r[0] for r in RYHMAD] + ['Kaitse all puud ja kivid']
+    R = [r[0] for r in RYHMAD] + ['Kaitsealused puud ja kivid']
 
     def tyyp(t, r=None):
         if t not in tyybid:

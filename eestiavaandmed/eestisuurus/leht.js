@@ -5,9 +5,9 @@ const korda = v => v >= 20 ? nf(v) : k1(v), MITMUS = new Set(['US']);
 function naita() {
   const [k, a] = R[i], q = a / EA, s = q >= 1 ? q : 1 / q, n = RIIGID[k], kui = s < 1.25 ? `${Math.round(s * 100 - 100)}%` : `${korda(s)} korda`;
   $('pealkiri').textContent = q >= 1 ? `${n} on Eestist ${kui} ${MITMUS.has(k) ? 'suuremad' : 'suurem'}` : `Eesti on ${RIIGIST[k]} ${kui} suurem`;
-  $('alapealkiri').textContent = 'Mõlemad on kaardil samas mõõdus. Lohista oranž Eesti sõrmega sinna, kuhu tahad, ja vali liuguriga teine riik.';
-  sisuks(`<h2>Eesti ja ${n}</h2>${faktid([[`${n}, pindala`, `${nf(a)} km²`], ['Eesti, pindala', `${nf(EA)} km²`], q >= 1 ? ['Mitu Eestit on kokku sama suur', korda(q)] : [`Kui suure osa Eestist kataks ${n}`, `${Math.round(q * 100)}%`], ['Eesti kõige kaugemate kohtade vahe', 'umbes 390 km']])}`);
-  L.nimi(`${n} ja Eesti kaardil samas mõõdus. ${$('pealkiri').textContent}.`); L.uuesti();
+  $('alapealkiri').textContent = 'Mõlemad on kaardil samas mõõtkavas. Lohista oranž Eesti sõrmega sinna, kuhu tahad, ja vali liuguriga teine riik.';
+  sisuks(`<h2>Kui suured on Eesti ja ${n}?</h2>${faktid([[n, `${nf(a)} km²`], ['Eesti', `${nf(EA)} km²`], q >= 1 ? ['Mitu Eestit sinna mahuks', korda(q)] : [`Kui suure osa Eestist kataks ${n}`, `${Math.round(q * 100)}%`], ['Pikim vahemaa Eestis', 'umbes 390 km']])}`);
+  L.nimi(`${n} ja Eesti kaardil samas mõõtkavas. ${$('pealkiri').textContent}.`); L.uuesti();
 }
 
 /* Joonis */

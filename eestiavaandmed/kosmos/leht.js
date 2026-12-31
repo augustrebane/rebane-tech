@@ -71,21 +71,21 @@ async function uuri(i) {
 /** Kas valitud koha kohal oli pilv: umbes 7 km laiune ruut. */
 async function kohaTaevas(i, s) { const [x, y] = PX(siin.lon, siin.lat), p = Math.floor(x / 256), d = await vale(i, s, p); if (!d) return null; const H = [0, 0, 0]; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) H[piksel(d, 4 * (Math.max(0, Math.min(255, Math.floor(y) - 9 * 256 + a)) * 256 + Math.max(0, Math.min(255, Math.floor(x) - p * 256 + b))), soeAeg(i))]++; return H[0] > 4 ? null : H[2] / (H[1] + H[2]); }
 
-const ilmaks = c => c < SELGE ? 'Selge päev' : c < .25 ? 'Peaaegu selge' : c < .7 ? 'Vahelduva pilvega päev' : c < .95 ? 'Suurem osa Eestist on pilve all' : 'Kogu Eesti on pilve all';
+const ilmaks = c => c < SELGE ? 'Selge päev' : c < .25 ? 'Peaaegu selge' : c < .7 ? 'Vahelduva pilvisusega päev' : c < .95 ? 'Suurem osa Eestist on pilve all' : 'Kogu Eesti on pilve all';
 const luhike = c => c < SELGE ? 'selge' : c < .35 ? 'veidi pilvi' : c < .7 ? 'poolpilves' : 'pilves';
-const protsent = c => c < .01 ? 'Pilvi ei ole.' : `Pilvi on umbes ${Math.max(1, Math.round(c * 100))}% Eesti kohal.`;
+const protsent = c => c < .01 ? 'Pilvi ei ole.' : `Pilved katavad umbes ${Math.max(1, Math.round(c * 100))}% Eestist.`;
 const LOETAV = '<svg viewBox="0 0 24 24" aria-hidden="true">', ILM = [`${LOETAV}<circle cx="12" cy="12" r="5"/><path d="M11 1.500h2V5h-2zm0 17.500h2v3.500h-2zM1.500 11H5v2H1.500zM19 11h3.500v2H19zM4 5.400 5.400 4l2.500 2.500-1.400 1.400zm12.100 12.100 1.400-1.400L20 18.600 18.600 20zM4 18.600l2.500-2.500 1.400 1.400L5.400 20zM16.100 6.500 18.600 4 20 5.400l-2.500 2.500z"/></svg>`, `${LOETAV}<path d="M9 3.500a5 5 0 0 1 4.600 3A6 6 0 0 0 8 11.200 5 5 0 0 0 6.300 13 5 5 0 0 1 9 3.500z"/><path d="M8.500 21a4.200 4.200 0 0 1-.300-8.400 5.500 5.500 0 0 1 10.500 1A3.700 3.700 0 0 1 18.500 21z"/></svg>`, `${LOETAV}<path d="M7 19a5 5 0 0 1-.500-10A6 6 0 0 1 18 10.500 4.300 4.300 0 0 1 18 19z"/></svg>`], ilm = c => ILM[c < SELGE ? 0 : c < .7 ? 1 : 2];
 const vaade = () => VALIK.find(v => v[0] === iso(praegu) && (!sat || v[1] === sat));
 function naita() {
   const i = praegu, L = pildid(i), c = sat ? tabel(i, sat) : undefined, V = vaade(), teada = i < (A?.t.length ?? 0) || ['t', 'n', 'a'].some(s => uued.has(i + s)), tuleb = i >= (A?.t.length ?? 0) - 1; let pea, lause, k = -1;
   const pime = /-1[12]-|-01-/.test(iso(i)) && iso(i) > '2026-11-15';
   if (V) { pea = V[2]; lause = V[3]; } else if (sat) { pea = ilmaks(c); lause = protsent(c) + (auk(i, sat) ? ' Osa pildist on puudu.' : ''); if (c >= .25) k = lahim(i); }
-  else if (!teada) { pea = 'Vaatan pilti'; lause = 'Hindan, kui pilves see päev on.'; } else { pea = 'Selle päeva pilti ei ole'; lause = pime ? 'Südatalvel on päike nii madalal, et satelliidid Eestit praegu ei pildista.' : tuleb ? 'Pilt jõuab siia tavaliselt sama päeva õhtuks.' : 'Satelliit sel päeval pilti ei andnud.'; k = lahim(i); }
-  if (pildiViga) { pea = 'Pilti ei saanud laadida'; lause = 'NASA pildid praegu ei vasta. Kontrolli ühendust ja proovi uuesti.'; k = -1; }
+  else if (!teada) { pea = 'Vaatan pilti'; lause = 'Hindan, kui pilves see päev on.'; } else { pea = 'Selle päeva pilti ei ole'; lause = pime ? 'Südatalvel on päike nii madalal, et satelliidid Eestit praegu ei pildista.' : tuleb ? 'Pilt jõuab siia tavaliselt sama päeva õhtuks.' : 'Satelliidilt sel päeval pilti ei tulnud.'; k = lahim(i); }
+  if (pildiViga) { pea = 'Pilti ei saanud laadida'; lause = 'NASA pilte ei saa praegu kätte. Kontrolli ühendust ja proovi uuesti.'; k = -1; }
   $('pealkiri').textContent = sona(i); $('alapealkiri').textContent = puudutud || siin ? (V ? V[2] : pea) : 'Milline oli Eesti sel päeval?';
   $('seis').innerHTML = `<p class="suur">${pea}<small>${lause}</small></p>${pildiViga ? '<p><button type="button" class="nupp" data-t="uuesti">Proovi uuesti</button></p>' : k >= 0 ? `<p><button type="button" class="nupp" data-p="${k}">Lähim selge päev: ${sona(k, kuup(k).getUTCFullYear() !== kuup(i).getUTCFullYear())}</button></p>` : ''}
     ${L.length > 1 ? `<div class="kiibid read kaks" role="group" aria-label="Kaks pilti samast päevast">${L.map((s, n) => `<button type="button" data-s="${s}" aria-pressed="${s === sat}">${n ? 'Hilisem pilt' : 'Varasem pilt'}<small>${luhike(tabel(i, s))}</small></button>`).join('')}</div>` : ''}
-    <div class="kiibid read kaks"><button type="button" data-o="-1">${nool(-1)}Eelmine selge</button><button type="button" data-o="1">Järgmine selge${nool(1)}</button></div>`;
+    <div class="kiibid read kaks"><button type="button" data-o="-1">${nool(-1)}Eelmine selge päev</button><button type="button" data-o="1">Järgmine selge päev${nool(1)}</button></div>`;
   for (const [d, e] of [[-1, 0], [1, 1]]) $('seis').querySelector(`[data-o="${d}"]`).disabled = !A || otsiSelge(i, d) < 0;
   for (const b of $('ilusad').children) b.setAttribute('aria-pressed', V && VALIK[b.dataset.v] === V ? 'true' : 'false'); kohaRida();
 }
@@ -98,7 +98,7 @@ let aastad0 = '', ribaA = 0, paus, uurib = 0;
 function aastaRiba() {
   const a = kuup(praegu).getUTCFullYear(); if (a === ribaA) return; ribaA = a; const n = a % 4 ? 365 : 366, e0 = nr(a + '-01-01'), c = $('triip'), g = c.getContext('2d'), tume = matchMedia('(prefers-color-scheme: dark)').matches; c.width = n; c.height = 1; let k = 0;
   for (let d = 0; d < n; d++) { const p = pilves(e0 + d), x = typeof p === 'number' ? Math.max(0, 1 - p / .45) : 0; if (selge(e0 + d)) k++; g.fillStyle = tume ? `rgba(${Math.round(150 - 40 * x)},${Math.round(165 + 40 * x)},255,${.2 + .8 * x})` : `rgba(${Math.round(110 - 90 * x)},${Math.round(130 - 15 * x)},${Math.round(155 + 70 * x)},${.26 + .74 * x})`; g.fillRect(d, 0, 1, 1); }
-  const r = $('ajad').querySelector('input'); r.max = n - 1; $('aastalugu').innerHTML = k ? `<p>${a}. aastal oli <b>${k}</b> päeva, kui peaaegu kogu Eesti oli pildil selge. Ajaribal on need sinised.</p>` : '';
+  const r = $('ajad').querySelector('input'); r.max = n - 1; $('aastalugu').innerHTML = k ? `<p>${a}. aastal oli <b>${k}</b> ${k === 1 ? 'päev' : 'päeva'}, kui peaaegu kogu Eesti oli pildil selge. Ajaribal on need sinised.</p>` : '';
 }
 function teisedAastad() {
   const d = iso(praegu).slice(5), y0 = kuup(praegu).getUTCFullYear(); $('samaPaev').textContent = `${sona(praegu, false)} teistel aastatel`;
@@ -128,7 +128,7 @@ function synna(v) {
   const e = $('synnivastus'); if (!/^\d{4}-\d\d-\d\d$/.test(v)) { e.innerHTML = v ? '<p>Seda kuupäeva ei ole. Kontrolli üle.</p>' : ''; return; } const [y, k, p] = v.split('-').map(Number), i = nr(v); if (y < 1900) return; if (i > TANA) { e.innerHTML = '<p>See päev on alles ees.</p>'; return; }
   const link = `<p><a href="../synnipaev/#${y}-${k}-${p}-0">Milline ilm on su sünnipäeval olnud?</a></p>`; let j = i, t;
   if (i < 0) { const R = []; for (let a = 2000; a <= kuup(TANA).getUTCFullYear(); a++) { const q = nr(`${a}-${v.slice(5)}`), c = q >= 0 && q <= TANA && iso(q).slice(5) === v.slice(5) ? pilves(q) : null; if (typeof c === 'number') R.push([c, q]); } R.sort((a, b) => a[0] - b[0]); if (!R.length) { e.innerHTML = `<p>Selle päeva kohta pilti ei ole.</p>${link}`; return; } j = R[0][1]; const n = R.filter(r => r[0] < SELGE).length; t = `Satelliidipildid algavad 2000. aastast. Su sünnipäeval on Eesti olnud kõige selgem <b>${kuup(j).getUTCFullYear()}. aastal</b>${n ? `, selgeid sünnipäevi on olnud ${n}` : ', päris selget sünnipäeva pole olnud'}.`; }
-  else { const c = pilves(i); t = typeof c === 'number' ? `Sel päeval, kui sa sündisid: ${ilmaks(c).toLowerCase()}.` : 'Su sünnipäevast pilti ei ole.'; }
+  else { const c = pilves(i); t = typeof c === 'number' ? `Sel päeval, kui sa sündisid: ${ilmaks(c).replace(/^./, x => x.toLowerCase())}.` : 'Su sünnipäevast pilti ei ole.'; }
   e.innerHTML = `<p>${t}</p>${link}`; kasutas(); paev(j); document.querySelector('.sisu').scrollTo({ top: 0, behavior: rahulik.matches ? 'auto' : 'smooth' });
 }
 

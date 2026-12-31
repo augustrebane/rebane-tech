@@ -5,10 +5,10 @@ const KUUS = ['jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis
 function naita() {
   const [y, n, lahku, pruut, peig, M] = P[j], [y0, , , e0, p0] = P[0], mx = M.indexOf(Math.max(...M)), mn = M.indexOf(Math.min(...M));
   if (vaade === 'vanus') {
-    $('pealkiri').textContent = `Keskmine pruut on ${k1(pruut)} ja peigmees ${k1(peig)} aastat vana`;
-    $('alapealkiri').textContent = `${y}. aasta keskmine vanus esimest korda abielludes. ${j ? `${y0}. aastal oli pruut ${k1(e0)}- ja peigmees ${k1(p0)}-aastane.` : 'Lohista liugurit ja vaata, kuidas vanus on muutunud.'}`;
-  } else { $('pealkiri').textContent = `${y}. aastal abielluti kõige rohkem ${KUUS[mx]}`; $('alapealkiri').textContent = `${suur(KUUS[mx])} abiellus ${nf(M[mx])} paari, ${KUUS[mn]} ${nf(M[mn])}. Iga lill on ${LILL} paari.`; }
-  sisuks(`${valik('v', [['vanus', 'Vanus'], ['kuu', 'Kuu']], vaade, 'Mida näidata')}<h2>${y}. aasta</h2>${faktid([['Abiellus', `${nf(n)} paari`], ['Lahutas', `${nf(lahku)} paari`], ...(vaade === 'vanus' ? [['Kõige rohkem pulmi', suur(KUUS[mx])]] : [['Pruudi keskmine vanus', k1(pruut)], ['Peigmehe keskmine vanus', k1(peig)]])])}`);
+    $('pealkiri').textContent = `${y}. aastal oli pruut keskmiselt ${k1(pruut)}- ja peigmees ${k1(peig)}-aastane`;
+    $('alapealkiri').textContent = `Nii vanalt abielluti esimest korda. ${j ? `${y0}. aastal oli pruut ${k1(e0)}- ja peigmees ${k1(p0)}-aastane.` : 'Lohista liugurit ja vaata, kuidas vanus on muutunud.'}`;
+  } else { $('pealkiri').textContent = `${y}. aastal abielluti kõige rohkem ${KUUS[mx]}`; $('alapealkiri').textContent = `${suur(KUUS[mx])} abiellus ${nf(M[mx])} paari, kõige vähem ${KUUS[mn]}: ${nf(M[mn])}. Iga lill on ${LILL} paari.`; }
+  sisuks(`${valik('v', [['vanus', 'Vanus'], ['kuu', 'Kuu']], vaade, 'Mida näidata')}<h2>Abielud ja lahutused ${y}. aastal</h2>${faktid([['Abiellus', `${nf(n)} paari`], ['Lahutas', `${nf(lahku)} paari`], ...(vaade === 'vanus' ? [['Kõige rohkem pulmi', KUUS[mx]]] : [['Pruudi keskmine vanus', `${k1(pruut)} aastat`], ['Peigmehe keskmine vanus', `${k1(peig)} aastat`]])])}`);
   L?.nimi(`${vaade === 'vanus' ? 'Pruut ja peigmees seisavad vanuse joonel.' : 'Kaksteist lillepärga, üks iga kuu kohta.'} ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 const paar = {

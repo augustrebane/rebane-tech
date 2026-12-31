@@ -5,12 +5,12 @@ const AINED = [['pm', 'Fine dust', 'fine dust', 'fine dust', 1, 'Fine dust is so
 const ALLIKAD = [['Electricity, heat and shale oil', 'Energy', 'energy production'], ['Cars, trains, ships', 'Traffic', 'cars and other traffic'], ['Home heating', 'Homes', 'home heating'], ['Farming', 'Farming', 'farming'], ['Industry and construction', 'Industry', 'industry and construction'], ['Waste and wastewater', 'Waste', 'waste and wastewater'], ['Other', 'Other', 'other sources']];
 /** Seitsme rühma osad protsentides; mis rühma ei läinud, on „Muu" all. */
 function osad(k = aine, n = i) { const [, kokku, ...D] = A[k][n], s = D.reduce((a, b) => a + b, 0), K = Math.max(kokku, s); D[6] += K - s; return D.map(v => v / K * 100); }
-const suurim = P => P.indexOf(Math.max(...P)), osana = v => v < .5 ? 'under 1%' : `${Math.round(v)}%`, kogus = v => v >= 1e6 ? `${k1(v / 1e6)} million t` : `${nf(Math.round(v / 100) * 100)} t`;
+const suurim = P => P.indexOf(Math.max(...P)), osana = v => v < .5 ? 'under 1%' : `${Math.round(v)}%`, kogus = v => v >= 1e6 ? `${k1(v / 1e6)} million tonnes` : `${nf(Math.round(v / 100) * 100)} tonnes`;
 function naita() {
   const q = AINED.find(q => q[0] === aine), D = A[aine], y = D[i][0], P = osad(), j = suurim(P), g = valitud, teine = (k, n) => { const P = osad(k), j = suurim(P); return [n, `${ALLIKAD[j][1]} ${Math.round(P[j])}%`]; };
   $('pealkiri').textContent = g === null ? `The largest source of Estonia’s ${q[2]} in ${y} was ${ALLIKAD[j][2]}: ${osana(P[j])}` : `In ${y}, ${osana(P[g])} of Estonia’s ${q[3]} came from ${ALLIKAD[g][2]}`;
-  $('alapealkiri').textContent = `${q[5]} In total, Estonia released ${kogus(D[i][1] * q[4])} into the air.`;
-  sisuks(`${valik('aine', AINED.map(q => [q[0], q[1]]), aine, 'Substance')}<h2>Where ${q[1].toLowerCase()} comes from, ${y}</h2>${tulbaread(ALLIKAD.map((a, k) => [P[k], a[0], osana(P[k]), k]), 'g', g ?? j)}<h2>Released into the air in total</h2>${faktid([D[0], D.at(-1)].map(r => [r[0], kogus(r[1] * q[4])]))}<h2>Other substances: the largest source, ${y}</h2>${faktid([teine('nox', 'Nitrogen oxides'), teine('ch4', 'Methane')])}`);
+  $('alapealkiri').textContent = `${q[5]} In total, Estonia released ${kogus(D[i][1] * q[4])} of it into the air.`;
+  sisuks(`${valik('aine', AINED.map(q => [q[0], q[1]]), aine, 'Substance')}<h2>Where did the ${q[1].toLowerCase()} come from? <small>In ${y}</small></h2>${tulbaread(ALLIKAD.map((a, k) => [P[k], a[0], osana(P[k]), k]), 'g', g ?? j)}<h2>How much ${q[2]} was released into the air?</h2>${faktid([D[0], D.at(-1)].map(r => [r[0], kogus(r[1] * q[4])]))}<h2>Largest sources of other substances <small>In ${y}</small></h2>${faktid([teine('nox', 'Nitrogen oxides'), teine('ch4', 'Methane')])}`);
   L?.nimi(`Six sources of pollution with smoke above each: the taller the smoke, the larger the share. ${$('pealkiri').textContent}. ${ALLIKAD.slice(0, 6).map((a, k) => `${a[1]} ${osana(P[k])}`).join(', ')}.`); L?.uuesti();
 }
 /** Üks saasteallikas: x on keskkoht, y maapind, z suurus. */

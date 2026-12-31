@@ -17,10 +17,10 @@ const RYHM = { loomad: ['Loomad', 'Kus seda looma on nähtud'], linnud: ['Linnud
 /** Nimi, selle kandjate arv ja kõige tähtsam lühidalt. Loomanime juures on looma pilt. */
 function esikaart(n, r, e) {
   const [m, w, km, kw, kesk, , , , kuud, pv] = r, s = mitu(r), kuu = kuud.length ? kuud.indexOf(Math.max(...kuud)) : -1, f = !e && E.fotod[n], koht = kohal(m, w, km, kw, e);
-  const F = [kesk && ['Keskmine vanus', `${kesk} aastat`], kuu >= 0 && ['Sündinud enim', KUUL[kuu]], pv && ['Nimepäev', pv]].filter(Boolean);
+  const F = [kesk && ['Keskmine vanus', `${kesk} aastat`], kuu >= 0 && ['Kõige rohkem sünnipäevi', KUUL[kuu]], pv && ['Nimepäev', pv]].filter(Boolean);
   return `<section class="kast nimi${f ? ' pildiga' : ''}"><div><p class="mut">${e ? 'Eesnimi' : 'Perekonnanimi'}</p><h2>${esc(n)}</h2><p class="suur"><b>${nf(s)}</b> ${m > 0 && w > 0 ? 'inimest' : m > 0 ? 'meest' : 'naist'}</p>
 <p>${s > 1 ? `${esc(n)} on iga ${nf(Math.round((E.rahvas[0] + E.rahvas[1]) / s))}. inimene Eestis. ${s > 100 ? `Kõik koos täidaksid nad ${nf(Math.ceil(s / 50))} bussi.` : s > 50 ? 'Kõik koos mahuksid nad kahte bussi.' : 'Kõik koos mahuksid nad ühte bussi.'}` : ''}</p>
-<p class="mut">${m > 0 && w > 0 ? inimest(m, w) + '. ' : ''}${koht ? `Levinumate seas ${koht}.` : ''}</p>${F.length ? `<dl class="naitajad">${F.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}</div>${f ? `<figure>${liigipilt(n, 1)}<figcaption>Foto: <a href="${esc(f[2])}" target="_blank" rel="noopener">${esc(f[1])}</a></figcaption>${f[4] ? `<a class="nupp" href="../loomad/#${f[4]}">${RYHM[f[3]][1]}</a>` : ''}</figure>` : ''}</section>`;
+<p class="mut">${m > 0 && w > 0 ? inimest(m, w) + '. ' : ''}${koht ? `Levikult ${koht}.` : ''}</p>${F.length ? `<dl class="naitajad">${F.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}</div>${f ? `<figure>${liigipilt(n, 1)}<figcaption>Foto: <a href="${esc(f[2])}" target="_blank" rel="noopener">${esc(f[1])}</a></figcaption>${f[4] ? `<a class="nupp" href="../loomad/#${f[4]}">${RYHM[f[3]][1]}</a>` : ''}</figure>` : ''}</section>`;
 }
 const kelle = (n, uks) => uks ? '' : `: ${esc(n)}`;
 function tuntudKast(n, t, e, uks) {
@@ -30,12 +30,12 @@ function tuntudKast(n, t, e, uks) {
 /** Eesti kaart: mida tumedam maakond, seda rohkem on seal selle nimega inimesi 10 000 elaniku kohta. */
 function kuskast(n, r, uks) {
   const mk = MK.map((_, i) => r[7][i] || 0), max = Math.max(...mk), top = mk.indexOf(max); if (!max) return '';
-  return `<section class="kast kus"><h2>Kus nad elavad${kelle(n, uks)}</h2><p class="seletus2" aria-live="polite">Kõige tihedamalt ${MK[top]}maal: <b>${nf(max, 1)}</b> inimest 10\u00a0000 elaniku kohta.</p><svg viewBox="-2 -2 ${KAART.w + 4} ${KAART.h + 4}" role="img" aria-label="Eesti kaart: ${esc(n)} maakondade kaupa">${KAART.k.map(([k, d], i) => `<path d="${d}" data-m="${i}" data-v="${mk[i]}" style="--o:${mk[i] ? (.14 + .86 * mk[i] / max).toFixed(2) : .04}"${i === top ? ' class="sees"' : ''}/>`).join('')}</svg><p class="kaardiskaala"><span>vähem</span><i></i><span>rohkem</span></p>${numbrid(MK.map((k, i) => [k + 'maa', mk[i]]).filter(k => k[1]).sort((a, b) => b[1] - a[1]), 'Maakonnad')}</section>`;
+  return `<section class="kast kus"><h2>${uks ? 'Kus nad elavad?' : `Kus elavad inimesed nimega ${esc(n)}?`}</h2><p class="seletus2" aria-live="polite">Kõige tihedamalt ${MK[top]}maal: <b>${nf(max, 1)}</b> inimest 10\u00a0000 elaniku kohta.</p><svg viewBox="-2 -2 ${KAART.w + 4} ${KAART.h + 4}" role="img" aria-label="Eesti kaart: ${esc(n)} maakondade kaupa">${KAART.k.map(([k, d], i) => `<path d="${d}" data-m="${i}" data-v="${mk[i]}" style="--o:${mk[i] ? (.14 + .86 * mk[i] / max).toFixed(2) : .04}"${i === top ? ' class="sees"' : ''}/>`).join('')}</svg><p class="kaardiskaala"><span>vähem</span><i></i><span>rohkem</span></p>${numbrid(MK.map((k, i) => [k + 'maa', mk[i]]).filter(k => k[1]).sort((a, b) => b[1] - a[1]), 'Maakonnad')}</section>`;
 }
 /** Sünniaastad vanemast nooremani; tulp näitab, mitu inimest iga 10 000 samal ajal sündinu seas seda nime kannab. */
 function synnikast(n, r, e, uks) {
   const v = VAN.map((_, i) => r[6][i] || 0), max = Math.max(...v), top = v.indexOf(max); if (!max) return '';
-  return `<section class="kast synnid"><h2>${e ? 'Millal see nimi moes oli' : 'Millal nad on sündinud'}${kelle(n, uks)}</h2><p class="seletus2" aria-live="polite">Kõige levinum ${synnid(top)} sündinute seas: <b>${nf(max, 1)}</b> inimest iga 10\u00a0000 kohta.</p><div class="aastatulbad" role="img" aria-label="Sünniaastad: ${esc(n)}">${v.map((x, i) => `<i data-a="${i}" data-v="${x}" style="--p:${(x / max * 100).toFixed(1)}%"${i === top ? ' class="sees"' : ''}></i>`).reverse().join('')}</div><p class="aastateljed" aria-hidden="true"><span>1940</span><span>1960</span><span>1980</span><span>2000</span><span>2020</span></p>${numbrid(VAN.map((k, i) => [k, v[i]]), 'Vanused')}</section>`;
+  return `<section class="kast synnid"><h2>${uks ? e ? 'Millal see nimi moes oli?' : 'Millal nad on sündinud?' : e ? `Millal oli nimi ${esc(n)} moes?` : `Millal on sündinud inimesed nimega ${esc(n)}?`}</h2><p class="seletus2" aria-live="polite">Kõige levinum ${synnid(top)} sündinute seas: <b>${nf(max, 1)}</b> inimest iga 10\u00a0000 kohta.</p><div class="aastatulbad" role="img" aria-label="Sünniaastad: ${esc(n)}">${v.map((x, i) => `<i data-a="${i}" data-v="${x}" style="--p:${(x / max * 100).toFixed(1)}%"${i === top ? ' class="sees"' : ''}></i>`).reverse().join('')}</div><p class="aastateljed" aria-hidden="true"><span>1940</span><span>1960</span><span>1980</span><span>2000</span><span>2020</span></p>${numbrid(VAN.map((k, i) => [k, v[i]]), 'Vanused')}</section>`;
 }
 let jrk = 0;
 const T = $('tulemus'), V = $('vastus');
@@ -67,7 +67,7 @@ let paar = [], jarjest = 0, vastatud = false;
 function uusPaar() {
   const R = Object.values(E.ryhmad), L = R[Math.floor(Math.random() * 4)].filter(x => E.fotod[x[0]]), a = L[Math.floor(Math.random() * L.length)], S = L.filter(x => E.fotod[x[0]][0] !== E.fotod[a[0]][0] && Math.max(x[1], a[1]) / Math.min(x[1], a[1]) > 1.12), b = S[Math.floor(Math.random() * S.length)];
   paar = Math.random() < .5 ? [a, b] : [b, a]; vastatud = false;
-  A.querySelector('.paar').innerHTML = paar.map(([n], i) => `<button type="button" data-p="${i}"><span>${liigipilt(n, 1)}</span><b>${esc(n)}</b><small></small></button>`).join(''); A.querySelector('.tulemus').innerHTML = 'Vajuta sellele, keda on sinu arvates rohkem.'; A.querySelector('[data-uus]').hidden = true;
+  A.querySelector('.paar').innerHTML = paar.map(([n], i) => `<button type="button" data-p="${i}"><span>${liigipilt(n, 1)}</span><b>${esc(n)}</b><small></small></button>`).join(''); A.querySelector('.tulemus').innerHTML = 'Vajuta nimele, mida kannab sinu arvates rohkem inimesi.'; A.querySelector('[data-uus]').hidden = true;
 }
 function vasta(i) {
   if (vastatud) { const n = paar[i][0]; kirjuta(n); return naita(n); }
@@ -81,11 +81,11 @@ function ryhm(k) {
 }
 function moes(i) {
   const [N, M] = E.ajad[i], L = (a, silt) => `<div><h3>${silt}</h3><ol class="moenimed">${a.map(([n]) => `<li><button type="button" data-n="${esc(n)}">${esc(n)}</button></li>`).join('')}</ol></div>`;
-  A.querySelector('#moeaeg').textContent = i === 17 ? `enne ${PRAEGU - 85}` : `${PRAEGU - 5 - 5 * i}–${PRAEGU - 1 - 5 * i}`; A.querySelector('#moes').innerHTML = L(N, 'Naised') + L(M, 'Mehed');
+  A.querySelector('#moeaeg').textContent = i === 17 ? `enne ${PRAEGU - 85}. aastat` : `${PRAEGU - 5 - 5 * i}–${PRAEGU - 1 - 5 * i}`; A.querySelector('#moes').innerHTML = L(N, 'Naised') + L(M, 'Mehed');
 }
 alus.then(() => {
   A.innerHTML = `<section class="kast mang"><div><h2>Kumba on rohkem?</h2><p class="mut">Kumb perekonnanimi on Eestis levinum?</p></div><div class="paar"></div><div><p class="tulemus" role="status"></p><button type="button" class="nupp" data-uus hidden>Järgmine paar</button></div></section>
-<section class="kast"><h2>Kes ja mis on perekonnanimedes</h2><div class="kiibid" role="group" aria-label="Rühm">${Object.keys(E.ryhmad).map(k => `<button type="button" data-r="${k}">${RYHM[k][0]}</button>`).join('')}</div><div id="ryhm"></div></section>
+<section class="kast"><h2>Kes ja mis on perekonnanimedes peidus?</h2><div class="kiibid" role="group" aria-label="Rühm">${Object.keys(E.ryhmad).map(k => `<button type="button" data-r="${k}">${RYHM[k][0]}</button>`).join('')}</div><div id="ryhm"></div></section>
 <div class="kaks"><section class="kast moekast"><h2>Mis nimed olid moes, kui sina sündisid?</h2><label class="moeaeg"><span>Sündinud <output id="moeaeg"></output></span><input type="range" min="0" max="17" step="1" value="9" aria-label="Sünniaeg"></label><div id="moes"></div><p class="mut">Kümme kõige levinumat nime praegu elavate inimeste seas.</p></section>
 <section class="kast tagasikast"><h2>Vanavanemate nimed on tagasi</h2><p class="mut">Neid nimesid kannavad eakad ja väikesed lapsed, vahepeal pandi neid harva. Tulbad näitavad sünniaega: vasakul vanemad, paremal nooremad.</p><ul class="tagasinimed">${E.tagasi.map(([n, m, v]) => { const x = Math.max(...v); return `<li><button type="button" data-n="${esc(n)}"><b>${esc(n)}</b><span aria-hidden="true">${[...v].reverse().map(a => `<i style="--p:${Math.max(3, a / x * 100).toFixed(0)}%"></i>`).join('')}</span><small>${nf(m)} inimest</small></button></li>`; }).join('')}</ul></section></div>`;
   uusPaar(); ryhm('loomad'); const s = A.querySelector('input[type=range]'), sea = () => { moes(17 - s.value); s.setAttribute('aria-valuetext', $('moeaeg').textContent); }; s.addEventListener('input', sea); sea();

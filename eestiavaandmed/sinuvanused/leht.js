@@ -1,11 +1,11 @@
 // Mitu sama vana inimest Eestis elab: rahva mägi ja selle ees sinuvanused. Fail sinuvanused.json (tooriistad/avaandmed/rahvas.py), rida on [vanus, mehi, naisi]
 let V, K, S, KOKKU, SUURIM, A, y, riba, L, MAGI;      // A: mis aasta algus see on; y: sünniaasta; MAGI: mäe koht lõuendil
-const osa = (n, vahemalt) => { const p = n / KOKKU * 100; return !n ? '–' : p < .5 ? 'alla 1%' : p > vahemalt ? 'üle 99%' : `${Math.round(p)}%`; }, mitu = n => n < 600 ? 1 : n < 3000 ? 10 : 100;
+const osa = (n, vahemalt) => { const p = n / KOKKU * 100; return !n ? '–' : p < .5 ? 'alla 1% elanikest' : p > vahemalt ? 'üle 99% elanikest' : `${Math.round(p)}% elanikest`; }, mitu = n => n < 600 ? 1 : n < 3000 ? 10 : 100;
 function naita() {
   const a = A - 1 - y, n = K[a], [, m, w] = V[a], vana = a === 100, synd = S.get(y), summa = L => L.reduce((p, q) => p + q, 0), kuju = { 1: 'üks inimene', 10: 'kümme inimest', 100: 'sada inimest' }[mitu(n)];
   $('pealkiri').textContent = `${vana ? `${y}. aastal või varem` : `${y}. aastal`} sündinuid elab Eestis ${nf(n)}`;
   $('alapealkiri').textContent = `${vana ? `Nad olid ${A}. aasta alguses vähemalt 100\u2011aastased.` : a ? `Nad olid ${A}. aasta alguses ${a}\u2011aastased.` : `Nad ei olnud ${A}. aasta alguses veel aastasedki.`} Mehi on nende seas ${nf(m)} ja naisi ${nf(w)}. Iga kuju pildil on ${kuju}: sinine on mees, oranž naine.`;
-  sisuks(`<h2>Kus sa Eesti rahva seas oled?</h2>${faktid([['Sinust nooremaid', osa(summa(K.slice(0, a)), 99.5)], ['Sinust vanemaid', osa(summa(K.slice(a + 1)), 99)], ...(vana ? [] : [[`${y}. aastal sündis Eestis`, synd ? `${nf(synd)} last` : 'andmeid ei ole']]), ['Kõige rohkem on', `${K.indexOf(SUURIM)}-aastaseid, ${nf(SUURIM)}`], ['Eestis elab kokku', nf(KOKKU)]])}`);
+  sisuks(`<h2>Kus sa Eesti rahva seas oled?</h2>${faktid([['Sinust nooremaid', osa(summa(K.slice(0, a)), 99.5)], ['Sinust vanemaid', osa(summa(K.slice(a + 1)), 99)], ...(vana ? [] : [[`${y}. aastal sündis Eestis`, synd ? `${nf(synd)} last` : 'andmeid ei ole']]), [`Kõige rohkem on ${K.indexOf(SUURIM)}-aastaseid`, nf(SUURIM)], ['Eestis elab kokku', `${nf(KOKKU)} inimest`]])}`);
   L?.nimi(`Rahva mägi vanuse järgi ja selle ees ühevanused inimesed. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 function joonista(t) {

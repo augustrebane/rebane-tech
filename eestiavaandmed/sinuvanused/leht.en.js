@@ -1,12 +1,12 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Mitu sama vana inimest Eestis elab: rahva mägi ja selle ees sinuvanused. Fail sinuvanused.json (tooriistad/avaandmed/rahvas.py), rida on [vanus, mehi, naisi]
 let V, K, S, KOKKU, SUURIM, A, y, riba, L, MAGI;      // A: mis aasta algus see on; y: sünniaasta; MAGI: mäe koht lõuendil
-const osa = (n, vahemalt) => { const p = n / KOKKU * 100; return !n ? '–' : p < .5 ? 'under 1%' : p > vahemalt ? 'over 99%' : `${Math.round(p)}%`; }, mitu = n => n < 600 ? 1 : n < 3000 ? 10 : 100;
+const osa = (n, vahemalt) => { const p = n / KOKKU * 100; return !n ? '–' : p < .5 ? 'under 1% of residents' : p > vahemalt ? 'over 99% of residents' : `${Math.round(p)}% of residents`; }, mitu = n => n < 600 ? 1 : n < 3000 ? 10 : 100;
 function naita() {
   const a = A - 1 - y, n = K[a], [, m, w] = V[a], vana = a === 100, synd = S.get(y), summa = L => L.reduce((p, q) => p + q, 0), kuju = { 1: 'one person', 10: 'ten people', 100: 'a hundred people' }[mitu(n)];
   $('pealkiri').textContent = `Estonia has ${nf(n)} people born in ${vana ? `${y} or earlier` : y}`;
-  $('alapealkiri').textContent = `${vana ? `They were at least 100 years old at the start of ${A}.` : a ? `They were ${a} ${a === 1 ? 'year' : 'years'} old at the start of ${A}.` : `They were not even a year old at the start of ${A}.`} ${nf(m)} of them are men and ${nf(w)} are women. Each figure in the picture is ${kuju}: blue is a man, orange a woman.`;
-  sisuks(`<h2>Where are you among the people of Estonia?</h2>${faktid([['Younger than you', osa(summa(K.slice(0, a)), 99.5)], ['Older than you', osa(summa(K.slice(a + 1)), 99)], ...(vana ? [] : [[`Born in Estonia in ${y}`, synd ? `${nf(synd)} children` : 'no data']]), ['Most common age', `${K.indexOf(SUURIM)}, ${nf(SUURIM)} people`], ['Living in Estonia in total', nf(KOKKU)]])}`);
+  $('alapealkiri').textContent = `${vana ? `They were at least 100 years old at the start of ${A}.` : a ? `They were ${a} ${a === 1 ? 'year' : 'years'} old at the start of ${A}.` : `They were less than a year old at the start of ${A}.`} ${nf(m)} of them are men and ${nf(w)} are women. Each figure in the picture stands for ${kuju}: blue for men, orange for women.`;
+  sisuks(`<h2>Where do you fit in Estonia’s population?</h2>${faktid([['Younger than you', osa(summa(K.slice(0, a)), 99.5)], ['Older than you', osa(summa(K.slice(a + 1)), 99)], ...(vana ? [] : [[`Born in Estonia in ${y}`, synd ? `${nf(synd)} children` : 'no data']]), [`The most common age is ${K.indexOf(SUURIM)}`, `${nf(SUURIM)} people`], ['Living in Estonia in total', `${nf(KOKKU)} people`]])}`);
   L?.nimi(`A mountain of people by age, and in front of it the people of one age. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 function joonista(t) {
@@ -25,5 +25,5 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let d; try { d = await andmed('sinuvanused'); } catch (e) { return viga($('info'), e); }
   V = d.read; A = +d.kuni; K = V.map(q => q[1] + q[2]); S = new Map(d.synnid); KOKKU = K.reduce((p, q) => p + q, 0); SUURIM = Math.max(...K); const Y0 = A - 101, Y1 = A - 1; y = Math.min(1985, Y1);
   L = lava(joonista, { klops: (x, v) => { if (v < MAGI.y + 20) riba.sea(piir(Y0, Y1, Math.round(Y0 + (x - MAGI.x) / MAGI.w * 100))); } });
-  riba = ajariba({ min: Y0, max: Y1, v: y, nimi: 'Year of birth', tekst: v => v === Y0 ? `${v} or earlier` : `${v}`, margid: [[Y0, `${Y0} and earlier`], [1950, '1950'], [1975, '1975'], [2000, '2000'], [Y1, `${Y1}`]], mangi: 8, muutus: v => { y = v; naita(); } }); naita();
+  riba = ajariba({ min: Y0, max: Y1, v: y, nimi: 'Year of birth', tekst: v => v === Y0 ? `${v} or earlier` : `${v}`, margid: [[Y0, `${Y0} or earlier`], [1950, '1950'], [1975, '1975'], [2000, '2000'], [Y1, `${Y1}`]], mangi: 8, muutus: v => { y = v; naita(); } }); naita();
 })();

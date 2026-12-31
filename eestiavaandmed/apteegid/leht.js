@@ -9,7 +9,7 @@ const ruum = () => { const v = varu(70, true); return { ...v, top: v.top + 34 };
 const nimi = a => a.haru ? `Haruapteek, ${a.asula}` : a.n, asub = a => a.haru ? a.n : a.asula, read = L => `<ul class="kohad">${L.map(([d, a]) => `<li><button type="button" data-a="${nr(a)}"><b>${esc(nimi(a))}</b><small>${esc(asub(a))}</small><u>${vm(d)}</u></button></li>`).join('')}</ul>`;
 function naitaAlgust() {
   siin = apteek = null; koduM?.remove(); koduM = null; $('pealkiri').textContent = 'Kus on lähim apteek?'; $('alapealkiri').textContent = 'Kirjuta aadress või vajuta kaardile.'; const L = KLASS.map((k, i) => ASULAD.filter(a => a.i === i).length), mx = Math.max(...L);
-  $('info').innerHTML = `<h2>Vaata näidet</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Kui kaugel on apteek Eesti asulatest?</h2><p class="mut">Mitu asulat on lähimast apteegist nii kaugel. Asula on küla, alevik, alev või linn.</p><ul class="maakonnad jaamad tervisread seisab">${KLASS.map(([, v, t], i) => `<li><span>${t}</span><i style="--p:${L[i] / mx * 100}%;--vt:${v}"></i><b>${nf(L[i])}</b></li>`).join('')}</ul>`; ules(); kaardile();
+  $('info').innerHTML = `<h2>Vaata näidet</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Kui kaugel on Eesti asulatest lähim apteek? <small>Asulate arv</small></h2><p class="mut">Asula on küla, alevik, alev või linn.</p><ul class="maakonnad jaamad tervisread seisab">${KLASS.map(([, v, t], i) => `<li><span>${t}</span><i style="--p:${L[i] / mx * 100}%;--vt:${v}"></i><b>${nf(L[i])}</b></li>`).join('')}</ul>`; ules(); kaardile();
 }
 function naita(k, raami = true) {
   siin = k; apteek = null; const L = jarjest(k), [d, a] = L[0]; $('pealkiri').textContent = `Lähim apteek on ${vm(d)} kaugusel`; $('alapealkiri').textContent = `${nimi(a)}. Kaugus on linnulennult, mööda teed on see pikem.`;
@@ -17,7 +17,7 @@ function naita(k, raami = true) {
 }
 function naitaApteeki(a) {
   apteek = a; leheKoht(1); const [d, b] = jarjest(a)[0]; $('pealkiri').textContent = nimi(a); $('alapealkiri').textContent = asub(a);
-  $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kogu Eesti')}${siin ? faktid([['Kaugus linnulennult', vm(kaugus(a, siin))]]) : ''}<h2>Järgmine apteek siit</h2>${read([[d, b]])}`; ules(); kaardile(); if (m) mahutaKohad(m, siin ? [[siin.x, siin.y], [a.x, a.y]] : [[a.x, a.y], [b.x, b.y]], { maxZoom: 14, padding: ruum() });
+  $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kogu Eesti')}${siin ? faktid([['Kaugus linnulennult', vm(kaugus(a, siin))]]) : ''}<h2>Lähim teine apteek</h2>${read([[d, b]])}`; ules(); kaardile(); if (m) mahutaKohad(m, siin ? [[siin.x, siin.y], [a.x, a.y]] : [[a.x, a.y], [b.x, b.y]], { maxZoom: 14, padding: ruum() });
 }
 function vali(k) { ajalukku(kohaAadress(k)); leheKoht(1); naita(k); }
 /* ---- Kaart ---- */

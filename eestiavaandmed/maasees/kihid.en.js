@@ -1,7 +1,7 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Puurkaevu läbilõike tõlge lihtsasse keelde: kivimi nimi ja vanuse kood andmetest, vanused rahvusvahelisest ajaskaalast (06/2026)
 const AJAD = {
-  Q: { n: 'Ice Age and later', l: 'Ice Age', v: [0, 2.58] }, D: { n: 'Devonian', v: [359, 420] }, S: { n: 'Silurian', v: [420, 443] }, O: { n: 'Ordovician', v: [443, 487] }, C: { n: 'Cambrian', v: [487, 539] }, V: { n: 'Ediacaran', v: [539, 635] }, A: { n: 'Basement', v: [1600, 1900] },
+  Q: { n: 'Ice Age and later', l: 'Ice Age', v: [0, 2.58] }, D: { n: 'Devonian', v: [359, 420] }, S: { n: 'Silurian', v: [420, 443] }, O: { n: 'Ordovician', v: [443, 487] }, C: { n: 'Cambrian', v: [487, 539] }, V: { n: 'Ediacaran', v: [539, 635] }, A: { n: 'Ancient bedrock', v: [1600, 1900] },
 };
 /* Eesti ladude ja kihistute ligikaudne vanus miljonites aastates */
 const LADE = {

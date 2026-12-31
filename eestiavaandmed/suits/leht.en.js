@@ -4,7 +4,7 @@ let T, A0, A1, ryhm = 'Mehed ja naised', aasta, riba, L;
 const RYHMAD = [['Mehed ja naised', 'All', 'people'], ['M\u0065hed', 'Men', 'men'], ['N\u0061ised', 'Women', 'women']], pros = v => `${komaga(v)}%`, rida = a => T[ryhm].find(q => q[0] === a), tipp = () => T[ryhm].reduce((a, b) => b[1] > a[1] ? b : a), mitu = () => T[ryhm].length;
 function naita() {
   const q = rida(aasta), mx = tipp(), kes = RYHMAD.find(r => r[0] === ryhm)[2]; $('pealkiri').textContent = `${pros(q[1])} of ${kes} smoked every day`; $('alapealkiri').textContent = `This is what people aged 16–64 said in ${aasta}. ${mx[0] === aasta ? 'It is the highest share since 1990.' : `The highest share was in ${mx[0]}: ${pros(mx[1])}.`}`;
-  sisuks(`${valik('r', RYHMAD, ryhm, 'Who answered')}<h2>Answers in ${aasta}</h2>${seisuread([['Smokes every day', q[1], 1], ['Smokes sometimes', q[2]], ['Has quit', q[3]], ['Has never smoked', q[4]]].map(([n, v, on]) => [v, n, pros(v), on]))}<p class="mut">Tap a chimney in the picture to see that year’s answers.</p>`);
+  sisuks(`${valik('r', RYHMAD, ryhm, 'Who answered')}<h2>Answers in ${aasta}</h2>${seisuread([['Smoke every day', q[1], 1], ['Smoke sometimes', q[2]], ['Have quit', q[3]], ['Have never smoked', q[4]]].map(([n, v, on]) => [v, n, pros(v), on]))}<p class="mut">Tap a chimney in the picture to see that year’s answers.</p>`);
   L?.nimi(`Chimneys and smoke, ${A0}–${A1}. In ${aasta}, ${pros(q[1])} of ${kes} smoked every day.`); L?.uuesti();
 }
 const S = []; function kohad() { const r = vaba(), n = mitu(), w = r.w / n; return { r, w, y0: r.y + r.h * (MOB() ? .86 : .84), X: Array.from({ length: n }, (_, i) => r.x + w * (i + .5)) }; }

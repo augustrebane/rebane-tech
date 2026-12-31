@@ -4,12 +4,12 @@ const KUUD = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli'
 const KUUS = ['jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis', 'juulis', 'augustis', 'septembris', 'oktoobris', 'novembris', 'detsembris'], KOMPS = 50, suur = s => s[0].toUpperCase() + s.slice(1);
 function naita() {
   const y = R[j][0]; K = R[j][1]; if (!K) {
-    $('pealkiri').textContent = `${y}. aasta kohta andmeid kuude kaupa ei ole`; $('alapealkiri').textContent = 'Sõja-aastatest on teada ainult terve aasta arv. Liiguta liugurit edasi või tagasi.'; $('info').innerHTML = '';
+    $('pealkiri').textContent = `${y}. aasta kohta andmeid kuude kaupa ei ole`; $('alapealkiri').textContent = 'Aastatest 1941 ja 1943–1946 on teada ainult kogu aasta arv. Liiguta liugurit edasi või tagasi.'; $('info').innerHTML = '';
   } else {
     const J = K.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), [mx, mi] = J[0], [mn, ni] = J[11]; k = oma ?? mi; const ees = K.filter(v => v > K[k]).length + 1, samu = K.filter(v => v === K[k]).length;
     $('pealkiri').textContent = `${y}. aastal sündis kõige rohkem lapsi ${KUUS[mi]}`;
-    $('alapealkiri').textContent = `${suur(KUUS[mi])} sündis ${nf(mx)} last, kõige vähem ${KUUS[ni]}, ${nf(mn)}. Kokku sündis sel aastal ${nf(K.reduce((a, b) => a + b, 0))} last. Iga kompsuke on ${KOMPS} last. Puuduta oma sünnikuud.`;
-    sisuks(`<h2>${suur(KUUD[k])} ${y}</h2>${faktid([['Sündis', `${nf(K[k])} last`], ['Päevas keskmiselt', `${Math.round(K[k] / new Date(y, k + 1, 0).getDate())} last`], ['Koht kuude seas', samu > 1 ? `${ees}.–${ees + samu - 1}. koht` : `${ees}. koht`]])}<h2>Lapsi kuus</h2>${tulbaread(K.map((v, i) => [v, suur(KUUD[i]), nf(v), i]), 'k', k)}`);
+    $('alapealkiri').textContent = `${suur(KUUS[mi])} sündis ${nf(mx)} last, kõige vähem ${KUUS[ni]}: ${nf(mn)}. Kokku sündis sel aastal ${nf(K.reduce((a, b) => a + b, 0))} last. Iga kompsuke on ${KOMPS} last. Vajuta oma sünnikuule.`;
+    sisuks(`<h2>${suur(KUUD[k])} ${y}</h2>${faktid([['Sündis', `${nf(K[k])} last`], ['Päevas keskmiselt', `${Math.round(K[k] / new Date(y, k + 1, 0).getDate())} last`], ['Kuude seas', samu > 1 ? `${ees}.–${ees + samu - 1}. koht` : `${ees}. koht`]])}<h2>Mitu last sündis igas kuus?</h2>${tulbaread(K.map((v, i) => [v, suur(KUUD[i]), nf(v), i]), 'k', k)}`);
   }
   L?.nimi(`Aastaring: iga kuu juures on nii palju kompsukesi, kui palju lapsi sündis. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

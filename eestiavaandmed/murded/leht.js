@@ -1,4 +1,4 @@
-// Murdesõnad kihelkondade kaupa öisel kaardil: puuduta oma kanti ja näed, kuidas seal öeldi. Fail murded.json (Eesti Keele Instituudi sõnastikud, vt tooriistad/avaandmed/kool.py algust)
+// Murdesõnad kihelkondade kaupa öisel kaardil: vajuta oma kandile ja näed, kuidas seal öeldi. Fail murded.json (Eesti Keele Instituudi sõnastikud, vt tooriistad/avaandmed/kool.py algust)
 let KI, G, asi = 'sipelgas', sona = null, kihel = null, aadressiga = false, kirjuta = () => {}, L;
 // [nimi, omastav, pealkiri, lisaks]
 const ASJAD = {
@@ -25,14 +25,14 @@ const siinsed = (i, a = asi) => G[a].map((g, j) => j).filter(j => G[a][j][1].inc
 const samad = S => KI.filter((_, i) => i !== kihel && S.some(j => G[asi][j][1].includes(i))).length;
 function naita() {
   const A = G[asi], [nimi, om, lause, lisa] = ASJAD[asi], n = A.filter(g => g[0] !== MUU).length, muud = A.at(-1)[2], k = KI[kihel], S = k ? siinsed(kihel) : [], uks = S.length === 1, veel = k ? samad(S) : 0;
-  if (k && !S.length) { $('pealkiri').textContent = `${kust(k.n)} ei ole ${om} kohta teadet`; $('alapealkiri').textContent = 'Allpool on teised sõnad, mis siit on kirjas. Võid puudutada ka naaberkihelkonda.'; }
+  if (k && !S.length) { $('pealkiri').textContent = `${kust(k.n)} ei ole ${om} kohta teadet`; $('alapealkiri').textContent = 'Allpool on teised sõnad, mis siit on kirjas. Võid vajutada ka naaberkihelkonnale.'; }
   else if (k) {
-    $('pealkiri').textContent = uks && !S[0] ? `${kus(k.n)} öeldi ka vanasti „${A[0][0]}”` : `${kus(k.n)} öeldi ${om} kohta ${loend(S.slice(0, 3).map(j => `„${A[j][0]}”`))}`;
+    $('pealkiri').textContent = uks && !S[0] ? `${kus(k.n)} öeldi ka vanasti „${A[0][0]}“` : `${kus(k.n)} öeldi ${om} kohta ${loend(S.slice(0, 3).map(j => `„${A[j][0]}“`))}`;
     $('alapealkiri').textContent = `${aadressiga ? 'Sinu koht jääb umbkaudu sellesse kihelkonda. ' : ''}${S.length > 3 ? `Kirjas on ka ${loend(S.slice(3).map(j => A[j][0]))}. ` : ''}${!veel ? 'Mujalt seda sõna kirjas ei ole.' : `${uks ? 'Sama sõna' : 'Samu sõnu'} öeldi veel ${veel} kihelkonnas, need on kaardil värvilised.`}`;
-  } else if (sona !== null) { $('pealkiri').textContent = A[sona][0] === MUU ? `Haruldasi sõnu on kirjas ${A[sona][1].length} kihelkonnast` : `„${A[sona][0]}” on kirjas ${A[sona][1].length} kihelkonnast`; $('alapealkiri').textContent = `Nii öeldi ${om} kohta. Kõik sõnad saad tagasi, kui vajutad sama rida uuesti.`; }
-  else { $('pealkiri').textContent = lause; $('alapealkiri').textContent = `Puuduta kaardil oma kanti ja näed, kuidas seal öeldi. Sõnastikes on ${om} jaoks vähemalt ${n} sõna.`; }
+  } else if (sona !== null) { $('pealkiri').textContent = A[sona][0] === MUU ? `Haruldasi sõnu on kirjas ${A[sona][1].length} kihelkonnast` : `„${A[sona][0]}“ on kirjas ${A[sona][1].length} kihelkonnast`; $('alapealkiri').textContent = `Nii öeldi ${om} kohta. Kõik sõnad saad tagasi, kui vajutad sama rida uuesti.`; }
+  else { $('pealkiri').textContent = lause; $('alapealkiri').textContent = `Vajuta kaardil oma kandile ja näed, kuidas seal öeldi. Sõnastikes on ${om} jaoks vähemalt ${n} sõna.`; }
   const siin = k ? `<h2>${kus(k.n)} öeldi</h2><ul class="faktid">${Object.keys(ASJAD).map(a => { const T = siinsed(kihel, a).map(j => G[a][j][0]); return `<li${a === asi ? ' class="on"' : ''}><span>${ASJAD[a][0]}</span><b>${T.join(', ') || 'teadet ei ole'}</b></li>`; }).join('')}</ul>${tagasiNool('Kogu Eesti')}` : '';
-  sisuks(`<div class="kiibid asjad" role="group" aria-label="Vali sõna">${Object.keys(ASJAD).map(a => `<button type="button" data-a="${a}" aria-pressed="${a === asi}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${MARK[a]}</svg>${ASJAD[a][0]}</button>`).join('')}</div>${siin}<h2>Mitmes kihelkonnas mida öeldi</h2>${tulbaread(A.map((g, j) => [g[1].length, `<em style="--c:${VARV[j]}"></em>${nimeks(g)}`, g[1].length, j]), 's', k ? null : sona)}${lisa || muud ? `<p class="mut">${[lisa, muud && `Muud sõnad: ${muud.join(', ')}.`].filter(Boolean).join(' ')}</p>` : ''}`);
+  sisuks(`<div class="kiibid asjad" role="group" aria-label="Vali sõna">${Object.keys(ASJAD).map(a => `<button type="button" data-a="${a}" aria-pressed="${a === asi}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${MARK[a]}</svg>${ASJAD[a][0]}</button>`).join('')}</div>${siin}<h2>Kui mitmes kihelkonnas mida öeldi?</h2>${tulbaread(A.map((g, j) => [g[1].length, `<em style="--c:${VARV[j]}"></em>${nimeks(g)}`, g[1].length, j]), 's', k ? null : sona)}${lisa || muud ? `<p class="mut">${[lisa, muud && `Muud sõnad: ${muud.join(', ')}.`].filter(Boolean).join(' ')}</p>` : ''}`);
   L?.nimi(`Eesti kaart kihelkondade kaupa, ${nimi.toLowerCase()}. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 const punktis = k => [PIND.x + k.x * PIND.s, PIND.y + k.y * PIND.s];

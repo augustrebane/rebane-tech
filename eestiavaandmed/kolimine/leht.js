@@ -5,9 +5,9 @@ const summa = Q => Q.reduce((a, b) => a + b, 0), nimeta = i => MAAKOND[MKD.mk[i]
 const teised = () => M.map((r, i) => [siia_ ? r[valitud] : M[valitud][i], i]).filter(q => q[1] !== valitud).sort((a, b) => b[0] - a[0]);
 function naita() {
   const g = valitud, T = teised(), [v, j] = T[0], n = summa(T.map(q => q[0])), tuli = summa(M.map(r => r[g])), laks = summa(M[g]), vahe = tuli - laks;
-  $('pealkiri').textContent = siia_ ? `${kuhu(g)} tuldi kõige rohkem ${kust(j)}` : `${kust(g)} mindi kõige rohkem ${kuhu(j)}`;
-  $('alapealkiri').textContent = `${siia_ ? `${Y}. aastal koliti ${kuhu(g)} teistest maakondadest ${nf(n)} korda, neist ${nf(v)} korda ${kust(j)}` : `${Y}. aastal koliti ${kust(g)} teistesse maakondadesse ${nf(n)} korda, neist ${nf(v)} korda ${kuhu(j)}`}. Puuduta kaardil teist maakonda.`;
-  sisuks(`${valik('s', [['siia', 'Siia tuldi'], ['ara', 'Siit mindi']], siia_ ? 'siia' : 'ara', 'Kolimise suund')}<h2>${nimeta(g)}, kolimisi ${Y}</h2>${faktid([['Tuli juurde', nf(tuli)], ['Läks ära', nf(laks)], [vahe < 0 ? 'Läks rohkem, kui tuli' : 'Tuli rohkem, kui läks', nf(Math.abs(vahe))]])}<h2>${siia_ ? 'Kust tuldi, kolimisi' : 'Kuhu mindi, kolimisi'}</h2>${tulbaread(T.map(([v, i]) => [v, nimeta(i), nf(v), i]), 'g')}`);
+  $('pealkiri').textContent = siia_ ? `${kuhu(g)} koliti kõige rohkem ${kust(j)}` : `${kust(g)} koliti kõige rohkem ${kuhu(j)}`;
+  $('alapealkiri').textContent = `${siia_ ? `${Y}. aastal koliti ${kuhu(g)} teistest maakondadest ${nf(n)} korda, neist ${nf(v)} korda ${kust(j)}` : `${Y}. aastal koliti ${kust(g)} teistesse maakondadesse ${nf(n)} korda, neist ${nf(v)} korda ${kuhu(j)}`}. Vajuta kaardil teisele maakonnale.`;
+  sisuks(`${valik('s', [['siia', 'Siia tuldi'], ['ara', 'Siit mindi']], siia_ ? 'siia' : 'ara', 'Kolimise suund')}<h2>${nimeta(g)} <small>Kolimiste arv ${Y}. aastal</small></h2>${faktid([['Tuli juurde', nf(tuli)], ['Läks ära', nf(laks)], [vahe < 0 ? 'Läks rohkem, kui tuli' : 'Tuli rohkem, kui läks', nf(Math.abs(vahe))]])}<h2>${siia_ ? `Kust ${kuhu(g)} koliti? <small>Kolimiste arv</small>` : `Kuhu ${kust(g)} koliti? <small>Kolimiste arv</small>`}</h2>${tulbaread(T.map(([v, i]) => [v, nimeta(i), nf(v), i]), 'g')}`);
   L?.nimi(`Eesti kaart maakondade kaupa, jooned näitavad kolimisi. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /** Kaubik: `h` on kõrgus, (x, y) rataste all, `suund` alla nulli sõidab vasakule. */

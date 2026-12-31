@@ -7,7 +7,7 @@ const read = L => `<ul class="kohad">${L.map(([d, h]) => `<li><button type="butt
 const ules = () => { document.querySelector('.sisu').scrollTop = 0; };
 function naitaAlgust() {
   siin = haigla = null; koduM?.remove(); koduM = null; $('pealkiri').textContent = 'Kus on lähim EMO?'; $('alapealkiri').textContent = 'Kirjuta aadress või vajuta kaardile.';
-  $('info').innerHTML = `${kiire}<h2>Vaata näidet</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Kus on kõige rohkem patsiente?</h2><p class="mut">Erakorralisi patsiente ${aasta}. aastal.</p>${tulbaread(E.filter(h => h.emo).map(h => [h.kokku, esc(h.n), nf(h.kokku), nr(h)]), 'h')}<p class="mut">Loendis on EMO-d. ${E.filter(h => !h.emo && h.kokku).map(h => h.n === LASTE ? `Lapsi võtab vastu ${esc(h.n)}, seal käis ${nf(h.kokku)} patsienti.` : `Erakorraline vastuvõtt on ka siin: ${esc(h.n)}, ${nf(h.kokku)} patsienti.`).join(' ')}</p>`; ules(); kaardile();
+  $('info').innerHTML = `${kiire}<h2>Vaata näidet</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Kus on kõige rohkem patsiente? <small>Erakorralised patsiendid ${aasta}. aastal</small></h2>${tulbaread(E.filter(h => h.emo).map(h => [h.kokku, esc(h.n), nf(h.kokku), nr(h)]), 'h')}<p class="mut">Loendis on ainult EMO-d. ${E.filter(h => !h.emo && h.kokku).map(h => h.n === LASTE ? `Lapsi võtab vastu ${esc(h.n)}, seal käis ${nf(h.kokku)} patsienti.` : `Erakorraline vastuvõtt on ka siin: ${esc(h.n)}, ${nf(h.kokku)} patsienti.`).join(' ')}</p>`; ules(); kaardile();
 }
 function naita(k, raami = true) {
   siin = k; haigla = null; const L = jarjest(k), [d, h] = L[0], muu = E.filter(z => !z.emo && z.n !== LASTE).map(z => [kaugus(z, k), z]).find(z => z[0] < d), laste = E.find(z => z.n === LASTE), dl = laste && kaugus(laste, k);
@@ -16,7 +16,7 @@ function naita(k, raami = true) {
 }
 function naitaHaiglat(h) {
   haigla = h; leheKoht(1); $('pealkiri').textContent = h.n; $('alapealkiri').textContent = h.emo ? 'Erakorralise meditsiini osakond ehk EMO.' : h.n === LASTE ? 'Erakorraline vastuvõtt lastele.' : 'Erakorraline vastuvõtt, aga mitte EMO.';
-  $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kogu Eesti')}${kiire}${faktid([[`Erakorralisi patsiente, ${aasta}`, nf(h.kokku)], ['Keskmiselt ühes päevas', nf(h.kokku / 365)], ['Jäi haiglasse', `${nf(h.sisse)} ehk ${Math.round(h.sisse / h.kokku * 100)}%`], ...(siin ? [['Kaugus linnulennult', vm(kaugus(h, siin))]] : [])])}`; ules(); kaardile(); if (m) mahutaKohad(m, siin ? [[siin.x, siin.y], [h.x, h.y]] : [[h.x - 25000, h.y - 18000], [h.x + 25000, h.y + 18000]], { maxZoom: 12, padding: varu(70) });
+  $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kogu Eesti')}${kiire}${faktid([[`Erakorralisi patsiente ${aasta}. aastal`, nf(h.kokku)], ['Keskmiselt ühes päevas', nf(h.kokku / 365)], ['Jäi haiglasse', `${nf(h.sisse)} ehk ${Math.round(h.sisse / h.kokku * 100)}%`], ...(siin ? [['Kaugus linnulennult', vm(kaugus(h, siin))]] : [])])}`; ules(); kaardile(); if (m) mahutaKohad(m, siin ? [[siin.x, siin.y], [h.x, h.y]] : [[h.x - 25000, h.y - 18000], [h.x + 25000, h.y + 18000]], { maxZoom: 12, padding: varu(70) });
 }
 /** Kogu Eesti. Paremale jääb ruumi, muidu oleks Narva nuppude all. */
 const koguEesti = duration => m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: { ...varu(10), ...(lai.matches ? { right: 90 } : { left: 4, right: 78 }) }, duration: rahulik.matches ? 0 : duration });

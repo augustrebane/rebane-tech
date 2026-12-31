@@ -21,10 +21,13 @@ Q.KOVER = {
 };
 const kasvab = t => Math.min(1, (t - 1) / Q.ALGUS.kasv);                                              // koletiste lisakasv
 Q.koletiseElu = t => 30 * (1 + .16 * (t - 1)) * Math.pow(1.083, t - 1) * (1 + .5 * kasvab(t));
+/* Iga taseme kindel leid (1.48) teeb kangelase tugevamaks: esimesel saarel on vastastel selle eest rohkem elu, alates 38. tasemest (teine saar) enam mitte. Boss saab ainult esimesel saarel kolmandiku: bossivõitlus ei tohi pikemaks minna. */
+Q.leiuElu = (t, boss) => 1 + Q.ALGUS.leid * R.piira((t - 4) / 12, 0, 1) * (1 - R.piira((t - 30) / 8, 0, 1)) * (boss ? .33 : 1);
 /* Raskuse kõver. Koletised on sätitud PÄRIS rännaku järgi (test f6-rada.js: päris alad, leiud, küla), mitte tasemele täpselt vastava varustuse järgi: leiud on kangelasest 3–5 taset maas.
    kahju, kuni: 1. tasemel löövad vastased nii palju nõrgemini ja see kaob tasemeks `kuni` · klass, klassini: lähivõitleja saab alguses vähem kahju · kaks: ala selle tasemeni lööb korraga ainult kaks
-   · xp: esimeste tasemete jaoks vajalikud tapmised · kasv: mitme taseme jooksul lisanduvad elu +50% ja kahju +15% */
-Q.ALGUS = { kahju: .5, kuni: 24, klass: { sulane: .35, kytt: .27, noid: .05 }, klassini: 22, kaks: 14, xp: [6, 7], kasv: 30 };
+   · xp: esimeste tasemete jaoks vajalikud tapmised · kasv: mitme taseme jooksul lisanduvad elu +50% ja kahju +15%
+   · leid: iga taseme kindel leid (R.loot.tasemeleid) teeb kangelase tugevamaks, selle võrra on 16. tasemest alates vastastel elu juurde */
+Q.ALGUS = { kahju: .5, kuni: 24, klass: { sulane: .35, kytt: .27, noid: .05 }, klassini: 22, kaks: 14, xp: [6, 7], kasv: 30, leid: .5 };
 Q.koletiseKahju = t => (8.5 + 2.5 * t * (1 + .008 * t)) * (1 - Q.ALGUS.kahju * R.piira((Q.ALGUS.kuni - t) / (Q.ALGUS.kuni - 1), 0, 1) + .15 * kasvab(t));
 Q.algaja = K => 1 - (Q.ALGUS.klass[K.klass] || 0) * R.piira((Q.ALGUS.klassini - K.tase) / (Q.ALGUS.klassini - 1), 0, 1);      // kangelase saadud kahju kordaja
 /* Kogemus. K.xp on edenemine praegusel tasemel (0 … xpPiir). */
@@ -32,9 +35,15 @@ Q.MAX_TASE = 50;      // 10. peatükiga (lugu4.js) on piir 60. Üle 50 tõusnud 
 Q.PIIR0 = 50;
 const jataUle = K => { if (K.tase > Q.PIIR0 && K.edu) K.edu.ule = K.tase; };
 /* Mitu mängijat on koos (koos.js): koletise elu ja löögi kordaja. Kogemuse ja saagi saab igaüks täies mahus. */
+/* Karja kasv: mitu korda on kambad suuremad, kui paika tullakse mitmekesi (nii jätkub vastaseid ka sellele, kes ees ei jookse). Sama võrra on ühel vastasel siis vähem elu juurde ja kogemust vähem. */
+Q.hulgaKari = n => 1 + .3 * (Math.max(1, Math.min(4, n)) - 1);
 Q.hulgaElu = n => 1 + .6 * (Math.max(1, n) - 1); Q.hulgaKahju = n => 1 + .08 * (Math.max(1, n) - 1);
+/* Langemine koos mängides: mitu sekundit enne tõusmist, kui sama võitluse ajal langetakse n-ndat korda; sõber langenu kõrval (kuni 3 m) kiirendab aega nii mitu korda */
+Q.LANGEB = { oota: n => 4 * Math.min(3, Math.max(1, n)), vahe: 45, abi: 3, ligi: 3 };
 /* Mandri (10. peatükk) alad on kangelasest mitu taset kõrgemad: seal annab endast kõrgem vastane rohkem kogemust, iga taseme kohta 100% juurde. Kui tase on järel, lisa kaob */
-Q.jarele = (tase, vastane, ala) => (ala && R.loot && R.loot.mandril && R.loot.mandril(ala.id) ? 1 + R.piira(vastane - tase, 0, 5) : 1);
+Q.jarele = (tase, vastane, ala, koos) => (ala && R.loot && R.loot.mandril && R.loot.mandril(ala.id) ? 1 + R.piira(vastane - tase, 0, 5) : koos ? 1 + .25 * R.piira(vastane - tase - 1, 0, 6) : 1);      // koos: sõbrast maha jäänu saab igaühelt rohkem, kuni on järel
+/* Kari (M.KARI, 1.48): vastaseid on k korda rohkem. Mitu korda on siis ühe vastase elu, löök ja kogemus väiksem */
+Q.KARI = { elu: k => Math.pow(k, -.05), kahju: k => Math.pow(k, -.15), xp: k => (k > 1 ? 1 / (k * 1.15) : 1) };
 Q.koletiseXp = t => 6 * (1 + .25 * (t - 1)) * Math.pow(1.03, t - 1);
 /* Mitu tavalist koletist on ühe taseme jaoks vaja. Pärast 38. taset on kõver laugem, sest seal käib teise saare lugu: 38 → 50 on 2026 tavalist. Q.saar2 = 0 annab vana kõvera (3346), seda vajavad ainult testid */
 Q.saar2 = Q.saar2 === undefined ? 1 : Q.saar2;

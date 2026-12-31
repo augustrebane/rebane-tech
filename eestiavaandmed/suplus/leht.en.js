@@ -1,6 +1,6 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Supluskohad: Terviseameti andmed. Värv näitab viimast proovi, klass kogu hooaega.
-const VARV = { 1: '#1874b5', 0: '#d9481f', '-1': '#6b757b' }, SILT = { 1: 'Latest sample met the requirements', 0: 'Latest sample did not meet the requirements', '-1': 'No tests' };
+const VARV = { 1: '#1874b5', 0: '#d9481f', '-1': '#6b757b' }, SILT = { 1: 'Latest sample met the requirements', 0: 'Latest sample did not meet the requirements', '-1': 'No samples' };
 let D, A, I, m, valitud, kodu, koduMark, nool, kirjuta = () => {};
 const SIIN = 10000; // kaugema jaama temperatuuri ei näita selle ranna omana
 const olek = r => r.p.length ? r.p[0][3] : -1, asu = r => [...new Set(r.a.split(', '))].filter(s => s !== r.n).join(', '), koma = s => esc(String(s).replace('.', ',')) || '–';
@@ -23,13 +23,13 @@ function meri() {
 const lahimad = (k, n, v) => D.filter(r => r.xy && r !== v).map(r => [Math.hypot(r.xy[0] - k.x, r.xy[1] - k.y), r]).sort((a, b) => a[0] - b[0]).slice(0, n);
 function klass(r) {
   const [a, t] = r.k.split(' - '); if (!t) return ''; const s = t.toLocaleLowerCase('et');
-  return s.startsWith('ei ole') ? `<p>Rating for the ${a} season: not enough tests yet.</p>` : `<p><strong>Water quality ${a}: ${{ 'väga hea': 'excellent', 'hea': 'good', 'piisav': 'sufficient', 'halb': 'poor' }[s] || esc(s)}.</strong> This rating covers several seasons.</p>`;
+  return s.startsWith('ei ole') ? `<p>Rating for the ${a} season: not enough samples yet.</p>` : `<p><strong>Water quality ${a}: ${{ 'väga hea': 'excellent', 'hea': 'good', 'piisav': 'sufficient', 'halb': 'poor' }[s] || esc(s)}.</strong> This rating covers several seasons.</p>`;
 }
 function naita(r, lend = true) {
   valitud = r; const o = olek(r), k = r.xy && { x: r.xy[0], y: r.xy[1] }, ll = k && LEST.ll(k.x, k.y); ajalukku('#' + r.i); if (o < 0) delete $('leht').dataset.olek; else $('leht').dataset.olek = o ? 'korras' : 'failed';
   $('pealkiri').textContent = r.n; $('alapealkiri').textContent = [r.v !== r.n && r.v, asu(r)].filter(Boolean).join('. '); const talv = r.p.length && Date.now() - Date.parse(r.p[0][0]) > 75 * 864e5;
-  $('info').innerHTML = `${tagasiNool(kodu ? kodu.t : 'All swimming places')}<div class="rohk"><p style="margin:0">${o < 0 ? 'There are no tests for this place from the last two years. The water may be clean, but it has not been checked.' : `<strong>The latest test on ${kp(r.p[0][0])} ${o ? 'met the limits' : 'did not meet the limits'}.</strong>${talv ? ' New tests are taken in the swimming season, June to August.' : ''}`}</p></div>${klass(r)}${praegu(r)}`
-    + (r.p.length ? `<h2>Tests</h2><div class="rohk keri proovid"><table><thead><tr><th scope="col">Date</th><th scope="col">E. coli</th><th scope="col">Entero&shy;cocci</th></tr></thead><tbody>${r.p.map(p => `<tr${p[3] ? '' : ' class="halb"'}><th scope="row">${kp(p[0])}${p[3] ? '' : '<br><small>failed</small>'}</th><td>${koma(p[1])}</td><td>${koma(p[2])}</td></tr>`).join('')}</tbody></table></div><p class="mut">Bacteria per 100 ml of water. The limit is 1000 for E. coli and 100 for enterococci.</p>` : '')
+  $('info').innerHTML = `${tagasiNool(kodu ? kodu.t : 'All swimming spots')}<div class="rohk"><p style="margin:0">${o < 0 ? 'There are no samples from this place for the last two years. The water may be clean, but it has not been checked.' : `<strong>The latest sample on ${kp(r.p[0][0])} ${o ? 'met the requirements' : 'did not meet the requirements'}.</strong>${talv ? ' New samples are taken in the swimming season, June to August.' : ''}`}</p></div>${klass(r)}${praegu(r)}`
+    + (r.p.length ? `<h2>Samples</h2><div class="rohk keri proovid"><table><thead><tr><th scope="col">Date</th><th scope="col">E. coli</th><th scope="col">Entero&shy;cocci</th></tr></thead><tbody>${r.p.map(p => `<tr${p[3] ? '' : ' class="halb"'}><th scope="row">${kp(p[0])}${p[3] ? '' : '<br><small>failed</small>'}</th><td>${koma(p[1])}</td><td>${koma(p[2])}</td></tr>`).join('')}</tbody></table></div><p class="mut">Bacteria per 100 ml of water. The limit is 1,000 for E. coli and 100 for enterococci.</p>` : '')
     + (ll && !r.u ? `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${ll[1].toFixed(6)},${ll[0].toFixed(6)}" target="_blank" rel="noopener">${NOOL}Directions</a></div>` : r.u ? '<p class="mut">The data has no exact location; the map shows the centre of the settlement.</p>' : '') + (k ? `<h2>Others nearby</h2>${kohad(lahimad(k, 4, r))}` : '');
   document.querySelector('.sisu').scrollTop = 0; margi(lend);
 }
@@ -40,13 +40,13 @@ function margi(lend) {
 /** Aadressi juures näitab lähimaid kohti nimekirjana ja kaardil. */
 function umbrus(k) {
   kodu = k; valitud = null; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); delete $('leht').dataset.olek; const L = lahimad(k, 8), hea = L.find(([, r]) => olek(r) === 1); $('pealkiri').textContent = k.t; $('alapealkiri').textContent = hea ? `Nearest place where the latest sample met the requirements: ${hea[1].n}, ${vm(hea[0])}.` : 'Nearest swimming spots.';
-  $('info').innerHTML = `${tagasiNool('All swimming places')}<h2>Nearest swimming spots</h2>${kohad(L)}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return;
+  $('info').innerHTML = `${tagasiNool('All swimming spots')}<h2>Nearest swimming spots</h2>${kohad(L)}`; document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m) return;
   const P = [[k.x, k.y], ...L.slice(0, 3).map(([, r]) => r.xy)], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 13.5, duration: rahulik.matches ? 0 : 700 });
 }
 (async () => {
   try { [A, I] = await Promise.all([andmed('suplus'), andmed('rannailm').catch(() => null)]); } catch (e) { return viga($('info'), e); } if (I && Date.now() / 1000 - I.aeg > 4 * 3600) I = null; D = A.read; const korras = D.filter(r => olek(r) === 1).length, viga1 = D.filter(r => olek(r) === 0);
-  $('seis').textContent = `The latest test was taken on ${kp(A.kuni)}. Data as of ${kp(A.seis)}.`;
-  $('info').innerHTML = `<div class="rohk"><p style="margin:0">The map shows ${nf(D.length)} swimming places. The latest sample met the requirements at ${nf(korras)}${viga1.length ? ` and did not at ${nf(viga1.length)}` : ''}.</p></div>${meri()}`;
+  $('seis').textContent = `The latest sample was taken on ${kp(A.kuni)}. Data as of ${kp(A.seis)}.`;
+  $('info').innerHTML = `<div class="rohk"><p style="margin:0">The map shows ${nf(D.length)} swimming spots. The latest sample met the requirements at ${nf(korras)}${viga1.length ? ` and did not at ${nf(viga1.length)}` : ''}.</p></div>${meri()}`;
   const otsi = async q => { const n = lame(q), O = D.filter(r => lame(`${r.n} ${r.v}`).includes(n)).sort((a, b) => lame(b.n).startsWith(n) - lame(a.n).startsWith(n)).slice(0, 5).map(r => ({ t: r.n, pikk: [r.v !== r.n && r.v, asu(r)].filter(Boolean).join(', '), r })); return [...O, ...(await aadressid(q).catch(e => { if (!O.length) throw e; return []; })).slice(0, 6)]; };
   const algusse = algvaade(), algusesse = () => { kodu = valitud = null; margi(); algusse(m); }, rand = i => { const r = D.find(r => r.i === +i); if (r) { if (!kodu) kirjuta(r.n); naita(r); } return r; };
   kirjuta = otsing($('otsi'), $('vasted'), otsi, k => { leheKoht(1); if (k.r) { kodu = null; naita(k.r); } else umbrus(k); }, algusesse); ajalugu.taasta = h => /^\d+$/.test(h) && rand(h);
@@ -57,7 +57,7 @@ function umbrus(k) {
   m = await avaKaart({ asukoht: siit }); allikas(m, 'rannad', punktid());
   m.addLayer({ id: 'rannad', type: 'circle', source: 'rannad', layout: { 'circle-sort-key': ['match', ['get', 'o'], 0, 2, 1, 1, 0] }, paint: { 'circle-color': ['match', ['get', 'o'], 0, VARV[0], 1, VARV[1], VARV[-1]], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'o'], -1, 4, 6], 11, ['match', ['get', 'o'], -1, 8, 11]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
   m.addLayer({ id: 'rannad-nimi', type: 'symbol', source: 'rannad', minzoom: 9, layout: { 'text-field': ['step', ['zoom'], ['get', 'n'], 11, ['case', ['==', ['get', 't'], ''], ['get', 'n'], ['concat', ['get', 'n'], '\n', ['get', 't']]]], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#0f4c78', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
-  legend(m, [['punkt', VARV[1], SILT[1]], ['punkt', VARV[0], SILT[0]], ['punkt vaike', VARV[-1], 'No tests in two years'], ['suplus', '#f2701c', 'Chosen swimming spot'], ['kodu', '#f2701c', 'Your chosen place']]);
+  legend(m, [['punkt', VARV[1], SILT[1]], ['punkt', VARV[0], SILT[0]], ['punkt vaike', VARV[-1], 'No samples in the last two years'], ['suplus', '#f2701c', 'Chosen swimming spot'], ['kodu', '#f2701c', 'Your chosen place']]);
   osutab(m, 'rannad'); m.on('click', e => { const f = vajutatud(m, e.point, ['rannad']); if (!f) return siit(e.lngLat.lng, e.lngLat.lat); const r = D.find(r => r.i === f.properties.i); kodu = null; kirjuta(r.n); leheKoht(1); naita(r); });
   if (valitud) margi(true); else if (kodu) umbrus(kodu); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();

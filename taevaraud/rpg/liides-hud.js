@@ -244,8 +244,22 @@ U.osad.hud = L => {
 
   /* leitud ese: pilt, nimi, võrdlus ja nupp „Selga" */
   let leid = null; const leiujrk = [];
-  const naitaLeidu = () => { if (leid || !leiujrk.length || L.avatud || (L.puude && (L.pealkiriEes() || (L.ytlusKast && L.ytlusKast())))) return; const { e } = leiujrk.shift(), K = m.K; if (!K || !K.kott.some(q => q.e === e)) return naitaLeidu(); const v = L.vordlus ? L.vordlus(e) : null, saab = L.saabSelga ? L.saabSelga(e) : null, P = h('div'); if (e.tundmatu) P.append(h('p.tr-vaike', 'Tundmatu. Vii ' + L.kes('mall').le + '.')); else if (v && !saab) P.append(h('p.tr-halb', R.loot.sobib(K, e, v.pesa).miks)); else if (v && v.pea) P.append(h('p.' + (v.pea.v > 0 ? 'tr-hea' : 'tr-halb'), v.pea.tekst)); else P.append(h('p.tr-vaike', v ? 'sama hea' : L.liiginimi ? L.liiginimi(e) : ''));
+  const naitaLeidu = () => { if (leid || !leiujrk.length || L.avatud || (L.puude && (L.pealkiriEes() || (L.ytlusKast && L.ytlusKast())))) return; if (leiujrk[0].punktid) { punktiKaart(leiujrk.shift().punktid); return; } const { e } = leiujrk.shift(), K = m.K; if (!K || !K.kott.some(q => q.e === e)) return naitaLeidu(); const v = L.vordlus ? L.vordlus(e) : null, saab = L.saabSelga ? L.saabSelga(e) : null, P = h('div'); if (e.tundmatu) P.append(h('p.tr-vaike', 'Tundmatu. Vii ' + L.kes('mall').le + '.')); else if (v && !saab) P.append(h('p.tr-halb', R.loot.sobib(K, e, v.pesa).miks)); else if (v && v.pea) P.append(h('p.' + (v.pea.v > 0 ? 'tr-hea' : 'tr-halb'), v.pea.tekst)); else P.append(h('p.tr-vaike', v ? 'sama hea' : L.liiginimi ? L.liiginimi(e) : ''));
     const el = h('div.tr-leid', { style: '--c:' + U.varv(e) }, U.eseEl(e), h('div', h('h4', U.esenimi ? U.esenimi(e) : e.nimi), P, saab && !e.tundmatu && v && v.parem ? L.nupp(L.paneSona(e), () => { kao(); L.selga(e); }, { pea: 1, kindel: 1, heli: null }) : null)); el.addEventListener('click', L.klops(() => { kao(); L.ava('kott', { ese: e }); })); leiud.append(el); if (L.puude && nahtavad().some(q => mangus(q) && lyhis(kast(q), kast(el), 4))) { el.remove(); leiujrk.unshift({ e }); return; } const t = setTimeout(() => kao(), 6500), kao = () => { clearTimeout(t); el.remove(); leid = null; setTimeout(() => { naitaLeidu(); jargmine(); }, 150); }; leid = { e, kao }; };
+  /* Pärast taseme tõusu, kui vastaseid lähedal ei ole: üks vajutus avab oskused või omadused. Kumbki tuleb ette üks kord taseme kohta; hiljem meenutab neid täpp menüünupul. */
+  let punktiOotel = null, punktiRahu = 0;
+  const punktiKaart = mis => {
+    const K = m.K, osk = mis === 'oskused', n = K ? (osk ? K.oskPunkte : K.omPunkte) : 0; if (!(n > 0)) { naitaLeidu(); return; }
+    const mine = () => { kao(); L.ava(mis); }, el = h('div.tr-leid.tr-punktikaart', { style: '--c:#e2c48a' }, h('span.tr-punktipilt', U.ik(osk ? 'oskused' : 'leht')), h('div', h('h4', osk ? U.mitu(n, 'oskuspunkt', 'oskuspunkti') : U.mitu(n, 'omaduspunkt', 'omaduspunkti')), h('p.tr-vaike', 'Tase ' + K.tase), L.nupp(osk ? 'Ava oskused' : 'Ava omadused', mine, { pea: 1, kindel: 1 })));
+    el.addEventListener('click', L.klops(mine)); leiud.append(el); if (L.puude && nahtavad().some(q => mangus(q) && lyhis(kast(q), kast(el), 4))) { el.remove(); leiujrk.unshift({ punktid: mis }); return; }
+    const t = setTimeout(() => kao(), 8000), kao = () => { clearTimeout(t); el.remove(); leid = null; setTimeout(() => { naitaLeidu(); jargmine(); }, 150); }; leid = { e: null, kao, punktid: mis };
+  };
+  L.punktidEes = () => !!punktiOotel || !!(leid && leid.punktid);
+  L.on('tase', () => { punktiOotel = { oskused: 1, leht: 1 }; punktiRahu = 0; });
+  L.igal(dt => {
+    if (!punktiOotel || !m.K) return; const me = m.S && m.S.me; if (!me || me.surnud || L.ohtLahedal || (m.S.boss && !m.S.boss.surnud && m.S.boss.arkvel) || L.avatud || L.ekraaniNimi || L.paneel() || leid || leiujrk.length || L.pealkiriEes()) { punktiRahu = 0; return; } punktiRahu += dt; if (punktiRahu < 1.6) return; punktiRahu = 0;
+    const T = L.tapid(), mis = punktiOotel.oskused && T.oskused ? 'oskused' : punktiOotel.leht && T.leht ? 'leht' : ''; if (!mis) { punktiOotel = null; return; } delete punktiOotel[mis]; leiujrk.push({ punktid: mis }); naitaLeidu();
+  });
   L.leiuKaart = e => { if (leiujrk.length < 4) leiujrk.push({ e }); naitaLeidu(); };
   /* kust allpool võib maailma kohal teksti näidata: bossi riba ja kerade all */
   L.sihiY = () => { const e = siht && siht.offsetHeight && getComputedStyle(siht).display !== 'none' ? siht.offsetTop + siht.offsetHeight + 4 : 0; return Math.max(e, L.puude && !L.madal ? 84 : 60); };

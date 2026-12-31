@@ -11,7 +11,7 @@ const mis = s => s > 0 && s < pikkus() ? RIIGID[kelleMaal(s)] || 'sea' : k;
 function naita() {
   const T = O[k][v], N = [...new Set(T.map(q => q[0]))].filter(q => q !== 'EE'), [, kuhu, kus] = SUUND[v], [a, b, d] = N.map(q => RIIGID[q].replace(/^(?=Netherlands|United)/, 'the '));
   $('pealkiri').textContent = `Due ${kus} of ${k} lies ${a}, then ${b} and ${d}`;
-  $('alapealkiri').textContent = ringi() ? `If you follow the compass ${kuhu} all the way, you are back home after about ${km(kogu())}. It is not the shortest way round, but the direction never changes.` : `If you head ${kuhu} and keep going straight, you cross both poles and are back home after about ${km(kogu())}.`;
+  $('alapealkiri').textContent = ringi() ? `If you follow the compass ${kuhu} all the way, you end up back home after about ${km(kogu())}. It is not the shortest way round, but the direction never changes.` : `If you head ${kuhu} and keep going straight, you cross both poles and end up back home after about ${km(kogu())}.`;
   sisuks(`${valik('v', Object.keys(SUUND).map(q => [q, SUUND[q][0]]), v, 'Direction')}${valik('k', Object.keys(O).map(q => [q, q]), k, 'Starting point')}<h2>How far is each country?</h2>${faktid(N.map(q => [RIIGID[q], km(T.find(a => a[0] === q)[1])]))}`); kirjelda(); L.uuesti();
 }
 const kirjelda = () => L.nimi(`The globe and the route ${SUUND[v][1]}. ${$('pealkiri').textContent}. Travelled ${labitud()}: ${mis(s)}.`);

@@ -6,7 +6,7 @@ const punkti = p => `${nf(p)} ${p === 1 ? 'point' : 'points'}`, opilast = n => `
 function naita() {
   const { K, H } = E[aine], n = summa(H), alla = summa(H, punkte) / n * 100, q = Math.round(alla), d = K.at(-1) - K.at(-2); let me = 0; while (summa(H, me + 1) < n / 2) me++;
   $('pealkiri').textContent = `${punkti(punkte)} in ${AINE[aine][1]}: ${alla === 0 ? 'nobody scored lower' : `${alla < .5 ? 'fewer than 1 student' : alla > 99.5 ? 'more than 99 students' : opilast(q)} in 100 scored lower`}`;
-  $('alapealkiri').textContent = `The ${J.aasta} exam, with all ${nf(n)} people who took it. Drag to see how many students scored lower than you.`;
+  $('alapealkiri').textContent = `${nf(n)} people took this exam in ${J.aasta}. Drag to see how many students scored lower than you.`;
   sisuks(`${valik('a', Object.keys(AINE).map(k => [k, AINE[k][0]]), aine, 'Exam')}<h2>The ${J.aasta} exam</h2>${faktid([...punkte < 100 ? [[`Scored exactly ${punkti(punkte)}`, opilast(H[punkte])]] : [], ['Half scored at least', punkti(me)], ['Scored exactly 100 points', opilast(H[100])], ['Scored below 20 points', opilast(summa(H, 20))]])}<h2>Average score</h2>${faktid(K.map((v, i) => [`In ${J.algus + i}${J.algus + i === J.esialgne ? ', preliminary' : ''}`, `${nf(v, 1)} points`]).reverse())}<p class="mut">In ${J.algus + K.length - 1}, the average score was ${Math.abs(d) < 1 ? 'almost the same as the year before' : `${nf(Math.abs(d), 1)} points ${d > 0 ? 'higher' : 'lower'} than the year before`}.</p>`);
   L?.nimi(`Stairs with a hundred students; a higher step means a better score. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

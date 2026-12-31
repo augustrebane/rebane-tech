@@ -8,7 +8,7 @@ function naita() {
   const o = MILLEKS.find(q => q[0] === valitud), [, kokku, ...M] = rida(valitud), P = M.map(v => v / kokku * 100), J = P.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]), z = v => v < .5 ? 'under 1%' : `${Math.round(v)}%`;
   $('pealkiri').textContent = `${Math.round(osa(valitud) * 100)}% of the energy used in Estonian homes in ${D.kuni} went on ${o[4]}`;
   $('alapealkiri').textContent = J[0][0] > 99.5 ? `All of it came from ${MILLEST[J[0][1]][2]}.` : `Of that, ${Math.round(J[0][0])}% came from ${MILLEST[J[0][1]][2]} and ${Math.round(J[1][0])}% from ${MILLEST[J[1][1]][2]}.`;
-  sisuks(`<h2>Share of home energy, ${D.kuni}</h2>${tulbaread(MILLEKS.map(q => [osa(q[0]), tapiga(q[3], q[1]), z(osa(q[0]) * 100), q[0]]), 'toaks', valitud)}<h2>${o[1]}: from what, ${D.kuni}</h2>${seisuread(MILLEST.map((q, k) => [P[k], tapiga(q[1], q[0]), z(P[k])]).filter(q => q[0] > 0))}`);
+  sisuks(`<h2>What did homes use energy for? <small>Share of all home energy in ${D.kuni}</small></h2>${tulbaread(MILLEKS.map(q => [osa(q[0]), tapiga(q[3], q[1]), z(osa(q[0]) * 100), q[0]]), 'toaks', valitud)}<h2>Where did the energy for ${o[4]} come from? <small>In ${D.kuni}</small></h2>${seisuread(MILLEST.map((q, k) => [P[k], tapiga(q[1], q[0]), z(P[k])]).filter(q => q[0] > 0))}`);
   L?.nimi(`A cutaway house where the size of each room is its share of home energy. ${$('pealkiri').textContent}. ${$('alapealkiri').textContent}`); L?.uuesti();
 }
 /** Toa sisu: elutuba ahjuga, lamp ja teler, vann, pliit. */

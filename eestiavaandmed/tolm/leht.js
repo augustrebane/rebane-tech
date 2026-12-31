@@ -3,7 +3,7 @@ let D, ALGUS, N, TANA, linn = 'Tartu', d, riba, L;
 // [nimi, kelle õietolm, värv, millest alates on seda keskmiselt, millest alates palju]; piirid on riigi õietolmuseire omad
 const TAIM = [['Lepp', 'lepa', '#ffb86b', 10, 100], ['Kask', 'kase', '#ffe27a', 10, 100], ['Kõrrelised', 'kõrreliste', '#a9e88a', 10, 30], ['Puju', 'puju', '#d6b4ff', 10, 30]], HOOAEG = 290;
 const KUUL = ['jaanuaril', 'veebruaril', 'märtsil', 'aprillil', 'mail', 'juunil', 'juulil', 'augustil', 'septembril', 'oktoobril'], KUUD = [['veebr', 17], ['apr', 76], ['juuni', 137], ['aug', 198], ['okt', 259]], kuupaev = i => new Date(ALGUS + i * 864e5), sona = i => { const q = kuupaev(i); return `${q.getUTCDate()}. ${KUUL[q.getUTCMonth()]}`; };
-const hulk = (v, k) => v < 1 ? 'ei ole' : v < TAIM[k][3] ? 'vähe' : v < TAIM[k][4] ? 'keskmiselt' : 'palju', nyyd = () => D[linn].map(V => V[d]), suurim = V => V.indexOf(Math.max(...V));
+const hulk = (v, k) => v < 1 ? 'õhus ei ole' : v < TAIM[k][3] ? 'vähe' : v < TAIM[k][4] ? 'keskmiselt' : 'palju', nyyd = () => D[linn].map(V => V[d]), suurim = V => V.indexOf(Math.max(...V));
 function read() {
   const V = nyyd(), x = i => (i / (HOOAEG - 1) * 260).toFixed(1);
   return `<ul class="lained">${D[linn].map((Q, k) => { const mx = Math.max(...Q, 1), v = V[k]; return `<li><span><b>${TAIM[k][0]}</b>${v < 1 ? '' : `${nf(v)} tera, `}${hulk(v, k)}</span><svg viewBox="0 0 260 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30${Q.map((v, j) => `L${x(j)} ${(30 - Math.sqrt(v / mx) * 28).toFixed(1)}`).join('')}V30Z" fill="${TAIM[k][2]}"/><path class="nyyd" d="M${x(d)} 0V30" vector-effect="non-scaling-stroke"/></svg></li>`; }).join('')}</ul>`;
@@ -11,7 +11,7 @@ function read() {
 function naita() {
   const V = nyyd(), i = suurim(V), v = V[i], aasta = kuupaev(0).getUTCFullYear(); $('pealkiri').textContent = v < 1 ? d === TANA ? 'Täna õietolmu õhus ei ole' : `${sona(d)} õietolmu ${d > TANA && TANA >= 0 ? 'oodata ei ole' : 'õhus ei olnud'}` : d === TANA ? `Täna on kõige rohkem ${TAIM[i][1]} õietolmu` : d > TANA && TANA >= 0 ? `${sona(d)} tuleb kõige rohkem ${TAIM[i][1]} õietolmu` : `${sona(d)} oli kõige rohkem ${TAIM[i][1]} õietolmu`;
   $('alapealkiri').textContent = `${v < 1 ? '' : `${nf(v)} tera kuupmeetris õhus, ööpäeva keskmine. `}${linn}, ${aasta}. aasta.`;
-  sisuks(`${valik('l', Object.keys(D).map(k => [k, k]), linn, 'Linn')}<h2>Õietolm ${sona(d)}</h2>${read()}<p class="mut">Lained näitavad, millal on selle taime õietolmu kõige rohkem.</p>`); L?.nimi(`Lepp, kask, kõrrelised ja puju ${sona(d)}. ${TAIM.map((q, k) => `${q[0]}: ${hulk(V[k], k)}`).join(', ')}.`); L?.uuesti();
+  sisuks(`${valik('l', Object.keys(D).map(k => [k, k]), linn, 'Linn')}<h2>Õietolm ${sona(d)}</h2>${read()}<p class="mut">Laine näitab, millal on selle taime õietolmu õhus kõige rohkem.</p>`); L?.nimi(`Lepp, kask, kõrrelised ja puju ${sona(d)}. ${TAIM.map((q, k) => `${q[0]}: ${hulk(V[k], k)}`).join(', ')}.`); L?.uuesti();
 }
 /** Puu tüvi, oksad ja võra. `leh`: kui palju lehti on (0–1). */
 function puu(x, y, h, tyvi, oks, v, leh, tuul, kask) {

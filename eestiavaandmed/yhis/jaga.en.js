@@ -22,7 +22,7 @@
     synnipaev: () => /highest temperature/.test($('vastus')?.textContent) && document.body.dataset.valitud ? leia('#vastus .praegu b', /(.+)/, t => `On my birthday it was up to ${t} outside.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
     palgakodu: () => { const l = leia('#lause', /^(.+(?:aastapalgaga|pay buys).+)$/, t => t); return l && [l[0], $('vordlus')]; },
     vihmapiisk: () => { const v = puhas($('alapealkiri')?.textContent).match(/^(?:The sea is right here: )?[Aa]fter (.+?) the drop reaches (.+)\.$/); return v && [`My home’s raindrop reaches ${v[2]} after ${v[1]}.`, document.querySelector('#info .teekond')]; },
-    bussiga: () => { const v = puhas($('pealkiri')?.textContent).match(/In (\d+) minutes you get up to (.+) away/); return v && [`From my home, bus and train take you up to ${v[2]} away in ${v[1]} minutes.`, document.querySelector('#info .kohad')]; },
+    bussiga: () => { const v = puhas($('pealkiri')?.textContent).match(/In (\d+) minutes you can get up to (.+) away/); return v && [`From my home, bus and train take you up to ${v[2]} away in ${v[1]} minutes.`, document.querySelector('#info .kohad')]; },
     joulud: () => { const l = leia('#pealkiri', /Christmas was white (.+)/, t => `Where I live, Christmas was white ${t}.`); return l && [l[0], document.querySelector('#info .faktid')]; },
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Underground near my home: ${s[0]}` : s[0], s[1]]; },
     kodu: () => {
@@ -38,7 +38,7 @@
     const koht = h && h[0].split(',')[0].trim(); return koht && koht.length > 2 && r[0].includes(koht) ? null : r; // aadress ei tohi pildile jõuda
   }
   /** Link ilma kohata. Kuupäev (satelliidipilt, äikesepäev) jääb alles, sest see ei ütle inimese kohta midagi. */
-  const link = (kohaga, koik) => { const o = kohaga && oma(); if (NIMI.contains('palgakodu') && !koik) return LEHT + location.hash; /* leius on valla nimi nagunii sees */ if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
+  const link = (kohaga, koik) => { const o = kohaga && oma(); if (['palgakodu', 'riigikogu', 'saadik', 'fraktsioonid'].some(k => NIMI.contains(k)) && !koik) return LEHT + location.hash; /* leius on valla, saadiku või hääletuse nimi nagunii sees */ if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
   const pilt = s => new Promise((ok, ei) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ei; i.src = YHIS + s; });
   /** Pilt 1080 × 1350: öötaevas, leid suurelt, mets ja rebane, all küsimus lugejale. */
   async function joonista(tekst, koik) {

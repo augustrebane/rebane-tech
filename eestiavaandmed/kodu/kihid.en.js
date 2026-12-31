@@ -56,7 +56,7 @@ async function vanused(r) {
       const [mx, my] = LEST.xy(K.reduce((s, c) => s + c[0], 0) / K.length, K.reduce((s, c) => s + c[1], 0) / K.length), d = Math.hypot(mx - x, my - y), j = vanus(a); return d > R ? null : { kood: parseInt(p.ehr_gid), n: o.at(-1), a, j: j < 0 ? 7 : j, liik: liigiNimi(p.kaos_nimetus_peamine), k: +p.max_korruste_arv || 0, x: mx, y: my, d, g: f.geometry }; }).filter(Boolean);
   } catch (e) { console.warn(e); r.majad = null; } if (r === nyyd && jagu === 'maja') { joonista(); kaart(false); }
 }
-const majaTekst = (z, r) => { const h = r.hind?.korter?.v[z.j]; return `${z.n}: ${z.a}. ${z.liik}${z.k > 1 ? `, ${nf(z.k)} storeys` : ''}.${h ? ` In a building of this age a flat costs ${nf(h)} € per square metre here.` : ''} Source: building register.`; };
+const majaTekst = (z, r) => { const h = r.hind?.korter?.v[z.j]; return `${z.n}: ${z.a}. ${z.liik}${z.k > 1 ? `, ${nf(z.k)} storeys` : ''}.${h ? ` In a building of this age a flat costs €${nf(h)} per square metre here.` : ''} Source: building register.`; };
 /** Asumi keskpunkt ja korteri hind; ainult Tallinnas ja Tartus. */
 const asumid = () => P.map(([n, k, v]) => { const Q = []; let x = 0, y = 0; for (let i = 0; i < v.length; i += 2) Q.push([x += v[i], y += v[i + 1]]); let s = 0, cx = 0, cy = 0; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const q = Q[j][0] * Q[i][1] - Q[i][0] * Q[j][1]; s += q; cx += (Q[j][0] + Q[i][0]) * q; cy += (Q[j][1] + Q[i][1]) * q; } return { n, h: (D?.asum[k] || D?.kov[k])?.[1], Q, x: cx / 3 / s, y: cy / 3 / s }; }).filter(a => a.h);
 function majadKaardile(r) {
@@ -68,9 +68,9 @@ function majadKaardile(r) {
 const praeguVarv = p => { const j = p.a ? vanus(p.a) : -1; return p.a ? ajaVarv(j < 0 ? 7 : j) : '#8d94a8'; }, ehitusTekst = z => `${z.pool ? 'Under construction' : 'New building planned'}: ${z.n}. ${z.s}.${z.kinnitus ? ` ${z.kinnitus.t} ${kp(z.kinnitus.p)}.` : ''}${z.praegu ? ` ${suurelt(praeguTekst(z.praegu))}.` : ''}`, ehitusRida = z => esc(z.s) + (z.kinnitus ? `<br>${z.kinnitus.t} ${kp(z.kinnitus.p)}` : '') + (z.praegu ? `<br>${esc(suurelt(praeguTekst(z.praegu)))}` : '');
 /** Paneeli osa: mida siin praegu ehitatakse, mis tuleb ja mis sai just valmis. */
 function ehitusOsa(r) {
-  const E = r.ehitus, nupp = '<button type="button" class="nupp vaikne laius" data-jagu="tulevik">All building sites and plans</button>'; if (!E) return '<h2>What is being built here</h2><p class="mut">Checking the Building Register …</p>'; if (E.viga) return '<h2>What is being built here</h2><p class="mut">Building data is not responding right now.</p>' + nupp;
+  const E = r.ehitus, nupp = '<button type="button" class="nupp vaikne laius" data-jagu="tulevik">All building sites and plans</button>'; if (!E) return '<h2>What is being built here?</h2><p class="mut">Checking the building register …</p>'; if (E.viga) return '<h2>What is being built here?</h2><p class="mut">The building data could not be loaded right now.</p>' + nupp;
   const uued = (r.majad || []).filter(z => z.a >= AASTA_NYYD - 3).sort((p, q) => q.a - p.a || q.k - p.k || p.d - q.d).filter((z, i, L) => L.findIndex(q => q.n === z.n) === i), T = esilega([...E.pooleli.slice(0, 4), ...E.plaanis.slice(0, Math.max(2, 6 - Math.min(4, E.pooleli.length)))], [...E.pooleli, ...E.plaanis]), n = E.pooleli.length, p = E.plaanis.length;
-  return `<h2>What is being built here</h2><p>${n && p ? `Within 1 km: ${nf(n)} under construction, ${nf(p)} planned.` : n ? `Within 1 km: ${nf(n)} under construction.` : p ? `Within 1 km: ${nf(p)} planned.` : 'The register shows no new buildings coming within 1 km.'}${E.veel ? ' Looking for more …' : ''}</p>`
+  return `<h2>What is being built here?</h2><p>${n && p ? `Within 1 km: ${nf(n)} under construction, ${nf(p)} planned.` : n ? `Within 1 km: ${nf(n)} under construction.` : p ? `Within 1 km: ${nf(p)} planned.` : 'The register shows no new buildings coming within 1 km.'}${E.veel ? ' Looking for more …' : ''}</p>`
     + (T.length ? `<ul class="kohad">${T.map(z => kirje(z, ehitusRida(z), z.pool ? '<strong class="pool">Under construction</strong>' : '<strong class="plaan">Planned</strong>')).join('')}</ul>` : '') + (E.men.length ? loend('Plans in progress', E.men, 3, '', z => kirje(z, esc(z.s))) : '') + (uued.length ? loend('Recently completed', uued, 3, '', z => kirje(z, esc(z.liik), `<strong>${z.a}</strong>`)) : '') + nupp;
 }
 /** Kaardikihid, mis lisatakse üks kord kaardi avamisel. */
@@ -105,8 +105,8 @@ async function lahemalt(z) {
     if (h) { const algus = h.algus || p.algus, R = read([['Name', !LIIGINIMI.test(h.nimi) && !/^(Eramu|Suvila)/.test(h.n) && h.nimi],
       ...(z.G ? [['Permit requested', p.taotlus && kp(p.taotlus)], ['Building permit', on(p.luba) || (p.taotlus && !z.pool && 'not in the register yet')], ['Building notice', !p.luba && !p.taotlus && p.teatis && kp(p.teatis)], [algus > new Date().toISOString().slice(0, 10) ? 'Work starts' : 'Work started', algus ? kp(algus) : p.luba && 'no notice in the register'], ['Occupancy permit', on(p.kasutus) || (p.kasutada && 'requested ' + kp(p.kasutada))]] : [['Size', h.m2 && nf(h.m2) + ' m²']]),
       ['Flats', h.korterid > 1 && nf(h.korterid)], ['Height', h.h > 0 && nf(h.h, 1) + ' m'], ['Floors below ground', h.maaAll > 0 && nf(h.maaAll)], ['Structure', h.kandev], ['Outer wall', h.sein], ['Heating', h.kyte], ['Energy class', h.mark]]);
-      z.lugu = (R || '<p class="mut">The register says nothing more.</p>') + lingiks(ehrLink(z.kood), 'See the Building Register'); }
-    else z.lugu = '<p class="mut">The register is not responding right now.</p>' + lingiks(ehrLink(z.kood), 'See the Building Register');
+      z.lugu = (R || '<p class="mut">The register gives no other details.</p>') + lingiks(ehrLink(z.kood), 'See the building register'); }
+    else z.lugu = '<p class="mut">The register is not responding right now.</p>' + lingiks(ehrLink(z.kood), 'See the building register');
     if (h && P.status === 'fulfilled') z.valmis = true;
   } else {
     const K = await lingidKatki(), t = (z.e || '').replace(/\s+/g, ' ').trim(), pikk = t.length >= 254, u = z.u && !K.lehed.includes(new URL(z.u).host) && !K.viited.includes(z.u) ? z.u : '';

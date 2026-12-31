@@ -26,7 +26,7 @@ const kaadris = new Set(); let kaader = 0, vigu = 0;
 function paan(z, x, y) {
   const k = `${z}/${x}/${y}`; let p = paanid.get(k); kaadris.add(k); if (p) { p.kaader = kaader; return p; }
   p = { tex: null, kaader }; paanid.set(k, p); ootel++; $('tasemed').classList.add('laeb');
-  pilt(`https://tiles.mapterhorn.com/${k}.webp`).then(b => { p.pilt = b; m.triggerRepaint(); }, () => { setTimeout(() => paanid.delete(k), 15000); if (++vigu === 4) teade('Kõrguste kaart praegu ei vasta. Proovi varsti uuesti.'); }).finally(() => { if (!--ootel) $('tasemed').classList.remove('laeb'); });
+  pilt(`https://tiles.mapterhorn.com/${k}.webp`).then(b => { p.pilt = b; m.triggerRepaint(); }, () => { setTimeout(() => paanid.delete(k), 15000); if (++vigu === 4) teade('Kõrguste kaarti ei saa praegu laadida. Proovi varsti uuesti.'); }).finally(() => { if (!--ootel) $('tasemed').classList.remove('laeb'); });
   if (paanid.size > 150) for (const [i, q] of paanid) if (q.kaader < kaader - 60 && (q.tex || q.pilt) && +i.split('/')[0] > 6) { if (q.tex) gl.deleteTexture(q.tex); paanid.delete(i); if (paanid.size <= 110) break; }
   return p;
 }
@@ -140,7 +140,7 @@ async function jaamKaardile() {
   $('linnad').innerHTML = LINNAD.map(([n, , , k], i) => `<button type="button" data-i="${i}"><b>${n}</b><span>${k} m</span></button>`).join(''); $('vaated').innerHTML = valik('v', [['moot', 'Mõõdetud meri'], ['keera', 'Keera merd']], 'moot', 'Vaade'); $('naited').innerHTML = LOOD.map((k, i) => `<button type="button" data-i="${i}">${k[0]}</button>`).join('');
   $('naited').onclick = e => { const k = LOOD[e.target.dataset.i]; if (!k) return; siin = null; nool?.remove(); nool = null; kirjuta(''); lugu = k[5]; mote = ''; const [x, y] = LEST.xy(k[1], k[2]); all(k[4]); document.querySelector('.sisu').scrollTop = 0; if (m) lenda(m, x, y, k[3]); mine(k[4]).then(kohal0); };
   $('linnad').onclick = e => { const k = LINNAD[e.target.closest('[data-i]')?.dataset.i]; if (!k) return; lugu = mote = ''; const [x, y] = LEST.xy(k[1], k[2]); all(k[3] + 1); if (m) lenda(m, x, y, 11.5); mine(k[3] + 1).then(kohal0); };
-  const s = $('liugur'); s.addEventListener('input', () => { cancelAnimationFrame(kaib); lugu = mote = ''; const p = +s.value; sea(Math.abs(p) < .04 ? 0 : tase(p), { liug: false }); }); s.addEventListener('change', hash);
+  const s = $('liugur'), pysi = hoiaPaigal($('tasemed')); s.addEventListener('input', () => { cancelAnimationFrame(kaib); lugu = mote = ''; const p = +s.value; sea(Math.abs(p) < .04 ? 0 : tase(p), { liug: false }); pysi(); }); s.addEventListener('change', hash);
   s.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key]; if (!d) return; e.preventDefault(); cancelAnimationFrame(kaib); lugu = mote = ''; sea(Math.round(L) + d); hash(); });
   for (const b of $('tasemed').lastElementChild.children) b.style.left = `calc(16px + (100% - 32px) * ${((asend(+b.dataset.t) + 1) / 2).toFixed(4)})`;
   $('tasemed').lastElementChild.onclick = e => { const t = e.target.dataset.t; if (t === undefined) return; lugu = mote = ''; mine(+t).then(hash); };

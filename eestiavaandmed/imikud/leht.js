@@ -4,7 +4,7 @@ function naita() {
   const q = T[aasta], teine = aasta === A1 ? A0 : A1; $('pealkiri').textContent = q ? `${aasta}. aastal sai tuhandest lapsest aastaseks ${aastaseks(aasta)}` : `${aasta}. aasta kohta andmeid ei ole`; $('alapealkiri').textContent = `${q ? `Eesti elanikele sündis sel aastal ${nf(q[2])} last ja ${nf(q[1])} last suri enne esimest sünnipäeva. ` : ''}${teine}. aastal sai tuhandest aastaseks ${aastaseks(teine)}.`;
   const V = Array.from({ length: A1 - A0 + 1 }, (_, i) => T[A0 + i]?.[0] ?? null), laps = v => `${komaga(v)} last tuhandest`;
   sisuks(`<h2>Mitu last suri enne esimest sünnipäeva?</h2><div id="graafik"></div>${faktid([1924, 1950, 1975, 2000, A1].map(y => [`${y}. aastal`, laps(T[y][0])]))}<h2>Miks sureb nüüd vähem lapsi?</h2><p>Põhjuseid on mitu: puhas vesi, parem toit, parem elatustase ja arstiabi, sealhulgas vaktsiinid. See statistika ei ütle, kui palju iga põhjus aitas.</p>`);
-  aastagraaf($('graafik'), { algus: A0, V, esile: aasta, nimi: 'Enne esimest sünnipäeva surnud lapsed tuhande sünni kohta aastate kaupa', loe: laps, vali: a => riba.sea(a) }); L?.nimi(q ? `Tuhat last. ${aasta}. aastal sai aastaseks ${aastaseks(aasta)}, ${1000 - aastaseks(aasta)} kohta on tühjad.` : `${aasta}. aasta kohta andmeid ei ole`); L?.uuesti();
+  aastagraaf($('graafik'), { algus: A0, V, esile: aasta, nimi: 'Enne esimest sünnipäeva surnud lapsed tuhande sünni kohta aastate kaupa', loe: laps, vali: a => riba.sea(a) }); L?.nimi(q ? `Tuhat last. ${aasta}. aastal sai aastaseks ${aastaseks(aasta)}, tühje kohti on ${1000 - aastaseks(aasta)}.` : `${aasta}. aasta kohta andmeid ei ole`); L?.uuesti();
 }
 const JRK = segamini(1000), seis = {}; let pildid, suur;
 /** Magav beebi teki sees, ruudus küljega `s`. */

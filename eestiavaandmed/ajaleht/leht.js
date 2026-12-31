@@ -32,7 +32,7 @@ async function naita() {
   sea(); if (document.body.classList.contains('otsib')) otsingKinni(); const nr = ++jrk, d = valitud(), g = uus(d); history.replaceState(null, '', `#${d.join('-')}`);
   const taisi = tana.getFullYear() - g[0] - (tana.getMonth() + 1 < g[1] || tana.getMonth() + 1 === g[1] && tana.getDate() < g[2] ? 1 : 0), tapselt = tana.getMonth() + 1 === g[1] && tana.getDate() === g[2];
   document.querySelectorAll('#valik .nool').forEach(b => { b.disabled = false; });
-  $('vastus').innerHTML = `${puudu ? `<p><b>${puudu}. aasta lehti siin ei ole. Näitame sama päeva ${d[0]}. aastal.</b></p>` : ''}<p>${NADAL[g[3]]}. ${tapselt ? `Sellest on täpselt ${aastat(taisi)}.` : `Sellest on üle ${taisi} aasta.`}${vanaAeg(d) ? ` Siis kehtis vana kalender, praeguse järgi oli see ${kpv(g)}.` : ''}</p>`;
+  $('vastus').innerHTML = `${puudu ? `<p><b>${puudu}. aasta lehti siin ei ole. Näitame sama päeva lehti ${d[0]}. aastast.</b></p>` : ''}<p>${NADAL[g[3]]}. ${tapselt ? `Sellest on täpselt ${aastat(taisi)}.` : `Sellest on üle ${taisi} aasta.`}${vanaAeg(d) ? ` Siis kehtis vana kalender, praeguse järgi oli see ${kpv(g)}.` : ''}</p>`;
   puudu = 0; $('ainult').innerHTML = ainult === null ? '' : `<button type="button" class="ainult">Ainult ${esc(LEHED[ainult][0])}<i aria-hidden="true">✕</i><span class="peidus">Näita kõiki lehti</span></button>`;
   lahedalHiljem(); const lubadus = Promise.all([aasta(d[0]), LEHED.length || meelde(lahti, 'loend', 'lehed.json').then(L => { LEHED = L; })]);
   meelde(kuuFail, g[1], `${g[1]}.json`).then(S => { if (nr === jrk) juhtus(S[g[2]] || [], g[0]); }, () => { if (nr === jrk) $('juhtus').innerHTML = '<p>Sündmusi ei saanud praegu laadida. Proovi varsti uuesti.</p>'; });
@@ -49,7 +49,7 @@ function juhtus(P, a) {
   const sel = P.filter(s => s[0] === a), ule = P.filter(s => s[0] !== a), ring = X => X.sort((x, y) => Math.abs(x[0] - a) - Math.abs(y[0] - a)), read = X => `<ul class="aastad" lang="et">${X.sort((x, y) => x[0] - y[0]).map(([y, x]) => `<li><b>${y}</b><span>${esc(x)}</span></li>`).join('')}</ul>`, E = ring(ule.filter(s => s[2])), M = ring(ule.filter(s => !s[2]));
   if (!P.length) { $('juhtus').innerHTML = ''; return; }
   const osa = X => read(X.slice(0, 6)) + (X.length > 6 ? `<details class="veel"><summary>Näita veel (${X.length - 6})</summary>${read(X.slice(6))}</details>` : '');
-  $('juhtus').innerHTML = `${sel.length ? `<h2>Mis sel päeval juhtus</h2>${read(sel)}` : ''}<h2>Samal kuupäeval teistel aastatel</h2><div class="kaks">${E.length ? `<div><h3>Eestis</h3>${osa(E)}</div>` : ''}${M.length ? `<div><h3>Mujal maailmas</h3>${osa(M)}</div>` : ''}</div>`;
+  $('juhtus').innerHTML = `${sel.length ? `<h2>Mis sel päeval juhtus?</h2>${read(sel)}` : ''}<h2>Samal kuupäeval teistel aastatel</h2><div class="kaks">${E.length ? `<div><h3>Eestis</h3>${osa(E)}</div>` : ''}${M.length ? `<div><h3>Mujal maailmas</h3>${osa(M)}</div>` : ''}</div>`;
 }
 const vali = ([a, k, p]) => { $('aasta').value = a; $('kuu').value = k; sea(); $('paev').value = p; return naita(); };
 
@@ -59,7 +59,7 @@ async function otsi(q) {
   if ((m = q.trim().match(/^(\d{1,2})[.\/\s-]+(\d{1,2})[.\/\s-]+(\d{4})\.?$/))) d = [+m[3], +m[2], +m[1]]; else if ((m = n.match(/^(\d{1,2})\s*([a-z]{3,})\s*(\d{4})$/))) d = [+m[3], kuu(m[2]), +m[1]]; else if ((m = n.match(/^([a-z]{3,})\s*(\d{4})$/)) && kuu(m[1])) d = [+m[2], kuu(m[1]), 1]; else if ((m = n.match(/^(\d{4})( a.*)?$/))) d = [+m[1], loe('kuu'), loe('paev')];
   if (d) {
     d[2] = Math.min(d[2], d[1] >= 1 && d[1] <= 12 ? paevi(d[1], d[0]) : 0); if (d[2] < 1) return Object.assign([], { teade: 'Sellist kuupäeva ei ole.' });
-    if (d[0] < VANIM || d[0] > UUSIM) { const e = [d[0] < VANIM ? VANIM : SADA(), d[1], d[2]]; return [{ t: kpv(e), pikk: `${d[0]}. aasta lehti siin ei ole, on ${VANIM}–${UUSIM}. Vaata sama päeva sellel aastal.`, d: e, puudu: d[0] }]; } return [{ t: kpv(d), pikk: 'Näita selle päeva lehti', d }];
+    if (d[0] < VANIM || d[0] > UUSIM) { const e = [d[0] < VANIM ? VANIM : SADA(), d[1], d[2]]; return [{ t: kpv(e), pikk: `${d[0]}. aasta lehti siin ei ole, kõige varasemad on aastast ${VANIM} ja hilisemad aastast ${UUSIM}. Vaata sama päeva sel aastal.`, d: e, puudu: d[0] }]; } return [{ t: kpv(d), pikk: 'Näita selle päeva lehti', d }];
   }
   if (!LEHED.length) LEHED = await hangi('lehed.json'); const R = LEHED.map((l, i) => ({ t: l[0], pikk: [l[1], l[2] === l[3] ? l[2] : `${l[2]}–${l[3]}`].filter(Boolean).join(', '), i, k: lame(l[0]).indexOf(n) })).filter(x => x.k >= 0).sort((a, b) => (a.k > 0) - (b.k > 0) || a.i - b.i).slice(0, 6);
   if ((q.match(/\p{L}/gu) || []).length > 2) { const x = { t: q.trim(), pikk: 'Otsi seda ajalehtede tekstist', q: q.trim() }; R[0] && lame(R[0].t) === n ? R.splice(1, 0, x) : R.unshift(x); }

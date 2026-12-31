@@ -1,14 +1,15 @@
 """Riigi ja digi lehtede andmed. uuenda.py kutsub kord nädalas funktsiooni `koik`; iga lehe kohta on oma funktsioon.
 
 Allikad: Valimiste infosüsteemi avaandmed (opendata.valimised.ee), Riigi valimisteenistuse e-hääletamise statistika (valimised.ee), Riigi Teataja, Rahvaalgatus.ee, Riigikogu avaandmed (api.riigikogu.ee),
-Statistikaamet, Riigi Infosüsteemi Amet, e-residentsuse programm (e-resident.gov.ee), Ookla avaandmed.
-Failidesse lähevad ainult koondarvud ja ametlikud nimetused: kandidaatide, Riigikogu liikmete ega algatajate nimesid siin ei ole.
+Statistikaamet, Riigi Infosüsteemi Amet, e-residentsuse programm (e-resident.gov.ee), X-tee faktileht (x-tee.ee), Ookla avaandmed.
+Failidesse lähevad ainult koondarvud ja ametlikud nimetused: kandidaatide ega algatajate nimesid siin ei ole. Ainus erand on riigikogu.json, kus on Riigikogu liikmete avalikud hääled nimeliselt.
 Kui allikas ei vasta või tulemus on liiga väike, tuleb viga ja vana fail jääb alles.
 """
 import calendar, collections, datetime, html, json, math, os, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
 from raha import vana
+from rkapi import rk
 from tervishoid import TANA, kirjuta, kysi
 from toimib import STAT, stat
 
@@ -455,7 +456,7 @@ def pealkiri(s):
     s = re.sub(r'[А-яЁё][^A-Za-z]*$', '', re.sub(r'\s+', ' ', s)).strip().lstrip('"“”„').strip(); s = re.sub('“?STOPP”', 'STOPP', s).rstrip('.*,!“”" ')
     if sum(q.isupper() for q in s) > .5 * sum(q.isalpha() for q in s):
         s = s.lower(); s = s[:1].upper() + s[1:]; s = re.sub(r'\bbalti(cu)?\b', lambda m: 'Balti' + (m[1] or ''), re.sub(r'\btaevaskoja', 'Taevaskoja', re.sub(r'[\w-]+', lambda m: NIMED.get(m[0], m[0]), s)))
-    s = re.sub(r'„([^“”„]*)[“”]', r'‚\1‘', re.sub(r'“([^“”„]*)“', r'„\1”', s).replace('Ei" ', 'Ei ').replace(' - ', ' – ').replace('"', '')); s = re.sub('[„“”](?=$)', '', s)
+    s = re.sub(r'„([^“”„]*)[“”]', r'‚\1‘', re.sub(r'“([^“”„]*)“', r'„\1“', s).replace('Ei" ', 'Ei ').replace(' - ', ' – ').replace('"', '')); s = re.sub('[„“”](?=$)', '', s)
     return s if len(s) < 110 else s[:104].rsplit(' ', 1)[0] + ' …'
 
 
@@ -472,21 +473,58 @@ def rahvaalgatus(kaust):
     print(f'rahvaalgatus: üle vaatamata {uusi}'); kirjuta(kaust, 'rahvaalgatus', dict(kuni=TANA.isoformat(), vahem=vahem, read=R), 220)
 
 
+# Fraktsioonide lühikesed nimed lehel; tundmatu fraktsioon jääb ametliku nimega
+FRAKTSIOONID = {'Eesti 200 fraktsioon': 'Eesti 200', 'Eesti Keskerakonna fraktsioon': 'Keskerakond', 'Eesti Konservatiivse Rahvaerakonna fraktsioon': 'EKRE', 'Eesti Reformierakonna fraktsioon': 'Reformierakond', 'Isamaa fraktsioon': 'Isamaa',
+                'Sotsiaaldemokraatliku Erakonna fraktsioon': 'Sotsiaaldemokraadid', 'Fraktsiooni mittekuuluvad Riigikogu liikmed': 'Fraktsioonita'}
+HAAL = ['POOLT', 'VASTU', 'ERAPOOLETU', 'EI_HAALETANUD', 'PUUDUB']
+
+
+def saadikute_haaled(kaust, R, tunnused):
+    """Kes kuidas hääletas: dict(fraktsioonid=[[ametlik nimi, nimi lehel, ametlik nimi inglise keeles]], saadikud=[[nimi, [[mitmendast hääletusest alates, fraktsiooni number]], häälte rida]]).
+
+    Häälte reas on iga hääletuse kohta üks märk samas järjekorras kui `R`: 0–4 nagu HAAL, tühik või rea lõpp = ei olnud siis Riigikogu liige.
+    Küsib ainult hääletusi, mida kausta ega repo failis veel ei ole. Pooleli jäänud töö on failis riigikogu-pooleli.json ja järgmine kord jätkab sealt; kui kõik on käes, see fail kustub."""
+    pooleli = os.path.join(kaust, 'riigikogu-pooleli.json'); piir = time.time() + 240; sama = lambda d: next((i for i, (a, b) in enumerate(zip(d['read'], R)) if [a[0], a[1], a[3]] != [b[0], b[1], b[3]]), min(len(d['read']), len(R)))
+    alus = max((d for d in (vana(kaust, 'riigikogu'), vana(kaust, 'riigikogu-pooleli'), vana(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed/andmed'), 'riigikogu')) if d.get('saadikud')), key=sama, default=None); n = sama(alus) if alus else 0; F = alus['fraktsioonid'] if n else []
+    S = {nimi: [[q for q in fr if q[0] < n], rida[:n]] for nimi, fr, rida in alus['saadikud']} if n else {}; S = {k: v for k, v in S.items() if v[1].strip()}; print(f'riigikogu: hääled olemas {n}, puudu {len(R) - n}', flush=True)
+    seis = lambda i: dict(read=[q[:4] for q in R[:i]], fraktsioonid=F, saadikud=[[k, fr, rida.rstrip()] for k, (fr, rida) in S.items()])
+    def salvesta(i):
+        with open(pooleli + '.uus', 'w', encoding='utf-8') as f: json.dump(seis(i), f, ensure_ascii=False, separators=(',', ':'))
+        os.replace(pooleli + '.uus', pooleli)
+    i = n
+    try:
+        for i in range(n, len(R)):
+            if time.time() > piir: raise RuntimeError(f'riigikogu: hääli on {i} hääletusest {len(R)}, järgmine kord jätkab')
+            kysin = lambda keel: rk(f'votings/{tunnused[i]}', lang=keel)['voters']; V = kysin('et')
+            H = {re.sub(r'\s+', ' ', v['fullName']).strip(): (re.sub(r'\s+', ' ', v['faction']['name']).strip(), HAAL.index(v['decision']['code'])) for v in V}; loetud = collections.Counter(h for _, h in H.values())
+            if len(V) != 101 or len(H) != 101 or [loetud[k] for k in range(5)] != R[i][3]: raise RuntimeError(f'riigikogu {R[i][0]}: nimelised hääled ei klapi koguarvudega')
+            if uued := {f for f, _ in H.values()} - {f[0] for f in F}:
+                inglise = {v['faction']['uuid']: v['faction']['name'].strip() for v in kysin('en')}; F += [[f, FRAKTSIOONID.get(f, f), next(inglise[v['faction']['uuid']] for v in V if v['faction']['name'].strip() == f)] for f in sorted(uued)]
+            for nimi, (f, h) in H.items():
+                q = S.setdefault(nimi, [[], '']); q[1] = q[1].ljust(i) + str(h); f = next(k for k, x in enumerate(F) if x[0] == f)
+                if not q[0] or q[0][-1][1] != f: q[0].append([i, f])
+            if i % 10 == 9: salvesta(i + 1)
+    except Exception:
+        if i > n: salvesta(i)
+        raise
+    if os.path.exists(pooleli): os.remove(pooleli)
+    d = seis(len(R)); d.pop('read'); print('riigikogu: saadikuid', len(S), 'fraktsiooni vahetanud', sum(len(v[0]) > 1 for v in S.values())); return d
+
+
 def riigikogu(kaust):
-    """Read: [kuupäev, eelnõu nimi, nimi inglise keeles, [poolt, vastu, erapooletu, kohal ei hääletanud, puudus], tulemuse põhjus 1–4]. Ainult koondarvud: ei nimesid ega fraktsioone.
+    """Read: [kuupäev, eelnõu nimi, nimi inglise keeles, [poolt, vastu, erapooletu, kohal ei hääletanud, puudus], tulemuse põhjus 1–4]; lisaks saadikute hääled (`saadikute_haaled`).
 
     Jooksva aasta avalikud lõpphääletused; aasta algul, kui neid on alla 50, eelmine aasta. Põhjus: 1 poolt oli rohkem kui vastu, 2 poolt oli vähemalt 51, 3 ei, sest vaja oli 51, 4 ei, sest poolt ei olnud rohkem.
     Ingliskeelseid nimesid allikas ei anna: need on failis käsitsi ja jäävad alles, uue eelnõu juures on tühi ja leht näitab eestikeelset nime."""
-    A = 'https://api.riigikogu.ee/api/'; enne = vana(kaust, 'riigikogu').get('read', []); inglise = {q[1]: q[2] for q in enne}; tuntud = {(q[0], q[1], tuple(q[3])): q[4] for q in enne}
+    enne = vana(kaust, 'riigikogu').get('read', []); inglise = {q[1]: q[2] for q in enne}; tuntud = {(q[0], q[1], tuple(q[3])): q[4] for q in enne}
     for aasta in (TANA.year, TANA.year - 1):
         L = []
         for k in range(1, 13):
             if datetime.date(aasta, k, 1) > TANA: break
-            for s in json.loads(kysi(f'{A}votings?startDate={aasta}-{k:02d}-01&endDate={aasta}-{k:02d}-{calendar.monthrange(aasta, k)[1]}&lang=et', katseid=5)) or []:
+            for s in rk('votings', startDate=f'{aasta}-{k:02d}-01', endDate=f'{aasta}-{k:02d}-{calendar.monthrange(aasta, k)[1]}', lang='et') or []:
                 L += [v for v in s['votings'] if v['description'] == 'Lõpphääletus' and v['type']['code'] == 'AVALIK']
-            time.sleep(1)
         if len(L) >= 50: break
-    R, umbusaldusi = [], 0
+    R, tunnused, umbusaldusi = [], [], 0
     for v in sorted(L, key=lambda v: v['startDateTime']):
         e = v.get('relatedDraft') or {}; paev = v['startDateTime'][:10]
         if not e.get('uuid'): umbusaldusi += 1; continue      # umbusaldushääletusel eelnõu ei ole
@@ -496,11 +534,11 @@ def riigikogu(kaust):
         if sum(s) != 101 or min(s) < 0: raise RuntimeError(f'riigikogu {paev}: saadikuid kokku {sum(s)}')
         pohjus = tuntud.get((paev, t, tuple(s)))
         if not pohjus:
-            d = json.loads(kysi(f"{A}volumes/drafts/{e['uuid']}?lang=et", katseid=6)); time.sleep(1); vastu = {'VASTU_VOETUD': 1, 'TAGASI_LYKATUD': 0}.get(d.get('activeDraftStage'))
+            d = rk(f"volumes/drafts/{e['uuid']}", lang='et'); vastu = {'VASTU_VOETUD': 1, 'TAGASI_LYKATUD': 0}.get(d.get('activeDraftStage'))
             if vastu is None or vastu and s[0] <= s[1] or not vastu and s[0] >= 51: raise RuntimeError(f'riigikogu {paev}: tulemus ei klapi häältega')
             pohjus = (2 if s[0] >= 51 else 1) if vastu else 3 if s[0] > s[1] else 4
-        R.append([paev, t, inglise.get(t, ''), s, pohjus])
-    print('riigikogu: ingliskeelse nimeta', sum(not q[2] for q in R)); kirjuta(kaust, 'riigikogu', dict(kuni=R[-1][0], algus=R[0][0], umbusaldusi=umbusaldusi, read=R), 50)
+        R.append([paev, t, inglise.get(t, ''), s, pohjus]); tunnused.append(v['uuid'])
+    print('riigikogu: ingliskeelse nimeta', sum(not q[2] for q in R)); kirjuta(kaust, 'riigikogu', dict(kuni=R[-1][0], algus=R[0][0], umbusaldusi=umbusaldusi, read=R, **saadikute_haaled(kaust, R, tunnused)), 50)
 
 
 # Kulud (RR302) rühmades, nagu lehel: lasteaed, kool, huviringid ja sport, kultuur, tee ja valgus, buss, eakad, toetused ja hoolekanne, valitsemine. Ülejäänu on lehel „Kõik muu“
@@ -579,10 +617,40 @@ def internet(kaust, toor):
     s = json.dumps(dict(seis=TANA.isoformat(), **T), ensure_ascii=False, separators=(',', ':')); open(os.path.join(kaust, 'internet.json'), 'w', encoding='utf-8').write(s + '\n'); print(f'internet: {len(s) // 1024} KB, andmed kuni {T["kuni"]}')
 
 
+XTEE = 'https://www.x-tee.ee/factsheets/EE/js/'
+# Asutused ja andmekogud, mis on olnud kuu viie suurima seas; nimed on lehel. Kohtutäiturid eraldi nimega ei ole: nad on koos
+XKES = {'EE/GOV/70009770': 'tehik', 'EE/GOV/70000310': 'rik', 'EE/GOV/70008747': 'ppa', 'EE/GOV/74002523': 'taitur', 'EE/GOV/70006317': 'ria', 'EE/GOV/70000349': 'emta', 'EE/GOV/74000085': 'tootukassa', 'EE/GOV/70003098': 'maa', 'EE/COM/14335034': 'medicum', 'EE/COM/10644425': 'medicum',
+        'EE/GOV/70009770/digilugu': 'tis', 'EE/GOV/74000091/kirst': 'kirst', 'EE/GOV/74000091/rets': 'rets', 'EE/GOV/70000310/paet': 'kohus', 'EE/GOV/70000310/arireg': 'ari', 'EE/GOV/70008440/rr': 'rr', 'EE/GOV/70000349/tor': 'tor', 'EE/GOV/70001490/liiklusregister': 'liiklus', 'EE/GOV/70000310/kr': 'kr', 'EE/GOV/70008747/pis': 'piir'}
+
+
+def xtee(kaust):
+    """X-tee päringud kuude kaupa: kuni 2019. aastani oli korraga kasutusel kaks versiooni, liidame need kokku nagu ameti enda leht. read: [aasta, päringuid, päevi, [päringuid tuhandetes iga kuu kohta, null kui kuu kohta andmeid ei ole või on need poolikud]];
+    kes: {aasta: [aasta viimane kuu andmetes, [[küsija, päringuid]], [[andmekogu, päringuid]], asutusi ja ettevõtteid, teenuseid]} alates 2020. aastast."""
+    A, B = (json.loads(kysi(XTEE + f))['stats'] for f in ('data.js', 'data_v6.json')); POOLIK = {(2005, 11), (2013, 8), (2013, 9), (2022, 6)}; R, KES, kuni, enne = [], {}, None, 0
+    for y in range(2003, TANA.year + 1):
+        K, n, paevi = [], 0, 0
+        for k in range(1, 13):
+            v = sum((d.get(str(y), {}).get('months', {}).get(str(k)) or {}).get('query_count', 0) for d in (A, B))
+            if (y, k) >= (TANA.year, TANA.month) or (y, k) in POOLIK or not v: K.append(None); continue
+            if v < .3 * enne and y > 2003: raise RuntimeError(f'xtee: {y}-{k:02d} on imelikult väike ({v})')
+            enne = v if y > 2003 else 0; K.append(round(v / 1000)); n += v; paevi += calendar.monthrange(y, k)[1]; kuni = (y, k)
+        if not n: continue
+        R.append([y, n, paevi, K])
+        if y >= 2020:
+            k = max(int(k) for k, q in B[str(y)]['months'].items() if (y, int(k)) <= kuni and q.get('query_count')); q = B[str(y)]['months'][str(k)]; V = []
+            for t in ('consumers_top', 'producers_top'):
+                S = collections.Counter()
+                for p in q[t].values(): S['taitur' if 'kohtutäitur ' in p['name_est'] else XKES.get(p['code'], p['name_est'])] += p['query_count']
+                V.append([list(p) for p in S.most_common()])
+            KES[y] = [k, *V, q['member_count'], q['service_count']]
+    if len(R) < 20 or R[-1][1] / R[-1][2] < 5e6: raise RuntimeError('xtee: andmeid on liiga vähe')
+    kirjuta(kaust, 'xtee', dict(kuni=f'{kuni[0]}-{kuni[1]:02d}', kes=KES, read=R), 20)
+
+
 def koik(kaust):
     """Kõik lehed, mis ise uuenevad; ühe allika viga ei peata teisi."""
     vead = []
-    for f in (ehaal, seadused, rahvaalgatus, riigikogu, vallaraha, eresidendid):
+    for f in (ehaal, seadused, rahvaalgatus, riigikogu, vallaraha, eresidendid, xtee):
         try:
             f(kaust)
         except Exception as e:

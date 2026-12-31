@@ -1,10 +1,10 @@
 // Sünnitajate vanus aastate kaupa. Fail emad.json (tooriistad/avaandmed/tervishoid.py)
 let E, A0, A1, aasta, riba, L, LAINED, KORGE; const aastat = v => `${komaga(v)} aastat`;
 function naita() {
-  const { V, esmas, korduv, koik } = E[aasta - A0], e = E[0], R = [['kuni 19', V[0] + V[1] + V[2]], ['20–24', V[3]], ['25–29', V[4]], ['30–34', V[5]], ['35–39', V[6]], ['40 ja vanem', V[7] + V[8]]], mx = Math.max(...R.map(r => r[1]));
+  const { V, esmas, korduv, koik } = E[aasta - A0], e = E[0], R = [['kuni 19', V[0] + V[1] + V[2]], ['20–24', V[3]], ['25–29', V[4]], ['30–34', V[5]], ['35–39', V[6]], ['40 ja vanemad', V[7] + V[8]]], mx = Math.max(...R.map(r => r[1]));
   $('pealkiri').textContent = `Esimene laps saadi keskmiselt ${komaga(esmas)}-aastaselt`; $('alapealkiri').textContent = `Nii oli see ${aasta}. aastal.${aasta === A0 ? '' : ` ${A0}. aastal oli esmasünnitaja keskmiselt ${komaga(e.esmas)}-aastane.`}`;
-  sisuks(`<h2>Sünnitajaid vanuse järgi, ${aasta}</h2>${seisuread(R.map(([n, v]) => [v, n, nf(v), v === mx]))}<h2>Sünnitaja keskmine vanus, ${aasta}</h2>${faktid([['Esimene laps', aastat(esmas)], ['Teine või järgmine laps', aastat(korduv)], ['Kõik sünnitajad', aastat(koik)]])}<h2>Keskmine vanus esimese lapse sünnil</h2><div id="graafik"></div>`);
-  aastagraaf($('graafik'), { algus: A0, V: E.map(q => q.esmas), esile: aasta, nimi: 'Keskmine vanus esimese lapse sünnil', loe: aastat, vali: a => riba.sea(a) }); L?.nimi(`Lained aastatest ${A0}–${A1}: sünnitajate vanus. ${aasta}. aastal saadi esimene laps keskmiselt ${komaga(esmas)}-aastaselt.`); L?.uuesti();
+  sisuks(`<h2>Kui vanad olid sünnitajad? <small>Sünnitajate arv ${aasta}. aastal</small></h2>${seisuread(R.map(([n, v]) => [v, n, nf(v), v === mx]))}<h2>Sünnitaja keskmine vanus <small>${aasta}. aastal</small></h2>${faktid([['Esimene laps', aastat(esmas)], ['Teine või järgmine laps', aastat(korduv)], ['Kõik sünnitajad', aastat(koik)]])}<h2>Ema keskmine vanus esimese lapse sündides</h2><div id="graafik"></div>`);
+  aastagraaf($('graafik'), { algus: A0, V: E.map(q => q.esmas), esile: aasta, nimi: 'Ema keskmine vanus esimese lapse sündides', loe: aastat, vali: a => riba.sea(a) }); L?.nimi(`Lained aastatest ${A0}–${A1}: sünnitajate vanus. ${aasta}. aastal saadi esimene laps keskmiselt ${komaga(esmas)}-aastaselt.`); L?.uuesti();
 }
 /** Vanuserühmade arvudest sujuv kõver iga poole aasta kohta vanuses 12–50. */
 const PIIRID = [10, 15, 18, 20, 25, 30, 35, 40, 45, 50];

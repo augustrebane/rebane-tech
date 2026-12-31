@@ -12,7 +12,7 @@ function aastagraaf(el, { algus = 0, V, nimi, loe, samm = 1, sildid, esile = alg
   el.classList.add('aastagraaf'); el.replaceChildren(loeb, svg); naita(on); libista(svg, g => naita(g ? +g.dataset.i : on)); if (vali) svg.addEventListener('click', e => { const g = e.target.closest('g'); if (g) vali(algus + +g.dataset.i * samm); });
 }
 /** Vajutatavad read tulbaga: [väärtus, nimi, tekst, tunnus]. */
-const tulbaread = (L, voti, on) => { const mx = Math.max(...L.map(r => r[0])) || 1; return `<ul class="maakonnad jaamad tervisread">${L.map(([v, n, t, i]) => `<li><button type="button" data-${voti}="${i}"${on === undefined ? '' : ` aria-pressed="${on === i}"`}><span>${n}</span><i style="--p:${v / mx * 100}%"></i><b>${t}</b></button></li>`).join('')}</ul>`; };
+const tulbaread = (L, voti, on, mx = Math.max(...L.map(r => r[0])) || 1) => `<ul class="maakonnad jaamad tervisread">${L.map(([v, n, t, i]) => `<li><button type="button" data-${voti}="${i}"${on === undefined ? '' : ` aria-pressed="${on === i}"`}><span>${n}</span><i style="--p:${v / mx * 100}%"></i><b>${t}</b></button></li>`).join('')}</ul>`;
 /** Faktid ridadena: [nimi, väärtus]. */
 const faktid = L => `<ul class="faktid">${L.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`;
 /** Samad read tulbaga, aga ilma nuputa: [väärtus, nimi, tekst, kas esile tõsta]. */

@@ -4,7 +4,7 @@ let T, MK, MKA, A0, A1, aasta, riba, L; const NAIT = {}, KILO = 1.03, paevas = k
 function naita() {
   const n = Math.round(liitrit(aasta)), n0 = Math.round(liitrit(A0)), AASTAD = Object.keys(T).map(Number), praegu = aasta === A1;
   $('pealkiri').textContent = `One cow ${praegu ? 'gives' : 'gave'} ${n} litres of milk a day`; $('alapealkiri').textContent = `Each bottle is one litre. This is the Estonian average for ${aasta}.${aasta === A0 ? '' : ` In ${A0} it was ${n0} litres.`}`;
-  sisuks(`<h2>Litres a day from one cow</h2><div id="aastad"></div><h2>Dairy cows in Estonia</h2>${faktid([...new Set([A0, aasta])].map(a => [`End of ${a}`, T[a][1] ? nf(T[a][1] * 1000, 0) : 'no data']))}<h2>Counties in ${MKA}, litres a day from one cow</h2>${seisuread(MK.map(([k, v]) => [v, MAAKOND[k.replace(' maakond', '')] || k, nf(paevas(v), 0)]))}`);
+  sisuks(`<h2>How much milk has one cow given over the years? <small>Per day, Estonian average</small></h2><div id="aastad"></div><h2>How many dairy cows are there in Estonia?</h2>${faktid([...new Set([A0, aasta])].map(a => [`End of ${a}`, T[a][1] ? nf(T[a][1] * 1000, 0) : 'no data']))}<h2>Where do cows give the most milk? <small>Litres per cow per day in ${MKA}</small></h2>${seisuread(MK.map(([k, v]) => [v, MAAKOND[k.replace(' maakond', '')] || k, nf(paevas(v), 0)]))}`);
   aastagraaf($('aastad'), { algus: A0, V: AASTAD.map(liitrit), nimi: 'Litres a day from one cow, by year', loe: v => nf(v, 0) + ' litres', esile: aasta, vali: a => riba.sea(a) });
   L?.nimi(`A cow and milk bottles on a shelf, each bottle is one litre. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

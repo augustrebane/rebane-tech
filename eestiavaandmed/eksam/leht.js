@@ -7,7 +7,7 @@ function joonista() {
   if (!B.some(x => x.b === buroo)) buroo = [...B].sort((a, b) => b.n - a.n)[0].b;
   $('teed').innerHTML = B.map(x => { const p = x.ok / x.n * 78; return `<button type="button" data-b="${esc(x.b)}" aria-pressed="${x.b === buroo}"><em>${esc(burooNimi(x.b))}</em><span class="soit ${x.n < 20 ? 'vahe' : ''}"><s style="width:${p}%"></s>${p > 14 ? `<span style="position:absolute;left:${p}%;top:0">${car}</span>` : ''}<u style="left:${p}%">${pct(x.ok / x.n)} <small>${nf(x.n)}</small></u></span></button>`; }).join('');
   const koik = summa(x => x.b === buroo), me = summa(x => x.b === buroo && (!kool || x.k === kool)), f = me.n - me.ok;
-  $('vigadeh').textContent = burooNimi(buroo) + ': mille taha eksam jääb';
+  $('vigadeh').textContent = burooNimi(buroo) + ': miks eksamil läbi kukutakse?';
   const arv = (nimi, v) => `<div><dt>${nimi}</dt><dd><b>${v}</b></dd></div>`; $('kokkuv').innerHTML = arv('Läbi sai', pct(me.ok / me.n)) + arv('Eksameid', nf(me.n)) + (kool ? arv('Büroo keskmine', pct(koik.ok / koik.n)) : ''); $('vahe').hidden = me.n >= 20;
   const rida = (n, v, w, i) => `<div class="lahter"><p class="pea"><span>${esc(n)}</span><span>${v}</span></p><div class="riba"><s style="width:${w}%"></s>${i ? `<i style="left:${i}%"></i>` : ''}</div></div>`;
   $('vead').innerHTML = f ? Object.entries(me.v).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, n]) => rida(VEAD[k] || k, `<b>${pct(n / f)}</b>`, n / f * 100)).join('') + '<p class="mut">Protsent näitab, kui paljudel läbikukkunud eksamitel oli see põhjus kirjas. Ühel eksamil võib olla mitu põhjust.</p>' : '<p>Läbikukkunud eksameid siin ei ole.</p>';

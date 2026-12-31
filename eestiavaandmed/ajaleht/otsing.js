@@ -48,7 +48,7 @@ function joonistaLeiud() {
 <div class="leiud">${mitu.slice(0, leid.mitu).map(d => leiukaart(d)).join('')}</div>${mitu.length > leid.mitu ? `<button type="button" class="rohkem" data-o="rohkem">Näita veel</button>` : ''}${paar && !leid.koik && eraldi.length > D.length ? `<button type="button" class="rohkem" data-o="koik">Näita ka lehti, kus sõnad on eraldi (${pakk(eraldi.length)})</button>` : ''}${selgitus()}`;
   K.querySelectorAll('.leid').forEach(b => leiuvaht.observe(b));
 }
-const selgitus = () => '<p class="vaike">Otsime 28 128 ajalehenumbrist, enamasti aastatest 1880–1945. Teksti on lugenud masin ja ta on vanas kirjas ka eksinud, seega kõike otsing ei leia.</p>';
+const selgitus = () => '<p class="vaike">Otsime 28 128 ajalehenumbrist, enamasti aastatest 1880–1945. Teksti on lugenud masin, mis on vana kirjaga ka eksinud, seega otsing kõike ei leia.</p>';
 
 /** Lehekülje laius ja kõrgus kümnendikmillimeetrites: nendega saab Europeana antud kohad protsentideks. */
 const moodud = async (d, s) => { const M = (await salv(`m${d >> 9}`, () => hangi(`sonad/m/${d >> 9}.json`, 15000)))[d & 511], i = Math.max(0, s.match(/(\d+)$/)?.[1] - 1) * 2; if (!M[i]) throw Error('lehe mõõt'); return [M[i], M[i + 1]]; };

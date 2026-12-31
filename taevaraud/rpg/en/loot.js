@@ -515,6 +515,10 @@ const yksEse = (o, h, allikas, vahim) => {
 };
 /* Kangelase päris esimene suur kirst: vägev ese, mis sobib talle kohe ja on praegusest selgelt parem (tuntud, et arvud oleksid kohe näha) */
 const esmaleid = q => { const K = q.K, t = P2(Math.min(q.tase, num(K.tase) + 2), 1, L.T_MAX); let hea = null, parim = -9; for (let i = 0; i < 7; i++) { const e = L.tee({ h: 2, tase: t, klass: K.klass, kus: K, rnd: q.rnd, liik: L.valiLiik(q.rnd, K.klass, K), tundmatu: 0, neetud: false }), v = kohane(K, e); if (v > parim) { parim = v; hea = e; } } onn(K).n2 = 0; onn(K).np = 0; return hea; };
+/* Taseme leid (1.48): iga uue taseme järel annab esimene vastane kindlasti ühe vägeva eseme, mis sobib kangelasele ja läheb kõige kehvemasse pessa. onn.tl on tase, mille leid on juba käes; kes on tõusnud mitu taset korraga, saab ühe. Vana kangelane alustab oma praegusest tasemest. */
+L.tasemeleid = (K, rnd) => {
+  const S = onn(K), T = num(K.tase) || 1; if (!S.tl || S.tl > T) S.tl = T; if (S.tl >= T) return null; S.tl = T; let hea = null, parim = -9; for (let i = 0; i < 3; i++) { const e = L.tee({ h: 2, tase: P2(T, 1, L.T_MAX), klass: K.klass, kus: K, rnd, liik: L.valiLiik(rnd, K.klass, K), tundmatu: 0, neetud: false }), v = kohane(K, e); if (v > parim) { parim = v; hea = e; } } S.n2 = 0; if (parim > .015) S.np = 0; return hea;
+};
 const valiMark = (rnd, tase, K) => rnd.kaal(Object.keys(L.margid).map(id => [L.margid[id].w * (tase < 8 && (id === 'tuhja' || id === 'koidu') ? .3 : 1) * saareKaal(L.margid[id], K, id), id]).filter(q => q[0] > 0));
 L.valiMark = valiMark;
 const jookVaja = (K, l) => (K && K.joogid && num(K.joogid[l]) >= 5 ? .35 : K && K.joogid && num(K.joogid[l]) <= 1 ? 1.7 : 1);

@@ -2,8 +2,8 @@
 let R, KUNI, on = 0, L;
 const VARV = ['#ff7b72', '#ffd166', '#9df0c0', '#8ecbff', '#ff9a5c', '#ff8fb8', '#7fd7e0', '#c9a4ff', '#ffe2a0', '#8ea3e6', '#b9e08a', '#f3b4a0'], suur = s => (s[0].toUpperCase() + s.slice(1)).replace(/\+/g, ' + ');
 function naita() {
-  const [n, v, T] = R[on]; $('pealkiri').textContent = `${n}: ${nf(v)} päevaannust`; $('alapealkiri').textContent = `Nii palju kasutatakse neid ravimeid iga päev 1000 inimese kohta, ${KUNI}. aasta keskmine.`;
-  $('info').innerHTML = `<h2>Enim kasutatud toimeained</h2>${faktid(T.map(([a, b]) => [esc(suur(a)), `${komaga(b)} päevaannust`]))}<h2>Siin olevad rühmad</h2><p class="mut">Päevaannuseid 1000 inimese kohta päevas. Vajuta reale.</p>${tulbaread(R.map((r, i) => [r[1], r[0], nf(r[1]), i]), 'i', on)}`;
+  const [n, v, T] = R[on]; $('pealkiri').textContent = `${n}: ${nf(v)} päevaannust`; $('alapealkiri').textContent = `Nii palju kasutati neid ravimeid ${KUNI}. aastal keskmiselt päevas 1000 elaniku kohta.`;
+  $('info').innerHTML = `<h2>Enim kasutatud toimeained</h2>${faktid(T.map(([a, b]) => [esc(suur(a)), `${komaga(b)} päevaannust`]))}<h2>Vali ravimirühm <small>Päevaannuseid 1000 elaniku kohta päevas</small></h2>${tulbaread(R.map((r, i) => [r[1], r[0], nf(r[1]), i]), 'i', on)}`;
   L?.nimi(`Ravimikapp: ${R.map(r => `${r[0]} ${nf(r[1])}`).join(', ')}`); L?.uuesti();
 }
 function kohad() { const r = vaba(), w = Math.min(r.w, r.h * 1.25), h = Math.min(r.h, w * .86), x0 = r.x + (r.w - w) / 2, y0 = r.y + (r.h - h) / 2; return { x0, y0, w, h, L: R.map((q, i) => ({ q, i, x: x0 + w * (.05 + .9 * (i % 4 + .5) / 4), y: y0 + h * (.055 + .89 * ((i >> 2) + 1) / 3) - h * .022, cw: w * .9 / 4, ch: h * .89 / 3 })) }; }

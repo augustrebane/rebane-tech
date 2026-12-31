@@ -9,7 +9,7 @@ const eurod = r => LIIGID.map(q => q[4] < 0 ? R[r][1] - R[r][2].reduce((a, b) =>
 function naita() {
   const V = eurod(on), e = eurod(0), J = V.map((_, i) => i).sort((a, b) => (a === MUU) - (b === MUU) || V[b] - V[a]);
   $('pealkiri').textContent = `${on ? `${R[on][0]} spends` : 'Estonia’s municipalities spend'} ${nf(V[liik])} euros per resident a year on ${LIIGID[liik][2]}`; $('alapealkiri').textContent = `That is ${Math.round(V[liik] / R[on][1] * 100)} euros out of every hundred. ${on ? `The Estonian average is ${nf(e[liik])} euros. ` : ''}Total spending in ${D.kuni} was ${nf(R[on][1])} euros per resident.`;
-  sisuks(`${on ? tagasiNool('All of Estonia') : ''}<h2>${on ? R[on][0] : 'All of Estonia'}, euros per resident</h2>${tulbaread(J.map(i => [V[i], nimeks(i), nf(V[i]), i]), 'k', liik)}${on && R[on][0] === 'Jõhvi vald' ? '<p class="mut">The figures for Jõhvi and Toila are combined here.</p>' : ''}${siin ? `<h2 class="veel">More about this place</h2><div class="lingid">${siia(siin, ['kodu', 'bussiga', 'koolitee'])}</div>` : ''}`);
+  sisuks(`${on ? tagasiNool('All of Estonia') : ''}<h2>Where does the money go? <small>${on ? R[on][0] : 'All of Estonia'}, euros per resident in ${D.kuni}</small></h2>${tulbaread(J.map(i => [V[i], nimeks(i), nf(V[i]), i]), 'k', liik)}${on && R[on][0] === 'Jõhvi vald' ? '<p class="mut">The figures for Jõhvi and Toila are combined here.</p>' : ''}${siin ? `<h2 class="veel">More about this place</h2><div class="lingid">${siia(siin, ['kodu', 'bussiga', 'koolitee'])}</div>` : ''}`);
   L?.nimi(`A street at night; each house is one kind of spending and each lit window a set number of euros. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* Joonis */
@@ -37,7 +37,7 @@ function joonista(t) {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; try { [D] = await Promise.all([andmed('vallaraha'), laeVallad()]); } catch (e) { return viga($('info'), e); }
-  R = D.read; const N = new Map(R.map((q, i) => [q[0], i])); if (VALD.some(v => !N.has(v.n))) return viga($('info'), Error('vallad')); $('otsi').placeholder = 'Type an address or municipality';
+  R = D.read; const N = new Map(R.map((q, i) => [q[0], i])); if (VALD.some(v => !N.has(v.n))) return viga($('info'), Error('vallad')); $('otsi').placeholder = 'Municipality or address';
   L = lava(joonista, { kaart: false, klops: x => { const i = MAJAD.findIndex(([a, b]) => x >= a - 3 && x <= b + 3); if (i >= 0) { liik = i; naita(); } } }); L.osutab(true); $('info').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { liik = +b.dataset.k; naita(); } });
   vallavalik((i, k) => { on = i < 0 ? 0 : N.get(VALD[i].n); siin = k; naita(); });
 })();

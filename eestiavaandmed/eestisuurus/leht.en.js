@@ -7,7 +7,7 @@ function naita() {
   const [k, a] = R[i], q = a / EA, s = q >= 1 ? q : 1 / q, nimi = RIIGID[k], n = /^(Netherlands|United)/.test(nimi) ? `the ${nimi}` : nimi, N = n[0].toUpperCase() + n.slice(1), kui = s < 1.25 ? `${Math.round(s * 100 - 100)}% larger than` : `${korda(s)} times the size of`;
   $('pealkiri').textContent = q >= 1 ? `${N} is ${kui} Estonia` : `Estonia is ${kui} ${n}`;
   $('alapealkiri').textContent = 'Both are drawn at the same scale. Drag the orange Estonia wherever you like and pick another country with the slider.';
-  sisuks(`<h2>Estonia and ${n}</h2>${faktid([[`Area of ${n}`, `${nf(a)} km²`], ['Area of Estonia', `${nf(EA)} km²`], q >= 1 ? ['How many Estonias make up the same area', korda(q)] : [`How much of Estonia ${n} would cover`, `${Math.round(q * 100)}%`], ['Distance between Estonia’s farthest points', 'about 390 km']])}`);
+  sisuks(`<h2>How large are Estonia and ${n}?</h2>${faktid([[N, `${nf(a)} km²`], ['Estonia', `${nf(EA)} km²`], q >= 1 ? [`How many Estonias would cover ${n}`, korda(q)] : [`Share of Estonia that ${n} would cover`, `${Math.round(q * 100)}%`], ['Longest distance within Estonia', 'about 390 km']])}`);
   L.nimi(`${N} and Estonia at the same scale. ${$('pealkiri').textContent}.`); L.uuesti();
 }
 

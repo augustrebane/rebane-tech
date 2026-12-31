@@ -44,6 +44,10 @@ M.KAMBAD = {
 };
 /* Kui suured on kambad: esimesel alal on kangelasel ainult algvarustus, seal käivad koletised kahe-kolmekaupa (kehtib raskusel 0) */
 M.KAMBA_SUURUS = { rand: .5, laev: .65, talud: .68, kelder: .7, katkumagi: .7, krypt: .75, krypt2: .85, raba: .7, roosaar: .75, uppunud: .8, veski: .8, ussipesa: .65, mets: .85, hundikoobas: .85, hiis: .9, kabel: .85, juured: .85, park: .9, viinakook: .9, mois: .95, rauakoda: .8, kaevandus: .85, saht: .9, sulg: .85, haud: .85 };
+/* Kari (1.48): kambad on suuremad, aga iga vastane eraldi nõrgem. Kordaja k ütleb, mitu korda rohkem neid on; koletise kirjes on väli kari = k ja sim.js jagab selle järgi elu, kogemuse ja saagi (kokku tuleb alalt sama palju kogemust).
+   Hülgerannas õpitakse alles lööma, seal kari ei kasva. Bossi alal on see väiksem, et jõudu jääks bossile. Mandril kari ei kasva: sealsed vastased on juba üksi tugevad ja keskmine kütt jäi suurema karjaga Maakuninga juures kinni (30.12.2026: surmi 12, 1.21-ga 8, ilma 2). */
+M.KARI = { alad: { rand: 1, laev: 1.2, mets: 1.3 }, algus: 1.35, muu: 1.6, boss: 1.2, mere: 1.3, mander: 1, piir: 14, kampu: 1.3, vahe: .88 };
+M.kari = id => { const D = M.alad[id] || {}, q = M.KARI; return q.alad[id] || (M.saar(id) > 2 ? q.mander : M.saar(id) > 1 || D.talv ? q.mere : D.boss ? q.boss : D.peatykk <= 1 ? q.algus : q.muu); };
 /* Varuks nimega koletised, kui R.lugu.nimegaKoletised ei anna alale kedagi */
 M.NIMEGA = {
   laev: { nimi: 'Helmsman Hollow', t: 'uppunu', koht: 'kapten' }, kelder: { nimi: 'The Cellar Rat', t: 'rott', koht: 'tagakelder' }, roosaar: { nimi: 'Reed Leenu', t: 'nakk', koht: 'laulukivi' }, veski: { nimi: 'The Floury One', t: 'mudakoll', koht: 'luus' },
@@ -60,7 +64,7 @@ const ruudus = v => { const f = F(v), r = Math.round((v - f) * 100) / 100; retur
 A.olend = function (t, x, y, o) { const q = Object.assign({ t, x: ruudus(x), y: ruudus(y), grupp: 0, eliit: 0, nimi: '' }, o || {}); this.olendid.push(q); return q; };
 /* Üks kamp koha ümber. K = { x, y, r, meel, valve, n, liik } */
 A.kamp = function (K, liik, U, o) {
-  o = o || {}; const T = M.KAMBAD[liik] || { n: [3, 5], meel: ['seisab'] }, rnd = this.rnd, nn = K.n || T.n, L = [], SB = this.saabumine(), piir = o.esimene ? (this.o.raskus ? 6 : 4) : 9, algaja = !this.o.raskus && (this.id === 'rand' || this.id === 'laev'), suur = this.o.raskus ? 1 : (M.KAMBA_SUURUS[this.id] || 1) * (algaja ? Math.min(1, .55 + H(K.x - this.algus.x, K.y - this.algus.y) / 130) : 1), oma = algaja ? (M.LIIGID[this.id] || []).map(q => q[1]) : null; let n = rnd.t(nn[0], nn[1]); if (n > 1) n = Math.max(2, Math.round(n * suur)); if (o.lisa && !o.esimene) n += o.lisa; n = Math.min(n, piir);
+  o = o || {}; const T = M.KAMBAD[liik] || { n: [3, 5], meel: ['seisab'] }, rnd = this.rnd, nn = K.n || T.n, L = [], SB = this.saabumine(), hulk = o.esimene || !R.reeglid.hulgaKari ? 1 : R.reeglid.hulgaKari(this.o.hulk || 1), kari = o.esimene ? 1 : M.kari(this.id) * hulk, piir = o.esimene ? (this.o.raskus ? 6 : 4) : Math.min(M.KARI.piir, Math.round(9 * kari)), algaja = !this.o.raskus && (this.id === 'rand' || this.id === 'laev'), suur = kari * (this.o.raskus ? 1 : (M.KAMBA_SUURUS[this.id] || 1) * (algaja ? Math.min(1, .55 + H(K.x - this.algus.x, K.y - this.algus.y) / 130) : 1)), oma = algaja ? (M.LIIGID[this.id] || []).map(q => q[1]) : null; let n = rnd.t(nn[0], nn[1]); if (n > 1) n = Math.max(2, Math.round(n * suur)); if (o.lisa && !o.esimene) n += o.lisa; n = Math.min(n, piir);
   for (let k = 0; k < n; k++) L.push(liik); for (const q of T.kaasa || []) if ((!oma || oma.includes(q[0])) && rnd() < q[1]) { const m = Math.max(1, Math.round(rnd.t(q[2][0], q[2][1]) * suur)); for (let k = 0; k < m && L.length < piir; k++) L.push(q[0]); }
   const meel = K.meel ? (Array.isArray(K.meel) ? rnd.vali(K.meel) : K.meel) : rnd.vali(T.meel), g = ++this.grupp, R0 = K.r || 3, pandud = [], siht = K.valve || null; let rada = null;
   if (meel === 'rändab') { rada = this.ring(K.x, K.y, U); if (!rada) rada = [[K.x, K.y]]; }
@@ -71,9 +75,9 @@ A.kamp = function (K, liik, U, o) {
       x = K.x + Math.cos(a) * d; y = K.y + Math.sin(a) * d; ok = H(x - SB.x, y - SB.y) > 8.6 && H(x - this.algus.x, y - this.algus.y) > 7.6 && this.olendRuum(x, y, U, r);
     }
     if (!ok) return; const vaata = meel === 'sööb' ? suundKuhu(x, y, K.x, K.y) : meel === 'valvab' && siht ? suundKuhu(K.x, K.y, siht[0], siht[1]) : rnd.t(0, 7);
-    const e = this.olend(t, x, y, { grupp: g, suund: vaata, meel }); if (rada) e.rada = rada; pandud.push(e);
+    const e = this.olend(t, x, y, { grupp: g, suund: vaata, meel }); if (rada) e.rada = rada; if (kari > 1) e.kari = Math.round(kari * 1000) / 1000; if (hulk > 1) e.hulk = Math.round(hulk * 100) / 100; pandud.push(e);
   });
-  if (pandud.length && o.eliit) this.eliidiks(pandud[0], o.eliit);
+  if (pandud.length && o.eliit) { delete pandud[0].kari; delete pandud[0].hulk; this.eliidiks(pandud[0], o.eliit); }
   return pandud;
 };
 /* Eliidil on hüüdnimi (R.lugu.hyydnimi): „Mats Luukõht", „Tuhahammas" */
@@ -92,7 +96,7 @@ A.ring = function (x, y, U) { const P = []; for (let k = 0; k < 14 && P.length <
 /* Kõik kambad. o: { arv: [a, b], vahe, eliite: [a, b], ring, liigid, lisa }
    Alguse rahu: saabumiskoha lähedal ei ole kedagi, esimeses ringis (ring = kõnnimaa meetrites, väljas ka 22 m linnulennult) ootab ainult üks väike tavaline kamp; eliidid on kaugemal. */
 A.kambad = function (U, o) {
-  o = Object.assign({ arv: [9, 13], vahe: 9.5, eliite: [1, 3] }, o || {}); const rnd = this.rnd, L = o.liigid || M.LIIGID[this.id] || [[1, 'kodukaija']], siht = rnd.t(o.arv[0], o.arv[1]), valitud = [], vaike = o.arv[1] <= 5, sees = !!this.def.sees, SB = this.saabumine(), DK = this.kond(SB.x, SB.y), kd = q => DK[this.i(q.x, q.y)];
+  o = Object.assign({ arv: [9, 13], vahe: 9.5, eliite: [1, 3] }, o || {}); if (M.kari(this.id) > M.KARI.boss && o.arv[1] > 5) { o.arv = o.arv.map(n => Math.round(n * M.KARI.kampu)); o.vahe *= M.KARI.vahe; } const rnd = this.rnd, L = o.liigid || M.LIIGID[this.id] || [[1, 'kodukaija']], siht = rnd.t(o.arv[0], o.arv[1]), valitud = [], vaike = o.arv[1] <= 5, sees = !!this.def.sees, SB = this.saabumine(), DK = this.kond(SB.x, SB.y), kd = q => DK[this.i(q.x, q.y)];
   const ring = o.ring || (vaike ? 16 : sees ? 30 : 34), lahim = vaike ? [8.6, 11] : sees ? [10, 14] : [14, 16], muu = vaike ? 7.6 : sees ? 9.5 : 12, sisse = [this.algus].concat(this.valjad.filter(v => v.tulek).map(v => v.tulek)).filter(v => H(v.x - SB.x, v.y - SB.y) > 1); let ringis = 0;
   const esik = (x, y) => DK[this.i(x, y)] <= ring || (!sees && H(x - SB.x, y - SB.y) < 22);
   const sobib = (x, y, vahe) => { const k = DK[this.i(x, y)]; return H(x - SB.x, y - SB.y) > lahim[0] && k > lahim[1] && (!ringis || !esik(x, y)) && sisse.every(s => H(s.x - x, s.y - y) > muu) && valitud.every(q => H(q.x - x, q.y - y) > vahe); }, vota = q => { if (esik(q.x, q.y)) { ringis++; q = Object.assign({}, q, { esimene: 1 }); } valitud.push(q); };
@@ -210,7 +214,7 @@ A.andmed = function (o) {
   const D = this.def, r = this.o.raskus || 0, puhas = q => { const v = {}; for (const k in q) if (k[0] !== '_' && q[k] !== undefined) v[k] = q[k]; return v; };
   const ala = { id: this.id, nimi: D.nimi, seeme: this.o.seeme, w: this.w, h: this.h, tase: M.tase(this.id, r, this.o), sees: this.sees = D.sees ? 1 : 0, pinnad: this.pinnad, pind: this.pind, tokk: this.tokk, taga: this.taga, seinad: this.seinad, sein: this.sein, seinaH: (o && o.seinaH) || 2.6,
     asjad: this.asjad.map(puhas), obj: this.obj.map(puhas), olendid: this.olendid.map(puhas), npc: this.npc.map(puhas), valgused: this.valgused, algus: { x: this.algus.x, y: this.algus.y }, kohad: {}, valjad: this.valjad.map(puhas), paastikud: this.paastikud, ilm: M.ilm(this.id, this.o), muusika: (M.HELI[this.id] || {}).muusika || this.id, taustaheli: (M.HELI[this.id] || {}).taust || (D.sees ? 'koobas' : 'tuul'), teed: this.teed.map(t => ({ pea: t.pea, P: t.P.filter((q, k) => k % 4 === 0 || k === t.P.length - 1).map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]) })) };
-  if (this.majad) ala.majad = this.majad; if (this.jaljed) ala.jaljed = this.jaljed; if (this.ootel) ala.valjadOotel = this.ootel.map(puhas); if (this.ise) ala.ise = this.ise;
+  if (this.o.hulk > 1) ala.hulk = this.o.hulk; if (this.majad) ala.majad = this.majad; if (this.jaljed) ala.jaljed = this.jaljed; if (this.ootel) ala.valjadOotel = this.ootel.map(puhas); if (this.ise) ala.ise = this.ise;
   for (const k in this.kohad) ala.kohad[k] = puhas(this.kohad[k]); if (this.vead.length) ala.vead = this.vead; if (this.korrus) ala.korrus = this.korrus; if (o && o.uputus) ala.uputus = 1;
   const K = this.o.K, tk = K && K.edu && Array.isArray(K.edu.teekivid) && K.edu.teekivid.includes(this.id); if (tk) for (const b of ala.obj) if (b.p === 'teekivi') b.olek = 'sees';
   if (M.touseb(this.id) && D.boss) for (const q of ala.olendid) if (q.t === D.boss && !q.tase) q.tase = M.tasemed(this.o.K, this.id, r)[1];      // teisel saarel on bossi tase ala ülemine

@@ -173,3 +173,13 @@ function laadijaHind(hinnad, r, kw = kwOn(r)) {
 }
 // Jagamise nupp ja pilt (yhis/jaga.js), laadib pärast lehe enda koodi
 { const s = document.currentScript?.src; if (s) addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { src: s.replace(/alus(?=(\.en)?\.js)/, 'jaga') }))); }
+
+/* Kaks kuni viis valikunuppu ei jäta viimast nuppu üksi teise ritta: kui nupud ei mahu ritta ka kitsamalt, siis on need kahes veerus (paaritu arvu korral on esimene kogu laiuses). */
+{ const NUPUREAD = '.kiibid:not(.tihe, .read, .asjad)', laiused = new WeakMap(); let kaadris = false;
+  const read = g => new Set([...g.children].map(e => e.offsetTop)).size;
+  const sea = g => { const B = [...g.children]; g.classList.remove('kitsad', 'veerus'); if (B.length < 2 || B.length > 5 || !g.offsetWidth || B.some(e => !e.offsetWidth) || getComputedStyle(g).flexWrap !== 'wrap') return;
+    if (read(g) < 2 || B.at(-1).offsetTop === B.at(-2).offsetTop) return; g.classList.add('kitsad'); if (read(g) < 2) return; g.classList.remove('kitsad'); if ('read' in g.dataset || B.every(e => e.hasAttribute('aria-pressed'))) g.classList.add('veerus'); }; // näidiskohtade nupud jäävad muidu nii, nagu on
+  const jalgi = new ResizeObserver(L => { for (const { target: g } of L) if (laiused.get(g) !== g.offsetWidth) { laiused.set(g, g.offsetWidth); sea(g); } });
+  const otsi = () => { kaadris = false; for (const g of document.querySelectorAll(NUPUREAD)) if (laiused.has(g)) { if (g._nuppe !== g.textContent) { g._nuppe = g.textContent; sea(g); } } else { g._nuppe = g.textContent; laiused.set(g, g.offsetWidth); sea(g); jalgi.observe(g); } };
+  new MutationObserver(() => { if (!kaadris) { kaadris = true; queueMicrotask(otsi); } }).observe(document.body, { childList: true, subtree: true }); otsi(); document.fonts?.ready.then(() => { for (const g of document.querySelectorAll(NUPUREAD)) sea(g); });
+}

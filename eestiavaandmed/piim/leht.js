@@ -3,7 +3,7 @@ let T, MK, MKA, A0, A1, aasta, riba, L; const NAIT = {}, KILO = 1.03, paevas = k
 function naita() {
   const n = Math.round(liitrit(aasta)), n0 = Math.round(liitrit(A0)), AASTAD = Object.keys(T).map(Number), praegu = aasta === A1;
   $('pealkiri').textContent = `Üks lehm ${praegu ? 'annab' : 'andis'} päevas ${n} liitrit piima`; $('alapealkiri').textContent = `Iga pudel on üks liiter. See on ${aasta}. aasta Eesti keskmine.${aasta === A0 ? '' : ` ${A0}. aastal oli see ${n0} liitrit.`}`;
-  sisuks(`<h2>Liitrit päevas ühelt lehmalt</h2><div id="aastad"></div><h2>Lüpsilehmi Eestis</h2>${faktid([...new Set([A0, aasta])].map(a => [`${a}. aasta lõpus`, T[a][1] ? nf(T[a][1] * 1000, 0) : 'andmeid ei ole']))}<h2>Maakonnad ${MKA}, liitrit päevas ühelt lehmalt</h2>${seisuread(MK.map(([k, v]) => [v, MAAKOND[k.replace(' maakond', '')] || k, nf(paevas(v), 0)]))}`);
+  sisuks(`<h2>Kui palju piima andis lehm igal aastal? <small>Päevas, Eesti keskmine</small></h2><div id="aastad"></div><h2>Kui palju on Eestis lüpsilehmi?</h2>${faktid([...new Set([A0, aasta])].map(a => [`${a}. aasta lõpus`, T[a][1] ? nf(T[a][1] * 1000, 0) : 'andmeid ei ole']))}<h2>Kus annavad lehmad kõige rohkem piima? <small>Liitrit lehma kohta päevas ${MKA}. aastal</small></h2>${seisuread(MK.map(([k, v]) => [v, MAAKOND[k.replace(' maakond', '')] || k, nf(paevas(v), 0)]))}`);
   aastagraaf($('aastad'), { algus: A0, V: AASTAD.map(liitrit), nimi: 'Liitrit päevas ühelt lehmalt aastate kaupa', loe: v => nf(v, 0) + ' liitrit', esile: aasta, vali: a => riba.sea(a) });
   L?.nimi(`Lehm ja riiulil piimapudelid, iga pudel on üks liiter. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

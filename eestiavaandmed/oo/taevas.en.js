@@ -21,7 +21,7 @@ function kuu(aeg, la, lo) {
 }
 /** Kohalik täheaeg kraadides. */
 const tahetund = (aeg, lo) => (((18.697374558 + 24.06570982441908 * (aeg - Date.UTC(2000, 0, 1, 12)) / 864e5) * 15 + lo) % 360 + 360) % 360;
-const kuuNimi = k => k.osa > .97 ? 'full moon' : k.osa < .03 ? 'new moon' : k.osa > .56 ? (k.kasvab ? 'almost full, waxing moon' : 'waning, still large moon') : k.osa > .44 ? 'poolkuu' : k.kasvab ? 'thin waxing moon' : 'thin waning moon';
+const kuuNimi = k => k.osa > .97 ? 'full moon' : k.osa < .03 ? 'new moon' : k.osa > .56 ? (k.kasvab ? 'almost full, waxing moon' : 'waning moon, still large') : k.osa > .44 ? 'poolkuu' : k.kasvab ? 'thin waxing crescent' : 'thin waning crescent';
 
 /** Lähim öö alates ajast `t`, kui päike on allpool kõrgust `piir`: { algus, lopp }. Kui 24 tunni jooksul nii pimedaks ei lähe, siis null. */
 function pimeAeg(t, la, lo, piir) {

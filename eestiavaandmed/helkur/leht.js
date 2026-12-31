@@ -1,10 +1,10 @@
 // Kui paljud kannavad pimedas helkurit: küsitluse vastused iga kahe aasta kohta. Fail helkur.json (tooriistad/avaandmed/tervishoid.py)
 let T, A0, A1, ryhm = 'Mehed ja naised', aasta, riba, L;
-const KES = { 'Mehed ja naised': 'inimest', Mehed: 'meest', Naised: 'naist' }, VASTUS = [['Peaaegu alati', '#ffe9a8'], ['Mõnikord', '#8fa2d8'], ['Mitte kunagi', '#56629c'], ['Pimedas väljas ei liigu', '#ffffff00']], kriips = s => s.replace('-', '–'), osad = a => sajaks(T[ryhm].find(q => q[0] === a).slice(1));
+const KES = { 'Mehed ja naised': 'inimest', Mehed: 'meest', Naised: 'naist' }, VASTUS = [['Peaaegu alati', '#ffe9a8'], ['Mõnikord', '#8fa2d8'], ['Mitte kunagi', '#56629c'], ['Ei liigu pimedas väljas', '#ffffff00']], kriips = s => s.replace('-', '–'), osad = a => sajaks(T[ryhm].find(q => q[0] === a).slice(1));
 function naita() {
   const n = osad(aasta), e = osad(A0), vanus = /\d/.test(ryhm) ? kriips(ryhm) : '16–64';
-  $('pealkiri').textContent = `Peaaegu alati kannab helkurit ${n[0]} ${KES[ryhm] || 'inimest'} sajast`; $('alapealkiri').textContent = `Nii vastasid ${vanus}-aastased ${aasta}. aastal.${aasta === A0 ? '' : ` ${A0}. aastal oli neid sajast ${e[0]}.`}`;
-  sisuks(`<h2>Kui tihti kantakse pimedas helkurit?</h2>${faktid(VASTUS.map(([t, v], i) => [`<i style="--v:${v}"></i>${t}`, `${n[i]} sajast`]))}${valik('r', Object.keys(T).map(k => [k, k === 'Mehed ja naised' ? 'Kõik' : kriips(k)]), ryhm, 'Kes vastasid')}<h2>Kannab peaaegu alati</h2><div id="graafik"></div>`);
+  $('pealkiri').textContent = `Pimedas kannab peaaegu alati helkurit ${n[0]} ${KES[ryhm] || 'inimest'} sajast`; $('alapealkiri').textContent = `Nii vastasid ${vanus}-aastased ${aasta}. aastal.${aasta === A0 ? '' : ` ${A0}. aastal oli neid sajast ${e[0]}.`}`;
+  sisuks(`<h2>Kui tihti kantakse pimedas helkurit?</h2>${faktid(VASTUS.map(([t, v], i) => [`<i style="--v:${v}"></i>${t}`, `${n[i]} sajast`]))}${valik('r', Object.keys(T).map(k => [k, k === 'Mehed ja naised' ? 'Kõik' : kriips(k)]), ryhm, 'Kes vastasid')}<h2>Kui paljud kannavad helkurit peaaegu alati?</h2><div id="graafik"></div>`);
   aastagraaf($('graafik'), { algus: A0, samm: 2, V: T[ryhm].map(q => q[1]), esile: aasta, nimi: 'Kannab helkurit peaaegu alati', loe: v => `${komaga(v)}%`, vali: a => riba.sea(a) }); L?.nimi(`Sada inimest pimedal teel, ${aasta}. aasta: ${VASTUS.map(([t], i) => `${t.toLowerCase()} ${n[i]}`).join(', ')}.`); L?.uuesti();
 }
 const JOPE = ['#7f8fd0', '#c98a7a', '#6fa8a0', '#b59ad0', '#c9b27a', '#8a9ab8'];

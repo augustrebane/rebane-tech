@@ -7,7 +7,7 @@ const pv = d => new Date(Date.UTC(2025, 3, 1 + d)), kuup = d => `${pv(d).getUTCD
 const osa = (j, d) => j.V.filter(v => v >= d).length / j.V.length;
 function naita() {
   const n = on.V.length, k = on.V.filter(v => v >= paev).length, hi = Math.max(...on.V), pool = (A1 - A0 + 1) / 2 | 0; $('pealkiri').textContent = k ? `${on.n} had frost on or after ${kuupL(paev)} in ${k} of ${n} years` : `${on.n} has had no frost on or after ${kuupL(paev)}`; $('alapealkiri').textContent = `Springs ${A0}–${A1}. The bigger the snowflake, the more often frost still comes.`;
-  sisuks(`${valik('j', [...new Set([...NUPUD, on.n])].filter(q => J.some(j => j.n === q)).map(q => [q, q]), on.n, 'Place', 1)}<h2>Last frost: ${on.n}</h2>${faktid([[`Usual date, ${A0}–${A0 + pool - 1}`, kuup(mediaan(on.L.slice(0, pool)))], [`Usual date, ${A0 + pool}–${A1}`, kuup(mediaan(on.L.slice(pool)))], [`In ${A1}`, millal(on.L.at(-1))], ['Latest ever', `${kuup(hi)} ${A0 + on.L.lastIndexOf(hi)}`]])}<p class="mut">Tap another station in the picture to see its springs.</p>`);
+  sisuks(`${valik('j', [...new Set([...NUPUD, on.n])].filter(q => J.some(j => j.n === q)).map(q => [q, q]), on.n, 'Place', 1)}<h2>Last frost: ${on.n}</h2>${faktid([[`Usual date, ${A0}–${A0 + pool - 1}`, kuup(mediaan(on.L.slice(0, pool)))], [`Usual date, ${A0 + pool}–${A1}`, kuup(mediaan(on.L.slice(pool)))], [`In ${A1}`, millal(on.L.at(-1))], ['Latest of all', `${kuup(hi)} ${A0 + on.L.lastIndexOf(hi)}`]])}<p class="mut">Tap another station in the picture to see its springs.</p>`);
   L?.nimi(`Map of Estonia: how often frost comes on or after ${kuupL(paev)}. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 const VARV = ['#3f9d63', '#79c58d', '#a9d8d8', '#c9e4ff', '#f2f9ff'], KM = [58, 111];      // kraad ida ja põhja suunas kilomeetrites
@@ -22,7 +22,7 @@ function joonista() {
   joonistaPind(); if (!J) return; const m = MOB(), d = lahene(nait, 'd', paev, .2), a = Math.floor(d), f = d - a, R = J.map(j => osa(j, a) * (1 - f) + osa(j, a + 1) * f), k = m ? 15 : W > 1500 ? 24 : 20; if (Math.abs(d - paev) > .02) L.uuesti(); else nait.d = paev;
   const r0 = piir(1.2, 4.4 * SUUM.z, PIND.s * (m ? .03 : .0185)); for (let n = 0; n < TAPID.length; n += m ? 2 : 1) { const [lo, la, N] = TAPID[n]; let s = 0, w = 0; for (const [i, q] of N) { s += R[i] * q; w += q; } s /= w; const [x, y] = punktiks(lo, la); c.globalAlpha = .72 + .24 * Math.min(1, s * 1.6); c.fillStyle = aste(VARV, Math.pow(s, .62)); c.beginPath(); c.arc(x, y, r0 * (.82 + .36 * Math.min(1, s * 1.4)), 0, 7); c.fill(); } c.globalAlpha = 1; KATE = [];
   // Valitud jaam on esimene, siis need, kus öökülma on rohkem
-  const JRK = [...J.keys()].sort((p, q) => (J[q] === on) - (J[p] === on) || R[q] - R[p]), protsent = v => v > 0 && v < .01 ? 'alla 1%' : `${Math.round(v * 100)}%`, S0 = m ? 6.5 : 11;
+  const JRK = [...J.keys()].sort((p, q) => (J[q] === on) - (J[p] === on) || R[q] - R[p]), protsent = v => v > 0 && v < .01 ? 'under 1%' : `${Math.round(v * 100)}%`, S0 = m ? 6.5 : 11;
   for (const i of JRK) {
     const j = J[i], [x, y] = punktiks(j.lo, j.la), see = j === on, S = S0 * (see ? 1.5 : 1), kulm = R[i] > .04; j.xy = [x, y]; if (see) hoia(j.n, x, y); if (see) { const w = laius(`${j.n} 100%`, k, 800); mahub(servas(x, w / 2 + 6), y - S - 8, w, k + 2); }
     if (!mahub(x, y + S, S * 2, S * 2) && !see && m) continue; hele(x, y, S * 2.6, '#0b1140', kulm ? .75 : .7); if (kulm) helves(x, y, S * (.62 + .5 * R[i]), see ? '#ffb27d' : '#fff', (m ? 1.4 : 2.1) * (see ? 1.25 : 1)); else idu(x, y, S);
