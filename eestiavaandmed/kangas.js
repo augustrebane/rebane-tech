@@ -34,7 +34,7 @@ const Kudum = { koht() {} };
   /* Ristpistes tähed, teksti ja nuppude juurde neid ei panda */
   const ristid = () => {
     const o = pea.querySelector('.ristid') || k.parentNode.insertBefore(Object.assign(document.createElement('canvas'), { className: 'ristid' }), k), b = pea.getBoundingClientRect(), h = b.height, g = o.getContext('2d'), j = juhus(70);
-    o.width = W * D; o.height = h * D; g.scale(D, D); g.lineCap = 'round'; g.lineWidth = 1.1; const keelud = [...pea.querySelectorAll('.kodumark, .keel, h1, #jutt, .otsi, .siitread, .uuendused, .otsetee > *, .rebasejutt, .kootud > .reb')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    o.width = W * D; o.height = h * D; g.scale(D, D); g.lineCap = 'round'; g.lineWidth = 1.1; const keelud = [...pea.querySelectorAll('.kodumark, .keel, #esiseis, #alustus, h1, #jutt, .otsi, .siitread, .uuendused, .otsetee > *, .rebasejutt, .kootud > .reb')].map(e => e.getBoundingClientRect()).filter(r => r.width);
     const tekst = (e, r) => e.left - 12 < r.x && e.right + 12 > r.x && e.top - 9 < r.y && e.bottom + 9 > r.y;
     for (let i = 0; i < (tel ? 34 : W / 20); i++) { const x = j() * W, y = j() * (h - lai - MOOT().all - 14), s = 1.6 + j() * 2.4, a = .16 + j() * .42; if (keelud.some(e => tekst(e, { x: x + b.left, y: y + b.top }))) continue; g.strokeStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(x - s, y - s); g.lineTo(x + s, y + s); g.moveTo(x + s, y - s); g.lineTo(x - s, y + s); g.stroke(); }
   };
@@ -87,5 +87,5 @@ const Kudum = { koht() {} };
   k.addEventListener('pointerdown', naita); k.addEventListener('pointermove', naita); for (const q of ['pointerup', 'pointercancel', 'pointerleave']) k.addEventListener(q, e => { if (e.pointerType !== 'mouse') lahti(q === 'pointercancel' ? .3 : 4); else if (q !== 'pointerup') lahti(1.2); });
   k.addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10, Home: -N, End: N }[e.key]; if (!n) return; e.preventDefault(); vali((valik ?? N - 1) + n); });
   new IntersectionObserver(e => { nahtav = e[0].isIntersecting; if (nahtav) kaivita(); }).observe(k); document.addEventListener('visibilitychange', kaivita); vaikne.addEventListener?.('change', kaivita);
-  document.fonts.load('800 17px Bricolage').catch(() => 0).then(() => { sea(); new ResizeObserver(sea).observe(pea); });
+  document.fonts.load('800 17px Bricolage').catch(() => 0).then(() => { sea(); new ResizeObserver(sea).observe(pea); /* seisu rida ja alustuse kast ilmuvad hiljem */ for (const q of pea.querySelectorAll('#esiseis, #alustus')) new ResizeObserver(ristid).observe(q); });
 })();
