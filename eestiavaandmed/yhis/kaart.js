@@ -214,17 +214,15 @@ let teateAeg; const vaikus = () => { clearTimeout(teateAeg); $('kaarditeade').te
 const allikas = (m, id, data, muu = {}) => { const s = m.getSource(id); if (s) s.setData(data); else m.addSource(id, { type: 'geojson', data, ...muu }); };
 const osutab = (m, kiht) => { m.on('mouseenter', kiht, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', kiht, () => { m.getCanvas().style.cursor = ''; }); };
 /** Liugur ei hüppa sõrme alt ära, kui tekst selle kohal muutub vedades pikemaks või lühemaks. Lühema teksti järel jääb liuguri kohale tühi ruum; pikema tekst lõpeb vedamise ajal kolme punktiga ja saab ruumi siis, kui sõrm on lahti.
- * Annab `paika()`, mida kutsuda pärast iga liuguri muudatust. Kui tekst muutub muul põhjusel (vajutati nuppu), alustame uuesti. */
+ * Annab funktsiooni, mida kutsuda iga liuguri muudatuse järel. Kui tekst muutub muul põhjusel (vajutati nuppu), alustame uuesti. */
 function hoiaPaigal(e) {
   const p = $('alapealkiri'), h = $('pealkiri'); if (!p || !h || p.parentElement !== e.parentElement) return () => {}; let varu = 0, all = false, laius = 0, viimati = -1e4;
   const lahti = () => { p.style.cssText = h.style.cssText = ''; }, pikkus = () => { let q = e; do q = q.previousElementSibling; while (q !== p && !q.offsetHeight); return q.offsetTop + q.offsetHeight; }, lyhike = (q, yle, vahemalt) => { const n = Math.max(vahemalt, Math.floor((q.offsetHeight - yle + 1) / parseFloat(getComputedStyle(q).lineHeight))); q.style.cssText = `display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${n};overflow:hidden`; }, ruum = () => { const n = pikkus(); varu = Math.max(varu, n); e.style.paddingTop = varu > n ? `${varu - n}px` : ''; };
-  const paika = () => {
-    viimati = performance.now(); lahti(); if (!e.offsetParent) return; if (all) for (const [q, n] of [[p, 1], [h, 2]]) { const yle = pikkus() - varu; if (yle > 1) lyhike(q, yle, n); } ruum();
-  };
+  const paika = () => { lahti(); if (!e.offsetParent) return; if (all) for (const [q, n] of [[p, 1], [h, 2]]) { const yle = pikkus() - varu; if (yle > 1) lyhike(q, yle, n); } ruum(); }, uuesti = () => { varu = 0; lahti(); if (e.offsetParent) ruum(); else e.style.paddingTop = ''; };
   const lase = () => { if (!all) return; all = false; lahti(); if (!e.offsetParent) return; varu = Math.min(varu, pikkus() + 36); ruum(); };
   e.addEventListener('pointerdown', ev => { if (ev.target.closest('button')) return; all = true; if (e.offsetParent) { varu = Math.max(varu, pikkus()); ruum(); } }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, lase); e.addEventListener('change', lase);
-  new ResizeObserver(() => { const w = p.offsetWidth; if (all && w === laius) return; if (w !== laius || performance.now() - viimati > 1500) { laius = w; varu = 0; } lahti(); ruum(); }).observe(h.parentElement); const uus = new MutationObserver(() => { if (!all && performance.now() - viimati > 1500) { varu = 0; ruum(); } }); for (const q of [h, p]) uus.observe(q, { childList: true, characterData: true, subtree: true });
-  return paika;
+  new ResizeObserver(() => { const w = p.offsetWidth; if (w !== laius) { laius = w; uuesti(); } }).observe(h.parentElement); const uus = new MutationObserver(() => { if (all || performance.now() - viimati < 1500) paika(); else uuesti(); }); for (const q of [h, p]) uus.observe(q, { childList: true, characterData: true, subtree: true });
+  return () => { viimati = performance.now(); };
 }
 /** Ajariba lehe päises (`<div id="ajad" class="ajad vaba"></div>`): liugur, selle all vajutatavad märgid [väärtus, tekst], nupu all paksult praegune väärtus ja soovi korral mängimise nupp.
  * `silt(v)`: praegune väärtus lühidalt (vaikimisi `tekst` kuni komani). `tulbad(v)`: iga sammu kohta tulba kõrgus 0–1, tulbad on liuguri kohal ja neid saab ka vajutada; uued tulbad joonistab `tulbad()`.
