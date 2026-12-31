@@ -416,7 +416,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
   ],
   [AVA + 'vaade/leht.js']: [
     ["`Praegu on nähtavus umbes ${Math.round(n / 1000)} km, kaugemad kohad ei paista.`", "`Visibility is about ${Math.round(n / 1000)} km right now, so places further away cannot be seen.`"],
-    ["[t, l, lon, lat, k] = s.split('|'); return { t, l,", "[t, l, lon, lat, k] = s.split('|'); return { t: { 'Pihkva järv': 'Lake Pskov', 'Peipsi järv': 'Lake Peipus', 'Võrtsjärv': 'Lake Võrtsjärv' }[t] || t, l,"],
+    ["[t, l, lon, lat, k, kuju] = s.split('|'); return { t, l,", "[t, l, lon, lat, k, kuju] = s.split('|'); return { t: { 'Pihkva järv': 'Lake Pskov', 'Peipsi järv': 'Lake Peipus', 'Võrtsjärv': 'Lake Võrtsjärv' }[t] || t, l,"],
     ["join(', ') + ' ja ' + L", "join(', ') + ' and ' + L"],
     // Loendis tähed: „48 km north-west“ jooksis 320 px laiusel nime peale
     ["<u>${km(k.d)} ${ilm(k.a)[1]}", "<u>${km(k.d)} ${ilm(k.a)[1].split('-').map(x => x[0].toUpperCase()).join('')}"],
