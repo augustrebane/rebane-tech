@@ -95,3 +95,4 @@ Jõhvi vald|Reformierakond|EKRE|Keskerakond|Eesti 200|Sotsiaaldemokraadid|Isamaa
 tervik olunupp
 .*\.plaadid > a
 The rule is available only in Estonian.
+Bricolage, system-ui, sans-serif

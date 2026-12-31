@@ -81,7 +81,7 @@ function vormid() {
 }
 /** Puud kaardil: iga puudega ruut on ümar laik ja tema vari on ümarate otstega riba päikesest eemale. */
 function puudevorm() { if (!gl) { ootaVorme = true; return; } const F = new Float32Array(puud.n * 4); for (let i = 0; i < puud.n; i++) F.set([puud.x[i], puud.y[i], puud.h[i], puud.r[i]], 4 * i); puuB.uus = F; puid = puud.n; m.triggerRepaint(); }
-const teePilt = (t, f) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, t], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(k); gl.shaderSource(x, '#version 300 es\n' + s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b'); gl.linkProgram(p); return Object.assign((n, ...v) => gl[`uniform${v.length}f`](gl.getUniformLocation(p, n), ...v), { p }); };
+const teePilt = (t, f) => Ringi.programm(gl, t, f);
 const paikeNyyd = () => { const [lon, lat] = K0 ? [K0.lon, K0.lat] : [25, 58.7]; return taevas(paevK, naha, lat, lon); }, sujuv = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const varjukiht = { id: 'varjud', type: 'custom', renderingMode: '2d',
   onAdd(_, g) {
@@ -157,7 +157,7 @@ function vastus() {
   if (!tapp || !majad.size && !laetud.length) return; P0 = paev(paevK); const { V, tous, looj, kokku } = P0, aeg = viis(kokku), puudeta = puudega && puud.n ? viis(paev(paevK, 1, false).kokku) : aeg, millal = paevK === tana() ? 'Today' : paevNim(paevK)[0].toUpperCase() + paevNim(paevK).slice(1);
   $('paevavastus').innerHTML = `<p class="suur">${aeg ? `${millal}: about ${kestus(aeg)} of sun here` : puudeta ? `${millal}: in the shade of trees all day` : `${millal}: no sun here`}<small>${aeg ? vahemikud(V) : puudeta ? '' : 'Buildings block it all day. '}${puudeta - aeg >= 5 ? `Without the trees it would be about ${kestus(puudeta)}. ${raagus(paevK) ? 'Bare trees let some of the light through. ' : ''}` : ''}The sun rises at ${kell(tous)} and sets at ${kell(looj)}.<span id="tagasitulek"></span></small></p>`;
   const S = [['var(--oo1)', 0]], osa = v => `calc(16px + (100% - 32px) * ${((v - 180) / 1230).toFixed(4)})`; let g = `var(--oo1) ${osa(tous)}, var(--vari1) ${osa(tous)}`; for (const [a, b] of P0.V) g += `, var(--vari1) ${osa(a)}, var(--sool) ${osa(a)}, var(--sool) ${osa(b)}, var(--vari1) ${osa(b)}`; g += `, var(--vari1) ${osa(looj)}, var(--oo1) ${osa(looj)}`; $('ajad').style.setProperty('--riba', `linear-gradient(90deg, ${g})`);
-  hetkeks(); clearTimeout(vastus.aeg); vastus.aeg = setTimeout(aasta, 60);
+  hetkeks(); $('tais').hidden = false; clearTimeout(vastus.aeg); vastus.aeg = setTimeout(aasta, 60);
 }
 function hetkeks() {
   if (!tapp) return; const p = taevas(paevK, minut, tapp.lat, tapp.lon), e = ees(p), on = !e; $('alapealkiri').textContent = `${kell(minut)}. ${{ oo: 'The sun is down.', maja: 'This spot is in the shadow of a building.', puu: 'This spot is in the shadow of a tree.', '': 'The sun shines here.' }[e]}`;
@@ -178,7 +178,7 @@ function aasta() {
 }
 const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), paevK === tana() ? '' : paevK, Math.round(minut), ...(hoitud && tapp ? LEST.xy(tapp.lon, tapp.lat).map(v => v.toFixed(1)) : [])].join('|'))); };
 /** Näidatav hetk läheneb liuguri omale sujuvalt, ka siis kui liugur hüppab. */
-function liigu() { kaib = 0; const v = minut - naha; naha = rahulik.matches || Math.abs(v) < .4 ? minut : naha + v * .28; m?.triggerRepaint(); hamar(); hetkeks(); if (naha !== minut) kaib = requestAnimationFrame(liigu); }
+function liigu() { kaib = 0; const v = minut - naha; naha = rahulik.matches || Math.abs(v) < .4 ? minut : naha + v * .28; m?.triggerRepaint(); hamar(); hetkeks(); if (Ringi.lahti) Ringi.uuenda(); if (naha !== minut) kaib = requestAnimationFrame(liigu); }
 let hamus = -1; const hamar = () => { const o = +(.5 * (1 - sujuv(-7, 3, paikeNyyd().korgus))).toFixed(2); if (m?.getLayer('hamar') && o !== hamus) m.setPaintProperty('hamar', 'background-opacity', hamus = o); };
 const seaMinut = v => { minut = v; kaib ||= requestAnimationFrame(liigu); clearTimeout(seaMinut.aeg); seaMinut.aeg = setTimeout(hash, 300); };
 function seaPaev(d, vaade = true) { if (!/^\d{4}-\d\d-\d\d$/.test(d) || isNaN(Date.parse(d)) || +d.slice(0, 4) < 1950 || +d.slice(0, 4) > 2100) return; paevK = d; if (vaade) { vastus(); if (tapp && P0.tous !== null && (minut < P0.tous || minut > P0.looj)) riba.sea(viis((P0.tous + P0.looj) / 2)); else seaMinut(minut); kaareks(); } $('kuupaev').value = d; paevanupud(); hash(); }
@@ -195,7 +195,7 @@ async function laeAla(b) {
 
 /* Koht */
 const kastis = (lon, lat, r) => { const a = r / 111320, b = a / Math.cos(lat * R1); return [lon - b, lat - a, lon + b, lat + a]; };
-function viga2(k) { katki = true; $('paevavastus').innerHTML = '<p class="suur">The buildings could not be loaded<small>The Land and Spatial Development Board’s data could not be loaded right now. Without buildings we cannot show shadows.</small></p><button type="button" class="nupp" id="uuesti">Try again</button>'; $('uuesti').onclick = () => vali(k, { lend: false, jaab: hoitud }); $('alapealkiri').textContent = 'The building data could not be loaded right now.'; }
+function viga2(k) { katki = true; $('tais').hidden = true; $('paevavastus').innerHTML = '<p class="suur">The buildings could not be loaded<small>The Land and Spatial Development Board’s data could not be loaded right now. Without buildings we cannot show shadows.</small></p><button type="button" class="nupp" id="uuesti">Try again</button>'; $('uuesti').onclick = () => vali(k, { lend: false, jaab: hoitud }); $('alapealkiri').textContent = 'The building data could not be loaded right now.'; }
 async function vali(k, { lend = true, jaab = false, suum = 17 } = {}) {
   const nr = ++jrk, [lon, lat] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y); siin = k; if (!jaab) { hoitud = false; tapp = null; } maja = null;
   $('pealkiri').textContent = oma ? k.t : 'When does the sun shine?'; $('naide').hidden = oma; $('lingid').innerHTML = oma ? siia(k, ['majad', 'vaade', 'vanad', 'fotod']) : ''; $('lingidpea').hidden = !oma;
@@ -217,7 +217,7 @@ async function vajutus(lon, lat) {
 }
 
 (async () => {
-  tasemed(); puunupud(); $('kuupaev').min = '1950-01-01'; $('kuupaev').max = '2100-12-31';
+  $('tais').innerHTML = `${Ringi.LAIENDA}Look around from here`; $('tais').onclick = () => ringipilt.ava(() => $('tais').focus({ preventScroll: true })); tasemed(); puunupud(); $('kuupaev').min = '1950-01-01'; $('kuupaev').max = '2100-12-31';
   const h = decodeURIComponent(location.hash.slice(1)).split('|'), arv = v => v !== undefined && v !== '' && isFinite(+v); let algus = null, jaab = false;
   if (+h[1] && +h[2]) { oma = true; algus = { t: h[0] || 'Place on the map', x: +h[1], y: +h[2] }; kirjuta(algus.t); } else meenuta(k => { oma = true; algus = k; });
   if (/^\d{4}-\d\d-\d\d$/.test(h[3] || '')) paevK = h[3]; else if (!oma) paevK = tana().slice(0, 4) + '-06-21';
