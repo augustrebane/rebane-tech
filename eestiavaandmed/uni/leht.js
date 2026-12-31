@@ -2,8 +2,8 @@
 let T, AASTAD, KUNI, vanus = 15, sugu = 'k', L;
 const SOOD = [['k', 'Kõik', 'last'], ['m', 'Poisid', 'poissi'], ['n', 'Tüdrukud', 'tüdrukut']], PIIR = { 11: ['8', '8–9,5'], 13: ['7,5', '7,5–9'], 15: ['7,5', '7,5–9'] }, pros = v => `${komaga(v)}%`, rida = (a = KUNI) => T.find(q => q[0] === a && q[1] === sugu && q[2] === vanus);
 function naita() {
-  const q = rida(), n = Math.round(q[3]), kes = SOOD.find(s => s[0] === sugu)[2], [alla, hea] = PIIR[vanus]; $('pealkiri').textContent = `Liiga vähe magab ${n} ${kes} sajast`; $('alapealkiri').textContent = `Nii vastasid ${vanus}-aastased õppeaastal ${KUNI} koolipäevade une kohta. Uuringu järgi on selles vanuses liiga vähe alla ${alla} tunni.`;
-  sisuks(`${valik('v', [11, 13, 15].map(v => [v, `${v}-aastased`]), vanus, 'Vanus', true)}${valik('s', SOOD, sugu, 'Poisid või tüdrukud', true)}<h2>Uni koolipäeval, ${KUNI}</h2>${faktid([[`Alla ${alla} tunni`, pros(q[3])], [`${hea} tundi`, pros(q[4])], [`Üle ${hea.split('–')[1]} tunni`, pros(q[5])]])}<h2>Magab liiga vähe</h2>${seisuread(AASTAD.map(a => [rida(a)[3], a, pros(rida(a)[3]), a === KUNI]))}`);
+  const q = rida(), n = Math.round(q[3]), kes = SOOD.find(s => s[0] === sugu)[2], [alla, hea] = PIIR[vanus]; $('pealkiri').textContent = `Liiga vähe magab ${n} ${kes} sajast`; $('alapealkiri').textContent = `Nii vastasid ${vanus}-aastased õppeaastal ${KUNI} koolipäevade une kohta. Uuringu järgi on selles vanuses liiga vähe, kui uni kestab alla ${alla} tunni.`;
+  sisuks(`${valik('v', [11, 13, 15].map(v => [v, `${v}-aastased`]), vanus, 'Vanus', true)}${valik('s', SOOD, sugu, 'Poisid või tüdrukud', true)}<h2>Kui palju koolipäeval magatakse? <small>Õppeaastal ${KUNI}</small></h2>${faktid([[`Alla ${alla} tunni`, pros(q[3])], [`${hea} tundi`, pros(q[4])], [`Üle ${hea.split('–')[1]} tunni`, pros(q[5])]])}<h2>Kui paljud magavad liiga vähe? <small>Õppeaastate kaupa</small></h2>${seisuread(AASTAD.map(a => [rida(a)[3], a, pros(rida(a)[3]), a === KUNI]))}`);
   L?.nimi(`Öine maja saja aknaga. Valgus põleb ${n} aknas: nii mitu ${kes} sajast magab liiga vähe.`); L?.uuesti();
 }
 const AKEN = [];

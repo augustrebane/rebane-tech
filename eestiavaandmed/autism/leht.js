@@ -3,7 +3,7 @@
 const T = {
   a: ['Taani 2019', 657461, 'Lapsed sündisid Taanis aastatel 1999–2010. Võrreldi neid, kes olid saanud leetrite, mumpsi ja punetiste vaktsiini, ja neid, kes ei olnud.', [['Vaktsineeritud', .93, .85, 1.02]]],
   b: ['Taani 2002', 537303, 'Lapsed sündisid Taanis aastatel 1991–1998. Võrreldi neid, kes olid saanud leetrite, mumpsi ja punetiste vaktsiini, ja neid, kes ei olnud.', [['Vaktsineeritud', .92, .68, 1.24]]],
-  u: ['USA 2015', 95727, 'Uuriti leetrite, mumpsi ja punetiste vaktsiini ja USA lapsi aastatel 2001–2012. Kõigil oli vanem õde või vend ja eraldi vaadati neid, kelle õel või vennal on autism.', [['Õel või vennal autismi ei ole', 1.12, .78, 1.59], ['Õel või vennal on autism', .56, .31, 1.01]]],
+  u: ['USA 2015', 95727, 'Uuriti leetrite, mumpsi ja punetiste vaktsiini ja USA lapsi aastatel 2001–2012. Kõigil oli vanem õde või vend ja eraldi vaadati neid, kelle õel või vennal on autism.', [['Õel või vennal ei ole autismi', 1.12, .78, 1.59], ['Õel või vennal on autism', .56, .31, 1.01]]],
 };
 const VAIDE = 'e', LAPSI = 12; let uuring = 'a', L, kohad = []; const saja = v => Math.round(v * 100);
 function naita() {

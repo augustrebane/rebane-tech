@@ -4,13 +4,13 @@ const PER = ['1970–1979', '1980–1989', '1990–1999', '2000–2009', '2010�
 const T = {
   k: ['Kõik vähid', 'vähk', [[23.8, 19.2, 28.6], [30, 25.4, 34.8], [52.5, 47.2, 57.5], [69.4, 63.3, 74.7], [73, 66.2, 78.7]]],
   v: ['Verevähk', 'verevähk', [[7.5, 3.5, 13.4], [19.6, 12.6, 27.6], [51.9, 42, 61], [71.6, 61.4, 79.5], [83.8, 72, 90.9]]],
-  l: ['Lümfisõlmed', 'lümfisõlmede vähk', [[44.8, 27.5, 60.6], [44.4, 25, 62.1], [60, 40.4, 74.9], [83.9, 51, 95.5], [90.2, 72.6, 96.7]]],
-  a: ['Aju', 'aju- või seljaajuvähk', [[25.4, 12.7, 40.2], [22.4, 12.9, 33.6], [49.6, 38.4, 59.8], [59.8, 44.6, 72], [49.5, 32.4, 64.5]]],
+  l: ['Lümfoom', 'lümfoom ehk lümfisõlmede vähk', [[44.8, 27.5, 60.6], [44.4, 25, 62.1], [60, 40.4, 74.9], [83.9, 51, 95.5], [90.2, 72.6, 96.7]]],
+  a: ['Ajuvähk', 'aju- või seljaajuvähk', [[25.4, 12.7, 40.2], [22.4, 12.9, 33.6], [49.6, 38.4, 59.8], [59.8, 44.6, 72], [49.5, 32.4, 64.5]]],
 };
 let liik = 'k', nr = 4, riba, L; const arv = i => Math.round(T[liik][2][i][0]);
 function naita() {
-  const [, mis, V] = T[liik], [, a, b] = V[nr], teine = nr ? 0 : 4; $('pealkiri').textContent = `${arv(nr)} last sajast oli viis aastat hiljem elus`; $('alapealkiri').textContent = `Eesti lapsed vanuses 0–14, kellel leiti ${mis} aastatel ${PER[nr]}. Aastatel ${PER[teine]} oli neid sajast ${arv(teine)}.`;
-  sisuks(`${valik('l', Object.entries(T).map(([k, q]) => [k, q[0]]), liik, 'Mis vähk')}<h2>Mitu last sajast oli elus viis aastat hiljem?</h2>${tulbaread(V.map((q, i) => [q[0], PER[i], arv(i), i]), 'p', nr)}${faktid([['Tegelik arv on tõenäoliselt', `${Math.round(a)}–${Math.round(b)} sajast`], ['Vähki haigestunud lapsi 1970–2016', nf(KOKKU)]])}<h2>Mis on muutunud?</h2><p>Uuringu autorite sõnul leitakse vähk nüüd täpsemini üles ja ravi on parem. Euroopa raviskeemid jõudsid Eestisse 1991. ja 1992. aastal, luuüdi siirdamine õelt või vennalt 1995. aastal.</p>${liik === 'k' ? '<p>Euroopas jäi ellu keskmiselt veidi rohkem lapsi, aastatel 2000–2007 umbes 78 sajast.</p>' : ''}${liik === 'a' ? '<p>Siin on ainult pahaloomulised kasvajad. Viimastel aastatel ei ole paranemist näha, kuid osa muutusest võib tulla sellest, et kasvajaid liigitatakse nüüd teisiti.</p>' : ''}`);
+  const [, mis, V] = T[liik], [, a, b] = V[nr], teine = nr ? 0 : 4; $('pealkiri').textContent = `${arv(nr)} last sajast oli viis aastat pärast vähi leidmist elus`; $('alapealkiri').textContent = `Eesti lapsed vanuses 0–14, kellel leiti ${mis} aastatel ${PER[nr]}. Aastatel ${PER[teine]} oli see arv ${arv(teine)}.`;
+  sisuks(`${valik('l', Object.entries(T).map(([k, q]) => [k, q[0]]), liik, 'Mis vähk')}<h2>Mitu last sajast oli elus viis aastat hiljem? <small>Vähi leidmise aja järgi</small></h2>${tulbaread(V.map((q, i) => [q[0], PER[i], arv(i), i]), 'p', nr)}${faktid([['Tegelik arv on tõenäoliselt', `${Math.round(a)}–${Math.round(b)} sajast`], ['Vähki haigestunud lapsi aastatel 1970–2016', nf(KOKKU)]])}<h2>Mis on muutunud?</h2><p>Uuringu autorite sõnul leitakse vähk nüüd täpsemini üles ja ravi on parem. Euroopa raviskeemid jõudsid Eestisse 1991. ja 1992. aastal, luuüdi siirdamine õelt või vennalt 1995. aastal.</p>${liik === 'k' ? '<p>Euroopas jäi ellu keskmiselt veidi rohkem lapsi, aastatel 2000–2007 umbes 78 sajast.</p>' : ''}${liik === 'a' ? '<p>Siin on ainult pahaloomulised kasvajad. Viimastel aastatel ei ole paranemist näha, kuid osa muutusest võib tulla sellest, et kasvajaid liigitatakse nüüd teisiti.</p>' : ''}`);
   L?.nimi(`Sada last. Aastatel ${PER[nr]} oli viis aastat hiljem elus ${arv(nr)}.`); L?.uuesti();
 }
 const seis = {}; let pildid, suur;

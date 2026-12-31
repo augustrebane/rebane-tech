@@ -26,7 +26,7 @@ const kaadris = new Set(); let kaader = 0, vigu = 0;
 function paan(z, x, y) {
   const k = `${z}/${x}/${y}`; let p = paanid.get(k); kaadris.add(k); if (p) { p.kaader = kaader; return p; }
   p = { tex: null, kaader }; paanid.set(k, p); ootel++; $('tasemed').classList.add('laeb');
-  pilt(`https://tiles.mapterhorn.com/${k}.webp`).then(b => { p.pilt = b; m.triggerRepaint(); }, () => { setTimeout(() => paanid.delete(k), 15000); if (++vigu === 4) teade('Kõrguste kaart praegu ei vasta. Proovi varsti uuesti.'); }).finally(() => { if (!--ootel) $('tasemed').classList.remove('laeb'); });
+  pilt(`https://tiles.mapterhorn.com/${k}.webp`).then(b => { p.pilt = b; m.triggerRepaint(); }, () => { setTimeout(() => paanid.delete(k), 15000); if (++vigu === 4) teade('Kõrguste kaarti ei saa praegu laadida. Proovi varsti uuesti.'); }).finally(() => { if (!--ootel) $('tasemed').classList.remove('laeb'); });
   if (paanid.size > 150) for (const [i, q] of paanid) if (q.kaader < kaader - 60 && (q.tex || q.pilt) && +i.split('/')[0] > 6) { if (q.tex) gl.deleteTexture(q.tex); paanid.delete(i); if (paanid.size <= 110) break; }
   return p;
 }

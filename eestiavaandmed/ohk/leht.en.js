@@ -1,14 +1,14 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Eriti peened osakesed (PM2,5) õhus riigi seirejaamades, viimased 24 tundi. Fail ohk.json tuleb iga tund (tooriistad/avaandmed/tervishoid.py)
 let J, KUNI, jaam = 'Tartu', L;
-const KUS = { 'Tallinn, Õismäe': 'Õismäe', 'Tallinn, Liivalaia': 'central Tallinn', Tartu: 'Tartu', Narva: 'Narva', 'Kohtla-Järve': 'Kohtla-Järve', Lahemaa: 'Lahemaa', Vilsandi: 'Vilsandi', 'Saarejärve': 'Saarejärve' };
+const KUS = { 'Tallinn, Õismäe': 'in Õismäe', 'Tallinn, Liivalaia': 'in central Tallinn', Tartu: 'in Tartu', Narva: 'in Narva', 'Kohtla-Järve': 'in Kohtla-Järve', Lahemaa: 'in Lahemaa', Vilsandi: 'on Vilsandi', 'Saarejärve': 'at Saarejärve' };
 // Piirid on samad mis ohuseire.ee lehel, mikrogrammi kuupmeetris
-const HINNE = [[10, 'very good', 'under 10', '#5fd39a'], [15, 'good', '10–15', '#b5d95c'], [25, 'fair', '15–25', '#ffd166'], [50, 'bad', '25–50', '#ff9a5c'], [1 / 0, 'very bad', '50 or more', '#ff5a5a']], hinne = v => HINNE.find(h => v < h[0]);
+const HINNE = [[10, 'very good', 'under 10', '#5fd39a'], [15, 'good', '10–15', '#b5d95c'], [25, 'fair', '15–25', '#ffd166'], [50, 'poor', '25–50', '#ff9a5c'], [1 / 0, 'very poor', '50 or more', '#ff5a5a']], hinne = v => HINNE.find(h => v < h[0]);
 const viimane = V => V.findLastIndex(v => v !== null), tund = i => new Date(new Date(KUNI + ':00Z') - (23 - i) * 36e5), kell = d => `${d.getUTCHours()}:00`, paev = d => kp(d.toISOString().slice(0, 10)), yhik = v => `${komaga(v)} µg/m³`;
 function naita() {
   const V = J[jaam], i = viimane(V), n = V[i], O = V.filter(v => v !== null), aeg = tund(i), vana = Date.now() - new Date(KUNI) > 432e5;
-  $('pealkiri').textContent = `Air in ${KUS[jaam]}: ${hinne(n)[1]}`; $('alapealkiri').textContent = `There are ${komaga(n)} micrograms of very fine particles in a cubic metre of air. As of ${paev(aeg)}, ${kell(aeg)}.${vana ? ' We have not received anything newer.' : ''}`;
-  sisuks(`<h2>Pick a place</h2><p class="mut">Very fine particles in the air, micrograms per cubic metre (µg/m³).</p>${tulbaread(Object.entries(J).map(([k, W]) => [W[viimane(W)], k, komaga(W[viimane(W)]), k]).sort((a, b) => b[0] - a[0]), 'j', jaam)}<h2>Last 24 hours, ${jaam}</h2><div id="graafik"></div>${faktid([['24-hour average', yhik(O.reduce((a, b) => a + b, 0) / O.length)], ['Highest', yhik(Math.max(...O))]])}<h2>What does the rating mean?</h2>${faktid(HINNE.map(([, t, p, v]) => [`<i style="--v:${v}"></i>${t[0].toUpperCase() + t.slice(1)}`, p]))}`);
+  $('pealkiri').textContent = `Air quality ${KUS[jaam]} is ${hinne(n)[1]}`; $('alapealkiri').textContent = `There are ${komaga(n)} micrograms of fine particles in a cubic metre of air. As of ${paev(aeg)}, ${kell(aeg)}.${vana ? ' We have not received anything newer.' : ''}`;
+  sisuks(`<h2>Pick a place <small>Fine particles in the air, micrograms per cubic metre (µg/m³)</small></h2>${tulbaread(Object.entries(J).map(([k, W]) => [W[viimane(W)], k, komaga(W[viimane(W)]), k]).sort((a, b) => b[0] - a[0]), 'j', jaam)}<h2>Last 24 hours ${KUS[jaam]}</h2><div id="graafik"></div>${faktid([['24-hour average', yhik(O.reduce((a, b) => a + b, 0) / O.length)], ['Highest hourly average', yhik(Math.max(...O))]])}<h2>What does the rating mean? <small>Amount of particles, µg/m³</small></h2>${faktid(HINNE.map(([, t, p, v]) => [`<i style="--v:${v}"></i>${t[0].toUpperCase() + t.slice(1)}`, p]))}`);
   aastagraaf($('graafik'), { V, sildid: V.map((_, k) => `${paev(tund(k)).replace(/ \d{4}$/, '')}, ${kell(tund(k))}`), esile: i, nimi: 'Particles in the air by hour', loe: yhik }); L?.nimi(`Lungs with particles floating around them. ${jaam}: ${yhik(n)}, the air is ${hinne(n)[1]}.`); L?.uuesti();
 }
 function kops(X, Y, k) {

@@ -3,14 +3,14 @@
 let m, S, A0, A1, KOKKU, KODUS, aasta, riba, siin, haigla, koduM, kirjuta = () => {};
 const kaugus = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), arv = (s, a = aasta) => s.V[a - A0], lahti = (a = aasta) => S.filter(s => arv(s, a) >= 10), nr = s => S.indexOf(s), viimane = s => A0 + s.V.findLastIndex(v => v >= 10), esimene = s => A0 + s.V.findIndex(v => v >= 10);
 const ules = () => { document.querySelector('.sisu').scrollTop = 0; }, lapsi = v => `${nf(v)} ${v === 1 ? 'baby' : 'babies'}`;
-const loend = () => { const L = [...lahti()].sort((a, b) => arv(b) - arv(a)); return `<h2>Births by hospital, ${aasta}</h2>${tulbaread(L.map(s => [arv(s), esc(s.n), nf(arv(s)), nr(s)]), 'h')}`; };
+const loend = () => { const L = [...lahti()].sort((a, b) => arv(b) - arv(a)); return `<h2>Where were the most babies born? <small>In ${aasta}</small></h2>${tulbaread(L.map(s => [arv(s), esc(s.n), nf(arv(s)), nr(s)]), 'h')}`; };
 // Haigla, mis pärast viimast andmeaastat plaanilisi sünnitusi enam vastu ei võta (ERR, 16.7.2026)
 const PIIRATUD = { 'Hiiumaa Haigla': 'Since 1 July 2026, Hiiumaa Hospital handles only emergency births.' };
 const lahimad = k => lahti(A1).filter(s => !PIIRATUD[s.n]).map(s => [kaugus(s, k), s]).sort((a, b) => a[0] - b[0]);
 function pealkiri() {
   if (haigla) return; const n = lahti().length, kokku = KOKKU[aasta - A0], kodus = KODUS[aasta - A0];
   if (siin) { const [d, h] = lahimad(siin)[0]; $('pealkiri').textContent = `The nearest maternity hospital is ${vm(d)} away`; $('alapealkiri').textContent = `${h.n}. The distance is as the crow flies; by road it is longer.`; return; }
-  $('pealkiri').textContent = 'Where are Estonia’s babies born?'; $('alapealkiri').textContent = `${lapsi(kokku)} were born in Estonia in ${aasta}, in ${n} hospitals.${kodus ? ` ${lapsi(kodus)} were born in planned home births.` : ''}`;
+  $('pealkiri').textContent = 'Where are Estonia’s babies born?'; $('alapealkiri').textContent = `In ${aasta}, ${lapsi(kokku)} were born in Estonia. It was possible to give birth in ${n} hospitals.${kodus ? ` In planned home births, ${lapsi(kodus)} were born.` : ''}`;
 }
 function sisu() {
   if (haigla) return; const L = siin && lahimad(siin).slice(0, 3);
@@ -22,7 +22,7 @@ function naita(k) { siin = k; haigla = null; if (aasta !== A1) riba.sea(A1); pea
 function naitaHaiglat(s) {
   haigla = s; leheKoht(1); const v = viimane(s), e = esimene(s), mx = Math.max(...s.V); $('pealkiri').textContent = s.n;
   $('alapealkiri').textContent = v === A1 ? `${lapsi(arv(s, A1))} were born here in ${A1}.` : `The last year with at least 10 births here was ${v}.`;
-  $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'All hospitals')}${PIIRATUD[s.n] ? `<p>${PIIRATUD[s.n]}</p>` : ''}<h2>Births per year</h2><div id="graafik"></div>${faktid([['Highest', `${nf(mx)} (${A0 + s.V.indexOf(mx)})`], ...(e > A0 ? [['First year babies were born here', e]] : []), ...(siin ? [['Distance as the crow flies', vm(kaugus(s, siin))]] : [])])}`;
+  $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'All hospitals')}${PIIRATUD[s.n] ? `<p>${PIIRATUD[s.n]}</p>` : ''}<h2>Babies born here by year</h2><div id="graafik"></div>${faktid([['Most in one year', `${lapsi(mx)} (${A0 + s.V.indexOf(mx)})`], ...(e > A0 ? [['First year babies were born here', e]] : []), ...(siin ? [['Distance as the crow flies', vm(kaugus(s, siin))]] : [])])}`;
   aastagraaf($('graafik'), { algus: A0, V: s.V, nimi: `Births per year: ${s.n}`, loe: lapsi, esile: v, vali: a => riba.sea(a) }); ules(); kaardile(); if (m) mahutaKohad(m, siin ? [[siin.x, siin.y], [s.x, s.y]] : [[s.x - 60000, s.y - 45000], [s.x + 60000, s.y + 45000]], { maxZoom: 10, padding: varu(70) });
 }
 function vali(k) { ajalukku(kohaAadress(k)); leheKoht(1); naita(k); }
@@ -40,7 +40,7 @@ function joonista() {
   m.addLayer({ id: 'haigla-arv', type: 'symbol', source: 'haiglad', filter: ['all', lahtine, ['>', ['get', 'v'], 400]], layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': z(5.5, 10, 7, 13, 9, 17), 'symbol-sort-key': ['-', 0, ['get', 'v']] }, paint: { 'text-color': '#3b1c00' } });
   m.addLayer({ id: 'haigla-nimi', type: 'symbol', source: 'haiglad', layout: { 'text-field': ['step', ['zoom'], ['case', ['any', ['get', 'on'], ['get', 'kinni']], ['get', 'all'], ''], 7, ['get', 'all'], 8.2, ['case', ['get', 'kinni'], ['concat', ['get', 'n'], '\n', ['get', 'all']], ['get', 'n']]], 'text-font': ['Noto Sans Bold'], 'text-size': z(5.5, 11, 7, 13, 9, 15), 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': ['interpolate', ['linear'], ['get', 'v'], 0, .75, 3000, 2.1], 'symbol-sort-key': ['-', 0, ['get', 'v']], 'text-max-width': 8 }, paint: { 'text-color': ['case', ['get', 'kinni'], '#b9c6f2', '#fff'], 'text-halo-color': '#10163a', 'text-halo-width': 1.8 } });
   for (const l of m.getStyle().layers) if (/^label_/.test(l.id)) m.setLayerZoomRange(l.id, Math.max(l.minzoom ?? 0, 7.4), l.maxzoom ?? 24);
-  legend(m, [['punkt', '#ffd9a0', 'Hospital; bigger circle, more births'], ['ring', '#9fb0ea', 'No longer delivers babies']]); osutab(m, 'haiglad');
+  legend(m, [['punkt', '#ffd9a0', 'The bigger the circle, the more births'], ['ring', '#9fb0ea', 'Babies are no longer delivered here']]); osutab(m, 'haiglad');
 }
 (async () => {
   let siitOk; const valmis = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ oo: true, asukoht: (...c) => valmis.then(() => siit(...c)) }); kaartP.catch(() => {});

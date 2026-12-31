@@ -1,12 +1,12 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Kui paljud kannavad pimedas helkurit: küsitluse vastused iga kahe aasta kohta. Fail helkur.json (tooriistad/avaandmed/tervishoid.py)
 let T, A0, A1, ryhm = 'Mehed ja naised', aasta, riba, L;
-const KES = { 'Mehed ja naised': 'people', Mehed: 'men', Naised: 'women' }, VASTUS = [['Almost always', '#ffe9a8'], ['Sometimes', '#8fa2d8'], ['Never', '#56629c'], ['Does not go out in the dark', '#ffffff00']], kriips = s => s.replace('-', '–'), osad = a => sajaks(T[ryhm].find(q => q[0] === a).slice(1));
+const KES = { 'Mehed ja naised': 'people', Mehed: 'men', Naised: 'women' }, VASTUS = [['Almost always', '#ffe9a8'], ['Sometimes', '#8fa2d8'], ['Never', '#56629c'], ['Do not go out in the dark', '#ffffff00']], kriips = s => s.replace('-', '–'), osad = a => sajaks(T[ryhm].find(q => q[0] === a).slice(1));
 function naita() {
   const n = osad(aasta), e = osad(A0), vanus = /\d/.test(ryhm) ? kriips(ryhm) : '16–64';
-  $('pealkiri').textContent = `${n[0]} in 100 ${KES[ryhm] || 'people'} almost always wear a reflector`; $('alapealkiri').textContent = `This is what people aged ${vanus} said in ${aasta}.${aasta === A0 ? '' : ` In ${A0} it was ${e[0]} in 100.`}`;
-  sisuks(`<h2>How often do people wear a reflector in the dark?</h2>${faktid(VASTUS.map(([t, v], i) => [`<i style="--v:${v}"></i>${t}`, `${n[i]} in 100`]))}${valik('r', Object.keys(T).map(k => [k, k === 'Mehed ja naised' ? 'All' : { Mehed: 'Men', Naised: 'Women' }[k] || kriips(k)]), ryhm, 'Who answered')}<h2>Wears one almost always</h2><div id="graafik"></div>`);
-  aastagraaf($('graafik'), { algus: A0, samm: 2, V: T[ryhm].map(q => q[1]), esile: aasta, nimi: 'Wears a reflector almost always', loe: v => `${komaga(v)}%`, vali: a => riba.sea(a) }); L?.nimi(`A hundred people on a dark road, ${aasta}: ${VASTUS.map(([t], i) => `${t.toLowerCase()} ${n[i]}`).join(', ')}.`); L?.uuesti();
+  $('pealkiri').textContent = `${n[0]} in 100 ${KES[ryhm] || 'people'} almost always wear a reflector in the dark`; $('alapealkiri').textContent = `This is what people aged ${vanus} said in ${aasta}.${aasta === A0 ? '' : ` In ${A0} it was ${e[0]} in 100.`}`;
+  sisuks(`<h2>How often do people wear a reflector in the dark?</h2>${faktid(VASTUS.map(([t, v], i) => [`<i style="--v:${v}"></i>${t}`, `${n[i]} in 100`]))}${valik('r', Object.keys(T).map(k => [k, k === 'Mehed ja naised' ? 'All' : { Mehed: 'Men', Naised: 'Women' }[k] || kriips(k)]), ryhm, 'Who answered')}<h2>How many people almost always wear a reflector?</h2><div id="graafik"></div>`);
+  aastagraaf($('graafik'), { algus: A0, samm: 2, V: T[ryhm].map(q => q[1]), esile: aasta, nimi: 'Almost always wear a reflector', loe: v => `${komaga(v)}%`, vali: a => riba.sea(a) }); L?.nimi(`A hundred people on a dark road, ${aasta}: ${VASTUS.map(([t], i) => `${t.toLowerCase()} ${n[i]}`).join(', ')}.`); L?.uuesti();
 }
 const JOPE = ['#7f8fd0', '#c98a7a', '#6fa8a0', '#b59ad0', '#c9b27a', '#8a9ab8'];
 function joonista(t) {

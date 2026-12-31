@@ -2,9 +2,9 @@
 // Sünnitajate vanus aastate kaupa. Fail emad.json (tooriistad/avaandmed/tervishoid.py)
 let E, A0, A1, aasta, riba, L, LAINED, KORGE; const aastat = v => `${komaga(v)} years`;
 function naita() {
-  const { V, esmas, korduv, koik } = E[aasta - A0], e = E[0], R = [['up to 19', V[0] + V[1] + V[2]], ['20–24', V[3]], ['25–29', V[4]], ['30–34', V[5]], ['35–39', V[6]], ['40 or older', V[7] + V[8]]], mx = Math.max(...R.map(r => r[1]));
+  const { V, esmas, korduv, koik } = E[aasta - A0], e = E[0], R = [['19 or younger', V[0] + V[1] + V[2]], ['20–24', V[3]], ['25–29', V[4]], ['30–34', V[5]], ['35–39', V[6]], ['40 or older', V[7] + V[8]]], mx = Math.max(...R.map(r => r[1]));
   $('pealkiri').textContent = `The average age at first birth was ${komaga(esmas)}`; $('alapealkiri').textContent = `That was in ${aasta}.${aasta === A0 ? '' : ` In ${A0} the average was ${komaga(e.esmas)}.`}`;
-  sisuks(`<h2>Women who gave birth, by age, ${aasta}</h2>${seisuread(R.map(([n, v]) => [v, n, nf(v), v === mx]))}<h2>Average age at birth, ${aasta}</h2>${faktid([['First child', aastat(esmas)], ['Second or later child', aastat(korduv)], ['All mothers', aastat(koik)]])}<h2>Average age at first birth</h2><div id="graafik"></div>`);
+  sisuks(`<h2>How old were the mothers? <small>Number of women who gave birth in ${aasta}</small></h2>${seisuread(R.map(([n, v]) => [v, n, nf(v), v === mx]))}<h2>Mothers’ average age <small>In ${aasta}</small></h2>${faktid([['First child', aastat(esmas)], ['Second or later child', aastat(korduv)], ['All mothers', aastat(koik)]])}<h2>Average age at first birth</h2><div id="graafik"></div>`);
   aastagraaf($('graafik'), { algus: A0, V: E.map(q => q.esmas), esile: aasta, nimi: 'Average age at first birth', loe: aastat, vali: a => riba.sea(a) }); L?.nimi(`Waves for ${A0}–${A1}: age of women giving birth. In ${aasta} the average age at first birth was ${komaga(esmas)}.`); L?.uuesti();
 }
 /** Vanuserühmade arvudest sujuv kõver iga poole aasta kohta vanuses 12–50. */

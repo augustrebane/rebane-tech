@@ -20,7 +20,7 @@ let m, META = new Map(), metaAeg = 0, siin = null, valitud = null, kirjuta = () 
 const L = new Map(), peidus = new Set(), nyyd = () => Date.now() + nihe, SOLM = 1.852, PIIR = 36e5;
 const pealkiri = $('pealkiri').textContent, kell = t => new Date(t).toLocaleTimeString('et-EE', { timeZone: 'Europe/Tallinn', hour: 'numeric', minute: '2-digit' }).replace(':', '.');
 
-/** „MY STAR“ → „My Star“; lühendid ja numbritega nimed jäävad suurte tähtedega. */
+/** „MY STAR” → „My Star”; lühendid ja numbritega nimed jäävad suurte tähtedega. */
 const VAIKE = new Set('SEA BAY SKY SUN ICE RED ICY OLD NEW THE VON VAN DER JAN MAR MED BIG BOY EVE EVA IDA AVA ANN KAI KIM LEA PIA UTO NOR PRO ACE'.split(' '));
 const nimeks = s => s.trim().split(/\s+/).map(o => /\d/.test(o) || !/[AEIOUY]/.test(o) || o.length < 4 && !VAIKE.has(o) ? o : o[0] + o.slice(1).toLowerCase().replace(/([-.'])(\p{L})/gu, (_, a, b) => a + b.toUpperCase())).join(' ');
 /** Laeva enda sisestatud sihtkoht lahti kirjutatult; tundmatu tekst jääb nii, nagu laev selle saatis. */
@@ -28,7 +28,7 @@ function siht(s) {
   const t = (s || '').trim().toUpperCase().replace(/\s+/g, ' '); if (!/[A-Z]{3}/.test(t) || t === 'N/A') return null;
   if (/ORDER/.test(t)) return { t: 'Sihtsadam ei ole veel teada' }; if (/^HARB.*(ASSIST|TOW|TUG)|^PORT TOW/.test(t)) return { t: 'Aitab laevu sadamas' }; if (/^FAIRWAY ?WORK/.test(t)) return { t: 'Hooldab laevateid' }; if (/^PILOT AREA|PILOT( CH| ?$|ING)/.test(t)) return { t: 'Lootsitöö' };
   const leia = (o, osa) => { const K = o.split(/<=>|<->|<>|=>|->|>+|<|\//).map(q => q.replace(/ (VIA|OPL|PILOT|ANCH).*$/, '').replace(/\[.*\]/, '').replace(/[^A-Z]/g, '')).filter(Boolean), T = K.map(q => KOOD.get(q)); return T.length && T[osa ? 'some' : 'every'](Boolean) ? T.map((q, i) => q || K[i]).filter((q, i, A) => q !== A[i - 1]) : null; };
-  const T = leia(t) || leia(t.replace(/-/g, '<>')) || leia(t, true); return T ? { t: T.join(/<.*>/.test(t) || !/>/.test(t) ? ' ↔ ' : ' → '), sadam: true } : { t: `„${t}“`, ise: true };
+  const T = leia(t) || leia(t.replace(/-/g, '<>')) || leia(t, true); return T ? { t: T.join(/<.*>/.test(t) || !/>/.test(t) ? ' ↔ ' : ' → '), sadam: true } : { t: `„${t}”`, ise: true };
 }
 /** Saabumisaeg on AIS-is pakitud ühte arvu: kuu, päev, tund, minut (UTC). */
 function saabub(e) {
@@ -61,14 +61,14 @@ async function kysi() {
       const e = s.rada.at(-1); if (!e || Math.hypot((e[0] - lon) * .51, e[1] - lat) > .0002) { s.rada.push([lon, lat]); if (s.rada.length > 400) s.rada.shift(); } L.set(s.id, s);
     }
     for (const [k, s] of L) if (vanus(s) > PIIR) L.delete(k); viga2 = '';
-  } catch (e) { console.warn(e); viga2 = L.size ? 'Uusi teateid ei saanud. Proovime kohe uuesti.' : 'Laevade andmed praegu ei vasta.'; }
+  } catch (e) { console.warn(e); viga2 = L.size ? 'Uusi teateid ei saanud. Proovime kohe uuesti.' : 'Laevade andmeid ei saa praegu kätte.'; }
   kysib = false; naita();
 }
 
 /* Paneel */
 const nahtav = s => !peidus.has(s.l) || s === valitud, kmh = s => nf(s.sog * SOLM), laevu = n => `${nf(n)} ${n === 1 ? 'laev' : 'laeva'}`;
 const kaugus = (s, k) => { const [x, y] = LEST.xy(...asub(s)); return Math.hypot(x - k.x, y - k.y); }, kus = (s, k, S = SUUNDA) => { const [x, y] = LEST.xy(...asub(s)); return S[Math.round((Math.atan2(x - k.x, y - k.y) * 180 / Math.PI + 360) / 45) % 8]; };
-const km = d => d < 9950 ? vm(d) : `${nf(d / 1000)} km`, lauses = s => s.nimi ? `„${esc(s.nimi)}“` : tyyp(s).toLowerCase();
+const km = d => d < 9950 ? vm(d) : `${nf(d / 1000)} km`, lauses = s => s.nimi ? `„${esc(s.nimi)}”` : tyyp(s).toLowerCase();
 const liigub = s => s.sog >= 1 && s.cog !== null ? `Sõidab ${suunda(s.cog)}, ${kmh(s)} km/h.` : 'Sõidab.', olek = s => soidab(s) ? liigub(s) : vanus(s) >= 6e5 && s.sog >= 1 ? 'Viimati sõitis, uut teadet ei ole tulnud.' : s.nav === 1 ? 'Seisab ankrus.' : s.nav === 5 ? 'Seisab kai ääres.' : 'Seisab paigal.';
 const kirje = (s, paremal) => { const h = !s.era && siht(s.v?.destination); return `<li><button type="button" data-l="${s.id}"><b><i class="tapp" style="--v:${LIIGID[s.l][2]}"></i>${esc(nimi(s))}</b><small>${s.nimi ? tyyp(s) : 'Nime me ei näita'}${h ? `<br>${esc(h.t)}` : ''}</small><u><strong>${paremal[0]}</strong>${paremal[1]}</u></button></li>`; };
 const nool = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', viimati = s => { const v = Math.max(0, vanus(s)) / 1000; return v < 60 ? 'alla minuti tagasi' : v < 5400 ? `${Math.round(v / 60)} ${Math.round(v / 60) === 1 ? 'minut' : 'minutit'} tagasi` : `kell ${kell(s.t)}`; };
@@ -84,7 +84,7 @@ function yldpilt() {
     return `<p class="suur">${K.length ? `Eesti ümber sõidab praegu ${laevu(K.length)}.` : S.length ? 'Praegu ei sõida siin ükski valitud laev.' : L.size ? 'Kõik laevad on peidetud.' : 'Ühtegi laeva ei ole näha.'}<small>${T[0] ? `Kiireim on ${lauses(T[0])}, ${kmh(T[0])} km/h. ` : ''}${seisab ? `Veel ${laevu(seisab)} seisab või ei ole kümne minuti jooksul teadet saatnud.` : ''}</small></p>` + (T.length ? `<h2>Kiireimad praegu</h2><ul class="kohad">${T.slice(0, 5).map(s => kirje(s, [kmh(s), 'km/h'])).join('')}</ul>` : '') + filtrid();
   }
   naabrid = K.map(s => [kaugus(s, siin), s]).sort((a, b) => a[0] - b[0]).slice(0, 6); const [d, s] = naabrid[0] || [], rand = rannast(siin.x, siin.y), pime = rand < 30000 && LEST.ll(siin.x, siin.y)[1] < 58.95 && !(d < 25000);
-  const lahim = s && `Lähim sõitev laev${pime ? ', mida näeme,' : ''} on ${lauses(s)} ${km(d)} kaugusel`, amet = s && `${s.nimi ? tyyp(s) + '. ' : ''}${liigub(s)}`, mereni = nf(Math.round(rand / 1e4) * 10), sisemaa = rand > 40000;
+  const lahim = s && `Lähim sõitev laev${pime ? ', mida näeme,' : ''} on ${lauses(s)}, ${km(d)} kaugusel`, amet = s && `${s.nimi ? tyyp(s) + '. ' : ''}${liigub(s)}`, mereni = nf(Math.round(rand / 1e4) * 10), sisemaa = rand > 40000;
   $('alapealkiri').textContent = pime || sisemaa ? 'Laevad Eesti ümber praegu.' : !s ? '' : d < 25000 ? `Vaata ${kus(s, siin)}.` : 'Praegu ei sõida lähedal ühtegi laeva.';
   return (s ? `<p class="suur">${pime ? 'Siinseid laevu meie allikas ei kuule.' : sisemaa ? `Mereni on siit umbes ${mereni} km.` : lahim + '.'}<small>${pime ? katteta + ' ' : ''}${pime || sisemaa ? lahim + '. ' : ''}${amet}</small></p><h2>Lähimad sõitvad laevad</h2><ul class="kohad">${naabrid.map(([d, s]) => kirje(s, [km(d), kus(s, siin, SUUNAS)])).join('')}</ul>` : `<p class="suur">${S.length || !L.size ? `Ühtegi sõitvat laeva ei ole näha.<small>${katteta}</small>` : 'Kõik laevad on peidetud.<small>Vali, mida näidata.</small>'}</p>`)
     + filtrid() + `<button type="button" class="nupp vaikne vordle" id="koik">Näita kõiki laevu</button><h2>Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['meri', 'saared', 'suplus', 'kodu'].filter(l => SIIA[l]))}</div>`;
