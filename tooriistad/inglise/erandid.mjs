@@ -2735,6 +2735,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["T = `${v} a`", "T = `Age ${v}`"],
   ],
   [AVA + 'kohajagamine/leht.js']: [
+    ["[1, '1. ring'], [2, '2. ring'], [3, '3. ring']", "[1, '1st'], [2, '2nd'], [3, '3rd']"],
     ["`${Y}. aastal anti ${nf(KOKKU)} kehtivat häält. Nende järgi jagati 101 kohta kolmes ringis.`", "`In ${Y}, ${nf(KOKKU)} valid votes were cast. They decided how 101 seats were shared out in three rounds.`"],
     ["`Jagatud on ${kohtiAntud(v)} kohta 101-st` : 'Riigikogus on 101 kohta', `${RING[v]}. ${v ? `Selles ringis jagati ${Y}. aastal ${MANDAADID[v - 1]} kohta.` : `Vaata, kuidas need ${Y}. aastal jagati.`}`", "`${kohtiAntud(v)} of 101 seats are filled` : 'The Riigikogu has 101 seats', `${RING[v]}. ${v ? `In ${Y}, this round filled ${MANDAADID[v - 1]} seats.` : `See how they were shared out in ${Y}.`}`"],
     ["`Nimekiri saab ringkonnast ${n} ${n === 1 ? 'koha' : 'kohta'}` : 'Nimekiri ei saa ringkonnast ühtegi kohta', `${v}% häältest on siin ${nf(haali)} häält. Üks koht maksab ${nf(hind)} häält.`", "`The list wins ${n} ${n === 1 ? 'seat' : 'seats'} in this district` : 'The list wins no seats in this district', `${v}% of the votes here is ${nf(haali)} votes. One seat takes ${nf(hind)} votes.`"],
@@ -2808,6 +2809,9 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["silt(n, 0, 0,", "silt(n.replace(/ County$/, ''), 0, 0,"],
     ["`${S.nimi(i)}, ${m ? 'Eestis' : 'kogu Eestis'} ${kymnendik(S.osa(KOKKU, i)[1])}%`", "`${S.nimi(i)}, Estonia ${kymnendik(S.osa(KOKKU, i)[1])}%`"],
     ["['', 'Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede', '', '12.00', '16.00'][S.n]", "['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '', '12:00', '16:00'][S.n]"],
+  ],
+  [AVA + 'yhis/valimine.js']: [
+    ["'Jõgeva- ja Tartumaa', 'Tartu linn',", "'Jõgeva and Tartu counties', 'Tartu city',"],
   ],
   // Valimiste lehtede lõpp
 };

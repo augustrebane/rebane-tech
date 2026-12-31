@@ -31,7 +31,7 @@ function joonista(t) {
   silt(`${S.nimi(i)}, Estonia ${kymnendik(S.osa(KOKKU, i)[1])}%`, r.x + r.w / 2, r.y + (m ? 14 : 22), { k: m ? 14 : 22, p: 800 });
 }
 function liugur() {
-  riba?.peata(); const e = document.createElement('div'); e.id = 'ajad'; e.className = ', times free'; $('ajad').replaceWith(e); const M = [[0, 'Start'], [6, 'Saturday'], [9, 'Sunday 20:00']].filter(q => q[0] <= S.kokku); if (S.n > M.at(-1)[0]) M.push([S.n, S.lisa ? 'Now' : ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '', '12:00', '16:00'][S.n]]);
+  riba?.peata(); const e = document.createElement('div'); e.id = 'ajad'; e.className = 'ajad vaba'; $('ajad').replaceWith(e); const M = [[0, 'Start'], [6, 'Saturday'], [9, 'Sunday 20:00']].filter(q => q[0] <= S.kokku); if (S.n > M.at(-1)[0]) M.push([S.n, S.lisa ? 'Now' : ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '', '12:00', '16:00'][S.n]]);
   riba = ajariba({ min: 0, max: S.n, v: i, nimi: 'Time', tekst: S.nimi, silt: () => '', margid: M, mangi: 1.1, muutus: v => { i = v; naita(); } });
 }
 (async () => {

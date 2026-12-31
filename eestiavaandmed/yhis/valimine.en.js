@@ -2,7 +2,7 @@
 // Valimiste lehtede ühine osa: Riigikogu valimisringkonnad ja read, millele saab vajutada. Vajab alus.js ja tervis.js; kaardiga lehel ka vallakaart.js
 const INGLISE = document.documentElement.lang === 'en';
 /** Ringkondade nimed numbri järgi, esimene on number 1. */
-const RINGKOND = ['Haabersti, Põhja-Tallinn and Kristiine', 'Kesklinn, Lasnamäe and Pirita', 'Mustamäe and Nõmme', 'Harju and Rapla counties', 'Hiiu, Lääne and Saare counties', 'Lääne-Viru County', 'Ida-Viru County', 'Järva and Viljandi counties', 'Jõgeva and Tartu counties', 'Tartu linn', 'Võru, Valga and Põlva counties', 'Pärnu County'];
+const RINGKOND = ['Haabersti, Põhja-Tallinn and Kristiine', 'Kesklinn, Lasnamäe and Pirita', 'Mustamäe and Nõmme', 'Harju and Rapla counties', 'Hiiu, Lääne and Saare counties', 'Lääne-Viru County', 'Ida-Viru County', 'Järva and Viljandi counties', 'Jõgeva and Tartu counties', 'Tartu city', 'Võru, Valga and Põlva counties', 'Pärnu County'];
 /** Mis ringkonnas on maakond; järjekord on sama mis failis yhis/maakonnad.json. */
 const MAAKONNA_RINGKOND = [4, 5, 7, 9, 8, 5, 6, 11, 12, 4, 5, 9, 11, 8, 11];
 /** Linna või valla ringkonna number. Tallinnas on kolm ringkonda, seal on vastus 0. */

@@ -161,7 +161,7 @@ def valimisohtu(kaust, uus=UUS):
     if q.get('total-voters') and q.get('eligible-voters'): lisa['praegu'] = [q['time'], q['total-voters'], q['online-voters'], round(q['total-voters'] / q['eligible-voters'] * 100, 1)]; aeg = max(aeg, q['time'])
     s = lae(f'{VIS}{uus}/RESULTS.xml') if TANA >= VALIMISPAEV[uus] else None
     if s and (m := re.search(r'<confirmedPollingStationsCount>(\d+)</confirmedPollingStationsCount>\s*<totalPollingStationsCount>(\d+)', s)): lisa['loetud'] = [int(m[1]), int(m[2]), int('<eVotesCounted>true' in s)]
-    A, _ = osavott('RK_2023')
+    enne = next((q[1] for q in (vana(kaust, 'valimisohtu') or {}).get('read', []) if q[0] == 2023), None); A = enne if enne and len(enne) == 19 else osavott('RK_2023')[0]      # 2023. aasta arvud enam ei muutu
     if len(A) != 19 or any(len(q) != 9 for q in A.values()): raise RuntimeError('2023. aasta osavõtt')
     on = n or lisa; kirjuta(kaust, 'valimisohtu', dict(kuni=aeg[:10] if on else '2023-03-05', aeg=aeg if on else '', **lisa, read=[*L, [2023, A]]), 1)
 
@@ -227,7 +227,7 @@ def erakonnaraha(kaust):
 
 
 KOIK = haaletuskohad, kandidaadid, valismaal, erakonnaraha, tulemused, valimisohtu
-KIIRED = valimisohtu, tulemused      # hääletamise ajal ja valimisõhtul iga tund
+KIIRED = valimisohtu, tulemused      # valimisnädalal iga kolme minuti järel (valimisohtu.sh)
 
 
 def koik(kaust, osad=KOIK):

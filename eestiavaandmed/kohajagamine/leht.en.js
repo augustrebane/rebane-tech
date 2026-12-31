@@ -36,8 +36,8 @@ function kastid() {
 }
 /** Kummalgi vaatel on oma liugur. */
 function liugur() {
-  riba?.peata(); const e = document.createElement('div'); e.id = 'ajad'; e.className = ', times free'; $('ajad').replaceWith(e);
-  riba = vaade === 's' ? ajariba({ min: 0, max: 3, v: jark, nimi: 'Round', tekst: v => RING[v], silt: () => '', margid: [[0, 'Start'], [1, '1. ring'], [2, '2. ring'], [3, '3. ring']], mangi: .5, muutus: v => { jark = v; naita(); } }) : ajariba({ min: 0, max: 60, v: osa, nimi: 'The list\'s share of votes in the district', tekst: v => `${v}%`, margid: [0, 20, 40, 60].map(v => [v, `${v}%`]), muutus: v => { osa = v; naita(); } });
+  riba?.peata(); const e = document.createElement('div'); e.id = 'ajad'; e.className = 'ajad vaba'; $('ajad').replaceWith(e);
+  riba = vaade === 's' ? ajariba({ min: 0, max: 3, v: jark, nimi: 'Round', tekst: v => RING[v], silt: () => '', margid: [[0, 'Start'], [1, '1st'], [2, '2nd'], [3, '3rd']], mangi: .5, muutus: v => { jark = v; naita(); } }) : ajariba({ min: 0, max: 60, v: osa, nimi: 'The list\'s share of votes in the district', tekst: v => `${v}%`, margid: [0, 20, 40, 60].map(v => [v, `${v}%`]), muutus: v => { osa = v; naita(); } });
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let D; try { D = await andmed('kohahind'); } catch (e) { return viga($('info'), e); }

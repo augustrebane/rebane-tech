@@ -20,7 +20,7 @@ const TERA = (() => {
 })();
 let TERAD_NYYD;      // iga tera praegune koht: uue aasta juurde voolab ta läbi kaela
 function joonista(t) {
-  const m = MOB(), r = vaba(), [P, E] = sada(), all = 100 - P; taevas(t, ['#0b0f2d', '#1d2157', '#47396f']); const S = Math.min(r.h / 2.98, r.w / (m ? 1.72 : 2.3)), x = r.x + r.w / 2 + (m ? r.w * .06 : -Math.min(120, r.w * .12)), y = r.y + r.h / 2, g = TERA.g * S, w = .62 * S, h = 1.3 * S; hele(x, y, S * 1.7, '#ffcf9a', .14);
+  const m = MOB(), r = vaba(), [P, E] = sada(), all = 100 - P; taevas(t, ['#0b0f2d', '#1d2157', '#47396f']); const S = Math.min(r.h / 2.98, r.w / (m ? 1.72 : 2.3)), x = m ? r.x + r.w * .56 : Math.min(r.x + r.w / 2 - Math.min(120, r.w * .12), r.x + r.w - .8 * S - 244), y = r.y + r.h / 2, g = TERA.g * S, w = .62 * S, h = 1.3 * S; hele(x, y, S * 1.7, '#ffcf9a', .14);
   const kuju = () => { c.beginPath(); for (let j = 0; j <= 81; j++) { const k = j > 40 ? 81 - j : j, u = 1 - k / 20, q = klaas(Math.abs(u)) * w; c.lineTo(x + (j > 40 ? q : -q), y - u * h); } c.closePath(); };
   for (const s of [-1, 1]) kast(x + s * w * 1.13 - S * .028, y - h, S * .056, h * 2, S * .02, '#7a4a34'); kuju(); c.fillStyle = 'rgba(190,212,255,.12)'; c.fill();
   const koht = j => j < all ? TERA.b[j] : TERA.a[j - all]; TERAD_NYYD ??= Array.from({ length: 100 }, (_, j) => [...koht(j)]); const f = rahulik.matches ? 1 : .16; let liigub = false;
