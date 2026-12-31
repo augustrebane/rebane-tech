@@ -15,8 +15,8 @@ const Otse = (() => {
   /** „täna kell 14.05“ või „26. jaanuaril kell 18.10“ */
   const millal = t => `${paevake(t) === paevake(Date.now()) ? 'today' : paevake(t) === paevake(Date.now() - PAEV) ? 'yesterday' : osa(t, { day: 'numeric', month: 'long' }).replace(' ', '\u00a0').replace(/$/, EN ? '' : 'il').replace('iil', 'il')} at ${kell(t)}`;
   const koik = () => D?.loetud && D.loetud[0] === D.loetud[1] && D.loetud[2], varske = () => D && Date.now() - Date.parse(D.kontrollitud) < 45 * 6e4, kaib = () => Date.now() >= ALGUS && Date.now() < LOPP && !koik();
-  /** Kas seda arvu praegu loetakse: osalust alates jaoskondade avamisest, erakondade hääli alates esimesest loetud jaoskonnast, kuni kõik hääled on loetud. */
-  const loeb = k => Date.now() >= JAOSKOND && kaib() && !!varske() && (k !== 'haaled' || !!(D.loetud && (D.loetud[0] || D.loetud[2]))), mark = k => `<em class="otsemark" data-otse="${k}"${loeb(k) ? '' : ' hidden'}><s></s>Live</em>`;
+  /** Kas seda arvu praegu loetakse: osalust alates valimispäeva esimesest arvust (laupäevane arv ei ole „Otse“), erakondade hääli alates esimesest loetud jaoskonnast, kuni kõik hääled on loetud. */
+  const loeb = k => Date.now() >= JAOSKOND && kaib() && !!varske() && (k === 'haaled' ? !!(D.loetud && (D.loetud[0] || D.loetud[2])) : !!D.osalus && !(Date.parse(D.osalus[0]) < JAOSKOND)), mark = k => `<em class="otsemark" data-otse="${k}"${loeb(k) ? '' : ' hidden'}><s></s>Live</em>`;
   /** Lehe seis: { liik: ootab või uus, tekst }. */
   const seis = k => {
     const r = D?.read.find(q => q[0] === (FAIL[k] || k));

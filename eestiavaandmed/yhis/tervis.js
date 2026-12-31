@@ -19,7 +19,7 @@ const seisuread = L => { const mx = Math.max(...L.map(r => r[0])) || 1; return `
 /** Valikunupud ühes rühmas: [tunnus, tekst]. Tunnus on nupu küljes `data-<voti>`. */
 const valik = (voti, L, on, nimi, tihe) => `<div class="kiibid${tihe ? ' tihe' : ''}" role="group" aria-label="${nimi}">${L.map(([k, t]) => `<button type="button" data-${voti}="${k}" aria-pressed="${String(k) === String(on)}">${t}</button>`).join('')}</div>`;
 /** Uus sisu paneelis nii, et vajutatud nupp jääb klaviatuuri jaoks valituks. */
-function sisuks(html) { const f = document.activeElement, d = f?.closest?.('#info') && Object.entries(f.dataset)[0]; $('info').innerHTML = html; if (d) $('info').querySelector(`[data-${d[0]}="${d[1]}"]`)?.focus({ preventScroll: true }); }
+function sisuks(html) { const f = document.activeElement, sees = f?.closest?.('#info'), d = sees && Object.entries(f.dataset)[0], id = sees && f.id; $('info').innerHTML = html; if (d || id) (d ? $('info').querySelector(`[data-${d[0]}="${d[1]}"]`) : $(id))?.focus({ preventScroll: true }); }
 
 /* ---- Joonised, kus on palju ühesuguseid kujusid ---- */
 /** Arvud 0 … n-1 segamini, iga kord ühes ja samas järjekorras. */

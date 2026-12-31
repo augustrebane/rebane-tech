@@ -25,7 +25,7 @@ function tekstid() {
 /** Kõik erakonnad: read ja kokkuvõte. */
 function koik() {
   const [nimi, , , f, t] = VAATED[vaade], V = R[0].a.map((_, i) => summa(R.map(q => q.a[i]))), J = R[0].j.map((_, i) => summa(R.map(q => q.j[i]))), n = summa(R.map(q => q.l[0])), S = i => summa(R.map(q => q.l[i]));
-  return `<h2>${{ l: 'Members', h: `Votes${uued() ? Otse.mark('haaled') : ''} <small>In the ${aasta()} election</small>`, k: 'Seats <small>In parliamentary groups now</small>', r: `Income <small>In ${R.find(q => q.raha).raha[0]}</small>` }[vaade]}</h2>${nupuread(R.map((q, i) => [i, q.n, f(q) ? t(f(q)) : '–']), 'i', () => false)}<p class="mut">Tap a party to see its member numbers, votes, seats and money.</p>
+  return `<h2>${{ l: 'Members', h: `Votes${uued() ? Otse.mark('haaled') : ''} <small>In the ${aasta()} election</small>`, k: 'Seats <small>In parliamentary groups now</small>', r: `Income <small>In ${R.find(q => q.raha).raha[0]}</small>` }[vaade]}</h2>${nupuread(R.map((q, i) => [i, esc(q.n), f(q) ? t(f(q)) : '–']), 'i', () => false)}<p class="mut">Tap a party to see its member numbers, votes, seats and money.</p>
     <h2>All parties together</h2>${faktid([[`Joined in ${D.kuni.slice(0, 4)}`, nf(S(2))], ['Joined in the last 30 days', nf(S(3))], ['Average age of a member', `${k1(summa(R.map(q => q.l[0] * q.l[1])) / n)} years`], ['Members per 1,000 residents', nf(Math.round(n / D.rahvast * 1000))], ['Seats won on municipal councils in 2025', nf(summa(R.map(q => q.kov?.[2] || 0)))]])}
     <h2>How old are the members?</h2>${ryhmad(V, VANUSED)}<h2>When did they join?</h2>${ryhmad(J, LIITUMINE)}`;
 }

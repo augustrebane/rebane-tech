@@ -24,7 +24,7 @@ function tekstid() {
 /** Kõik erakonnad: read ja kokkuvõte. */
 function koik() {
   const [nimi, , , f, t] = VAATED[vaade], V = R[0].a.map((_, i) => summa(R.map(q => q.a[i]))), J = R[0].j.map((_, i) => summa(R.map(q => q.j[i]))), n = summa(R.map(q => q.l[0])), S = i => summa(R.map(q => q.l[i]));
-  return `<h2>${{ l: 'Liikmeid', h: `Hääli${uued() ? Otse.mark('haaled') : ''} <small>${aasta()}. aasta valimistel</small>`, k: 'Kohti <small>fraktsioonis praegu</small>', r: `Tulud <small>${R.find(q => q.raha).raha[0]}. aastal</small>` }[vaade]}</h2>${nupuread(R.map((q, i) => [i, q.n, f(q) ? t(f(q)) : '–']), 'i', () => false)}<p class="mut">Vajuta erakonnale ja näed selle liikmete arvu, hääli, kohti ja raha.</p>
+  return `<h2>${{ l: 'Liikmeid', h: `Hääli${uued() ? Otse.mark('haaled') : ''} <small>${aasta()}. aasta valimistel</small>`, k: 'Kohti <small>fraktsioonis praegu</small>', r: `Tulud <small>${R.find(q => q.raha).raha[0]}. aastal</small>` }[vaade]}</h2>${nupuread(R.map((q, i) => [i, esc(q.n), f(q) ? t(f(q)) : '–']), 'i', () => false)}<p class="mut">Vajuta erakonnale ja näed selle liikmete arvu, hääli, kohti ja raha.</p>
     <h2>Kõik erakonnad kokku</h2>${faktid([[`${D.kuni.slice(0, 4)}. aastal liitunuid`, nf(S(2))], ['Viimase 30 päevaga liitunuid', nf(S(3))], ['Liikme keskmine vanus', `${k1(summa(R.map(q => q.l[0] * q.l[1])) / n)} aastat`], ['Liikmeid 1000 elaniku kohta', nf(Math.round(n / D.rahvast * 1000))], ['Kohti volikogudes 2025. aasta valimistel', nf(summa(R.map(q => q.kov?.[2] || 0)))]])}
     <h2>Kui vanad on liikmed?</h2>${ryhmad(V, VANUSED)}<h2>Millal nad liitusid?</h2>${ryhmad(J, LIITUMINE)}`;
 }

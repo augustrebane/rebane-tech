@@ -10,7 +10,7 @@ function nimekiri() {
 }
 /** Otsing nime või numbri järgi. */
 function leia(t) {
-  const Q = lame(t).split(' ').filter(Boolean), A = N.read.filter(q => /^\d+$/.test(t.trim()) ? String(q[1]) === t.trim() : Q.every(s => lame(q[0]).split(/[ -]/).some(n => n.startsWith(s)))).slice(0, 8).map(q => ({ t: q[0], pikk: `Nr ${q[1]}, ${N.erakonnad[q[2]] || 'üksikkandidaat'}, ${kohake(q[3])}`, q })); if (!A.length) A.teade = 'Sellist kandidaati ametlikus nimekirjas ei ole. Kontrolli kirjapilti.'; return A;
+  const Q = lame(t).split(/[ -]/).filter(Boolean), A = N.read.filter(q => /^\d+$/.test(t.trim()) ? String(q[1]) === t.trim() : Q.every(s => lame(q[0]).split(/[ -]/).some(n => n.startsWith(s)))).slice(0, 8).map(q => ({ t: q[0], pikk: `Nr ${q[1]}, ${N.erakonnad[q[2]] || 'üksikkandidaat'}, ${kohake(q[3])}`, q })); if (!A.length) A.teade = 'Sellist kandidaati ametlikus nimekirjas ei ole. Kontrolli kirjapilti.'; return A;
 }
 function kandidaat() {
   $('pealkiri').textContent = kes[0]; $('alapealkiri').textContent = `${LABI ? 'Kandideeris' : 'Kandideerib'} ${D.aasta}. aastal Riigikokku.`;
