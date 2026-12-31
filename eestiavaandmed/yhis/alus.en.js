@@ -177,7 +177,7 @@ function laadijaHind(hinnad, r, kw = kwOn(r)) {
 /* Kaks kuni viis valikunuppu ei jäta viimast nuppu üksi teise ritta: kui nupud ei mahu ritta ka kitsamalt, siis on need kahes veerus (paaritu arvu korral on esimene kogu laiuses). */
 { const NUPUREAD = '.kiibid:not(.tihe, .read, .asjad)', laiused = new WeakMap(); let kaadris = false;
   const read = g => new Set([...g.children].map(e => e.offsetTop)).size;
-  const sea = g => { const B = [...g.children]; g.classList.remove('kitsad', 'veerus'); if (B.length < 2 || B.length > 5 || !g.offsetWidth || B.some(e => !(e.hasAttribute('aria-pressed') || 'read' in g.dataset) || !e.offsetWidth) || getComputedStyle(g).flexWrap !== 'wrap') return;
+  const sea = g => { const B = [...g.children]; g.classList.remove('kitsad', 'veerus'); if (B.length < 2 || B.length > 5 || !g.offsetWidth || B.some(e => !(e.hasAttribute('aria-pressed') || 'read' in g.dataset || e.hasAttribute('data-paik')) || !e.offsetWidth) || getComputedStyle(g).flexWrap !== 'wrap') return;
     if (read(g) < 2 || B.at(-1).offsetTop === B.at(-2).offsetTop) return; g.classList.add('kitsad'); if (read(g) > 1) g.classList.replace('kitsad', 'veerus'); };
   const jalgi = new ResizeObserver(L => { for (const { target: g } of L) if (laiused.get(g) !== g.offsetWidth) { laiused.set(g, g.offsetWidth); sea(g); } });
   const otsi = () => { kaadris = false; for (const g of document.querySelectorAll(NUPUREAD)) if (laiused.has(g)) { if (g._nuppe !== g.textContent) { g._nuppe = g.textContent; sea(g); } } else { g._nuppe = g.textContent; laiused.set(g, g.offsetWidth); sea(g); jalgi.observe(g); } };
