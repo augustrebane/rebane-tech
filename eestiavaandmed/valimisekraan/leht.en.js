@@ -69,13 +69,13 @@ const VAATED = {
     const R = D.valimisosalus.read.map(q => [q[0], q[2] / q[1] * 100]), M = R.reduce((a, b) => b[1] > a[1] ? b : a), p = praegu(), lisa = R.at(-1)[0] < 2027;
     return { h: 'How many people vote?', a: `Share of voters who voted in each parliamentary election.${p && faas() === 'haaletus' ? ' This year’s number is still growing.' : ''}`, html: tulbad([...R.map(([y, v]) => [y, v, `${Math.round(v)}%`, y === M[0]]), ...(lisa ? [[2027, p ? p[3] : 64, p ? `${Math.round(p[3])}%` : '?', false, !p]] : [])], 80), jutt: `Turnout was highest in <b>${M[0]}</b>: ${sada(M[1])} of voters.${lisa && !p ? ' How high will it be this time?' : ''}`, samm: kasvata };
   } },
-  /** Erakondade hääled: valimisõhtul loetud hääled, muidu eelmiste valimiste tulemus. Alati tähestiku järjekorras. */
+  /** Erakondade hääled: valimisõhtul loetud hääled, muidu eelmiste valimiste tulemus. Tähestiku järjekorras, ainult vaataja enda lemmikud on ees. */
   tulemus: { kas: () => !!D.erakonnad, kest: 18, tee() {
-    const H = D.erakonnad.haaled, f = faas(), L = D.erakonnad.read.map(q => [q.n, H ? H[1][q.k] : f === 'lugemine' ? null : q.rk]).filter(q => q[1]), mx = Math.max(10, ...L.map(q => q[1][1])), vana = eelmine.haaled || {};
+    const H = D.erakonnad.haaled, f = faas(), L = Lemmikud.ette(D.erakonnad.read.map(q => [q.n, H ? H[1][q.k] : f === 'lugemine' ? null : q.rk]).filter(q => q[1]), q => q[0]), mx = Math.max(10, ...L.map(q => q[1][1])), vana = eelmine.haaled || {};
     if (!L.length) return { h: 'Polling stations are closed', a: 'Voting is over and the votes are being counted.', html: '<div class="ekootel"><div class="urn" aria-hidden="true"><i></i><s></s></div><p>The first numbers will appear here as soon as they are published.</p></div>', jutt: 'The page asks for new numbers by itself. You do not need to tap anything.' };
     if (H) eelmine.haaled = Object.fromEntries(L.map(([n, q]) => [n, q[1]]));
-    return { h: H ? f === 'labi' ? 'Valimiste tulemus' : `Votes so far ${Otse.mark('haaled')}` : 'Result of the last election', a: `Parliamentary election ${H ? 2027 : 2023}: votes and seats.`, html: `<ul class="ekread" style="--kynnis:${5 / mx}">${L.map(([n, q]) => `<li><span>${esc(n)}</span><i><s data-p="${q[1]}" data-a="${vana[n] || 0}" style="--p:0"></s></i><b>${sada(q[1])}</b><em>${q[2] ? `${q[2]} ${q[2] === 1 ? 'seat' : 'seats'}` : ''}</em></li>`).join('')}</ul>`,
-      jutt: H && f !== 'labi' ? `<b>${nf(H[0][0])}</b> of ${nf(H[0][1])} polling stations counted, ${H[0][2] ? 'online votes too' : 'online votes not yet'}. Dashed line: <b>5%</b> threshold.` : 'Parties are in alphabetical order. The dashed line is the threshold: <b>5%</b> of votes.',
+    return { h: H ? f === 'labi' ? 'Valimiste tulemus' : `Votes so far ${Otse.mark('haaled')}` : 'Result of the last election', a: `Parliamentary election ${H ? 2027 : 2023}: votes and seats.`, html: `<ul class="ekread" style="--kynnis:${5 / mx}">${L.map(([n, q]) => `<li><span>${esc(n)}</span><i><s data-p="${q[1]}" data-a="${vana[n] || 0}" style="--p:0"></s></i><b>${sada(q[1])}</b><em>${q[2] ? `${q[2]} ${q[2] === 1 ? 'seat' : 'seats'}` : ''}</em>${Lemmikud.nupp(n)}</li>`).join('')}</ul>`,
+      jutt: H && f !== 'labi' ? `<b>${nf(H[0][0])}</b> of ${nf(H[0][1])} polling stations counted, ${H[0][2] ? 'online votes too' : 'online votes not yet'}. Dashed line: <b>5%</b> threshold.` : `${Lemmikud.olemas() ? 'Your favourites come first, the others are in alphabetical order.' : 'Parties are in alphabetical order.'} The dashed line is the threshold: <b>5%</b> of votes.`,
       samm(t, el) { el.querySelectorAll('s[data-p]').forEach((e, i) => { e.style.setProperty('--p', kasva(t - i * .12, +e.dataset.a, +e.dataset.p) / mx); }); } };
   } },
   /** Iga täpp on kandidaat, oranž täpp koht Riigikogus. */
@@ -161,9 +161,10 @@ function riba() {
 /* ---- Aeg, nupud ja täisekraan ---- */
 const MARK = { paus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5v14M15.500 5v14"/></svg>', mangi: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 4.500v15l12-7.500z"/></svg>' };
 function kaima(on) { kaib = on; const b = $('paus'), t = on ? 'Pause' : 'Play'; b.innerHTML = on ? MARK.paus : MARK.mangi; b.title = t; b.setAttribute('aria-label', t); lyliti(EK, 'seisab', !on); valvel(); }
+/** Ka seistes jõuavad tulbad lõpuni kasvada, ainult küsimuse aeg seisab kohe. */
 let viimane = 0; function tiks(t) {
   requestAnimationFrame(tiks); const dt = Math.min(.1, (t - viimane) / 1000); viimane = t; if (!nyyd || document.hidden || !nahtav) return; const kest = VAATED[nyyd.k].kest || 14;
-  if (kaib) kulus += dt; nyyd.samm?.(kulus, nyyd.el); $('aeg').style.scale = `${Math.min(1, kulus / kest)} 1`; if (kulus >= kest) edasi();
+  if (kaib || kulus < 3 && nyyd.k !== 'kysimus') kulus += dt; nyyd.samm?.(kulus, nyyd.el); $('aeg').style.scale = `${Math.min(1, kulus / kest)} 1`; if (kulus >= kest) edasi();
 }
 const kell = () => { const e = $('kell'), p = new Date().toLocaleDateString(INGLISE ? 'en-GB' : 'en-GB', { timeZone: 'Europe/Tallinn', weekday: 'long', day: 'numeric', month: 'long' }); if (!e.children.length) e.innerHTML = '<span></span><b></b>'; kirja(e.firstChild, `${p}, `); kirja(e.lastChild, Otse.kell(Date.now())); };
 const onTais = () => (document.fullscreenElement || document.webkitFullscreenElement) === EK || EK.classList.contains('varu');
@@ -190,6 +191,10 @@ async function piirid() { const [M, P] = await Promise.all([hangi('../yhis/maako
 /** Hääletamise ajal ja valimisõhtul küsib leht uued arvud ise; kui midagi muutus, on järgmine vaade uute arvudega. */
 setInterval(async () => { if (document.hidden || !nyyd) return; kell(); const f = faas(); if (f === 'haaletus' || f === 'lugemine') { if (Date.now() - viimati < 12e4) return; viimati = Date.now(); if (await lae(['valimisohtu', 'erakonnad'])) kiire = faas() === 'haaletus' ? 'praegu' : 'tulemus'; } riba(); }, 1e4); let viimati = Date.now();
 /** Jagamispildi ja esilehe plaadi jaoks: seisev kaart. */
+Lemmikud.kuula(m => {      // read vahetavad kohta samas vaates, vaade jääb veel mõneks ajaks ette
+  const u = nyyd?.el.querySelector('.ekread'); if (!u) return; u.append(...Lemmikud.ette([...u.children].sort((a, b) => a.firstChild.textContent.localeCompare(b.firstChild.textContent, 'et')), e => e.firstChild.textContent)); kulus = Math.min(kulus, 8);
+  if (m) raagi(m.on ? `<b>${esc(m.nimi)}</b> is now first. Your choice stays on this device only.` : `<b>${esc(m.nimi)}</b> is no longer a favourite.`);
+});
 window.pildiks = async () => { while (!VAATED.kaart.kas()) await new Promise(r => setTimeout(r, 50)); kaima(false); document.body.classList.add('pildil'); pane('kaart'); };
 (async () => {
   kaima(true); kell(); pane('loendur'); requestAnimationFrame(tiks); if (location.hash === '#ekraan') varu(true);

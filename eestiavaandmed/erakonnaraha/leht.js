@@ -11,7 +11,7 @@ function tekstid(j) {
 }
 function naita() {
   const T = vaade === 't', V = arvud(), s = summa(V), y = R[i][0], A = R.map((_, j) => summa(arvud(j))); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(i);
-  sisuks(`${valik('v', [['t', 'Tulud'], ['k', 'Kulud']], vaade, 'Tulud või kulud')}<label class="ametivalik">Erakond<select id="erakond"><option value="">Kõik erakonnad kokku</option>${D.erakonnad.map((n, j) => `<option value="${j}"${String(j) === kes ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+  sisuks(`${valik('v', [['t', 'Tulud'], ['k', 'Kulud']], vaade, 'Tulud või kulud')}<div class="tahereas"><label class="ametivalik">Erakond<select id="erakond"><option value="">Kõik erakonnad kokku</option>${Lemmikud.ette(D.erakonnad.map((n, j) => [n, j]), q => q[0]).map(([n, j]) => `<option value="${j}"${String(j) === kes ? ' selected' : ''}>${Lemmikud.on(n) ? '★ ' : ''}${esc(n)}</option>`).join('')}</select></label>${kes === '' ? '' : Lemmikud.nupp(D.erakonnad[kes])}</div>
     <h2>${T ? 'Kust raha tuli?' : 'Millele raha kulus?'} <small>${y}. aastal</small></h2>${faktid(RYHM[vaade].map(([n], j) => [n, s ? lyhike(V[j]) : '–']))}<h2>${T ? 'Tulud' : 'Kulud'} aastate kaupa <small>${esc(nimi())}, miljonit eurot</small></h2>${tulbaread(R.map(([y], j) => [A[j], String(y), A[j] ? A[j] < 5e4 ? 'alla 0,1' : kymnendik(A[j] / 1e6) : '–', j]), 'i', i, Math.max(...A) || 1)}${T ? '<p class="mut">Laen on ka ametlikus aruandes tulu, kuigi see tuleb tagasi maksta. Annetuste sees on ka asjad ja teenused.</p>' : ''}`);
   L?.nimi(`Viis mündivirna: ${RYHM[vaade].map(([n], j) => `${n} ${s ? lyhike(V[j]) : '–'}`).join(', ')}. ${nimi()}, ${y}. aasta.`); L?.uuesti();
 }
@@ -35,5 +35,5 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; try { D = await andmed('erakonnaraha'); } catch (e) { return viga($('info'), e); }
   R = D.read; i = R.length - 1; const J = R.map((_, j) => j), E = D.erakonnad.map((_, j) => String(j)); MX = [Math.max(...J.flatMap(j => ['t', 'k'].flatMap(o => arvud(j, o, '')))), Math.max(...J.flatMap(j => ['t', 'k'].flatMap(o => E.flatMap(e => arvud(j, o, e)))))];
   L = lava(joonista); riba = ajariba({ min: 0, max: i, v: i, nimi: 'Aasta', tekst: v => String(R[v][0]), margid: J.filter(j => !j || j === i || R[j][0] % 4 === 3).map(j => [j, String(R[j][0])]), mangi: 1.1, muutus: v => { i = v; naita(); } });
-  $('info').onclick = e => { const b = e.target.closest('[data-v], [data-i]'); if (!b) return; if (b.dataset.i) return riba.sea(+b.dataset.i); vaade = b.dataset.v; moodu(); naita(); }; $('info').addEventListener('change', e => { if (e.target.id === 'erakond') { kes = e.target.value; moodu(); naita(); } }); naita(); moodu = pysikorgus(() => J.map(tekstid));
+  $('info').onclick = e => { const b = e.target.closest('[data-v], [data-i]'); if (!b) return; if (b.dataset.i) return riba.sea(+b.dataset.i); vaade = b.dataset.v; moodu(); naita(); }; $('info').addEventListener('change', e => { if (e.target.id === 'erakond') { kes = e.target.value; moodu(); naita(); } }); Lemmikud.kuula(naita); naita(); moodu = pysikorgus(() => J.map(tekstid));
 })();

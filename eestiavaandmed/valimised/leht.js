@@ -6,13 +6,13 @@ const VARV = ['#ffd83d', '#3f78e6', '#22a35c', '#2cbcbc', '#f0505c', '#7fd0ff', 
 const VALIMINE = { rk: { nupp: 'Riigikogu 2023', y: 2023, millal: '2023. aasta Riigikogu valimistel' }, ep: { nupp: 'Europarlament 2024', y: 2024, millal: '2024. aasta Euroopa Parlamendi valimistel' } };
 const kus = n => n === 'Tallinn' ? 'Tallinnas' : n.replace(/ vald$/, ' vallas').replace(/ linn$/, ' linnas'), suurelt = s => s[0].toUpperCase() + s.slice(1);
 const summa = V => V.reduce((a, b) => a + b, 0), osa = (V, i) => `${kymnendik(V[i] / summa(V) * 100)}%`, haaled = i => i < 0 ? D[mis][1] : R[i][mis === 'rk' ? 3 : 4];
-/** Erakonnad tähestiku järgi, üksikkandidaadid lõpus. */
-const jarjest = V => V.map((_, i) => i).filter(i => V[i]).sort((a, b) => (a === UKSIK) - (b === UKSIK) || NIMI[a].localeCompare(NIMI[b], 'et'));
+/** Külastaja lemmikud ees, teised erakonnad tähestiku järgi, üksikkandidaadid lõpus. */
+const jarjest = V => Lemmikud.ette(V.map((_, i) => i).filter(i => V[i]).sort((a, b) => (a === UKSIK) - (b === UKSIK) || NIMI[a].localeCompare(NIMI[b], 'et')), i => NIMI[i]);
 function naita() {
   const V = haaled(on), J = jarjest(V), koht = on < 0 ? 'Eestis' : suurelt(kus(R[on][0])), { millal, y } = VALIMINE[mis], ilma = summa(D[mis][1]) - R.reduce((s, q) => s + summa(q[mis === 'rk' ? 3 : 4]), 0); if (!V[esile]) esile = -1;
   $('pealkiri').textContent = esile < 0 ? `Nii hääletati ${koht} ${y}. aastal` : `${koht} ${sai(esile)} ${NIMI[esile]} ${y}. aastal ${osa(V, esile)} häältest`; $('alapealkiri').textContent = `${millal} anti kokku ${nf(summa(V))} kehtivat häält.`;
-  sisuks(`${on < 0 ? '' : tagasiNool('Kogu Eesti')}${valik('v', Object.entries(VALIMINE).map(([k, q]) => [k, q.nupp]), mis, 'Mis valimised', true)}<h2>Kuidas hääled jagunesid? <small>${on < 0 ? 'Kogu Eesti' : R[on][0]}: osa kehtivatest häältest</small></h2>${tulbaread(J.map(i => [V[i], `<em style="--c:${VARV[i]}"></em>${NIMI[i]}`, osa(V, i), i]), 'p', esile)}
-    <p class="mut">Vajuta erakonnale ja kaart näitab ainult selle hääli. Erakonnad on tähestiku järjekorras, üksikkandidaadid on lõpus.</p>${on < 0 ? `<p class="mut">Eesti arvudes on ka ${nf(ilma)} häält, mida ühegi valla juures kirjas ei ole, näiteks välismaal antud hääled.</p>` : R[on][0] === 'Jõhvi vald' ? '<p class="mut">Jõhvi ja Toila valla hääled on siin kokku.</p>' : ''}${siin ? `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'bussiga', 'koolitee'])}</div>` : ''}`);
+  sisuks(`${on < 0 ? '' : tagasiNool('Kogu Eesti')}${valik('v', Object.entries(VALIMINE).map(([k, q]) => [k, q.nupp]), mis, 'Mis valimised', true)}<h2>Kuidas hääled jagunesid? <small>${on < 0 ? 'Kogu Eesti' : R[on][0]}: osa kehtivatest häältest</small></h2>${tulbaread(J.map(i => [V[i], `<em style="--c:${VARV[i]}"></em>${NIMI[i].replace(/(\S)(erakond|demokraadid|kandidaadid)/, '$1&shy;$2')}`, osa(V, i), i]), 'p', esile)}
+    <p class="mut">Vajuta erakonnale ja kaart näitab ainult selle hääli. Tähega märgitud erakonnad on ees, teised on tähestiku järjekorras.</p>${on < 0 ? `<p class="mut">Eesti arvudes on ka ${nf(ilma)} häält, mida ühegi valla juures kirjas ei ole, näiteks välismaal antud hääled.</p>` : R[on][0] === 'Jõhvi vald' ? '<p class="mut">Jõhvi ja Toila valla hääled on siin kokku.</p>' : ''}${siin ? `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'bussiga', 'koolitee'])}</div>` : ''}`); Lemmikud.tahed($('info').querySelectorAll('[data-p]'), b => +b.dataset.p === UKSIK ? '' : NIMI[+b.dataset.p]);
   L?.nimi(`Eesti kaart, iga täpp on kindel arv hääli ja täpi värv on erakond. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* Joonis */
@@ -44,5 +44,5 @@ const kohtAll = (x, y) => { let j = -1, d = MOB() ? 14 : 8; R.forEach((q, i) => 
   const N = new Map(a.read.map(q => [q[0], q])); D = a; R = VALD.map(v => N.get(v.n)); if (R.some(q => !q)) return viga($('info'), Error('vallad'));
   L = lava(joonista, { elav: false, klops: (x, y) => { const i = kohtAll(x, y); if (i >= 0) vali(i === on ? -1 : i); } }); L.C.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') L.osutab(kohtAll(e.clientX, e.clientY) >= 0); });
   $('info').addEventListener('click', e => { const b = e.target.closest('[data-v], [data-p]'); if (!b) return; if (b.dataset.v) { mis = b.dataset.v; esile = -1; } else esile = esile === +b.dataset.p ? -1 : +b.dataset.p; naita(); });
-  vali = vallavalik((i, k) => { on = i; siin = k; naita(); }); laePind(() => L.uuesti());
+  Lemmikud.kuula(naita); vali = vallavalik((i, k) => { on = i; siin = k; naita(); }); laePind(() => L.uuesti());
 })();
