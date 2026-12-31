@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seaduse sõna: mida seadused ise sõnade kohta ütlevad („X on …“). Käivita käsitsi, umbes kord aastas:
+"""Sõnad seaduses: mida seadused ise sõnade kohta ütlevad („X on …“). Käivita käsitsi, umbes kord aastas:
     python3 -B tooriistad/avaandmed/seadusesonad.py <ajutine kaust>
 Laeb alla kõigi kehtivate seaduste tekstid (nimekiri on failis andmed/seadused.json, teeb riik.py) Riigi Teatajast, umbes 5 minutit, ja kirjutab eestiavaandmed/seadusesona/sonad.json:
   seis, s: [seaduse nimi, …], r: [[sõna, seletus, seaduse number loendis s, paragrahv], …]
