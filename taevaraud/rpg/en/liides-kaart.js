@@ -28,6 +28,14 @@ U.Ruudukaart = function () {
   return t;
 };
 
+/* Lukus toad: võti on ühel tugeval vastasel (maailm-sees.js, votmed). U.votmega(o) → kas tema käes on võti; U.votmed(S, on) → { kandjad, uksed }, mis kaardil näha on:
+   kandja sellest hetkest, kui temaga on kohtutud või lukku proovitud (o.votiM), uks siis, kui seda on nähtud või võti on käes (q.voti) */
+U.votmega = o => !!o && o.kes === 'kuri' && !o.surnud && /^voti_/.test(o.annab || '');
+U.votmed = (S, K, on) => { const lipud = (K && K.edu && K.edu.lipud) || {}, kandjad = [], uksed = []; for (const o of S.olendid) { if (!U.votmega(o)) continue; if (o.arkvel) o.votiM = 1; if (o.votiM && !o.peidus) kandjad.push(o); } for (const q of S.obj || []) { if (!q.lukk || q.teade || q.peidus || q.olek !== 'kinni') continue; const voti = !!lipud['voti_' + q.lukk]; if (voti || on(q.x, q.y)) uksed.push({ q, voti }); } return { kandjad, uksed }; };
+U.lukuKandja = (S, q) => (q && q.lukk && S.olendid.find(o => U.votmega(o) && o.annab === 'voti_' + q.lukk)) || null;
+/* väike võti lõuendil: võru vasakul, keel ja kaks hammast */
+U.votike = (c, x, y, k) => { c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = 'round'; for (const [v, w] of [['#1a0f07', 4.4], ['#ffd76a', 1.9]]) { c.strokeStyle = v; c.lineWidth = w; c.beginPath(); c.arc(-4, 0, 3, 0, TAU); c.moveTo(-1, 0); c.lineTo(7, 0); c.moveTo(4, 0); c.lineTo(4, 3); c.moveTo(7, 0); c.lineTo(7, 3.4); c.stroke(); } c.restore(); };
+
 /* mis selles paigas kaardil näha on: [{ x, y, t, silt }] */
 const margid = (L, mini) => {
   const m = L.m, S = m.S, v = [], nah = m.M && m.M.nahtud, a = m.ala; if (!S || !a) return v; const on = (x, y) => { if (!nah) return true; const i = Math.floor(y) * a.w + Math.floor(x); return !!nah[i]; };
@@ -35,6 +43,7 @@ const margid = (L, mini) => {
   for (const q of S.obj || []) { if (q.peidus || !on(q.x, q.y)) continue; const p = String(q.p || ''); if (p === 'teekivi') v.push({ x: q.x, y: q.y, t: 'teekivi', on: q.olek === 'sees', silt: 'Waystone' }); else if (/^kirst/.test(p) && q.olek === 'kinni') v.push({ x: q.x, y: q.y, t: 'kirst' }); else if (/^trepp|^luugike/.test(p) && q.tegu) v.push({ x: q.x, y: q.y, t: 'uks', silt: q.silt }); }
   for (const o of S.olendid) { if (o === S.me || o.surnud || o.peidus) continue; if (o.kes === 'npc') v.push({ x: o.x, y: o.y, t: 'npc', silt: o.nimi, hv: L.huvi ? L.huvi(o) : 0 }); else if (o.kes === 'kaaslane') v.push({ x: o.x, y: o.y, t: 'kaaslane' }); else if (o.kes === 'sober') v.push({ x: o.x, y: o.y, t: 'sober', silt: o.nimi || 'Friend', c: L.sobraVarv ? L.sobraVarv(o.pid) : '#8fdcff' }); else if (o.kes === 'kuri' && (o.arkvel || (S.P && S.P.jaljekytt && (o.eliit || o.boss))) && (mini || on(o.x, o.y))) v.push({ x: o.x, y: o.y, t: o.boss ? 'boss' : o.eliit ? 'eliit' : 'kuri' }); }
   for (const q of S.maas) if (q.h >= 3) v.push({ x: q.x, y: q.y, t: 'leid', c: U.varv(q.ese || q) });
+  { const V = U.votmed(S, m.K, on); for (const { q, voti } of V.uksed) v.push({ x: q.x, y: q.y, t: 'lukk', on: voti, serv: voti }); for (const o of V.kandjad) v.push({ x: o.x, y: o.y, t: 'voti', serv: 1 }); }
   /* ülesannete sihid: jälgitav on suurem ja peal; mitu ülesannet samas kohas on üks leek */
   const jq = L.juht && L.juht.q, koos = new Map(); for (const y of L.ylesanded()) { const j = !!jq && jq.id === y.id, ot = j && L.otse ? L.otse() : null, p = ot && ot.viis === 'kivi' ? ot : R.yl.sihikoht(m.K, S, a, y); if (!p) continue; const k = Math.round(p.x) + '|' + Math.round(p.y), e = koos.get(k); if (!e || j || (y.pea && !e.jalgi)) koos.set(k, { x: p.x, y: p.y, t: 'siht', pea: y.pea, jalgi: j }); } v.push(...[...koos.values()].sort((p, q) => p.jalgi - q.jalgi));
   return v;
@@ -45,7 +54,9 @@ const joonistaMark = (c, q, x, y, k, t) => {
     case 'uks': c.fillStyle = '#f4ead2'; c.strokeStyle = '#1c120a'; c.lineWidth = 1.4 * k; c.beginPath(); c.moveTo(x - 4 * k, y + 5 * k); c.lineTo(x - 4 * k, y - 2 * k); c.arc(x, y - 2 * k, 4 * k, Math.PI, 0); c.lineTo(x + 4 * k, y + 5 * k); c.closePath(); c.fill(); c.stroke(); break;
     case 'teekivi': romb(5.5 * k, q.on ? '#ffc56b' : '#8c8a86', '#1c120a'); break; case 'kirst': c.fillStyle = '#e2b44c'; c.strokeStyle = '#1c120a'; c.lineWidth = 1.2 * k; c.fillRect(x - 4 * k, y - 3 * k, 8 * k, 6 * k); c.strokeRect(x - 4 * k, y - 3 * k, 8 * k, 6 * k); break;
     case 'npc': ring((q.hv ? 4.4 : 3.6) * k, q.hv > 1 ? '#ffc63d' : q.hv ? '#f4ead2' : '#9fd58a', '#16240f'); break; case 'kaaslane': ring(2.6 * k, '#7fb8d8', '#0f1c24'); break; case 'sober': ring(4.8 * k, q.c, '#140b06'); ring(1.8 * k, '#fffaf0', null); break; case 'kuri': ring(2.4 * k, '#e04a34', null); break; case 'eliit': ring(3.4 * k, '#ff7a4a', '#2a0a04'); break; case 'boss': romb(6.5 * k, '#ff3d22', '#2a0a04'); break; case 'leid': romb((3.4 + Math.sin(t * 5)) * k, q.c, '#1c120a'); break;
-case 'siht': U.leek(c, x, y - 3 * k, (q.jalgi ? .92 + .07 * Math.sin(t * 4) : .66) * k, q.pea, 1); break;
+    case 'voti': ring(8 * k, 'rgba(20,11,6,.9)', '#ffd76a'); U.votike(c, x - .8 * k, y - .8 * k, k * .72); break;
+    case 'lukk': { const w = 4.6 * k; c.lineWidth = 1.9 * k; c.strokeStyle = '#1c120a'; c.fillStyle = q.on ? '#ffd76a' : '#a9a49a'; c.beginPath(); c.arc(x, y - 1.6 * k, 2.9 * k, Math.PI, 0); c.lineWidth = 3.6 * k; c.stroke(); c.lineWidth = 1.6 * k; c.strokeStyle = c.fillStyle; c.stroke(); c.lineWidth = 1.2 * k; c.strokeStyle = '#1c120a'; c.fillRect(x - w, y - 1.6 * k, w * 2, 7 * k); c.strokeRect(x - w, y - 1.6 * k, w * 2, 7 * k); break; }
+    case 'siht': U.leek(c, x, y - 3 * k, (q.jalgi ? .92 + .07 * Math.sin(t * 4) : .66) * k, q.pea, 1); break;
   }
 };
 const joonistaMina = (c, S, x, y, k) => { const a = S.me.suund || 0, d = R.geo.ekraanil(Math.cos(a), Math.sin(a), 0), n = Math.atan2(d[1], d[0]); c.save(); c.translate(x, y); c.rotate(n); c.fillStyle = '#fff'; c.strokeStyle = '#1c0d06'; c.lineWidth = 1.6 * k; c.beginPath(); c.moveTo(7 * k, 0); c.lineTo(-5 * k, -4.8 * k); c.lineTo(-2.5 * k, 0); c.lineTo(-5 * k, 4.8 * k); c.closePath(); c.fill(); c.stroke(); c.restore(); };
@@ -60,7 +71,7 @@ U.osad.kaart = L => {
     const S = m.S, M = m.M; if (!S || !m.K || L.ekraaniNimi || !m.ala || L.avatud) return; const PP = L.paigapilt; ut -= dt; if (ut <= 0) { ut = .35; if (PP) { PP.alusta(m.ala); PP.avasta(); } if (!PP || !PP.valmis) RK.uuenda(m.ala, (M && M.nahtud) || null); } kt -= dt; if (kt > 0) return; kt = .085;
     const px = parseFloat(getComputedStyle(L.miniEl).width) * .9 || 80, d = U.dpr(), n = Math.round(px * d); if (cv.width !== n) cv.width = cv.height = n; const k = d * (px > 110 ? 2.5 : 1.95), me = S.me, C = n / 2, s = RK.S; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0c0a08'; c.fillRect(0, 0, n, n); const maal = !!PP && PP.mini(c, n, k, me); if (!maal && !RK.pilt) return; const X = (x, y) => [C + ((x - me.x) + (y - me.y)) * k, C + ((x - me.x) - (y - me.y)) * k / 2];
     if (!maal) { const o = X(0, 0); c.setTransform(k / s, k / 2 / s, k / s, -k / 2 / s, o[0], o[1]); c.imageSmoothingEnabled = true; c.drawImage(RK.pilt, 0, 0); c.setTransform(1, 0, 0, 1, 0, 0); } if (L.seade('teejuht')) U.teeKaardile(c, L.juht, X, d);
-    for (const q of margid(L, true)) { let [x, y] = X(q.x, q.y); const dd = H(x - C, y - C), r = C - 7 * d; if (dd > r) { if (q.t !== 'siht' && q.t !== 'boss' && q.t !== 'sober') continue; x = C + (x - C) / dd * r; y = C + (y - C) / dd * r; } joonistaMark(c, q, x, y, d * .95, L.t); } joonistaMina(c, S, C, C, d);
+    for (const q of margid(L, true)) { let [x, y] = X(q.x, q.y); const dd = H(x - C, y - C), r = C - 7 * d; if (dd > r) { if (q.t !== 'siht' && q.t !== 'boss' && q.t !== 'sober' && !q.serv) continue; x = C + (x - C) / dd * r; y = C + (y - C) / dd * r; } joonistaMark(c, q, x, y, d * .95, L.t); } joonistaMina(c, S, C, C, d);
     const g = c.createRadialGradient(C, C, C * .72, C, C, C); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.7)'); c.fillStyle = g; c.fillRect(0, 0, n, n);
   });
 

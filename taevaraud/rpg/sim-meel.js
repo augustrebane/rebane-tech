@@ -41,10 +41,20 @@ const REAVAHE = 1.35;      // hanereas käijate vahe (m)
 /* Laine −1…1, periood 1, keskmine null: siinuse kujuga, aga odavam (iga kõndija kutsub igal sammul) */
 const laine = t => { t -= Math.floor(t); return t < .5 ? 16 * t * (.5 - t) : -16 * (t - .5) * (1 - t); };
 
+/* Külaelanike tööliigutused (animatsioon 'too' pakis): [ühe ringi kestus s, ringe järjest, alasi]. Sepp taob ainult alasi juures (matusel ja rannas mitte), peielauas ei tööta keegi.
+   Ingel ei ole nimekirjas: tema tööpoos on seisust nii kaugel, et üleminekul oleks korraks näha kaks pead. Vana Aadam teeb seda ise (maailm2-pank.js, leinab). Kellaaeg tuleb tunnusest, mitte juhusest: muidu läheks kogu ala käik teiseks. */
+const TOO = R.TOO = { n_ell: [.9, 4], n_laas: [.75, 5, 1], n_ott: [.75, 5, 1], n_aadu: [.75, 5, 1], n_hilja: [.9, 4], n_kreet: [1, 5], n_charlotte: [1, 3], n_ebba: [1.9, 1], n_uku: [3.6, 1], n_truuta: [3.6, 1], n_jupp: [1.2, 1] };
+const TOOL = 3.6;      // nii lähedal peab sepale alasi olema (m)
+
 OSAD.meel = {
+  _tootab(o, w) {
+    const T = this.aeg, a = o.anim; if (a.n !== 'too') { if (a.n !== 'seis') { o.tooT = T + 3; return; } if (o.tooT === undefined) { o.tooT = T + 1.5 + (o.id * 7 % 5); o.tooN = 0; } if (T < o.tooT) return; o.tooT = T + 6 + ((o.id + ++o.tooN) * 5 % 7); if (this.d(o, this.me) > 24 || !this._tookoht(o, w)) return; o.tooR = w[1]; this._anim(o, 'too', 0, w[0]); return; }
+    if (a.t < w[0]) return; if (--o.tooR > 0) this._anim(o, 'too', 0, w[0]); else { this._anim(o, 'seis'); o.tooT = T + 4 + ((o.id + o.tooN) * 5 % 6); }
+  },
+  _tookoht(o, w) { if (this.K && R.maailm && R.maailm.kehtib && R.maailm.kehtib({ yl: 'muld', etapp: 'peied' }, this.K)) return false; if (!w[2]) return true; if (o.tooX !== o.x) { o.tooX = o.x; o.tooA = (this.kaart.asjad || []).some(b => b.p === 'alasi' && H(b.x - o.x, b.y - o.y) < TOOL); } return o.tooA; },
   _olendSamm(o, dt) {
     if (o.surnud) { if (o.kx || o.ky) { if (!o.nukk) { o.vx += o.kx * .6; o.vy += o.ky * .6; } o.kx = o.ky = 0; } o.surnud += dt; o.anim.t += dt; if (o.z > 0 && !(o.def && o.def.lend)) o.z = Math.max(0, o.z - dt * (1 + o.surnud * 16)); if (o.vx || o.vy) this._hoogu(o, dt); return; }      // jooksu pealt langenu variseb hooga edasi, hüppe pealt langenu kukub maha (lendaja kukkumine on pildis)
-    if (o.kes === 'npc') { o.anim.t += dt; return; }
+    if (o.kes === 'npc') { o.anim.t += dt; const w = TOO[o.kunst]; if (w && !o.peidus && !o.vait) this._tootab(o, w); return; }
     if (o.nukk) { if (this.koos) this.koos.nukusamm(o, dt); return; }      // selle liikumise ja löögid arvutab teine seade (koos.js)
     if (o.kestab > 0 && (o.kestab -= dt) <= 0) { this.kaob(o); return; }
     if (o.kes === 'kuri' && !o.arkvel) { this._uni(o, dt); return; }
