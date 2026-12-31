@@ -17,7 +17,7 @@ const onVaba = d => osad(d)[3] > 4 || PYHA.has(d), kulub = (a, b) => { let k = 0
 /** Puhkus algab tööpäeval `a` ja võtab kuni `n` puhkusepäeva. Riigipüha puhkusest maha ei lähe, nädalavahetus puhkuse sees läheb. Annab { a, b, p (puhkusepäevi), A, B (vaba aeg), kokku }. */
 function puhkus(a, n) { let b = a, d = a; while (kulub(a, d) <= n) { if (!onVaba(d)) b = d; d++; } let A = a, B = b; while (onVaba(A - 1)) A--; while (onVaba(B + 1)) B++; return { a, b, p: kulub(a, b), A, B, kokku: B - A + 1 }; }
 /** Parimad ajad aastas: kõige pikem vaba aeg ees, kattuvatest jääb üks. */
-const parimad = (y, n) => { const R = [], K = []; for (let d = Math.max(TANA, nr(y, 0, 1)); d <= nr(y, 11, 31); d++) if (!onVaba(d)) K.push(puhkus(d, n)); K.sort((p, q) => q.kokku - p.kokku || p.p - q.p || p.a - q.a); for (const q of K) if (!R.some(r => r.A <= q.B && q.A <= r.B)) { R.push(q); if (R.length === 4) break; } return R; };
+const parimad = (y, n) => { const R = [], K = []; for (let d = Math.max(TANA + 1, nr(y, 0, 1)); d <= nr(y, 11, 31); d++) if (!onVaba(d)) K.push(puhkus(d, n)); K.sort((p, q) => q.kokku - p.kokku || p.p - q.p || p.a - q.a); for (const q of K) if (!R.some(r => r.A <= q.B && q.A <= r.B)) { R.push(q); if (R.length === 4) break; } return R; };
 /** Kui selle aasta tööpäevad on otsas, algab valik järgmisest aastast. */
 const AASTA1 = AASTA0 + (parimad(AASTA0, 1).length ? 0 : 1), AASTAD = [0, 1, 2, 3].map(j => AASTA1 + j); y = AASTA1;
 const paevi = n => n === 1 ? '1 day' : `${n} days`, tapselt = d => { const k = d - TANA; return k === 0 ? 'today' : k === 1 ? 'tomorrow' : `in ${k} days`; }, PUHK = {}, best = (y, n) => PUHK[`${y}|${n}`] ??= parimad(y, n);
