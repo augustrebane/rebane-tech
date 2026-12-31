@@ -2680,7 +2680,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["`${ROOMA[q[0]]} koosseis, ${nuud() ? `alates ${y(q)}. aastast` : `${y(q)}–${y(R[v + 1])}`}. Iga tilk on üks eelnõu.`", "`${ROOMA[q[0]]} Riigikogu, ${nuud() ? `since ${y(q)}` : `${y(q)}–${y(R[v + 1])}`}. Each drop is one bill.`"],
     ["Seaduseks sai 100 eelnõust${nuud() ? ', pooleli olevaid arvestamata' : ''}", "Became law, out of 100 bills${nuud() ? ', not counting those in progress' : ''}"],
     ["${kes === '' ? 'Kõik algatajad' : KES[kes]}, eelnõude arv", "${kes === '' ? 'All sponsors' : KES[kes]}, number of bills"],
-    ["` Pildil ei ole ${q[3]} eelnõu, mille algatas keegi muu, näiteks president.`", "` The picture leaves out ${q[3]} ${q[3] === 1 ? 'bill' : 'bills'} introduced by someone else, such as the President.`"],
+    ["` Pildil ei ole ${q[3]} eelnõu, mille algatas president või mille algatajat andmetes kirjas ei ole.`", "` The picture leaves out ${q[3]} ${q[3] === 1 ? 'bill' : 'bills'} introduced by the President or without a recorded initiator.`"],
     ["`${y(R[v])}, ${ROOMA[R[v][0]]} koosseis`", "`${y(R[v])}, ${ROOMA[R[v][0]]}\\u00a0Riigikogu`"],
     ["' Praegust koosseisu ei saa varasematega otse võrrelda, sest koosseisu lõppedes langevad pooleli eelnõud välja.' : V[2] || kes !== '' ? '' : ' Tagasi võetud eelnõusid selle koosseisu andmetes eraldi ei ole.'", "' The current Riigikogu cannot be compared directly with earlier ones, because pending bills lapse when its term ends.' : V[2] || kes !== '' ? '' : ' The data for this Riigikogu do not list withdrawn bills separately.'"],
   ],

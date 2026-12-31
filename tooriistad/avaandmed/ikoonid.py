@@ -199,6 +199,7 @@ IKOONID = {
 }
 
 MUUD = {
+    'taring': '<rect x="3" y="3" width="18" height="18" rx="4.5" opacity=".5"/><circle cx="8" cy="8" r="1.8"/><circle cx="16" cy="8" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="8" cy="16" r="1.8"/><circle cx="16" cy="16" r="1.8"/>',
     'lemmikud': '<g opacity=".5"><path d="m19.6 1.6.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></g><path d="m10.5 4.2 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L1.8 10.6l6-.9z"/>',
     'toompea': '<g opacity=".5"><path d="M11.4 1.9h8l-1.9 2.3 1.9 2.3h-8z"/></g><path fill-rule="evenodd" d="M9.9 1.5h1.5V8h1.2v1.6h1.9V8h2v5.2l-1.2 1.1V21a1 1 0 0 1-1 1H7.2a1 1 0 0 1-1-1v-6.7L5 13.2V8h2v1.6h1.9V8h1zM9.7 15.5v3h2v-3z"/>',
     'inimesed': '<g opacity=".5"><circle cx="17" cy="7.3" r="2.7"/><path d="M13.5 20.5v-6.2c0-2 1.5-3.3 3.5-3.3s3.5 1.3 3.5 3.3v6.2z"/></g><circle cx="8.3" cy="5.7" r="3"/><path d="M3.8 20.5v-7.2c0-2.3 1.9-3.8 4.5-3.8s4.5 1.5 4.5 3.8v7.2z"/>',

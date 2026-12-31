@@ -358,9 +358,7 @@ s = vana = open(tee, encoding='utf-8').read()
 for k in KORD:
     s, n = re.subn(rf'(<a href="{k}/" class="{k}[ "](?:(?!</a>).)*?<i>)<svg.*?</svg>(</i>)', lambda m: m[1] + svg(KORD[k][2]) + m[2], s, flags=re.S)
     assert n, f'esilehel puudub kast: {k}'
-OTSETEE = ''.join(f'<a href="#{t}" style="{v}"><i data-m="{i}"></i><span>{n}</span></a>' for t, v, i, n in re.findall(r'<a href="#(\w+)"[^>]*style="(--v:#\w+)"><img[^>]*><i data-m="(\w+)">.*?</i><b>(.*?)</b>', re.search(r'<nav class="teemad".*?</nav>', s, re.S)[0], re.S))
-s = re.sub(r'(<nav class="otsetee"[^>]*>).*?</nav>', lambda m: m[1] + OTSETEE + '</nav>', s, flags=re.S)  # samad teemad väikeste märkidena lehe ülaosas
-s = re.sub(r'<i data-m="(\w+)">.*?</i>', lambda m: f'<i data-m="{m[1]}">{svg((IKOONID | MUUD_IKOONID)[m[1]])}</i>', s, flags=re.S)  # teemaplaadid
+s = re.sub(r'<i data-m="(\w+)">.*?</i>', lambda m: f'<i data-m="{m[1]}">{svg((IKOONID | MUUD_IKOONID)[m[1]])}</i>', s, flags=re.S)  # teemade märgid
 jalus = iter(svg(MUUD_IKOONID[k]) for k in ('varske', 'lukk', 'allikad'))
 s = re.sub(r'<div class="teada">.*?</section>|<div class="teada">.*?<div class="mets">', lambda m: re.sub(r'<i><svg.*?</svg></i>', lambda _: f'<i>{next(jalus)}</i>', m[0], flags=re.S), s, flags=re.S)
 if s != vana:
