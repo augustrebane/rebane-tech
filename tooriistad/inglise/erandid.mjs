@@ -2533,6 +2533,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["`${R[on][1]} megabitti/s` : 'mõõtmisi ei ole'", "`${R[on][1]} megabits/s` : 'no measurements'"],
     ["'Allalaadimise kiirus, megabitti sekundis'", "'Download speed, megabits per second'"]],
   [AVA + 'riigikogu/leht.js']: [
+    ["['poolt', 'vastu'].forEach((n, i)", "['for', 'against'].forEach((n, i)"],
     ["['poolt', 'vastu', 'erapooletu', 'kohal, aga ei hääletanud', 'puudus']", "['for', 'against', 'abstained', 'present but did not vote', 'absent']"],
     ["`Keskmiselt andis hääle ${haali(KESK)} saadikut 101-st` : `${paev(q[0], 'l')} oli poolt ${s[0]} ja vastu ${s[1]} saadikut`", "`On average, ${haali(KESK)} of 101 MPs cast a vote` : `${s[0]} MPs voted for and ${s[1]} against on ${paev(q[0], 'l')}`"],
     ["`Arvesse läks ${R.length} avalikku lõpphääletust ${paev(D.algus, 'st')} ${paev(D.kuni, 'ni')} ${aasta}.`", "`This covers ${R.length} public final votes from ${paev(D.algus)} to ${paev(D.kuni)} ${aasta}.`"],
