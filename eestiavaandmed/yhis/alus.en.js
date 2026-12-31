@@ -173,6 +173,8 @@ function laadijaHind(hinnad, r, kw = kwOn(r)) {
 }
 // Jagamise nupp ja pilt (yhis/jaga.js), laadib pärast lehe enda koodi
 { const s = document.currentScript?.src; if (s) addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { src: s.replace(/alus(?=(\.en)?\.js)/, 'jaga') }))); }
+// Lemmiku täht lehe päises (yhis/lemmik.js). Avaandmete esilehel on see eraldi skript
+{ const s = document.currentScript?.src; if (s && !document.body.classList.contains('ava')) document.head.append(Object.assign(document.createElement('script'), { src: s.replace(/alus(?=(\.en)?\.js)/, 'lemmik') })); }
 
 /* Kaks kuni viis valikunuppu ei jäta viimast nuppu üksi teise ritta: kui nupud ei mahu ritta ka kitsamalt, siis on need kahes veerus (paaritu arvu korral on esimene kogu laiuses). */
 { const NUPUREAD = '.kiibid:not(.tihe, .read, .asjad)', laiused = new WeakMap(); let kaadris = false;
