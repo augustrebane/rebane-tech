@@ -18,7 +18,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Maapind: mis on puude all peidus?](https://rebane.tech/eestiavaandmed/maapind/): Vaata maapinda ilma metsata: kraatrid, linnused, kaevikud ja vanad teed. Lohista joont ja võrdle fotoga.
 - [Vaade tornist ja mäelt: kui kaugele sa näed?](https://rebane.tech/eestiavaandmed/vaade/): Vali torn, mägi või oma katus ja vaata, kui kaugele sealt selge ilmaga näeb.
 - [Koolitee: lühim ja rahulikum tee kooli](https://rebane.tech/eestiavaandmed/koolitee/): Võrdle lühimat kooliteed teega, mille ääres on jalakäijate ja ratturitega vähem õnnetusi juhtunud. Töötab kogu Eestis.
-- [Kes siin elab? Loomad ja linnud kodu lähedal](https://rebane.tech/eestiavaandmed/loomad/): Vaata, milliseid loomi, linde ja putukaid on sinu kodu lähedal nähtud. Kus Eestis kohtab rebast, karu või hunti?
+- [Mis loomad siin elavad? Loomad ja linnud kodu lähedal](https://rebane.tech/eestiavaandmed/loomad/): Vaata, milliseid loomi, linde ja putukaid on sinu kodu lähedal nähtud. Kus Eestis kohtab rebast, karu või hunti?
 - [Kraanivesi: mis tuleb sinu kraanist?](https://rebane.tech/eestiavaandmed/vesi/): Vaata oma kodukoha kraanivee proove lihtsas keeles: bakterid, raud, mangaan, nitraat ja teised näitajad.
 - [Küla lugu: nimed, laulud ja pühapaigad](https://rebane.tech/eestiavaandmed/kula/): Kõik Eesti külad: kust tuli nimi, kuidas seda vanasti kirjutati ja millised pühapaigad on lähedal.
 - [Virmaliste ennustus: kas täna näeb virmalisi?](https://rebane.tech/eestiavaandmed/virmalised/): Kas täna õhtul näeb su kodukohas virmalisi? Vastus virmaliste tugevuse, pilvede ja pimeduse järgi.
@@ -34,7 +34,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Rändlinnud: millal linnud tagasi tulevad?](https://rebane.tech/eestiavaandmed/linnud/): Vali lind ja lohista ajariba: kaart näitab, millal ta Eestisse jõuab ja kus teda sel ajal nähakse.
 - [Supluskohad: kas vesi on puhas?](https://rebane.tech/eestiavaandmed/suplus/): Üle 200 supluskoha Eestis: viimased veeproovid, vee temperatuur, tuul ja lähim rand sinu juures.
 - [Eesti saared: mitu neid on ja mis on kadunud?](https://rebane.tech/eestiavaandmed/saared/): Eesti saared kaardil: suurus, kõrgus ja kirjeldus. Vaata ka kadunud saari ja lähimat saart sinu juures.
-- [Mis käib käsikäes? Palk, haridus ja töötus Eestis](https://rebane.tech/eestiavaandmed/rahvastik/): Vali kaks teemat ja vaata, kas need käivad Eesti valdades ja linnades koos: palk, töötus, haridus, korteri hind, vanus ja rahvastiku tihedus.
+- [Kas palk, haridus ja töö käivad käsikäes?](https://rebane.tech/eestiavaandmed/rahvastik/): Vali kaks teemat ja vaata, kas need käivad Eesti valdades ja linnades koos: palk, töötus, haridus, korteri hind, vanus ja rahvastiku tihedus.
 - [Kuidas Eesti liigub?](https://rebane.tech/eestiavaandmed/oopaev/): Bussid, trammid, rongid ja laevad ühel tööpäeval kaardil. Vaata, millal on teel kõige rohkem sõidukeid ja millal peaaegu mitte ühtegi.
 - [Kui suure kodu saab aastapalgaga? Vallad ja linnad](https://rebane.tech/eestiavaandmed/palgakodu/): Vali oma vald või linn ja vaata, mitu ruutmeetrit korterit saab seal ühe aastapalga eest. Kaks korterit on kõrvuti samas mõõtkavas.
 - [Elektriauto laadimine: kohad ja hinnad](https://rebane.tech/eestiavaandmed/laadimine/): Elektriauto laadijad kogu Eestis: lähim laadija, võimsus, pistikud ja hinnad. Võrdle võrke ja vaata, millal on kodus kõige odavam laadida.
@@ -56,8 +56,8 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kus on lähim EMO?](https://rebane.tech/eestiavaandmed/emo/): Kirjuta aadress ja vaata, kui kaugel on lähim erakorralise meditsiini osakond ja kui palju patsiente seal käib.
 - [Millist verd on praegu vaja?](https://rebane.tech/eestiavaandmed/veri/): Vaata, millise veregrupi verd on verekeskusel praegu vähe, kellele sinu veri sobib ja kus saab lähiajal verd anda.
 - [Kui paljud on gripi vastu vaktsineeritud?](https://rebane.tech/eestiavaandmed/gripp/): Vaata, kui suur osa elanikest on sel talvel igas maakonnas gripi vastu vaktsineeritud, ja võrdle vanuserühmi.
-- [Kas oli sinu kord uuringule minna?](https://rebane.tech/eestiavaandmed/soeluuring/): Vali sünniaasta ja vaata, kas oli sinu kord minna rinnavähi, emakakaelavähi või soolevähi sõeluuringule.
-- [Kui palju aastaid on ees?](https://rebane.tech/eestiavaandmed/eluiga/): Vali oma vanus ja vaata, mitu aastat on inimestel selles vanuses keskmiselt veel ees ning kui palju see on kasvanud.
+- [Kas on sinu kord minna sõeluuringule?](https://rebane.tech/eestiavaandmed/soeluuring/): Vali sünniaasta ja vaata, kas on sinu kord minna rinnavähi, emakakaelavähi või soolevähi sõeluuringule.
+- [Mitu eluaastat on veel ees?](https://rebane.tech/eestiavaandmed/eluiga/): Vali oma vanus ja vaata, mitu aastat on inimestel selles vanuses keskmiselt veel ees ning kui palju see on kasvanud.
 - [Kus Eesti lapsed sünnivad?](https://rebane.tech/eestiavaandmed/synnitus/): Vaata kaardilt, millistes haiglates on lapsi sündinud alates 1992. aastast, ja leia lähim sünnitushaigla.
 - [Kui suur sa sündides olid?](https://rebane.tech/eestiavaandmed/synnikaal/): Vali oma sünnikaal ja sünniaasta ning vaata, kui paljud lapsed sündisid sama suurena.
 - [Kuidas kodus viga saadakse?](https://rebane.tech/eestiavaandmed/vigastused/): Kukkumised, põletused ja muud kodused õnnetused: vaata maja läbilõikelt, millega käiakse kõige rohkem arsti juures.
@@ -174,7 +174,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Millest Riigikogus räägitakse?](https://rebane.tech/eestiavaandmed/koned/): Otsi sõna ja vaata, kui sageli seda Riigikogu saalis öeldakse. Võrdle kaht sõna kuude kaupa alates 2023. aasta aprillist.
 - [Kui kaua Riigikogu istub?](https://rebane.tech/eestiavaandmed/istungid/): Vaata, mis päeval ja mis kell Riigikogu istung käib, mitu tundi see kestab ja millal istuti läbi öö.
 - [Mitu saadikut on istungi alguses kohal?](https://rebane.tech/eestiavaandmed/kohalolek/): Vaata, mitu Riigikogu liiget 101-st on istungi alguses saalis: esmaspäeval, teisipäeval, kolmapäeval, neljapäeval ja infotunnis.
-- [Milline on Riigikogu olnud?](https://rebane.tech/eestiavaandmed/koosseisud/): Vaata rühmapildilt, milline on Riigikogu olnud alates 1992. aastast: mitu naist, mitu uut liiget ja kui vanad on saadikud igas koosseisus.
+- [Kuidas on Riigikogu muutunud?](https://rebane.tech/eestiavaandmed/koosseisud/): Vaata rühmapildilt, milline on Riigikogu olnud alates 1992. aastast: mitu naist, mitu uut liiget ja kui vanad on saadikud igas koosseisus.
 - [Kuhu Riigikogu sõidab?](https://rebane.tech/eestiavaandmed/lahetused/): Vaata kaardilt, mis riikidesse Riigikogu liikmed lähetusse sõidavad, mitu lähetust kuskile on olnud ja mis kuudel sõidetakse.
 - [Mis päeval saab hääletada?](https://rebane.tech/eestiavaandmed/valimiskalender/): Vaata, millal saab 2027. aasta Riigikogu valimistel hääletada internetis, jaoskonnas, kodus ja välismaal ning mis tähtajad on enne valimisi.
 - [Kus on lähim hääletuskoht?](https://rebane.tech/eestiavaandmed/haaletuskoht/): Kirjuta aadress ja vaata, kus on sinu lähim hääletuskoht, kui kaugel see on ja mis päevadel see on avatud. Kõik Eesti hääletuskohad kaardil.
@@ -188,6 +188,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kust tuleb erakondade raha?](https://rebane.tech/eestiavaandmed/erakonnaraha/): Vaata, kust tuleb Eesti erakondade raha ja millele see kulub: riigitoetus, annetused, laenud, reklaam ja palgad alates 2014. aastast.
 - [Kui paljud käivad valimas?](https://rebane.tech/eestiavaandmed/valimisosalus/): Vaata, mitu valijat sajast on käinud Riigikogu valimistel hääletamas igal korral alates 1992. aastast ja mitu kandidaati oli ühe koha kohta.
 - [Kuidas osalus kasvab?](https://rebane.tech/eestiavaandmed/valimisohtu/): Vaata, kuidas osalus maakondades valimiste ajal päev-päevalt kasvab. 1.–7. märtsil 2027 uuenevad arvud lehel ise.
+- [Valimiste ekraan: tulemused ja faktid täisekraanil](https://rebane.tech/eestiavaandmed/valimisekraan/): Pane ekraan telerisse või arvutisse käima: see vahetab ise vaateid, näitab valimiste ajal uusi arve ja küsib vahepeal, mida sina arvad.
 
 ## Muu
 

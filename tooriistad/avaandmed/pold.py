@@ -1,4 +1,4 @@
-"""Teema „Toit ja põld“ lehed Põllud, Seened, Marjamets, Kala ja Piim. uuenda.py kutsub kord nädalas funktsiooni `koik` (kala ja piim).
+"""Teema „Toit ja maaelu“ lehed Põllud, Seened, Marjamets, Kala ja Piim. uuenda.py kutsub kord nädalas funktsiooni `koik` (kala ja piim).
 Põllud, seened ja marjamets ei käi nädalatöös, sest allalaadimine on suur või andmed muutuvad harva. Käsitsi: python3 pold.py <kaust> pollud|seened|marjad
 
 Allikad: PRIA põldude avaandmed (ainult pindala, kultuur ja kuju; taotleja andmeid ei küsi), GBIF (ainult koondarvud), Keskkonnaagentuuri metsaregister, Statistikaamet.

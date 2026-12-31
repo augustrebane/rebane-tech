@@ -1,7 +1,7 @@
 """Teema „Riigikogu“: eelnõude teekond ja algatajad 1999. aastast, küsimused ministritele ning koosseisud 1992. aastast. Allikas: Riigikogu avaandmed (api.riigikogu.ee).
 
 Üksikute saadikute nimesid ega vanust failidesse ei pane, ainult koondarvud."""
-import datetime, functools, re, statistics
+import datetime, functools, os, re, statistics
 
 from raha import vana
 from rkapi import rk

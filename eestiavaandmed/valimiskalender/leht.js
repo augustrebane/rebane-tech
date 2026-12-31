@@ -3,18 +3,6 @@ const PAEV = 864e5, P0 = Date.UTC(2027, 0, 1), VIIMANE = 89, VALIMISPAEV = 65, E
 const KUUD = ['jaanuar', 'veebruar', 'märts'], KUUL = ['jaanuaril', 'veebruaril', 'märtsil'], NADALAPAEV = ['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'];
 /** Päeva number algab nullist: 0 on 1. jaanuar. */
 const jaga = d => { const q = new Date(P0 + d * PAEV); return [q.getUTCDate(), q.getUTCMonth()]; }, nr = p => INGLISE ? p : `${p}.`, kuup = (d, K = KUUD) => `${nr(jaga(d)[0])}\u00a0${K[jaga(d)[1]]}`, nadalapaev = d => NADALAPAEV[new Date(P0 + d * PAEV).getUTCDay()];
-/** Tähtsad päevad: algus, lõpp, nimi, selgitus, kas siis saab hääletada. */
-const SUNDMUS = [
-  [5, 5, 'Jaoskonnad on paigas', 'Vallad ja linnad määravad hiljemalt sel päeval, kus saab hääletada.', 0],
-  [20, 20, 'Kandidaatide esitamine lõpeb', 'Kandidaate saab esitada kella 18.00-ni.', 0],
-  [25, 25, 'Kandidaadid on teada', 'Vabariigi Valimiskomisjon registreerib kandidaadid hiljemalt sel päeval.', 0],
-  [35, 35, 'Valijate nimekiri', 'Sinu ringkond sõltub aadressist, mis on sel päeval rahvastikuregistris. Hilisemat kolimist enam ei arvestata.', 0],
-  [50, 55, 'Hääletamine välismaal', 'Eesti saatkondades ja konsulaatides saab hääletada vähemalt kahel päeval.', 1],
-  [59, 64, 'E-hääletamine', 'Internetis saab hääletada 1. märtsi kella 9.00-st 6. märtsi kella 20.00-ni, ka öösel.', 1],
-  [59, 62, 'Eelhääletamine', 'Igas vallas ja linnas on avatud vähemalt üks jaoskond. Seal saavad hääletada ka need, kes elavad mujal Eestis.', 1],
-  [63, 64, 'Kõik jaoskonnad on avatud', 'Eelhääletamine käib nüüd kõigis jaoskondades. Hääletada saab ka kodus.', 1],
-  [65, 65, 'Valimispäev', 'Jaoskonnad on avatud kell 9.00–20.00. Paberil saab hääletada ainult oma ringkonnas. Kell 20.00 algab häälte lugemine.', 1],
-  [66, 66, 'Hääled loetakse üle', 'Vallad, linnad ja valimisteenistus loevad hääled teist korda.', 0]];
 const vahemik = ([a, b]) => a === b ? kuup(a) : jaga(a)[1] === jaga(b)[1] ? `${nr(jaga(a)[0])}–${kuup(b)}` : `${kuup(a)} – ${kuup(b)}`, vaike = t => t[0].toLowerCase() + t.slice(1), kaib = d => SUNDMUS.filter(q => d >= q[0] && d <= q[1]);
 let d, L, riba; const REBANE = new Image; REBANE.src = '/favicon.svg';
 /** Pealkiri ja alapealkiri päeva `x` kohta. */
@@ -23,9 +11,9 @@ function tekstid(x) {
 }
 function naita() {
   const on = kaib(d), jargmine = SUNDMUS.find(q => q[0] > d), ei = 'ei saa'; [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(d);
-  const internetis = d === 59 ? 'alates kella 9.00-st' : d === 64 ? 'kuni kella 20.00-ni' : d > 59 && d < 64 ? 'kogu ööpäev' : ei, jaoskonnas = d === 65 ? '9.00–20.00' : d > 62 && d < 65 ? '12.00–20.00' : d > 58 && d < 63 ? 'mõnes, 12.00–20.00' : ei;
+  const [internetis, jaoskonnas, kodus] = haaletusajad(d, ei);
   sisuks(`<h2>${on.map((q, i) => i ? vaike(q[2]) : q[2]).join(' ja ') || 'Sel päeval tähtaega ei ole'}</h2><p>${on.length ? on.map(q => q[3]).join(' ') : jargmine ? `Järgmine tähtis päev on ${kuup(jargmine[0])}: ${vaike(jargmine[2])}.` : 'Valimised on läbi.'}</p>
-    ${on.some(q => q[4]) ? `<h2>Kuidas saab ${kuup(d, KUUL)} hääletada?</h2>${faktid([['Internetis', internetis], ['Jaoskonnas', jaoskonnas], ['Kodus, kui oled seda vallalt või linnalt taotlenud', d > 62 ? '9.00–20.00' : ei], ['Välismaal saatkonnas', d < 56 ? 'saatkonna päevadel' : ei]])}` : d < VALIMISPAEV ? `<h2>Millal saab hääletada?</h2>${faktid([['Välismaal saatkonnas', vahemik([50, 55])], ['Internetis', vahemik([59, 64])], ['Jaoskonnas', vahemik([59, 65])], ['Kodus, kui oled seda taotlenud', vahemik([63, 65])]])}` : ''}
+    ${on.some(q => q[4]) ? `<h2>Kuidas saab ${kuup(d, KUUL)} hääletada?</h2>${faktid([['Internetis', internetis], ['Jaoskonnas', jaoskonnas], ['Kodus, kui oled seda vallalt või linnalt taotlenud', kodus], ['Välismaal saatkonnas', d < 56 ? 'saatkonna päevadel' : ei]])}` : d < VALIMISPAEV ? `<h2>Millal saab hääletada?</h2>${faktid([['Välismaal saatkonnas', vahemik([50, 55])], ['Internetis', vahemik([59, 64])], ['Jaoskonnas', vahemik([59, 65])], ['Kodus, kui oled seda taotlenud', vahemik([63, 65])]])}` : ''}
     <h2>Kõik tähtsad päevad</h2>${nupuread(SUNDMUS.map((q, i) => [i, q[2], vahemik(q), q[4] ? '#ff9a5c' : '#b9c8f5']), 'i', i => on.includes(SUNDMUS[i]))}<p class="mut varvid"><span><em style="--c:#ff9a5c"></em>saab hääletada</span><span><em style="--c:#b9c8f5"></em>muu tähtaeg</span></p>`);
   L?.nimi(`Kolm küngast: jaanuar, veebruar ja märts 2027. Rebane seisab rajal kohal ${kuup(d)}. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

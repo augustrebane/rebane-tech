@@ -1,4 +1,4 @@
-"""Teema „Inimesed ja pered" andmed. uuenda.py kutsub kord nädalas funktsiooni `koik`; iga lehe kohta on oma funktsioon.
+"""Teema „Inimesed" andmed. uuenda.py kutsub kord nädalas funktsiooni `koik`; iga lehe kohta on oma funktsioon.
 
 Allikas: Statistikaamet (CC BY-SA 4.0). Rahvaloenduste lehed (kylarahvas, emakeel, usk, linnarahvas) ja ajakasutuse leht (paevakava) uuenevad alles uue loenduse või uuringuga,
 neid `koik` ei kutsu. Üksikute inimeste andmeid siin ei ole ja arv 1–4 läheb faili märgiga -1. Kui tabel on ootamatult muutunud, tuleb viga ja vana fail jääb alles.

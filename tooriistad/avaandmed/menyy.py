@@ -192,6 +192,7 @@ LEHED = [
     ('erakonnaraha', 'Erakondade raha'),
     ('valimisosalus', 'Osalus läbi aja'),
     ('valimisohtu', 'Valimisõhtu'),
+    ('valimisekraan', 'Valimiste ekraan'),
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
@@ -330,18 +331,19 @@ SEOTUD = {k: v.split() for k, v in {
     'algatajad': 'eelnoutee riigikogu seadused fraktsioonid rahvaalgatus kysimused',
     'kysimused': 'koned riigikogu istungid algatajad rahvaalgatus eelnoutee',
     'koosseisud': 'riigikogu kandidaadid kohalolek sinuvanused eelnoutee saadik',
-    'valimiskalender': 'haaletuskoht kandidaadid valismaal valimisohtu ehaal kohajagamine',
+    'valimiskalender': 'haaletuskoht kandidaadid valismaal valimisohtu ehaal valimisekraan',
     'haaletuskoht': 'valimiskalender valismaal kandidaadid ehaal osalus kodu',
     'kandidaadid': 'erakonnad kohajagamine kohahind valimiskalender koosseisud riigikogu',
     'kohajagamine': 'kohahind kandidaadid valimised riigikogu fraktsioonid valimisosalus',
     'kohahind': 'kohajagamine kandidaadid valimisosalus valimised osalus rahvastik',
-    'haaletusaeg': 'ehaal valimiskalender valimisosalus valimisohtu valismaal osalus',
+    'haaletusaeg': 'ehaal valimiskalender valimisosalus valimisohtu valismaal valimisekraan',
     'valismaal': 'valimiskalender haaletuskoht ehaal kodanikud eresidendid lahetused',
     'erakonnad': 'vordle erakonnaraha fraktsioonid kandidaadid kohajagamine valimised',
     'vordle': 'rahvastik erakonnad saadik vallaraha eestisuurus palgakodu',
     'erakonnaraha': 'erakonnad riigiraha kandidaadid fraktsioonid koosseisud valimised',
     'valimisosalus': 'osalus haaletusaeg valimisohtu ehaal valimised kohalolek',
-    'valimisohtu': 'valimisosalus osalus haaletusaeg valimiskalender haaletuskoht rahvastik',
+    'valimisohtu': 'valimisekraan valimisosalus osalus haaletusaeg valimiskalender haaletuskoht',
+    'valimisekraan': 'valimisohtu valimiskalender erakonnad kandidaadid haaletuskoht osalus',
 }.items()}
 LEHED = [(k, n, IKOONID[k]) for k, n in LEHED]
 KORD = {k: (k, n, p) for k, n, p in LEHED}

@@ -2,7 +2,7 @@
 const AVA = 'eestiavaandmed/';
 // Kellaajad liikumise lehtedel
 const KELL = ["const kell = t => `kell ${t}–${t + 1}`", "const kell = t => `${t}:00–\\u2060${t + 1}:00`"], AJAD = ["[[0, '0.00'], [6, '6.00'], [12, '12.00'], [18, '18.00'], [23, '23.00']]", "[[0, '0:00'], [6, '6:00'], [12, '12:00'], [18, '18:00'], [23, '23:00']]"];
-// Kuude nimed ja teised ühised jupid teema „Abi ja turvalisus“ lehtedel
+// Kuude nimed ja teised ühised jupid teema „Turvalisus“ lehtedel
 const KUU = ["['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember']", "['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']"];
 export const ERANDID = {
   'index.html': [
@@ -2715,10 +2715,8 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   [AVA + 'valimiskalender/leht.js']: [
     ["`Valimispäevani on ${paevi}` : x > VALIMISPAEV ? `Valimispäevast on möödas ${paevi}` : 'See on valimispäev'", "`${paevi} until election day` : x > VALIMISPAEV ? `${paevi} since election day` : 'This is election day'"],
     ["`Vaatad päeva: ${nadalapaev(x)}, ${kuup(x)} 2027.`", "`You are looking at ${nadalapaev(x)}, ${kuup(x)} 2027.`"],
-    ["internetis = d === 59 ? 'alates kella 9.00-st' : d === 64 ? 'kuni kella 20.00-ni' : d > 59 && d < 64 ? 'kogu ööpäev' : ei, jaoskonnas = d === 65 ? '9.00–20.00' : d > 62 && d < 65 ? '12.00–20.00' : d > 58 && d < 63 ? 'mõnes, 12.00–20.00' : ei", "internetis = d === 59 ? 'from 9:00' : d === 64 ? 'until 20:00' : d > 59 && d < 64 ? 'all day and night' : ei, jaoskonnas = d === 65 ? '9:00–20:00' : d > 62 && d < 65 ? '12:00–20:00' : d > 58 && d < 63 ? 'some, 12:00–20:00' : ei"],
     ["`Järgmine tähtis päev on ${kuup(jargmine[0])}: ${vaike(jargmine[2])}.`", "`The next key date is ${kuup(jargmine[0])}: ${vaike(jargmine[2])}.`"],
     ["<h2>Kuidas saab ${kuup(d, KUUL)} hääletada?</h2>", "<h2>How can you vote on ${kuup(d)}?</h2>"],
-    ["d > 62 ? '9.00–20.00' : ei]", "d > 62 ? '9:00–20:00' : ei]"],
     ["`Kolm küngast: jaanuar, veebruar ja märts 2027. Rebane seisab rajal kohal ${kuup(d)}. ${$('pealkiri').textContent}.`", "`Three hills: January, February and March 2027. The fox stands on the path at ${kuup(d)}. ${$('pealkiri').textContent}.`"],
   ],
   [AVA + 'haaletuskoht/leht.js']: [
@@ -2883,8 +2881,57 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["`${S.nimi(i)}, ${m ? 'Eestis' : 'kogu Eestis'} ${kymnendik(S.osa(KOKKU, i)[1])}%`", "`${S.nimi(i)}, Estonia ${kymnendik(S.osa(KOKKU, i)[1])}%`"],
     ["['', 'Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede', '', '12.00', '16.00'][S.n]", "['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '', '12:00', '16:00'][S.n]"],
   ],
+  [AVA + 'valimisekraan/leht.js']: [
+    ["[['päev', 'päeva'], ['tund', 'tundi'], ['minut', 'minutit'], ['sekund', 'sekundit']]", "[['day', 'days'], ['hour', 'hours'], ['minute', 'minutes'], ['second', 'seconds']]"],
+    ["`Järgmine tähtis päev on <b>${kuup(jargmine[0])}</b>: ${vaike(jargmine[2])}.`", "`The next key date is <b>${kuup(jargmine[0])}</b>: ${vaike(jargmine[2])}.`"],
+    ["ajal = ['esmaspäeva õhtuks', 'teisipäeva õhtuks', 'kolmapäeva õhtuks', 'neljapäeva õhtuks', 'reede õhtuks', 'laupäeva õhtuks', 'valimispäeval kella 12.00-ks', 'valimispäeval kella 16.00-ks', 'valimispäeva lõpuks']", "ajal = ['by Monday evening', 'by Tuesday evening', 'by Wednesday evening', 'by Thursday evening', 'by Friday evening', 'by Saturday evening', 'by noon on election day', 'by 16:00 on election day', 'by the end of election day']"],
+    ["<p>valijatest on hääletanud, kokku <span></span> inimest</p>", "<p>of voters have voted: <span></span> people in all</p>"],
+    ["[[1, 'E'], [2, 'T'], [3, 'K'], [4, 'N'], [5, 'R'], [6, 'L'], [9, 'P']]", "[[1, 'M'], [2, 'T'], [3, 'W'], [4, 'T'], [5, 'F'], [6, 'S'], [9, 'S']]"],
+    ["`${suur(ajal[k - 1])} oli hääletanud <b>${sada(A[k - 1][1])}</b> valijatest. 2023. aastal oli see samal ajal <b>${sada(E[k - 1][1])}</b>.` : `2023. aastal hääletas esimesel päeval <b>${sada(E[0][1])}</b> valijatest.`", "`${suur(ajal[k - 1])}, <b>${sada(A[k - 1][1])}</b> of voters had voted. In 2023 it was <b>${sada(E[k - 1][1])}</b> at the same point.` : `In 2023, <b>${sada(E[0][1])}</b> of voters voted on the first day.`"],
+    ["`Kõige suurem osalus: <b>${R[0][0]}</b>, ${sada(R[0][1])}. Kõige väiksem: <b>${R.at(-1)[0]}</b>, ${sada(R.at(-1)[1])}.`", "`Highest turnout: <b>${R[0][0]}</b>, ${sada(R[0][1])}. Lowest: <b>${R.at(-1)[0]}</b>, ${sada(R.at(-1)[1])}.`"],
+    ["<p>inimest sajast hääletas internetis</p>", "<p>in 100 voted online</p>"],
+    ["`Riigikogu valimistel sai esimest korda internetis hääletada <b>${R[0][0]}. aastal</b>.`", "`People could first vote online in a parliamentary election in <b>${R[0][0]}</b>.`"],
+    ["`2023. aastaga võrreldes on üks koht rohkem siin: <b>${RINGKOND[juurde]}</b>. Üks koht vähem on siin: <b>${RINGKOND[vahem]}</b>.`", "`Compared with 2023, <b>${RINGKOND[juurde]}</b> has one seat more and <b>${RINGKOND[vahem]}</b> one seat fewer.`"],
+    ["`Ringkond ${i + 1}: ${RINGKOND[i]}`", "`District ${i + 1}: ${RINGKOND[i]}`"],
+    ["`${B[i]} kohta`", "`${B[i]} seats`"],
+    ["a: `Valimispäeval ${y}, kõik jaoskonnad kokku.`", "a: `Election day ${y}, all polling stations together.`"],
+    ["<p>inimest igas minutis</p>", "<p>people every minute</p>"],
+    ["`See on umbes <b>${Math.round(minutis / 60)}</b> inimest igas sekundis. Jaoskonnad olid avatud 11 tundi ja kokku hääletas ${nf(n)} inimest.`", "`That is about <b>${Math.round(minutis / 60)}</b> people every second. Polling stations were open for 11 hours and ${nf(n)} people voted in all.`"],
+    ["`Kui suur osa hääletajatest hääletas sel päeval, Riigikogu valimised ${y}.`", "`Share of all votes cast on each day, parliamentary election ${y}.`"],
+    ["`Kõige suurem oli osalus <b>${M[0]}. aastal</b>: ${sada(M[1])} valijatest.${lisa && !p ? ' Kui suur see tänavu tuleb?' : ''}`", "`Turnout was highest in <b>${M[0]}</b>: ${sada(M[1])} of voters.${lisa && !p ? ' How high will it be this time?' : ''}`"],
+    ["`Riigikogu valimised ${H ? 2027 : 2023}: hääled ja kohad.`", "`Parliamentary election ${H ? 2027 : 2023}: votes and seats.`"],
+    ["`${q[2]} ${q[2] === 1 ? 'koht' : 'kohta'}`", "`${q[2]} ${q[2] === 1 ? 'seat' : 'seats'}`"],
+    ["`Loetud on <b>${nf(H[0][0])}</b> jaoskonda ${nf(H[0][1])}-\\u2060st. ${H[0][2] ? 'E-hääled on juba loetud.' : 'E-hääli ei ole veel loetud.'} Arvud muutuvad õhtu jooksul.` : 'Erakonnad on tähestiku järjekorras. Katkendjoon on valimiskünnis: <b>5%</b> häältest.'", "`<b>${nf(H[0][0])}</b> of ${nf(H[0][1])} polling stations counted. ${H[0][2] ? 'Online votes are already counted.' : 'Online votes are not counted yet.'} The numbers will change during the evening.` : 'Parties are in alphabetical order. The dashed line is the threshold: <b>5%</b> of votes.'"],
+    ["`${nf(n)} kandidaati, 101 kohta`, a: `Riigikogu valimised ${y}. Iga täpp on kandidaat. Oranžid ${y < 2027 ? 'said' : 'saavad'} koha Riigikogus.`", "`${nf(n)} candidates, 101 seats`, a: `Parliamentary election ${y}. Each dot is a candidate. The orange ones ${y < 2027 ? 'won' : 'will win'} a seat.`"],
+    ["`Ühele kohale ${y < 2027 ? 'kandideeris' : 'kandideerib'} umbes <b>${Math.round(n / KOHTI)}</b> inimest.${M ? ` Kõige rohkem kandidaate oli ${M[0]}. aastal: ${nf(M[3])}.` : ''}`", "`That is about <b>${Math.round(n / KOHTI)}</b> people for each seat.${M ? ` The most candidates ever: ${nf(M[3])} in ${M[0]}.` : ''}`"],
+    ["aria-label=\"Kandidaadid täppidena\"", "aria-label=\"Candidates as dots\""],
+    ["a: `Täna on ${NADAL[(d - 59) % 7]}, ${kuup(d)}.`", "a: `Today is ${NADAL[(d - 59) % 7]}, ${kuup(d)}.`"],
+    ["s: 'Riigikogu valimistel saab hääletada <b>18-aastaselt</b>, kohalikel valimistel juba 16-aastaselt.'", "s: 'You can vote in parliamentary elections at <b>18</b>, and in local elections already at 16.'"],
+    ["s: 'Riigikokku saab kandideerida <b>21-aastaselt</b>.'", "s: 'You can stand for parliament at <b>21</b>.'"],
+    ["v: ['16-aastaselt', '18-aastaselt', '21-aastaselt']", "v: ['16', '18', '21']"],
+    ["v: ['18-aastaselt', '21-aastaselt', '25-aastaselt']", "v: ['18', '21', '25']"],
+    ["s: 'Künnis on <b>5%</b> häältest üle Eesti. Alla selle ei saa erakond kohti üleriigilisest nimekirjast.'", "s: 'The threshold is <b>5%</b> of votes across Estonia. Below that, a party gets no seats from its national list.'"],
+    ["s: 'Arvesse läheb <b>viimane</b> e-hääl. Kui hääletad ka paberil, siis läheb arvesse paberil antud hääl.'", "s: 'The <b>last</b> online vote counts. If you also vote on paper, the paper vote counts.'"],
+    ["s: 'Jaoskonnad on avatud kell <b>9.00–20.00</b>. Siis algab häälte lugemine.'", "s: 'Polling stations are open <b>9:00–20:00</b>. Then the counting begins.'"],
+    ["s: 'Ringkondi on <b>12</b>. Tallinnas on neid kolm.'", "s: 'There are <b>12</b> districts. Three of them are in Tallinn.'"],
+    ["`<b>${M[0]}. aastal</b> hääletas ${sada(M[1])} valijatest. Kõige väiksem oli osalus ${W[0]}. aastal: ${sada(W[1])}.`", "`In <b>${M[0]}</b>, ${sada(M[1])} of voters voted. Turnout was lowest in ${W[0]}: ${sada(W[1])}.`"],
+    ["`<b>${K[0]}. aastal</b> oli ${nf(K[3])} kandidaati.`", "`In <b>${K[0]}</b> there were ${nf(K[3])} candidates.`"],
+    ["`Mitu inimest sajast hääletas ${q[1]}. aastal internetis?`", "`In ${q[1]}, how many in 100 people who voted did so online?`"],
+    ["`Internetis hääletas <b>${n}</b> inimest sajast, kokku ${nf(q[2])} inimest.`", "`<b>${n}</b> in 100 voted online, ${nf(q[2])} people in all.`"],
+    ["`Mitu inimest sajast hääletas ${q.read.at(-1)[0]}. aastal alles valimispäeval?`", "`In ${q.read.at(-1)[0]}, how many in 100 people who voted did so on election day itself?`"],
+    ["`Valimispäeval hääletas <b>${n}</b> inimest sajast. Teised hääletasid varem.`", "`<b>${n}</b> in 100 voted on election day. The others voted earlier.`"],
+    ["`Mitmes välisriigis sai ${y}. aastal paberil hääletada?`", "`In how many foreign countries could you vote on paper in ${y}?`"],
+    ["`Eesti saatkonnas või konsulaadis sai hääletada <b>${n}</b> riigis, internetis igal pool.`", "`You could vote at an Estonian embassy or consulate in <b>${n}</b> countries, and online anywhere.`"],
+    ["`Õige on <b>${K[0][0]}</b>: seal hääletas ${sada(K[0][1])} valijatest.`", "`It was <b>${K[0][0]}</b>: ${sada(K[0][1])} of voters voted there.`"],
+    ["`Õigeid vastuseid: <b>${skoor[0]}</b> / ${skoor[1]}`", "`Correct answers: <b>${skoor[0]}</b> / ${skoor[1]}`"],
+    ["`Valimispäevani on <b>${paevi}</b> ${paevi === 1 ? 'päev' : 'päeva'}`", "`<b>${paevi}</b> ${paevi === 1 ? 'day' : 'days'} until election day`"],
+    ["`Loetud on <b>${nf(H[0][0])}</b> jaoskonda ${nf(H[0][1])}-\\u2060st ${Otse.mark('haaled')}`", "`Counted: <b>${nf(H[0][0])}</b> of ${nf(H[0][1])} polling stations ${Otse.mark('haaled')}`"],
+    ["`Uuendatud ${Otse.millal(p[0])}`", "`Updated ${Otse.millal(p[0])}`"],
+    ["`Seisuga ${kp(D.valimisohtu.seis)}.`", "`As of ${kp(D.valimisohtu.seis)}.`"],
+  ],
   [AVA + 'yhis/valimine.js']: [
     ["'Jõgeva- ja Tartumaa', 'Tartu linn',", "'Jõgeva and Tartu counties', 'Tartu city',"],
+    ["d === 59 ? 'alates kella 9.00-st' : d === 64 ? 'kuni kella 20.00-ni' : d > 59 && d < 64 ? 'kogu ööpäev' : ei, d === 65 ? '9.00–20.00' : d > 62 && d < 65 ? '12.00–20.00' : d > 58 && d < 63 ? 'mõned avatud, 12.00–20.00' : ei, d > 62 && d < 66 ? '9.00–20.00' : ei]", "d === 59 ? 'from 9:00' : d === 64 ? 'until 20:00' : d > 59 && d < 64 ? 'all day and night' : ei, d === 65 ? '9:00–20:00' : d > 62 && d < 65 ? '12:00–20:00' : d > 58 && d < 63 ? 'some open, 12:00–20:00' : ei, d > 62 && d < 66 ? '9:00–20:00' : ei]"],
   ],
   // Valimiste lehtede lõpp
   [AVA + 'yhis/otse.js']: [["paevake(Date.now() - PAEV) ? 'eile'", "paevake(Date.now() - PAEV) ? 'yesterday'"], ["} kell ${kell(t)}`;", "} at ${kell(t)}`;"]],
