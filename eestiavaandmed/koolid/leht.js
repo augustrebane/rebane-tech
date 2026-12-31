@@ -57,7 +57,7 @@ function joonista() {
   const vali = k => { ajalukku(kohaAadress(k)); leheKoht(1); naitaKohta(k); }, siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), reas = (x, y) => y > RIDA.y - 10 && y < RIDA.y + RIDA.h + 8 && x >= RIDA.x && x <= RIDA.x + RIDA.w;
   L = lava(joonista, { elav: false, klops: (x, y) => { if (reas(x, y)) return riba.sea(A0 + piir(0, R.length - 1, (x - RIDA.x) / RIDA.w * R.length | 0)); const p = maapunkt(x, y); if (p[0] > 36e4 && p[0] < 75e4 && p[1] > 637e4 && p[1] < 664e4) siit(...LEST.ll(...p)); else teade('See koht jääb Eestist välja.'); } }); L.osutab(true);
   riba = ajariba({ min: A0, max: A1, v: A1, nimi: 'Aasta', tekst: v => `${v}, ${koole(R[v - A0][1])}`, margid: [A0, 1995, 2010, A1].map(v => [v, `${v}`]), mangi: 4, muutus: v => { i = v - A0; kohast = false; naita(); } });
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); if (k) naitaKohta(k); else algusesse(); return true; };
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { SUUM.mine(1); vali(k); }, algusesse); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); if (k) naitaKohta(k); else algusesse(); return true; };
   $('info').onclick = e => { if (e.target.closest('.tagasi')) { kirjuta(''); ajalukku(location.pathname); algusesse(); } };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naitaKohta(link); } else { naita(); meenuta(k => { kirjuta(k.t); vali(k); }); }
   alusta(siit, Promise.resolve()); laePind(() => L.uuesti()); laeVallad().then(() => L.uuesti(), () => {});

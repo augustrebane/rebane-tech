@@ -176,6 +176,16 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mitu saadikut on istungi alguses kohal?](https://rebane.tech/eestiavaandmed/kohalolek/): Vaata, mitu Riigikogu liiget 101-st on istungi alguses saalis: esmaspäeval, teisipäeval, kolmapäeval, neljapäeval ja infotunnis.
 - [Milline on Riigikogu olnud?](https://rebane.tech/eestiavaandmed/koosseisud/): Vaata rühmapildilt, milline on Riigikogu olnud alates 1992. aastast: mitu naist, mitu uut liiget ja kui vanad on saadikud igas koosseisus.
 - [Kuhu Riigikogu sõidab?](https://rebane.tech/eestiavaandmed/lahetused/): Vaata kaardilt, mis riikidesse Riigikogu liikmed lähetusse sõidavad, mitu lähetust kuskile on olnud ja mis kuudel sõidetakse.
+- [Mis päeval saab hääletada?](https://rebane.tech/eestiavaandmed/valimiskalender/): Vaata, millal saab 2027. aasta Riigikogu valimistel hääletada internetis, jaoskonnas, kodus ja välismaal ning mis tähtajad on enne valimisi.
+- [Kus on lähim hääletuskoht?](https://rebane.tech/eestiavaandmed/haaletuskoht/): Kirjuta aadress ja vaata, kus on sinu lähim hääletuskoht, kui kaugel see on ja mis päevadel see on avatud. Kõik Eesti hääletuskohad kaardil.
+- [Kes kandideerivad Riigikokku?](https://rebane.tech/eestiavaandmed/kandidaadid/): Vaata, mitu inimest kandideerib Riigikokku, kui vanad nad on ja kui palju on nende seas naisi ja mehi. Eraldi iga valimisringkonna kohta.
+- [Kuidas saab häältest koht?](https://rebane.tech/eestiavaandmed/kohajagamine/): Vaata samm-sammult, kuidas hääled muutuvad kohtadeks Riigikogus, ja proovi ise, mitu kohta saab nimekiri ühes ringkonnas oma häälte eest.
+- [Mitu häält maksab üks koht?](https://rebane.tech/eestiavaandmed/kohahind/): Vaata kaardilt, mitu häält tuli igas valimisringkonnas ühe Riigikogu koha kohta ja mitu kohta on seal 2027. aastal jagada.
+- [Millal käiakse hääletamas?](https://rebane.tech/eestiavaandmed/haaletusaeg/): Vaata, kui paljud hääletavad enne valimispäeva internetis või jaoskonnas ja kui paljud alles valimispäeval, igal Riigikogu valimisel alates 1999. aastast.
+- [Kus saab välismaal hääletada?](https://rebane.tech/eestiavaandmed/valismaal/): Keera maakera ja vaata, mis linnades saab Eesti saatkonnas või konsulaadis hääletada, mis kell need on avatud ja kui paljud välismaal hääletavad.
+- [Kust tuleb erakondade raha?](https://rebane.tech/eestiavaandmed/erakonnaraha/): Vaata, kust tuleb Eesti erakondade raha ja millele see kulub: riigitoetus, annetused, laenud, reklaam ja palgad alates 2014. aastast.
+- [Kui paljud käivad valimas?](https://rebane.tech/eestiavaandmed/valimisosalus/): Vaata, mitu valijat sajast on käinud Riigikogu valimistel hääletamas igal korral alates 1992. aastast ja mitu kandidaati oli ühe koha kohta.
+- [Kuidas osalus kasvab?](https://rebane.tech/eestiavaandmed/valimisohtu/): Vaata, kuidas osalus maakondades valimiste ajal päev-päevalt kasvab. 1.–7. märtsil 2027 uuenevad arvud lehel ise.
 
 ## Muu
 

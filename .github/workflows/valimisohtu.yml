@@ -1,0 +1,29 @@
+# Riigikogu valimiste nädalal, 1.–8. märtsil 2027, uuendab lehe „Valimisõhtu“ arve iga kolme minuti järel. Muul ajal ei tee midagi.
+# GitHub jätab ajakava kordi vahele, seepärast kutsub iga kord lõpus järgmise ja esimese paneb käima ka avaandmed.yml.
+name: Valimisõhtu
+on:
+  schedule:
+    - cron: '*/15 * 1-8 3 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write      # ainult enda uuesti käivitamiseks
+concurrency: valimisohtu
+jobs:
+  uuenda:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - name: Uuenda iga kolme minuti järel
+        continue-on-error: true
+        run: |
+          PAIS="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" HOIDLA="https://github.com/$GITHUB_REPOSITORY" bash tooriistad/avaandmed/valimisohtu.sh 55
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Kutsu järgmine kord
+        run: |
+          case "$(TZ=Europe/Tallinn date +%F)" in 2027-03-0[1-8]) gh workflow run valimisohtu.yml -R "$GITHUB_REPOSITORY" --ref main ;; esac
+        env:
+          GH_TOKEN: ${{ github.token }}

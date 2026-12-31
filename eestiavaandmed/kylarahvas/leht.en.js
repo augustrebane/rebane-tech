@@ -54,8 +54,8 @@ function joonista() {
   /** Küla kaardilt või loendist: vaade jääb samaks. */
   const kyla = k => { const s = lahedal; kirjuta(k.n); ajalukku(kohaAadress({ t: k.n, x: k.x, y: k.y })); naitaKohta({ t: k.n, x: k.x, y: k.y }); valitud = k; lahedal = s; naita(); };
   L = lava(joonista, { elav: false, klops: (x, y) => { const M = D.map(k => { const [u, v] = punktis(k); return [Math.hypot(u - x, v - y) / (1 + Math.min(1.2, k.R ? arvuks(k.R[2]) / 3000 : 0)), k]; }).reduce((p, q) => q[0] < p[0] ? q : p); if (M[0] < 60) kyla(M[1]); } }); L.osutab(true);
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); if (k) naitaKohta(k); else algusesse(); return true; };
-  $('info').onclick = e => { if (e.target.closest('.tagasi')) { kirjuta(''); ajalukku(location.pathname); return algusesse(); } const b = e.target.closest('[data-p], [data-v], [data-k]'); if (!b) return; if (b.dataset.k) return kyla(D[b.dataset.k]); if (b.dataset.v) vaade = b.dataset.v; else lahedal = !!b.dataset.p; naita(); };
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { SUUM.mine(1); vali(k); }, algusesse); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); if (k) naitaKohta(k); else algusesse(); return true; };
+  $('info').onclick = e => { if (e.target.closest('.tagasi')) { kirjuta(''); ajalukku(location.pathname); return algusesse(); } const b = e.target.closest('[data-p], [data-v], [data-k]'); if (!b) return; if (b.dataset.k) return kyla(D[b.dataset.k]); if (b.dataset.v) vaade = b.dataset.v; else { lahedal = !!b.dataset.p; SUUM.mine(1); } naita(); };
   algusesse(); const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naitaKohta(link); } else meenuta(k => { kirjuta(k.t); vali(k); });
   alusta(siit, Promise.resolve()); laePind(() => L.uuesti()); laeVallad().then(() => L.uuesti(), () => {});
 })();

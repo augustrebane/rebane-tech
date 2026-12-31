@@ -74,6 +74,13 @@ jobs:
         run: gh workflow run kell.yml -R "$GITHUB_REPOSITORY" --ref main -f algus="$(date +%s)"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Valimisnädalal pane käima kiire uuendus (valimisohtu.yml)
+        if: always() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          case "$(TZ=Europe/Tallinn date +%F)" in 2027-03-0[1-8]) gh workflow run valimisohtu.yml -R "$GITHUB_REPOSITORY" --ref main ;; esac
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Teata, kui mõni allikas ei vastanud
         if: steps.uuenda.outcome == 'failure'
         run: echo "::error::Mõni allikas ei vastanud. Selle vanad andmed jäid alles." && exit 1

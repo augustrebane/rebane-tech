@@ -50,8 +50,8 @@ function joonista() {
   SEIS = a.kuni; K = a.read.map(([n, t, x, y]) => ({ n: n.replace(/\s+/g, ' ').trim(), v: t.split(', ')[1], x, y })); otsiLahimad();
   const vali = k => { ajalukku(kohaAadress(k)); leheKoht(1); naitaKohta(k); }, siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
   L = lava(joonista, { elav: false, klops: (x, y) => { const p = maapunkt(x, y); if (p[0] > 36e4 && p[0] < 75e4 && p[1] > 637e4 && p[1] < 664e4) siit(...LEST.ll(...p)); else teade('This place is outside Estonia.'); } }); L.osutab(true);
-  kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); if (k) naitaKohta(k); else algusesse(); return true; };
-  $('info').onclick = e => { const b = e.target.closest('[data-g], [data-p], .tagasi'); if (!b) return; if (b.dataset.g) olukord = b.dataset.g; else if (b.dataset.p) vaade = b.dataset.p; else { kirjuta(''); ajalukku(location.pathname); return algusesse(); } naita(); };
+  kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { SUUM.mine(1); vali(k); }, algusesse); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); if (k) naitaKohta(k); else algusesse(); return true; };
+  $('info').onclick = e => { const b = e.target.closest('[data-g], [data-p], .tagasi'); if (!b) return; if (b.dataset.g) olukord = b.dataset.g; else if (b.dataset.p) { vaade = b.dataset.p; SUUM.mine(1); } else { kirjuta(''); ajalukku(location.pathname); return algusesse(); } naita(); };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naitaKohta(link); } else { naita(); meenuta(k => { kirjuta(k.t); vali(k); }); }
   alusta(siit, Promise.resolve()); laePind(() => L.uuesti()); laeVallad().then(naita, () => {});
 })();

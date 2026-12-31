@@ -21,7 +21,7 @@ function loigud(src, f) {
     const KOOD = /^(\$|getElementById|querySelector|querySelectorAll|getItem|setItem|removeItem|matches|closest|setAttribute|getAttribute|addEventListener|createElement|andmed|toggle|add|remove|contains|setFilter|getSource|getLayer|setPaintProperty|setLayoutProperty|getEntriesByType|RegExp)$/;
     const k = (n, v) => {
       if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(x => k(x, v));
-      if (n.type === 'Literal' && typeof n.value === 'string') { const kutse = v?.type === 'CallExpression' && v.callee !== n && (v.callee.name || v.callee.property?.name); if (n.value !== 'border-box' && !(kutse && KOOD.test(kutse) && !(kutse === 'setAttribute' && v.arguments[1] === n && v.arguments[0].value === 'aria-label')) && !(v?.type === 'Property' && v.key === n) && !(v?.type === 'BinaryExpression' && /^[!=]=/.test(v.operator)) && v?.type !== 'MemberExpression' && !(/^[a-z]+$/.test(n.value) && KOODISONA.has(n.value) && v !== VALIK)) lisa(n.start + 1, n.end - 1); }
+      if (n.type === 'Literal' && typeof n.value === 'string') { const kutse = v?.type === 'CallExpression' && v.callee !== n && (v.callee.name || v.callee.property?.name); if (n.value !== 'border-box' && !(kutse && KOOD.test(kutse) && !(kutse === 'setAttribute' && v.arguments[1] === n && v.arguments[0].value === 'aria-label')) && !(v?.type === 'Property' && v.key === n) && !(v?.type === 'BinaryExpression' && /^[!=]=/.test(v.operator)) && v?.type !== 'MemberExpression' && !(v?.type === 'AssignmentExpression' && v.left.property?.name === 'className') && !(/^[a-z]+$/.test(n.value) && KOODISONA.has(n.value) && v !== VALIK)) lisa(n.start + 1, n.end - 1); }
       else if (n.type === 'TemplateLiteral') n.quasis.forEach(q => lisa(q.start, q.end));
       for (const x in n) if (x !== 'type') k(n[x], n.type === 'ConditionalExpression' || n.type === 'LogicalExpression' ? VALIK : n);
     };
@@ -63,7 +63,7 @@ function lingid(s, nimi) {
   if (nimi === 'index.html') s = s.replace(/href="eestiavaandmed\/(kodu\/)?"/g, 'href="eestiavaandmed/$1en.html"');
   else s = s.replace(new RegExp(`(["'\`])((?:\\.\\./)?(?:${S})/)(?=["'\`#])`, 'g'), '$1$2en.html').replace(/href="\.\.\/(#\w+)?"/g, 'href="../en.html$1"').replace(/href="\/"/g, 'href="/en.html"').replace(/href="\/eestiavaandmed\/"/g, 'href="/eestiavaandmed/en.html"');
   s = s.replaceAll('../${s}/#', '../${s}/en.html#').replaceAll('data-keel href="en.html" hreflang="en" lang="en" title="In English">EN<', 'data-keel href="./" hreflang="et" lang="et" title="Eesti keeles">ET<');
-  return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|viki|inimesed|vallad|soiduplaan|tervis|leht|kihid|taevas|hind|tana|otsing|latid|riigid)\.js/g, '$1$2.en.js');
+  return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|viki|inimesed|vallad|soiduplaan|tervis|leht|kihid|taevas|hind|tana|otsing|latid|riigid|valimine|otse|otsekast)\.js/g, '$1$2.en.js');
 }
 const LINK = /(<link rel="alternate" hreflang="[^>]*>)+\n?/g;
 /** Otsimootorile: mis leht see on ja mille all ta on. Võtab kõik lehe enda pealkirjast ja kirjeldusest. */
@@ -88,8 +88,8 @@ function leht(fail) {
   fs.writeFileSync(path.join(kaust, 'en.html'), en.replace('<!doctype html>', '<!doctype html>\n<!-- Selle faili teeb tooriistad/inglise/tee.mjs; muuda faili index.html ja sõnastikku. -->'));
 }
 const js = f => fs.writeFileSync(f.replace(/\.js$/, '.en.js'), '// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.\n' + tolgi(f));
-leht(path.join(juur, 'index.html')); leht(path.join(AVA, 'index.html')); js(path.join(AVA, 'tana.js'));
-for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja', 'viki', 'inimesed', 'vallad', 'soiduplaan', 'tervis', 'riigid']) if (fs.existsSync(path.join(AVA, 'yhis', f + '.js'))) js(path.join(AVA, 'yhis', f + '.js'));
+leht(path.join(juur, 'index.html')); leht(path.join(AVA, 'index.html')); js(path.join(AVA, 'tana.js')); js(path.join(AVA, 'otsekast.js'));
+for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja', 'viki', 'inimesed', 'vallad', 'soiduplaan', 'tervis', 'riigid', 'valimine', 'otse']) if (fs.existsSync(path.join(AVA, 'yhis', f + '.js'))) js(path.join(AVA, 'yhis', f + '.js'));
 for (const d of LEHED) { leht(path.join(AVA, d, 'index.html')); for (const f of ['leht', 'kihid', 'taevas', 'hind', 'otsing', 'latid']) if (fs.existsSync(path.join(AVA, d, f + '.js'))) js(path.join(AVA, d, f + '.js')); }
 if (process.env.PUUDU) fs.writeFileSync(process.env.PUUDU, JSON.stringify([...new Set(puudu)]));
 const vaba = [...SONAD.keys()].filter(k => !kasutatud.has(k)); if (process.argv.includes('-v')) console.log('KASUTAMATA\n' + vaba.join('\n'));
