@@ -2801,8 +2801,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["tais = n => n === 'Harjumaa' ? 'Harjumaa ilma Tallinnata' : n === 'Tartumaa' ? 'Tartumaa ilma Tartuta' : n", "tais = n => n === 'Harju County' ? 'Harju County without Tallinn' : n === 'Tartu County' ? 'Tartu County without Tartu city' : n"],
     ["`Praegu, kell ${kell(D.praegu[0])}`", "`Now, at ${kell(D.praegu[0])}`"],
     ["`Hääletanud ${aasta === 2027 ? 'on' : 'oli'} ${kymnendik(p)}% valijatest`, `${n ? tais(n) : 'Kogu Eesti'}, ${aasta}. aasta Riigikogu valimised. ${S.nimi(j)}: ${nf(h)} hääletajat.`", "`${kymnendik(p)}% of voters ${aasta === 2027 ? 'have' : 'had'} voted`, `${n ? tais(n) : 'All of Estonia'}, ${aasta} Riigikogu election. ${S.nimi(j)}: ${nf(h)} people.`"],
-    ["timeZone: 'Europe/Tallinn' })} kell ${kell(P[0])}</small>", "timeZone: 'Europe/Tallinn' })}, ${kell(P[0])}</small>"],
-    ["'<p><b>1.–7. märtsil 2027</b> näed siit, kuidas osalus kasvab. Arvud uuenevad siis ise.</p>'", "'<p><b>On 1–7 March 2027</b> you can watch turnout grow here. The figures will then update by themselves.</p>'"],
+    ["'<p>Praegu näed siin 2023. aasta valimisi. Alates 1. märtsist 2027 tulevad siia uued arvud.</p>'", "'<p>For now, this page shows the 2023 election. New figures will arrive here from 1 March 2027.</p>'"],
     ["<h2>Osalus maakondades <small>${S.lisa && i === S.n ? S.nimi(S.kokku) : S.nimi(i)}. Hääletanuid sajast valijast</small></h2>", "<h2>Turnout by county <small>${S.lisa && i === S.n ? S.nimi(S.kokku) : S.nimi(i)}. Share of eligible voters who have voted</small></h2>"],
     ["`<p class=\"mut\">Välismaal elavatest valijatest oli hääletanud ${kymnendik(F[1])}%.</p>`", "`<p class=\"mut\">Among voters living abroad, ${kymnendik(F[1])}% had voted.</p>`"],
     ["`Laternad maakondade kohal: mida rohkem on hääletanuid, seda kõrgemal latern on. ${S.nimi(i)}. ${$('pealkiri').textContent}.`", "`Lanterns above the counties: the more people have voted, the higher the lantern. ${S.nimi(i)}. ${$('pealkiri').textContent}.`"],
@@ -2814,4 +2813,13 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["'Jõgeva- ja Tartumaa', 'Tartu linn',", "'Jõgeva and Tartu counties', 'Tartu city',"],
   ],
   // Valimiste lehtede lõpp
+  [AVA + 'yhis/otse.js']: [["paevake(Date.now() - PAEV) ? 'eile'", "paevake(Date.now() - PAEV) ? 'yesterday'"], ["} kell ${kell(t)}`;", "} at ${kell(t)}`;"]],
+  [AVA + 'otsekast.js']: [
+    ["`valijatest hääletas. Kõik hääled on loetud.`", "`of voters voted. All votes have been counted.`"],
+    ["`valijatest hääletas. Loetud on ${nf(x)} jaoskonda ${nf(n)}-st.`", "`of voters voted. ${nf(x)} of ${nf(n)} polling stations have been counted.`"],
+    ["`valijatest on hääletanud, kokku ${nf(O[1])} inimest`", "`of voters have voted, ${nf(O[1])} people in all`"],
+    ["mitu(p, 'päev', 'päeva') : mitu(h, 'tund', 'tundi')", "mitu(p, 'day', 'days') : mitu(h, 'hour', 'hours')"],
+    ["${p ? mitu(h, 'tund', 'tundi') : mitu(min, 'minut', 'minutit')} hääletamise alguseni. Siis näed siin, kui paljud on hääletanud.", "${p ? mitu(h, 'hour', 'hours') : mitu(min, 'minute', 'minutes')} until voting starts. Then you will see here how many people have voted."],
+    ["`Viimati küsisime uusi andmeid ${Otse.millal(D.kontrollitud)}.`", "`We last checked for new data ${Otse.millal(D.kontrollitud)}.`"],
+  ],
 };

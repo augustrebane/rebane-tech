@@ -3,7 +3,7 @@
 Allikad: Valimiste infosüsteemi avaandmed (opendata.valimised.ee), Riigi valimisteenistuse valimiste statistika 1992–2023 ja Vabariigi Valimiskomisjoni otsus kohtade jagamise kohta (valimised.ee), Maa- ja Ruumiamet (aadressid), Erakondade Rahastamise Järelevalve Komisjon (erjk.ee).
 
 2027. aasta failid võetakse kasutusele siis, kui need on täis: enne seda jääb leht eelmiste valimiste andmete juurde. Kandidaatide nimesid ega sünniaegu failidesse ei pane, ainult vanus ja sugu."""
-import csv, datetime, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
+import csv, datetime, hashlib, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 from tervishoid import TANA, kirjuta
 
@@ -226,6 +226,26 @@ def erakonnaraha(kaust):
     E = sorted({n for q in A.values() for n in q}); kirjuta(kaust, 'erakonnaraha', dict(kuni=f'{viimane}-12-31', erakonnad=E, read=[[y, {str(E.index(n)): q for n, q in sorted(Z.items())}] for y, Z in sorted(A.items())]), 12)
 
 
+# ---- Millal leht uued arvud sai (yhis/otse.js: tühi ring, täis ring või „Otse“) ----
+UUENES = {'haaletuskoht': lambda d: d['valimine'] == UUS, 'kandidaadid': lambda d: d['aasta'] == 2027, 'valismaal': lambda d: d['aasta'] == 2027, 'erakonnaraha': lambda d: d['kuni'] > '2026', 'valimisohtu': lambda d: bool(d['aeg']),
+          **{n: lambda d: any(q[0] == 2027 and q[2] for q in d['read']) for n in ('kohahind', 'haaletusaeg', 'valimisosalus')}}
+
+
+def otse(kaust, korras):
+    """Read: [leht, millal selle 2027. aasta arvud viimati muutusid, arvude tunnus]. `kontrollitud`: millal kõik allikad viimati vastasid; `osalus`: [kellaaeg, hääletanuid, % valijatest], `loetud` nagu failis valimisohtu."""
+    nyyd = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0); enne = vana(kaust, 'valimisotse') or {'read': [], 'kontrollitud': ''}; E = {q[0]: q for q in enne['read']}; L = []
+    for n, uus in UUENES.items():
+        d = vana(kaust, n)
+        if not d or not uus(d): continue
+        t = hashlib.md5(json.dumps({k: v for k, v in d.items() if k != 'seis'}, sort_keys=True).encode()).hexdigest()[:8]
+        L.append(E[n] if n in E and E[n][2] == t else [n, d['aeg'] if n == 'valimisohtu' else nyyd.isoformat(), t])
+    v = vana(kaust, 'valimisohtu') or {}; o = v.get('praegu'); A = [q[1] for q in v.get('read', []) if q[0] == 2027]; k = A[0]['TOTAL'][-1] if A and A[0]['TOTAL'] else None
+    osalus = [o[0], o[1], o[3]] if o and (not k or o[1] >= k[0]) else [v['aeg'], *k] if k else None; lisa = {**({'osalus': osalus} if osalus else {}), **({'loetud': v['loetud']} if 'loetud' in v else {})}
+    vahe = nyyd - datetime.datetime.fromisoformat(enne['kontrollitud']) if enne['kontrollitud'] else None      # muutusteta ringil kirjutame uue kellaaja kõige rohkem iga kümne minuti järel
+    if L == enne['read'] and (not korras or vahe is not None and vahe < datetime.timedelta(minutes=10)): return
+    kirjuta(kaust, 'valimisotse', dict(kontrollitud=nyyd.isoformat() if korras else enne['kontrollitud'], **lisa, read=L))
+
+
 KOIK = haaletuskohad, kandidaadid, valismaal, erakonnaraha, tulemused, valimisohtu
 KIIRED = valimisohtu, tulemused      # valimisnädalal iga kolme minuti järel (valimisohtu.sh)
 
@@ -238,5 +258,6 @@ def koik(kaust, osad=KOIK):
             f(kaust)
         except Exception as e:
             vead.append(f'{f.__name__}: {type(e).__name__} {e}'); print('VIGA', vead[-1])
+    otse(kaust, not vead)
     if vead:
         raise RuntimeError('jäi vanaks: ' + '; '.join(vead))

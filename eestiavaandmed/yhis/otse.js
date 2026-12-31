@@ -1,0 +1,33 @@
+// Valimiste lehtede märk: tühi ring „Uueneb jaanuaris“, täis ring „Uuendatud 26. jaanuar kell 18.10“ ja vilkuv punane „Otse“, kui arvud tulevad praegu.
+// Töötab valimiste lehtedel (`<p id="otseseis" class="otseseis" data-leht="…">`) ja avaandmete esilehel (teema „Valimised 2027“). Fail valimisotse.json (tooriistad/avaandmed/valimine.py, funktsioon otse).
+const Otse = (() => {
+  const EN = document.documentElement.lang === 'en', SIIT = document.currentScript.src.replace(/yhis\/otse[^/]*$/, ''), PAEV = 864e5;
+  /** Hääletamine algab 1. märtsil 2027 kell 9.00; pärast 8. märtsi keskpäeva punast ringi enam ei ole. */
+  const ALGUS = Date.UTC(2027, 2, 1, 7), LOPP = Date.UTC(2027, 2, 8, 10), LAUPAEV = Date.UTC(2027, 2, 6, 18), JAOSKOND = Date.UTC(2027, 2, 7, 7), KINNI = Date.UTC(2027, 2, 7, 18);
+  /** Millal uued arvud tulevad: [mis ajani see jutt kehtib, tekst]. */
+  const OOTAB = { haaletuskoht: [Date.UTC(2027, 1, 1), 'Uueneb jaanuaris'], kandidaadid: [Date.UTC(2027, 1, 3), 'Uueneb jaanuari lõpus'], valismaal: [Date.UTC(2027, 1, 22), 'Uueneb veebruaris'], erakonnaraha: [Date.UTC(2027, 3, 1), 'Uueneb märtsis'], tulemus: [LOPP, 'Uueneb valimisõhtul'] };
+  const FAIL = { kohajagamine: 'kohahind' }, TULEMUS = ['kohajagamine', 'kohahind', 'haaletusaeg', 'valimisosalus'];
+  let D = null;
+  const osa = (t, o) => new Date(t).toLocaleDateString(EN ? 'en-GB' : 'et-EE', { timeZone: 'Europe/Tallinn', ...o }), paevake = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' });
+  const kell = t => { const [a, b] = new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Tallinn' }).split(':'); return EN ? `${a}:${b}` : `${+a}.${b}`; };
+  /** „täna kell 14.05“ või „26. jaanuar kell 18.10“ */
+  const millal = t => `${paevake(t) === paevake(Date.now()) ? 'täna' : paevake(t) === paevake(Date.now() - PAEV) ? 'eile' : osa(t, { day: 'numeric', month: 'long' }).replace(' ', '\u00a0')} kell ${kell(t)}`;
+  const koik = () => D?.loetud && D.loetud[0] === D.loetud[1] && D.loetud[2], varske = () => D && Date.now() - Date.parse(D.kontrollitud) < 45 * 6e4, kaib = () => Date.now() >= ALGUS && Date.now() < LOPP && !koik();
+  /** Lehe seis: { liik: ootab, uus või otse, tekst }. */
+  const seis = k => {
+    const r = D?.read.find(q => q[0] === (FAIL[k] || k));
+    if (k === 'valimiskalender') return { liik: 'uus', tekst: 'Uueneb iga päev' };
+    if (k === 'valimisohtu') return kaib() && varske() ? { liik: 'otse', tekst: r ? `Uuendatud ${millal(r[1])}` : 'Esimesed arvud tulevad varsti' } : r ? { liik: 'uus', tekst: `Uuendatud ${millal(r[1])}` } : { liik: 'ootab', tekst: Date.now() < ALGUS ? 'Otse alates 1. märtsist' : 'Ootame uusi arve' };
+    if (r) return { liik: 'uus', tekst: `Uuendatud ${millal(r[1])}` };
+    const [ajani, tekst] = OOTAB[TULEMUS.includes(k) ? 'tulemus' : k]; return { liik: 'ootab', tekst: Date.now() < ajani ? tekst : 'Ootame uusi arve' };
+  };
+  const kirjuta = (e, s) => { const h = `${s.liik === 'otse' ? '<b><s></s>Otse</b>' : '<s></s>'}<span>${s.tekst}</span>`; if (e.className !== `otseseis ${s.liik}`) e.className = `otseseis ${s.liik}`; if (e.innerHTML !== h) e.innerHTML = h; };
+  const kuva = [() => { for (const e of document.querySelectorAll('.otseseis[data-leht]')) kirjuta(e, seis(e.dataset.leht)); }];
+  const naita = () => { for (const f of kuva) f(); };
+  const lae = async () => {
+    const f = 'valimisotse.json'; try { D = await (location.hostname === 'rebane.tech' ? hangi(VARSKE + f, 5000) : Promise.reject()).catch(() => hangi(SIIT + 'andmed/' + f)); } catch { /* jääb eelmine seis */ }
+    naita();
+  };
+  naita(); lae(); setInterval(() => { if (!document.hidden) kaib() ? lae() : naita(); }, 6e4); document.addEventListener('visibilitychange', () => { if (!document.hidden) lae(); });
+  return { seis, millal, kell, kaib, varske, koik, ALGUS, LAUPAEV, JAOSKOND, KINNI, LOPP, andmed: () => D, lisa: f => { kuva.push(f); f(); } };
+})();
