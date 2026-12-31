@@ -12,9 +12,9 @@ function seis(q) {
 }
 function naita() {
   const J = valitud(), q = on; $('pealkiri').textContent = q.oma ? `${q.oma}: ${nf(q.s)} signatures` : `This initiative got ${nf(q.s)} signatures`;
-  $('alapealkiri').textContent = [q.t ? `The initiator’s title, our translation: “${q.t}”.` : PEIDUS[q.kood][1], q === A[0] && teema === '' ? 'No other initiative on Rahvaalgatus.ee has more signatures.' : q === J[0] && teema !== '' ? `No other initiative on the topic “${TEEMA[teema]}” has more signatures.` : '', seis(q)].filter(Boolean).join(' ');
+  $('alapealkiri').textContent = [q.oma ? '' : q.t ? `The initiator’s title, our translation: “${q.t}”.` : PEIDUS[q.kood][1], !q.oma && !q.t ? '' : q === A[0] && teema === '' ? 'No other initiative has more signatures.' : q === J[0] && teema !== '' ? `No other initiative on the topic “${TEEMA[teema]}” has more signatures.` : '', seis(q)].filter(Boolean).join(' ');
   sisuks(`${valik('v', [['', 'All topics'], ...TEEMA.map((t, i) => [i, t])], teema, 'Topic')}<h2>Initiatives with the most signatures <small>${teema === '' ? 'Number of signatures' : `Topic “${TEEMA[teema]}”, number of signatures`}</small></h2>${tulbaread(J.slice(0, 5).map(q => [q.s, q.oma || (q.t ? `“${esc(q.t)}”` : nimi(q)), nf(q.s), q.i]), 'k', on.i)}
-    <p class="mut">A title in quotation marks is the initiator’s wording in our translation, not our claim.</p><p class="mut">If an initiative has at least ${nf(PIIR)} signatures, a committee of the Riigikogu, the parliament of Estonia, must discuss it. Of ${nf(KOKKU)} initiatives, ${A.length} have gathered ${nf(PIIR)} signatures.</p>`);
+    <p class="mut">A title in quotation marks is the initiator’s wording in our translation, not our claim.</p><p class="mut">If an initiative has at least ${nf(PIIR)} signatures, a committee of the Riigikogu, the parliament of Estonia, must discuss it. Of ${nf(KOKKU)} initiatives, ${A.length} have gathered ${nf(PIIR)} signatures.</p>${q.oma && q.t ? `<p class="mut">The initiator’s title, our translation: “${esc(q.t)}”.</p>` : ''}`);
   L?.nimi(`Lanterns in the night sky; each lantern is one initiative: the higher, the more signatures. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* Joonis */

@@ -13,7 +13,7 @@ const valdOn = k => { const [a, b] = yhikuks(k.x, k.y); return VALD.find(v => ri
 function naita() {
   const v = valdOn(paik()), n = v && vallas(v), [d] = LAHI[0] || [];
   $('pealkiri').textContent = !siin ? `Eestis on ${K.length} avalikku varjumiskohta` : !LAHI.length ? 'Lähedal avalikku varjumiskohta ei ole' : d < 30 ? 'Avalik varjumiskoht on siinsamas' : `Lähim avalik varjumiskoht on ${vm(d)} kaugusel`;
-  $('alapealkiri').textContent = 'Päästeamet: „Varju seal, kus parasjagu viibid!“ Kodus või tööl jää ohu korral paigale. Avalik varjumiskoht on neile, kes on sel hetkel tänaval selle lähedal.';
+  $('alapealkiri').textContent = 'Päästeamet: „Varju seal, kus parasjagu viibid!“ Avalik varjumiskoht on neile, kes on ohu ajal tänaval.';
   sisuks(`${siin ? tagasiNool('Algusesse') : ''}<h2>Kuhu varjuda, kui oled …</h2>${valik('g', Object.entries(OLUKORD).map(([k, q]) => [k, q[0]]), olukord, 'Kus sa oled')}<p>${OLUKORD[olukord][1]}</p>
     ${v ? `<h2>${v.n}: ${n ? kohti(n) : 'avalikke kohti ei ole'}</h2>` : ''}${siin ? '' : '<p>Näidiskoht on Tartu. Kirjuta oma aadress või vajuta kaardile.</p>'}${LAHI.length ? `<p class="mut">Kuni 1 km kaugusel linnulennult:</p>${faktid(LAHI.map(([d, a]) => [esc(a.n), kui(d)]))}` : '<p>Kuni 1 km kaugusel avalikku varjumiskohta ei ole. Parim koht on lähim siseruum: madalal korrusel, mitme tugeva seina taga ja akendest kaugel.</p>'}${siin?.umbes ? `<p class="mut umbkaudne">Sinu asukoht on umbkaudne, eksimus kuni ${vm(siin.umbes)}.</p>` : ''}
     <h2>Kohad kaardil</h2>${valik('p', [['eesti', 'Terve Eesti'], ['lahi', 'Lähemalt']], vaade, 'Kaardi vaade')}${faktid([['Tallinnas', kohti(K.filter(a => a.v === 'Tallinn').length)], ['Kogu Eestis', kohti(K.length)]])}

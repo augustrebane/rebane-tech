@@ -7,9 +7,9 @@ function pealkiri() { $('pealkiri').textContent = tekst(PAEVAD[j]); L?.nimi(`Rad
 function sisu() {
   const q = on === null ? null : R[on], S = [R.map(q => q[5]), R.map(q => q[5] === null || q[6] === null ? null : q[6] - q[5]), R.map(q => q[6] === null ? null : q[7] - q[6])].map(keskmine), jrk = R.map((_, i) => i).sort((a, b) => R[a][7] - R[b][7]), read = I => tulbaread(I.map(i => [R[i][7], esc(nimi(R[i])), nf(R[i][7]), i]), 'i', on ?? -1), K = ['Valitsuse', 'Komisjonide', 'Fraktsioonide', 'Saadikute'].map((t, k) => [keskmine(R.filter(q => q[3] === k).map(q => q[7])), t, R.filter(q => q[3] === k).length]).filter(r => r[2] > 4);
   sisuks(`<div class="valitud" role="status">${q ? `<b>${esc(nimi(q))}</b><span>${paevi(q[7])}, vastu võetud ${vastu(q)}</span>` : '<span>Vajuta pildil tulukesele, siis näed, mis seadus see on.</span>'}</div>
-    <h2>Kus aeg kulub? <small>Päevi, mille jooksul pooled seadused selle osa läbisid</small></h2>${seisuread([[S[0], 'Kuni 1. lugemiseni', nf(S[0])], [S[1], 'Sealt 2. lugemiseni', nf(S[1])], [S[2], 'Sealt vastuvõtmiseni', nf(S[2])]])}
+    <h2>Kus aeg kulub? <small>Mitme päevaga said pooled seadused selle osa läbi</small></h2>${seisuread([[S[0], 'Kuni 1. lugemiseni', nf(S[0])], [S[1], 'Sealt 2. lugemiseni', nf(S[1])], [S[2], 'Sealt vastuvõtmiseni', nf(S[2])]])}
     <h2>Kõige kiiremini <small>Päevi algatamisest vastuvõtmiseni</small></h2>${read(jrk.slice(0, 5))}<h2>Kõige kauem <small>Päevi algatamisest vastuvõtmiseni</small></h2>${read(jrk.slice(-5).reverse())}
-    <h2>Kelle eelnõud? <small>Päevi, mille jooksul said seaduseks pooled algataja vastu võetud eelnõud</small></h2>${seisuread(K.map(([v, t, n]) => [v, `${t} ${n}`, nf(v)]))}<p class="mut">Andmed ei ütle, miks mõni eelnõu võttis kauem aega. Kiirus ei näita, kas seadus on hea.</p>`);
+    <h2>Kelle eelnõud? <small>Mitme päevaga sai pool neist eelnõudest seaduseks</small></h2>${seisuread(K.map(([v, t, n]) => [v, `${t} ${n}`, nf(v)]))}<p class="mut">Andmed ei ütle, miks mõni eelnõu võttis kauem aega. Kiirus ei näita, kas seadus on hea.</p>`);
 }
 /* Joonis */
 const SUVA = Array.from({ length: 900 }, (_, k) => [(k * .61803) % 1, (k * .754877) % 1, (k * .56984) % 1]), seis = {}, TUL = [], AKEN = [27, 13];
@@ -52,7 +52,7 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen seadusi …</p>'; let a; try { a = await andmed('eelnoutee'); } catch (e) { return viga($('info'), e); }
   R = a.read; const mx = Math.max(...R.map(q => q[7])); R.map((q, i) => [q[7], i]).sort((a, b) => a[0] - b[0]).forEach(([, i], n) => { TUL[i] = { jrk: n }; }); PAEVAD = []; for (let d = 0; d < mx; d += d < 300 ? 10 : 50) PAEVAD.push(d); PAEVAD.push(Math.ceil(mx / 10) * 10); POOL = keskmine(R.map(q => q[7])); j = PAEVAD.findIndex(d => d >= POOL);
-  $('alapealkiri').textContent = `Pooled XV Riigikogu ${R.length} seadusest said valmis kuni ${POOL} päevaga.`;
+  $('alapealkiri').textContent = `XV Riigikogu on vastu võtnud ${R.length} seadust. Pooled neist said valmis kuni ${POOL} päevaga.`;
   L = lava(joonista, { klops: (x, y) => { const q = TUL.map((o, i) => [Math.hypot(o.x - x, o.y - y), i]).sort((a, b) => a[0] - b[0])[0]; on = q[0] < 24 && q[1] !== on ? q[1] : null; sisu(); L.uuesti(); } });
   riba = ajariba({ min: 0, max: PAEVAD.length - 1, v: j, nimi: 'Päevi algatamisest', tekst: v => paevi(PAEVAD[v]), silt: v => nf(PAEVAD[v]), margid: [0, 100, 200, 300, PAEVAD.at(-1)].map(d => [PAEVAD.indexOf(d), nf(d)]).filter(q => q[0] >= 0), mangi: 7, puhkab: j, muutus: v => { j = v; pealkiri(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; on = +b.dataset.i === on ? null : +b.dataset.i; sisu(); L.uuesti(); }; pealkiri(); sisu(); pysikorgus(() => PAEVAD.map(d => [tekst(d), $('alapealkiri').textContent]));

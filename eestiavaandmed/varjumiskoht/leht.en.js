@@ -14,7 +14,7 @@ const valdOn = k => { const [a, b] = yhikuks(k.x, k.y); return VALD.find(v => ri
 function naita() {
   const v = valdOn(paik()), n = v && vallas(v), [d] = LAHI[0] || [];
   $('pealkiri').textContent = !siin ? `Estonia has ${K.length} public shelters` : !LAHI.length ? 'There is no public shelter nearby' : d < 30 ? 'A public shelter is right here' : `The nearest public shelter is ${vm(d)} away`;
-  $('alapealkiri').textContent = 'Rescue Board: “Take cover where you are!” If there is danger, stay inside if you are at home or at work. A public shelter is for people who are outdoors near it at that moment.';
+  $('alapealkiri').textContent = 'Rescue Board: “Take cover where you are!” A public shelter is for people who are outdoors when danger strikes.';
   sisuks(`${siin ? tagasiNool('Back to start') : ''}<h2>Where to take cover if you are …</h2>${valik('g', Object.entries(OLUKORD).map(([k, q]) => [k, q[0]]), olukord, 'Where you are')}<p>${OLUKORD[olukord][1]}</p>
     ${v ? `<h2>${v.n}: ${n ? kohti(n) : 'no public shelters'}</h2>` : ''}${siin ? '' : '<p>Tartu is an example. Type your address or tap the map.</p>'}${LAHI.length ? `<p class="mut">Up to 1 km away as the crow flies:</p>${faktid(LAHI.map(([d, a]) => [esc(a.n), kui(d)]))}` : '<p>There is no public shelter within 1 km. The best place is the nearest indoor space: on a low floor, behind several solid walls and far from windows.</p>'}${siin?.umbes ? `<p class="mut umbkaudne">Your location is approximate, off by up to ${vm(siin.umbes)}.</p>` : ''}
     <h2>Shelters on the map</h2>${valik('p', [['eesti', 'All of Estonia'], ['lahi', 'Close-up']], vaade, 'Map view')}${faktid([['In Tallinn', kohti(K.filter(a => a.v === 'Tallinn').length)], ['In all of Estonia', kohti(K.length)]])}

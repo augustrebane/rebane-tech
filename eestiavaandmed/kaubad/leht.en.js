@@ -10,7 +10,7 @@ const osad = () => { const d = rida()[2], K = Object.keys(RYHM), P = sajaks(K.ma
 function naita() {
   const o = osad(), [, kokku] = rida(), J = [...o].sort((a, b) => (a.g === 'muu') - (b.g === 'muu') || b.e - a.e), top = J[0].g; ryhm ??= top; const q = o.find(a => a.g === ryhm), koht = R.indexOf(rida()), kellele = RIIGILE[riik], on = $('pealkiri');
   on.textContent = ryhm === top ? `Estonia’s largest export${kellele ? ` ${kellele}` : ''}: ${RYHM[top][1]}` : `${RYHM[ryhm][0]}: ${q.n || 'under 1'}% of ${kellele ? `what Estonia sells ${kellele}` : 'everything Estonia sells abroad'}`;
-  $('alapealkiri').textContent = `${kellele ? `In ${AASTA} Estonia sold goods worth ${raha(kokku)} euros ${kellele}, ${Math.round(100 * kokku / R[0][1])}% of all exports.` : `In ${AASTA} Estonia sold goods worth ${raha(kokku)} euros to other countries.`} The ship carries 100 containers; each container is 1% of the value.`;
+  $('alapealkiri').textContent = `In ${AASTA} Estonia sold goods worth ${raha(kokku)} euros ${kellele ? `${kellele}, ${Math.round(100 * kokku / R[0][1])}% of all exports` : 'to other countries'}. Each container is 1% of that.`;
   sisuks(`${valik('k', R.map(([k]) => [k, k === '*' ? 'All countries' : RIIGID[k]]), riik, 'To whom')}<h2>What is on the ship?</h2>${tulbaread(J.map(a => [a.e, RYHM[a.g][0], a.e && !a.n ? 'under 1%' : `${a.n}%`, a.g]), 'g', ryhm)}${faktid([[RYHM[ryhm][0], `€${nf(Math.round(q.e))} million`], ...koht ? [['Rank among Estonia’s export markets', `${koht}`]] : []])}`);
   L.nimi(`A cargo ship with 100 containers. ${on.textContent}.`); L.uuesti();
 }

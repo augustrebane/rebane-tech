@@ -49,15 +49,15 @@ function selgeMark(s) { selgeM?.remove(); selgeM = null; if (!m || !s) return; c
 /* Öö tunnid liuguril: rada näitab, millal näeb */
 function teeRiba() {
   const o = OOD[valitud]; if (!o) return; const n = (o.b - o.a) / TUND, M = [], algus = o.a, samm = n > 11 ? 3 : n > 6 ? 2 : 1;
-  for (let k = 0; k <= n; k++) { const h = +taistund(algus + k * TUND); if (k === 0 && o.pooleli) M.push([0, 'now']); else if (h % samm === 0 && !(o.pooleli && k < n * .17)) M.push([k, String(h)]); }
-  riba?.peata(); riba = ajariba({ min: 0, max: n, samm: .25, v: tund, nimi: 'Time at night', tekst: v => kell(algus + v * TUND), margid: M, mangi: 2.2, muutus: v => { const muutus = v !== tund; tund = v; joonistaTund(); if (muutus) tunniJutt(); } });
+  for (let k = 0; k <= n; k++) { const h = parseInt(taistund(algus + k * TUND), 10); if (k === 0 && o.pooleli) M.push([0, 'now']); else if (h % samm === 0 && !(o.pooleli && k < n * .17)) M.push([k, String(h)]); }
+  riba?.peata(); riba = ajariba({ min: 0, max: n, samm: .25, v: tund, nimi: 'Time at night', tekst: v => kell(algus + v * TUND), margid: M, mangi: 2.2, muutus: v => { const muutus = v !== tund; tund = v; joonistaTund(); if (muutus) { tunniJutt(); if (Ringi.lahti) Ringi.uuenda(); } } });
   const V = { 0: 'rgba(160,172,208,.45)', 1: '#f0b64a', 2: '#2fd394' }, inp = $('ajad').querySelector('input'); inp.style.setProperty('--rada', `linear-gradient(90deg, ${o.H.map((h, k) => `${V[h.v ?? 0]} ${(k / n * 100).toFixed(1)}%`).join(', ')})`); joonistaTund();
 }
 function tunniJutt() {
   const o = OOD[valitud], t = o.a + tund * TUND, V = ribaAjal(Math.round(t / TUND) * TUND), [lo, la] = pikk(siin), c = pilvAjal(W0, 0, t), p = paike(t, la, lo).korgus, L = V && tugevus(nahtavus(V, vaateKaal(lo, la)));
   $('alapealkiri').textContent = `${kell(t)}: ` + [p > -9 ? 'too light' : '', c === null ? '' : `clouds ${nf(c)}%`, L === null ? '' : ['the aurora is far in the north', 'the aurora is weak', 'the aurora is visible to the eye', 'the aurora is strong'][L]].filter(Boolean).join(', ') + '.';
 }
-const joonistaTund = () => { const o = OOD[valitud]; if (o) { kuma.sea(o.a + tund * TUND); m?.triggerRepaint(); } };
+const joonistaTund = () => { const o = OOD[valitud]; if (o) { kuma.sea(o.a + tund * TUND); m?.triggerRepaint(); if (Ringi.lahti) Ringi.uuenda(); } };
 
 /* Kaardikiht: virmaliste kuma ja Eesti pilved ühe pildina. Arvud on väikeses tekstuuris, pehme üleminek ja kihisemine tehakse videokaardil */
 const PV = { lo: 20.6, la: 57.1, dlo: 8.6, dla: 3, w: 44, h: 36 };
@@ -119,7 +119,7 @@ const naitaVaadet = (v, kohe) => { m?.fitBounds(VAADE[v], { padding: { ...varu(l
 function pilguKaar([lo, la]) { const P = []; for (let a = -64; a <= 64; a += 2) { const d = 800 / 6371, r = a * KRAAD, f = la * KRAAD, y = Math.asin(Math.sin(f) * Math.cos(d) + Math.cos(f) * Math.sin(d) * Math.cos(r)); P.push([lo + Math.atan2(Math.sin(r) * Math.sin(d) * Math.cos(f), Math.cos(d) - Math.sin(f) * Math.sin(y)) / KRAAD, y / KRAAD]); } return FC([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: P } }]); }
 
 /** Seab valitud öö: liugur läheb praegusele tunnile või selle öö parimale tunnile. */
-function valiOo(i) { valitud = i; const o = OOD[i]; if (!o) return; tund = o.pooleli ? 0 : Math.max(0, Math.min((o.b - o.a) / TUND, ((o.parim?.t ?? o.a) - o.a) / TUND)); kirjelda(); if ($('ajad').hidden) return; teeRiba(); }
+function valiOo(i) { valitud = i; const o = OOD[i]; if (!o) return; $('tais').hidden = !OVAAL && !KP; tund = o.pooleli ? 0 : Math.max(0, Math.min((o.b - o.a) / TUND, ((o.parim?.t ?? o.a) - o.a) / TUND)); kirjelda(); if ($('ajad').hidden) return; teeRiba(); }
 function koikValmis() { arvuta(); kuma.uuenda(); valiOo(0); }
 async function vali(k, { lend = true } = {}) {
   siin = k; const nr2 = ++nr, [lo, la] = pikk(k); hash(); $('lingid').innerHTML = siia(k, ['oo', 'paike', 'vaade', 'loomad']);
@@ -139,6 +139,7 @@ let laetud = 0;
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); oma = true; leheKoht(1); vali(k); });
   const [t, x, y] = decodeURIComponent(location.hash.slice(1)).split('|'); siin = NAIDE; if (+x && +y) { oma = true; siin = { t: t || 'Place on the map', x: +x, y: +y }; kirjuta(siin.t); } else meenuta(k => { oma = true; siin = k; kirjuta(k.t); });
   $('info').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.oo) { valiOo(+b.dataset.oo); document.querySelector('.sisu').scrollTop = 0; $('info').querySelector(`[data-oo="${valitud}"]`)?.focus({ preventScroll: true }); } else if ('uuesti' in b.dataset) { W0 = null; laeKoik(); } else if ('clear' in b.dataset && selgeM) { leheKoht(0); const s = selgeM.koht, [x2, y2] = LEST.xy(s.lo, s.la); lenda(m, x2, y2, 8.4); } });
+  $('tais').innerHTML = `${Ringi.LAIENDA}Look at the night sky`; $('tais').onclick = () => { tunniJutt(); ringipilt.ava(() => $('tais').focus({ preventScroll: true })); };
   $('vaated').addEventListener('click', e => { const v = e.target.dataset.vaade; if (v) { leheKoht(0); naitaVaadet(v); } });
   leheKoht(1); $('lingid').innerHTML = siia(siin, ['oo', 'paike', 'vaade', 'loomad']); const andmedKohal = laeKoik();
   const kaart = await avaKaart({ asukoht: siit, keskel: [24, 64], suum: 3.4, oo: true }); kaart.setMinZoom(2.4); kaart.setMaxBounds([[-32, 25], [68, 80]]); m = kaart;

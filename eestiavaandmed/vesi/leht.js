@@ -34,7 +34,7 @@ function otsitud(k, kirjuta) {
   let a; try { a = await andmed('vesi'); } catch (e) { return viga($('info'), e); }
   D = a.read; const v = D.filter(halb).length; if (Date.now() - new Date(a.kuni) > 60 * 864e5) vanad = `<div class="rohk"><p style="margin:0"><strong>Uuemaid proove ei ole.</strong> Terviseameti avaandmetes on viimane proov ${kp(a.kuni)}. Näitame viimaseid avaldatud proove.</p></div>`;
   $('seis').textContent = `${vanad ? '' : `Viimane proov on võetud ${kp(a.kuni)}. `}Andmed on seisuga ${kp(a.seis)}.`;
-  $('info').innerHTML = `${vanad}<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} veevärki. Neist ${nf(v)} puhul ei vastanud mõne näitaja viimane proov nõuetele.</p></div>`;
+  $('info').innerHTML = `${vanad}<div class="rohk"><p style="margin:0">Kaardil on ${nf(D.length)} veevärki. Vähemalt üks näitaja ei vastanud viimases proovis nõuetele ${nf(v)} veevärgis.</p></div>`;
   const algusse = algvaade(), kirjuta = otsing($('otsi'), $('vasted'), async q => { const n = norm(q), O = D.filter(x => norm(x.n).includes(n)).slice(0, 2).map(x => ({ t: x.n, pikk: 'Veevärk', v: x })); return [...await aadressid(q).catch(e => { if (!O.length) throw e; return []; }), ...O].slice(0, 9); }, k => { leheKoht(1); otsitud(k); }, () => { valik = []; valitud = null; majaMark(); if (m) m.setFilter('valitud', ['==', ['get', 'i'], -1]); algusse(m); });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) naita(D.find(x => x.i == b.dataset.i)); };
   const algus = decodeURIComponent(location.hash.slice(1)).split('|'), L0 = lingiKoht();

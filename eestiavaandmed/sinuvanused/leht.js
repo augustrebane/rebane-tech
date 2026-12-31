@@ -4,8 +4,8 @@ const osa = (n, vahemalt) => { const p = n / KOKKU * 100; return !n ? '–' : p 
 function naita() {
   const a = A - 1 - y, n = K[a], [, m, w] = V[a], vana = a === 100, synd = S.get(y), summa = L => L.reduce((p, q) => p + q, 0), kuju = { 1: 'üks inimene', 10: 'kümme inimest', 100: 'sada inimest' }[mitu(n)];
   $('pealkiri').textContent = `${vana ? `${y}. aastal või varem` : `${y}. aastal`} sündinuid elab Eestis ${nf(n)}`;
-  $('alapealkiri').textContent = `${vana ? `Nad olid ${A}. aasta alguses vähemalt 100\u2011aastased.` : a ? `Nad olid ${A}. aasta alguses ${a}\u2011aastased.` : `Nad ei olnud ${A}. aasta alguses veel aastasedki.`} Mehi on nende seas ${nf(m)} ja naisi ${nf(w)}. Iga kuju pildil on ${kuju}: sinine on mees, oranž naine.`;
-  sisuks(`<h2>Kus sa Eesti rahva seas oled?</h2>${faktid([['Sinust nooremaid', osa(summa(K.slice(0, a)), 99.5)], ['Sinust vanemaid', osa(summa(K.slice(a + 1)), 99)], ...(vana ? [] : [[`${y}. aastal sündis Eestis`, synd ? `${nf(synd)} last` : 'andmeid ei ole']]), [`Kõige rohkem on ${K.indexOf(SUURIM)}-aastaseid`, nf(SUURIM)], ['Eestis elab kokku', `${nf(KOKKU)} inimest`]])}`);
+  $('alapealkiri').textContent = `${vana ? `Nad olid ${A}. aasta alguses vähemalt 100\u2011aastased.` : a ? `Nad olid ${A}. aasta alguses ${a}\u2011aastased.` : `Nad ei olnud ${A}. aasta alguses veel aastasedki.`} Mehi (sinised) on ${nf(m)} ja naisi (oranžid) ${nf(w)}.`;
+  sisuks(`<h2>Kus sa Eesti rahva seas oled?</h2>${faktid([['Sinust nooremaid', osa(summa(K.slice(0, a)), 99.5)], ['Sinust vanemaid', osa(summa(K.slice(a + 1)), 99)], ...(vana ? [] : [[`${y}. aastal sündis Eestis`, synd ? `${nf(synd)} last` : 'andmeid ei ole']]), [`Kõige rohkem on ${K.indexOf(SUURIM)}-aastaseid`, nf(SUURIM)], ['Eestis elab kokku', `${nf(KOKKU)} inimest`]])}<p class="mut">Iga kuju pildil on ${kuju}.</p>`);
   L?.nimi(`Rahva mägi vanuse järgi ja selle ees ühevanused inimesed. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 function joonista(t) {

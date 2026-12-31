@@ -5,8 +5,8 @@ const osa = (n, vahemalt) => { const p = n / KOKKU * 100; return !n ? '–' : p 
 function naita() {
   const a = A - 1 - y, n = K[a], [, m, w] = V[a], vana = a === 100, synd = S.get(y), summa = L => L.reduce((p, q) => p + q, 0), kuju = { 1: 'one person', 10: 'ten people', 100: 'a hundred people' }[mitu(n)];
   $('pealkiri').textContent = `Estonia has ${nf(n)} people born in ${vana ? `${y} or earlier` : y}`;
-  $('alapealkiri').textContent = `${vana ? `They were at least 100 years old at the start of ${A}.` : a ? `They were ${a} ${a === 1 ? 'year' : 'years'} old at the start of ${A}.` : `They were less than a year old at the start of ${A}.`} ${nf(m)} of them are men and ${nf(w)} are women. Each figure in the picture stands for ${kuju}: blue for men, orange for women.`;
-  sisuks(`<h2>Where do you fit in Estonia’s population?</h2>${faktid([['Younger than you', osa(summa(K.slice(0, a)), 99.5)], ['Older than you', osa(summa(K.slice(a + 1)), 99)], ...(vana ? [] : [[`Born in Estonia in ${y}`, synd ? `${nf(synd)} children` : 'no data']]), [`The most common age is ${K.indexOf(SUURIM)}`, `${nf(SUURIM)} people`], ['Living in Estonia in total', `${nf(KOKKU)} people`]])}`);
+  $('alapealkiri').textContent = `${vana ? `They were at least 100 years old at the start of ${A}.` : a ? `They were ${a} ${a === 1 ? 'year' : 'years'} old at the start of ${A}.` : `They were less than a year old at the start of ${A}.`} ${nf(m)} are men (blue) and ${nf(w)} are women (orange).`;
+  sisuks(`<h2>Where do you fit in Estonia’s population?</h2>${faktid([['Younger than you', osa(summa(K.slice(0, a)), 99.5)], ['Older than you', osa(summa(K.slice(a + 1)), 99)], ...(vana ? [] : [[`Born in Estonia in ${y}`, synd ? `${nf(synd)} children` : 'no data']]), [`The most common age is ${K.indexOf(SUURIM)}`, `${nf(SUURIM)} people`], ['Living in Estonia in total', `${nf(KOKKU)} people`]])}<p class="mut">Each figure in the picture stands for ${kuju}.</p>`);
   L?.nimi(`A mountain of people by age, and in front of it the people of one age. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 function joonista(t) {

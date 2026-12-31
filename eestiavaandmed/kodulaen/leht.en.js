@@ -7,7 +7,7 @@ const aasta = j => Y0 + Math.floor(j / 12), aeg = j => `${KUUD[j % 12]} ${aasta(
 const makse = v => { const k = v / 1200; return summa * k / (1 - (1 + k) ** (-12 * aastaid)); };
 function naita() {
   const v = V[i], m = makse(v), mx = V.indexOf(Math.max(...V)), mn = V.indexOf(Math.min(...V)), R = [[mx, 'Highest'], [mn, 'Lowest'], [n - 13, 'A year earlier'], [n - 1, 'Latest month']]; $('pealkiri').textContent = `A loan of ${nf(summa)} euros would cost ${nf(Math.round(m))} euros a month`;
-  $('alapealkiri').textContent = `In ${aeg(i)} the average interest rate of new home loans in Estonia was ${pros(v)} a year. We calculated the payment for a loan of ${aastaid} years.`;
+  $('alapealkiri').textContent = `In ${aeg(i)} the average interest rate of new home loans was ${pros(v)}. The payment is for a ${aastaid}-year loan.`;
   sisuks(`<h2>Loan amount</h2>${valik('s', [50000, 100000, 150000, 200000].map(s => [s, euro(s)]), summa, 'Loan amount', true)}<h2>How many years to pay it back?</h2>${valik('y', [15, 20, 25, 30].map(y => [y, `${y} years`]), aastaid, 'Length of the loan', true)}<h2>The same loan at different times <small>Monthly payment since ${aasta(0)}</small></h2>${tulbaread(R.map(([j, t]) => [makse(V[j]), `${t}<small>${aeg(j)}</small>`, euro(makse(V[j])), j]), 'j', i)}<h2>Example: ${aeg(i)}</h2>${faktid([['Annual interest rate', pros(v)], ['Monthly payment', euro(m)], ['Interest in the first month', euro(summa * v / 1200)], [`Total interest over ${aastaid} years`, euro(m * 12 * aastaid - summa)]])}<p class="mut">The amounts in euros are our own calculation, not loan advice.</p>`);
   L?.nimi(`A house in a boat on a wave of interest rates. ${aeg(i)}: average interest rate ${pros(v)}, monthly payment ${euro(m)}.`); L?.uuesti();
 }

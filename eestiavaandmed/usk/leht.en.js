@@ -7,8 +7,8 @@ const osad = ([, lut, oig, usk, ei, vaikib, teadmata]) => sajaks([oig, lut, usk 
 function naita() {
   const p = osad(R[ryhm]);
   $('pealkiri').textContent = ryhm ? `${p[0] + p[1] + p[2]} in a hundred ${KES[ryhm]} follow a religion` : `${p[0] + p[1] + p[2]} people in a hundred follow a religion`;
-  $('alapealkiri').textContent = `Figures for ${KES[ryhm]} at the end of 2021. ${p[3]} in a hundred do not follow any religion, and ${p[4]} did not wish to answer or their answer is missing. Each candle is one person in a hundred.`;
-  sisuks(`${valik('v', VANUSED.map((n, i) => [i, n]), ryhm, 'Age')}<h2>Which religion do people follow? <small>People in a hundred</small></h2>${tulbaread(NIMED.map((n, i) => [p[i], `<em style="--c:${VARV[i]}"></em>${n}`, p[i], i]), 'r', valitud)}<h2>How many people followed a religion? <small>Everyone aged 15 and over</small></h2>${faktid(A.map(([y, kokku, usk]) => [`In ${y}`, `${Math.round(usk / kokku * 100)} in a hundred`]))}`);
+  $('alapealkiri').textContent = `${p[3]} in a hundred do not follow any religion. Each candle is one person in a hundred.`;
+  sisuks(`${valik('v', VANUSED.map((n, i) => [i, n]), ryhm, 'Age')}<h2>Which religion do people follow? <small>People in a hundred</small></h2>${tulbaread(NIMED.map((n, i) => [p[i], `<em style="--c:${VARV[i]}"></em>${n}`, p[i], i]), 'r', valitud)}<h2>How many people followed a religion? <small>Everyone aged 15 and over</small></h2>${faktid(A.map(([y, kokku, usk]) => [`In ${y}`, `${Math.round(usk / kokku * 100)} in a hundred`]))}<p class="mut">Figures for ${KES[ryhm]} at the end of 2021. ${p[4]} in a hundred did not wish to answer or their answer is missing.</p>`);
   L?.nimi(`A hundred candles, the burning ones are religious people. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /** Küünalde koht ridades, tagumised on väiksemad: [x, y, suurus, vastus, number]. */

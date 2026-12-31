@@ -7,6 +7,13 @@ const KUUNIMI = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juu
 /** „17. detsember“; lõpp „l“, „st“ või „ni“ annab „17. detsembril“, „detsembrist“, „detsembrini“. */
 const paev = (d, lopp) => `${+d.slice(8)}${INGLISE ? '' : '.'}\u00a0${kuunimi(+d.slice(5, 7) - 1, lopp)}`;
 const eelnou = q => INGLISE ? q[2] || `“${q[1]}”` : q[1], lyhem = (s, n) => s.length <= n ? s : s.slice(0, n).replace(/[ ,]+\S*$/, '') + ' …', haali = s => s[0] + s[1] + s[2];
+/** Eelnõu nimi inimese keeles: [mida hääletati, täpsustus]. „Alkoholiseaduse ja teiste seaduste muutmise seadus (bürokraatia vähendamine)“ → „Bürokraatia vähendamine“ ja „Alkoholiseaduse ja teiste seaduste muutmine“. Ametlik nimi on eelnou(q). */
+const lihtne = q => {
+  let n = eelnou(q), teema = ''; const m = n.match(/ \(([^()]{6,})\)$/); if (m && !m[1].startsWith('RT I')) { teema = m[1][0].toUpperCase() + m[1].slice(1); n = n.slice(0, m.index); }
+  n = INGLISE ? n.replace(/^Act amending /, 'Changes to ').replace(/^Act supplementing /, 'Additions to ').replace(/^Act ([a-z]+ing) /, (_, s) => s[0].toUpperCase() + s.slice(1) + ' ')
+    : n.replace(/ muutmise (?:ja|ning) sell\S+ (?:seonduvalt|tulenevalt|seoses) teiste seaduste muutmise seadus$/, ' ja teiste seaduste muutmine').replace(/(muut|täienda|ratifitseeri|heakskiit|kehtetuks tunnista)mise seadus$/, '$1mine').replace(/^Riigikogu otsuse (.+) muutmine$/, 'Riigikogu otsuse muutmine: $1').replace(' Eesti riigi rahvusvaheliste kohustuste täitmisel', '');
+  return teema ? [teema, n] : [n, ''];
+};
 
 /** Hääletused R, saadikud S tähestiku järjekorras ja fraktsioonid F suuruse järgi (viimase hääletuse ajal), fraktsiooni mittekuuluvad lõpus. */
 let HA; async function laeHaaled() {
@@ -45,8 +52,8 @@ function kohad(L = [KOHTI], vari = 0, alla = 0) {
 function iste(x, y, d, z) { if (z !== 4) return ketas(x, y, d, HAALEVARV[z] || '#aebcf3'); ketas(x, y, d, '#262d62'); c.strokeStyle = '#6470b4'; c.lineWidth = MOB() ? 1.2 : 1.8; c.beginPath(); c.arc(x, y, d - .6, 0, 7); c.stroke(); }
 /** Rühmade nimed kaarega mööda ringide välisserva. */
 function kaarenimed(nimed, { cx, cy, S, d, kaared }) {
-  const k = MOB() ? 12 : 15, r = S + d + (MOB() ? 6 : 9); c.font = `650 ${k}px Bricolage, system-ui, sans-serif`; c.fillStyle = '#dfe6f5'; c.textAlign = 'center';
-  nimed.forEach((L, g) => { const [a, b] = kaared[g], ruum = (b - a) * S + d * 4.4, t = L.find(t => c.measureText(t).width <= ruum); if (!t) return; let n = (a + b) / 2 - c.measureText(t).width / 2 / r; for (const q of t) { const w = c.measureText(q).width / r; c.save(); c.translate(cx + Math.cos(n + w / 2) * r, cy + Math.sin(n + w / 2) * r); c.rotate(n + w / 2 + Math.PI / 2); c.fillText(q, 0, 0); c.restore(); n += w; } }); c.textAlign = 'left';
+  const k = MOB() ? S < 150 ? 10.5 : 12 : 15, r = S + d + (MOB() ? 6 : 9); c.font = `650 ${k}px Bricolage, system-ui, sans-serif`; c.fillStyle = '#dfe6f5'; c.textAlign = 'center'; let lopp = 0;
+  nimed.forEach((L, g) => { const [a, b] = kaared[g], ruum = (b - a) * S + d * 4.4, t = L.find(t => c.measureText(t).width <= ruum); if (!t) return; let n = Math.max(lopp, (a + b) / 2 - c.measureText(t).width / 2 / r); for (const q of t) { const w = c.measureText(q).width / r; c.save(); c.translate(cx + Math.cos(n + w / 2) * r, cy + Math.sin(n + w / 2) * r); c.rotate(n + w / 2 + Math.PI / 2); c.fillText(q, 0, 0); c.restore(); n += w; } lopp = n + k * .4 / r; }); c.textAlign = 'left';
 }
 /** Lähim koht vajutusele: number või -1. */
 const lahimKoht = ({ P, d }, x, y) => { let j = -1, k = Math.max(20, d * 1.8); P.forEach(([a, b], i) => { const u = Math.hypot(a - x, b - y); if (u < k) { k = u; j = i; } }); return j; };

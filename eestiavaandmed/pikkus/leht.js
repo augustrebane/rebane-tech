@@ -7,7 +7,7 @@ const polved = () => [4, 3, 2, 1, 0].map(i => [a - 25 * i, i]).filter(q => q[0] 
 
 function naita() {
   const J = polved(), w = J.length > 2 ? 50 : 25, [k0, k1, tapne, vana] = KOHT[sugu];
-  $('pealkiri').textContent = `Eesti ${KES[sugu]} on saja aastaga kasvanud umbes ${kasv('EE')} cm pikemaks`; $('alapealkiri').textContent = `Lohista liugur oma sünniaasta juurde. ${a}. aastal sündinud ${KES[sugu]} kasvasid keskmiselt ${cm(pikk('EE', a))} pikaks, ${w} aastat varem sündinud ${cm(pikk('EE', a - w))}. Vahe on umbes ${Math.round(pikk('EE', a) - pikk('EE', a - w))} cm.`;
+  $('pealkiri').textContent = `Eesti ${KES[sugu]} on saja aastaga kasvanud umbes ${kasv('EE')} cm pikemaks`; $('alapealkiri').textContent = `Lohista liugur oma sünniaasta juurde. ${a}. aastal sündinud ${KES[sugu]} kasvasid keskmiselt ${cm(pikk('EE', a))} pikaks.`;
   sisuks(`${valik('s', NUPUD.map((t, i) => [i, t]), sugu, 'Kelle pikkus')}<h2>Eesti ${KES[sugu]} põlvest põlve <small>Keskmine pikkus sünniaasta järgi</small></h2>${faktid([...J].reverse().map(([y, i]) => [`Sündinud ${y}${i && i < 4 ? ` (${terve(VANEM[sugu][i])})` : ''}`, cm(pikk('EE', y))]))}<h2>Kui palju pikemaks kasvati eri riikides? <small>1896. ja 1996. aastal sündinute vahe</small></h2>${tulbaread(Object.keys(R).sort((a, b) => kasv(b) - kasv(a)).map(k => [kasv(k), RIIGID[k], pluss(kasv(k)), k]), 'k', taga || 'EE')}${faktid([['Uuem uuring: 19-aastased 2019. aastal', cm(UUS[sugu])], ['Eesti koht 200 riigi seas (sündinud 1996)', `${k0}.–${k1}.`]])}<p class="mut">Pikkused on hinnangud: 1996. aastal sündinute arv võib eksida umbes ${cm(tapne)}, 1896. aastal sündinute oma umbes ${cm(vana)}.</p>`);
   L.nimi(`Eesti ${KES[sugu]} kõrvuti, ${J.map(q => `sündinud ${q[0]}: ${cm(pikk('EE', q[0]))}`).join('; ')}.`); L.uuesti();
 }
