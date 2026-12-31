@@ -174,7 +174,7 @@ function aasta() {
   if (!tapp) return; millalJalle(); const a = paevK.slice(0, 4); if (aastaL?.a === a) return;
   aastaL = KUUD.map((_, k) => paev(`${a}-${kaks(k + 1)}-21`, 5)); aastaL.a = a;
   aastaL.forEach((q, k) => { const b = $('kuud').children[k], tund = q.kokku / 60; b.setAttribute('aria-label', `21 ${KUUD[k]}: ${q.kokku ? kestus(q.kokku) : 'no sun'}`); b.firstChild.textContent = q.kokku ? nf(tund, tund < 1 ? 1 : 0) : 0; b.children[1].style.setProperty('--p', `${((q.looj - q.tous) / 1140 * 104).toFixed(0)}px`); b.querySelector('s').style.height = `${(q.kokku / (q.looj - q.tous) * 100).toFixed(1)}%`; });
-  $('aastajutt').textContent = aastaL.some(q => q.kokku) ? 'The number is the hours of sun here on the 21st of the month. The full bar is the length of the day.' : 'The sun does not shine here in any month. Try moving the point.';
+  $('aastajutt').textContent = aastaL.some(q => q.kokku) ? 'The number shows how many hours of sun this spot gets on the 21st of the month. The full bar is the length of the day.' : 'The sun does not shine here in any month. Try moving the point.';
 }
 const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y), paevK === tana() ? '' : paevK, Math.round(minut), ...(hoitud && tapp ? LEST.xy(tapp.lon, tapp.lat).map(v => v.toFixed(1)) : [])].join('|'))); };
 /** Näidatav hetk läheneb liuguri omale sujuvalt, ka siis kui liugur hüppab. */
@@ -186,7 +186,7 @@ const paevanupud = () => { $('tana').setAttribute('aria-pressed', paevK === tana
 const tasemed = () => { $('tase').innerHTML = TASEMED.map(([h, t]) => `<button type="button" data-h="${h}" aria-pressed="${h === tase}">${t}</button>`).join(''); };
 
 /** Selgitus on nähtav ainult siis, kui see praegu midagi muudab. */
-function puunupud() { $('puud').setAttribute('aria-checked', puudega); const t = puudeviga ? 'The tree data did not arrive, so we are counting only buildings for now.' : puudega && raagus(paevK) ? 'At this time of year broadleaf trees are bare and let some light through. Their shadows are lighter on the map.' : ''; $('puujutt').textContent = t; $('puujutt').hidden = !t; }
+function puunupud() { $('puud').setAttribute('aria-checked', puudega); const t = puudeviga ? 'The tree data could not be loaded, so we are counting only buildings for now.' : puudega && raagus(paevK) ? 'At this time of year broadleaf trees are bare and let some light through. Their shadows are lighter on the map.' : ''; $('puujutt').textContent = t; $('puujutt').hidden = !t; }
 /** Majad ja puud koos. Puude andmed võivad puududa, siis arvestame ainult maju. */
 async function laeAla(b) {
   const P = laePuud(b).then(u => { puudeviga = false; return u; }, e => { console.warn(e); puudeviga = true; }), n = majad.size; await laeMajad(b); const u = await Promise.race([P, new Promise(ok => setTimeout(ok, 7000, 'hiljem'))]);
@@ -195,7 +195,7 @@ async function laeAla(b) {
 
 /* Koht */
 const kastis = (lon, lat, r) => { const a = r / 111320, b = a / Math.cos(lat * R1); return [lon - b, lat - a, lon + b, lat + a]; };
-function viga2(k) { katki = true; $('paevavastus').innerHTML = '<p class="suur">The buildings could not be loaded<small>The Land and Spatial Development Board’s data is not responding. Without buildings we cannot show shadows.</small></p><button type="button" class="nupp" id="uuesti">Try again</button>'; $('uuesti').onclick = () => vali(k, { lend: false, jaab: hoitud }); $('alapealkiri').textContent = 'The building data did not arrive.'; }
+function viga2(k) { katki = true; $('paevavastus').innerHTML = '<p class="suur">The buildings could not be loaded<small>The Land and Spatial Development Board’s data could not be loaded right now. Without buildings we cannot show shadows.</small></p><button type="button" class="nupp" id="uuesti">Try again</button>'; $('uuesti').onclick = () => vali(k, { lend: false, jaab: hoitud }); $('alapealkiri').textContent = 'The building data could not be loaded right now.'; }
 async function vali(k, { lend = true, jaab = false, suum = 17 } = {}) {
   const nr = ++jrk, [lon, lat] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y); siin = k; if (!jaab) { hoitud = false; tapp = null; } maja = null;
   $('pealkiri').textContent = oma ? k.t : 'When does the sun shine?'; $('naide').hidden = oma; $('lingid').innerHTML = oma ? siia(k, ['majad', 'vaade', 'vanad', 'fotod']) : ''; $('lingidpea').hidden = !oma;

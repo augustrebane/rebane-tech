@@ -2,12 +2,12 @@
 // Üks koht läbi aja: kaardid ja fotod tulevad Maa- ja Ruumiameti avalikust teenusest, iga vaate kohta üks pilt korraga.
 const WMS = 'https://kaart.maaamet.ee/wms/ajalooline?', VAHIM = 11.4; // sellest kaugemal ei ole vana kaart enam loetav
 const AJAD = [
-  { a: '1900', n: 'Map from the Russian Empire', kihid: 'kolmeverstakaart,kaheverstakaart,yheverstakaart', info: 'yheverstakaart_info', vahe: '1866–1922', t: 'A verst map. Names are in Russian in the old spelling; the small black boxes are farms.' },
-  { a: '1935', n: 'Map of the first Republic of Estonia', kihid: 'ew_200T,ew_50T,ew_25T', info: 'ew_50T_info,ew_25T_info', vahe: '1923–1939', t: 'Farm names are in Estonian here. Where the detailed map was never finished, you see a more general, blurry one.' },
-  { a: '1950', n: 'Soviet map, earlier', kihid: 'nltopo_vanem_50T,nltopo_vanem_25T', info: 'nltopo_vanem_25T_info', vahe: 'mostly 1946–1949', t: 'The landscape just after the war. Names are in Russian.' },
-  { a: '1980', n: 'Soviet map, later', kihid: 'nltopo_uuem_50T,nltopo_uuem_50T_alt', info: 'nltopo_uuem_50T_info', vahe: 'mostly 1981–1989', t: 'New districts, collective farm centres and large fields. Names are in Russian.' },
-  { a: '1995', n: 'Photo from a plane', kihid: 'vanaBaaskaart,of1993-2000_10k,of1994-2000_2k', vahe: '1993–2000', t: 'The first photos of Estonia after independence was restored. Where there is no photo, you see a map of that time.' },
-  { a: 'Today', n: 'Latest photo from a plane', t: 'This is what the place looks like now.' },
+  { a: '1900', n: 'Map from the Russian Empire', kihid: 'kolmeverstakaart,kaheverstakaart,yheverstakaart', info: 'yheverstakaart_info', vahe: 'The maps date from 1866–1922.', t: 'A verst map. Names are in Russian in the old spelling; the small black boxes are farms.' },
+  { a: '1935', n: 'Map of the first Republic of Estonia', kihid: 'ew_200T,ew_50T,ew_25T', info: 'ew_50T_info,ew_25T_info', vahe: 'The maps date from 1923–1939.', t: 'Farm names are in Estonian here. Where the detailed map was never finished, you see a more general, blurry one.' },
+  { a: '1950', n: 'Earlier Soviet map', kihid: 'nltopo_vanem_50T,nltopo_vanem_25T', info: 'nltopo_vanem_25T_info', vahe: 'Most of the maps date from 1946–1949.', t: 'The landscape just after the war. Names are in Russian.' },
+  { a: '1980', n: 'Later Soviet map', kihid: 'nltopo_uuem_50T,nltopo_uuem_50T_alt', info: 'nltopo_uuem_50T_info', vahe: 'Most of the maps date from 1981–1989.', t: 'New districts, collective farm centres and large fields. Names are in Russian.' },
+  { a: '1995', n: 'Aerial photo', kihid: 'vanaBaaskaart,of1993-2000_10k,of1994-2000_2k', vahe: 'The photos date from 1993–2000.', t: 'The first photos of Estonia after independence was restored. Where there is no photo, you see a map of that time.' },
+  { a: 'Today', n: 'Latest aerial photo', t: 'This is what the place looks like now.' },
 ];
 const KOHAD = [['Lasnamäe', 24.8349, 59.4352], ['Õismäe', 24.6465, 59.4128], ['Annelinn', 26.7680, 58.3745], ['Narva old town', 28.2010, 59.3790], ['Sillamäe', 27.7630, 59.3985], ['Paldiski', 24.0530, 59.3530]];
 const VIIMANE = AJAD.length - 1, pilt = AJAD.map(() => ({}));
@@ -61,9 +61,9 @@ function vali(i, kiirelt) {
 /** Praeguse aja nimi ja seletus; kaardilehe täpse aasta küsib kaarditeenuselt. */
 async function tekst() {
   const A = AJAD[aeg]; for (const kast of ['#ajad', '#ajapildid']) document.querySelectorAll(kast + ' button').forEach((b, i) => b.setAttribute('aria-pressed', i === aeg)); $('liugur').setAttribute('aria-valuetext', `${A.a}, ${A.n}`);
-  $('ajanimi').textContent = A.n; $('ajalugu').textContent = A.t; $('aasta').textContent = A.vahe ? `Time: ${A.vahe}.` : ''; const nr = ++infoNr; if (!A.info || !siin) return;
+  $('ajanimi').textContent = A.n; $('ajalugu').textContent = A.t; $('aasta').textContent = A.vahe || ''; const nr = ++infoNr; if (!A.info || !siin) return;
   const [x, y] = [siin.x, siin.y].map(Math.round), k = A.info;
-  try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 250, y - 250, x + 250, y + 250].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = (A.a === '1900' ? 'The detailed map sheet of this place is from ' : 'The map sheet of this place is from ') + a + '.'; } catch { /* jääb üldine aeg */ }
+  try { const r = await fetch(paring({ request: 'GetFeatureInfo', query_layers: k, bbox: [x - 250, y - 250, x + 250, y + 250].join(), width: 101, height: 101, x: 50, y: 50, info_format: 'text/plain', feature_count: 5 }, k), { signal: AbortSignal.timeout(10000) }), a = [...(await r.text()).matchAll(/AASTA: '(\d{4})'/gi)].pop()?.[1]; if (a && nr === infoNr) $('aasta').textContent = (A.a === '1900' ? 'The detailed map sheet for this place dates from ' : 'The map sheet for this place dates from ') + a + '.'; } catch { /* jääb üldine aeg */ }
 }
 /** Väikesed pildid samast kohast igal ajal. Tulevad ükshaaval, et suur kaart ei jääks nende taha ootama. */
 let pildiNr = 0, pildiKoht, ootaja; function ajapildid(k) {

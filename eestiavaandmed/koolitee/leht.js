@@ -38,14 +38,14 @@ function tee(g, rahu) {
 async function arvuta(lend = true) {
   const k = lahedal[$('kool').value], nr = ++jrk; $('info').innerHTML = '<p class="ootab">Otsin teed …</p>'; let g;
   try { g = await vork(kodu, k); } catch (e) { if (nr === jrk) viga($('info'), e); return; } if (nr !== jrk) return;
-  if (!g.s || !g.t) { $('info').innerHTML = '<p>Kodu või kooli lähedalt ma teed ei leidnud.</p>'; return; }
+  if (!g.s || !g.t) { $('info').innerHTML = '<p>Kodu või kooli lähedalt me teed ei leidnud.</p>'; return; }
   loeOnnetused(g); const a = tee(g), b = tee(g, true);
-  if (!a || g.s.i === g.t.i) { $('info').innerHTML = `<p>${a ? 'Kool on kohe kodu kõrval.' : 'Nende kohtade vahel ma jalgsi teed ei leidnud. Vali teine kool.'}</p>`; if (m) kaardile(null, null, k, lend); return; }
+  if (!a || g.s.i === g.t.i) { $('info').innerHTML = `<p>${a ? 'Kool on kohe kodu kõrval.' : 'Nende kohtade vahel me jalgsi läbitavat teed ei leidnud. Vali teine kool.'}</p>`; if (m) kaardile(null, null, k, lend); return; }
   const sama = b.o.length >= a.o.length && b.mnt > a.mnt - 100, min = l => Math.max(1, Math.round(l / 75)), oo = n => n ? `${nf(n)} ${n === 1 ? 'õnnetus' : 'õnnetust'} tee ääres` : 'Tee ääres ei ole õnnetusi kirjas', vahe = Math.round((b.l - a.l) / 10) * 10, om = a.o.length - b.o.length, mm = a.mnt - b.mnt;
   const kast = (v, n, r) => `<div class="fakt"><p><span class="voti ${v}"></span>${n}</p><b>${vm(r.l)}, umbes ${min(r.l)} min</b><p>${oo(r.o.length)}.${r.mnt > 100 ? ` Maanteed mööda ${vm(r.mnt)}.` : ''}</p></div>`;
   const kohad = []; for (const p of a.o) { const c = kohad.find(c => Math.hypot(c.x - p[0], c.y - p[1]) < 45); if (c) c.n++; else kohad.push({ x: p[0], y: p[1], n: 1 }); } kohad.sort((p, q) => q.n - p.n);
-  $('pealkiri').textContent = sama ? 'Lühim tee on ka kõige rahulikum' : [om > 0 ? `${om} ${om === 1 ? 'õnnetus' : 'õnnetust'} vähem` : `${vm(mm)} vähem maanteed`, vahe < 20 ? 'peaaegu sama pikk' : `${vm(vahe)} pikem`].join(', '); $('alapealkiri').textContent = `${kodu.t} → ${k.n}`;
-  $('info').innerHTML = kast(sama ? 'ainus' : 'punktiir', sama ? 'Tee kooli' : 'Lühim tee', a) + (sama ? '' : kast('rahulik', 'Rahulikum tee', b)) + (kohad.length ? `<div class="fakt"><p><strong>Kohad lühimal teel, mida lapsega üle vaadata</strong></p><div class="kiibid">${kohad.slice(0, 4).map((c, i) => `<button type="button" data-x="${c.x}" data-y="${c.y}">${i + 1}. koht: ${c.n} ${c.n === 1 ? 'õnnetus' : 'õnnetust'}</button>`).join('')}</div><p class="mut">Punased punktid kaardil on õnnetused, heledad neist jäävad teest eemale.</p></div>` : '');
+  $('pealkiri').textContent = sama ? 'Lühim tee on ka kõige rahulikum' : 'Rahulikum tee: ' + [om > 0 ? `${om} ${om === 1 ? 'õnnetus' : 'õnnetust'} vähem` : `${vm(mm)} vähem maanteed`, vahe < 20 ? 'peaaegu sama pikk' : `${vm(vahe)} pikem`].join(', '); $('alapealkiri').textContent = `${kodu.t} → ${k.n}`;
+  $('info').innerHTML = kast(sama ? 'ainus' : 'punktiir', sama ? 'Tee kooli' : 'Lühim tee', a) + (sama ? '' : kast('rahulik', 'Rahulikum tee', b)) + (kohad.length ? `<div class="fakt"><p><strong>Vaata need kohad lapsega koos üle</strong></p><div class="kiibid">${kohad.slice(0, 4).map((c, i) => `<button type="button" data-x="${c.x}" data-y="${c.y}">${i + 1}. koht: ${c.n} ${c.n === 1 ? 'õnnetus' : 'õnnetust'}</button>`).join('')}</div><p class="mut">Punased punktid kaardil on õnnetused, heledad neist jäävad teest eemale.</p></div>` : '');
   G = [a, sama ? null : b, k]; if (m) kaardile(...G, lend);
 }
 function kaardile(a, b, k, lend) {
@@ -58,14 +58,14 @@ function kaardile(a, b, k, lend) {
 function uusKodu(a) {
   kodu = a; onKoht(a); ajalukku(kohaAadress(a)); lahedal = K.map(k => ({ n: k[5] ? k[0] + ' (10.–12. klass)' : k[0], g: k[5], x: k[3], y: k[4], d: Math.hypot(k[3] - a.x, k[4] - a.y) })).sort((p, q) => p.d - q.d).filter((k, i) => k.d < 6000 && i < 15);
   $('valikud').hidden = !lahedal.length; $('pealkiri').textContent = a.t; $('alapealkiri').textContent = '';
-  if (!lahedal.length) { ++jrk; G = null; $('info').innerHTML = '<div class="rohk"><p style="margin:0">Kuni 6 km kaugusel kooli ei ole, nii et jalgsi kooliteed siin ei arvuta. Proovi teist aadressi.</p></div>'; if (m) { margid.forEach(z => z.remove()); margid = [mark(m, a.x, a.y, { ikoon: 'kodu', varv: '#f2701c', nimi: a.t, valitud: true })]; allikas(m, 'teed', FC([])); allikas(m, 'onn', FC([])); lenda(m, a.x, a.y, 12); } return; }
+  if (!lahedal.length) { ++jrk; G = null; $('info').innerHTML = '<div class="rohk"><p style="margin:0">Kuni 6 km kaugusel kooli ei ole, seega me siin jalgsi kooliteed ei arvuta. Proovi teist aadressi.</p></div>'; if (m) { margid.forEach(z => z.remove()); margid = [mark(m, a.x, a.y, { ikoon: 'kodu', varv: '#f2701c', nimi: a.t, valitud: true })]; allikas(m, 'teed', FC([])); allikas(m, 'onn', FC([])); lenda(m, a.x, a.y, 12); } return; }
   $('kool').innerHTML = lahedal.map((k, i) => `<option value="${i}">${esc(k.n)}, ${vm(k.d)}</option>`).join(''); $('kool').value = Math.max(0, lahedal.findIndex(k => !k.g)); $('linnakaart').hidden = !/, Tallinn\b/.test(a.t); arvuta();
 }
 (async () => {
   let o, k, l; try { [o, k, l] = await Promise.all([andmed('onnetus'), andmed('kool'), hangi('teed/loend.json')]); } catch (e) { return viga($('info'), e); }
   O = o.read; K = k.read; loend = new Set(l); $('seis').textContent = `Õnnetused ${o.alates}. aastast kuni ${kp(o.kuni)}.`;
   const tyhi = algvaade(), algusesse = () => { kodu = G = null; ++jrk; $('valikud').hidden = true; margid.forEach(z => z.remove()); margid = []; tyhi(m); $('info').innerHTML = TUTVUSTUS; if (m) for (const i of ['teed', 'onn']) allikas(m, i, FC([])); };
-  const TUTVUSTUS = '<div class="rohk"><p>Leiame 15 lähimat kooli kuni 6 km kaugusel ja võrdleme lühimat teed teega, mille ääres on vähem õnnetusi juhtunud.</p><p style="margin-bottom:6px">Proovi näiteks:</p><div class="kiibid" style="margin:0"><button type="button">Videviku tn 34, Tallinn</button><button type="button">Aardla tn 10, Tartu</button><button type="button">Tallinna mnt 20, Rapla</button></div></div>';
+  const TUTVUSTUS = '<div class="rohk"><p>Leiame kuni 6 km kauguselt 15 lähimat kooli ja võrdleme lühimat teed teega, mille ääres on vähem õnnetusi juhtunud.</p><p style="margin-bottom:6px">Proovi näiteks:</p><div class="kiibid" style="margin:0"><button type="button">Videviku tn 34, Tallinn</button><button type="button">Aardla tn 10, Tartu</button><button type="button">Tallinna mnt 20, Rapla</button></div></div>';
   const kirjuta = otsing($('otsi'), $('vasted'), aadressid, a => { leheKoht(1); uusKodu(a); }, algusesse);
   const siit = (lon, lat) => kaardilt(lon, lat, a => { kirjuta(a.t); uusKodu(a); });
   $('kool').onchange = () => arvuta(); $('kell').onchange = () => { if (kodu) arvuta(false); };

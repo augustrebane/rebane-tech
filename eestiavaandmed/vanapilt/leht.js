@@ -1,8 +1,8 @@
 // Vanad fotod Wikimedia Commonsist: ainult vabad litsentsid, koht failist või Wikidatast (yhis/kohad.js teeb kaardi, otsingu ja pildirea)
 const LEHT = {
   ikoon: 'pilt', varv: '#7a5238', nimetus: ['vana pildiga koht', 'vanade piltidega kohta'], raadius: 5, siia: ['vanad:1935', 'fotod', 'moisad', 'raudteed'], lood: true, juhu: 'Juhuslik pilt', yhes: true,
-  ryhmad: [['Vanim pilt enne 1918', 'Vana pilt', '#7a3b12'], ['Vanim pilt 1918–1940', 'Vana pilt', '#c26a12'], ['Vanim pilt 1941–1991', 'Vana pilt', '#14708f']],
-  algus: K => { const n = K.reduce((s, r) => s + r[5].f.length, 0), a = Math.min(...K.map(r => r[5].f[0][1])); return `${nf(n)} vana fotot ${nf(K.length)} kohast. Vanim on umbes aastast ${a}. Kirjuta oma aadress ja vaata, millest sinu lähedal pilt on.`; },
+  ryhmad: [['Vanim pilt enne 1918. aastat', 'Vana pilt', '#7a3b12'], ['Vanim pilt 1918–1940', 'Vana pilt', '#c26a12'], ['Vanim pilt 1941–1991', 'Vana pilt', '#14708f']],
+  algus: K => { const n = K.reduce((s, r) => s + r[5].f.length, 0), a = Math.min(...K.map(r => r[5].f[0][1])); return `${nf(n)} vana fotot ${nf(K.length)} kohast. Vanim on umbes aastast ${a}. Kirjuta oma aadress ja vaata, millistest kohtadest sinu lähedal on vanu pilte.`; },
   foto: r => [r[5].f[0][0], String(r[5].f[0][1])],
   pildid: d => [...d.f.map(([f, a]) => [f, String(a)]), ...(d.n ? [[d.n, 'Hiljem']] : [])],
   // Aastad pildirea all: vajutus libistab õige pildini ja libistamine märgib õige aasta

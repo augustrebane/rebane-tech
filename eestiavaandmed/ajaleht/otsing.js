@@ -41,14 +41,14 @@ async function leia(q) {
 const kiri = q => `<button type="button" class="ainult" data-o="kinni">${esc(q)}<i aria-hidden="true">✕</i><span class="peidus">Lõpeta otsing</span></button>`;
 function joonistaLeiud() {
   const K = $('leiud'), { q, D, eraldi, paar, L, S } = leid, X = leid.koik ? eraldi : D, A = {}, mitu = nahtav();
-  if (!X.length) { K.innerHTML = `${kiri(q)}<p role="status"><b>Ei leidnud.</b> Vanas kirjas võis sõna olla teisiti, näiteks „mägi“ asemel „mäggi“. Proovi lühemat sõna või lisa lõppu tärn: ${esc(S[0].slice(0, 6))}*</p>${selgitus()}`; return; }
+  if (!X.length) { K.innerHTML = `${kiri(q)}<p role="status"><b>Ei leidnud.</b> Vanas kirjas võis sõna olla teisiti, näiteks „mägi” asemel „mäggi”. Proovi lühemat sõna või lisa lõppu tärn: ${esc(S[0].slice(0, 6))}*</p>${selgitus()}`; return; }
   for (const d of X) { const a = Math.floor(L.p[d][0] / 10) * 10; A[a] = (A[a] || 0) + 1; } const suurim = Math.max(...Object.values(A));
   K.innerHTML = `${kiri(q)}<p role="status">Leidsime selle <b>${numbrit(X.length)}</b>.${paar && !leid.koik ? ' Sõnad on seal kõrvuti.' : S.length > 1 ? ' Sõnad võivad olla lehe eri kohtades.' : ''}</p>
 <div class="kymnendid" role="group" aria-label="Vali aastakümme">${Array.from({ length: 10 }, (_, i) => 1850 + i * 10).map(a => `<button type="button" data-a="${a}" aria-pressed="${leid.a === a}"${A[a] ? '' : ' disabled'} aria-label="${a}. aastad: ${A[a] || 0}"><small>${A[a] ? pakk(A[a]) : ''}</small><i style="height:${A[a] ? Math.max(4, A[a] / suurim * 64).toFixed(0) : 1}px"></i><b>${a}</b></button>`).join('')}</div>
 <div class="leiud">${mitu.slice(0, leid.mitu).map(d => leiukaart(d)).join('')}</div>${mitu.length > leid.mitu ? `<button type="button" class="rohkem" data-o="rohkem">Näita veel</button>` : ''}${paar && !leid.koik && eraldi.length > D.length ? `<button type="button" class="rohkem" data-o="koik">Näita ka lehti, kus sõnad on eraldi (${pakk(eraldi.length)})</button>` : ''}${selgitus()}`;
   K.querySelectorAll('.leid').forEach(b => leiuvaht.observe(b));
 }
-const selgitus = () => '<p class="vaike">Otsime 28 128 ajalehenumbrist, enamasti aastatest 1880–1945. Teksti on lugenud masin ja ta on vanas kirjas ka eksinud, seega kõike otsing ei leia.</p>';
+const selgitus = () => '<p class="vaike">Otsime 28 128 ajalehenumbrist, enamasti aastatest 1880–1945. Teksti on lugenud masin, mis on vana kirjaga ka eksinud, seega otsing kõike ei leia.</p>';
 
 /** Lehekülje laius ja kõrgus kümnendikmillimeetrites: nendega saab Europeana antud kohad protsentideks. */
 const moodud = async (d, s) => { const M = (await salv(`m${d >> 9}`, () => hangi(`sonad/m/${d >> 9}.json`, 15000)))[d & 511], i = Math.max(0, s.match(/(\d+)$/)?.[1] - 1) * 2; if (!M[i]) throw Error('lehe mõõt'); return [M[i], M[i + 1]]; };

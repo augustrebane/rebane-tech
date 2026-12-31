@@ -22,7 +22,7 @@
     synnipaev: () => /highest temperature/.test($('vastus')?.textContent) && document.body.dataset.valitud ? leia('#vastus .praegu b', /(.+)/, t => `On my birthday it was up to ${t} outside.`)?.map((x, i) => i ? x.closest('.praegu') : x) : null,
     palgakodu: () => { const l = leia('#lause', /^(.+(?:aastapalgaga|pay buys).+)$/, t => t); return l && [l[0], $('vordlus')]; },
     vihmapiisk: () => { const v = puhas($('alapealkiri')?.textContent).match(/^(?:The sea is right here: )?[Aa]fter (.+?) the drop reaches (.+)\.$/); return v && [`My home’s raindrop reaches ${v[2]} after ${v[1]}.`, document.querySelector('#info .teekond')]; },
-    bussiga: () => { const v = puhas($('pealkiri')?.textContent).match(/In (\d+) minutes you get up to (.+) away/); return v && [`From my home, bus and train take you up to ${v[2]} away in ${v[1]} minutes.`, document.querySelector('#info .kohad')]; },
+    bussiga: () => { const v = puhas($('pealkiri')?.textContent).match(/In (\d+) minutes you can get up to (.+) away/); return v && [`From my home, bus and train take you up to ${v[2]} away in ${v[1]} minutes.`, document.querySelector('#info .kohad')]; },
     joulud: () => { const l = leia('#pealkiri', /Christmas was white (.+)/, t => `Where I live, Christmas was white ${t}.`); return l && [l[0], document.querySelector('#info .faktid')]; },
     maasees: () => { const s = suur(); return s && [/^\d/.test(s[0]) ? `Underground near my home: ${s[0]}` : s[0], s[1]]; },
     kodu: () => {

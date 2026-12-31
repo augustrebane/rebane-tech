@@ -12,14 +12,14 @@ const punktid = () => FC(D.map((r, i) => sobib(r) && punkt(...r.xy, { i, o: tase
 /** Loendi rida: paremal hind, all kaugus, võimsus ja aadress. */
 const kirje = (d, r) => { const h = hind(r); return `<li><button type="button" data-i="${D.indexOf(r)}"><b>${esc(nimi(r))}</b><small>${vm(d)}${kwOn(r) ? `, ${kwOn(r)} kW` : ''}${r.a ? `<br>${esc(r.a)}` : ''}</small><u>${h ? `<strong>${h.b ? vahemik(h, sent) : sent(h.a)}</strong>${h.b ? 'senti' : 'senti öösel'}` : r.v ? 'hind äpis' : 'hind teadmata'}</u></button></li>`; };
 const kohad = (L, selgita = true) => `<ul class="kohad">${L.map(q => kirje(...q)).join('')}</ul>${selgita ? '<p class="mut">Hind on ühe kilovatt-tunni eest.</p>' : ''}`, lahimad = (k, n, v) => D.filter(r => r !== v && sobib(r)).map(r => [kaugus(k, r), r]).sort((a, b) => a[0] - b[0]).slice(0, n);
-const kogused = () => `<div class="kiibid" id="kogused" role="group" aria-label="Kui palju laed">${[15, 30, 50].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === kogus}">${n} kWh</button>`).join('')}</div><p class="mut">${kogus} kWh viib auto umbes ${nf(Math.round(kogus / .2 / 10) * 10)} km kaugusele, kui see võtab 20 kWh saja kilomeetri kohta.</p>`;
+const kogused = () => `<div class="kiibid" id="kogused" role="group" aria-label="Kui palju laed">${[15, 30, 50].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === kogus}">${n} kWh</button>`).join('')}</div><p class="mut">${kogus} kWh-ga sõidab auto umbes ${nf(Math.round(kogus / .2 / 10) * 10)} km, kui ta kulutab 20 kWh saja kilomeetri kohta.</p>`;
 
 /** Odavaim järjestikune aeg börsil, kui kodus laeb 11 kW laadija. */
 function kodus() {
   if (!B) return ''; const t = Date.now() / 1000, L = B.read.flatMap(([, t0, v]) => v.map((h, i) => [t0 + i * 900, h])).filter(([a]) => a + 900 > t), n = Math.ceil(kogus / 11 * 4); if (L.length < n) return '';
   let s = L.slice(0, n).reduce((a, r) => a + r[1], 0), hea = [s, 0]; for (let i = n; i < L.length; i++) { s += L[i][1] - L[i - n][1]; if (s < hea[0] - 1e-6) hea = [s, i - n + 1]; }
   const Z = { timeZone: 'Europe/Tallinn' }, kell = x => new Date(x * 1000).toLocaleTimeString('et-EE', { ...Z, hour: 'numeric', minute: '2-digit' }).replace(':', '.'), paev = x => new Date(x * 1000).toLocaleDateString('sv-SE', Z), a = L[hea[1]][0], x = Math.max(0, hea[0] / n / 1000 * 1.24 * kogus), millal = paev(a) === paev(t) ? 'täna' : 'homme';
-  return `<h2>Kodus laadides</h2>${kogused()}<div class="rohk"><p style="margin:0"><strong>Odavaim aeg on ${millal} ${kell(a)}–${kell(a + n * 900)}.</strong> Siis maksab ${kogus} kWh börsihinnaga ${x < .01 ? 'alla ühe sendi' : `umbes ${eur(x)} €`}.</p></div><p class="mut">Arvestasime 11 kW laadijaga ja käibemaksuga. Juurde tulevad võrgutasu, muud tasud ja müüja lisatasu. <a href="../elekter/">Vaata elektri hinda</a></p>`;
+  return `<h2>Millal kodus laadida?</h2>${kogused()}<div class="rohk"><p style="margin:0"><strong>Odavaim aeg on ${millal} kell ${kell(a)}–${kell(a + n * 900)}.</strong> Siis maksab ${kogus} kWh börsihinnaga ${x < .01 ? 'alla ühe sendi' : `umbes ${eur(x)} €`}.</p></div><p class="mut">Arvestasime 11 kW laadijaga ja käibemaksuga. Juurde tulevad võrgutasu, muud tasud ja müüja lisatasu. <a href="../elekter/">Vaata elektri hinda</a></p>`;
 }
 /** Võrkude hinnad kõrvuti, odavam ees. */
 function vordlus() {
@@ -34,7 +34,7 @@ function naita(r, lend = true) {
     + (r.k ? '<p><strong>Ainult klientidele.</strong> Selle laadija kasutamiseks pead olema koha klient.</p>' : '')
     + (r.p.length ? `<h2>Pistikud</h2><div class="rohk keri"><table class="hinnad"><tbody>${r.p.map(([n, w]) => `<tr><th scope="row">${n}</th><td>${w ? w + ' kW' : '–'}</td><td>${h ? hinnaTekst(hind(r, w || (n === 'Type 2' ? 22 : 0))) : ''}</td></tr>`).join('')}</tbody></table></div>` : r.kw ? `<p>Võimsus kuni ${r.kw} kW.</p>` : '<p class="mut">Pistikuid ja võimsust ei ole kaardil kirjas.</p>')
     + `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${ll[1].toFixed(6)},${ll[0].toFixed(6)}" target="_blank" rel="noopener">${NOOL}Juhata kohale</a></div>`
-    + (r.v === 'Tesla' ? `<p class="mut">Hind on Tesla ametlikest andmetest, ${kp(A.seis)}.</p>` : H && h ? `<p class="mut">Hind on võrgu <a href="${H.url}" target="_blank" rel="noopener">hinnakirjast</a>, vaatasime ${kp(H.seis)}.</p>` : '') + `<h2>Teised lähedal</h2>${kohad(lahimad(k, 4, r))}`;
+    + (r.v === 'Tesla' ? `<p class="mut">Hind on Tesla ametlikest andmetest, ${kp(A.seis)}.</p>` : H && h ? `<p class="mut">Hind on võrgu <a href="${H.url}" target="_blank" rel="noopener">hinnakirjast</a>, vaatasime ${kp(H.seis)}.</p>` : '') + `<h2>Teised laadijad lähedal</h2>${kohad(lahimad(k, 4, r))}`;
   $('valik').hidden = true; document.querySelector('.sisu').scrollTop = 0; margi(lend);
 }
 function margi(lend) {
@@ -45,7 +45,7 @@ function margi(lend) {
 function umbrus(k, vaade = true) {
   kodu = k; valitud = null; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); const L = lahimad(k, 6), O = D.filter(r => sobib(r) && hind(r)?.b && kwOn(r) && kaugus(k, r) < KAUGE).map(r => [kaugus(k, r), r]).sort((a, b) => hind(a[1]).b - hind(b[1]).b || a[0] - b[0])[0];
   $('pealkiri').textContent = k.t; $('alapealkiri').textContent = L.length ? `Lähim laadija on ${vm(L[0][0])} kaugusel.` : 'Sellise valikuga laadijaid ei ole.'; $('valik').hidden = false;
-  $('info').innerHTML = (L.length ? `<h2>Lähimad laadijad</h2>${kohad(L)}` : '') + (O && O[1] !== L[0][1] ? `<h2>Odavaim kuni 15 km kaugusel</h2>${kohad([O], false)}` : '') + kodus() + vordlus(); document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m || !vaade) return;
+  $('info').innerHTML = (L.length ? `<h2>Lähimad laadijad</h2>${kohad(L)}` : '') + (O && O[1] !== L[0][1] ? `<h2>Odavaim laadija kuni 15 km kaugusel</h2>${kohad([O], false)}` : '') + kodus() + vordlus(); document.querySelector('.sisu').scrollTop = 0; margi(false); if (!m || !vaade) return;
   const P = [[k.x, k.y], ...L.slice(0, 4).map(([, r]) => r.xy)], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 14.5, duration: rahulik.matches ? 0 : 700 });
 }
 function algus() {

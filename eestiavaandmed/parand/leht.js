@@ -30,7 +30,7 @@ async function vali(i, { lend = true } = {}) {
   $('info').innerHTML = tagasiNool(siin ? siin.t : 'Kõik kohad', ' data-k="tagasi"')
     + (d[4] ? `<p class="lugu" lang="et">${esc(d[4])}</p>` : '') + (d[5] ? `<div class="rohk"><p style="margin:0">${d[4] ? '<strong>Kohapeal:</strong> ' : ''}<span lang="et">${esc(d[5])}</span></p></div>` : '') + (!d[4] && !d[5] ? `<p>${loodus(i) ? 'See on riikliku kaitse all.' : 'Selle koha lugu ei ole kirja pandud.'}</p>` : '')
     + (d[3] ? `<p>${SEIS[d[3]]}.</p>` : '') + `<div class="lingid"><a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">${NOOL}Juhata kohale</a>${siia({ t: d[1], x: k.x, y: k.y }, ['vanad:1935'])}</div>`
-    + `<h2>Lähedal</h2>${kohad(r.read)}<div class="kiibid"><button type="button" data-k="juhu">Juhuslik lugu</button></div>`;
+    + `<h2>Teised kohad lähedal</h2>${kohad(r.read)}<div class="kiibid"><button type="button" data-k="juhu">Juhuslik lugu</button></div>`;
   document.querySelector('.sisu').scrollTop = 0; margi(d[1], lend);
 }
 function margi(nimi, lend) { if (!m || valitud === null) return; nool?.remove(); nool = mark(m, X[valitud], Y[valitud], { ikoon: 'parand', varv: '#f2701c', nimi, valitud: true }); if (lend) lenda(m, X[valitud], Y[valitud], Math.max(14, m.getZoom())); }

@@ -25,10 +25,10 @@ async function vali(k, { kirjutaVali = true, tosta = true } = {}) {
   const L = D.filter(z => z !== k).map(z => [Math.hypot(z.x - k.x, z.y - k.y), z]).sort((a, b) => a[0] - b[0]).slice(0, 6);
   const seletus = (d.t || []).map(t => `<p lang="et">${kursiiv(t)}</p>`).join('');
   $('info').innerHTML = tagasiNool('Kõik kohad') + (d.nm?.length ? `<ol class="nimed">${[...d.nm, ['täna', k.n]].map(([a, b]) => `<li><small>${esc(a)}</small>${esc(b)}</li>`).join('')}</ol>` : '')
-    + `<h2>Kust nimi tuli?</h2>` + (d.m ? '<p class="mut">Samas omavalitsuses on mitu sellenimelist kohta. Siin on nende kõigi kirjeldused.</p>' : '')
+    + `<h2>Kust nimi tuli?</h2>` + (d.m ? '<p class="mut">Samas vallas või linnas on mitu sama nimega kohta. Siin on nende kõigi kirjeldused.</p>' : '')
     + (d.s ? `<p lang="et">${esc(d.s)}</p><details><summary>Kohanimeraamatu täielik tekst</summary>${seletus}</details>` : seletus || '<p>Kohanimeraamatust me selle koha kirjeldust ei leidnud.</p>')
     + (d.a ? `<p class="mut"><a href="https://arhiiv.eki.ee/dict/knr/index.cgi?Q=${encodeURIComponent(d.a)}&F=M">Loe kohanimeraamatust</a></p>` : '')
-    + (d.l ? `<h2>Mida siin lauldi</h2><p class="laul" lang="et">${esc(d.l.join('\n'))}</p><p class="mut">${esc(d.koht)}. Viide: ERAB, ${esc(d.ref)}.</p>` : '')
+    + (d.l ? `<h2>Mida siin lauldi?</h2><p class="laul" lang="et">${esc(d.l.join('\n'))}</p><p class="mut">${esc(d.koht)}. Viide: ERAB, ${esc(d.ref)}.</p>` : '')
     + (d.arv ? `${d.l ? '' : '<h2>Regilaulud</h2>'}<p>${esc(d.kh)} kihelkonnast on kirja pandud ${nf(d.arv)} regilaulu. <a href="https://www.folklore.ee/regilaul/andmebaas/?ln=ee">Otsi laule andmebaasist</a></p>` : '')
     + `<h2>Pühapaigad lähedal</h2>` + (P.length ? `<p>Kuni 15 km kaugusel on kirjas ${nf(P.length)} ${P.length === 1 ? 'looduslik pühapaik' : 'looduslikku pühapaika'}.${P.length > 6 ? ' Lähimad:' : ''}</p><ul>${P.slice(0, 6).map(p => `<li>${esc(p[1])}, ${nf(p[0], 1)} km</li>`).join('')}</ul>` : '<p>Kuni 15 km kaugusel ei ole ühtegi looduslikku pühapaika kirjas.</p>')
     + `<div class="lingid">${siia({ t: k.n, x: k.x, y: k.y }, ['vanad:1935', 'parand', 'fotod', 'loomad'])}</div>`

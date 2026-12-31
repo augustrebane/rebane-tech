@@ -1,7 +1,7 @@
 // Foto ja maapind ilma metsata kõrvuti. Maapinna kaart on eesti ristkoordinaatides, brauser pöörab selle ise õigesse kohta.
 const KOHAD = [
   ['Ilumetsa kraater', 27.4030, 57.9600, 16.2, 'Põrguhaud. Meteoriidi löödud auk, umbes 80 meetrit lai. Fotol on näha ainult mets.'],
-  ['Kaali kraater', 22.6694, 58.3728, 16, 'Eesti kuulsaim meteoriidikraater, umbes 110 meetrit lai. Valli on maapinnal näha palju paremini kui fotol.'],
+  ['Kaali kraater', 22.6694, 58.3728, 16, 'Eesti kuulsaim meteoriidikraater, umbes 110 meetrit lai. Vall on maapinna kaardil palju paremini näha kui fotol.'],
   ['Varbola linnus', 24.5089, 59.0394, 15.6, 'Üks Eesti suurimaid muinaslinnuseid. Ringvall on puude vahelt selgelt näha.'],
   ['Vastseliina linnus', 27.3608, 57.7304, 16, 'Keskaegse piiskopilinnuse varemed jõeoru kohal.'],
   ['Kütiorg', 27.1550, 57.7830, 14, 'Järskude nõlvadega ürgorg Haanja kõrgustiku serval.'],

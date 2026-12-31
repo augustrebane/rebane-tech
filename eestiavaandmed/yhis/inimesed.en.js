@@ -11,5 +11,5 @@ async function inimeseLugu(w) {
   document.body.append(d); d.addEventListener('close', () => d.remove()); d.showModal(); d.focus();
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('.sulge')) d.close(); const b = e.target.closest('[data-k=lugu]'); if (b) koguLugu(b, w, () => d.open); });
   if (x[4]) fotod([x[4]]).then(([f]) => { const g = d.querySelector('figure'); if (!f) return g.remove(); g.querySelector('img').src = f.url; g.querySelector('figcaption').innerHTML = f.all; }).catch(() => { d.querySelector('figcaption').innerHTML = `Photo: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(x[4].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a>`; });
-  const lugu = await viki(w).catch(() => ''); if (d.open) d.querySelector('#viki').innerHTML = lugu || `<p>The story could not be loaded right now. <a href="${vikiLink(w)}" target="_blank" rel="noopener">Loe Vikipeediast</a></p>`;
+  const lugu = await viki(w).catch(() => ''); if (d.open) d.querySelector('#viki').innerHTML = lugu || `<p>The story could not be loaded right now. <a href="${vikiLink(w)}" target="_blank" rel="noopener" lang="en">Read on Wikipedia (in Estonian)</a></p>`;
 }
