@@ -3,7 +3,7 @@ const RYHMAD = [['Metsaonnid', 'Metsaonn', '#2e7d32'], ['Metsamajad', 'Metsamaja
 const HIND = ['Tasuta', 'Tasuline', 'Tasuta', 'Tasuta'], KORD = ['Onn on kõigile avatud ja kohta kinni panna ei saa. RMK palub jääda üheks ööks ja teha ruumi ka teistele.', 'Majal on uks lukus. Maja tuleb enne RMK juures broneerida.', '', ''];
 const LEHT = {
   markus: rmkMarkus, avanes: rmkLisad, lahkus: radaLahti,
-  ikoon: 'telk', varv: '#2e7d32', nimetus: ['ööbimiskoht', 'ööbimiskohta'], raadius: 25, siia: ['matk', 'loomad', 'oo', 'bussiga'], lood: true, juhu: 'Juhuslik koht', ryhmad: RYHMAD, kaardile: rmkKaart,
+  ikoon: 'telk', varv: '#2e7d32', nimetus: ['ööbimiskoht', 'ööbimiskohta'], raadius: 25, siia: ['matk', 'loomad', 'oo', 'bussiga'], lood: true, juhu: 'Juhuslik koht', ryhmad: RYHMAD, margid: ['kula', 'kodu', 'telk', 'telk'], kaardile: rmkKaart,
   andmed: () => rmkKohad((l, o) => l === 6 ? 0 : l === 7 ? 1 : l === 5 ? 2 : o.t || o.f.includes('O') ? 3 : -1), filtrid: [['ahi', 'Ahi või kamin', r => lipp(r, 'h')], ['kat', 'Varjualune', r => lipp(r, 'a') || r[2] < 2], ['vesi', 'Vesi lähedal', r => lipp(r, 'W')], ['wc', 'Käimla', r => lipp(r, 'q')]],
   pea: K => { const n = i => K.filter(r => r[2] === i).length; return ['Kus saab metsas ööbida?', `${n(0)} tasuta metsaonni, ${n(1)} metsamaja ja ${n(2) + n(3)} telkimiskohta.`]; },
   algus: () => 'Metsaonnis võib ööbida tasuta. Uks on lahti ja kohta kinni panna ei saa, seega võib keegi juba ees olla. Metsamaja on tasuline ja tuleb enne broneerida.',

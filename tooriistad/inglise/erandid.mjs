@@ -3092,6 +3092,11 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   ],
   // Valimiste lehtede lõpp
   [AVA + 'yhis/otse.js']: [["/^Uueneb /", "/^Updates /"], ["paevake(Date.now() - PAEV) ? 'eile'", "paevake(Date.now() - PAEV) ? 'yesterday'"], ["} kell ${kell(t)}`;", "} at ${kell(t)}`;"]],
+  [AVA + 'kumb.js']: [
+    ["eur = v => `${nf(v)} €`", "eur = v => `€${nf(v)}`"],
+    ["`Elanikke ${A.rahvas}. aasta algul.`", "`Population at the start of ${A.rahvas}.`"],
+    ["` Vahe on ${q < 1.95 ? `${Math.round(q * 100 - 100)}%` : `${kymnendik(q)}-kordne`}.`", "` That is ${q < 1.95 ? `${Math.round(q * 100 - 100)}% more` : `${kymnendik(q)} times as much`}.`"],
+  ],
   [AVA + 'otsekast.js']: [
     ["`valijatest hääletas. Kõik hääled on loetud.`", "`of voters voted. All votes have been counted.`"],
     ["`valijatest hääletas. Loetud on ${nf(x)} ${x === 1 ? 'jaoskond' : 'jaoskonda'} ${nf(n)}-st.`", "`of voters voted. Polling stations counted: ${nf(x)} of ${nf(n)}.`"],

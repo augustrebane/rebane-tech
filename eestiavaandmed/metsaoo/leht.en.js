@@ -4,7 +4,7 @@ const RYHMAD = [['Forest cabins', 'Forest cabin', '#2e7d32'], ['Forest houses', 
 const HIND = ['Free', 'Paid', 'Free', 'Free'], KORD = ['The cabin is open to everyone and cannot be booked. RMK asks you to stay one night and make room for others.', 'The house is locked. You need to book it with RMK first.', '', ''];
 const LEHT = {
   markus: rmkMarkus, avanes: rmkLisad, lahkus: radaLahti,
-  ikoon: 'telk', varv: '#2e7d32', nimetus: ['place to stay', 'places to stay'], raadius: 25, siia: ['matk', 'loomad', 'oo', 'bussiga'], lood: true, juhu: 'Random place', ryhmad: RYHMAD, kaardile: rmkKaart,
+  ikoon: 'telk', varv: '#2e7d32', nimetus: ['place to stay', 'places to stay'], raadius: 25, siia: ['matk', 'loomad', 'oo', 'bussiga'], lood: true, juhu: 'Random place', ryhmad: RYHMAD, margid: ['kula', 'kodu', 'telk', 'telk'], kaardile: rmkKaart,
   andmed: () => rmkKohad((l, o) => l === 6 ? 0 : l === 7 ? 1 : l === 5 ? 2 : o.t || o.f.includes('O') ? 3 : -1), filtrid: [['ahi', 'Stove or fireplace', r => lipp(r, 'h')], ['kat', 'Shelter', r => lipp(r, 'a') || r[2] < 2], ['vesi', 'Water nearby', r => lipp(r, 'W')], ['wc', 'Toilet', r => lipp(r, 'q')]],
   pea: K => { const n = i => K.filter(r => r[2] === i).length; return ['Where can you spend a night in the forest?', `${n(0)} free forest cabins, ${n(1)} forest houses and ${n(2) + n(3)} places to camp.`]; },
   algus: () => 'A forest cabin is free to stay in. The door is open and you cannot book it, so someone may already be there. A forest house costs money and must be booked first.',

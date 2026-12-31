@@ -304,6 +304,9 @@ function tabel() {
   siitOk(siit); m = await kaartP;
   for (const i of ['alad', 'ruut', 'ring', 'valjas', 'sildid', 'onn', 'tapid']) allikas(m, i, FC([]));
   const suur = (a, b) => ['interpolate', ['linear'], ['zoom'], 12, a, 16, b];
+  // Kaugelt vaadates on kaardil kõik poed, koolid, apteegid ja muud kohad, millest leht räägib; aadressi juures ainult lähimad
+  const LIIGID = { sport: '#0f6f6a', kultuur: '#0f6f6a', raamat: '#0f6f6a', pood: '#1f7a3d', lasteaed: '#0a4fa8', kool: '#0a4fa8', gymnaasium: '#0a4fa8', apteek: '#b3263f', arst: '#b3263f' };
+  allikas(m, 'koik', FC(Object.entries(LIIGID).flatMap(([k, v]) => S[k].map(q => punkt(q[0], q[1], { v }))))); m.addLayer({ id: 'koik', type: 'circle', source: 'koik', maxzoom: 11, paint: { 'circle-color': ['get', 'v'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5.5, 1.7, 8, 2.8, 11, 5], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 10, .85, 11, 0] } });
   m.addLayer({ id: 'valjas', type: 'fill', source: 'valjas', paint: { 'fill-color': '#1b2454', 'fill-antialias': false, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 13, .13] } });
   m.addLayer({ id: 'alad', type: 'fill', source: 'alad', paint: { 'fill-color': ['match', ['get', 'l'], 1, '#d1490f', 0, '#2f5fc4', 3, '#0b7f8c', '#7a4fb0'], 'fill-opacity': ['match', ['get', 'l'], [2, 3], .16, .85] } }); m.addLayer({ id: 'alad-serv', type: 'line', source: 'alad', paint: { 'line-color': ['match', ['get', 'l'], 1, '#a83605', 0, '#1f479c', 3, '#0b7f8c', '#7a4fb0'], 'line-width': ['match', ['get', 'l'], [2, 3], 1.5, 2] } });
   m.addLayer({ id: 'ruut', type: 'fill', source: 'ruut', paint: { 'fill-color': '#c2452f', 'fill-antialias': false, 'fill-opacity': .13 } }); m.addLayer({ id: 'ruut-serv', type: 'line', source: 'ruut', paint: { 'line-color': '#a63a2b', 'line-width': 1.5, 'line-opacity': .5 } });
@@ -314,5 +317,5 @@ function tabel() {
   lisaKihid(m); for (const i of ['onn', 'tapid', 'alad']) osutab(m, i);
   m.on('click', e => { if (kihiVajutus(m, e)) return; const f = vajutatud(m, e.point, ['onn', 'tapid']) || m.queryRenderedFeatures(e.point, { layers: ['alad'] })[0]; if (f) { hypikaken(m, f.geometry.type === 'Point' ? f.geometry.coordinates : e.lngLat, f.properties.t); esile(f.layer.id === 'onn' ? { liik: 'onn' } : KOHAD[f.properties.o]); } else siit(e.lngLat.lng, e.lngLat.lat); });
   m.on('zoom', kalluta); m.on('movestart', e => { if (e.originalEvent) puutus = true; }); $('leht').addEventListener('korgus', () => { if (raam && siin && !puutus && !esil && !liin && $('leht').dataset.koht !== '2') raam(); });
-  if (siin) kaart(true); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
+  if (siin) kaart(true); else legend(m, [['punkt', '#1f7a3d', 'Pood'], ['punkt', '#0a4fa8', 'Kool või lasteaed'], ['punkt', '#b3263f', 'Apteek või arst'], ['punkt', '#0f6f6a', 'Sport, raamatukogu või kultuurimaja']]); if (!siin) m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();

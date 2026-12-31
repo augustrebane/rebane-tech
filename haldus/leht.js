@@ -12,7 +12,7 @@ let taotlused = [], agendid = [], lahkud = [], koikMuudatused = false;
 /** Lehe tervise viis osa: [ok | kol | pun | hall, tekst]. */
 function tervised() {
   const L = avalik.lehed, A = andmeteSeis(), a = A.filter(x => x.viga || x.vana).length, T = avalik.teenused, x = T?.filter(t => t.s === 'v').length, V = vearead().filter(v => v.t > Date.now() - PAEV).length, W = avalik.avaldus, ei = t => ['hall', avalik.aeg ? t : 'Kontrollin …'];
-  return [L ? L.katki.length ? ['pun', `${mitu(L.katki.length, 'leht', 'lehte')} ei avane`] : ['ok', `${L.n} lehte avaneb`] : ei('Lehti ei saanud kontrollida'), A.length ? a ? ['kol', `${mitu(a, 'andmeosa', 'andmeosa')} hilineb`] : ['ok', 'Andmed on värsked'] : ei('Andmete seis on teadmata'),
+  return [L ? L.katki.length ? ['pun', `${mitu(L.katki.length, 'leht', 'lehte')} ei avane`] : eiVasta() ? ['pun', 'Leht ei vasta'] : L.jai.length ? ['hall', `${mitu(L.jai.length, 'leht', 'lehte')} jäi kontrollimata`] : ['ok', `${L.n} lehte avaneb`] : ei('Lehti ei saanud kontrollida'), A.length ? a ? ['kol', `${mitu(a, 'andmeosa', 'andmeosa')} hilineb`] : ['ok', 'Andmed on värsked'] : ei('Andmete seis on teadmata'),
     T ? x ? ['pun', `${mitu(x, 'teenus', 'teenust')} ei vasta`] : ['ok', 'Teenused vastavad'] : ei('Teenuste seis on teadmata'), V ? ['pun', `${mitu(V, 'viga', 'viga')} külastajatel`] : ['ok', 'Külastajatel vigu ei ole'], W ? W.kaib ? ['ok', 'Avaldamine käib'] : W.ok === 'success' ? ['ok', 'Avaldamine töötab'] : ['pun', 'Avaldamine ei õnnestunud'] : ei('Avaldamise seis on teadmata')];
 }
 /** Külastuste kast: tänane joon ja selle taga eilne päev. Google saadab viimaste tundide arvud hiljem: tühjad tunnid lõpus jätame ära, et joon ei kukuks nulli ja eilset võrdleksime sama kellaajaga. */
