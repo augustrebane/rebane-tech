@@ -1,0 +1,60 @@
+// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
+// Raja läbikäimine (kõrgused, kellaaeg ja mis on raja ääres), raja fail telefoni ja koha ilm teema „Metsa minek" lehtedele. Kasutab faile alus.js, kaart.js, maastik.js ja rmk.js
+const radaPikk = P => { let s = 0; for (let i = 1; i < P.length; i++) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return s; };
+/** Andmefaili lõigud [x, y, dx, dy, …] punktideks. */
+const radaLoigud = L => L.map(q => { const P = [[q[0], q[1]]]; for (let i = 2; i < q.length; i += 2) P.push([P.at(-1)[0] + q[i], P.at(-1)[1] + q[i + 1]]); return P; });
+/** Lõigud järjest üheks teekonnaks: alati lähima otsa juurde. Lühikesed harud jäävad välja, kui nende pärast peaks edasi-tagasi hüppama. Tühi, kui teekonda kokku ei saa. */
+function radaJarjest(L) {
+  const S = [...L].sort((a, b) => radaPikk(b) - radaPikk(a)), kogu = radaPikk2(S), vahe = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  for (let n = S.length; n && radaPikk2(S.slice(0, n)) > kogu * .7; n--) {
+    let parim; for (let i = 0; i < n; i++) for (const r of [0, 1]) { const V = S.slice(0, n).filter((_, j) => j !== i); let P = r ? [...S[i]].reverse() : [...S[i]], h = 0; while (V.length) { let b = [Infinity]; V.forEach((q, j) => { for (const e of [0, 1]) { const d = vahe(P.at(-1), q.at(-e)); if (d < b[0]) b = [d, j, e]; } }); const q = V.splice(b[1], 1)[0]; h += b[0]; P = P.concat(b[2] ? [...q].reverse() : q); } if (!parim || h < parim.h) parim = { h, P }; }
+    if (parim.h < radaPikk(parim.P) * .05) return parim.P;
+  }
+  return null;
+}
+const radaPikk2 = S => S.reduce((s, P) => s + radaPikk(P), 0);
+/** Rada failina (GPX), mille avavad matkarakendused. Telefonis avaneb jagamise aken, kui telefon seda lubab. */
+async function radaFail(nimi, L) {
+  const x = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="rebane.tech" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(nimi)}</name></metadata><trk><name>${esc(nimi)}</name>${L.map(P => `<trkseg>${P.map(p => { const [lo, la] = LEST.ll(...p); return `<trkpt lat="${la.toFixed(6)}" lon="${lo.toFixed(6)}"/>`; }).join('')}</trkseg>`).join('')}</trk></gpx>\n`;
+  const f = new File([x], `${lame(nimi).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'trail'}.gpx`, { type: 'application/gpx+xml' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+/** RMK kohad kuni 250 m kaugusel rajast: [koht rajal meetrites, nimi, kaugus rajast]. */
+const RADA_AARES = { 4: 'Campfire site', 5: 'Campsite', 6: 'Forest cabin', 7: 'Forest house', 8: 'Observation tower', 9: 'Rest area', 11: 'Sight' };
+async function radaAares(P) {
+  const [d, en] = await Promise.all([andmed('rmk'), RMK_EN ? andmed('rmk_en').catch(() => null) : null]), E = new Map(en?.read), X = P.map(p => p[0]), Y = P.map(p => p[1]), r = [Math.min(...X) - 300, Math.min(...Y) - 300, Math.max(...X) + 300, Math.max(...Y) + 300], V = [];
+  for (const [nr, l, x, y, n] of d.read) { if (!RADA_AARES[l] || x < r[0] || x > r[2] || y < r[1] || y > r[3]) continue; let b = [251], s = 0; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], dx = P[i][0] - ax, dy = P[i][1] - ay, q = Math.hypot(dx, dy), f = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (q * q || 1))), k = Math.hypot(ax + f * dx - x, ay + f * dy - y); if (k < b[0]) b = [k, s + f * q]; s += q; } if (b[0] <= 250) V.push([b[1], E.get(nr)?.n || n, b[0], RADA_AARES[l]]); }
+  return V.sort((a, b) => a[0] - b[0]);
+}
+/** Raja läbikäimise kast elementi `e`. `o`: nimi, km (RMK antud pikkus), tempo (km tunnis), kaib() ütleb, kas koht on veel lahti. */
+let kaija; const radaLahti = () => { kaija?.lopeta(); kaija = null; };
+async function radaKast(e, L, { nimi, km, tempo = 3.5, kaib = () => true }) {
+  radaLahti(); if (!L.length) return; const P = tempo ? radaJarjest(L) : null, tegelik = P ? radaPikk(P) : 0, sobib = P && tegelik > 400 && km && tegelik / 1000 / km > .75 && tegelik / 1000 / km < 1.3, laadi = '<button type="button" data-kai="fail">Save the trail to your phone</button>';
+  if (!sobib) { if (radaPikk2(L) < 400) return; e.innerHTML = `<div class="kiibid">${laadi}</div>`; e.onclick = v => { if (v.target.closest('[data-kai]')) radaFail(nimi, L); }; return; }
+  const kord = km * 1000 / tegelik, N = 200, Q = []; { let s = 0, i = 1, a = 0; for (let k = 0; k < N; k++) { const m = tegelik * k / (N - 1); for (;;) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (m <= s + d || i === P.length - 1) { a = d ? Math.min(1, (m - s) / d) : 0; Q.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * a, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * a]); break; } s += d; i++; } } }
+  const LL = Q.map(q => LEST.ll(...q)), z = 12, S = 2 ** z * 512, [A, H] = await Promise.all([radaAares(P).catch(() => []), Promise.all(LL.map(async ([lo, la]) => { const x = mercX(lo) * S, y = mercY(la) * S; return (await korguspaan(z, Math.floor(x / 512), Math.floor(y / 512)))[(Math.floor(y) % 512) * 512 + Math.floor(x) % 512]; })).catch(() => null)]); if (!kaib()) return;
+  const h = H?.map((v, i) => (H[Math.max(0, i - 1)] + v + H[Math.min(N - 1, i + 1)]) / 3), a = h && Math.min(...h), vahe = h && Math.max(Math.max(...h) - a, 14), Y = i => h ? 98 - (h[i] - a) / vahe * 74 : 70, X = i => i / (N - 1) * 380, joon_ = Q.map((_, i) => `${X(i).toFixed(1)} ${Y(i).toFixed(1)}`).join('L'), kus = i => km * i / (N - 1), aeg = v => { const q = Math.round(v / tempo * 60), t = Math.floor(q / 60); return [t && `${t} h`, (q % 60 || !t) && `${q % 60} min`].filter(Boolean).join(' '); };
+  const T = A.map(([s, n, d, l]) => ({ i: Math.round(s / tegelik * (N - 1)), n, d, l }));
+  e.innerHTML = `<h2>Walk the trail</h2><div class="rohk rajakaik"><p class="kaigus"><b></b><small></small></p><div class="joonis" role="slider" tabindex="0" aria-label="Place on the trail" aria-valuemin="0" aria-valuemax="${N - 1}"><svg viewBox="0 0 380 104" preserveAspectRatio="none" aria-hidden="true"><path class="maa" d="M0 104L${joon_}L380 104Z"/><path class="serv" d="M${joon_}"/></svg>${T.map(t => `<i class="aarne" style="left:${t.i / (N - 1) * 100}%;top:${Y(t.i)}px"></i>`).join('')}<u></u><em class="kaija" aria-hidden="true"></em></div><p class="teljed"><span>start</span><span>${rmkKm(km)}</span></p><div class="kiibid"><button type="button" data-kai="mangi">Walk</button>${laadi}</div></div>`;
+  const j = e.querySelector('.joonis'), silt = e.querySelector('.kaigus b'), all = e.querySelector('.kaigus small'), nupp = e.querySelector('[data-kai="mangi"]'), u = j.querySelector('u'), kk = j.querySelector('.kaija'); let i = 0, M = null, too = 0, t0 = 0;
+  const sea = v => {
+    i = Math.max(0, Math.min(N - 1, v)); const r = Math.round(i), f = i / (N - 1) * 100; u.style.left = kk.style.left = `${f}%`; kk.style.top = `${Y(r)}px`;
+    const t = T.filter(q => Math.abs(q.i - r) <= Math.max(3, N * 120 / tegelik)).sort((p, q) => Math.abs(p.i - r) - Math.abs(q.i - r))[0]; silt.textContent = [r ? rmkKm(Math.round(kus(i) * 10) / 10) : 'Start of the trail', r && aeg(kus(i)), h && `${nf(Math.max(0, h[r]))} m above sea level`].filter(Boolean).join(', '); all.textContent = t ? `${t.n.toLowerCase().includes(t.l.toLowerCase()) ? '' : t.l + ': '}${t.n}${t.d > 40 ? `, ${vm(t.d)} from the trail` : ''}` : r === 0 ? 'Tap “Walk” or drag along the chart.' : r === N - 1 ? 'The end of the trail.' : '';
+    j.setAttribute('aria-valuenow', r); j.setAttribute('aria-valuetext', silt.textContent);
+    if (m?.getSource && (r || M)) { const k = Math.floor(i), g = i - k, p = LL[k], q = LL[Math.min(N - 1, k + 1)], o = [p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g]; if (!M) { const el = document.createElement('div'); el.className = 'kaija kaardil'; M = new maplibregl.Marker({ element: el }).setLngLat(o).addTo(m); } else M.setLngLat(o); }
+  };
+  const seis = () => { nupp.textContent = too ? 'Pause' : i >= N - 1 ? 'Walk again' : 'Walk'; }, peata = () => { cancelAnimationFrame(too); too = 0; seis(); }, KESTUS = Math.min(26000, Math.max(9000, km * 2200));
+  const samm = t => { const d = Math.min(60, t - t0); t0 = t; sea(i + d / KESTUS * (N - 1)); if (i >= N - 1) return peata(); too = requestAnimationFrame(samm); }, mangi = () => { if (i >= N - 1) sea(0); t0 = performance.now(); too = requestAnimationFrame(samm); seis(); };
+  const siia_ = v => { const r = j.getBoundingClientRect(); peata(); sea((v.clientX - r.left) / r.width * (N - 1)); seis(); }; let kinni = false; j.addEventListener('pointerdown', v => { if (v.button) return; kinni = true; siia_(v); }); addEventListener('pointermove', v => { if (kinni) siia_(v); }); for (const q of ['pointerup', 'pointercancel']) addEventListener(q, () => { kinni = false; });
+  j.onkeydown = v => { const d = { ArrowRight: 4, ArrowUp: 4, ArrowLeft: -4, ArrowDown: -4, Home: -N, End: N }[v.key]; if (d) { v.preventDefault(); peata(); sea(Math.round(i) + d); seis(); } };
+  e.onclick = v => { const k = v.target.closest('[data-kai]')?.dataset.kai; if (k === 'fail') radaFail(nimi, L); else if (k) too ? peata() : mangi(); }; kaija = { lopeta() { peata(); M?.remove(); M = null; } }; sea(0);
+}
+/** Ilm metsas viiel järgmisel päeval (Open-Meteo): päeva kõige soojem ja öö kõige külmem hetk, sademed. Küsime ainult avaliku koha kohta. */
+const RADA_ILM = [[1, 'Clear', '<circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'], [3, 'Cloudy', '<path d="M7 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6-1A4.5 4.5 0 0 1 17 18.5z"/>'], [48, 'Fog', '<path d="M4 8h16M6 12h14M4 16h13"/>'], [67, 'Rain', '<path d="M7 14.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6-1A4.5 4.5 0 0 1 17 14.5zM8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/>'], [77, 'Snow', '<path d="M7 14.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6-1A4.5 4.5 0 0 1 17 14.5zM8 18.5v.01M12 20v.01M16 18.5v.01"/>'], [82, 'Rain'], [86, 'Snow'], [99, 'Thunder', '<path d="M7 13.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6-1A4.5 4.5 0 0 1 17 13.5zM12.5 13l-2.5 4.5h4L11.5 22"/>']];
+async function radaIlm(e, x, y, kaib = () => true) {
+  const [lo, la] = LEST.ll(x, y), v = `metsailm|${la.toFixed(2)}|${lo.toFixed(2)}`; let d; try { const s = JSON.parse(sessionStorage.getItem(v)); if (s && Date.now() - s.aeg < 36e5) d = s.d; } catch { /* salvestus keelatud */ }
+  if (!d) { try { const r = await fetch('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({ latitude: la.toFixed(2), longitude: lo.toFixed(2), daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum', forecast_days: 5, timezone: 'Europe/Tallinn' }), { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw Error(r.status); d = (await r.json()).daily; } catch { return; } try { sessionStorage.setItem(v, JSON.stringify({ aeg: Date.now(), d })); } catch { /* salvestus keelatud */ } }
+  if (!kaib() || !d?.time?.length) return; const kraad = t => `${nf(Math.round(t)).replace('-', '−')}°`;
+  e.innerHTML = `<h2>Weather here</h2><ul class="metsailm">${d.time.map((p, i) => { const q = RADA_ILM.find(r => d.weather_code[i] <= r[0]) || RADA_ILM[1], nimi = q[1], pilt = q[2] || RADA_ILM.find(r => r[1] === nimi)[2], mm = d.precipitation_sum[i]; return `<li><b>${i ? new Date(`${p}T12:00`).toLocaleDateString(document.documentElement.lang === 'en' ? 'en-GB' : 'en-GB', { weekday: 'short' }) : 'Today'}</b><svg viewBox="0 0 24 24" role="img" aria-label="${nimi}"><title>${nimi}</title>${pilt}</svg><span>${kraad(d.temperature_2m_max[i])}</span><small>${kraad(d.temperature_2m_min[i])}</small><u>${mm >= .5 ? `${nf(mm, mm < 10 ? 1 : 0)} mm` : ''}</u></li>`; }).join('')}</ul><p class="mut">The warmest and coldest moment of the day, with rain or snow below. Forecast by Open-Meteo.</p>`;
+}

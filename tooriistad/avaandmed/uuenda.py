@@ -713,6 +713,18 @@ def toompea():
         raise RuntimeError('; '.join(vead))
 
 
+def rmk():
+    """RMK rajad, lõkkekohad, metsaonnid ja majad, matkatee lõigud ja kevadsuvised liikumiskeelud."""
+    import rmk as T
+    T.rmk(VALJA, lae, kirjuta, MALU)
+
+
+def metsateated():
+    """RMK teated: mis rajad ja kohad on praegu suletud."""
+    import rmk as T
+    T.teated(VALJA, lae, kirjuta)
+
+
 def valimine():
     import valimine as T
     T.koik(VALJA)
@@ -819,7 +831,7 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid, toimib, raha, liiklus, loodus, pold, talu, kooliaeg, kultuur, rahvas, turva, energia, maailm, riik, toompea], [valimine, hanked, elekter, meretase, suplus, rannailm, aike, veri, gripp, ohk, tolm]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid, toimib, raha, liiklus, loodus, pold, talu, kooliaeg, kultuur, rahvas, turva, energia, maailm, riik, toompea, rmk], [valimine, metsateated, hanked, elekter, meretase, suplus, rannailm, aike, veri, gripp, ohk, tolm]
     tund = [rannailm, veri, ohk] + ([valimisohtu] if datetime.date(2027, 3, 1) <= TANA <= datetime.date(2027, 3, 10) else [])
     vead, tulemus = 0, {}
     osad = kaes(tund, paev, nadal) if mis == 'aeg' else {'tund': tund, 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]

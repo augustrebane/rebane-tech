@@ -89,3 +89,5 @@ keel taht
 valimisekraan|tühi vastus|kokku (tulemus )?\? .*
 CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D|Path2D
 päeval
+DeviceOrientationEvent
+juhis (liigub|lohistab)

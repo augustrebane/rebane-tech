@@ -1,24 +1,13 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Öötaeva pimedus: NASA satelliidi öised tuled 2025.–2026. aasta sügisest (heledus.bin ja pildid tehtud ette), tähed Yale'i heledate tähtede kataloogist
-/* Kuidas pimedus arvutatakse: 58 lumeta öö mediaan tulede kiirgusest (NASA Black Marble, 300–600 m ruut) → iga tule kuma levib kaugusega kahanedes kuni 300 km kaugusele (Duriscoe jt 2018, kaugussõltuvus tabelist 2)
- * → kui mitu korda on taevas seniidis loomulikust heledam. heledus.bin on 1 km ruudustik: bait = (log10(kordi) + 2,5) · 50. Linna keskel on viga suurim, sest satelliit ei näe tänavavalgusti all seisja pimestust. */
-const HV = { x: 365500, y: 6370500, w: 380, h: 275 }, PIIRID = [10, 4, 1, .3, .1], NAIDE = { t: 'Tallinn Old Town', x: 542300, y: 6589200, naide: true };
-const KLASS = [['very bright', 'No Milky Way', 'Only the brighter stars are visible.', '#ffe2ae', '#241600'], ['bright', 'No Milky Way', 'The big constellations are visible.', '#f0a35c', '#241600'], ['dim', 'The Milky Way is barely there', 'You see it best in autumn, overhead.', '#a64f70', '#fff'], ['quite dark', 'The Milky Way is visible', 'The glow of towns shows above the horizon.', '#6a57b4', '#fff'], ['dark', 'The Milky Way is clearly visible', 'The glow of towns stays near the horizon.', '#3d3f9c', '#fff'], ['truly dark', 'The Milky Way is bright', 'The sky is full of stars.', '#1a2263', '#fff']];
+const NAIDE = { t: 'Tallinn Old Town', x: 542300, y: 6589200, naide: true };
 // Kohad, kuhu pääseb ka öösel ja kus taevas on päris pime. Saarele, kuhu autoga ei saa, juhatame ainult lähedalt
 const PIMEDAD = [['Soomaa', 25.032, 58.431], ['Männikjärve raba', 26.247, 58.876], ['Ähijärv', 26.505, 57.713], ['Loona', 22.020, 58.333], ['Kõpu', 22.200, 58.916], ['Ristna', 22.055, 58.940], ['Peraküla', 23.624, 59.208], ['Põõsaspea neem', 23.508, 59.229], ['Keemu', 23.674, 58.746], ['Penijõe', 23.815, 58.713], ['Haeska', 23.666, 58.803], ['Mukri raba', 24.984, 58.728], ['Tuhu raba', 23.910, 58.569], ['Nigula raba', 24.656, 58.006], ['Kabli rand', 24.447, 58.014], ['Altja', 26.110, 59.580], ['Kauksi rand', 27.273, 58.995], ['Remniku', 27.528, 59.028], ['Paganamaa', 26.835, 57.598], ['Suur Munamägi', 27.060, 57.714], ['Sõrve säär', 22.055, 57.910], ['Panga pank', 22.290, 58.569], ['Koguva', 23.084, 58.595], ['Tahkuna', 22.586, 59.091], ['Kassari', 22.830, 58.791], ['Järvselja', 27.313, 58.262], ['Mehikoorma', 27.471, 58.236], ['Virtsu', 23.539, 58.574], ['Nohipalo', 27.348, 57.956], ['Avinurme', 26.863, 58.985], ['Simuna', 26.401, 59.045], ['Kalma rand', 26.957, 58.880], ['Kurgja', 25.258, 58.664], ['Kivi-Vigala', 24.366, 58.713], ['Vastse-Roosa', 26.661, 57.573], ['Rumpo', 23.263, 58.973, 1], ['Kihnu', 23.971, 58.097, 1], ['Ruhnu', 23.260, 57.801, 1]];
 const NAITED = [['Tallinn Old Town', 24.745, 59.439], ['Tartu city centre', 26.722, 58.380], ['Otepää', 26.497, 58.058], ['Käsmu', 25.919, 59.604], ['Soomaa', 25.032, 58.431], ['Kõpu lighthouse', 22.200, 58.916]];
-let m, siin, nool, pimeM, oma = false, kirjuta = () => {}, HEL, W, koht2, vaade = 0, nr = 0, vaadatud;
+let m, siin, nool, pimeM, oma = false, kirjuta = () => {}, W, koht2, vaade = 0, nr = 0, vaadatud;
 const hash = () => { if (oma) ajalukku('#' + encodeURIComponent([siin.t, Math.round(siin.x), Math.round(siin.y)].join('|'))); };
 const pikk = k => k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y);
 
-/** Mitu korda on taevas pea kohal loomulikust heledam (tehisvalgus jagatud loodusliku taustaga), ruutude vahel sujuvalt. */
-function heledus(x, y) {
-  const fx = Math.max(0, Math.min(HV.w - 1.001, (x - HV.x) / 1000)), fy = Math.max(0, Math.min(HV.h - 1.001, (y - HV.y) / 1000)), i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j, q = (p, r) => HEL[(j + r) * HV.w + i + p];
-  return 10 ** (((q(0, 0) * (1 - a) + q(1, 0) * a) * (1 - b) + (q(0, 1) * (1 - a) + q(1, 1) * a) * b) / 50 - 2.5);
-}
-const klass = z => { const i = PIIRID.findIndex(p => z >= p); return i < 0 ? 5 : i; };
-/** Nõrgim silmaga nähtav täht: taeva heledus tähesuurustes ruutsekundi kohta (loomulik 22,0) → piir Schaeferi valemiga. */
-const piirsuurus = z => 7.93 - 5 * Math.log10(10 ** (4.316 - (22 - 2.5 * Math.log10(1 + z)) / 5) + 1);
 const umbes = n => nf(n < 100 ? Math.round(n / 10) * 10 : n < 1000 ? Math.round(n / 50) * 50 : Math.round(n / 100) * 100);
 
 /* Tähistaevas: päris tähed selles kohas ja sel kellaajal. Pilti saab külili lohistada */
