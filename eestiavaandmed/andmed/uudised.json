@@ -1,4 +1,7 @@
 {"read":[
+{"p":"2027-01-01","l":"kellemaa","et":"Kelle maa: kirjuta aadress ja näed, kas seal on riigi, valla või eramaa ja kas seal tohib käia","en":"Whose land: type an address and see whether it is state, municipal or private land and whether you may walk there"},
+{"p":"2027-01-01","l":"vabadpaevad","et":"Vabad päevad: millal annab puhkus kõige pikema vaba aja, lisaks riigipühad ja lipupäevad","en":"Days off: when your leave gives you the longest break, plus public holidays and flag days"},
+{"p":"2027-01-01","l":"seadusesona","et":"Seaduse sõna: mäng, kus arvad ära, mida seadus kirjeldab, ja sõnastik sadade sõnadega","en":"Words in law: a quiz where you guess what the law is describing"},
 {"p":"2027-01-01","l":"emo","et":"Lähim EMO: nüüd näed sõiduaega ja teekonda mööda päris teid","en":"Nearest emergency department: now with driving time and the route along real roads"},
 {"p":"2027-01-01","l":"apteegid","et":"Lähim apteek, sünnitushaigla ja kool: kaugus mööda päris teid, mitte linnulennult","en":"Nearest pharmacy, maternity hospital and school: distance by real roads, not as the crow flies"},
 {"p":"2026-12-31","l":"paike","et":"Päike üle kogu ekraani: pööra telefoni ja näed, millal päike maja või puu taha jääb","en":"The Sun on the full screen: turn your phone and see when the Sun goes behind a building or a tree"},
