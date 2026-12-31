@@ -1,6 +1,6 @@
 // Vikipeedia lugu ja Wikimedia Commonsi pildid koos autori ja litsentsiga. Küsime neid alles siis, kui inimene koha või inimese avab.
 const vikiLink = w => 'https://et.wikipedia.org/wiki/' + encodeURIComponent(w.replace(/ /g, '_'));
-const viki = async w => { const d = await hangi('https://et.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(w.replace(/ /g, '_')), 9000); return d.type === 'standard' && d.extract ? `<div class="lugu" lang="et"><p>${esc(d.extract)}</p></div><div class="kiibid"><button type="button" data-k="lugu">Loe edasi</button></div><p class="mut">Tekst: <a href="${vikiLink(w)}" target="_blank" rel="noopener">Vikipeedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.et" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>` : ''; };
+const viki = async w => { const d = await hangi('https://et.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(w.replace(/ /g, '_')), 9000); return d.type === 'standard' && d.extract ? `<div class="lugu" lang="et"><p>${esc(d.extract)}</p></div><div class="kiibid"><button type="button" data-k="lugu">Loe edasi</button></div><p class="mut">Tekst: <a href="${vikiLink(w)}" target="_blank" rel="noopener">Vikipeedia</a>, <span>CC BY-SA 4.0</span></p>` : ''; };
 /** Kogu artikli tekst samas paneelis, ilma viidete ja loenditeta lõpus. */
 const LOPP = /^==\s*(viited|välislingid|vaata ka|kirjandus|galerii|allikad|pildid|märkused)\s*==/i;
 async function koguLugu(b, w, kehtib) {
