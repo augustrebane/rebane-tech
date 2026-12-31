@@ -1,12 +1,12 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Vastsündinute kaal: mitu last sündis igas kaalurühmas. Fail synnikaal.json tuleb sünniregistrist (tooriistad/avaandmed/tervishoid.py)
 let R, A0, A1, aasta, kg = 3.6, L;
-const RYHMAD = ['under 2.5', '2.5–3', '3–3.5', '3.5–4', '4–4.5', '4.5–5', 'over 5'], ryhm = () => kg < 2.5 ? 0 : kg >= 5 ? 6 : 1 + Math.floor((kg - 2.5) * 2 + 1e-9), pr = v => `${komaga(v)}%`, g = v => `${nf(v)} g`;
+const RYHMAD = ['under 2.5', '2.5–3', '3–3.5', '3.5–4', '4–4.5', '4.5–5', '5 or more'], ryhm = () => kg < 2.5 ? 0 : kg >= 5 ? 6 : 1 + Math.floor((kg - 2.5) * 2 + 1e-9), pr = v => `${komaga(v)}%`, g = v => `${nf(v)} g`;
 function naita() {
   const r = ryhm(), [, V, P, T, KOKKU] = R[aasta], n = V[r], kerg = V.slice(0, r).reduce((a, b) => a + b, 0), rask = V.slice(r + 1).reduce((a, b) => a + b, 0);
   $('pealkiri').textContent = `${pr(n / KOKKU * 100)} of babies were in the same weight group as you`; $('alapealkiri').textContent = `In ${aasta}, ${nf(n)} babies weighed ${RYHMAD[r]} kg. Your weight is ${komaga(kg)} kg.`;
-  $('info').innerHTML = `<label class="aastavalik">Your year of birth<select id="aasta">${Object.keys(R).reverse().map(a => `<option${+a === aasta ? ' selected' : ''}>${a}</option>`).join('')}</select></label>${faktid([['Babies lighter than your group', pr(kerg / KOKKU * 100)], ['Babies heavier than your group', pr(rask / KOKKU * 100)], ['Average weight of boys', g(P)], ['Average weight of girls', g(T)], [`Babies born in ${aasta}`, nf(KOKKU)]])}<h2>How many babies in a hundred weighed over 4 kg at birth?</h2><div id="graafik"></div>`;
-  aastagraaf($('graafik'), { algus: A0, V: Object.values(R).map(q => q[1].slice(4).reduce((a, b) => a + b, 0) / q[4] * 100), nimi: 'Babies over 4 kg in every hundred', loe: v => `${komaga(v)} in a hundred`, esile: aasta, vali: a => { aasta = a; naita(); } });
+  $('info').innerHTML = `<label class="aastavalik">Your year of birth<select id="aasta">${Object.keys(R).reverse().map(a => `<option${+a === aasta ? ' selected' : ''}>${a}</option>`).join('')}</select></label>${faktid([['Babies lighter than your group', pr(kerg / KOKKU * 100)], ['Babies heavier than your group', pr(rask / KOKKU * 100)], ['Average weight of boys', g(P)], ['Average weight of girls', g(T)], [`Babies born in ${aasta}`, nf(KOKKU)]])}<h2>How many babies in 100 weighed at least 4 kg at birth?</h2><div id="graafik"></div>`;
+  aastagraaf($('graafik'), { algus: A0, V: Object.values(R).map(q => q[1].slice(4).reduce((a, b) => a + b, 0) / q[4] * 100), nimi: 'Babies in 100 weighing at least 4 kg', loe: v => `${komaga(v)} in a hundred`, esile: aasta, vali: a => { aasta = a; naita(); } });
   $('aasta').onchange = e => { aasta = +e.target.value; naita(); $('aasta').focus({ preventScroll: true }); }; L?.nimi(`Babies born in ${aasta} by weight: ${V.map((v, i) => `${RYHMAD[i]} kg ${nf(v)}`).join(', ')}`); L?.uuesti();
 }
 function joonista(t) {

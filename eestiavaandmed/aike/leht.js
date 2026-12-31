@@ -26,8 +26,10 @@ async function laePiir() {
 const paevad = new Map();
 const kysi = p => { if (!paevad.has(p)) { if (paevad.size > 7) paevad.delete(paevad.keys().next().value); paevad.set(p, (async () => {
   const a = algusAeg(p), b = algusAeg(jargmine(p)), iso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
-  const r = await fetch('https://opendata.fmi.fi/wfs?' + new URLSearchParams({ service: 'WFS', version: '2.0.0', request: 'getFeature', storedquery_id: 'fmi::observations::lightning::multipointcoverage', bbox: KAST, starttime: iso(a), endtime: iso(b - 1000) }), { signal: AbortSignal.timeout(45000) }); if (!r.ok) throw Error(r.status);
-  const [x] = await Promise.all([r.text(), (async () => { piir ||= await laePiir(); })()]), vahelt = (l, e) => { const i = x.indexOf('>', x.indexOf(l)) + 1; return x.indexOf(l) < 0 ? [] : x.slice(i, x.indexOf(e, i)).split(/\s+/).filter(Boolean).map(Number); };
+  const lae = async i => { const r = await fetch('https://opendata.fmi.fi/wfs?' + new URLSearchParams({ service: 'WFS', version: '2.0.0', request: 'getFeature', storedquery_id: 'fmi::observations::lightning::multipointcoverage', bbox: KAST, starttime: iso(a), endtime: iso(b - 1000 * (i + 1)) }), { signal: AbortSignal.timeout(45000) }); if (!r.ok) throw Error(r.status); return r.text(); };
+  // allikas annab vahel ka äikesepäeva kohta tühja vastuse: küsime uuesti, iga kord sekundi võrra lühema ajaga, sest sama aadressi vastus on tal meeles
+  const tekst = async () => { const teada = [...PAEVAD, ...viimased].some(v => v[0] === p), KORDI = teada ? 8 : 4; for (let i = 0; i < KORDI; i++) { const x = await lae(i); if (!x.includes('numberMatched="0"')) return x; if (i === KORDI - 1 && !teada) return x; } throw Error('tühi vastus'); };
+  const [x] = await Promise.all([tekst(), (async () => { piir ||= await laePiir(); })()]), vahelt = (l, e) => { const i = x.indexOf('>', x.indexOf(l)) + 1; return x.indexOf(l) < 0 ? [] : x.slice(i, x.indexOf(e, i)).split(/\s+/).filter(Boolean).map(Number); };
   const P = vahelt('<gmlcov:positions', '</'), V = vahelt('<gml:doubleOrNilReasonTupleList', '</'), n = P.length / 3; if (!/FeatureCollection/.test(x.slice(0, 200)) || V.length !== n * 4) throw Error('välguandmed');
   const L = []; for (let i = 0; i < n; i++) { const lat = P[3 * i], lon = P[3 * i + 1]; L.push({ lat, lon, t: P[3 * i + 2] * 1000, uus: V[4 * i] >= 1, ka: V[4 * i + 1], pilves: V[4 * i + 2] === 1, tapsus: V[4 * i + 3], ee: piir(lon, lat) }); }
   return kokku(p, a, b, L.sort((q, s) => q.t - s.t));

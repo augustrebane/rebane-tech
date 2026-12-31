@@ -2,7 +2,7 @@
 let R, KUNI, on = 0, L;
 const VARV = ['#ff7b72', '#ffd166', '#9df0c0', '#8ecbff', '#ff9a5c', '#ff8fb8', '#7fd7e0', '#c9a4ff', '#ffe2a0', '#8ea3e6', '#b9e08a', '#f3b4a0'], suur = s => (s[0].toUpperCase() + s.slice(1)).replace(/\+/g, ' + ');
 function naita() {
-  const [n, v, T] = R[on]; $('pealkiri').textContent = `${n}: ${nf(v)} päevaannust`; $('alapealkiri').textContent = `Nii palju kasutati neid ravimeid ${KUNI}. aastal keskmiselt päevas 1000 elaniku kohta.`;
+  const [n, v, T] = R[on]; $('pealkiri').textContent = `${n}: ${nf(v)} päevaannust`; $('alapealkiri').textContent = `${on ? 'Nii palju kasutati neid ravimeid' : 'Neid ravimeid kasutatakse kõige rohkem. Nii palju kulus neid'} ${KUNI}. aastal keskmiselt päevas 1000 elaniku kohta.`;
   $('info').innerHTML = `<h2>Enim kasutatud toimeained</h2>${faktid(T.map(([a, b]) => [esc(suur(a)), `${komaga(b)} päevaannust`]))}<h2>Vali ravimirühm <small>Päevaannuseid 1000 elaniku kohta päevas</small></h2>${tulbaread(R.map((r, i) => [r[1], r[0], nf(r[1]), i]), 'i', on)}`;
   L?.nimi(`Ravimikapp: ${R.map(r => `${r[0]} ${nf(r[1])}`).join(', ')}`); L?.uuesti();
 }

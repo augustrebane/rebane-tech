@@ -49,11 +49,13 @@ U.osad.sildid = L => {
   /* ---------- Leidude sildid: koht leitakse üks kord, kui maas olevate asjade hulk muutub; vanad sildid jäävad paigale ---------- */
   const maas = new Map(); let vana = '', peidus = 0, suum = 1, nx = 0, ny = 0; L.koikSildid = false;
   const katab = (a, b) => a.x < b.x + b.w + 3 && b.x < a.x + a.w + 3 && a.y < b.y + b.h + 2 && b.y < a.y + a.h + 2;
+  /* Kõik muu, mis maas on, saab nime ainult siis, kui Alt on all: taalrid, joogid, tooraine, peremärgid. [nimi, värv] */
+  const pisi = q => (q.taaler ? [U.mitu(Math.max(1, Math.round(q.taaler * (1 + Math.max(-90, (m.S.A && m.S.A.raha) || 0) / 100))), 'taaler', 'taalrit'), '#f0cf6a'] : q.jook ? [q.jook === 'elu' ? 'Life draught' : 'Power draught', q.jook === 'elu' ? '#ff9f8a' : '#9cc6ff'] : q.tooraine ? [(U.TOORAINE[q.tooraine] || q.tooraine) + (q.n > 1 ? ' × ' + q.n : ''), '#cfc4ae'] : q.mark ? ['House mark', '#d9b27c'] : null);
   const paiguta = (S, su) => {
-    const naita = S.maas.filter(q => q.ese && (q.h > 0 || q.ese.u || q.vork || q.jagan || L.koikSildid || L.seade('harilikud'))), voti = naita.map(q => q.id).join() + '|' + su.toFixed(3) + dpr; if (voti === vana) return; if (Math.abs(su - suum) > .001) maas.clear(); suum = su; vana = voti;
+    const naita = S.maas.filter(q => !q.ese ? L.koikSildid && pisi(q) : (q.h > 0 || q.ese.u || q.vork || q.jagan || L.koikSildid || L.seade('harilikud'))), voti = naita.map(q => q.id).join() + '|' + su.toFixed(3) + dpr; if (voti === vana) return; if (Math.abs(su - suum) > .001) maas.clear(); suum = su; vana = voti;
     const on = new Set(naita.map(q => q.id)); for (const id of [...maas.keys()]) if (!on.has(id) || maas.get(id).peidus) maas.delete(id); const kastid = [...maas.values()]; peidus = 0;
     for (const q of naita.filter(z => !maas.has(z.id)).sort((a, b) => b.h - a.h || a.id - b.id)) {
-      const n = U.esenimi ? U.esenimi(q.ese) : q.ese.nimi || '?', v = U.varv(q.ese), s = silt(n, v, q.h), p = R.geo.ekraanil(q.x, q.y, 0), bx = p[0] * su - s.w / 2, by = p[1] * su - s.h / 2 + 15; let koht = null;
+      const [n, v] = q.ese ? [U.esenimi ? U.esenimi(q.ese) : q.ese.nimi || '?', U.varv(q.ese)] : pisi(q), s = silt(n, v, q.h), p = R.geo.ekraanil(q.x, q.y, 0), bx = p[0] * su - s.w / 2, by = p[1] * su - s.h / 2 + 15; let koht = null;
       for (let i = 0; i < 27 && !koht; i++) for (const dx of i ? [0, -.55, .55] : [0]) { const r = { x: bx + dx * s.w, y: by + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 26, w: s.w, h: s.h }; if (!kastid.some(k => katab(r, k))) { koht = r; break; } }
       const z = Object.assign(koht || { x: bx, y: by, w: s.w, h: s.h, peidus: 1 }, { id: q.id, n, v, hr: q.h, px: p[0] * su, py: p[1] * su, t0: L.t }); if (z.peidus) peidus++; else kastid.push(z); maas.set(q.id, z);
     }
@@ -96,7 +98,7 @@ U.osad.sildid = L => {
 
   L.sildikohad = () => [...maas.values()].filter(z => !z.peidus);         // testile: { x, y, w, h, n }
   /* mille silti (või asja) puudutati */
-  const alad = []; L.viidad = () => alad.filter(a => a.t === 'valja');        // testile: { id, x, y, w, h, nh = nähtav kõrgus }
+  const alad = []; L.sildiAlad = () => alad; L.viidad = () => alad.filter(a => a.t === 'valja');        // testile: { id, x, y, w, h, nh = nähtav kõrgus }
   L.silt = (px, py, varu_) => { let b = null, bd = varu_ == null ? 12 : varu_; for (const a of alad) { const dx = Math.max(0, a.x - px, px - a.x - a.w), dy = Math.max(0, a.y - py, py - a.y - a.h), d = Math.hypot(dx, dy) - (d0(a, px, py) ? .5 : 0) + (a.t === 'valja' ? 3 : 0);      // leid ja inimene on viidast ees
     if (d < bd) { bd = d; b = a; } } return b; };
   const d0 = (a, px, py) => px >= a.x && px <= a.x + a.w && py >= a.y && py <= a.y + a.h;
@@ -136,7 +138,7 @@ U.osad.sildid = L => {
       if (o.kes === 'sobrake') continue;
       const na = M.naha ? M.naha(o.id) : 1;                                  // riba ja nimi ilmuvad ja kaovad koos olendiga: läbi seina ega pimedusest nad ei paista
       if (o.kes === 'kaaslane') { if (o.elu < o.eluMax && na > .03) { c.globalAlpha = na; riba(p[0] - 15, p[1], 30, 3, piira(o.elu / o.eluMax, 0, 1), '#7fbf5a', 0); c.globalAlpha = 1; } continue; }
-      if (o.boss || (!o.eliit && o.elu >= o.eluMax)) continue; const k = piira(o.elu / (o.eluMax || 1), 0, 1), w = o.eliit ? 54 : 34; let j = jarelk.get(o.id); j = j == null || j < k ? k : Math.max(k, j - dt * .8); jarelk.set(o.id, j); if (na < .03) continue; c.globalAlpha = na; riba(p[0] - w / 2, p[1], w, o.eliit ? 5 : 4, k, '#c8382a', j); c.globalAlpha = 1;
+      if (o.boss || (!o.eliit && o.elu >= o.eluMax)) continue; const k = piira(o.elu / (o.eluMax || 1), 0, 1), w = o.eliit ? 54 : 34; let j = jarelk.get(o.id); j = j == null || j < k ? k : Math.max(k, j - dt * .8); jarelk.set(o.id, j); if (na < .03) continue; c.globalAlpha = na; riba(p[0] - w / 2, p[1], w, o.eliit ? 5 : 4, k, '#c8382a', j); if (U.votmega(o)) U.votike(c, p[0] - w / 2 - 13, p[1] + 2.5, 1); c.globalAlpha = 1;
       if (o.eliit && o.arkvel && o.nimi) nimeL.push(silt(o.nimi, o.eliit > 1 ? '#ffdc6b' : '#9cc6ff', 0, 'e'), p[0], p[1] - 15, na);
     }
     for (let i = 0; i < nimeL.length; i += 4) pane(nimeL[i], nimeL[i + 1], nimeL[i + 2], nimeL[i + 3]); nimeL.length = 0;      // nimed pärast ribasid: kõrval seisja riba ei tohi nime läbi kriipsutada

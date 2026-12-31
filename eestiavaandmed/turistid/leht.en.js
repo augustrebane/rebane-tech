@@ -16,7 +16,7 @@ function naita() {
 }
 function liugur() {
   const e = $('ajad'), z = viimane(y); k = Math.min(k, z); riba?.peata(); e.replaceWith(e.cloneNode(false));
-  riba = ajariba({ min: 0, max: z, v: k, nimi: 'Month', tekst: v => `${KUUD[v]} ${y}`, silt: v => vaike(KUUD[v]), margid: [[0, 'January'], [z, vaike(KUUD[z])]], mangi: 1.25, muutus: v => { k = v; naita(); } });
+  riba = ajariba({ min: 0, max: z, v: k, nimi: 'Month', tekst: v => `${KUUD[v]} ${y}`, silt: v => vaike(KUUD[v]), margid: z ? [[0, 'January'], [z, vaike(KUUD[z])]] : [], mangi: 1.25, muutus: v => { k = v; naita(); } });
 }
 
 /* Joonis */

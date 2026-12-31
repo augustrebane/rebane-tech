@@ -8,7 +8,7 @@ const summa = V => V.reduce((a, b) => a + b, 0), raha = v => v >= 1e6 ? `€${k1
 const arvud = (j = i, o = vaade, e = kes) => { const Z = R[j][1], Q = e === '' ? Object.values(Z) : Z[e] ? [Z[e]] : []; return RYHM[o].map(([, V]) => summa(Q.map(q => summa(V.map(k => q[o === 't' ? 0 : 1][k]))))); };
 const nimi = () => kes === '' ? 'All parties together' : D.erakonnad[kes];
 function tekstid(j) {
-  const y = R[j][0], s = summa(arvud(j)), T = vaade === 't'; return [s ? `${T ? 'Income' : 'Spending'} was ${raha(s)}` : 'No data', `${nimi()}. ${!s ? `The ${y} reports show no ${T ? 'income' : 'spending'} for a party of this name.` : y % 4 === 3 ? `${y} was a Riigikogu election year.` : `Reports for ${y}.`}`];
+  const y = R[j][0], s = summa(arvud(j)), T = vaade === 't'; return [s ? `${kes === '' ? T ? 'Party income' : 'Party spending' : T ? 'Income' : 'Spending'} was ${raha(s)} in ${y}` : 'No data', `${nimi()}. ${!s ? `The ${y} reports show no ${T ? 'income' : 'spending'} for a party of this name.` : y % 4 === 3 ? `${y} was a parliamentary election year.` : `Reports for ${y}.`}`];
 }
 function naita() {
   const T = vaade === 't', V = arvud(), s = summa(V), y = R[i][0], A = R.map((_, j) => summa(arvud(j))); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(i);

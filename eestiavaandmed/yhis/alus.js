@@ -2,7 +2,17 @@
 // Pärast avaldamist võib brauseril olla osa faile vanad: siis on mõni nimi puudu või topelt. Laeme lehe ühe korra uuesti, enne kui külastaja jõuab midagi teha
 { const sega = t => { if (!/is not defined|can't find variable|already been declared|duplicate variable|redeclaration of|is not a function/i.test(t) || window.laebUuesti || performance.now() > 2e4 || navigator.onLine === false) return; try { const enne = +sessionStorage.getItem('sega') || 0; if (Date.now() - enne < 6e5) return; sessionStorage.setItem('sega', Date.now()); } catch { return; } window.laebUuesti = true; location.reload(); };
   addEventListener('error', e => { if (e.message && e.filename?.startsWith(location.origin)) sega(e.message); }); addEventListener('unhandledrejection', e => { if (String(e.reason?.stack).includes(location.origin)) sega(String(e.reason.message)); }); }
-// Vanem brauser ei tunne neid kolme käsku
+// Vanem brauser (näiteks iPhone, mille Safari on 15) ei tunne neid käske
+{ const lisa = (o, k, value) => o && !(k in o) && Object.defineProperty(o, k, { value, writable: true, configurable: true }), at = function (i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; }, viimane = (L, f, s) => { for (let i = L.length - 1; i >= 0; i--) if (f.call(s, L[i], i, L)) return i; return -1; };
+  for (const T of [Array, String, Object.getPrototypeOf(Uint8Array)]) lisa(T.prototype, 'at', at);
+  lisa(Array.prototype, 'findLastIndex', function (f, s) { return viimane(this, f, s); }); lisa(Array.prototype, 'findLast', function (f, s) { return this[viimane(this, f, s)]; });
+  lisa(Object, 'hasOwn', (o, k) => Object.prototype.hasOwnProperty.call(o, k)); lisa(Object, 'groupBy', (L, f) => { const r = Object.create(null); let i = 0; for (const x of L) (r[f(x, i++)] ??= []).push(x); return r; });
+  // Ümarate nurkadega kast: nurgad arv või [vasak üla, parem üla, parem ala, vasak ala] nagu CSS-is; liiga suured nurgad vähenevad ühepalju
+  const kast = function (x, y, w, h, r = 0) {
+    if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } const n = [r].flat().map(v => Math.max(0, +(v?.x ?? v)) || 0), [a, b = a, c = a, d = b] = n.length ? n : [0], s = Math.min(1, w / (a + b || 1), w / (d + c || 1), h / (a + d || 1), h / (b + c || 1));
+    this.moveTo(x + a * s, y); this.arcTo(x + w, y, x + w, y + h, b * s); this.arcTo(x + w, y + h, x, y + h, c * s); this.arcTo(x, y + h, x, y, d * s); this.arcTo(x, y, x + w, y, a * s); this.closePath(); this.moveTo(x, y);
+  };
+  for (const T of ['CanvasRenderingContext2D', 'OffscreenCanvasRenderingContext2D', 'Path2D']) lisa(window[T]?.prototype, 'roundRect', kast); }
 AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
 URL.canParse ??= u => { try { return !!new URL(u); } catch { return false; } };
 AbortSignal.any ??= L => { const c = new AbortController(), katki = () => c.abort(); for (const s of L) if (s.aborted) katki(); else s.addEventListener('abort', katki, { once: true }); return c.signal; };
@@ -67,6 +77,10 @@ const votaLingist = () => { const k = lingiKoht(), o = omaKoht(); if (k) jataKoh
 const jagatud = !loendil && !document.referrer.startsWith(location.origin + '/') && !!lingiKoht();
 if (jagatud && performance.getEntriesByType('navigation')[0]?.type === 'navigate') votaLingist();
 
+/** Kui pealkirjas on juba vastus, siis on selle kohal väike rida lehe küsimusega: nii on kohe selge, millele leht vastab. */
+{ const h = $('pealkiri'), k = h?.textContent.trim(); if (k && h.parentElement.id === 'lehepea' && !document.body.classList.contains('ava')) {
+  const e = document.createElement('p'), sea = () => { e.hidden = h.textContent.trim() === k; }; e.id = 'kysimus'; e.textContent = k; e.hidden = true; h.before(e); new MutationObserver(sea).observe(h, { childList: true, characterData: true, subtree: true });
+} }
 /** Pärast valikut läheb fookus uuele pealkirjale: klaviatuuriga ja ekraanilugejaga on siis teada, et sisu vahetus. */
 const fookusesse = () => { const e = $('pealkiri'); if (e && !document.querySelector('dialog[open]')) { e.tabIndex = -1; e.focus({ preventScroll: true }); } };
 document.addEventListener('click', e => { if (e.detail === 0 && e.target.closest?.('.sisu button')) setTimeout(() => { if (document.activeElement === document.body) fookusesse(); }, 60); });
@@ -172,6 +186,8 @@ function laadijaHind(hinnad, r, kw = kwOn(r)) {
 }
 // Jagamise nupp ja pilt (yhis/jaga.js), laadib pärast lehe enda koodi
 { const s = document.currentScript?.src; if (s) addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { src: s.replace(/alus(?=(\.en)?\.js)/, 'jaga') }))); }
+// Uuenemise märgi ajad (yhis/uueneb.js), kui lehel on nupp #uueneb
+{ const s = document.currentScript?.src; if (s && $('uueneb')) addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { src: s.replace(/alus(?=(\.en)?\.js)/, 'uueneb') }))); }
 // Lemmiku täht lehe päises (yhis/lemmik.js). Avaandmete esilehel on see eraldi skript
 { const s = document.currentScript?.src; if (s && !document.body.classList.contains('ava')) document.head.append(Object.assign(document.createElement('script'), { src: s.replace(/alus(?=(\.en)?\.js)/, 'lemmik') })); }
 

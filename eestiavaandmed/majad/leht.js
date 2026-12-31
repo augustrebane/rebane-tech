@@ -92,7 +92,7 @@ function vastus(r) {
 }
 function paised() {
   const plaanis = seis?.tulemas.some(p => p[1].tulev === 2), tulekul = seis?.tulemas.length; $('aasta').hidden = aeg === TANA || aeg > TANA && !tulekul; $('aasta').textContent = aeg <= TANA ? aeg : plaanis && aeg >= SAMM[2] ? 'Plaanis' : 'Ehitamisel';
-  $('pealkiri').textContent = siin.naide ? 'Kui vana on su kodukant?' : siin.t; if (!seis) { $('alapealkiri').textContent = katkes ? 'Majade andmeid ei saanud praegu laadida.' : 'Otsin maju …'; return; }
+  $('pealkiri').textContent = siin.naide ? 'Kui vanad on majad su kodu ümber?' : siin.t; if (!seis) { $('alapealkiri').textContent = katkes ? 'Majade andmeid ei saanud praegu laadida.' : 'Otsin maju …'; return; }
   if (aeg > TANA) { const E = seis.tulemas.filter(p => p[1].tulev === 1).length, P = seis.tulemas.length - E; $('alapealkiri').textContent = E && P ? `Kuni 1 km kaugusel on pooleli ${arvud(E, 'maja', 'maja')} ja plaanis ${nf(P)}.` : E ? `Kuni 1 km kaugusel on pooleli ${arvud(E, 'maja', 'maja')}.` : P ? `Kuni 1 km kaugusel on plaanis ${arvud(P, 'maja', 'maja')}.` : 'Registris ei ole siia ühtegi uut maja tulemas.'; return; }
   const n = seis.A.filter(p => p[1].a <= aeg).length; $('alapealkiri').textContent = aeg >= TANA || !seis.A.length ? 'Lohista ajariba ja majad kerkivad.' : n ? `${aeg}. aastaks oli valmis ${arvud(n, 'maja', 'maja')}.` : 'Praegustest majadest polnud siis veel ühtegi.';
 }

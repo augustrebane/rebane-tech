@@ -200,7 +200,7 @@ def seadused(kaust):
         p += 1
     T = tolked()
     nimi = lambda a: puhas(a['pealkiri']); S = [a for a in L if not VALISLEPING.search(a['pealkiri']) or nimi(a) in OMA or RAKENDUS.search(nimi(a))]
-    if len(L) < 900 or not 350 <= len(S) <= 450 or len(T) < 300:
+    if len(L) < 900 or not 350 <= len(S) <= 450 or len(T) < 150:      # aasta alguses jõustub palju muudatusi ja nende tõlkeid veel ei ole: siis jääb alles eelmine tõlgitud nimi
         raise RuntimeError(f'seadused: loend on imelik ({len(L)}, {len(S)}, {len(T)})')
     V = {q[0]: q for q in vana(kaust, 'seadused').get('read', [])}; EN = {q[1]: q[2] for q in V.values()}; R = []
     for a in S:

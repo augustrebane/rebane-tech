@@ -2,9 +2,11 @@
 let D, A1, aasta, on = 0, vaade = 'tuli', riba, L, RAAM; const nait = {}, VIIS = 5;
 /** Põhjus: [nimi, millest tuli algas, koht pildil]. Viimast rühma pildil ei ole. */
 const POHJUS = [['Elekter', 'elektrist', 285, 170], ['Suitsetamine', 'suitsetamisest', 92, 238], ['Ahi, pliit, korsten', 'ahjust, pliidist või korstnast', 196, 238], ['Küünal, lõke, muu lahtine tuli', 'lahtisest tulest', 150, 214], ['Süütamine', 'süütamisest', 362, 246], ['Toidu tegemine', 'toidu tegemisest', 272, 206], ['Lapsed ja tuli', 'laste mängust tulega', 112, 170], ['Muu või teadmata']];
-const viimased = V => V.slice(-VIIS).reduce((a, b) => a.map((v, i) => v + b[i])), arvud = () => vaade === 'tuli' ? D.read[aasta - D.algus] : viimased(D.hukkunud), osa = (a, b) => Math.round(a / b * 100);
+/** Viimane täis aasta: alanud aastat viie aasta summasse ei võta. */
+const lopp = () => D.kuni.slice(5, 7) === '12' ? A1 : Math.min(A1, +D.kuni.slice(0, 4) - 1);
+const viimased = V => V.slice(0, lopp() - D.algus + 1).slice(-VIIS).reduce((a, b) => a.map((v, i) => v + b[i])), arvud = () => vaade === 'tuli' ? D.read[aasta - D.algus] : viimased(D.hukkunud), osa = (a, b) => Math.round(a / b * 100);
 function naita() {
-  const V = arvud(), S = summa(V), surm = vaade === 'surm', J = V.map((v, i) => [v, i]).filter(q => q[1] < 7).sort((a, b) => b[0] - a[0]), [n, e] = J[0], F = viimased(D.read), aeg = `${A1 - VIIS + 1}–${A1}`; $('ajad').hidden = surm;
+  const V = arvud(), S = summa(V), surm = vaade === 'surm', J = V.map((v, i) => [v, i]).filter(q => q[1] < 7).sort((a, b) => b[0] - a[0]), [n, e] = J[0], F = viimased(D.read), aeg = `${lopp() - VIIS + 1}–${lopp()}`; $('ajad').hidden = surm;
   $('pealkiri').textContent = surm ? `Aastatel ${aeg} hukkus kodutules ${S} inimest, neist ${V[1]} suitsetamisest alanud tules` : `${aasta}. aastal läks kodu põlema kõige sagedamini ${POHJUS[e][1]}`;
   $('alapealkiri').textContent = surm ? `Suitsetamisest sai alguse ${osa(F[1], summa(F))}% kodude tulekahjudest, aga ${osa(V[1], S)}% hukkunutest suri just neis.` : `${nf(n)} tulekahju ${nf(S)}-st ehk ${osa(n, S)}%. Leek on seal, kust tuli algab: mida suurem leek, seda rohkem tulekahjusid.${aasta === A1 ? ` ${A1}. aasta arvud on seisuga ${kp(D.kuni)}.` : ''}`;
   sisuks(`${valik('p', [['tuli', 'Tulekahjud'], ['surm', 'Hukkunud']], vaade, 'Mida pilt näitab')}<h2>${surm ? `Millest alanud tules hukkuti? <small>Hukkunute arv aastatel ${aeg}</small>` : `Miks kodu põlema läks? <small>Tulekahjude arv ${aasta}. aastal</small>`}</h2>${tulbaread([...J, [V[7], 7]].map(([v, i]) => [v, POHJUS[i][0], nf(v), i]), 'g', on)}${surm ? '' : '<h2>Kodude tulekahjud aastate kaupa</h2><div id="aastad"></div>'}<h2>Päästeamet ütleb</h2><p>„Igas kodus peab olema vähemalt üks töökorras suitsuandur.“ Tulekahju korral helista 112.</p>`);
@@ -41,8 +43,8 @@ function joonista(t) {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a; try { a = await andmed('kodutuli'); } catch (e) { return viga($('info'), e); }
-  D = a; aasta = A1 = a.algus + a.read.length - 1; const kes = (x, y) => { const [d, i] = POHJUS.slice(0, 7).map((q, i) => [Math.hypot((x - RAAM[0]) / RAAM[2] - q[2], (y - RAAM[1]) / RAAM[2] - q[3] + 14), i]).sort((a, b) => a[0] - b[0])[0]; return d < 48 ? i : -1; };
+  D = a; A1 = a.algus + a.read.length - 1; aasta = summa(a.read[a.read.length - 1]) < 300 ? A1 - 1 : A1; const kes = (x, y) => { const [d, i] = POHJUS.slice(0, 7).map((q, i) => [Math.hypot((x - RAAM[0]) / RAAM[2] - q[2], (y - RAAM[1]) / RAAM[2] - q[3] + 14), i]).sort((a, b) => a[0] - b[0])[0]; return d < 48 ? i : -1; };
   L = lava(joonista, { klops: (x, y) => { const i = kes(x, y); if (i >= 0) { on = i; naita(); } } }); L.C.addEventListener('pointermove', e => { if (RAAM && e.pointerType === 'mouse') L.osutab(kes(e.clientX, e.clientY) >= 0); });
-  riba = ajariba({ min: D.algus, max: A1, v: A1, nimi: 'Aasta', tekst: v => `${v}. aasta`, margid: [D.algus, D.algus + 4, D.algus + 8, A1].map(v => [v, `${v}`]), mangi: 1.2, muutus: v => { aasta = v; naita(); } });
+  riba = ajariba({ min: D.algus, max: A1, v: aasta, nimi: 'Aasta', tekst: v => `${v}. aasta`, margid: [D.algus, D.algus + 4, D.algus + 8, A1].map(v => [v, `${v}`]), mangi: 1.2, muutus: v => { aasta = v; naita(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-p], [data-g]'); if (!b) return; if (b.dataset.g) on = +b.dataset.g; else { vaade = b.dataset.p; riba.peata(); if (vaade === 'surm') on = 1; } naita(); }; naita();
 })();

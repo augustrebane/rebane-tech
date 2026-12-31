@@ -2,6 +2,8 @@
 // Fail erakonnad.json (tooriistad/avaandmed/erakonnad.py), erakonnad tähestiku järjekorras. Neutraalne: erakonna värve ega märke ei ole, järjekord on alati sama, ainult külastaja enda lemmikud on ees.
 let D, R, L, vaade = 'l', kes = -1, PAIK = [], moodud = ''; const nait = {};
 const summa = V => V.reduce((a, b) => a + b, 0), KUUL = ['jaanuarist', 'veebruarist', 'märtsist', 'aprillist', 'maist', 'juunist', 'juulist', 'augustist', 'septembrist', 'oktoobrist', 'novembrist', 'detsembrist'];
+/** Jaanuaris ei ole „sel aastal liitunuid“ mõtet näidata. */
+const jaanuar = () => D.kuni.slice(5, 7) === '01';
 /** 2027. aasta hääled, kui neid on loetud, muidu 2023. aasta omad: [hääli, %, kohti]. */
 const uued = () => D.haaled, haaled = q => uued() ? D.haaled[1][q.k] : q.rk, aasta = () => uued() ? 2027 : 2023;
 const raha = v => v >= 1e6 ? `${kymnendik(v / 1e6)} mln €` : v >= 1e4 ? `${nf(v / 1e3)} tuh €` : `${nf(v)} €`, rahas = v => v >= 1e6 ? `${k1(v / 1e6)} miljonit eurot` : `${nf(v / 1e3)} tuhat eurot`, sada = v => `${kymnendik(v)}%`;
@@ -25,13 +27,13 @@ function tekstid() {
 function koik() {
   const [nimi, , , f, t] = VAATED[vaade], V = R[0].a.map((_, i) => summa(R.map(q => q.a[i]))), J = R[0].j.map((_, i) => summa(R.map(q => q.j[i]))), n = summa(R.map(q => q.l[0])), S = i => summa(R.map(q => q.l[i]));
   return `<h2>${{ l: 'Liikmeid', h: `Hääli${uued() ? Otse.mark('haaled') : ''} <small>${aasta()}. aasta valimistel</small>`, k: 'Kohti <small>fraktsioonis praegu</small>', r: `Tulud <small>${R.find(q => q.raha).raha[0]}. aastal</small>` }[vaade]}</h2>${nupuread(R.map((q, i) => [i, esc(q.n), f(q) ? t(f(q)) : '–']), 'i', () => false)}<p class="mut">Vajuta erakonnale ja näed selle liikmete arvu, hääli, kohti ja raha. Vajuta tähele ja erakond tuleb ette.</p>
-    <h2>Kõik erakonnad kokku</h2>${faktid([[`${D.kuni.slice(0, 4)}. aastal liitunuid`, nf(S(2))], ['Viimase 30 päevaga liitunuid', nf(S(3))], ['Liikme keskmine vanus', `${k1(summa(R.map(q => q.l[0] * q.l[1])) / n)} aastat`], ['Liikmeid 1000 elaniku kohta', nf(Math.round(n / D.rahvast * 1000))], ['Kohti volikogudes 2025. aasta valimistel', nf(summa(R.map(q => q.kov?.[2] || 0)))]])}
+    <h2>Kõik erakonnad kokku</h2>${faktid([...jaanuar() ? [] : [[`${D.kuni.slice(0, 4)}. aastal liitunuid`, nf(S(2))]], ['Viimase 30 päevaga liitunuid', nf(S(3))], ['Liikme keskmine vanus', `${k1(summa(R.map(q => q.l[0] * q.l[1])) / n)} aastat`], ['Liikmeid 1000 elaniku kohta', nf(Math.round(n / D.rahvast * 1000))], ['Kohti volikogudes 2025. aasta valimistel', nf(summa(R.map(q => q.kov?.[2] || 0)))]])}
     <h2>Kui vanad on liikmed?</h2>${ryhmad(V, VANUSED)}<h2>Millal nad liitusid?</h2>${ryhmad(J, LIITUMINE)}`;
 }
 /** Üks erakond: kõik arvud. */
 function yks(q) {
   const [n, vanus, sel, kuu] = q.l, h = D.haaled?.[1][q.k], [rk, ep, kov, r] = [q.rk, q.ep, q.kov, q.raha], y = D.kuni.slice(0, 4), puudu = p => q.r > p ? 'erakonda veel ei olnud' : 'oma nimekirja ei olnud', puudub = !q.kand && !h && R.some(e => e.kand);
-  return `<h2>Liikmed</h2>${faktid([['Liikmeid', nf(n)], [`${y}. aastal liitunuid`, nf(sel)], ['Viimase 30 päevaga liitunuid', nf(kuu)], ['Keskmine vanus', `${kymnendik(vanus)} aastat`]])}${vordleNupp(`erakond=${q.k}`, 'Võrdle teise erakonnaga')}
+  return `<h2>Liikmed</h2>${faktid([['Liikmeid', nf(n)], ...jaanuar() ? [] : [[`${y}. aastal liitunuid`, nf(sel)]], ['Viimase 30 päevaga liitunuid', nf(kuu)], ['Keskmine vanus', `${kymnendik(vanus)} aastat`]])}${vordleNupp(`erakond=${q.k}`, 'Võrdle teise erakonnaga')}
     <h2>Valimised 2027</h2>${faktid([['Kandidaate', q.kand ? nf(q.kand) : puudub ? 'oma nimekirja ei ole' : 'selgub jaanuari lõpus'], [`Hääli${Otse.mark('haaled')}`, h ? `${nf(h[0])} (${sada(h[1])})` : puudub ? '–' : Date.now() >= Otse.KINNI ? 'esimesed arvud tulevad varsti' : 'loetakse 7. märtsi õhtul'], ...(h && R.some(e => D.haaled[1][e.k]?.[2]) ? [['Kohti', nf(h[2])]] : [])])}
     <h2>Riigikogu</h2>${faktid([['Kohti fraktsioonis praegu', q.f ? nf(q.f) : '–'], ...(rk ? [['Kohti 2023. aastal', nf(rk[2])], ['Hääli 2023. aastal', `${nf(rk[0])} (${sada(rk[1])})`], ['Neist internetis', `${nf(Math.round(rk[3] / rk[0] * 100))}%`], ['Suurim toetus 2023. aastal', `${esc(rk[4])}, ${sada(rk[5])} sealsetest häältest`]] : [['Hääli 2023. aastal', puudu('2023-03-05')]])])}
     <h2>Teised valimised</h2>${faktid([['Vallad ja linnad 2025', kov ? `${nf(kov[0])} häält (${sada(kov[1])})` : 'oma nimekirja ei olnud'], ...(kov ? [['Kohti volikogudes', nf(kov[2])], ['Oma nimekirjaga valdu ja linnu', `${kov[3]} (kokku ${D.vallad})`]] : []), ['Euroopa Parlament 2024', ep ? `${nf(ep[0])} häält (${sada(ep[1])})` : puudu('2024-06-09')], ...(ep?.[2] ? [['Kohti Euroopa Parlamendis', nf(ep[2])]] : [])])}

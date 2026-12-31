@@ -3,7 +3,7 @@
 Kasutus: python3 tooriistad/avaandmed/saared.py
 Rida: [kood, x, y, pindala hektarites, nimi, rühm, muud nimed, kõrgus, asukoht, kirjeldus, seis]; seis: 0 olemas, 1 kadunud, 2 teise saarega liitunud, 3 mandriga liitunud.
 """
-import json, os, re, urllib.request
+import collections, json, os, re, urllib.request
 
 API = 'https://keskkonnaandmed.envir.ee/f_saared?limit=5000&keht_staatus=eq.'
 SIIA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed/saared/saared.json')
@@ -33,7 +33,7 @@ for s in hangi('Kehtiv') + hangi('Kehtetu'):
         continue
     n = '' if s['nimi'] in (None, 'nimetu') else re.sub(r'\s+', ' ', s['nimi']).strip()
     kohad = [e.split(', ')[1:] for e in (s['ehak_tekst'] or '').split(';')]  # „Saare maakond, Saaremaa vald, Kakuna küla;…"
-    koht = ', '.join(reversed(kohad[0])) if len(kohad) == 1 else kohad[0][0]
+    koht = ', '.join(reversed(kohad[0])) if len(kohad) == 1 else collections.Counter(k[0] for k in kohad).most_common(1)[0][0]      # mitme asula saar: vald, kus neid on kõige rohkem
     muu = '' if re.match(r'.*[I()]', s['nimi_muud'] or '(') else s['nimi_muud']
     ha = s['yld_pindala_poh']
     R.append([int(s['kkr_kood'][3:]), round(s['kesk_x']), round(s['kesk_y']), ha and round(ha, 3 if ha < 1 else 1), n, s['nimi_grupp'] or '', muu, round(s['max_korgus'], 1) if s['max_korgus'] else None, koht, lugu(s['tx_info']), SEIS[s['staatus_selg']]])

@@ -72,6 +72,7 @@
   @media (max-width:480px) { .kutse { gap:8px; padding:9px 12px 9px 108px; } .maja { width:96px; } .kutse b { font-size:1.0625rem; } .kutse small { font-size:.875rem; } .kutse .edasi { width:32px; height:32px; padding:7px; } }      /* suur telefon: tekst ja nool mahuvad kõrvuti */
   @media (max-width:410px) { .kutse { min-height:66px; padding-left:112px; } .maja { width:100px; } .kutse b { font-size:1.0625rem; } .kutse small { font-size:.875rem; } .kutse .edasi { display:none; } } @media (max-width:384px) { .kutse { padding:9px 10px 9px 94px; } .maja { width:84px; } .kutse b { font-size:1rem; } } @media (max-width:340px) { .kutse { padding:9px 8px 9px 78px; } .maja { width:68px; } .kutse b { font-size:.9375rem; } .kutse small { font-size:.78rem; } }
   @media (max-height:740px), (max-height:840px) and (max-aspect-ratio:1/1) { .tekst p span { display:none; } }      /* madalal ekraanil jääks jutt rebase alla */
+  @media (max-width:699px) and (max-aspect-ratio:1/1) { .tekst p { display:none; } }      /* telefonis satuks jutt künka servale; seal ütleb selle taevas, kui sabast tõmmata */
   .pilt { touch-action:pinch-zoom; user-select:none; -webkit-user-select:none; cursor:default; } .pilt.suum { touch-action:auto; } .pilt.lohistab { cursor:grabbing; }
   .saba { cursor:grab; } .rebane { cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .kallutus { transform-box:view-box; transform-origin:188px 146px; }
@@ -263,7 +264,7 @@
         <p>Olen August Rebane, tervishoiu IT-juht. Haiglate ja kliinikute IT-ga olen tegelenud üle 20 aasta.</p>
         <p>Juurutan haiglate infosüsteeme ja hoolitsen, et taristu ja andmed oleksid kaitstud. Kõige rohkem loeb mulle, et arstide ja õdede töö läheks lihtsamaks.</p>
         <p>Siin lehel on minu enda projektid.</p>
-        <p>© 2026 August Rebane. Kõik õigused kaitstud.</p></details></li></ul>
+        <p>© August Rebane. Kõik õigused kaitstud.</p></details></li></ul>
   </nav>
   <div class="varske" id="varske" aria-hidden="true"><svg viewBox="0 0 48 48">
     <defs><linearGradient id="tuled" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a2e"/><stop offset=".4" stop-color="#7df0c3"/><stop offset="1" stop-color="#35e6a0"/></linearGradient></defs>
@@ -1257,7 +1258,7 @@ const REBANE = (() => {
       for (const o of alad) { if (lahti > 0) laseLahti(o, dt, 9, 0); if (!o.tuhi) { s += vajub(o, dt) * (o === pea ? 1 : .35); } kujund(o); }
       for (const o of otsad) { if (lahti > 0) o.h *= Math.exp(-dt * 9); if (o.h < .02) o.h = 0; o.n += (o.h - o.n) * (1 - Math.exp(-dt * 11)); const m = o.n < .03 ? 0 : o.n, on = m ? 'visible' : 'hidden'; if (paigal['ots' + o.i] !== on) { paigal['ots' + o.i] = on; o.kate.setAttribute('visibility', on); o.vari.setAttribute('visibility', on); if (!o.kate.hasAttribute('d')) { o.kate.setAttribute('d', 'M-10.5 18C-10.5 11 -8.5 3 -4.5 -2C-2.5 -6 2 -6.5 4 -2.5C7.5 2 10 10 10.5 17C8 14 6.5 15 5 18C3.5 15 1.5 15 0 19C-1.5 15.5 -3.5 15.5 -5 19C-6.5 16 -8.5 15.5 -10.5 18z'); o.vari.setAttribute('d', 'M-10.5 18C-10.5 14.5 -10 11.5 -9.3 9C-5 13 5 13 9.2 9C10 12 10.3 14.5 10.5 17C8 14 6.5 15 5 18C3.5 15 1.5 15 0 19C-1.5 15.5 -3.5 15.5 -5 19C-6.5 16 -8.5 15.5 -10.5 18z'); } } if (m) { const k = .45 + .55 * PEHME(m), tr = `translate(${o.P[0].toFixed(1)} ${(o.P[1] + 1).toFixed(1)}) rotate(${(o.P[2] / RAD).toFixed(1)}) scale(${k.toFixed(3)} ${(k * (.8 + .35 * m)).toFixed(3)})`; o.kate.setAttribute('transform', tr); o.vari.setAttribute('transform', tr); s += m * 40; } }
       for (const l of lehed) { const p = l.o.P[l.i]; l.e.setAttribute('transform', `translate(${(p[0] + p[2] * l.d).toFixed(1)} ${(p[1] + p[3] * l.d).toFixed(1)}) rotate(${l.a.toFixed(0)})`); } s += lehed.length * 34;
-      if (lahti > 0) lahti -= dt; maht = s; const f = keha; f.koorem += (kinni(s / 1700) - f.koorem) * (1 - Math.exp(-dt * 5)); if (koht && s > 90 && !f.teg) f.silmad = Math.max(f.silmad || 0, .30 + .22 * f.koorem);
+      lahti = Math.max(0, lahti - dt); maht = s; const f = keha; f.koorem += (kinni(s / 1700) - f.koorem) * (1 - Math.exp(-dt * 5)); if (koht && s > 90 && !f.teg) f.silmad = Math.max(f.silmad || 0, .30 + .22 * f.koorem);
     }
     /* Kihist lahkuv lumi: maha läheb osa e^-k·dt ja sama palju lendab õhku. Suund tuleb võnke faasist, suuremad tükid lähevad vänge tipus. */
     let jaak = 0; function laseLahti(o, dt, k, jou) {
@@ -1316,9 +1317,13 @@ const REBANE = (() => {
     tegevus(osad, 'hüpe'); if (algus !== A.istub) f.teg.jatk = true;
   }
   function hunnikud(dt) {      // rebase ees: hunnik, mis katab lõikejoone, ja hiir
-    for (let i = kuhjad.length - 1; i >= 0; i--) { const q = kuhjad[i]; q.g = Math.min(1, q.g + dt * 7); if (!(keha.teg && keha.teg.lumes) && (q.e -= dt / 6) <= 0) { kuhjad.splice(i, 1); continue; } const w = q.r * (.6 + .4 * q.g), h = q.r * .34 * q.g; let sd = q.s; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; c.globalAlpha = Math.min(1, q.e * 1.5); r();
+    for (let i = kuhjad.length - 1; i >= 0; i--) { const q = kuhjad[i]; q.g = Math.min(1, q.g + dt * 7); if (!(keha.teg && keha.teg.lumes) && (q.e -= dt / (siis.lumine ? 2.6 : 6)) <= 0) { kuhjad.splice(i, 1); continue; } const w = q.r * (.6 + .4 * q.g), h = q.r * .34 * q.g; let sd = q.s; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; c.globalAlpha = Math.min(1, q.e * 1.5); r();
       const t = siis.toon || ['rgb(255,255,255)', 'rgb(220,220,220)', 'rgb(190,190,190)'];
-      if (siis.lumine) for (const [m, dy, a] of [[1, 0, 2], [.72, h * .34, 1]]) { const g = c.createLinearGradient(0, q.y - h * m + dy, 0, q.y + h * .62), P = []; g.addColorStop(0, t[a]); g.addColorStop(.55, t[a]); g.addColorStop(1, t[1].replace('rgb(', 'rgba(').replace(')', ',0)')); for (let n = 0; n <= 10; n++) { const u = n / 5 - 1; P.push([q.x + u * w * (a === 2 ? 1 : 1.12), q.y + dy - h * m * (1 - u * u) ** .8 * (.72 + r() * .5)]); } c.fillStyle = g; c.beginPath(); const all = q.y + h * .62; c.moveTo(P[0][0] - w * .34, all); c.quadraticCurveTo(P[0][0] - w * .04, all - h * .05, (P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2); for (let n = 1; n < 10; n++) c.quadraticCurveTo(P[n][0], P[n][1], (P[n][0] + P[n + 1][0]) / 2, (P[n][1] + P[n + 1][1]) / 2); c.quadraticCurveTo(P[10][0] + w * .04, all - h * .05, P[10][0] + w * .34, all); c.fill(); }
+      if (siis.lumine) {      // madal hang: servades läheb kaldu lumeks üle ja vajub rebase tagant ära, läbi see ei paista
+        const vaju = PEHME(Math.min(1, q.e * 1.1)), L = w * 1.5, K = h * vaju, f1 = r() * 6, f2 = r() * 6, all = q.y + h * .62, kuju = (nihe, m, laius) => { c.beginPath(); for (let n = 0; n <= 40; n++) { const u = n / 20 - 1; c.lineTo(q.x + nihe + u * laius, q.y + h * .3 * (1 - u * u) - m * (1 - u * u) ** 2 * (1 + .13 * Math.sin(u * 6 + f1) + .07 * Math.sin(u * 13 + f2))); } c.quadraticCurveTo(q.x + nihe, all + h * .3, q.x + nihe - laius, q.y); };
+        const varviks = (a, tipp) => { const g = c.createLinearGradient(0, tipp, 0, all), h0 = a.replace('rgb(', 'rgba('); g.addColorStop(0, a); g.addColorStop(.55, a); g.addColorStop(1, h0.replace(')', ',0)')); c.fillStyle = g; }; c.globalAlpha = Math.min(1, q.e * 5);
+        varviks(t[2], q.y - K); kuju(w * .16, K * 1.16, L); c.fill(); varviks(t[1], q.y - K); kuju(-w * .05, K * 1.04, L * .92); c.fill();
+        for (let n = 0; n < 9; n++) { const s = n % 2 ? 1 : -1, x = q.x + s * w * (.75 + r() * .75), y = q.y + h * (.05 + r() * .55), R = h * (.06 + r() * .1) * vaju; c.fillStyle = t[2]; c.beginPath(); c.ellipse(x + R * .3, y + R * .35, R * 1.35, R * .8, 0, 0, 7); c.fill(); c.fillStyle = t[1]; c.beginPath(); c.ellipse(x, y, R * 1.2, R * .85, 0, 0, 7); c.fill(); } }
       else if (siis.aeg === 'sugis') for (let n = 0; n < 90; n++) { const u = r() * 2 - 1, y = r(); c.fillStyle = ['#e8a02c', '#d9702a', '#b8431f', '#f0c04a', '#8f5a22'][r() * 5 | 0]; c.beginPath(); c.ellipse(q.x + u * w, q.y + h * .5 - y * h * 1.5 * (1 - u * u), 7, 3.4, r() * 6, 0, 7); c.fill(); }
       else for (let n = 0; n < 70; n++) { const u = r() * 2 - 1, L = h * (1 + r() * 1.3) * (1.1 - u * u * .7), x = q.x + u * w * .95, y = q.y + h * .5 * r(), k = (r() - .5) * 12 + Math.sin(aeg * 2 + n) * 2; c.fillStyle = t[n % 3]; c.beginPath(); c.moveTo(x - 2.6, y); c.quadraticCurveTo(x + k * .3, y - L * .6, x + k, y - L); c.quadraticCurveTo(x + k * .5 + 2, y - L * .5, x + 2.6, y); c.fill(); }
     } c.globalAlpha = 1;
@@ -1328,7 +1333,7 @@ const REBANE = (() => {
   const opitud = () => { try { localStorage.setItem('proovitud', '1'); } catch {} };
   function lopeta(e) {
     if (!zest || (e && e.pointerId !== zest.id)) return; const z = zest; zest = null; pilt.classList.remove('lohistab'); vabaks = 2.5; viibeSiht = 0; keha.kaameraSiht = 0; if (z.rada) laine(.8); clearTimeout(z.ootel); if (z.liik === 'lumi') { vabaks = 1.4; return koorik.kallab(); } if (z.ootel && !z.on && z.liik === 'taevas' && e && e.type === 'pointerup') { opitud(); naita(''); return koorik.kamal(z.x, z.y); }
-    if (z.liik === 'saba' && z.on) { const t = Math.min(1, Math.abs(keha.haare) / 50); laine(.6 + t); hoog = Math.max(hoog, .5 + .7 * t); const s = saba(); if (!rahulik.matches) for (let i = 0; i < 14 + 30 * t; i++) sade(s.x, s.y, 2.2); return; }
+    if (z.liik === 'saba' && z.on) { if (!document.querySelector('.tekst p').offsetParent) naita('Soome keeles on virmalised rebasetuled.' + '\n' + 'Rebane süütab need sabaga.'); const t = Math.min(1, Math.abs(keha.haare) / 50); laine(.6 + t); hoog = Math.max(hoog, .5 + .7 * t); const s = saba(); if (!rahulik.matches) for (let i = 0; i < 14 + 30 * t; i++) sade(s.x, s.y, 2.2); return; }
     if (z.on) { if (pilt.classList.contains('kerib')) { hoiab = 2.6; if (rahulik.matches) { clearTimeout(lopeta.t); lopeta.t = setTimeout(() => { if (!zest) { keriLopp(); joonista(0); } }, 3500); } } return; }
     if (!e || e.type !== 'pointerup' || rahulik.matches) return;
     if (z.liik === 'rebane' || z.liik === 'saba') reageeri(); else if (z.liik === 'maa') { opitud(); naita(''); if (!alusta(z.x, z.y)) puhu(z.x, z.y, 16, 0, 1); } else if (olek.taht > .4 && olek.pilv < .9) taht = { x: z.x, y: z.y, l: Math.min(260, W * .5), e: 0 }; else puhu(z.x, z.y, 14, -60, .35);

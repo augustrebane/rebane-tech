@@ -113,6 +113,8 @@ U.CSS = `
 .tr-osk.jook .tr-pilt{background:#120c09}
 .tr-osk.vajalik{animation:tr-vajalik .8s infinite}
 .tr-osk .tr-poiked{position:absolute;left:0;right:0;top:-3px;display:flex;justify-content:center;gap:4px;pointer-events:none}
+.tr-pring{position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(#cfe39a calc(var(--t,1)*1turn),rgba(207,227,154,.2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));opacity:0;transition:opacity .35s;pointer-events:none}
+.tr-pring.kaib{opacity:1}
 .tr-poiked i{width:9px;height:9px;transform:rotate(45deg);background:#2a2018;border:1.5px solid #8c8a86}
 .tr-poiked i.on{background:var(--kask);box-shadow:0 0 5px var(--kask)}
 @keyframes tr-valmis{0%{filter:brightness(2.6)}100%{filter:none}}

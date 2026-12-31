@@ -76,6 +76,7 @@ EESNIMI = '|'.join(sorted((
     'Ursula Urve Uudo Vaike Vaino Valdeko Valdur Valentin Valentina Valeri Valter Vambola Vassili Veera Veljo Vello Vera Verner Verneri Viive Viivi Viktor '
     'Ville Villem Villo Villu Vilma Virve Vladimir Voldemar Väino Õie Üllar Ülle Ülo ').split(), key=len, reverse=True))
 ISIK = rf'(?:(?:{N}\.\s*){{1,3}}{S}|(?:[A-ZÕÄÖÜ][a-zõäöü]+-)?(?:{EESNIMI})(?:\s+(?:{N}\.|{EESNIMI}))?\s+{S})'
+TAGURPIDI = rf'{S}\s+(?:{EESNIMI})(?![\w-])'      # perekonnanimi enne eesnime
 SULG = r'(?:\s*\((?:[^()]*\bt(?:alu)?\b\.?|s(?:ünd\w*)?\.?\s*\d{4}|\d{4}|\d\d|[^()\d]{0,25}, \d\d)\))'
 ROLL = r'elanik(?:u)?|vanem(?:a)?|kalur(?:i)?|metsavah(?:t|i)|metsaülem(?:a)?|perenai(?:ne|se)|perepoeg|perepoja|peremehe|peremees|juhi|juht|vanaonu|ema|isa|vanaema|vanaisa|sepa|sepp|tädi|omanik(?:u)?|lendur|töötaja|direktor(?:i)?'
 MOEL = r'(?:sõnul|sõnade järgi|sõnade kohaselt|mälestus(?:te|tel)\w*(?: järgi| põhjal| kohaselt)?|mäletami(?:se|st)\w*(?: järgi| mööda| pidi)?|jutu järgi|jutu põhjal|jutustuse järgi|märkmete järgi|teatel|väitel)'
@@ -95,6 +96,10 @@ SAMM = [(re.compile(m), a) for m, a in (
     (rf'(^|[.!?:]\s+){ISIK}{SULG}?(?=\s+{MOEL})', r'\1Kohaliku elaniku'),
     (rf'(?<![\w-]){ISIK}{SULG}?(?=\s+{MOEL})', 'kohaliku elaniku'),
     (rf'(^|[.!?:]\s+){ISIK}{SULG}(?=\s+(?:andmetel|järgi))', r'\1Kohaliku elaniku'),
+    (rf'\s+(?:praegu\s+)?\d\d[- ]?aastane\s+(?={ISIK}|{TAGURPIDI})', ' '),
+    (rf'(^|[.!?:]\s+){TAGURPIDI}{SULG}?(?=\s+{UTLEB})', r'\1Kohalik elanik'),
+    (rf'\b({UTLEB})\s+{TAGURPIDI}{SULG}?(?![\w-])', r'\1 kohalik elanik'),
+    (rf'\s+{ISIK}\s*\(s(?:ünd\w*)?\.?\s*19[3-9]\d\)(?=\s+poolt\b)', ''),
     (rf'(^|[.!?:]\s+){ISIK}{SULG}?(?=\s+{UTLEB})', r'\1Kohalik elanik'),
     (rf'(?<![\w-]){ISIK}{SULG}?(?=\s+{UTLEB})', 'kohalik elanik'),
     (rf'\b((?:{UTLEB})(?:\s+rääkida)?)\s+{ISIK}{SULG}?(?![\w-])', r'\1 kohalik elanik'),

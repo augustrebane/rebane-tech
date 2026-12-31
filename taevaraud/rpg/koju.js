@@ -34,6 +34,17 @@ Z.seis = m => {
 };
 Z.nael = (a, S) => (!a || !S || !S.me || !peab(a.id) ? null : { ala: a.id, x: Math.round(S.me.x * 100) / 100, y: Math.round(S.me.y * 100) / 100, seeme: num(a.seeme) >>> 0, boss: (a.olendid || []).some(o => o.boss) && !(S.olendid || []).some(o => o.boss && !o.surnud) ? 1 : 0 });
 Z.puhasta = (S, n) => { for (const o of S.olendid.slice()) if (o.kes === 'kuri' && !o.annab && (o.boss ? n.boss : Math.hypot(o.x - n.x, o.y - n.y) < 9)) S.kaob(o); S.synd.length = 0; };
+/* ---------- Viimased paigad jäävad meelde ----------
+   Kes läheb trepist alla või korraks koju, leiab tagasi tulles sama paiga: sama kaart, samad vastased, lahtised kirstud ja maha jäänud asjad (mang.js, malu). Meeles on Z.MALU viimast paika, kuni leht on lahti.
+   Vahepeal võis lugu edasi minna. Seepärast tehakse paik samast seemnest proovina uuesti: kui sinna on midagi juurde tulnud (Z.sama) või on loo vastased otsas (Z.otsas), siis võetakse uus,
+   maa on ikka sama ja maha jäänud asjad tulevad kaasa (Z.kanna). Tühjaks tehtud paik täitub uuesti, kui sealt on ära oldud Z.TYHI sekundit (Z.tyhi): muidu ei saaks keegi samas koopas teist korda võidelda. */
+Z.MALU = 4; Z.TYHI = 300;
+Z.meelde = a => !!a && !a._voor && peab(a.id) && !(ala(a.id) || {}).rahulik;
+Z.jalg = a => ({ maa: JSON.stringify([a.w, a.h, (a.asjad || []).length, (a.valjad || []).map(v => [v.ala, Math.round(v.x), Math.round(v.y), v.silt || '', v.lukus ? 1 : 0])]), osad: (a.obj || []).map(o => 'o:' + o.id + ':' + Math.round(o.x) + ':' + Math.round(o.y)).concat((a.npc || []).map(n => 'e:' + n.id + ':' + Math.round(n.x) + ':' + Math.round(n.y)), (a.olendid || []).filter(o => o.boss || o.nid).map(o => 'v:' + o.t + ':' + (o.nid || ''))) });
+Z.sama = (vana, uus) => { if (!vana || !uus || vana.maa !== uus.maa) return false; const V = new Set(vana.osad); return uus.osad.every(q => V.has(q)); };
+Z.otsas = (S, uus, sihid) => (sihid || []).some(s => { if (!s || s.k !== 'tapa') return false; const on = o => o.t === s.t || o.nid === s.t; return (uus.olendid || []).some(on) && !S.olendid.some(o => o.kes === 'kuri' && !o.surnud && on(o)); });
+Z.tyhi = (S, sek) => { if (!(sek > Z.TYHI) || (S.maas || []).some(m => m.ese && !m.vork)) return false; const V = ((S.kaart && S.kaart.olendid) || []).length; return S.olendid.filter(o => o.kes === 'kuri' && !o.kutsutud && !o.surnud).length <= V / 3; };
+Z.kanna = (S, vana) => { for (const m of vana.maas || []) { if (m.vork) continue; const p = S.ruum.lahivaba(m.x, m.y, 30, 8) || m; const q = Object.assign({}, m, { id: S._id++, x: p.x, y: p.y, vx: 0, vy: 0 }); delete q.jagan; S.maas.push(q); } };
 Z.katkes = (k, S) => {
   const me = S.me, s = S.sisend || {}; if (me.surnud || me.elu < k.elu - .01) return 'haav'; if (s.vx || s.vy || me.tee || Math.hypot(me.x - k.x, me.y - k.y) > .25) return 'samm';
   return me.tegu || me.syst || me.poikeT > 0 || s.lyo || s.osk >= 0 || s.poige ? 'tegu' : '';

@@ -83,6 +83,9 @@ const SUMBOL = {
   /* ---- paiga kaart (liides-paik.js) ---- */
   /* teekivi: püstine kivi ringidega */
   teekivi: F('M-6 9.500L-7.200-3.500C-7-8-3.800-11.500 .3-11.300 4.600-11.100 7-7.500 6.800-3L6 9.500z') + '<circle cy="-3.400" r="4.300" class="tj" stroke-width="1.300"/><circle cy="-3.400" r="1.600" class="t"/>' + TJ('M0 .9V4.300', 1.3) + O(0, 6, 1.5, 't') + F('M-11 10.800h22v1.400h-22z'),
+  /* lukus uks ja võti selle juurde */
+  lukk: J('M-5-1.500V-5C-5-8.300-2.800-10.500 0-10.500S5-8.300 5-5V-1.500', 2.6) + F('M-8.500-2H8.500V9.500H-8.500z') + O(0, 2.600, 1.900, 't') + T('M-.9 3H.9L1.500 7H-1.500z'),
+  voti: '<circle cx="-6" r="4" class="j" stroke-width="2.600"/>' + F('M-2-1.200H11V5H8.500V1.200H6.500V4H4V1.200H-2z'),
   /* suletud kirst */
   kirst: F('M-10.500-1.500V-3.500C-10.500-7-8.500-8.500-5.500-8.500H5.500C8.500-8.500 10.500-7 10.500-3.500V-1.500H2.800V-3H-2.800V-1.500z') + F('M-10.500 .2H-2.800V2.800H2.800V.2H10.500V8.500H-10.500z') + O(0, -.6, 1.1),
   /* aidakast: kirst rauast vöödega */

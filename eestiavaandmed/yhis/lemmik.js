@@ -43,7 +43,7 @@
   for (const a of document.querySelectorAll('.plaadid > a')) { if (!LEHED.has(nimi(a))) LEHED.set(nimi(a), a); a.append(nupp(nimi(a), 'plaaditaht')); }
   const mitu = n => n === 1 ? '1 leht' : `${n} lehte`;
   /** Sama plaat, mis teema all, ilma suure kasti ja selle arvuta. */
-  const koopia = k => { const a = LEHED.get(k).cloneNode(true); a.classList.remove('otsekast'); for (const e of a.querySelectorAll('[id]')) e.remove(); return a; };
+  const koopia = k => { const a = LEHED.get(k).cloneNode(true); a.classList.remove('otsekast', 'ekraanikast'); for (const e of a.querySelectorAll('[id], .kirjeldus, .avanupp')) e.remove(); return a; };
   kuva = () => {
     const O = L.filter(k => LEHED.has(k)), n = O.length; if (naidatud !== O.join()) { naidatud = O.join(); kast.replaceChildren(...O.map(koopia)); }
     const m = K('lemmikviit').lastChild; m.hidden = !n; m.textContent = n; K('lemmikjutt').hidden = K('lemmikalus').hidden = !n; K('lemmiktyhi').hidden = n > 0 || saadetud.length > 0; K('lemmikpakkumine').hidden = !saadetud.length;

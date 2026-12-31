@@ -215,10 +215,11 @@ def valismaal(kaust, valimised=(UUS, 'RK_2023'), uus=UUS):
     L = []
     for q in R:
         n = q['Välisesinduse nimi'].strip(); k = next((k for k in LINNAD if n.endswith(k)), None)
-        if k == 'Ottawas' and 'Toronto' in q['Välisesinduse aadress']: k = 'Torontos'
         if not k: raise RuntimeError(f'tundmatu linn: {n}')
         A = [[f'{m[2]}{m[1]}', m[4].lstrip('0').replace(':', '.'), m[5].lstrip('0').replace(':', '.')] for m in re.finditer(r'(\d\d)\.(\d\d)\.(\d{4}) (\d\d:\d\d)-(\d\d:\d\d)', q['Hääletamise kuupäev ja kellaaeg'])]
-        if A: L.append([*LINNAD[k], A])
+        a = q['Välisesinduse aadress']; muu = {f'{q[1]}{q[0]}' for q in re.findall(r'(\d\d)\.(\d\d)\.\d{4}', a.split('Toronto')[1])} if k == 'Ottawas' and 'Toronto' in a else set()      # Ottawa saatkond võtab hääli vastu ka Torontos, päevad on aadressi sees
+        for linn, P in ((k, [p for p in A if p[0] not in muu]), ('Torontos', [p for p in A if p[0] in muu])):
+            if P: L.append([*LINNAD[linn], P])
     H = [[y, *q] for y, q in VALIS.items()]; U = tulemus(uus) if TANA >= VALIMISPAEV[uus] else None      # internetis hääletanud = kõik välismaal elavad hääletajad miinus paberil hääletanud
     if U: H.append([VALIMISPAEV[uus].year, U['valis'], osavott(uus)[0]['FOREIGN'][-1][0] - U['valis']])
     kirjuta(kaust, 'valismaal', dict(kuni=VALIMISPAEV[v].isoformat(), aasta=VALIMISPAEV[v].year, haaletajad=H, read=sorted(L, key=lambda q: q[0])), 25)

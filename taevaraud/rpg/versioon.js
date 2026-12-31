@@ -71,10 +71,13 @@
    1.49 testija link: kellele omanik lingi annab, sellel on veebis avatud kõik lehel olevad peatükid, ka hiljem lisatud
    1.50 11. peatükk „Peotäis vaske“: Kellata küla, neli uut ala, kellad, mida kuulevad ka vastased (kõlavad koos mängides kõigil), boss Kellavalaja ja neli uut nimega eset;
         Maakuningas ei ole enam nii visa ja küüni ümber on rahulikum
-   1.51 12. ja 13. peatükk: „Peotäis liiva“ (Eikellegi kõrts, tühi mõis, käsud maas, boss Revident) ja „Peotäis tuult“ (Pealtkuulaja küla, tuuleiilid ja tuulevari, seitse tuulikut, boss Mölder); kaheksa uut nimega eset */
+   1.51 12. ja 13. peatükk: „Peotäis liiva“ (Eikellegi kõrts, tühi mõis, käsud maas, boss Revident) ja „Peotäis tuult“ (Pealtkuulaja küla, tuuleiilid ja tuulevari, seitse tuulikut, boss Mölder); kaheksa uut nimega eset
+   1.52 testija link on ühekordne: selle saab endale esimene konto, mis lingi avab, ja teistele see enam ei tööta
+   1.53 külaelanikud teevad tööd: sepad taovad alasi juures, Kreet harutab, Ebba seab kingi;
+        viimased neli paika jäävad meelde, Alt näitab ka taalreid ja jooke, Tab avab kaardi, võru põike ümber, võtme kandja ja lukus uks kaardil */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.51', aeg: '31.12.2026' };
+R.versioon = { nr: '1.53', aeg: '31.12.2026' };
 R.versioon.tekst = 'Versioon ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

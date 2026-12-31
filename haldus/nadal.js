@@ -1,6 +1,6 @@
 'use strict';
 /* Nädala kokkuvõte: seitse viimast päeva võrreldes eelmise seitsmega ja Facebooki tekst, mille omanik saab enne kopeerimist ära muuta.
-   Tekst tuleb ridadest „Viimati parandatud“, sest need on külastajale kirjutatud ja omaniku kinnitatud. */
+   Tekst tuleb avaandmete avalehe uudistest, sest need on külastajale kirjutatud ja omaniku kinnitatud. */
 let failiread = null, postitus = null;
 const loeRead = () => { failiread = []; json('/eestiavaandmed/andmed/uudised.json').then(d => { failiread = d.read; if (vaade === 'nadal') naita(); }, console.warn); };
 const nadalaRead = () => { const a = Date.now() - 7 * PAEV; return [...new Set([...uudised.filter(u => u.aeg >= a).map(u => u.et), ...(failiread || []).filter(r => Date.parse(r.p + 'T12:00') >= a).map(r => r.et)])].filter(Boolean); };
@@ -16,7 +16,7 @@ VAATED.nadal = () => {
     ${stat?.otsing ? rida(`Google’i otsingust ${mitu(stat.otsing.nyyd[0], 'klikk', 'klikki')} 28 päevaga`, muutus(stat.otsing.nyyd[0], stat.otsing.enne?.[0]) || 'esimesed arvud', 'seo') : ''}
     ${rida(`${mitu(nt, 'teade', 'teadet')}, korda sai ${korda}`, `eelmisel nädalal ${mitu(vt, 'teade', 'teadet')}`, 'teated')}
     ${rida(V.length ? mitu(V.length, 'viga külastajatel', 'viga külastajatel') : 'Külastajatel vigu ei olnud', V.length ? `kokku ${mitu(V.reduce((s, v) => s + (v.n || v.teateid), 0), 'kord', 'korda')}` : 'Lehed saadavad vea ise, kui see tekib', 'tervis')}</section></div>
-    <div><section class="kaart"><h2>Tekst Facebooki</h2>${R.length || postitus !== null ? `<label for="postitus" class="mut">Muuda enne kopeerimist, kui soovid. Haldus ise midagi ei postita.</label><textarea id="postitus" rows="14">${esc(postitus ?? pakuTekst())}</textarea><div class="teod"><button type="button" class="nupp pea-nupp" data-n="kopeeri">Kopeeri tekst</button><button type="button" class="nupp" data-n="uus">Koosta uuesti</button></div>` : `<p class="jutt">Tekst tuleb ridadest „Viimati parandatud“, aga sel nädalal neid ei ole.</p><div class="teod"><a class="nupp" href="#juhtimine">Lisa rida</a></div>`}</section></div></div><div class="teod keskel"><a class="nupp" href="#tana">Tagasi</a></div>` };
+    <div><section class="kaart"><h2>Tekst Facebooki</h2>${R.length || postitus !== null ? `<label for="postitus" class="mut">Muuda enne kopeerimist, kui soovid. Haldus ise midagi ei postita.</label><textarea id="postitus" rows="14">${esc(postitus ?? pakuTekst())}</textarea><div class="teod"><button type="button" class="nupp pea-nupp" data-n="kopeeri">Kopeeri tekst</button><button type="button" class="nupp" data-n="uus">Koosta uuesti</button></div>` : `<p class="jutt">Tekst tuleb avaandmete avalehe uudistest, aga sel nädalal neid ei ole.</p><div class="teod"><a class="nupp" href="#juhtimine">Lisa rida</a></div>`}</section></div></div><div class="teod keskel"><a class="nupp" href="#tana">Tagasi</a></div>` };
 };
 TEOD.nadal = b => { if (b.dataset.n === 'uus') { postitus = null; return naita(); } if (b.dataset.n === 'kopeeri') kopeeri($('postitus').value); };
 $('sisu').addEventListener('input', e => { if (e.target.id === 'postitus') postitus = e.target.value; });

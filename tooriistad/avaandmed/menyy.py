@@ -6,6 +6,7 @@ Pärast seda: node tooriistad/inglise/tee.mjs     (ingliskeelsed lehed)
 import os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uuenemine
 from ikoonid import IKOONID, MUUD as MUUD_IKOONID
 
 SIIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed')
@@ -13,7 +14,7 @@ SIIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaa
 LEHED = [
     ('kodu', 'Kodu ümbrus'),
     ('vanad', 'Vanad kaardid'),
-    ('tulevik', 'Mis tulevik toob'),
+    ('tulevik', 'Mis on tulemas'),
     ('bussiga', 'Bussiga kohale'),
     ('majad', 'Majade vanus'),
     ('paike', 'Päike ja varjud'),
@@ -61,18 +62,18 @@ LEHED = [
     ('veri', 'Verevarud'),
     ('gripp', 'Gripi vaktsiin'),
     ('soeluuring', 'Sõeluuringud'),
-    ('eluiga', 'Aastad ees'),
+    ('eluiga', 'Eluiga'),
     ('synnitus', 'Sünnitushaiglad'),
     ('synnikaal', 'Sünnikaal'),
     ('vigastused', 'Kodused õnnetused'),
     ('ravimid', 'Ravimikapp'),
     ('puugid', 'Puugihaigused'),
     ('apteegid', 'Lähim apteek'),
-    ('ohk', 'Õhk, mida hingad'),
+    ('ohk', 'Õhu kvaliteet'),
     ('tolm', 'Õietolm'),
     ('nakkus', 'Nakkushaigused'),
     ('opid', 'Operatsioonid'),
-    ('arstid', 'Kes sind ravivad'),
+    ('arstid', 'Arstid ja õed'),
     ('emad', 'Emaks saamine'),
     ('uni', 'Kooliõpilaste uni'),
     ('suits', 'Suitsetamine'),
@@ -94,7 +95,7 @@ LEHED = [
     ('kiirus', 'Kiirus'),
     ('lennud', 'Lennud'),
     ('tahed', 'Tähistaevas'),
-    ('triibud', 'Soojad triibud'),
+    ('triibud', 'Kliimatriibud'),
     ('ookylm', 'Viimane öökülm'),
     ('tuul', 'Tuul'),
     ('jarved', 'Järvede sügavus'),
@@ -121,7 +122,7 @@ LEHED = [
     ('raamatukogud', 'Raamatukogud'),
     ('sinuvanused', 'Sinuvanused'),
     ('pulmad', 'Pulmad'),
-    ('yksi', 'Üksi'),
+    ('yksi', 'Üksi elavad'),
     ('kolimine', 'Kolimine'),
     ('kylarahvas', 'Küla rahvas'),
     ('emakeel', 'Emakeel'),
@@ -183,8 +184,8 @@ LEHED = [
     ('valimiskalender', 'Valimiste kalender'),
     ('haaletuskoht', 'Kus hääletada'),
     ('kandidaadid', 'Kandidaadid'),
-    ('kohajagamine', 'Kuidas saab koha'),
-    ('kohahind', 'Koha hind'),
+    ('kohajagamine', 'Kohtade jagamine'),
+    ('kohahind', 'Hääli koha kohta'),
     ('haaletusaeg', 'Hääletamise aeg'),
     ('valismaal', 'Hääletamine välismaal'),
     ('erakonnad', 'Erakonnad'),
@@ -192,7 +193,7 @@ LEHED = [
     ('erakonnaraha', 'Erakondade raha'),
     ('valimisosalus', 'Osalus läbi aja'),
     ('valimisohtu', 'Valimisõhtu'),
-    ('valimisekraan', 'Valimiste ekraan'),
+    ('valimisekraan', 'Valimiste suur ekraan'),
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
@@ -392,6 +393,11 @@ for k, nimi, _ in LEHED:
     assert n, f'otsinguriba puudub: {k}'
     s = re.sub(r'<a class="reb" href="/".*?</a>', '', s, flags=re.S)
     s = re.sub(r'(<div id="lehepea" class="lehepea">)(<a class="keel".*?</a>)?', lambda m: m[1] + KEEL, s)
+    # Uuenemise märk (yhis/uueneb.js): paneeliga lehtedel sanga järel, teistel pealkirja kohal
+    s = re.sub(r'<button type="button" id="uueneb".*?</button>|<p id="otseseis".*?</p>', '', s, flags=re.S)
+    if k in uuenemine.UUENEB:
+        s, n = re.subn(r'(<button id="kang"[^>]*></button>|<div class="peakiri"><a class="keel".*?</a>)', lambda m: m[1] + uuenemine.mark(k), s, count=1, flags=re.S)
+        assert n, f'uuenemise märk ei mahu: {k}'
     if s != vana:
         open(tee, 'w', encoding='utf-8').write(s)
         print('uuendatud', k)

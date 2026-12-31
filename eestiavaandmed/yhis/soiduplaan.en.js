@@ -1,5 +1,5 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
-// Terve Eesti sõiduplaan ühe tööpäeva kohta (andmed/liinid.json): lehed „Kui kaugele jõuad bussi ja rongiga?" ja „Kuidas Eesti liigub?"
+// Terve Eesti sõiduplaan ühe tööpäeva kohta (andmed/liinid.json): lehed „Kui kaugele jõuad bussi ja rongiga?" ja „Mitu bussi ja rongi on korraga teel?"
 const LIIK = { b: 'Bus', t: 'Tram', k: 'Trolleybus', r: 'Train', l: 'Ferry' }, kell = m => `${Math.floor(m / 60) % 24}:${String(Math.floor(m % 60)).padStart(2, '0')}`, liita = v => { let s = 0; return v.map(d => s += d); };
 /** Kõik peatused `P` [x, y, nimi] ja liinid `L` {nr, liik, siht, v: väljumised minutites, p: peatused, m: minutid algusest}. Kui sama teekond kestab eri kellaaegadel erinevalt, on iga kestus eraldi liin. Lennukeid siin ei ole. */
 async function laePlaan() {

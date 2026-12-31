@@ -21,7 +21,7 @@ function joonista(t) {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a; try { a = await andmed('eluiga'); } catch (e) { return viga($('info'), e); }
-  A1 = Math.max(...a.read.map(r => r[1])); A0 = a.aastad[0]; SYND = a.synnil; T = {}; for (const [s, y, V] of a.read) (T[s] ??= {})[y] = V;
+  A1 = Math.max(...a.read.map(r => r[1])); A0 = a.aastad[0]; $('a1').textContent = A1; SYND = a.synnil; T = {}; for (const [s, y, V] of a.read) (T[s] ??= {})[y] = V;
   ajariba({ min: 0, max: 100, v: vanus, nimi: 'Sinu vanus', tekst: v => v === 1 ? '1 aasta' : `${v} aastat`, margid: [0, 20, 40, 60, 80, 100].map(v => [v, `${v}`]), muutus: v => { vanus = v; naita(); } }); L = lava(joonista); naita();
   $('info').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { sugu = b.dataset.s; naita(); $('info').querySelector(`[data-s="${sugu}"]`).focus({ preventScroll: true }); } };
 })();

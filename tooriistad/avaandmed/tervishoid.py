@@ -150,6 +150,8 @@ def soeluuring(kaust):
                 H[{'Mehed ja naised': 'k', 'Mehed': 'm', 'Naised': 'n'}.get(s, s), kus][int(y)] = v
         b = max(H['k', 'Eesti']); A = sorted(H['k', 'Eesti'])
         L.append([k, int(m[1]), S, {s: [[kus, d[b]] for (g, kus), d in H.items() if g == s and b in d and 'teadmata' not in kus] for s in ('knm' if k == 'sool' else 'k')}, b, [A[0], [H['k', 'Eesti'].get(y) for y in range(A[0], b + 1)]]])
+    if len({r[1] for r in L}) > 1:      # aasta alguses uuenevad kolm lehte eri päevadel: seni jääb alles eelmine terviklik nimekiri
+        raise RuntimeError('soeluuring: kolme uuringu nimekirjad on eri aastatest')
     kirjuta(kaust, 'soeluuring', dict(kuni=str(L[0][1]), read=L), 3)
 
 

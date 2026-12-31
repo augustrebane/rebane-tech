@@ -84,6 +84,7 @@ def kulutuli(kaust, algus=2014):
             x, y = lest(float(q['wgs_longitude']), float(q['wgs_latitude'])); n = vald(q['kov'])
             if 360000 < x < 750000 and 6370000 < y < 6640000: R[x // 20000, y // 20000][k] += 1
             if n in V: V[n][k] += 1
+    if max(A) < TANA.year - 1: raise RuntimeError('kulutuli: eelmise aasta fail puudub')      # jaanuaris võib amet uue koondfaili hiljem välja panna
     A = [A[y] for y in aastad(A, algus, 'kulutuli')]; N = sum(map(sum, A))
     if min(sum(a) for a in A[:-1]) < 300 or sum(map(sum, V.values())) < N * .97 or sum(map(sum, R.values())) < N * .97:
         raise RuntimeError('kulutuli: juhtumeid on liiga vähe või on omavalitsuste nimed muutunud')
@@ -140,7 +141,8 @@ def vargus(kaust):
     B = aastad(A, max(min(A), y - 9), 'vargus'); N = sum(A[y]); peida = lambda v: -1 if 0 < v < 5 else v
     if N < 8000 or sum(map(sum, V.values())) < N * .97 or min(A[y][:4]) < 300:
         raise RuntimeError('vargus: juhtumeid on liiga vähe või on nimed muutunud')
-    RV = {q['Elukoht'].strip('.'): round(v) for q, v in tabel('RV0291U', Elukoht=lambda t: t.strip('.') in V or vald(t.strip('.')) in V, Aasta=[str(y + 1)], Näitaja=['Rahvaarv']) if v}; E = collections.Counter()
+    # Uuema aasta rahvaarv tuleb viimasena ja jääb kehtima; aasta alguses on olemas ainult vanem
+    RV = {q['Elukoht'].strip('.'): round(v) for q, v in tabel('RV0291U', Elukoht=lambda t: t.strip('.') in V or vald(t.strip('.')) in V, Aasta=lambda t: t in (str(y), str(y + 1)), Näitaja=['Rahvaarv']) if v}; E = collections.Counter()
     for n, v in RV.items(): E[vald(n)] += v
     kirjuta(kaust, 'vargus', dict(kuni=str(y), algus=B[0], aastad=[A[a] for a in B], read=[[n, E[n], peida(sum(V[n])), *map(peida, V[n][:4])] for n in VALLAD if E[n]]), 78)
 

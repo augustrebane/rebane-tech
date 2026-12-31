@@ -3,6 +3,8 @@
 // Fail erakonnad.json (tooriistad/avaandmed/erakonnad.py), erakonnad tähestiku järjekorras. Neutraalne: erakonna värve ega märke ei ole, järjekord on alati sama, ainult külastaja enda lemmikud on ees.
 let D, R, L, vaade = 'l', kes = -1, PAIK = [], moodud = ''; const nait = {};
 const summa = V => V.reduce((a, b) => a + b, 0), KUUL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** Jaanuaris ei ole „sel aastal liitunuid“ mõtet näidata. */
+const jaanuar = () => D.kuni.slice(5, 7) === '01';
 /** 2027. aasta hääled, kui neid on loetud, muidu 2023. aasta omad: [hääli, %, kohti]. */
 const uued = () => D.haaled, haaled = q => uued() ? D.haaled[1][q.k] : q.rk, aasta = () => uued() ? 2027 : 2023;
 const raha = v => v >= 1e6 ? `€${kymnendik(v / 1e6)}m` : v >= 1e4 ? `€${nf(v / 1e3)}k` : `€${nf(v)}`, rahas = v => v >= 1e6 ? `€${k1(v / 1e6)} million` : `€${nf(Math.round(v / 1e3) * 1e3)}`, sada = v => `${kymnendik(v)}%`;
@@ -17,8 +19,8 @@ function tekstid() {
   const q = R[kes], s = summa(R.map(arv));
   if (q) return [`${q.n}: ${{ l: () => `${nf(q.l[0])} members`, h: v => `${nf(v)} votes in ${aasta()}`, k: v => `${v} seats in its parliamentary group`, r: v => `${rahas(v)} in ${q.raha[0]}` }[arv(q) ? vaade : 'l'](arv(q))}`, `${q.t}. Registered since ${kuupaev(q.r)}.${q.s === 'L' ? ' According to the register, the party is being wound up.' : ''}`];
   if (vaade === 'l') return [`Parties have ${nf(s)} members`, `There are ${R.length} parties in the register. Member numbers are as of ${kp(D.kuni)}.`];
-  if (vaade === 'h' && uued()) { const [x, n, e] = D.haaled[0]; return x === n && e ? [`Parties received ${nf(s)} votes`, 'The 2027 Riigikogu election. All votes have been counted.'] : [`Parties have ${nf(s)} votes`, `The 2027 Riigikogu election. Polling stations counted: ${nf(x)} of ${nf(n)}${e ? ', and all online votes' : ''}.`]; }
-  if (vaade === 'h') return [`Parties received ${nf(s)} votes`, 'The 2023 Riigikogu election. New votes will appear here on the evening of 7 March.'];
+  if (vaade === 'h' && uued()) { const [x, n, e] = D.haaled[0]; return x === n && e ? [`Parties received ${nf(s)} votes`, 'The 2027 parliamentary election. All votes have been counted.'] : [`Parties have ${nf(s)} votes`, `The 2027 parliamentary election. Polling stations counted: ${nf(x)} of ${nf(n)}${e ? ', and all online votes' : ''}.`]; }
+  if (vaade === 'h') return [`Parties received ${nf(s)} votes`, 'The 2023 parliamentary election. New votes will appear here on the evening of 7 March.'];
   if (vaade === 'k') return [`The Riigikogu has ${R.filter(q => q.f).length} parliamentary groups`, `They have ${s} members in total. Another ${D.vabad} members of the Riigikogu do not belong to any group.`];
   const y = R.find(q => q.raha).raha[0]; return [`Parties received ${rahas(s)} in a year`, `Income in ${y}, including loans. State funding made up ${rahas(summa(R.map(q => q.raha?.[2] || 0)))} of it.`];
 }
@@ -26,13 +28,13 @@ function tekstid() {
 function koik() {
   const [nimi, , , f, t] = VAATED[vaade], V = R[0].a.map((_, i) => summa(R.map(q => q.a[i]))), J = R[0].j.map((_, i) => summa(R.map(q => q.j[i]))), n = summa(R.map(q => q.l[0])), S = i => summa(R.map(q => q.l[i]));
   return `<h2>${{ l: 'Members', h: `Votes${uued() ? Otse.mark('haaled') : ''} <small>In the ${aasta()} election</small>`, k: 'Seats <small>In parliamentary groups now</small>', r: `Income <small>In ${R.find(q => q.raha).raha[0]}</small>` }[vaade]}</h2>${nupuread(R.map((q, i) => [i, esc(q.n), f(q) ? t(f(q)) : '–']), 'i', () => false)}<p class="mut">Tap a party to see its member numbers, votes, seats and money. Tap the star to move a party to the top.</p>
-    <h2>All parties together</h2>${faktid([[`Joined in ${D.kuni.slice(0, 4)}`, nf(S(2))], ['Joined in the last 30 days', nf(S(3))], ['Average age of a member', `${k1(summa(R.map(q => q.l[0] * q.l[1])) / n)} years`], ['Members per 1,000 residents', nf(Math.round(n / D.rahvast * 1000))], ['Seats won on municipal councils in 2025', nf(summa(R.map(q => q.kov?.[2] || 0)))]])}
+    <h2>All parties together</h2>${faktid([...jaanuar() ? [] : [[`Joined in ${D.kuni.slice(0, 4)}`, nf(S(2))]], ['Joined in the last 30 days', nf(S(3))], ['Average age of a member', `${k1(summa(R.map(q => q.l[0] * q.l[1])) / n)} years`], ['Members per 1,000 residents', nf(Math.round(n / D.rahvast * 1000))], ['Seats won on municipal councils in 2025', nf(summa(R.map(q => q.kov?.[2] || 0)))]])}
     <h2>How old are the members?</h2>${ryhmad(V, VANUSED)}<h2>When did they join?</h2>${ryhmad(J, LIITUMINE)}`;
 }
 /** Üks erakond: kõik arvud. */
 function yks(q) {
   const [n, vanus, sel, kuu] = q.l, h = D.haaled?.[1][q.k], [rk, ep, kov, r] = [q.rk, q.ep, q.kov, q.raha], y = D.kuni.slice(0, 4), puudu = p => q.r > p ? 'the party did not exist yet' : 'no list of its own', puudub = !q.kand && !h && R.some(e => e.kand);
-  return `<h2>Members</h2>${faktid([['Members', nf(n)], [`Joined in ${y}`, nf(sel)], ['Joined in the last 30 days', nf(kuu)], ['Average age', `${kymnendik(vanus)} years`]])}${vordleNupp(`erakond=${q.k}`, 'Compare with another party')}
+  return `<h2>Members</h2>${faktid([['Members', nf(n)], ...jaanuar() ? [] : [[`Joined in ${y}`, nf(sel)]], ['Joined in the last 30 days', nf(kuu)], ['Average age', `${kymnendik(vanus)} years`]])}${vordleNupp(`erakond=${q.k}`, 'Compare with another party')}
     <h2>Elections 2027</h2>${faktid([['Candidates', q.kand ? nf(q.kand) : puudub ? 'no list of its own' : 'known at the end of January'], [`Votes${Otse.mark('haaled')}`, h ? `${nf(h[0])} (${sada(h[1])})` : puudub ? '–' : Date.now() >= Otse.KINNI ? 'first figures coming soon' : 'counted on the evening of 7 March'], ...(h && R.some(e => D.haaled[1][e.k]?.[2]) ? [['Seats', nf(h[2])]] : [])])}
     <h2>Parliament</h2>${faktid([['Seats in its parliamentary group now', q.f ? nf(q.f) : '–'], ...(rk ? [['Seats won in 2023', nf(rk[2])], ['Votes in 2023', `${nf(rk[0])} (${sada(rk[1])})`], ['Of these, cast online', `${nf(Math.round(rk[3] / rk[0] * 100))}%`], ['Strongest support in 2023', `${esc(rk[4])}, ${sada(rk[5])} of local votes`]] : [['Votes in 2023', puudu('2023-03-05')]])])}
     <h2>Other elections</h2>${faktid([['Local elections 2025', kov ? `${nf(kov[0])} votes (${sada(kov[1])})` : 'no list of its own'], ...(kov ? [['Seats on councils', nf(kov[2])], ['Municipalities with its own list', `${kov[3]} of ${D.vallad}`]] : []), ['European Parliament 2024', ep ? `${nf(ep[0])} votes (${sada(ep[1])})` : puudu('2024-06-09')], ...(ep?.[2] ? [['Seats in the European Parliament', nf(ep[2])]] : [])])}

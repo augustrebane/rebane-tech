@@ -5,6 +5,7 @@ Väljund eestiavaandmed/synnipaev/inimesed/<kuu>.json: {päev: {t: [[artikkel, a
 t on kuni kaheksa tuntumat (kellest kirjutatakse kõige rohkemates keeltes), k ülejäänud. Allikas on Wikidata (CC0), ainult päeva täpsusega sünnikuupäevad Gregoriuse kalendris.
 """
 import collections, hashlib, json, os, re, sys, time, urllib.parse, urllib.request
+from kirjeldus import eesti
 
 MALU, SIIA = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed/synnipaev/inimesed')
 KES = '{ ?p wdt:P27 wd:Q191 } UNION { ?p wdt:P172 wd:Q173 } ?a schema:about ?p ; schema:isPartOf <https://et.wikipedia.org/> .'
@@ -53,7 +54,7 @@ for i, p in P.items():
     pilt = urllib.parse.unquote(p['pilt'].rsplit('/', 1)[1]).replace('_', ' ') if p.get('pilt') else ''
     if re.search(r'\.(svg|gif|pdf|webm|ogv)$|^Bundesarchiv|hakenkreuz|swastika|wehrmacht|Rosenberg näitus|\bSS\b', pilt, re.I):
         pilt = ''
-    r = [p['w'], a, re.sub(r'^[Ee]esti (?=[a-zõäöü])', '', kirj)[:90], re.sub(r'\s*\((?:born|b\.|died)?[^)]*\d{4}[^)]*\)', '', kirjen)[:90]] + ([pilt, hashlib.md5(pilt.replace(' ', '_').encode()).hexdigest()[:2]] if pilt else [])
+    r = [p['w'], a, (re.sub(r'^[Ee]esti (?!ja )(?=[a-zõäöü])', '', kirj) or eesti(kirjen) or '')[:90], re.sub(r'\s*\((?:born|b\.|died)?[^)]*\d{4}[^)]*\)', '', kirjen)[:90]] + ([pilt, hashlib.md5(pilt.replace(' ', '_').encode()).hexdigest()[:2]] if pilt else [])
     G[k, d].append((p['n'] + (6 if pilt else 0) + (3 if kirj else 0), r))
 
 os.makedirs(SIIA, exist_ok=True)

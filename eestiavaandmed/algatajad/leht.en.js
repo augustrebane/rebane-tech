@@ -7,11 +7,11 @@ const SAI = ['Became law', 'Rejected', 'Withdrawn', 'Lapsed', 'Merged', 'In prog
 const sajast = V => { const n = summa(V) - V[5]; return n ? Math.round(V[0] / n * 100) : 0; }, y = q => q[1].slice(0, 4);
 /** Pealkiri ja alapealkiri koosseisu `v` kohta. */
 function tekstid(v) {
-  const q = R[v], V = kokku(q, kes), n = summa(V), nuud = () => v === R.length - 1; return [`${nf(V[0])} of ${nf(n)} bills ${kes === '' ? `in the ${ROOMA[q[0]]}\u00a0Riigikogu` : `from ${KELLE[kes]}`} ${nuud() ? 'have become law' : 'became law'}`, `${ROOMA[q[0]]} Riigikogu, ${nuud() ? `since ${y(q)}` : `${y(q)}–${y(R[v + 1])}`}. Each drop is one bill.`];
+  const q = R[v], V = kokku(q, kes), n = summa(V), nuud = () => v === R.length - 1; return [`${nf(V[0])} of ${nf(n)} bills ${kes === '' ? `in the ${ROOMA[q[0]]}\u00a0Riigikogu` : `from ${KELLE[kes]}`} ${nuud() ? 'have become law' : 'became law'}`, `${ROOMA[q[0]]} Riigikogu, ${nuud() ? `since ${y(q)}` : `${y(q)}–${y(R[v + 1])}`}.${kes === '' ? ` The government initiated ${nf(q[2][0][0])} of them.` : ''} Each drop is one bill.`];
 }
 function naita() {
   const q = R[i], V = kokku(q, kes); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(i);
-  sisuks(`${valik('v', [['', 'All'], ...KES.map((t, k) => [k, t])], kes, 'Who introduced it')}<h2>Whose bills become law? <small>Became law, out of 100 bills${nuud() ? ', not counting those in progress' : ''}</small></h2>${tulbaread(q[2].map((V, k) => [sajast(V), KES[k], `${sajast(V)}`, k]), 'k', kes === '' ? -1 : +kes)}
+  sisuks(`${valik('v', [['', 'All'], ...KES.map((t, k) => [k, t])], kes, 'Who introduced it')}<h2>Whose bills become law? <small>Became law, out of 100 finished bills</small></h2>${tulbaread(q[2].map((V, k) => [sajast(V), KES[k], `${sajast(V)}`, k]), 'k', kes === '' ? -1 : +kes)}
     <h2>What happened to the bills? <small>${kes === '' ? 'All sponsors' : KES[kes]}, number of bills</small></h2>${faktid(PIKK.map((t, j) => [`<em style="--c:${VARV[j]}"></em>${t}`, nf(V[j]), V[j]]).filter(r => r[2]))}<p class="mut">The data do not say why some bills become law less often than others. To pass, a bill usually needs more MPs voting for than against.${q[3] ? ` The picture leaves out ${q[3]} ${q[3] === 1 ? 'bill' : 'bills'} introduced by the President or without a recorded initiator.` : ''}${nuud() ? ' The current Riigikogu cannot be compared directly with earlier ones, because pending bills lapse when its term ends.' : V[2] || kes !== '' ? '' : ' The data for this Riigikogu do not list withdrawn bills separately.'}</p>`);
   L?.nimi(`Four streams run down a limestone cliff; each drop is one bill. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

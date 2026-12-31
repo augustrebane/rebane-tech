@@ -89,7 +89,7 @@ function leht(fail) {
 }
 const js = f => fs.writeFileSync(f.replace(/\.js$/, '.en.js'), '// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.\n' + tolgi(f));
 leht(path.join(juur, 'index.html')); leht(path.join(AVA, 'index.html')); js(path.join(AVA, 'tana.js')); js(path.join(AVA, 'otsekast.js'));
-for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja', 'viki', 'inimesed', 'vallad', 'soiduplaan', 'tervis', 'riigid', 'valimine', 'otse', 'lemmik', 'lemmikerakond']) if (fs.existsSync(path.join(AVA, 'yhis', f + '.js'))) js(path.join(AVA, 'yhis', f + '.js'));
+for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja', 'viki', 'inimesed', 'vallad', 'soiduplaan', 'tervis', 'riigid', 'valimine', 'otse', 'lemmik', 'lemmikerakond', 'uueneb']) if (fs.existsSync(path.join(AVA, 'yhis', f + '.js'))) js(path.join(AVA, 'yhis', f + '.js'));
 for (const d of LEHED) { leht(path.join(AVA, d, 'index.html')); for (const f of ['leht', 'kihid', 'taevas', 'hind', 'otsing', 'latid']) if (fs.existsSync(path.join(AVA, d, f + '.js'))) js(path.join(AVA, d, f + '.js')); }
 if (process.env.PUUDU) fs.writeFileSync(process.env.PUUDU, JSON.stringify([...new Set(puudu)]));
 const vaba = [...SONAD.keys()].filter(k => !kasutatud.has(k)); if (process.argv.includes('-v')) console.log('KASUTAMATA\n' + vaba.join('\n'));

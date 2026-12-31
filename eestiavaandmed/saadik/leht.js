@@ -9,7 +9,7 @@ function naita() {
 const KUUS = () => 'Iga ruut on üks hääletus kuude kaupa, värv näitab häält.';
 function nimekiri() {
   const n = R.length - 1, praegu = S.filter(s => haal(s, n) >= 0), endised = S.filter(s => haal(s, n) < 0), nimed = L => `<ul class="nimeruudud">${L.map(s => `<li><a href="#${encodeURIComponent(s.n)}">${esc(s.n)}${haal(s, n) < 0 ? `<small>${suur(liikmeKohta(fraktsioon(viimati(s))))}</small>` : ''}</a></li>`).join('')}</ul>`, rida = (i, t, L) => L.length ? `<li><button type="button" data-f="${i}" aria-expanded="${avatud === i}"><span>${t}</span><b>${L.length}</b></button>${avatud === i ? nimed(L) : ''}</li>` : '';
-  $('pealkiri').textContent = 'Kuidas saadik hääletas?'; $('alapealkiri').textContent = 'Otsi nime järgi või vali saadik nimekirjast.';
+  $('pealkiri').textContent = 'Kuidas iga saadik on hääletanud?'; $('alapealkiri').textContent = 'Otsi nime järgi või vali saadik nimekirjast.';
   sisuks(`<h2>Saadikud fraktsioonide kaupa <small>Vajuta fraktsioonile ja näed nimesid</small></h2><ul class="voldik">${F.map(f => rida(f.i, f.n, praegu.filter(s => fraktsioonis(s, n) === f.i))).join('')}${rida(99, `Olid saadikud osa ${AASTA}. aastast`, endised)}</ul>`);
 }
 function saadikust() {
