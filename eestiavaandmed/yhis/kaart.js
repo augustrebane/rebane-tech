@@ -281,3 +281,9 @@ async function kaardilt(lon, lat, vali) {
 /** Vajutatud punkt kaardil; sõrmele jääb rohkem ruumi kui hiirele. */
 const sormega = matchMedia('(pointer: coarse)');
 const vajutatud = (m, p, layers) => { const r = sormega.matches ? 14 : 6, L = m.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers }), d = f => { if (f.geometry.type !== 'Point') return 0; const q = m.project(f.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y); }; return L.sort((a, b) => d(a) - d(b))[0]; };
+/** Nupud ‹ ja › liuguri kahel pool: sõrmega ühe sammu täpsusega vedada ei saa. */
+function sammunupud(riba, max, eelmine, jargmine) {
+  const e = $('ajad'), nupp = (k, t, d) => `<button type="button" class="samm" data-samm="${k}" aria-label="${t}" title="${t}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  e.insertAdjacentHTML('afterbegin', nupp(-1, eelmine, 'M15 5l-7 7 7 7')); e.insertAdjacentHTML('beforeend', nupp(1, jargmine, 'M9 5l7 7-7 7')); const sea = v => e.querySelectorAll('.samm').forEach(b => b.setAttribute('aria-disabled', v + +b.dataset.samm < 0 || v + +b.dataset.samm > max));
+  e.addEventListener('click', ev => { const b = ev.target.closest('.samm'); if (b) riba.sea(piir(0, max, riba.v() + +b.dataset.samm)); }); return sea;
+}

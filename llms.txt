@@ -160,11 +160,22 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kus käiakse kõige rohkem valimas?](https://rebane.tech/eestiavaandmed/osalus/): Vaata kaardilt, kui suur osa valijatest käis igas Eesti linnas ja vallas 2025. ja 2021. aasta kohalikel valimistel hääletamas.
 - [Kui palju on Eestis seadusi?](https://rebane.tech/eestiavaandmed/seadused/): Vaata raamaturiiulilt kõiki kehtivaid Eesti seadusi: kui pikad need on, kui vanad ja mitu korda on neid muudetud. Otsi seadust nime järgi.
 - [Millele kogutakse kõige rohkem allkirju?](https://rebane.tech/eestiavaandmed/rahvaalgatus/): Vaata, millised rahvaalgatused on saanud kõige rohkem allkirju, mis teemadest need räägivad ja mitu neist on jõudnud Riigikogu komisjoni.
-- [Mitu saadikut 101-st hääletab?](https://rebane.tech/eestiavaandmed/riigikogu/): Vaata, mitu Riigikogu liiget 101-st andis lõpphääletustel hääle, kui palju oli poolt ja vastu ning mis eelnõud vastu võeti.
 - [Kuhu läheb sinu valla raha?](https://rebane.tech/eestiavaandmed/vallaraha/): Vaata, kui palju kulutab sinu linn või vald ühe elaniku kohta koolidele, lasteaedadele, teedele, kultuurile ja muule.
 - [Mitu küberjuhtumit on Eestis kuus?](https://rebane.tech/eestiavaandmed/kyber/): Vaata kuude kaupa, mitu küberjuhtumit on Eestis alates 2018. aastast olnud: võltslehed, katkestused ja muud juhtumid, mis midagi häirisid.
 - [Kust on Eesti e-residendid pärit?](https://rebane.tech/eestiavaandmed/eresidendid/): Vaata maailmakaardilt, mis riikide kodanikest on saanud Eesti e-residendid ja mitu ettevõtet nad on siin loonud.
 - [Kui kiire on internet sinu vallas?](https://rebane.tech/eestiavaandmed/internet/): Vaata öiselt kaardilt, kui kiire on internet Eesti linnades ja valdades. Püsiühendus ja mobiilne internet, inimeste endi mõõtmised.
+- [Kui tihti küsivad andmebaasid üksteiselt andmeid?](https://rebane.tech/eestiavaandmed/xtee/): Vaata, mitu päringut käib X-teel ühes sekundis: kes küsib, kellelt küsitakse ja kuidas see on alates 2003. aastast kasvanud.
+- [Kes kuidas hääletas?](https://rebane.tech/eestiavaandmed/riigikogu/): Vaata, kuidas iga Riigikogu liige lõpphääletustel hääletas: kes oli poolt või vastu, kes puudus ja mis eelnõud vastu võeti.
+- [Kuidas saadik hääletas?](https://rebane.tech/eestiavaandmed/saadik/): Otsi Riigikogu liiget nime järgi ja vaata, kuidas ta selle aasta lõpphääletustel hääletas. Kõrval on Riigikogu keskmine.
+- [Kui sageli hääletavad fraktsioonid ühtemoodi?](https://rebane.tech/eestiavaandmed/fraktsioonid/): Vaata, kui sageli hääletasid Riigikogu fraktsioonide enamused lõpphääletustel ühtemoodi ja millal läksid need lahku.
+- [Kui kaua saab eelnõust seadus?](https://rebane.tech/eestiavaandmed/eelnoutee/): Vaata, mitme päevaga saab eelnõust Riigikogus seadus, kui kaua kestab tee iga lugemiseni ja millised seadused võeti vastu kõige kiiremini.
+- [Kelle eelnõust saab seadus?](https://rebane.tech/eestiavaandmed/algatajad/): Vaata, mitmest valitsuse, komisjonide, fraktsioonide ja saadikute eelnõust on saanud seadus igas Riigikogu koosseisus alates 1999. aastast.
+- [Mida ministritelt küsitakse?](https://rebane.tech/eestiavaandmed/kysimused/): Vaata, mida Riigikogu saadikud ministritelt küsivad: mitu arupärimist ja kirjalikku küsimust on iga ministri töö ja teema kohta.
+- [Millest Riigikogus räägitakse?](https://rebane.tech/eestiavaandmed/koned/): Otsi sõna ja vaata, kui sageli seda Riigikogu saalis öeldakse. Võrdle kaht sõna kuude kaupa alates 2023. aasta aprillist.
+- [Kui kaua Riigikogu istub?](https://rebane.tech/eestiavaandmed/istungid/): Vaata, mis päeval ja mis kell Riigikogu istung käib, mitu tundi see kestab ja millal istuti läbi öö.
+- [Mitu saadikut on istungi alguses kohal?](https://rebane.tech/eestiavaandmed/kohalolek/): Vaata, mitu Riigikogu liiget 101-st on istungi alguses saalis: esmaspäeval, teisipäeval, kolmapäeval, neljapäeval ja infotunnis.
+- [Milline on Riigikogu olnud?](https://rebane.tech/eestiavaandmed/koosseisud/): Vaata rühmapildilt, milline on Riigikogu olnud alates 1992. aastast: mitu naist, mitu uut liiget ja kui vanad on saadikud igas koosseisus.
+- [Kuhu Riigikogu sõidab?](https://rebane.tech/eestiavaandmed/lahetused/): Vaata kaardilt, mis riikidesse Riigikogu liikmed lähetusse sõidavad, mitu lähetust kuskile on olnud ja mis kuudel sõidetakse.
 
 ## Muu
 

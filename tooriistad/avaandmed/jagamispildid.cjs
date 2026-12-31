@@ -157,11 +157,22 @@ const L = {
   osalus: ['Valimas käinud omavalitsuste kaupa', 'Turnout by municipality'],
   seadused: ['Kõik kehtivad seadused ühes riiulis', 'All the laws in force on one shelf'],
   rahvaalgatus: ['Rahvaalgatused läbi aastate', 'Citizens’ initiatives over the years'],
-  riigikogu: ['Seaduste lõpphääletused', 'Final votes on laws'],
+  riigikogu: ['Riigikogu avalikud lõpphääletused', 'Public final votes in the parliament'],
   vallaraha: ['Koolid, lasteaiad, teed ja kõik muu', 'Schools, nurseries, roads and everything else'],
   kyber: ['Juhtumid, mis midagi häirisid', 'Incidents that disrupted something'],
   eresidendid: ['Päritoluriigid maailmakaardil', 'Home countries on the world map'],
   internet: ['Mõõdetud kiirus kaardil', 'Measured speeds on the map'],
+  saadik: ['Selle aasta hääled lõpphääletustel', 'This year’s final votes, MP by MP'],
+  fraktsioonid: ['Riigikogu lõpphääletused', 'Final votes in the Riigikogu'],
+  xtee: ['X-tee päringud alates 2003. aastast', 'X-tee queries since 2003'],
+  lahetused: ['Saadikute lähetused alates 2023. aastast', 'MPs’ official trips since 2023'],
+  kohalolek: ['Riigikogu istungid alates 2023. aastast', 'Riigikogu sittings since 2023'],
+  istungid: ['Istungid päeva ja kellaaja järgi', 'Sittings by day and time'],
+  koned: ['Kahe sõna võrdlus kuude kaupa', 'Compare two words month by month'],
+  eelnoutee: ['Algatamisest vastuvõtmiseni, päev päeva kaupa', 'From first draft to final vote, day by day'],
+  algatajad: ['Riigikogu eelnõud alates 1999. aastast', 'Bills in the Riigikogu since 1999'],
+  kysimused: ['Saadikute arupärimised ja kirjalikud küsimused', 'MPs’ interpellations and written questions'],
+  koosseisud: ['Koosseisud alates 1992. aastast', 'Its members since 1992'],
 };
 /** Omavalitsuste kaart: kõrghariduse osakaal, sama värv mis lehel. */
 const rahvastik = kast => {
@@ -189,6 +200,8 @@ const V = {
   tahed: { lava: 1 }, triibud: { lava: 1 }, ookylm: { lava: 1 }, tuul: { lava: 1 }, jarved: { lava: 1 }, mets: { lava: 1 },
   pollud: { lava: 1 }, seened: { lava: 1 }, marjad: { lava: 1 }, kala: { lava: 1 }, piim: { lava: 1 }, omatoit: { lava: 1 }, muna: { lava: 1 }, mesilased: { lava: 1 }, talud: { lava: 1 }, kari: { lava: 1 }, murded: { lava: 1 }, eurovisioon: { lava: 1 }, trenn: { lava: 1 }, keeled: { lava: 1 }, riigieksam: { lava: 1 }, koolid: { lava: 1 }, laulupeod: { lava: 1 }, kino: { lava: 1 }, muuseumid: { lava: 1 }, raamatukogud: { lava: 1 },
   sinuvanused: { lava: 1 }, pulmad: { lava: 1 }, yksi: { lava: 1 }, kolimine: { lava: 1 }, kylarahvas: { lava: 1 }, emakeel: { lava: 1 }, usk: { lava: 1 }, synnikuu: { lava: 1 }, linnarahvas: { lava: 1 }, paevakava: { lava: 1 }, varjumiskoht: { lava: 1 }, kodutuli: { lava: 1 }, kulutuli: { lava: 1 }, valjakutsed: { lava: 1 }, vargus: { lava: 1 }, uppumine: { lava: 1 }, vabatahtlikud: { lava: 1 }, koduvaru: { lava: 1 }, pettus: { lava: 1 }, torm: { lava: 1 }, vool: { lava: 1 }, paikesepaneel: { lava: 1 }, tuulikud: { lava: 1 }, polevkivi: { lava: 1 }, prygi: { lava: 1 }, veekulu: { lava: 1 }, ohusaaste: { lava: 1 }, toasoe: { lava: 1 }, kaitseala: { lava: 1 }, ulepiiri: { lava: 1 }, eestisuurus: { lava: 1 }, otse: { lava: 1 }, kodanikud: { lava: 1 }, turistid: { lava: 1 }, kaubad: { lava: 1 }, euroopahinnad: { lava: 1 }, euroopapalk: { lava: 1 }, rahulolu: { lava: 1 }, esimene: { lava: 1 }, pikkus: { lava: 1 }, valimised: { lava: 1 }, ehaal: { lava: 1 }, osalus: { lava: 1 }, seadused: { lava: 1 }, rahvaalgatus: { lava: 1 }, riigikogu: { lava: 1 }, vallaraha: { lava: 1 }, kyber: { lava: 1 }, eresidendid: { lava: 1 }, internet: { lava: 1 },
+  saadik: { lava: 1 }, fraktsioonid: { lava: 660 }, xtee: { lava: 1 }, lahetused: { lava: 1 }, kohalolek: { lava: 660 }, istungid: { lava: 1 }, koned: { lava: 1 },
+  eelnoutee: { lava: 1 }, algatajad: { lava: 1 }, kysimused: { lava: 1 }, koosseisud: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {
@@ -210,7 +223,7 @@ async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' võ
   if (lava) { // peidetud paneel jätab joonisele sama vaba osa, mis pildil: jagamispildil parem pool, kastis kogu pind
     // verevaru muutub iga tund: pildil on kõik tilgad ühepalju täis
     await p.route(/andmed\/veri\.json/, async r => { const v = await r.fetch(), d = await v.json(); d.read = d.read.map(q => [q[0], 4, 0]); r.fulfill({ response: v, json: d }); });
-    for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart) { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : '590px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
+    for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart) { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
     await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
   }
   await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });

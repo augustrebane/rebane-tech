@@ -693,6 +693,19 @@ def riik():
     T.koik(VALJA)
 
 
+def toompea():
+    """Riigikogu lehed: saal (istungid, kohalolek, kõned, lähetused) ja parlament (eelnõud, küsimused, koosseisud). Hääletused on osas `riik`. Ühe viga ei peata teist."""
+    import parlament, saal
+    vead = []
+    for m in (saal, parlament):
+        try:
+            m.koik(VALJA)
+        except Exception as e:
+            vead.append(str(e))
+    if vead:
+        raise RuntimeError('; '.join(vead))
+
+
 def meretase():
     import loodusandmed as T
     T.meretase(VALJA)
@@ -730,7 +743,7 @@ def seisud(tulemus):
             R[nimi] = {**R.get(nimi, {}), 'viga': viga, 'proov': int(time.time())}
             continue
         R[nimi] = dict(aeg=int(time.time()), proov=int(time.time()))
-        fail = os.path.join(VALJA, {'vargus': 'vargused', 'hind': 'hinnad', 'tulevik': 'raie', 'tervishoid': 'emo', 'toimib': 'vaktsiin', 'raha': 'tarbijahind', 'liiklus': 'maanteed', 'loodus': 'jarved', 'pold': 'piim', 'talu': 'omatoit', 'kooliaeg': 'trenn', 'kultuur': 'muuseumid', 'rahvas': 'sinuvanused', 'turva': 'kodutuli', 'energia': 'vool', 'maailm': 'turistid', 'riik': 'riigikogu'}.get(nimi, nimi) + '.json')
+        fail = os.path.join(VALJA, {'vargus': 'vargused', 'hind': 'hinnad', 'tulevik': 'raie', 'tervishoid': 'emo', 'toimib': 'vaktsiin', 'raha': 'tarbijahind', 'liiklus': 'maanteed', 'loodus': 'jarved', 'pold': 'piim', 'talu': 'omatoit', 'kooliaeg': 'trenn', 'kultuur': 'muuseumid', 'rahvas': 'sinuvanused', 'turva': 'kodutuli', 'energia': 'vool', 'maailm': 'turistid', 'riik': 'riigikogu', 'toompea': 'kohalolek'}.get(nimi, nimi) + '.json')
         kuni = os.path.exists(fail) and re.search(r'"kuni": ?"([^"T]{4,10})["T]', open(fail, encoding='utf-8').read(400))
         if kuni:
             R[nimi]['kuni'] = kuni[1]
@@ -788,7 +801,7 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid, toimib, raha, liiklus, loodus, pold, talu, kooliaeg, kultuur, rahvas, turva, energia, maailm, riik], [hanked, elekter, meretase, suplus, rannailm, aike, veri, gripp, ohk, tolm]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid, toimib, raha, liiklus, loodus, pold, talu, kooliaeg, kultuur, rahvas, turva, energia, maailm, riik, toompea], [hanked, elekter, meretase, suplus, rannailm, aike, veri, gripp, ohk, tolm]
     tund = [rannailm, veri, ohk]
     vead, tulemus = 0, {}
     osad = kaes(tund, paev, nadal) if mis == 'aeg' else {'tund': tund, 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]

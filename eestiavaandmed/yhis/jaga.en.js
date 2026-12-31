@@ -38,7 +38,7 @@
     const koht = h && h[0].split(',')[0].trim(); return koht && koht.length > 2 && r[0].includes(koht) ? null : r; // aadress ei tohi pildile jõuda
   }
   /** Link ilma kohata. Kuupäev (satelliidipilt, äikesepäev) jääb alles, sest see ei ütle inimese kohta midagi. */
-  const link = (kohaga, koik) => { const o = kohaga && oma(); if (NIMI.contains('palgakodu') && !koik) return LEHT + location.hash; /* leius on valla nimi nagunii sees */ if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
+  const link = (kohaga, koik) => { const o = kohaga && oma(); if (['palgakodu', 'riigikogu', 'saadik', 'fraktsioonid'].some(k => NIMI.contains(k)) && !koik) return LEHT + location.hash; /* leius on valla, saadiku või hääletuse nimi nagunii sees */ if (o && (koik || AVALEHT)) return `${koik ? KOIK : LEHT}#${encodeURIComponent(o.slice(0, 3).join('|'))}`; if (koik) return KOIK; if (kohaga) return LEHT + location.hash; const p = rada().find((x, i) => i > 2 && /^\d{4}-\d\d-\d\d$/.test(x)); return p && ['kosmos', 'aike'].some(k => NIMI.contains(k)) ? `${LEHT}#${encodeURIComponent('|||' + p)}` : LEHT; };
   const pilt = s => new Promise((ok, ei) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ei; i.src = YHIS + s; });
   /** Pilt 1080 × 1350: öötaevas, leid suurelt, mets ja rebane, all küsimus lugejale. */
   async function joonista(tekst, koik) {

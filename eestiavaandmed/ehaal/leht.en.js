@@ -1,7 +1,7 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Kui paljud hääletavad internetis: sada hääletajat valimiskasti ja arvuti vahel ning sada e-hääletajat vanuse järgi. Fail ehaal.json (tooriistad/avaandmed/riik.py): [liik, aasta, e-hääletajaid, hääletajaid, valijaid, [e-hääletajaid vanuserühmas]]
 let R, i, vaade = 'osa', L, riba, SAJAST;      // i: valimiste järjekorranumber; SAJAST: vanuserühmad iga valimise kohta sajast
-const VALIMINE = { KOV: ['local elections', 'Local elections', 'local'], RK: ['parliamentary (Riigikogu) elections', 'Parliamentary (Riigikogu) elections', 'Riigikogu'], EP: ['European Parliament elections', 'European Parliament elections', 'European Parliament'] };
+const VALIMINE = { KOV: ['local elections', 'Local elections', 'local'], RK: ['parliamentary (Riigikogu) elections', 'Parliamentary (Riigikogu) elections', 'Parliament'], EP: ['European Parliament elections', 'European Parliament elections', 'European Parliament'] };
 const VANUS = ['16–17', '18–24', '25–34', '35–44', '45–54', '55–64', '65–74', '75+'], VARV = ['#8ea3e6', '#7f9bf0', '#7fb6f2', '#ffb27c', '#f7a27c', '#e8909a', '#c98fc4', '#a99be6'], osa = q => q[2] / q[3] * 100, protsent = q => nf(osa(q).toFixed(1), 1) + '%';
 const sajast = (j, a, b) => SAJAST[j].slice(a, b).reduce((s, v) => s + v, 0), vanus = j => VANUS[j].replace('–', '–\u2060') + '\u2011', valimised = q => `${VALIMINE[q[0]][2]} ${q[1]}`, kasvav = () => [...R].sort((a, b) => osa(a) - osa(b));
 function naita() {
