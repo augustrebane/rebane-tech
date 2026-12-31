@@ -7,7 +7,7 @@ const SAI = ['Became law', 'Rejected', 'Withdrawn', 'Lapsed', 'Merged', 'In prog
 const sajast = V => { const n = summa(V) - V[5]; return n ? Math.round(V[0] / n * 100) : 0; }, y = q => q[1].slice(0, 4);
 /** Pealkiri ja alapealkiri koosseisu `v` kohta. */
 function tekstid(v) {
-  const q = R[v], V = kokku(q, kes), n = summa(V), nuud = () => v === R.length - 1; return [`${nf(V[0])} of ${nf(n)} bills ${kes === '' ? `in the ${ROOMA[q[0]]} Parliament` : `from ${KELLE[kes]}`} ${nuud() ? 'have become law' : 'became law'}`, `${ROOMA[q[0]]} Riigikogu, ${nuud() ? `since ${y(q)}` : `${y(q)}–${y(R[v + 1])}`}. Each drop is one bill.`];
+  const q = R[v], V = kokku(q, kes), n = summa(V), nuud = () => v === R.length - 1; return [`${nf(V[0])} of ${nf(n)} bills ${kes === '' ? `in the ${ROOMA[q[0]]}\u00a0Riigikogu` : `from ${KELLE[kes]}`} ${nuud() ? 'have become law' : 'became law'}`, `${ROOMA[q[0]]} Riigikogu, ${nuud() ? `since ${y(q)}` : `${y(q)}–${y(R[v + 1])}`}. Each drop is one bill.`];
 }
 function naita() {
   const q = R[i], V = kokku(q, kes); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(i);
@@ -46,6 +46,6 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading bills …</p>'; let a; try { a = await andmed('algatajad'); } catch (e) { return viga($('info'), e); }
   R = a.read; i = R.length - 1; MX = Math.max(...R.map(q => summa(q[2].map(summa)))); L = lava(joonista, { klops: (x, yy) => { const { U, osad } = joad(R[i], MOB()), O = U.map((u, k) => [Math.max(0, u - x, x - u - osad[k]), k]).sort((a, b) => a[0] - b[0])[0]; const r = vaba(); if (yy < r.y + r.h * .55 && O[0] < 30) { kes = +kes === O[1] && kes !== '' ? '' : O[1]; moodu(); naita(); } } });
-  riba = ajariba({ min: 0, max: i, v: i, nimi: 'Riigikogu', tekst: v => `${y(R[v])}, ${ROOMA[R[v][0]]} Parliament`, margid: R.map((q, j) => [j, y(q)]), mangi: 1, muutus: v => { i = v; naita(); } });
+  riba = ajariba({ min: 0, max: i, v: i, nimi: 'Riigikogu', tekst: v => `${y(R[v])}, ${ROOMA[R[v][0]]}\u00a0Riigikogu`, margid: R.map((q, j) => [j, y(q)]), mangi: 1, muutus: v => { i = v; naita(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; const v = b.dataset.v ?? b.dataset.k; kes = v === '' ? '' : b.dataset.k !== undefined && +v === kes ? '' : +v; moodu(); naita(); }; naita(); moodu = pysikorgus(() => R.map((_, v) => tekstid(v)));
 })();
