@@ -1,7 +1,8 @@
 // Riigikogu lõpphääletuste lehtede (riigikogu, saadik, fraktsioonid) ühine osa: andmed, kuupäevad ja istekohad poolkaares. Vajab alus.js, lava.js, kujud.js ja riik.js.
 // Fail riigikogu.json (tooriistad/avaandmed/riik.py): read = [kuupäev, eelnõu nimi, nimi inglise keeles, [poolt, vastu, erapooletu, kohal, puudus], tulemuse põhjus 1–4]; fraktsioonid = [ametlik nimi, nimi lehel, ametlik nimi inglise keeles]; saadikud = [nimi, [[mitmendast hääletusest alates, fraktsiooni number]], häälte rida 0–4 samas järjekorras, tühik = ei olnud siis saadik]
 // Saadiku hääl on avalik teave. Näitame seda erapooletult: edetabelit ei ole, fraktsioonid on alati suuruse järgi ja erakondade värve ei kasuta.
-const KOHTI = 101, INGLISE = document.documentElement.lang === 'en', HAALEVARV = ['#7fe0b8', '#ff8a66', '#c9a4ff', '#7486d6', '#39437f'], HAALEKIRI = [...HAALEVARV.slice(0, 3), '#a9b8f0', '#c3cdea'];
+var INGLISE = document.documentElement.lang === 'en';
+const KOHTI = 101, HAALEVARV = ['#7fe0b8', '#ff8a66', '#c9a4ff', '#7486d6', '#39437f'], HAALEKIRI = [...HAALEVARV.slice(0, 3), '#a9b8f0', '#c3cdea'];
 const KUUNIMI = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'], kuunimi = (k, lopp = '') => INGLISE ? new Date(Date.UTC(2026, k, 1)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }) : lopp ? KUUNIMI[k].replace(/i?$/, 'i').replace(/beri$/, 'bri') + lopp : KUUNIMI[k];
 /** „17. detsember“; lõpp „l“, „st“ või „ni“ annab „17. detsembril“, „detsembrist“, „detsembrini“. */
 const paev = (d, lopp) => `${+d.slice(8)}${INGLISE ? '' : '.'}\u00a0${kuunimi(+d.slice(5, 7) - 1, lopp)}`;
@@ -24,6 +25,10 @@ const fraktsioonis = (s, i) => { let f = s.fr[0][1]; for (const [a, b] of s.fr) 
 const fraktsiooniArv = (i, f) => { const A = HA.arv[i] ??= HA.S.reduce((A, s) => { const z = haal(s, i); if (z >= 0) (A[fraktsioonis(s, i)] ??= [0, 0, 0, 0, 0])[z]++; return A; }, {}); return A[f] || [0, 0, 0, 0, 0]; };
 /** Fraktsiooni enamus: hääl, mille andis üle poole hääletanud liikmetest. Kui hääletas alla kolme liikme või üle poole ei ole, siis -1. */
 const enamus = (i, f) => { const a = fraktsiooniArv(i, f), n = haali(a); return n < 3 ? -1 : [0, 1, 2].findIndex(k => a[k] * 2 > n); };
+/** Hääletused, mille ajal ta oli Riigikogu liige. */
+const omad = s => HA.R.map((_, i) => i).filter(i => haal(s, i) >= 0), viimati = s => fraktsioonis(s, s.v.trimEnd().length - 1), fraktsioon = i => HA.F.find(f => f.i === i);
+/** Mitu korda andis ta sama hääle mis fraktsiooni enamus: [sama, võrreldud]. */
+const sama = s => omad(s).reduce((q, i) => { const z = haal(s, i), f = fraktsioonis(s, i), e = z > 2 || fraktsioon(f).muud ? -1 : enamus(i, f); return e < 0 ? q : [q[0] + (e === z), q[1] + 1]; }, [0, 0]);
 /** Hääletuse koht aadressis: kuupäev ja mitmes hääletus sel päeval. */
 const haaletuseTunnus = i => `${HA.R[i][0]}|${i - HA.R.findIndex(q => q[0] === HA.R[i][0]) + 1}`, haaletusTunnusest = t => { const m = t.match(/^(\d{4}-\d\d-\d\d)(?:\|(\d+))?$/), i = m ? HA.R.findIndex(q => q[0] === m[1]) + (+m[2] || 1) - 1 : -1; return m && HA.R[i]?.[0] === m[1] ? i : -1; };
 const leheLink = (leht, t) => `../${leht}/${INGLISE ? 'en.html' : ''}#${encodeURIComponent(t)}`, haaletuseLink = i => leheLink('riigikogu', haaletuseTunnus(i)), saadikuLink = s => leheLink('saadik', s.n);

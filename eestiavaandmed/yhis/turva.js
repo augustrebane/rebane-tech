@@ -1,4 +1,4 @@
-// Teema „Abi ja turvalisus“ ühised joonistusvõtted: lihtsad kujud, leek ja tume silt nime ning arvuga. Vajab lava.js abisid
+// Teema „Turvalisus“ ühised joonistusvõtted: lihtsad kujud, leek ja tume silt nime ning arvuga. Vajab lava.js abisid
 const ketas = (x, y, r, v) => { c.fillStyle = v; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 7); c.fill(); }, ovaal = (x, y, a, b, n, v) => { c.fillStyle = v; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), n, 0, 7); c.fill(); },
   kuju = (v, f) => { c.fillStyle = v; c.beginPath(); f(); c.fill(); }, triip = (v, l, f) => { c.strokeStyle = v; c.lineWidth = l; c.lineCap = c.lineJoin = 'round'; c.beginPath(); f(); c.stroke(); }, nelik = (x, y, w, h, v) => { c.fillStyle = v; c.fillRect(x, y, w, h); };
 const summa = L => L.reduce((a, b) => a + b, 0), suurt = t => t[0].toUpperCase() + t.slice(1);

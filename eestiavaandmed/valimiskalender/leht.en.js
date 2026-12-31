@@ -4,18 +4,6 @@ const PAEV = 864e5, P0 = Date.UTC(2027, 0, 1), VIIMANE = 89, VALIMISPAEV = 65, E
 const KUUD = ['January', 'February', 'March'], KUUL = ['January', 'February', 'March'], NADALAPAEV = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** Päeva number algab nullist: 0 on 1. jaanuar. */
 const jaga = d => { const q = new Date(P0 + d * PAEV); return [q.getUTCDate(), q.getUTCMonth()]; }, nr = p => INGLISE ? p : `${p}.`, kuup = (d, K = KUUD) => `${nr(jaga(d)[0])}\u00a0${K[jaga(d)[1]]}`, nadalapaev = d => NADALAPAEV[new Date(P0 + d * PAEV).getUTCDay()];
-/** Tähtsad päevad: algus, lõpp, nimi, selgitus, kas siis saab hääletada. */
-const SUNDMUS = [
-  [5, 5, 'Polling stations are set', 'By this day, municipalities decide where people can vote.', 0],
-  [20, 20, 'Deadline for submitting candidates', 'Candidates can be submitted until 18:00.', 0],
-  [25, 25, 'Candidates are known', 'The National Electoral Committee registers the candidates by this day.', 0],
-  [35, 35, 'List of voters', 'Your district depends on your address in the population register on this day. Later moves are not taken into account.', 0],
-  [50, 55, 'Voting abroad', 'You can vote at Estonian embassies and consulates on at least two days.', 1],
-  [59, 64, 'Online voting', 'You can vote online from 9:00 on 1 March until 20:00 on 6 March, at night too.', 1],
-  [59, 62, 'Advance voting', 'At least one polling station is open in every municipality. People who live elsewhere in Estonia can vote there too.', 1],
-  [63, 64, 'All polling stations are open', 'Advance voting now takes place at all polling stations. You can also vote at home.', 1],
-  [65, 65, 'Election day', 'Polling stations are open 9:00–20:00. You can vote on paper only in your own district. Counting starts at 20:00.', 1],
-  [66, 66, 'Votes are recounted', 'Municipalities and the State Electoral Office count the votes a second time.', 0]];
 const vahemik = ([a, b]) => a === b ? kuup(a) : jaga(a)[1] === jaga(b)[1] ? `${nr(jaga(a)[0])}–${kuup(b)}` : `${kuup(a)} – ${kuup(b)}`, vaike = t => t[0].toLowerCase() + t.slice(1), kaib = d => SUNDMUS.filter(q => d >= q[0] && d <= q[1]);
 let d, L, riba; const REBANE = new Image; REBANE.src = '/favicon.svg';
 /** Pealkiri ja alapealkiri päeva `x` kohta. */
@@ -24,9 +12,9 @@ function tekstid(x) {
 }
 function naita() {
   const on = kaib(d), jargmine = SUNDMUS.find(q => q[0] > d), ei = 'not possible'; [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(d);
-  const internetis = d === 59 ? 'from 9:00' : d === 64 ? 'until 20:00' : d > 59 && d < 64 ? 'all day and night' : ei, jaoskonnas = d === 65 ? '9:00–20:00' : d > 62 && d < 65 ? '12:00–20:00' : d > 58 && d < 63 ? 'some, 12:00–20:00' : ei;
+  const [internetis, jaoskonnas, kodus] = haaletusajad(d, ei);
   sisuks(`<h2>${on.map((q, i) => i ? vaike(q[2]) : q[2]).join(' and ') || 'There is no deadline on this day'}</h2><p>${on.length ? on.map(q => q[3]).join(' ') : jargmine ? `The next key date is ${kuup(jargmine[0])}: ${vaike(jargmine[2])}.` : 'The election is over.'}</p>
-    ${on.some(q => q[4]) ? `<h2>How can you vote on ${kuup(d)}?</h2>${faktid([['Online', internetis], ['At a polling station', jaoskonnas], ['At home, if you have asked your municipality for this', d > 62 ? '9:00–20:00' : ei], ['Abroad, at an embassy', d < 56 ? 'on embassy voting days' : ei]])}` : d < VALIMISPAEV ? `<h2>When can you vote?</h2>${faktid([['Abroad, at an embassy', vahemik([50, 55])], ['Online', vahemik([59, 64])], ['At a polling station', vahemik([59, 65])], ['At home, if you have asked for this', vahemik([63, 65])]])}` : ''}
+    ${on.some(q => q[4]) ? `<h2>How can you vote on ${kuup(d)}?</h2>${faktid([['Online', internetis], ['At a polling station', jaoskonnas], ['At home, if you have asked your municipality for this', kodus], ['Abroad, at an embassy', d < 56 ? 'on embassy voting days' : ei]])}` : d < VALIMISPAEV ? `<h2>When can you vote?</h2>${faktid([['Abroad, at an embassy', vahemik([50, 55])], ['Online', vahemik([59, 64])], ['At a polling station', vahemik([59, 65])], ['At home, if you have asked for this', vahemik([63, 65])]])}` : ''}
     <h2>All key dates</h2>${nupuread(SUNDMUS.map((q, i) => [i, q[2], vahemik(q), q[4] ? '#ff9a5c' : '#b9c8f5']), 'i', i => on.includes(SUNDMUS[i]))}<p class="mut varvid"><span><em style="--c:#ff9a5c"></em>voting possible</span><span><em style="--c:#b9c8f5"></em>other deadline</span></p>`);
   L?.nimi(`Three hills: January, February and March 2027. The fox stands on the path at ${kuup(d)}. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

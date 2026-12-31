@@ -1,4 +1,4 @@
-"""Abi ja turvalisuse lehtede andmed. uuenda.py kutsub kord nädalas funktsiooni `koik`; iga lehe kohta on oma funktsioon.
+"""Turvalisuse lehtede andmed. uuenda.py kutsub kord nädalas funktsiooni `koik`; iga lehe kohta on oma funktsioon.
 
 Allikad: Päästeameti statistika (opendata.smit.ee/paa, CC BY-NC-ND 4.0), Politsei- ja Piirivalveameti avaandmed (opendata.smit.ee/ppa, CC BY-SA 3.0), Keskkonnaagentuuri päevaandmed (keskkonnaandmed.envir.ee) ja Statistikaameti rahvaarv.
 Pettuste kahju on uuringust käsitsi kirja pandud ega uuene ise.

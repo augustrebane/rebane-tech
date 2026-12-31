@@ -19,6 +19,7 @@ const Otse = (() => {
   const loeb = k => Date.now() >= JAOSKOND && kaib() && !!varske() && (k === 'haaled' ? !!(D.loetud && (D.loetud[0] || D.loetud[2])) : !!D.osalus && !(Date.parse(D.osalus[0]) < JAOSKOND)), mark = k => `<em class="otsemark" data-otse="${k}"${loeb(k) ? '' : ' hidden'}><s></s>Live</em>`;
   /** Lehe seis: { liik: ootab või uus, tekst }. */
   const seis = k => {
+    if (k === 'valimisekraan') k = 'valimisohtu';
     const r = D?.read.find(q => q[0] === (FAIL[k] || k));
     if (k === 'valimiskalender') return { liik: 'uus', tekst: 'Updates every day' };
     if (k === 'valimisohtu') return r ? { liik: 'uus', tekst: `Updated ${millal(r[1])}` } : { liik: 'ootab', tekst: Date.now() < ALGUS ? 'Updates from 1 March' : kaib() && varske() ? 'First figures coming soon' : 'Waiting for new figures' };

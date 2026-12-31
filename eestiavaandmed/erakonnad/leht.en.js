@@ -1,6 +1,6 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Kõik registris olevad erakonnad täheparvedena: üks täht on kindel arv liikmeid, hääli, kohti või eurosid. Valitud erakonna kohta on kõik arvud koos.
-// Fail erakonnad.json (tooriistad/avaandmed/erakonnad.py), erakonnad tähestiku järjekorras. Neutraalne: erakonna värve ega märke ei ole, järjekord on alati sama.
+// Fail erakonnad.json (tooriistad/avaandmed/erakonnad.py), erakonnad tähestiku järjekorras. Neutraalne: erakonna värve ega märke ei ole, järjekord on alati sama, ainult külastaja enda lemmikud on ees.
 let D, R, L, vaade = 'l', kes = -1, PAIK = [], moodud = ''; const nait = {};
 const summa = V => V.reduce((a, b) => a + b, 0), KUUL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** 2027. aasta hääled, kui neid on loetud, muidu 2023. aasta omad: [hääli, %, kohti]. */
@@ -25,14 +25,14 @@ function tekstid() {
 /** Kõik erakonnad: read ja kokkuvõte. */
 function koik() {
   const [nimi, , , f, t] = VAATED[vaade], V = R[0].a.map((_, i) => summa(R.map(q => q.a[i]))), J = R[0].j.map((_, i) => summa(R.map(q => q.j[i]))), n = summa(R.map(q => q.l[0])), S = i => summa(R.map(q => q.l[i]));
-  return `<h2>${{ l: 'Members', h: `Votes${uued() ? Otse.mark('haaled') : ''} <small>In the ${aasta()} election</small>`, k: 'Seats <small>In parliamentary groups now</small>', r: `Income <small>In ${R.find(q => q.raha).raha[0]}</small>` }[vaade]}</h2>${nupuread(R.map((q, i) => [i, esc(q.n), f(q) ? t(f(q)) : '–']), 'i', () => false)}<p class="mut">Tap a party to see its member numbers, votes, seats and money.</p>
+  return `<h2>${{ l: 'Members', h: `Votes${uued() ? Otse.mark('haaled') : ''} <small>In the ${aasta()} election</small>`, k: 'Seats <small>In parliamentary groups now</small>', r: `Income <small>In ${R.find(q => q.raha).raha[0]}</small>` }[vaade]}</h2>${nupuread(R.map((q, i) => [i, esc(q.n), f(q) ? t(f(q)) : '–']), 'i', () => false)}<p class="mut">Tap a party to see its member numbers, votes, seats and money. Tap the star to move a party to the top.</p>
     <h2>All parties together</h2>${faktid([[`Joined in ${D.kuni.slice(0, 4)}`, nf(S(2))], ['Joined in the last 30 days', nf(S(3))], ['Average age of a member', `${k1(summa(R.map(q => q.l[0] * q.l[1])) / n)} years`], ['Members per 1,000 residents', nf(Math.round(n / D.rahvast * 1000))], ['Seats won on municipal councils in 2025', nf(summa(R.map(q => q.kov?.[2] || 0)))]])}
     <h2>How old are the members?</h2>${ryhmad(V, VANUSED)}<h2>When did they join?</h2>${ryhmad(J, LIITUMINE)}`;
 }
 /** Üks erakond: kõik arvud. */
 function yks(q) {
   const [n, vanus, sel, kuu] = q.l, h = D.haaled?.[1][q.k], [rk, ep, kov, r] = [q.rk, q.ep, q.kov, q.raha], y = D.kuni.slice(0, 4), puudu = p => q.r > p ? 'the party did not exist yet' : 'no list of its own', puudub = !q.kand && !h && R.some(e => e.kand);
-  return `<h2>Members</h2>${faktid([['Members', nf(n)], [`Joined in ${y}`, nf(sel)], ['Joined in the last 30 days', nf(kuu)], ['Average age', `${kymnendik(vanus)} years`]])}
+  return `<h2>Members</h2>${faktid([['Members', nf(n)], [`Joined in ${y}`, nf(sel)], ['Joined in the last 30 days', nf(kuu)], ['Average age', `${kymnendik(vanus)} years`]])}${vordleNupp(`erakond=${q.k}`, 'Compare with another party')}
     <h2>Elections 2027</h2>${faktid([['Candidates', q.kand ? nf(q.kand) : puudub ? 'no list of its own' : 'known at the end of January'], [`Votes${Otse.mark('haaled')}`, h ? `${nf(h[0])} (${sada(h[1])})` : puudub ? '–' : Date.now() >= Otse.KINNI ? 'first figures coming soon' : 'counted on the evening of 7 March'], ...(h && R.some(e => D.haaled[1][e.k]?.[2]) ? [['Seats', nf(h[2])]] : [])])}
     <h2>Parliament</h2>${faktid([['Seats in its parliamentary group now', q.f ? nf(q.f) : '–'], ...(rk ? [['Seats won in 2023', nf(rk[2])], ['Votes in 2023', `${nf(rk[0])} (${sada(rk[1])})`], ['Of these, cast online', `${nf(Math.round(rk[3] / rk[0] * 100))}%`], ['Strongest support in 2023', `${esc(rk[4])}, ${sada(rk[5])} of local votes`]] : [['Votes in 2023', puudu('2023-03-05')]])])}
     <h2>Other elections</h2>${faktid([['Local elections 2025', kov ? `${nf(kov[0])} votes (${sada(kov[1])})` : 'no list of its own'], ...(kov ? [['Seats on councils', nf(kov[2])], ['Municipalities with its own list', `${kov[3]} of ${D.vallad}`]] : []), ['European Parliament 2024', ep ? `${nf(ep[0])} votes (${sada(ep[1])})` : puudu('2024-06-09')], ...(ep?.[2] ? [['Seats in the European Parliament', nf(ep[2])]] : [])])}
@@ -42,7 +42,7 @@ function yks(q) {
 }
 function naita() {
   [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(); document.body.dataset.valitud = kes < 0 ? '' : '1';
-  sisuks(`${kes < 0 ? '' : tagasiNool('All parties')}${valik('v', Object.entries(VAATED).map(([k, q]) => [k, q[0]]), vaade, 'What the stars show', true)}<label class="ametivalik">Party<select id="erakond"><option value="-1">All parties</option>${R.map((q, i) => `<option value="${i}"${i === kes ? ' selected' : ''}>${esc(q.n)}</option>`).join('')}</select></label>${kes < 0 ? koik() : yks(R[kes])}`);
+  sisuks(`${kes < 0 ? '' : tagasiNool('All parties')}${valik('v', Object.entries(VAATED).map(([k, q]) => [k, q[0]]), vaade, 'What the stars show', true)}<div class="tahereas"><label class="ametivalik">Party<select id="erakond"><option value="-1">All parties</option>${R.map((q, i) => `<option value="${i}"${i === kes ? ' selected' : ''}>${Lemmikud.on(q.n) ? '★ ' : ''}${esc(q.n)}</option>`).join('')}</select></label>${kes < 0 ? '' : Lemmikud.nupp(R[kes].n)}</div>${kes < 0 ? koik() : yks(R[kes])}`); Lemmikud.tahed($('info').querySelectorAll('[data-i]'), b => R[+b.dataset.i].n);
   const t = VAATED[vaade][4]; L?.nimi(`${VAATED[vaade][2]}. ${R.map(q => `${q.n}: ${arv(q) ? t(arv(q)) : 'none'}`).join(', ')}.`); L?.uuesti();
 }
 /** Valik jääb ainult sellele lehele: aadressi ega brauseri mällu erakonda ei kirjuta. */
@@ -80,10 +80,10 @@ function joonista(t) {
 const mis = (x, y) => PAIK.findIndex(q => Math.abs(x - q[0]) < q[2] / 2 && y > q[4] && y < q[4] + q[3]);
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; const lae = () => andmed('erakonnad'); try { D = await lae(); } catch (e) { return viga($('info'), e); }
-  R = D.read;
+  const reasta = () => { const q = R?.[kes]?.k; R = Lemmikud.ette(D.read, e => e.n); kes = q ? R.findIndex(e => e.k === q) : -1; kava.voti = ''; }; reasta(); Lemmikud.kuula(() => { reasta(); naita(); });
   L = lava(joonista, { klops: (x, y) => { const i = mis(x, y); if (i >= 0) vali(i === kes ? -1 : i); } }); L.C.addEventListener('pointermove', e => L.osutab(mis(e.clientX, e.clientY) >= 0));
   $('info').onclick = e => { const b = e.target.closest('[data-v], [data-i], .tagasi'); if (!b) return; if (!b.dataset.v) return vali(+(b.dataset.i ?? -1)); vaade = b.dataset.v; naita(); };
   // Valimisõhtul küsib leht uusi hääli iga kolme minuti järel
-  const uuenda = async () => { if (document.hidden || Date.now() < Otse.JAOSKOND || Date.now() > Otse.LOPP) return; delete malu.erakonnad; try { const N = await lae(); if (JSON.stringify(N.haaled) === JSON.stringify(D.haaled)) return; D = N; R = D.read; naita(); } catch { /* jääb eelmine seis */ } }; setInterval(uuenda, 18e4); document.addEventListener('visibilitychange', uuenda);
+  const uuenda = async () => { if (document.hidden || Date.now() < Otse.JAOSKOND || Date.now() > Otse.LOPP) return; delete malu.erakonnad; try { const N = await lae(); if (JSON.stringify(N.haaled) === JSON.stringify(D.haaled)) return; D = N; reasta(); naita(); } catch { /* jääb eelmine seis */ } }; setInterval(uuenda, 18e4); document.addEventListener('visibilitychange', uuenda);
   $('info').addEventListener('change', e => { if (e.target.id === 'erakond') vali(+e.target.value); }); naita();
 })();

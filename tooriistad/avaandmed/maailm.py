@@ -243,6 +243,33 @@ def esimene(kaust):
     kirjuta(kaust, 'esimene', dict(kuni=max(r[1] for r in read), read=read), 8)
 
 
+# --- Riigid kõrvuti ---
+RIIKE = [*EL27, 'NO', 'IS', 'CH']; RIIGIARVUD = [('rahvas', 'demo_pjan', dict(sex='T', age='TOTAL', unit='NR'), 0), ('pind', 'reg_area3', dict(landuse='TOTAL'), 0), ('eluiga', 'demo_mlexpec', dict(sex='T', age='Y_LT1'), 1), ('vanus', 'demo_pjanind', dict(indic_de='MEDAGEPOP'), 1),
+    ('lapsi', 'demo_find', dict(indic_de='TOTFERRT'), 2), ('palk', 'earn_nt_net', dict(estruct='NET', currency='EUR', ecase='P1_NCH_AW100'), 0), ('hinnad', 'prc_ppp_ind_1', dict(indic_ppp='PLI_EU27_2020', ppp_cat18='E011'), 0), ('tootus', 'une_rt_a', dict(sex='T', age='Y15-74', unit='PC_ACT'), 1),
+    ('haridus', 'edat_lfse_03', dict(sex='T', age='Y25-64', isced11='ED5-8'), 1), ('kodu', 'ilc_lvho02', dict(rskpovth='TOTAL', hhcomp='TOTAL', tenure='OWN'), 1), ('autod', 'road_eqs_carhab', {}, 0), ('taastuv', 'nrg_ind_ren', dict(nrg_bal='REN'), 1)]
+
+
+def riigid(kaust):
+    """Võrdluse lehe riigid: Euroopa Liit, Norra, Island ja Šveits. Iga näitaja kohta on viimane aasta, mille arv on olemas vähemalt 28 riigil; `mis`: [näitaja, aasta], rida: [riik, [arvud samas järjekorras]], puuduv arv on null. `margid`: {näitaja: {riik: p esialgne, e hinnanguline, d teistsugune arvestus}}.
+    palk: üksiku lasteta inimese keskmine palk pärast makse, eurot kuus (Eurostatis aastas), viimane aasta, mis on olemas Euroopa Liidu riikidel; palkvana: viimane aasta, kus on ka Norra, Island ja Šveits; hinnad: majapidamiste ostude hinnatase, Euroopa Liidu keskmine on 100."""
+    mis, A, margid = [], {k: [] for k in RIIKE}, {}
+    for n, nimi, q, koma in RIIGIARVUD:
+        D, M = {}, {}
+        for r, v, m in eurostat(nimi, sinceTimePeriod=TANA.year - 5, marge=True, **q):
+            if r['geo'] not in A: continue
+            D.setdefault(r['time'], {})[r['geo']] = v / 12 if n == 'palk' else v
+            if m := next((b for a, b in (('p', 'p'), ('e', 'e'), ('i', 'e'), ('d', 'd')) if a in m), ''): M.setdefault(r['time'], {})[r['geo']] = m
+        for t, vaja in ((n, 28),) if n != 'palk' else ((n, 26), ('palkvana', 30)):
+            y = max((y for y, d in D.items() if len(d) >= vaja and 'EE' in d), default=None)
+            if not y or any(v <= 0 for v in D[y].values()): raise RuntimeError(f'riigid: {t} on puudulik')
+            mis.append([t, int(y)])
+            if y in M: margid[t] = dict(sorted(M[y].items()))
+            for k in RIIKE: A[k].append(round(D[y][k], koma) if k in D[y] else None)
+    e = dict(zip([m[0] for m in mis], A['EE']))
+    if not (1.2e6 < e['rahvas'] < 1.5e6 and 45000 < e['pind'] < 45700 and 1000 < e['palk'] < 4000 and 74 < e['eluiga'] < 85): raise RuntimeError(f'riigid: Eesti arvud on imelikud: {e}')
+    kirjuta(kaust, 'riigid', dict(kuni=str(max(y for n, y in mis if n not in ('pind',))), mis=mis, margid=margid, read=[[k, V] for k, V in sorted(A.items())]), 30)
+
+
 # --- Inimeste pikkus ---
 NCD = 'https://ncdrisc.org/downloads/'; PIKAD = {'EST': 'EE', 'LVA': 'LV', 'FIN': 'FI', 'SWE': 'SE', 'USA': 'US', 'JPN': 'JP', 'KOR': 'KR', 'IND': 'IN'}
 
@@ -266,7 +293,7 @@ def pikkus(kaust):
 def koik(kaust):
     """Kõik lehed, mis ise uuenevad; ühe allika viga ei peata teisi."""
     vead = []
-    for f in (turistid, kaubad, euroopahinnad, euroopapalk, rahulolu, esimene):
+    for f in (turistid, kaubad, euroopahinnad, euroopapalk, rahulolu, esimene, riigid):
         try:
             f(kaust)
         except Exception as e:

@@ -1,7 +1,7 @@
 """Teema „Riigikogu“: eelnõude teekond ja algatajad 1999. aastast, küsimused ministritele ning koosseisud 1992. aastast. Allikas: Riigikogu avaandmed (api.riigikogu.ee).
 
 Üksikute saadikute nimesid ega vanust failidesse ei pane, ainult koondarvud."""
-import datetime, functools, re, statistics
+import datetime, functools, os, re, statistics
 
 from raha import vana
 from rkapi import rk
@@ -42,12 +42,12 @@ TULEMUS = {'VASTU_VOETUD': 0, 'TAGASI_LYKATUD': 1, 'TAGASI_VOETUD': 2, 'TAGASI_V
 
 
 def ryhm(algatajad):
-    """Kes algatas: valitsus, komisjon, fraktsioon (ka koos saadikutega), saadikud või keegi muu."""
+    """Kes algatas: valitsus, komisjon, fraktsioon (ka koos saadikutega), saadikud või muu (president või on algataja kirjas puudu). Osa IX ja X koosseisu saadikuid on kirjas liigiga „user“."""
     N = [a['name'] for a in algatajad]
     if any(re.match(r'(Vabariigi )?Valitsus', n) for n in N): return VALITSUS
     if any('komisjon' in n.lower() for n in N): return KOMISJON
     if any(n.endswith('fraktsioon') for n in N): return FRAKTSIOON
-    return SAADIK if any(a['type'] == 'plenary-member' for a in algatajad) else MUU
+    return SAADIK if any(a['type'] in ('plenary-member', 'user') for a in algatajad) else MUU
 
 
 def inglise(nimi, tuntud):
@@ -63,13 +63,16 @@ def inglise(nimi, tuntud):
 
 
 def ajalugu(n):
-    """Algataja rühm iga seaduseelnõu kohta alates IX koosseisust: {eelnõu tunnus: rühm}. Küsime algatajate kaupa valitsuse, komisjonide ja fraktsioonide eelnõud; ülejäänud algatasid saadikud. Kestab mitu minutit ja seda on vaja ainult siis, kui varasemad koosseisud on failist puudu."""
+    """Algataja rühm iga seaduseelnõu kohta alates IX koosseisust: {eelnõu tunnus: rühm}. Küsime algatajate kaupa valitsuse, komisjonide ja fraktsioonide eelnõud; ülejäänute algataja (saadikud, president või loendist puuduv rühm) on eelnõu enda kirjes. Kestab umbes veerand tundi ja seda on vaja ainult siis, kui varasemad koosseisud on failist puudu."""
     kelle = {}
     for a in rk('lists/draft-initiators'):
         r = ryhm([a])
         if r == SAADIK or a['name'] == '-': continue
         for v in [dict(membership=k) for k in range(n, ALGATAJAD_ALATES - 1, -1)] if a['name'] == 'Vabariigi Valitsus' else [{}]:      # valitsuse eelnõusid on ühe loendi jaoks liiga palju
             for q in terve('volumes/drafts', **v, initiatorUuid=a['uuid'], draftTypeCode='SE'): kelle[q['uuid']] = min(r, kelle.get(q['uuid'], r))
+    for k in range(ALGATAJAD_ALATES, n):
+        for q in terve('volumes/drafts', membership=k, draftTypeCode='SE'):
+            if q['uuid'] not in kelle: kelle[q['uuid']] = ryhm(rk('volumes/drafts/' + q['uuid'])['initiators'])
     return kelle
 
 
@@ -79,7 +82,9 @@ def eelnoud(kaust):
     algatajad.json: [koosseis, avaistung, [[seaduseks, tagasi lükatud, tagasi võetud või tagastatud, langes välja, liideti teise eelnõuga, pooleli] algataja järgi: valitsus, komisjonid, fraktsioonid, saadikud], muid algatajaid]; `kes` on praeguse koosseisu eelnõude algatajad, et iga nädal küsida ainult uusi."""
     n = koosseis(); L = terve('volumes/drafts', membership=n, draftTypeCode='SE'); ev, av = vana(kaust, 'eelnoutee'), vana(kaust, 'algatajad'); ALGUS = algused()
     if len(L) < 40: raise RuntimeError(f'eelnoud: {n}. koosseisus ainult {len(L)} eelnõu')
-    enne = {q[0]: q for q in ev.get('read', [])} if ev.get('koosseis') == n else {}; varasemad = [q for q in av.get('read', []) if ALGATAJAD_ALATES <= q[0] < n]; kes = dict(av.get('kes', {}))
+    enne = {q[0]: q for q in ev.get('read', [])} if ev.get('koosseis') == n else {}; kes = dict(av.get('kes', {}))
+    repo = {q[0]: q for q in vana(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed/andmed'), 'algatajad').get('read', []) if q[0] < 15}      # IX–XIV koosseis on repos üle kontrollitud ega muutu enam
+    varasemad = [repo.get(q[0], q) for q in av.get('read', []) if ALGATAJAD_ALATES <= q[0] < n]
 
     def loe(k, E, kelle):
         A = [[0] * 6 for _ in range(5)]

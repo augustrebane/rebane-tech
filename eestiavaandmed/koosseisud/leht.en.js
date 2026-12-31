@@ -9,7 +9,7 @@ const tekstid = (q, vaade) => [vaade === 'n' ? `In ${y(q)}, the Riigikogu starte
 function naita() {
   const q = R[i], V = VAADE[vaade]; [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(q, vaade);
   sisuks(`${valik('v', Object.entries(VAADE).map(([k, q]) => [k, q.nupp]), vaade, 'What the picture shows')}<h2>${V.pealkiri}</h2>${tulbaread(R.map((q, j) => [V.v(q) ?? 0, y(q), V.v(q) === null ? '–' : V.t?.(q) ?? `${V.v(q)}`, j]), 'k', i)}
-    ${vaade === 'u' ? '<p class="mut">We do not compare the 1992 members with earlier ones: the previous Riigikogu sat before the war.</p>' : ''}<h2>Over the whole term <small>${ROOMA[q[0]]} Riigikogu, including substitute members</small></h2>${faktid([['Members in all', `${q[6]}`], ['Of these, women', `${q[7]}`]])}`);
+    ${vaade === 'u' ? '<p class="mut">We do not compare the 1992 members with earlier ones: the previous Riigikogu sat before the war.</p>' : ''}<h2>Over the whole term <small>${ROOMA[q[0]]} Riigikogu, including substitute members${i === R.length - 1 ? ', so far' : ''}</small></h2>${faktid([['Members in all', `${q[6]}`], ['Of these, women', `${q[7]}`]])}`);
   L?.nimi(`A group photo on the castle steps; the 101 people are the 101 MPs. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* Joonis */

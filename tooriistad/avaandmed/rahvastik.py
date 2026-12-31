@@ -2,7 +2,7 @@
 
 Kasutus: python3 rahvastik.py arvud <andmete kaust>   (sama teeb uuenda.py kord nädalas; korterite hinnad loeb sama kausta failist hinnad.json)
          python3 rahvastik.py piirid                  (omavalitsuste piirid kausta eestiavaandmed/rahvastik, vaja ainult siis, kui piirid muutuvad; vajab shapely teeki)
-Kuju: {seis, kuni, aeg: {...}, ov: [nimed], mk: [maakonna number], in: [elanikke], t: {teema: {v: [väärtus omavalitsuste kaupa], h: Harjumaa, m: mujal Eestis, e: Eesti}}}
+Kuju: {seis, kuni, aeg: {...}, ov: [nimed], mk: [maakonna number], in: [elanikke], t: {teema: {v: [väärtus omavalitsuste kaupa], h: Harjumaa, m: mujal Eestis, e: Eesti, k: [maakonnad]}}, km: [pindala omavalitsuste kaupa, km²], maak: {in: [elanikke maakondade kaupa], km: [pindala]}}. Maakonnad on järjekorras MK, nende arvud on samadest tabelitest (korteri hinda maakonna kohta seal ei ole)
 Osakaalud ja kahe rühma keskmised on meie arvutus: iga omavalitsus loeb nii palju, kui palju inimesi, maad või tehinguid arvu taga on.
 """
 import datetime, json, os, re, sys, time, urllib.parse, urllib.request
@@ -52,12 +52,13 @@ def arvud(kaust):
     rahvas = Tabel('RV0291U', Aasta=lambda v: ['2022', v[-1]]); algus, nyyd = rahvas.silt['Aasta']
     piir = json.load(open(os.path.join(SIIN, '../../eestiavaandmed/rahvastik/piirid.json'), encoding='utf-8'))['mk']; ov, mk = sorted(piir), [piir[n] for n in sorted(piir)]
     if puudu := [n for n in ov if n not in rahvas.kohad]: raise RuntimeError('omavalitsuste nimed on muutunud, tee piirid uuesti: ' + ', '.join(puudu))
-    EE, W, V = 'Kogu Eesti', {}, {}
+    EE, W, V, MAAK = 'Kogu Eesti', {}, {}, [f'{n.upper()} MAAKOND' for n in MK]
+    if puudu := [n for n in MAAK if n not in rahvas.kohad]: raise RuntimeError('maakondade nimed on muutunud: ' + ', '.join(puudu))
 
     def lisa(teema, f):
         """f(koht) annab (lugeja, nimetaja, kordaja)."""
         r = {}
-        for n in ov + [EE]:
+        for n in ov + [EE] + MAAK:
             osad = []
             for q in [n] + LIITUNUD.get(n, []):
                 try: a, b, k = f(q)
@@ -89,7 +90,7 @@ def arvud(kaust):
     S = 'Isiku_seisund_leibkonnas_ja_perekonnas'; yksi = Tabel('RL21703', Sugu=['1'], Vanuserühm=['1', '2', '3', '4'], **{S: ['1', '10']})
     lisa('yksi', lambda n: (yksi.v(n, Vanuserühm='1', **{S: '10'}), yksi.v(n, Vanuserühm='1', **{S: '1'}) - sum(yksi.v(n, Vanuserühm=q, **{S: '1'}) for q in '234'), 100))
     hinnad = json.load(open(os.path.join(kaust, 'hinnad.json'), encoding='utf-8')); hk = hinnad['kov']      # rida: [tehinguid, mediaan €/m², …]; alla kümne tehinguga aastat ei näita
-    lisa('hind', lambda n: (hk[n][0] * hk[n][1], hk[n][0], 1) if n != EE and hk[n][0] >= 10 else (None, 0, 1))
+    lisa('hind', lambda n: (hk[n][0] * hk[n][1], hk[n][0], 1) if n in hk and hk[n][0] >= 10 else (None, 0, 1))
 
     if uued := [n for n, c in rahvas.kohad.items() if re.search(r' vald$', n) and rahvas.v(n, Aasta=algus, Näitaja='1') and not rahvas.v(n, Aasta=nyyd, Näitaja='1') and n not in sum(LIITUNUD.values(), [])]: raise RuntimeError('vallad on liitunud, täienda LIITUNUD: ' + ', '.join(uued))
     T = {}
@@ -99,11 +100,13 @@ def arvud(kaust):
         kesk = lambda L: round(sum(r[n][0] for n in L if r[n]) / sum(r[n][1] for n in L if r[n]) * next(r[n][2] for n in L if r[n]), koma)
         T[t] = {'v': [round(r[n][0] / r[n][1] * r[n][2], koma) if r[n] else None for n in ov], 'h': kesk([n for n, k in zip(ov, mk) if k == 0]), 'm': kesk([n for n, k in zip(ov, mk) if k]), 'e': round(r[EE][0] / r[EE][1] * r[EE][2], koma) if r[EE] else kesk(ov)}
         if abs(kesk(ov) - T[t]['e']) > max(.4, abs(T[t]['e']) * .03): raise RuntimeError(f'{t}: omavalitsused kokku {kesk(ov)}, Eesti {T[t]["e"]}')
+        T[t]['k'] = [round(r[n][0] / r[n][1] * r[n][2], koma) if r[n] else None for n in MAAK]
+        if t != 'hind' and None in T[t]['k']: raise RuntimeError(f'{t}: maakonna arv puudub')
         if t == 'tulu': T[t]['aastas'] = [round(tulu.v(n, Näitaja='2') / tulu.v(n, Näitaja='1')) for n in [EE, *ov]]      # [Eesti, omavalitsused …], eurot aastas
         print(t.ljust(8), 'Harju', T[t]['h'], 'mujal', T[t]['m'], 'Eesti', T[t]['e'], 'puudu', puudu)
-    kuu = lambda q: f'{q[0]}-{int(q[1]):02d}'
+    kuu, arv = lambda q: f'{q[0]}-{int(q[1]):02d}', lambda n, q: rahvas.v(n, Aasta=nyyd, Näitaja=q)
     return dict(seis=datetime.date.today().isoformat(), kuni=kuu(kuud[-1]), aeg=dict(algus=int(algus), rahvas=int(nyyd), tulu=int(next(iter(tulu.silt['Aasta']))), tootus=[kuu(kuud[0]), kuu(kuud[-1])], hind=[hinnad['alates'], hinnad['kuni']]),
-                ov=ov, mk=mk, **{'in': [rahvas.v(n, Aasta=nyyd, Näitaja='1') for n in ov]}, t=T)
+                ov=ov, mk=mk, **{'in': [arv(n, '1') for n in ov]}, km=[arv(n, '2') for n in ov], maak={'in': [arv(n, '1') for n in MAAK], 'km': [arv(n, '2') for n in MAAK]}, t=T)
 
 
 def rahvastik(kaust):

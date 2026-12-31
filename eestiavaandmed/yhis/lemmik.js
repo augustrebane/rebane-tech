@@ -39,15 +39,14 @@
   }
 
   /* Avaandmete esileht */
-  const LEHED = new Map(), plaat = document.querySelector('.lemmikplaat'), teemad = plaat.parentNode, kast = K('lemmikplaadid'); let naidatud = null, saadetud = [];
+  const LEHED = new Map(), kast = K('lemmikplaadid'); let naidatud = null, saadetud = [];
   for (const a of document.querySelectorAll('.plaadid > a')) { if (!LEHED.has(nimi(a))) LEHED.set(nimi(a), a); a.append(nupp(nimi(a), 'plaaditaht')); }
   const mitu = n => n === 1 ? '1 leht' : `${n} lehte`;
   /** Sama plaat, mis teema all, ilma suure kasti ja selle arvuta. */
   const koopia = k => { const a = LEHED.get(k).cloneNode(true); a.classList.remove('otsekast'); for (const e of a.querySelectorAll('[id]')) e.remove(); return a; };
   kuva = () => {
-    const O = L.filter(k => LEHED.has(k)), n = O.length; if (naidatud !== O.join()) { naidatud = O.join(); kast.replaceChildren(...O.map(koopia)); plaat.firstChild.innerHTML = O.slice(0, 6).map(k => `<img src="${LEHED.get(k).querySelector('img').getAttribute('src')}" alt="">`).join(''); }
-    plaat.querySelector('small').textContent = n ? mitu(n) : 'Vajuta lehel tähte'; teemad.classList.toggle('lemmikutega', n > 0); if (n ? teemad.firstChild !== plaat : teemad.lastChild !== plaat) teemad[n ? 'prepend' : 'append'](plaat);
-    K('lemmikviit').hidden = !n; K('lemmikviit').lastChild.textContent = n; K('lemmikjutt').hidden = K('lemmikalus').hidden = !n; K('lemmiktyhi').hidden = n > 0 || saadetud.length > 0; K('lemmikpakkumine').hidden = !saadetud.length;
+    const O = L.filter(k => LEHED.has(k)), n = O.length; if (naidatud !== O.join()) { naidatud = O.join(); kast.replaceChildren(...O.map(koopia)); }
+    const m = K('lemmikviit').lastChild; m.hidden = !n; m.textContent = n; K('lemmikjutt').hidden = K('lemmikalus').hidden = !n; K('lemmiktyhi').hidden = n > 0 || saadetud.length > 0; K('lemmikpakkumine').hidden = !saadetud.length;
   };
   K('lemmiksaada').onclick = async () => {
     const url = `${location.origin}${location.pathname}#lemmikud=${L.filter(k => LEHED.has(k)).join('.')}`;

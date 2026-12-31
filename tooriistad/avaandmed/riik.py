@@ -480,7 +480,7 @@ HAAL = ['POOLT', 'VASTU', 'ERAPOOLETU', 'EI_HAALETANUD', 'PUUDUB']
 
 
 def saadikute_haaled(kaust, R, tunnused):
-    """Kes kuidas hääletas: dict(fraktsioonid=[[ametlik nimi, nimi lehel, ametlik nimi inglise keeles]], saadikud=[[nimi, [[mitmendast hääletusest alates, fraktsiooni number]], häälte rida]]).
+    """Kes kuidas hääletas: dict(fraktsioonid=[[ametlik nimi, nimi lehel, ametlik nimi inglise keeles]], saadikud=[[nimi, [[mitmendast hääletusest alates, fraktsiooni number, vahetuse kuupäev]], häälte rida]]).
 
     Häälte reas on iga hääletuse kohta üks märk samas järjekorras kui `R`: 0–4 nagu HAAL, tühik või rea lõpp = ei olnud siis Riigikogu liige.
     Küsib ainult hääletusi, mida kausta ega repo failis veel ei ole. Pooleli jäänud töö on failis riigikogu-pooleli.json ja järgmine kord jätkab sealt; kui kõik on käes, see fail kustub."""
@@ -507,6 +507,13 @@ def saadikute_haaled(kaust, R, tunnused):
     except Exception:
         if i > n: salvesta(i)
         raise
+    # Fraktsiooni vahetuse päev on liikmete andmetes: esimene hääletus uues fraktsioonis võib olla nädalaid hiljem
+    if muutus := [(k, fr, j) for k, (fr, _) in S.items() for j in range(1, len(fr)) if len(fr[j]) < 3]:
+        L = {re.sub(r'\s+', ' ', q['fullName']).strip(): q['factions'] or [] for q in rk('plenary-members', membership=max(q['number'] for q in rk('memberships') if q['startDate'] <= R[-1][0]), status='ALL')}
+        for k, fr, j in muutus:
+            P = [v['membership']['startDate'] for v in L.get(k, []) if re.sub(r'\s+', ' ', v['name']).strip() == F[fr[j][1]][0] and R[fr[j][0] - 1][0] <= v['membership']['startDate'] <= R[fr[j][0]][0]]
+            if P: fr[j] = [*fr[j][:2], min(P)]
+        print('riigikogu: vahetuse päev teadmata', sum(len(fr[j]) < 3 for _, fr, j in muutus))
     if os.path.exists(pooleli): os.remove(pooleli)
     d = seis(len(R)); d.pop('read'); print('riigikogu: saadikuid', len(S), 'fraktsiooni vahetanud', sum(len(v[0]) > 1 for v in S.values())); return d
 
@@ -514,7 +521,7 @@ def saadikute_haaled(kaust, R, tunnused):
 def riigikogu(kaust):
     """Read: [kuupäev, eelnõu nimi, nimi inglise keeles, [poolt, vastu, erapooletu, kohal ei hääletanud, puudus], tulemuse põhjus 1–4]; lisaks saadikute hääled (`saadikute_haaled`).
 
-    Jooksva aasta avalikud lõpphääletused; aasta algul, kui neid on alla 50, eelmine aasta. Põhjus: 1 poolt oli rohkem kui vastu, 2 poolt oli vähemalt 51, 3 ei, sest vaja oli 51, 4 ei, sest poolt ei olnud rohkem.
+    Jooksva aasta avalikud lõpphääletused; kui sama eelnõu lõpphääletus tehti samal päeval uuesti, siis esimene tühistati ja loeme ainult viimast. `salajasi` on salajaste lõpphääletuste arv (ametisse nimetamised). Aasta algul, kui neid on alla 50, eelmine aasta. Põhjus: 1 poolt oli rohkem kui vastu, 2 poolt oli vähemalt 51, 3 ei, sest vaja oli 51, 4 ei, sest poolt ei olnud rohkem.
     Ingliskeelseid nimesid allikas ei anna: need on failis käsitsi ja jäävad alles, uue eelnõu juures on tühi ja leht näitab eestikeelset nime."""
     enne = vana(kaust, 'riigikogu').get('read', []); inglise = {q[1]: q[2] for q in enne}; tuntud = {(q[0], q[1], tuple(q[3])): q[4] for q in enne}
     for aasta in (TANA.year, TANA.year - 1):
@@ -522,8 +529,10 @@ def riigikogu(kaust):
         for k in range(1, 13):
             if datetime.date(aasta, k, 1) > TANA: break
             for s in rk('votings', startDate=f'{aasta}-{k:02d}-01', endDate=f'{aasta}-{k:02d}-{calendar.monthrange(aasta, k)[1]}', lang='et') or []:
-                L += [v for v in s['votings'] if v['description'] == 'Lõpphääletus' and v['type']['code'] == 'AVALIK']
+                L += [v for v in s['votings'] if v['description'] == 'Lõpphääletus']
+        salajasi = sum(v['type']['code'] != 'AVALIK' for v in L); L = [v for v in L if v['type']['code'] == 'AVALIK']
         if len(L) >= 50: break
+    viimane = {((v.get('relatedDraft') or {}).get('uuid') or v['uuid'], v['startDateTime'][:10]): v['uuid'] for v in sorted(L, key=lambda v: v['startDateTime'])}; print('riigikogu: tühistatud', len(L) - len(viimane)); L = [v for v in L if v['uuid'] in viimane.values()]
     R, tunnused, umbusaldusi = [], [], 0
     for v in sorted(L, key=lambda v: v['startDateTime']):
         e = v.get('relatedDraft') or {}; paev = v['startDateTime'][:10]
@@ -538,7 +547,7 @@ def riigikogu(kaust):
             if vastu is None or vastu and s[0] <= s[1] or not vastu and s[0] >= 51: raise RuntimeError(f'riigikogu {paev}: tulemus ei klapi häältega')
             pohjus = (2 if s[0] >= 51 else 1) if vastu else 3 if s[0] > s[1] else 4
         R.append([paev, t, inglise.get(t, ''), s, pohjus]); tunnused.append(v['uuid'])
-    print('riigikogu: ingliskeelse nimeta', sum(not q[2] for q in R)); kirjuta(kaust, 'riigikogu', dict(kuni=R[-1][0], algus=R[0][0], umbusaldusi=umbusaldusi, read=R, **saadikute_haaled(kaust, R, tunnused)), 50)
+    print('riigikogu: ingliskeelse nimeta', sum(not q[2] for q in R)); kirjuta(kaust, 'riigikogu', dict(kuni=R[-1][0], algus=R[0][0], umbusaldusi=umbusaldusi, salajasi=salajasi, read=R, **saadikute_haaled(kaust, R, tunnused)), 50)
 
 
 # Kulud (RR302) rühmades, nagu lehel: lasteaed, kool, huviringid ja sport, kultuur, tee ja valgus, buss, eakad, toetused ja hoolekanne, valitsemine. Ülejäänu on lehel „Kõik muu“

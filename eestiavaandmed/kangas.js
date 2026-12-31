@@ -34,7 +34,7 @@ const Kudum = { koht() {} };
   /* Ristpistes tähed, teksti ja nuppude juurde neid ei panda */
   const ristid = () => {
     const o = pea.querySelector('.ristid') || k.parentNode.insertBefore(Object.assign(document.createElement('canvas'), { className: 'ristid' }), k), b = pea.getBoundingClientRect(), h = b.height, g = o.getContext('2d'), j = juhus(70);
-    o.width = W * D; o.height = h * D; g.scale(D, D); g.lineCap = 'round'; g.lineWidth = 1.1; const keelud = [...pea.querySelectorAll('.kodumark, .keel, h1, #jutt, .otsi, .siitread, .uuendused, .kootud > .reb')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    o.width = W * D; o.height = h * D; g.scale(D, D); g.lineCap = 'round'; g.lineWidth = 1.1; const keelud = [...pea.querySelectorAll('.kodumark, .keel, h1, #jutt, .otsi, .siitread, .uuendused, .otsetee > *, .rebasejutt, .kootud > .reb')].map(e => e.getBoundingClientRect()).filter(r => r.width);
     const tekst = (e, r) => e.left - 12 < r.x && e.right + 12 > r.x && e.top - 9 < r.y && e.bottom + 9 > r.y;
     for (let i = 0; i < (tel ? 34 : W / 20); i++) { const x = j() * W, y = j() * (h - lai - MOOT().all - 14), s = 1.6 + j() * 2.4, a = .16 + j() * .42; if (keelud.some(e => tekst(e, { x: x + b.left, y: y + b.top }))) continue; g.strokeStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(x - s, y - s); g.lineTo(x + s, y + s); g.moveTo(x + s, y - s); g.lineTo(x - s, y + s); g.stroke(); }
   };
@@ -52,7 +52,7 @@ const Kudum = { koht() {} };
       if (f < 1) for (const q of [-1.45, -1.95]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(q) * r * 2.1, Math.sin(q) * r * 2.1); c.stroke(); c.fillStyle = '#ffb36b'; c.beginPath(); c.arc(Math.cos(q) * r * 2.15, Math.sin(q) * r * 2.15, r * .13, 0, 7); c.fill(); }
       c.fillStyle = v1; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.clip(); c.strokeStyle = v2; c.lineWidth = r * .07; for (let i = -5; i < 6; i++) { c.beginPath(); c.ellipse(-r * .2, i * r * .2, r * 1.2, r * .55, .6, 0, 7); c.stroke(); } for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(r * .55, r * .3, r * (.25 + i * .16), r * (.6 + i * .16), -.5, 0, 7); c.stroke(); } c.restore();
     };
-    const kx = rx - R * (tel ? .78 : .74), kr = tel ? 19 : 36, a = kx - kr * .5, b = kx - (tel ? 110 : 230); if (tel || W > 1140) { /* kitsamal ekraanil on kera kohal nupud */ c.strokeStyle = '#ff9a5c'; c.lineWidth = tel ? 2 : 3.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(a, y(a) - 1); for (let i = 1; i <= 30; i++) { const q = a + (b - a) * i / 30; c.lineTo(q, y(q) - 1 - Math.max(0, Math.sin(i * .55)) * (tel ? 5 : 9)); } c.stroke();
+    const kx = rx - R * (tel ? .78 : .74), kr = tel ? 19 : 36, a = kx - kr * .5, b = kx - (tel ? 110 : 230); if (tel || W > 1230) { /* kitsamal ekraanil on kera kohal nupud */ c.strokeStyle = '#ff9a5c'; c.lineWidth = tel ? 2 : 3.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(a, y(a) - 1); for (let i = 1; i <= 30; i++) { const q = a + (b - a) * i / 30; c.lineTo(q, y(q) - 1 - Math.max(0, Math.sin(i * .55)) * (tel ? 5 : 9)); } c.stroke();
     kera(kx, kr, '#f0762f', '#ffb27a', 0); }
     kuma(rx + R * .02, y(rx) + 1, R * .52, '60,36,40');
     /* Valitud aasta */
