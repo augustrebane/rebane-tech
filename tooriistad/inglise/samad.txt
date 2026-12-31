@@ -91,3 +91,5 @@ CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D|Path2D
 päeval
 DeviceOrientationEvent
 juhis (liigub|lohistab)
+Jõhvi vald|Reformierakond|EKRE|Keskerakond|Eesti 200|Sotsiaaldemokraadid|Isamaa|Vasakliit|Parempoolsed|Rohelised|KOOS
+tervik olunupp
