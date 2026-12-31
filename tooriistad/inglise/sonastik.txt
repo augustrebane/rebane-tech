@@ -787,13 +787,14 @@ Eesti meresaarte seas suuruselt => Rank by size among Estonian sea islands:
 " target="_blank" rel="noopener">Ava Fotolaos => " target="_blank" rel="noopener">Open in Fotoladu
 Rebane istub künkal ja vaatab taevasse; virmalised algavad tema saba otsast => A fox sits on a hill and looks at the sky; the aurora starts from the tip of its tail
 # avaleht
-rebane.tech | mäng ja Eesti kaardid => rebane.tech | a game and maps of Estonia
-Rebane istub künkal ja tema sabast süttivad virmalised. Siit leiad Eesti avaandmete kaardid, mängu Taevaraud, koertepargid ja ühistranspordi äpi. => A fox sits on a hill and lights the aurora with its tail. Here you find maps of Estonian open data, the game Taevaraud, dog parks and a transport app.
+Eesti kaardid ja avaandmed lihtsas keeles | rebane.tech => Estonian maps and open data in plain language | rebane.tech
+Eesti kaardid ja avaandmed lihtsas keeles => Estonian maps and open data in plain language
+Üle 160 tasuta lehe Eesti kohta: kodu ümbrus, loodus, ajalugu, tervis, raha ja riik. Kirjuta aadress ja vaata ringi. Lisaks eestikeelne mäng Taevaraud. => Over 160 free pages about Estonia: your home area, nature, history, health, money and the state. Enter an address and look around. Plus the role-playing game Taevaraud.
 Rebane istub talveöös künkal ja tema saba otsast algavad virmalised => A fox sits on a hill on a winter night and the aurora starts from the tip of its tail
 Soome keeles on virmalised rebasetuled. => In Finnish, auroras are called fox fires.
 Vana jutu järgi süttivad need siis, kui rebane sabaga üle lume tõmbab. => An old tale says they light up when a fox sweeps its tail over the snow.
 Vaata oma kodu ümbrust => Explore your home area
-Poed, bussid, koolid ja hinnad => Shops, buses, schools and prices
+Poed, bussid, koolid ja hinnad => Shops, buses, schools, prices
 Menüü => Menu
 Täisversioon tuleb Steami => Full version coming to Steam
 Eesti koertepargid kaardil => Dog parks of Estonia on a map
@@ -854,7 +855,7 @@ ja rebane tuleb jahile. => and the fox comes hunting.
 \nHoia => \nHold your
 sõrme => finger
 kursorit => cursor
-rebase pea kohal ja lund hakkab sadama. => above the fox's head and it starts to snow.
+rebase pea kohal ja lund hakkab sadama. => above the fox's head for snow.
 (proov) => (test)
 # Auto laadimine
 Auto laadimine => Car charging
