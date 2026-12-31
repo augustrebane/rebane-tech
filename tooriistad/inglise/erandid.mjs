@@ -2882,10 +2882,10 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   [AVA + 'yhis/otse.js']: [["paevake(Date.now() - PAEV) ? 'eile'", "paevake(Date.now() - PAEV) ? 'yesterday'"], ["} kell ${kell(t)}`;", "} at ${kell(t)}`;"]],
   [AVA + 'otsekast.js']: [
     ["`valijatest hääletas. Kõik hääled on loetud.`", "`of voters voted. All votes have been counted.`"],
-    ["`valijatest hääletas. Loetud on ${mitu(nf(x), 'jaoskond', 'jaoskonda')} ${nf(n)}-st.`", "`of voters voted. Polling stations counted: ${nf(x)} of ${nf(n)}.`"],
+    ["`valijatest hääletas. Loetud on ${nf(x)} ${x === 1 ? 'jaoskond' : 'jaoskonda'} ${nf(n)}-st.`", "`of voters voted. Polling stations counted: ${nf(x)} of ${nf(n)}.`"],
     ["`valijatest on hääletanud, kokku ${nf(O[1])} inimest`", "`of voters have voted, ${nf(O[1])} people in all`"],
-    ["[mitu(p, 'päev', 'päeva'), mitu(h, 'tund', 'tundi'), mitu(min, 'minut', 'minutit')]", "[mitu(p, 'day', 'days'), mitu(h, 'hour', 'hours'), mitu(min, 'minute', 'minutes')]"],
-    ["hääletamise alguseni. Siis näed siin, kui paljud on hääletanud.", "until voting starts. Then you will see here how many people have voted."],
+    ["[['päev', 'päeva'], ['tund', 'tundi'], ['minut', 'minutit'], ['sekund', 'sekundit']]", "[['day', 'days'], ['hour', 'hours'], ['minute', 'minutes'], ['second', 'seconds']]"],
+    ["Hääletamise alguseni on jäänud", "Voting starts in"], ["${mitu(V[0], YHIK[0])} ja ${mitu(V[1], YHIK[1])}", "${mitu(V[0], YHIK[0])} and ${mitu(V[1], YHIK[1])}"],
     ["`Viimati küsisime uusi andmeid ${Otse.millal(D.kontrollitud)}.`", "`We last checked for new data ${Otse.millal(D.kontrollitud)}.`"],
   ],
 };
