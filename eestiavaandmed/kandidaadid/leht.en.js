@@ -44,6 +44,6 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; try { D = await andmed('kandidaadid'); } catch (e) { return viga($('info'), e); }
   if (D.aasta >= 2027) try { N = await andmed('kandidaadinimed'); } catch { /* arvud on olemas, nimed tulevad järgmisel korral */ }
-  if (N) kirjuta = loendiotsing('nimeotsi', 'Search for a candidate', 'Candidate\'s name or number', leia, ({ q }) => { kes = q; naita(); document.querySelector('.sisu').scrollTop = 0; }, () => { kes = null; naita(); });
+  if (N) kirjuta = loendiotsing('nimeotsi', 'Search for a candidate', 'Candidate’s name or number', leia, ({ q }) => { kes = q; naita(); document.querySelector('.sisu').scrollTop = 0; }, () => { kes = null; naita(); });
   K = D.read; LABI = K.some(q => q[3]); L = lava(joonista); $('info').onclick = e => { const b = e.target.closest('[data-v], [data-e], .tagasi'); if (!b) return; if (b.dataset.v) ryhm = b.dataset.v; else if (b.dataset.e) avatud = avatud === +b.dataset.e ? -1 : +b.dataset.e; else { kes = null; kirjuta(''); } naita(); }; $('info').addEventListener('change', e => { if (e.target.id === 'ringkond') { ringkond = +e.target.value; naita(); } }); naita();
 })();

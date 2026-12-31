@@ -2,14 +2,14 @@
 // Rida #otsekontroll ütleb, millal viimati uusi andmeid küsisime. Valimispäeval on arvu kõrval punane „Otse“ (yhis/otse.js).
 Otse.lisa(() => {
   const D = Otse.andmed(), t = Date.now(), e = $('otsearv'), k = $('otsekontroll'), O = D?.osalus, en = document.documentElement.lang === 'en';
-  const mitu = (n, yks, palju) => `${n} ${n === 1 ? yks : palju}`, protsent = v => Number(v).toLocaleString(en ? 'en-GB' : 'et-EE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const mitu = (n, yks, palju) => `${n} ${n == 1 ? yks : palju}`, protsent = v => Number(v).toLocaleString(en ? 'en-GB' : 'et-EE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   let arv = '', jutt = '';
   if (O) {
     const [x, n] = D.loetud || []; arv = `${protsent(O[2])}%`;
-    jutt = Otse.koik() ? `valijatest hääletas. Kõik hääled on loetud.` : x ? `valijatest hääletas. Loetud on ${nf(x)} jaoskonda ${nf(n)}-st.` : `valijatest on hääletanud, kokku ${nf(O[1])} inimest`;
+    jutt = Otse.koik() ? `valijatest hääletas. Kõik hääled on loetud.` : x ? `valijatest hääletas. Loetud on ${mitu(nf(x), 'jaoskond', 'jaoskonda')} ${nf(n)}-st.` : `valijatest on hääletanud, kokku ${nf(O[1])} inimest`;
   } else if (t < Otse.ALGUS) {
     const m = Math.ceil((Otse.ALGUS - t) / 6e4), p = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), min = m % 60;
-    arv = p ? mitu(p, 'päev', 'päeva') : mitu(h, 'tund', 'tundi'); jutt = `${p ? mitu(h, 'tund', 'tundi') : mitu(min, 'minut', 'minutit')} hääletamise alguseni. Siis näed siin, kui paljud on hääletanud.`;
+    const O = [mitu(p, 'päev', 'päeva'), mitu(h, 'tund', 'tundi'), mitu(min, 'minut', 'minutit')], i = p ? 0 : h ? 1 : 2; arv = O[i]; jutt = `${[p, h, min][i + 1] ? O[i + 1] + ' ' : ''}hääletamise alguseni. Siis näed siin, kui paljud on hääletanud.`;
   } else jutt = 'Hääletamine on alanud. Esimesed arvud tulevad varsti.';
   e.innerHTML = `${arv ? `<b>${arv}</b>${Otse.mark('osalus')}` : ''}<span>${jutt}</span>`;
   k.textContent = D ? `Viimati küsisime uusi andmeid ${Otse.millal(D.kontrollitud)}.` : '';

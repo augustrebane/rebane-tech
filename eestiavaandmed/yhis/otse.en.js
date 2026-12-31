@@ -1,5 +1,5 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
-// Valimiste lehtede märk: tühi ring „Uueneb jaanuaris“ ja täis ring „Uuendatud 26. jaanuar kell 18.10“.
+// Valimiste lehtede märk: tühi ring „Uueneb jaanuaris“ ja täis ring „Uuendatud 26. jaanuaril kell 18.10“.
 // Punane „Otse“ (Otse.mark) on ainult selle arvu kõrval, mida valimispäeval parasjagu loetakse: 'osalus' ja 'haaled'. Lehe päises ega teema plaadil seda ei ole.
 // Töötab valimiste lehtedel (`<p id="otseseis" class="otseseis" data-leht="…">`) ja avaandmete esilehel (teema „Valimised 2027“). Fail valimisotse.json (tooriistad/avaandmed/valimine.py, funktsioon otse).
 const Otse = (() => {
@@ -12,8 +12,8 @@ const Otse = (() => {
   let D = null;
   const osa = (t, o) => new Date(t).toLocaleDateString(EN ? 'en-GB' : 'en-GB', { timeZone: 'Europe/Tallinn', ...o }), paevake = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' });
   const kell = t => { const [a, b] = new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Tallinn' }).split(':'); return EN ? `${a}:${b}` : `${+a}.${b}`; };
-  /** „täna kell 14.05“ või „26. jaanuar kell 18.10“ */
-  const millal = t => `${paevake(t) === paevake(Date.now()) ? 'today' : paevake(t) === paevake(Date.now() - PAEV) ? 'yesterday' : osa(t, { day: 'numeric', month: 'long' }).replace(' ', '\u00a0')} at ${kell(t)}`;
+  /** „täna kell 14.05“ või „26. jaanuaril kell 18.10“ */
+  const millal = t => `${paevake(t) === paevake(Date.now()) ? 'today' : paevake(t) === paevake(Date.now() - PAEV) ? 'yesterday' : osa(t, { day: 'numeric', month: 'long' }).replace(' ', '\u00a0').replace(/$/, EN ? '' : 'il').replace('iil', 'il')} at ${kell(t)}`;
   const koik = () => D?.loetud && D.loetud[0] === D.loetud[1] && D.loetud[2], varske = () => D && Date.now() - Date.parse(D.kontrollitud) < 45 * 6e4, kaib = () => Date.now() >= ALGUS && Date.now() < LOPP && !koik();
   /** Kas seda arvu praegu loetakse: osalust alates jaoskondade avamisest, erakondade hääli alates esimesest loetud jaoskonnast, kuni kõik hääled on loetud. */
   const loeb = k => Date.now() >= JAOSKOND && kaib() && !!varske() && (k !== 'haaled' || !!(D.loetud && (D.loetud[0] || D.loetud[2]))), mark = k => `<em class="otsemark" data-otse="${k}"${loeb(k) ? '' : ' hidden'}><s></s>Live</em>`;

@@ -55,6 +55,11 @@ def volikogud(s):
     return O, V
 
 
+def suurim(W, r):
+    """Vald või linn, kus erakond sai 2023. aastal kõige suurema osa sealsetest häältest, ja see osa protsentides. Alla 500 häälega valdu (Ruhnu, Kihnu, Vormsi) ei arvesta: seal loeb iga üksik hääl."""
+    i = VALDADES.index(r); a, b = max((x[3][i] / sum(x[3]), x[0]) for x in W if sum(x[3]) >= 500); return [b, round(a * 100, 1)]
+
+
 def varasemad(lae, VIS, kaust, vana):
     """Lõppenud valimised, mis enam ei muutu: {registrikood: {rk, ep, kov}} ja valdade arv 2025. aastal."""
     rk23, ep, (kov, vallad) = haaled(lae(VIS + 'RK_2023/RESULTS.xml')), haaled(lae(VIS + 'EP_2024/RESULTS.xml')), volikogud(lae(VIS + 'KOV_2025/RESULTS.xml'))
@@ -66,7 +71,7 @@ def varasemad(lae, VIS, kaust, vana):
     for r, (_, t, _) in TEADA.items():
         q = {}
         if t in rk23:
-            i = VALDADES.index(r); a, b = max((x[3][i] / sum(x[3]), x[0]) for x in W if sum(x[3])); q['rk'] = [*rk23[t], e[t], b, round(a * 100, 1)]
+            q['rk'] = [*rk23[t], e[t], *suurim(W, r)]
         if t in ep: q['ep'] = ep[t]
         if t in kov: q['kov'] = kov[t]
         O[r] = q
@@ -75,13 +80,15 @@ def varasemad(lae, VIS, kaust, vana):
 
 def erakonnad(kaust, lae, VIS, vana, uus, kandideerib):
     """Read tähestiku järjekorras: {k: registrikood, n: lühike nimi, t: ametlik nimi, v: varasemad nimed registris, r: registrisse kandmise päev, s: olek (R või L), l: liikmete arvud, a: vanuserühmad, j: liitumise aja rühmad,
-    f: kohti fraktsioonis, rk/ep/kov: eelmised valimised, raha: [aasta, tulu, riigitoetus, annetused, liikmemaks], kand: kandidaate 2027}. `ajalugu`: [päev, {kood: liikmeid}] kord nädalas. `haaled`: 2027. aasta seis."""
+    f: kohti fraktsioonis, rk/ep/kov: eelmised valimised, raha: [aasta, tulu, riigitoetus, annetused, liikmemaks, laenud, tulu varalt], kand: kandidaate 2027}. `ajalugu`: [päev, {kood: liikmeid}] kord nädalas. `haaled`: 2027. aasta seis."""
     enne = vana(kaust, 'erakonnad') or {}; E = {q['k']: q for q in enne.get('read', [])}
     h = lae(REG + 'political_party') or ''; i = h.find('political_party/members/'); osa = h[:h.find('</table>', i)]; KOOD = list(dict.fromkeys(re.findall(r'political_party/members/(\d{8})', osa)))
     if not 8 <= len(KOOD) <= 30: raise RuntimeError(f'erakondi {len(KOOD)}')
     if enne.get('vallad') and all('rk' in q or q['k'] not in VALDADES for q in E.values()): V, vallad = {k: {n: q[n] for n in ('rk', 'ep', 'kov') if n in q} for k, q in E.items()}, enne['vallad']
     else: V, vallad = varasemad(lae, VIS, kaust, vana)
-    F, vabad = collections.Counter(), 0
+    W = vana(kaust, 'valimised')['read']; F = collections.Counter()
+    for k, q in V.items():
+        if 'rk' in q: q['rk'] = [*q['rk'][:4], *suurim(W, k)]
     for m in rk('plenary-members', lang='et'):
         n = next((f['name'] for f in m.get('factions') or [] if not (f.get('membership') or {}).get('endDate') and f.get('active', True)), 'mittekuuluvad'); k = next((k for t, k in FRAKTSIOON.items() if t in n), None)
         if k is None: raise RuntimeError(f'tundmatu fraktsioon: {n}')
@@ -96,7 +103,7 @@ def erakonnad(kaust, lae, VIS, vana, uus, kandideerib):
         nimed = [ilus(x) if not x.isupper() else ' '.join(w.capitalize() for w in x.split()) for x in d['historical_names'] if not re.match(r'MTÜ|Mittetulundusühing', x)]; q = dict(k=k, n=n, t=t, v=[x for x in nimed if x.casefold() not in t.casefold()], r=r, s=d['status'], l=l, a=a, j=j, f=F[k], **V.get(k, {}))
         if raha:
             w = Z.get(str(R['erakonnad'].index(ilus(raha[0]).replace('EKRE – ', ''))))
-            if w: q['raha'] = [y, sum(w[0]), w[0][0], w[0][1] + w[0][5], w[0][2]]
+            if w: q['raha'] = [y, sum(w[0]), w[0][0], w[0][1] + w[0][5], w[0][2], w[0][4], w[0][3]]
         if (tahis and kand[tahis]) or kand[t.casefold()]: q['kand'] = kand[tahis] or kand[t.casefold()]
         L.append(q)
     AJ = [q for q in enne.get('ajalugu', []) if q[0] < TANA.isoformat()]

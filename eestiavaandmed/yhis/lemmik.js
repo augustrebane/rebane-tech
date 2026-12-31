@@ -56,7 +56,7 @@
   // Saadetud link: #lemmikud=kodu.ilm. Lehed lisame alles siis, kui inimene seda soovib
   const saabus = () => {
     const m = location.hash.match(/^#lemmikud=([a-z0-9.]+)/); if (!m) return; const S = [...new Set(m[1].split('.'))].filter(k => LEHED.has(k)); saadetud = S.filter(k => !L.includes(k)); history.replaceState(history.state, '', '#lemmikud'); teema(); keri(K('lemmikud'), 'instant');
-    if (saadetud.length) { K('lemmikpakkumine').firstChild.textContent = `Sulle saadeti ${mitu(saadetud.length)}: ${saadetud.map(k => LEHED.get(k).querySelector('small').textContent).join(', ')}.`; kuva(); } else if (S.length) teata('Need lehed on juba sinu lemmikud');
+    if (saadetud.length) { K('lemmikpakkumine').firstChild.textContent = `Sulle saadeti ${mitu(saadetud.length)}: ${saadetud.map(k => LEHED.get(k).querySelector('small').textContent).join(', ')}.`; kuva(); } else if (S.length) teata(S.length === 1 ? 'See leht on juba sinu lemmik' : 'Need lehed on juba sinu lemmikud');
   };
   K('lemmikpakkumine').onclick = e => { const b = e.target.closest('button'); if (!b) return; const lisa = b.value === '1', uued = saadetud; saadetud = []; if (lisa && jata([...loe(), ...uued])) teata('Lisatud lemmikutesse'); uuenda(); };
   kuva(); saabus(); addEventListener('hashchange', saabus);

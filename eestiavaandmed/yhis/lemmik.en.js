@@ -57,7 +57,7 @@
   // Saadetud link: #lemmikud=kodu.ilm. Lehed lisame alles siis, kui inimene seda soovib
   const saabus = () => {
     const m = location.hash.match(/^#lemmikud=([a-z0-9.]+)/); if (!m) return; const S = [...new Set(m[1].split('.'))].filter(k => LEHED.has(k)); saadetud = S.filter(k => !L.includes(k)); history.replaceState(history.state, '', '#lemmikud'); teema(); keri(K('lemmikud'), 'instant');
-    if (saadetud.length) { K('lemmikpakkumine').firstChild.textContent = `You were sent ${mitu(saadetud.length)}: ${saadetud.map(k => LEHED.get(k).querySelector('small').textContent).join(', ')}.`; kuva(); } else if (S.length) teata('These pages are already in your favourites');
+    if (saadetud.length) { K('lemmikpakkumine').firstChild.textContent = `You were sent ${mitu(saadetud.length)}: ${saadetud.map(k => LEHED.get(k).querySelector('small').textContent).join(', ')}.`; kuva(); } else if (S.length) teata(S.length === 1 ? 'This page is already in your favourites' : 'These pages are already in your favourites');
   };
   K('lemmikpakkumine').onclick = e => { const b = e.target.closest('button'); if (!b) return; const lisa = b.value === '1', uued = saadetud; saadetud = []; if (lisa && jata([...loe(), ...uued])) teata('Added to favourites'); uuenda(); };
   kuva(); saabus(); addEventListener('hashchange', saabus);
