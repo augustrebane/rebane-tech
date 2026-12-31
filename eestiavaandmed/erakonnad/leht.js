@@ -41,7 +41,7 @@ function yks(q) {
 }
 function naita() {
   [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(); document.body.dataset.valitud = kes < 0 ? '' : '1';
-  sisuks(`${valik('v', Object.entries(VAATED).map(([k, q]) => [k, q[0]]), vaade, 'Mida tähed näitavad', true)}<label class="ametivalik">Erakond<select id="erakond"><option value="-1">Kõik erakonnad</option>${R.map((q, i) => `<option value="${i}"${i === kes ? ' selected' : ''}>${esc(q.n)}</option>`).join('')}</select></label>${kes < 0 ? koik() : yks(R[kes])}`);
+  sisuks(`${kes < 0 ? '' : tagasiNool('Kõik erakonnad')}${valik('v', Object.entries(VAATED).map(([k, q]) => [k, q[0]]), vaade, 'Mida tähed näitavad', true)}<label class="ametivalik">Erakond<select id="erakond"><option value="-1">Kõik erakonnad</option>${R.map((q, i) => `<option value="${i}"${i === kes ? ' selected' : ''}>${esc(q.n)}</option>`).join('')}</select></label>${kes < 0 ? koik() : yks(R[kes])}`);
   const t = VAATED[vaade][4]; L?.nimi(`${VAATED[vaade][2]}. ${R.map(q => `${q.n}: ${arv(q) ? t(arv(q)) : 'ei ole'}`).join(', ')}.`); L?.uuesti();
 }
 /** Valik jääb ainult sellele lehele: aadressi ega brauseri mällu erakonda ei kirjuta. */
@@ -58,7 +58,7 @@ function kohad(r, m) {
     const Z = []; let k = 1; for (let j = 0, a = N; j < rn; j++) { const n = Math.ceil(a / (rn - j)), w = r.w / n - (m ? 3 : 14), O = R.slice(N - a, N - a + n).map(q => read(q.n, w, kn)); k = Math.min(k, ...O.flat().map(e => w / laius(e, kn))); Z.push([n, O.some(q => q.length > 1) ? lisa : 0]); a -= n; }      // kaherealise nimega rida on telefonis nimerea võrra kõrgem
     const h = (r.h - summa(Z.map(q => q[1]))) / rn, s = Math.min(r.w / Z[0][0] / 2 - (m ? 1 : 8), (h - all) / 2), mahub = kn * k >= (m ? 9.2 : 12.5); if (!P || (mahub === P.mahub ? s > P.s : mahub)) P = { s, Z, h, mahub };
   }
-  const s = Math.min(P.s, m ? 60 : 150); let y = r.y; for (const [n, l] of P.Z) { for (let x = 0; x < n; x++) L.push([r.x + r.w / n * (x + .5), y + s + (m ? 3 : 8), r.w / n, P.h + l, y]); y += P.h + l; } return kava = { voti, O: L, s };
+  const s = Math.max(1, Math.min(P.s, m ? 60 : 150)); let y = r.y; for (const [n, l] of P.Z) { for (let x = 0; x < n; x++) L.push([r.x + r.w / n * (x + .5), y + s + (m ? 3 : 8), r.w / n, P.h + l, y]); y += P.h + l; } return kava = { voti, O: L, s };
 }
 function joonista(t) {
   const m = MOB(), v = vaba(), r = { x: v.x, y: v.y + (m ? 20 : 34), w: v.w, h: v.h - (m ? 22 : 40) }, { O, s } = kohad(r, m), yks = VAATED[vaade][1]; PAIK = O;
@@ -81,7 +81,7 @@ const mis = (x, y) => PAIK.findIndex(q => Math.abs(x - q[0]) < q[2] / 2 && y > q
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; const lae = () => andmed('erakonnad'); try { D = await lae(); } catch (e) { return viga($('info'), e); }
   R = D.read;
   L = lava(joonista, { klops: (x, y) => { const i = mis(x, y); if (i >= 0) vali(i === kes ? -1 : i); } }); L.C.addEventListener('pointermove', e => L.osutab(mis(e.clientX, e.clientY) >= 0));
-  $('info').onclick = e => { const b = e.target.closest('[data-v], [data-i]'); if (!b) return; if (b.dataset.i) return vali(+b.dataset.i); vaade = b.dataset.v; naita(); };
+  $('info').onclick = e => { const b = e.target.closest('[data-v], [data-i], .tagasi'); if (!b) return; if (!b.dataset.v) return vali(+(b.dataset.i ?? -1)); vaade = b.dataset.v; naita(); };
   // Valimisõhtul küsib leht uusi hääli iga kolme minuti järel
   const uuenda = async () => { if (document.hidden || Date.now() < Otse.JAOSKOND || Date.now() > Otse.LOPP) return; delete malu.erakonnad; try { const N = await lae(); if (JSON.stringify(N.haaled) === JSON.stringify(D.haaled)) return; D = N; R = D.read; naita(); } catch { /* jääb eelmine seis */ } }; setInterval(uuenda, 18e4); document.addEventListener('visibilitychange', uuenda);
   $('info').addEventListener('change', e => { if (e.target.id === 'erakond') vali(+e.target.value); }); naita();

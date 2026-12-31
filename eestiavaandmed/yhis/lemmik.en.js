@@ -9,12 +9,12 @@
   const loe = () => { try { const l = JSON.parse(localStorage.getItem(VOTI)); return Array.isArray(l) ? [...new Set(l.filter(k => /^[a-z0-9]{2,24}$/.test(k)))].slice(0, 300) : []; } catch { return []; } };
   const jata = l => { try { localStorage.setItem(VOTI, JSON.stringify(l)); return true; } catch { teata('Your browser does not allow favourites to be saved'); return false; } };
   const tuli = v => { try { if (v === undefined) return sessionStorage.getItem('lemmikust'); v ? sessionStorage.setItem('lemmikust', v) : sessionStorage.removeItem('lemmikust'); } catch { /* tagasi viib siis teema juurde */ } };
-  let L = loe(), kuva = () => {};
+  let L = loe(), kuva = () => {}, avati = false;
 
   /* Teade ekraani all: lisatud või eemaldatud, kõrval üks nupp */
   let teade, kell; const kaob = () => teade?.classList.remove('on');
+  const loo = () => { teade = document.createElement('div'); teade.className = 'lemmikteade'; teade.innerHTML = '<span role="status"></span><button type="button"></button>'; document.body.append(teade); };      // valmis kohe, et ekraanilugeja kuuleks ka esimest teadet
   function teata(tekst, silt, tee) {
-    if (!teade) { teade = document.createElement('div'); teade.className = 'lemmikteade'; teade.innerHTML = '<span role="status"></span><button type="button"></button>'; document.body.append(teade); teade.offsetWidth; }
     const [s, b] = teade.children; s.textContent = tekst; b.hidden = !silt; b.textContent = silt || ''; b.onclick = () => { kaob(); tee(); }; teade.classList.add('on'); clearTimeout(kell); kell = setTimeout(kaob, silt ? 5000 : 3000);
   }
 
@@ -23,12 +23,13 @@
   const uuenda = () => { L = loe(); for (const b of document.querySelectorAll('[data-taht]')) sea(b); kuva(); };
   const vaata = () => { if (LEHT) location.href = `../${ESILEHT}#lemmikud`; else K('lemmikviit').click(); };
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('[data-taht]'); if (!b) { const a = e.target.closest?.('.plaadid > a'); if (a && !LEHT) tuli(a.closest('#lemmikud') ? nimi(a) : ''); return; }
+    const b = e.target.closest?.('[data-taht]'); if (!b) { const a = e.target.closest?.('.plaadid > a'); if (a && !LEHT) { avati = !!a.closest('#lemmikud'); tuli(avati ? nimi(a) : ''); } return; }
     e.preventDefault(); const k = b.dataset.taht, enne = loe(), on = enne.includes(k); if (!jata(on ? enne.filter(q => q !== k) : [...enne, k])) return;
-    b.classList.toggle('uus', !on); uuenda(); if (on) teata('Removed from favourites', 'Undo', () => { jata(enne); uuenda(); }); else teata('Added to favourites', 'View', vaata);
+    b.classList.toggle('uus', !on); uuenda(); if (on) teata('Removed from favourites', 'Undo', () => { const n = loe(); if (!n.includes(k)) n.splice(enne.indexOf(k), 0, k); jata(n); uuenda(); }); else teata('Added to favourites', 'View', vaata);
   });
   addEventListener('storage', e => { if (e.key === VOTI) uuenda(); }); addEventListener('pageshow', e => { if (e.persisted) uuenda(); });
-  const nimi = a => a.getAttribute('href').split('/')[0];
+  const nimi = a => a.getAttribute('href').split('/')[0]; loo();
+  if (!LEHT) { addEventListener('pagehide', () => { if (!avati) tuli(''); avati = false; }); }      // esilehe otsingust või menüüst avatud leht ei tulnud lemmikute alt
 
   if (LEHT) {
     document.querySelector(':is(.lehepea, .peakiri) > .keel')?.after(nupp(LEHT, 'keel taht'));
