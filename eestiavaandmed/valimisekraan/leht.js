@@ -22,7 +22,7 @@ const VAATED = {
   loendur: { kas: () => faas() === 'enne' || faas() === 'haaletus', tee() {
     const n = Date.now(), [siht, h] = n < Otse.ALGUS ? [Otse.ALGUS, 'Hääletamise alguseni on jäänud'] : n < Otse.LAUPAEV ? [Otse.LAUPAEV, 'Internetis saab hääletada veel'] : n < Otse.JAOSKOND ? [Otse.JAOSKOND, 'Valimispäeva hommikuni on jäänud'] : [Otse.KINNI, 'Jaoskonnad on avatud veel'], jargmine = SUNDMUS.find(q => q[0] > tana());
     const YHIK = [['päev', 'päeva'], ['tund', 'tundi'], ['minut', 'minutit'], ['sekund', 'sekundit']], algus = siht - n < PAEV ? 1 : 0;
-    return { h, a: 'Valimispäev on pühapäev, 7. märts 2027.', html: `<div class="ektunnid" style="--n:${4 - algus}">${'<div><b></b><span></span></div>'.repeat(4 - algus)}</div>`, jutt: jargmine ? `Järgmine tähtis päev on <b>${kuup(jargmine[0])}</b>: ${vaike(jargmine[2])}.` : 'Kell 20.00 algab häälte lugemine.',
+    return { h, a: n < Otse.ALGUS ? 'Hääletamine algab 1. märtsil, valimispäev on 7. märtsil.' : 'Valimispäev on pühapäev, 7. märts 2027.', html: `<div class="ektunnid" style="--n:${4 - algus}">${'<div><b></b><span></span></div>'.repeat(4 - algus)}</div>`, jutt: jargmine ? `Järgmine tähtis päev on <b>${kuup(jargmine[0])}</b>: ${vaike(jargmine[2])}.` : 'Kell 20.00 algab häälte lugemine.',
       samm(t, el) { const s = Math.max(0, Math.ceil((siht - Date.now()) / 1000)), A = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].slice(algus); el.querySelectorAll('.ektunnid > div').forEach((e, i) => { kirja(e.firstChild, i ? String(A[i]).padStart(2, '0') : String(A[i])); kirja(e.lastChild, YHIK[i + algus][+(A[i] !== 1)]); }); } };
   } },
   /** Osalus praegu ja sama hetk eelmistel valimistel. */
@@ -56,7 +56,7 @@ const VAATED = {
   /** Valimispäeva tempo: hääletajaid minutis. */
   minut: { kas: () => !!D.haaletusaeg, tee() {
     const n = D.haaletusaeg.paevad.at(-1), y = D.haaletusaeg.read.at(-1)[0], minutis = n / 660;
-    return { h: 'Kui kiiresti hääletati?', a: `Valimispäeval ${y}, kõik jaoskonnad kokku.`, html: `<div class="ekpaar"><div class="ekarv"><b></b><p>inimest igas minutis</p></div><div class="urn" aria-hidden="true">${'<i></i>'.repeat(2)}<s></s></div></div>`, jutt: `See on umbes <b>${Math.round(minutis / 60)}</b> inimest igas sekundis. Jaoskonnad olid avatud 11 tundi ja kokku hääletas ${nf(n)} inimest.`, samm(t, el) { kirja(el.querySelector('.ekarv b'), nf(kasva(t, 0, minutis))); } };
+    return { h: 'Kui kiiresti hääletati?', a: `Valimispäeval ${y}, kõik jaoskonnad kokku.`, html: `<div class="ekpaar"><div class="ekarv"><b></b><p>inimest igas minutis</p></div><div class="urn" aria-hidden="true"><i></i><s></s></div></div>`, jutt: `See on umbes <b>${Math.round(minutis / 60)}</b> inimest igas sekundis. Jaoskonnad olid avatud 11 tundi ja kokku hääletas ${nf(n)} inimest.`, samm(t, el) { kirja(el.querySelector('.ekarv b'), nf(kasva(t, 0, minutis))); } };
   } },
   /** Hääletajaid päevade kaupa. */
   paevad: { kas: () => !!D.haaletusaeg, tee() {
@@ -71,10 +71,10 @@ const VAATED = {
   /** Erakondade hääled: valimisõhtul loetud hääled, muidu eelmiste valimiste tulemus. Alati tähestiku järjekorras. */
   tulemus: { kas: () => !!D.erakonnad, kest: 18, tee() {
     const H = D.erakonnad.haaled, f = faas(), L = D.erakonnad.read.map(q => [q.n, H ? H[1][q.k] : f === 'lugemine' ? null : q.rk]).filter(q => q[1]), mx = Math.max(10, ...L.map(q => q[1][1])), vana = eelmine.haaled || {};
-    if (!L.length) return { h: 'Jaoskonnad on suletud', a: 'Hääletamine on läbi ja hääled on lugemisel.', html: '<div class="ekootel"><div class="urn" aria-hidden="true">' + '<i></i>'.repeat(2) + '<s></s></div><p>Esimesed arvud tulevad siia kohe, kui need avaldatakse.</p></div>', jutt: 'Leht küsib uusi arve ise. Sa ei pea midagi vajutama.' };
+    if (!L.length) return { h: 'Jaoskonnad on suletud', a: 'Hääletamine on läbi ja hääled on lugemisel.', html: '<div class="ekootel"><div class="urn" aria-hidden="true"><i></i><s></s></div><p>Esimesed arvud tulevad siia kohe, kui need avaldatakse.</p></div>', jutt: 'Leht küsib uusi arve ise. Sa ei pea midagi vajutama.' };
     if (H) eelmine.haaled = Object.fromEntries(L.map(([n, q]) => [n, q[1]]));
     return { h: H ? f === 'labi' ? 'Valimiste tulemus' : `Seni loetud hääled ${Otse.mark('haaled')}` : 'Eelmiste valimiste tulemus', a: `Riigikogu valimised ${H ? 2027 : 2023}: hääled ja kohad.`, html: `<ul class="ekread" style="--kynnis:${5 / mx}">${L.map(([n, q]) => `<li><span>${esc(n)}</span><i><s data-p="${q[1]}" data-a="${vana[n] || 0}" style="--p:0"></s></i><b>${sada(q[1])}</b><em>${q[2] ? `${q[2]} ${q[2] === 1 ? 'koht' : 'kohta'}` : ''}</em></li>`).join('')}</ul>`,
-      jutt: H && f !== 'labi' ? `Loetud on <b>${nf(H[0][0])}</b> jaoskonda ${nf(H[0][1])}-\u2060st. ${H[0][2] ? 'E-hääled on juba loetud.' : 'E-hääli ei ole veel loetud.'} Arvud muutuvad õhtu jooksul.` : 'Erakonnad on tähestiku järjekorras. Katkendjoon on valimiskünnis: <b>5%</b> häältest.',
+      jutt: H && f !== 'labi' ? `Loetud on <b>${nf(H[0][0])}</b> jaoskonda ${nf(H[0][1])}-\u2060st. ${H[0][2] ? 'E-hääled on juba loetud.' : 'E-hääli ei ole veel loetud.'} Katkendjoon on valimiskünnis: <b>5%</b>.` : 'Erakonnad on tähestiku järjekorras. Katkendjoon on valimiskünnis: <b>5%</b> häältest.',
       samm(t, el) { el.querySelectorAll('s[data-p]').forEach((e, i) => { e.style.setProperty('--p', kasva(t - i * .12, +e.dataset.a, +e.dataset.p) / mx); }); } };
   } },
   /** Iga täpp on kandidaat, oranž täpp koht Riigikogus. */

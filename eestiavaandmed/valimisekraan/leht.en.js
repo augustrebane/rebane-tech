@@ -23,7 +23,7 @@ const VAATED = {
   loendur: { kas: () => faas() === 'enne' || faas() === 'haaletus', tee() {
     const n = Date.now(), [siht, h] = n < Otse.ALGUS ? [Otse.ALGUS, 'Time until voting starts'] : n < Otse.LAUPAEV ? [Otse.LAUPAEV, 'Time left to vote online'] : n < Otse.JAOSKOND ? [Otse.JAOSKOND, 'Time until election day morning'] : [Otse.KINNI, 'Polling stations close in'], jargmine = SUNDMUS.find(q => q[0] > tana());
     const YHIK = [['day', 'days'], ['hour', 'hours'], ['minute', 'minutes'], ['second', 'seconds']], algus = siht - n < PAEV ? 1 : 0;
-    return { h, a: 'Election day is Sunday, 7 March 2027.', html: `<div class="ektunnid" style="--n:${4 - algus}">${'<div><b></b><span></span></div>'.repeat(4 - algus)}</div>`, jutt: jargmine ? `The next key date is <b>${kuup(jargmine[0])}</b>: ${vaike(jargmine[2])}.` : 'Counting starts at 20:00.',
+    return { h, a: n < Otse.ALGUS ? 'Voting starts on 1 March, election day is 7 March.' : 'Election day is Sunday, 7 March 2027.', html: `<div class="ektunnid" style="--n:${4 - algus}">${'<div><b></b><span></span></div>'.repeat(4 - algus)}</div>`, jutt: jargmine ? `The next key date is <b>${kuup(jargmine[0])}</b>: ${vaike(jargmine[2])}.` : 'Counting starts at 20:00.',
       samm(t, el) { const s = Math.max(0, Math.ceil((siht - Date.now()) / 1000)), A = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].slice(algus); el.querySelectorAll('.ektunnid > div').forEach((e, i) => { kirja(e.firstChild, i ? String(A[i]).padStart(2, '0') : String(A[i])); kirja(e.lastChild, YHIK[i + algus][+(A[i] !== 1)]); }); } };
   } },
   /** Osalus praegu ja sama hetk eelmistel valimistel. */
@@ -57,7 +57,7 @@ const VAATED = {
   /** Valimispäeva tempo: hääletajaid minutis. */
   minut: { kas: () => !!D.haaletusaeg, tee() {
     const n = D.haaletusaeg.paevad.at(-1), y = D.haaletusaeg.read.at(-1)[0], minutis = n / 660;
-    return { h: 'How fast did people vote?', a: `Election day ${y}, all polling stations together.`, html: `<div class="ekpaar"><div class="ekarv"><b></b><p>people every minute</p></div><div class="urn" aria-hidden="true">${'<i></i>'.repeat(2)}<s></s></div></div>`, jutt: `That is about <b>${Math.round(minutis / 60)}</b> people every second. Polling stations were open for 11 hours and ${nf(n)} people voted in all.`, samm(t, el) { kirja(el.querySelector('.ekarv b'), nf(kasva(t, 0, minutis))); } };
+    return { h: 'How fast did people vote?', a: `Election day ${y}, all polling stations together.`, html: `<div class="ekpaar"><div class="ekarv"><b></b><p>people every minute</p></div><div class="urn" aria-hidden="true"><i></i><s></s></div></div>`, jutt: `That is about <b>${Math.round(minutis / 60)}</b> people every second. Polling stations were open for 11 hours and ${nf(n)} people voted in all.`, samm(t, el) { kirja(el.querySelector('.ekarv b'), nf(kasva(t, 0, minutis))); } };
   } },
   /** Hääletajaid päevade kaupa. */
   paevad: { kas: () => !!D.haaletusaeg, tee() {
@@ -72,10 +72,10 @@ const VAATED = {
   /** Erakondade hääled: valimisõhtul loetud hääled, muidu eelmiste valimiste tulemus. Alati tähestiku järjekorras. */
   tulemus: { kas: () => !!D.erakonnad, kest: 18, tee() {
     const H = D.erakonnad.haaled, f = faas(), L = D.erakonnad.read.map(q => [q.n, H ? H[1][q.k] : f === 'lugemine' ? null : q.rk]).filter(q => q[1]), mx = Math.max(10, ...L.map(q => q[1][1])), vana = eelmine.haaled || {};
-    if (!L.length) return { h: 'Polling stations are closed', a: 'Voting is over and the votes are being counted.', html: '<div class="ekootel"><div class="urn" aria-hidden="true">' + '<i></i>'.repeat(2) + '<s></s></div><p>The first numbers will appear here as soon as they are published.</p></div>', jutt: 'The page asks for new numbers by itself. You do not need to tap anything.' };
+    if (!L.length) return { h: 'Polling stations are closed', a: 'Voting is over and the votes are being counted.', html: '<div class="ekootel"><div class="urn" aria-hidden="true"><i></i><s></s></div><p>The first numbers will appear here as soon as they are published.</p></div>', jutt: 'The page asks for new numbers by itself. You do not need to tap anything.' };
     if (H) eelmine.haaled = Object.fromEntries(L.map(([n, q]) => [n, q[1]]));
-    return { h: H ? f === 'labi' ? 'Valimiste tulemus' : `Votes counted so far ${Otse.mark('haaled')}` : 'Result of the last election', a: `Parliamentary election ${H ? 2027 : 2023}: votes and seats.`, html: `<ul class="ekread" style="--kynnis:${5 / mx}">${L.map(([n, q]) => `<li><span>${esc(n)}</span><i><s data-p="${q[1]}" data-a="${vana[n] || 0}" style="--p:0"></s></i><b>${sada(q[1])}</b><em>${q[2] ? `${q[2]} ${q[2] === 1 ? 'seat' : 'seats'}` : ''}</em></li>`).join('')}</ul>`,
-      jutt: H && f !== 'labi' ? `<b>${nf(H[0][0])}</b> of ${nf(H[0][1])} polling stations counted. ${H[0][2] ? 'Online votes are already counted.' : 'Online votes are not counted yet.'} The numbers will change during the evening.` : 'Parties are in alphabetical order. The dashed line is the threshold: <b>5%</b> of votes.',
+    return { h: H ? f === 'labi' ? 'Valimiste tulemus' : `Votes so far ${Otse.mark('haaled')}` : 'Result of the last election', a: `Parliamentary election ${H ? 2027 : 2023}: votes and seats.`, html: `<ul class="ekread" style="--kynnis:${5 / mx}">${L.map(([n, q]) => `<li><span>${esc(n)}</span><i><s data-p="${q[1]}" data-a="${vana[n] || 0}" style="--p:0"></s></i><b>${sada(q[1])}</b><em>${q[2] ? `${q[2]} ${q[2] === 1 ? 'seat' : 'seats'}` : ''}</em></li>`).join('')}</ul>`,
+      jutt: H && f !== 'labi' ? `<b>${nf(H[0][0])}</b> of ${nf(H[0][1])} polling stations counted, ${H[0][2] ? 'online votes too' : 'online votes not yet'}. Dashed line: <b>5%</b> threshold.` : 'Parties are in alphabetical order. The dashed line is the threshold: <b>5%</b> of votes.',
       samm(t, el) { el.querySelectorAll('s[data-p]').forEach((e, i) => { e.style.setProperty('--p', kasva(t - i * .12, +e.dataset.a, +e.dataset.p) / mx); }); } };
   } },
   /** Iga täpp on kandidaat, oranž täpp koht Riigikogus. */
