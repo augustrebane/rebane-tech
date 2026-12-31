@@ -43,7 +43,7 @@ function naita() {
 
 /* Joonis: terve aasta kalender */
 function joonista() {
-  const m = MOB(), r = vaba0(); taevas(0, ['#0b0f2d', '#1a1c4c', '#3a2f63'], 30); const veerge = r.w / r.h > .95 ? 4 : 3, ridu = 12 / veerge, vx = m ? 12 : 30, vy = m ? 5 : 18, w = (r.w - vx * (veerge - 1)) / veerge, h = (r.h - vy * (ridu - 1)) / ridu, k = m ? piir(9, 13, h * .13) : piir(13, 20, h * .1), s = Math.min(w / 7, (h - k * 1.35) / 6), x1 = r.x + (r.w - (s * 7 * veerge + (w - s * 7 + vx) * (veerge - 1))) / 2, q = vaade === 'puhk' ? nyyd() : null, F = vaade === 'lipp' ? new Map(LIPUD(y).map(p => [p[0], p])) : null; LAHTRID = [];
+  const m = MOB(), r = vaba0(); taevas(0, ['#0b0f2d', '#1a1c4c', '#3a2f63'], false); const veerge = r.w / r.h > .95 ? 4 : 3, ridu = 12 / veerge, vx = m ? 12 : 30, vy = m ? 5 : 18, w = (r.w - vx * (veerge - 1)) / veerge, h = (r.h - vy * (ridu - 1)) / ridu, k = m ? piir(9, 13, h * .13) : piir(13, 20, h * .1), s = Math.min(w / 7, (h - k * 1.35) / 6), x1 = r.x + (r.w - (s * 7 * veerge + (w - s * 7 + vx) * (veerge - 1))) / 2, q = vaade === 'puhk' ? nyyd() : null, F = vaade === 'lipp' ? new Map(LIPUD(y).map(p => [p[0], p])) : null; LAHTRID = [];
   for (let u = 0; u < 12; u++) {
     const X = x1 + (u % veerge) * (w + vx), Y = r.y + (u / veerge | 0) * (h + vy), n0 = nr(y, u, 1), pikk = nr(y, u + 1, 1) - n0, wd = osad(n0)[3]; silt(SUUR(KUU[u]), X + 1, Y + k * .95, { k, p: 700, j: 'left', v: '#c3cdea', l: 0 });
     for (let p = 0; p < pikk; p++) {

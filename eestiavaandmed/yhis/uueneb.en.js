@@ -59,7 +59,7 @@
   }
   function naita() {
     const a = ajad(), s = nupp.querySelector('s'), t = nupp.querySelector('span'); nupp.dataset.silt ||= t.textContent;
-    const uus = kui === 'pidev' || kui === 'avades' ? '<i>Data: </i>live' : kui === 'arvutus' ? `Today, ${new Date().getDate()}${EN ? '' : '.'} ${KUUD[new Date().getMonth()]}` : kuniAeg ? `<i>${kuniAeg.slice(0, 10) > paevake(Date.now()) ? 'Data until ' : 'Data: '}</i>${lyhike()}` : '';
+    const uus = kui === 'pidev' || kui === 'avades' ? '<i>Data: </i>live' : kui === 'arvutus' ? `Today, ${+paevake(Date.now()).slice(8)}${EN ? '' : '.'} ${KUUD[paevake(Date.now()).slice(5, 7) - 1]}` : kuniAeg ? `<i>${kuniAeg.slice(0, 10) > paevake(Date.now()) ? 'Data until ' : 'Data: '}</i>${lyhike()}` : '';
     if (uus && !(leht && typeof Otse === 'object' && Otse.seis(leht).liik === 'uus' && Otse.seis(leht).lyhike) && t.innerHTML !== uus) t.innerHTML = uus; if (leht) return;
     nupp.classList.toggle('kaib', !!a && a.p < 1); nupp.classList.toggle('uus', !!a && a.p >= 1); if (a) s.style.setProperty('--p', Math.max(.06, a.p).toFixed(3));
   }

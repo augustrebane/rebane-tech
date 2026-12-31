@@ -2326,7 +2326,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ['[\'jaan\', \'veebr\', \'märts\', \'apr\', \'mai\', \'juuni\', \'juuli\', \'aug\', \'sept\', \'okt\', \'nov\', \'dets\']', '[\'Jan\', \'Feb\', \'Mar\', \'Apr\', \'May\', \'Jun\', \'Jul\', \'Aug\', \'Sep\', \'Oct\', \'Nov\', \'Dec\']'],
     ['EN ? `today, ${h}:${min}` : `täna kell ${+h}.${min}`', '`today at ${h}:${min}`'],
     ['\'<i>Andmed: </i>praegu\'', '\'<i>Data: </i>live\''],
-    ['`Täna, ${new Date().getDate()}', '`Today, ${new Date().getDate()}'],
+    ['`Täna, ${+paevake(', '`Today, ${+paevake('],
     ['`<i>${kuniAeg.slice(0, 10) > paevake(Date.now()) ? \'Andmed kuni \' : \'Andmed: \'}</i>', '`<i>${kuniAeg.slice(0, 10) > paevake(Date.now()) ? \'Data until \' : \'Data: \'}</i>'],
     ['/^Uueneb /.test(silt) && kui === \'paev\' && silt !== \'Uueneb iga päev\' ? ` Uued arvud tulevad ${silt.slice(7)}.`', '/^Updates /.test(silt) && kui === \'paev\' && silt !== \'Updates every day\' ? ` New figures come ${silt.slice(8)}.`'],
     ['\'<small>Andmete seis</small>\'', '\'<small>Data as of</small>\''],
