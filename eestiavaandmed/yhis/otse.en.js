@@ -1,5 +1,6 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
-// Valimiste lehtede märk: tühi ring „Uueneb jaanuaris“, täis ring „Uuendatud 26. jaanuar kell 18.10“ ja vilkuv punane „Otse“, kui arvud tulevad praegu.
+// Valimiste lehtede märk: tühi ring „Uueneb jaanuaris“ ja täis ring „Uuendatud 26. jaanuar kell 18.10“.
+// Punane „Otse“ (Otse.mark) on ainult selle arvu kõrval, mida valimispäeval parasjagu loetakse: 'osalus' ja 'haaled'. Lehe päises ega teema plaadil seda ei ole.
 // Töötab valimiste lehtedel (`<p id="otseseis" class="otseseis" data-leht="…">`) ja avaandmete esilehel (teema „Valimised 2027“). Fail valimisotse.json (tooriistad/avaandmed/valimine.py, funktsioon otse).
 const Otse = (() => {
   const EN = document.documentElement.lang === 'en', SIIT = document.currentScript.src.replace(/yhis\/otse[^/]*$/, ''), PAEV = 864e5;
@@ -14,21 +15,24 @@ const Otse = (() => {
   /** „täna kell 14.05“ või „26. jaanuar kell 18.10“ */
   const millal = t => `${paevake(t) === paevake(Date.now()) ? 'today' : paevake(t) === paevake(Date.now() - PAEV) ? 'yesterday' : osa(t, { day: 'numeric', month: 'long' }).replace(' ', '\u00a0')} at ${kell(t)}`;
   const koik = () => D?.loetud && D.loetud[0] === D.loetud[1] && D.loetud[2], varske = () => D && Date.now() - Date.parse(D.kontrollitud) < 45 * 6e4, kaib = () => Date.now() >= ALGUS && Date.now() < LOPP && !koik();
-  /** Lehe seis: { liik: ootab, uus või otse, tekst }. */
+  /** Kas seda arvu praegu loetakse: osalust alates jaoskondade avamisest, erakondade hääli alates esimesest loetud jaoskonnast, kuni kõik hääled on loetud. */
+  const loeb = k => Date.now() >= JAOSKOND && kaib() && !!varske() && (k !== 'haaled' || !!(D.loetud && (D.loetud[0] || D.loetud[2]))), mark = k => `<em class="otsemark" data-otse="${k}"${loeb(k) ? '' : ' hidden'}><s></s>Live</em>`;
+  /** Lehe seis: { liik: ootab või uus, tekst }. */
   const seis = k => {
     const r = D?.read.find(q => q[0] === (FAIL[k] || k));
     if (k === 'valimiskalender') return { liik: 'uus', tekst: 'Updates every day' };
-    if (k === 'valimisohtu') return kaib() && varske() ? { liik: 'otse', tekst: r ? `Updated ${millal(r[1])}` : 'First figures coming soon' } : r ? { liik: 'uus', tekst: `Updated ${millal(r[1])}` } : { liik: 'ootab', tekst: Date.now() < ALGUS ? 'Live from 1 March' : 'Waiting for new figures' };
+    if (k === 'valimisohtu') return r ? { liik: 'uus', tekst: `Updated ${millal(r[1])}` } : { liik: 'ootab', tekst: Date.now() < ALGUS ? 'Updates from 1 March' : kaib() && varske() ? 'First figures coming soon' : 'Waiting for new figures' };
+    if (k === 'erakonnad') return { liik: 'uus', tekst: r ? `Updated ${millal(r[1])}` : 'Updates every day' };
     if (r) return { liik: 'uus', tekst: `Updated ${millal(r[1])}` };
     const [ajani, tekst] = OOTAB[TULEMUS.includes(k) ? 'tulemus' : k]; return { liik: 'ootab', tekst: Date.now() < ajani ? tekst : 'Waiting for new figures' };
   };
-  const kirjuta = (e, s) => { const h = `${s.liik === 'otse' ? '<b><s></s>Live</b>' : '<s></s>'}<span>${s.tekst}</span>`; if (e.className !== `otseseis ${s.liik}`) e.className = `otseseis ${s.liik}`; if (e.innerHTML !== h) e.innerHTML = h; };
-  const kuva = [() => { for (const e of document.querySelectorAll('.otseseis[data-leht]')) kirjuta(e, seis(e.dataset.leht)); }];
+  const kirjuta = (e, s) => { const h = `<s></s><span>${s.tekst}</span>`; if (e.className !== `otseseis ${s.liik}`) e.className = `otseseis ${s.liik}`; if (e.innerHTML !== h) e.innerHTML = h; };
+  const kuva = [() => { for (const e of document.querySelectorAll('.otseseis[data-leht]')) kirjuta(e, seis(e.dataset.leht)); for (const e of document.querySelectorAll('.otsemark')) e.hidden = !loeb(e.dataset.otse); }];
   const naita = () => { for (const f of kuva) f(); };
   const lae = async () => {
     const f = 'valimisotse.json'; try { D = await (location.hostname === 'rebane.tech' ? hangi(VARSKE + f, 5000) : Promise.reject()).catch(() => hangi(SIIT + 'andmed/' + f)); } catch { /* jääb eelmine seis */ }
     naita();
   };
   naita(); lae(); setInterval(() => { if (!document.hidden) kaib() ? lae() : naita(); }, 6e4); document.addEventListener('visibilitychange', () => { if (!document.hidden) lae(); });
-  return { seis, millal, kell, kaib, varske, koik, ALGUS, LAUPAEV, JAOSKOND, KINNI, LOPP, andmed: () => D, lisa: f => { kuva.push(f); f(); } };
+  return { seis, mark, millal, kell, kaib, varske, koik, ALGUS, LAUPAEV, JAOSKOND, KINNI, LOPP, andmed: () => D, lisa: f => { kuva.push(f); f(); } };
 })();

@@ -83,3 +83,4 @@ Elva|Keila|Tapa|Kiviõli|Antsla|Loksa|Lihula|Karksi-Nuia|Abja-Paluoja|Võhma|Suu
 Ikla|Tallinna Lastehaigla|MultiLineString
 #kodu|pushState|replaceState|instant|\(max-width: 699px\)
 Tarkvaraarendajad|Õenduse tippspetsialistid|Gümnaasiumiõpetajad|Poemüüjad|Veoautojuhid|Hambaarstid|Koristajad ja abilised kontoris, hotellis jms asutustes|Politseinikud|Ehitusinsenerid|Kokad|Koolieelse lasteasutuse õpetajad|Eriarstid|Päästjad ja tuletõrjujad|Kohtunikud|Bussi- ja trammijuhid|Ajakirjanikud|Juuksurid
+keel taht

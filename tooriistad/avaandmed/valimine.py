@@ -226,8 +226,8 @@ def erakonnaraha(kaust):
     E = sorted({n for q in A.values() for n in q}); kirjuta(kaust, 'erakonnaraha', dict(kuni=f'{viimane}-12-31', erakonnad=E, read=[[y, {str(E.index(n)): q for n, q in sorted(Z.items())}] for y, Z in sorted(A.items())]), 12)
 
 
-# ---- Millal leht uued arvud sai (yhis/otse.js: tühi ring, täis ring või „Otse“) ----
-UUENES = {'haaletuskoht': lambda d: d['valimine'] == UUS, 'kandidaadid': lambda d: d['aasta'] == 2027, 'valismaal': lambda d: d['aasta'] == 2027, 'erakonnaraha': lambda d: d['kuni'] > '2026', 'valimisohtu': lambda d: bool(d['aeg']),
+# ---- Millal leht uued arvud sai (yhis/otse.js: tühi või täis ring; punane „Otse“ on ainult valimispäeval loetava arvu kõrval) ----
+UUENES = {'haaletuskoht': lambda d: d['valimine'] == UUS, 'kandidaadid': lambda d: d['aasta'] == 2027, 'valismaal': lambda d: d['aasta'] == 2027, 'erakonnaraha': lambda d: d['kuni'] > '2026', 'valimisohtu': lambda d: bool(d['aeg']), 'erakonnad': lambda d: True,
           **{n: lambda d: any(q[0] == 2027 and q[2] for q in d['read']) for n in ('kohahind', 'haaletusaeg', 'valimisosalus')}}
 
 
@@ -246,8 +246,18 @@ def otse(kaust, korras):
     kirjuta(kaust, 'valimisotse', dict(kontrollitud=nyyd.isoformat() if korras else enne['kontrollitud'], **lisa, read=L))
 
 
-KOIK = haaletuskohad, kandidaadid, valismaal, erakonnaraha, tulemused, valimisohtu
-KIIRED = valimisohtu, tulemused      # valimisnädalal iga kolme minuti järel (valimisohtu.sh)
+def erakonnad(kaust):
+    import erakonnad as E
+    E.erakonnad(kaust, lae, VIS, vana, UUS, TANA >= VALIMISPAEV[UUS] - datetime.timedelta(39)); erakondade_haaled(kaust)
+
+
+def erakondade_haaled(kaust):
+    import erakonnad as E
+    E.erakondade_haaled(kaust, lae, VIS, vana, UUS, VALIMISPAEV[UUS])
+
+
+KOIK = haaletuskohad, kandidaadid, valismaal, erakonnaraha, tulemused, valimisohtu, erakonnad
+KIIRED = valimisohtu, tulemused, erakondade_haaled      # valimisnädalal iga kolme minuti järel (valimisohtu.sh)
 
 
 def koik(kaust, osad=KOIK):
