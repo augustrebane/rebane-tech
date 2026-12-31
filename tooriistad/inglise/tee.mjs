@@ -95,3 +95,4 @@ if (process.env.PUUDU) fs.writeFileSync(process.env.PUUDU, JSON.stringify([...ne
 const vaba = [...SONAD.keys()].filter(k => !kasutatud.has(k)); if (process.argv.includes('-v')) console.log('KASUTAMATA\n' + vaba.join('\n'));
 console.log(`Tõlgitud ${LEHED.length + 2} lehte, ${kasutatud.size} lõiku, kasutamata ${vaba.length}.` + (puudu.length ? `\nTÕLKETA ${puudu.length}:\n` + [...new Set(puudu)].map(t => t.slice(0, 200)).join('\n') : '')); if (puudu.length) process.exitCode = 1;
 if (!puudu.length) await import('../versioonid.mjs'); // failide tunnused kõige lõpus, kui kõik failid on valmis
+if (!puudu.length) await import('../avaandmed/leitavus.mjs'); // hoiatab, kui Google'i jaoks on midagi puudu
