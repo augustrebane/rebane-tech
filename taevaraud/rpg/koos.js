@@ -30,7 +30,7 @@
    Test: node demo/test/suur/f6-koos.js; katki tegemise katsed: f6-koos-kiusaja.js */
 (function (G) {
 const R = G.RPG = G.RPG || {}, Z = R.koos = R.koos || {};
-Z.V = 6; Z.MAX = 4;                                                      // sõnumite kuju (kui see muutub, ei saa eri versiooniga lehed kokku mängida); mitu mängijat kokku
+Z.V = 8; Z.MAX = 4;                                                      // sõnumite kuju (kui see muutub, ei saa eri versiooniga lehed kokku mängida); mitu mängijat kokku
 Z.LAGI = 3900; Z.YKS = 3400; Z.KIIRE = 100; Z.RAHU = 330; Z.VAHE = 45; Z.KORDUS = 420;  // pakk baitides (toa piir on 4096), suurim sõnum ühes tükis, pakkide vahe võitluses ja rahus, väikseim vahe, kordamise aeg (ms)
 Z.VIIVE = 130;                                                           // nukke näidatakse nii palju minevikus (ms): kahe pildi vahel liiguvad nad ühtlaselt ka siis, kui pakid tulevad kõikudes
 Z.KADU = 2500; Z.LOPP = 120000;                                          // nii kaua vaikust: koletised võtab üle see, kes alles on; külaskäik lõpeb (telefon võib vahepeal teist rakendust näidata)

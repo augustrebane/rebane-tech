@@ -76,12 +76,12 @@ OSAD.lahing = {
       if (P.verejanu) k *= 1 + P.verejanu.k / 100 * R.piira((1 - me.elu / me.eluMax) / .75, 0, 1);
       if (otse && siht.unes > this.aeg && info.osk !== 'eri') { siht.unes = 0; krit = true; k *= A.kritk / 100; }      // Õhtupaugu uinutatu
       else if (otse && (info.krit === true || info.krit === 1 || (info.krit !== false && this.rnd() * 100 < A.krit + (info.kritL || 0)))) { krit = true; k *= A.kritk / 100; }
-    } else if (oma && !minult) k *= 1 + m.kaaslK / 100;
+    } else if (oma && !minult) { k *= 1 + m.kaaslK / 100; if (A.kaasUim > 0 && st.uim > 0) k *= 1 + A.kaasUim / 100; }      // Köstri käsikell
     if (oma && siht.mark) k *= 1 + siht.mark.v / 100;
     if (st.jaat > 0) k *= 1.2; if (st.nork > 0) k *= 1.1; if (siht.murtud > 0) k *= 1.3;
     if (kes && kes.st && kes.st.nork > 0) k *= 1 - (kes.stt.nork ? kes.stt.nork.v : .25);
     const nukk = siht.nukk; if (!nukk) { if (d.kaitseb) k *= d.kaitseb(this, siht, kes, kahju, info); for (const l of siht.lisa) if (l.kaitseb) k *= l.kaitseb(this, siht, kes, kahju, info); }
-    if (siht.kaitstud > 0) k *= .5; if (this._piirS) { if (oma) k *= me.piirM; else if (otse && kes && kes.piirD) k *= kes.piirD; }      // õnnetus ja piir (sim-piir.js)
+    if (siht.lendT > this.aeg) k *= R.tuul.HOOL; if (siht.kaitstud > 0) k *= .5; if (this._piirS) { if (oma) k *= me.piirM; else if (otse && kes && kes.piirD) k *= kes.piirD; }      // õnnetus ja piir (sim-piir.js)
     // kaitse ja vastupanu
     let n = 0, liik = 'raud', sv = -1, toor = 'raud', tv = -1; const C = Q.KOVER.C(kes && kes.tase ? kes.tase : this.tase), kv = Math.max(0, siht.kaitse * (1 - (siht.lahti ? siht.lahti.v : 0)));
     for (const l in kahju) { let v = kahju[l]; if (!(v > 0)) continue; v *= k; if (v > tv) { tv = v; toor = l; } if (l === 'raud') { if (info.dot !== 'veri') v *= 1 - kv / (kv + C); } else v *= 1 - (siht.vastu[l] || 0) / 100; if (v > sv) { sv = v; liik = l; } n += v; }
@@ -117,7 +117,7 @@ OSAD.lahing = {
       if (!info.torjumatu && this.rnd() * 100 < A.blokk) { torje = 1; k *= .25; }
     }
     if (kes && kes.st && kes.st.nork > 0) k *= 1 - (kes.stt.nork ? kes.stt.nork.v : .25);
-    if (me.st.nork > 0) k *= 1.1; if (me.st.jaat > 0) k *= 1.2; if (otse && kes && kes.piirD) k *= kes.piirD;
+    if (me.st.nork > 0) k *= 1.1; if (me.st.jaat > 0) k *= 1.2; if (otse && kes && kes.piirD) k *= kes.piirD; if (me.lendT > this.aeg) k *= R.tuul.HOOL_MINA;      // iil kandis (sim-tuul.js)
     if (P.kitsasvarav) k *= 1 - Math.min(6, this.umber(4.5)) * P.kitsasvarav.k / 100;
     if (me.tegu) { if (me.tegu.vahem) k *= 1 - me.tegu.vahem; if (P.raskekasi && A.kasi === 2) k *= 1 - P.raskekasi.v / 100; } if (kes && kes !== me) { if (P.teravsilm && otse && (kes.x - me.x) * (kes.x - me.x) + (kes.y - me.y) * (kes.y - me.y) > 20) k *= 1 - P.teravsilm.v / 100; if (P.hooguvsyda && kes.st && kes.st.polet > 0) k *= 1 - P.hooguvsyda.v / 100; }
     k *= 1 - A.vahem / 100; if (me.haavatav > 0) k *= 1 + me.haavatav / 100;
@@ -195,7 +195,7 @@ OSAD.lahing = {
   /* Tõuge: jõud on algkiirus m/s (8 lükkab umbes meetri), raskem olend liigub vähem */
   touka(o, dx, dy, joud) {
     if (!o || o.surnud || !isFinite(dx) || !isFinite(dy) || !isFinite(joud) || o.boss || (o.def && o.def.paigal)) return; if (o.nukk) { this.koos.touge(o, dx, dy, joud); return; } const d = Math.hypot(dx, dy); if (!(d > 1e-6)) return;
-    if (o === this.me && (o.kindel > 0 || (o.kest && o.kest.kindel))) return; const k = joud / (o.kaal || 1); o.vx += dx / d * k; o.vy += dy / d * k; const v = Math.hypot(o.vx, o.vy); if (v > 26) { o.vx *= 26 / v; o.vy *= 26 / v; }
+    if (o === this.me && (o.kindel > 0 || (o.kest && o.kest.kindel) || (this.A.m && this.A.m.tuulekindel > 0))) return; const k = joud / (o.kaal || 1); o.vx += dx / d * k; o.vy += dy / d * k; const v = Math.hypot(o.vx, o.vy); if (v > 26) { o.vx *= 26 / v; o.vy *= 26 / v; }
   },
   /* ---------- Elu, vägi, puhvrid ---------- */
   ravi(n, vaikne) {
@@ -217,7 +217,7 @@ OSAD.lahing = {
      v: { k, x, y, z, suund, kiirus, kahju (arvud või funktsioon(las, siht)), labi, r, elu (sekundeid), ulatus (m), kes, osk, info, tabas(S, siht, las) → false = lendab edasi, lopp(S, las, põhjus), otsib (rad/s), samm(S, las, dt), lab (läbi seina) } */
   lase(v) {
     if (!v || !isFinite(v.x) || !isFinite(v.y) || !isFinite(v.suund)) return null; if (this.lasud.length > 400) this.lasud[0].surnud = 1; const k = v.kiirus > 0 ? v.kiirus : 14;
-    const l = { id: this._id++, asi: v.asi || (v.k === 'puusark' ? 'puusark' : null), k: v.k || 'nool', x: v.x, y: v.y, z: v.z === undefined ? .95 : v.z, vx: Math.cos(v.suund) * k, vy: Math.sin(v.suund) * k, vz: 0, suund: v.suund, r: v.r || .16, kes: v.kes || this.me, valgus: v.valgus || LASUVALGUS[v.k] || null, osk: v.osk || null, kiirus: k, kahju: v.kahju || null, labi: v.labi || 0, elu: v.elu || (v.ulatus || 16) / k, info: v.info || null, tabas: v.tabas || null, lopp: v.lopp || null, samm: v.samm || null, otsib: v.otsib || 0, lab: v.lab || 0, lend: 0, tabatud: [], siht: v.siht || null, kuri: 0, surnud: 0, eiTaba: v.eiTaba || 0, rida: v.rida || 0, andmed: v.andmed };
+    const l = { id: this._id++, asi: v.asi || (v.k === 'puusark' ? 'puusark' : v.k === 'veskikivi' ? 'veerekivi' : null), k: v.k || 'nool', x: v.x, y: v.y, z: v.z === undefined ? .95 : v.z, vx: Math.cos(v.suund) * k, vy: Math.sin(v.suund) * k, vz: 0, suund: v.suund, r: v.r || .16, kes: v.kes || this.me, valgus: v.valgus || LASUVALGUS[v.k] || null, osk: v.osk || null, kiirus: k, kahju: v.kahju || null, labi: v.labi || 0, elu: v.elu || (v.ulatus || 16) / k, info: v.info || null, tabas: v.tabas || null, lopp: v.lopp || null, samm: v.samm || null, otsib: v.otsib || 0, lab: v.lab || 0, lend: 0, tabatud: [], siht: v.siht || null, kuri: 0, surnud: 0, eiTaba: v.eiTaba || 0, rida: v.rida || 0, andmed: v.andmed };
     l.kuri = l.kes && l.kes.kes === 'kuri' ? 1 : 0; l.pilt = v.pilt || 0; this.lasud.push(l); if (this.koos) this.koos.lask(l, v); if (v.jalg) this.fx({ k: 'jalg', id: l.id, varv: v.jalg }); return l;
   },
   _lasud(dt) {

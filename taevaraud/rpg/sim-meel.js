@@ -107,9 +107,9 @@ OSAD.meel = {
   },
   /* Lärm äratab ka seina taga */
   lara(x, y, r) { for (const o of this.kurjad) if (!o.arkvel && !o.boss && !o.def.kuju && H(o.x - x, o.y - y) < r) this.arata(o); },
-  /* Kui kangelane on kaugel, on kohe kodus tagasi (seda ei ole näha). Langenud kangelase juurest kõnnib ta ise koju (_otsib). Sõber, kes jäi lihtsalt vaikseks (q.eemal ilma q.ara-ta), võitleb tõenäoliselt edasi seal, kus teda viimati nähti. */
+  /* Kui kangelane on kaugel, on kohe kodus tagasi (seda ei ole näha). Boss mõõdab ka oma kodust: kui ta ise läks saali teise otsa (Mölder trepile) ja kangelane on alles saalis, käib võitlus edasi. Langenud kangelase juurest kõnnib ta ise koju (_otsib). Sõber, kes jäi lihtsalt vaikseks (q.eemal ilma q.ara-ta), võitleb tõenäoliselt edasi seal, kus teda viimati nähti. */
   _kett(o, dt) {
-    const me = this.me; if ((o.kutsutud && !o.langenud) || o.kes !== 'kuri') return; const kaugel = (me.surnud || o.kaug > (o.boss ? 34 : 30)) && !this._sobraga(o); if (!kaugel) { o.ai.kaugel = 0; return; } o.ai.kaugel = (o.ai.kaugel || 0) + dt; if (o.ai.kaugel > 4 && this.aeg - o.saiT > 4 && !(me.surnud && o.kaug < 20 && o.ai.kaugel < 60)) { if (o.boss) this._bossTagasi(o); else this._koju(o); }
+    const me = this.me; if ((o.kutsutud && !o.langenud) || o.kes !== 'kuri') return; const kaugel = (me.surnud || (o.boss ? o.kaug > 34 && H(me.x - o.kodu.x, me.y - o.kodu.y) > 26 : o.kaug > 30)) && !this._sobraga(o); if (!kaugel) { o.ai.kaugel = 0; return; } o.ai.kaugel = (o.ai.kaugel || 0) + dt; if (o.ai.kaugel > 4 && this.aeg - o.saiT > 4 && !(me.surnud && o.kaug < 20 && o.ai.kaugel < 60)) { if (o.boss) this._bossTagasi(o); else this._koju(o); }
   },
   _sobraga(o) { return this.teised.some(q => !q.surnud && !(q.eemal && q.ara) && this.d(o, q) < 30); },      // sõber on veel tema juures (ka see, kes jäi vait): siis koju ei minda, seal paraneks ta kõigile
   /* Kelle kallale minna. Varjus kangelast ei nähta. */

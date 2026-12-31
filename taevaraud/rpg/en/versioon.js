@@ -69,10 +69,13 @@
    1.47 10. peatükk „Peotäis õlgi“: üle jää mandrile. Uued paigad on Jäätee, Rannaküla, Roostik, Piirivainu ja Maakuninga küün; õlgkuju kantakse süles üle piiri, sest kus ta seisab, seal on õnnetus; uued vastased õlesant, piirihoidja ja hüüp, kaks nimega vastast, boss Maakuningas, kaks kõrvallugu, neli nimega eset; kõrgeim tase on 60; mander on kaardil oma lehel; koos mängides on kuju kõigil sama koha peal ja koju viimine loeb kõigile, kellel see samm käsil on; kui kuju on süles, ütleb suur nupp „Maha“
    1.48 tempo: karjad on suuremad, aga iga vastane on nõrgem ja annab vähem kogemust; iga uue taseme järel annab esimene vastane kindla leiu, mis sobib kangelase klassile; pärast taseme tõusu avab üks vajutus oskused või omadused; koos mängides on kambad suuremad, osa vastaseid läheb tagumise sõbra kallale ja maha jäänu saab rohkem kogemust;
         langemine maksab koos mängides iga korraga rohkem (4, 8, 12 s), aga sõber langenu kõrval aitab ta kiiremini üles
-   1.49 testija link: kellele omanik lingi annab, sellel on veebis avatud kõik lehel olevad peatükid, ka hiljem lisatud */
+   1.49 testija link: kellele omanik lingi annab, sellel on veebis avatud kõik lehel olevad peatükid, ka hiljem lisatud
+   1.50 11. peatükk „Peotäis vaske“: Kellata küla, neli uut ala, kellad, mida kuulevad ka vastased (kõlavad koos mängides kõigil), boss Kellavalaja ja neli uut nimega eset;
+        Maakuningas ei ole enam nii visa ja küüni ümber on rahulikum
+   1.51 12. ja 13. peatükk: „Peotäis liiva“ (Eikellegi kõrts, tühi mõis, käsud maas, boss Revident) ja „Peotäis tuult“ (Pealtkuulaja küla, tuuleiilid ja tuulevari, seitse tuulikut, boss Mölder); kaheksa uut nimega eset */
 (function (G) {
 const R = G.RPG = G.RPG || {};
-R.versioon = { nr: '1.49', aeg: '31.12.2026' };
+R.versioon = { nr: '1.51', aeg: '31.12.2026' };
 R.versioon.tekst = 'Version ' + R.versioon.nr + ' (' + R.versioon.aeg + ')';
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);

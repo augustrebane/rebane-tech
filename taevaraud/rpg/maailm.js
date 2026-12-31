@@ -349,7 +349,7 @@ M.lahti = (K, id) => { if (M.saar(id) === 1) return !!M.alad[id]; if (!M.nahtav(
 M.leht = id => (M.alad[id] && M.alad[id].leht) || M.saar(id);
 M.touseb = id => M.saar(id) > 1 || !!(M.alad[id] && M.alad[id].talv);
 const saabusVali = id => (M.alad[id] && M.alad[id].saabus) || (M.saar(id) > 1 ? 'saabus2' : 'saabus3');      // 10. peatüki aladel on oma arv: saabus4 (maailm4.js)
-M.raskus = (K, id) => (M.alad[id] && M.alad[id].talv ? (K && K.edu && K.edu.lipud && K.edu.lipud[M.alad[id].labi || 'peatykk9_labi'] && K.raskus) || 0 : M.saar(id) === 1 || (K && K.edu && K.edu.lipud && K.edu.lipud.lopp2) ? (K && K.raskus) || 0 : 0);
+M.raskus = (K, id) => (M.alad[id] && (M.alad[id].talv || M.alad[id].labi) ? (K && K.edu && K.edu.lipud && K.edu.lipud[M.alad[id].labi || 'peatykk9_labi'] && K.raskus) || 0 : M.saar(id) === 1 || (K && K.edu && K.edu.lipud && K.edu.lipud.lopp2) ? (K && K.raskus) || 0 : 0);
 /* Ala tasemed [algus, lõpp] nii, nagu neid näitavad kaart ja sildid. Teine saar tõuseb kangelasega kaasa: E.saabus2 on tase, millega ta sinna esimest korda jõudis,
    ja ükski paik ei ole sellest rohkem kui ühe võrra madalam. raskus: kui see on juba teada (koos mängides ütleb selle võõrustaja). Bossi tase on ala ülemine. */
 M.saabub = K => { const V = Object.values((K && K.varustus) || {}).filter(e => e && e.t > 0); return Math.max((K && K.tase) || 1, V.length ? Math.round(V.reduce((s, e) => s + e.t, 0) / V.length) : 0); };      // tase või seljas olevate asjade keskmine tase (Põhjatust kaevust saab asju kuni 60. tasemeni)

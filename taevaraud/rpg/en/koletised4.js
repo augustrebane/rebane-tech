@@ -116,7 +116,7 @@ const B2 = R.koletised2 && R.koletised2.bossiabi;
 if (B2) {
 const { boss, vali, loob, utleb, LG, lubatud } = B2, V = R.vari, RASKE = 5, RASKE_K = 2.5, RASKE_CD = 5, TOOJA = 1.25, SONA_T = 3, KANNATAB = 30, TAGASI = .15, KORDI = 2, KESKEL = 2.4, NIHE_T = 1.35, TEINE_T = .55, HOOGU = .4, KYLM = { raud: .5, kylm: .5 }, KUUB = 'Coat', KUJU = 'The Land King’s figure';
 const VASTUS = 'The hat turns towards you. There is only straw beneath it.', SONA = '“It stays here,” you say.';
-boss('maakuningas', { n: 'The Land King', saar: 4, liik: 'olend', elu: 35, kahju: 3.85, kiirus: 3.9, r: .6, m: 1.42, kaitse: .9, vastu: { tuli: -15, myrk: 40 }, nimed: [], sonaT: SONA_T, tasakaal: 44, vihje: 'Carry a figure across the boundary to the land he stands on: that weighs him down. At the end, set the figure in the middle of the barn and stay beside it.',
+boss('maakuningas', { n: 'The Land King', saar: 4, liik: 'olend', elu: 28, kahju: 2.95, kiirus: 3.9, r: .6, m: 1.42, kaitse: .9, vastu: { tuli: -15, myrk: 40 }, nimed: [], sonaT: SONA_T, tasakaal: 44, vihje: 'Carry a figure across the boundary to the land he stands on: that weighs him down. At the end, set the figure in the middle of the barn and stay beside it.',
   lyogid: {
     varrukas: { eel: .7, kestus: 1.1, kuju: 'koonus', r: 3.4, nurk: 120, hoiatus: 1, kahju: .9, liik: KYLM, touge: 5, cd: 1, zet: 0, paus: .05 },
     pohuhoog: { n: 'eri', eel: .95, kestus: 1.5, kuju: 'koonus', r: 8.5, nurk: 46, hoiatus: 1, kahju: .8, liik: KYLM, touge: 9, staatus: [['aegl', 1.3, .3]], varv: OLG, cd: 3.4, zet: 0, paus: .1, parast(S, o, t) { const h = t.oht; if (h) for (let i = 1; i < 6; i++) S.fx({ k: 'tolm', x: h.x + Math.cos(h.suund) * i * 1.5, y: h.y + Math.sin(h.suund) * i * 1.5, z: .4, r: .5 + i * .2 }); } },

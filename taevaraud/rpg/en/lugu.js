@@ -560,11 +560,11 @@ const loend = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
 /* {nimi} → kangelase nimi */
 /* {nimi} = kangelase nimi · {tahed:boss} = mis bossi nimest on teada, näiteks ···su */
 L.tekst = (K, s) => String(s).replace(/\{nimi\}/g, (K && K.nimi) || '———').replace(/\{tahed:([a-z]+)\}/g, (q, b) => (L.nimeSeis ? L.nimeSeis(K, b).mask : '···'));
-/* Mitmes peatükk on käsil: 1–5, pärast esimese saare lõppu 6, teise saare peatükkide järel 7 ja 8 ning pärast selle lõppu 9 (lugu3.js), 10 (lugu4.js) ja 11.
+/* Mitmes peatükk on käsil: 1–5, pärast esimese saare lõppu 6, teise saare peatükkide järel 7 ja 8 ning pärast selle lõppu 9 (lugu3.js), 10 (lugu4.js), 11 (lugu5.js), 12 (lugu6.js), 13 (lugu7.js) ja 14.
    Mitte rohkem kui üks üle viimase peatüki, mis loendis on: kuni järgmist kirjutatud ei ole, jääb „pärast lõppu" kestma */
 L.peatykk = K => {
   const l = (K && K.edu && K.edu.lipud) || {};
-  if (l.lopp) return Math.min(l.peatykk10_labi ? 11 : l.peatykk9_labi ? 10 : l.lopp2 ? 9 : l.peatykk7_labi ? 8 : l.peatykk6_labi ? 7 : 6, Math.max(...L.peatykid.map(p => p.nr)) + 1);
+  if (l.lopp) return Math.min(l.peatykk13_labi ? 14 : l.peatykk12_labi ? 13 : l.peatykk11_labi ? 12 : l.peatykk10_labi ? 11 : l.peatykk9_labi ? 10 : l.lopp2 ? 9 : l.peatykk7_labi ? 8 : l.peatykk6_labi ? 7 : 6, Math.max(...L.peatykid.map(p => p.nr)) + 1);
   for (let i = 4; i >= 1; i--) if (l['peatykk' + i + '_labi']) return i + 1;
   return 1;
 };

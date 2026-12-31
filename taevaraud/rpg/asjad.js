@@ -25,6 +25,37 @@ R.PAKIASJAD = {
     piirikivi: { k: 'kahe küljega piirikivi, kummalgi küljel oma küla märk', v: 2, r: .32, h: 1.1, lumeta: 1 }, jaaoks: { k: 'jäässe torgatud kadakaoks, tee märk', v: 2, r: .1, h: 1.4, lumeta: 1 },
     pohk: { k: 'põhk maas', v: 3, m: 1, h: .05, lumeta: 1 }
   },
+  /* 11. peatükk (rpg/kunst/saar5_maa.py). Kell on asi väljaga kell: 1 ala.obj-is (sim-kell.js). Nöörid on sirged, otsas on sõlm */
+  kellad: {
+    aken: { k: 'tükk palkseina aknaga, käib maja ette. 1 Els: hele hommik, 2 Madle: luugid praokil ja küünal, 3 Kersti: pühitud ruudud, laual kolm paari kindaid', v: 3, a: [1.5, .4], h: 2 },
+    puukell: { k: 'kännust tehtud kellapost, küljes pronkskell ja nui; 2 kell kahe jala vahel', v: 2, r: .42, h: 2.1 }, lokulaud: { k: 'kahe posti vahel rippuv löögilaud nuiaga', v: 2, a: [1.7, .5], h: 1.9 },
+    valukell: { k: 'uus kell, mille hääl ei olnud õige: 1 pukis, 2 maas palkidel, pragunenud', v: 2, a: [1.6, .8], h: 1.4 }, labidad: { k: 'viis labidat püsti maas ringis, vahel leivapuru', r: .62, h: 1.2 },
+    kellaauk: { k: 'kaevatud auk, taga mullahunnik, serval labidas', v: 3, a: [1.7, 1.4], h: .3 }, lahtine_muld: { k: 'üles võetud põrandalauad ja nende all lahtine muld sõrmejälgedega', m: 1, h: .1 },
+    tapul: { k: 'puust kellatorn lahtise kellakojaga: kellasid ei ole, kolm nööri ripuvad, uks praokil, tuvid', a: [4.3, 4.3], h: 10.4, b: 1 }, kellapukk: { k: 'tühi kellapukk kolme ikkega, igast ripub sirge nöör', a: [4.6, 1.2], h: 3 },
+    valuahi: { k: 'maakividest valuahi, suu hõõgub, kaks pakku ees', a: [2.9, 2.6], h: 2.9, b: 1, l: { r: 8, v: [1, .44, .14], h: 1, vir: .16 } }, kellavorm: { k: 'savivorm nagu suur mesitaru: 1 terve, 2 pragu hõõgub, 3 katki', v: 3, r: .66, h: 1.6 },
+    killud: { k: 'kella killud maas', v: 2, m: 1, h: .05 }, pyhaleib: { k: 'pühadeleib linaga kaetud järil: 1 köömnetega, 2 kõva koorikuga ja teine taldrik, 3 punutud servaga ja nuga', v: 3, r: .45, h: .8 },
+    tuvid: { k: 'metstuvid maas', v: 2, r: 0, h: .2 }, sinilill: { k: 'sinilillepuhmas', v: 3, m: 1, h: .1 }
+  },
+  /* 12. peatükk (rpg/kunst/saar6_maa.py). Eikellegi kõrts on maja, kuhu saab sisse: eikorts on väljast, eikorts_taga ja eikorts_ees on seinad seest */
+  kirjad: {
+    eikorts: { k: 'Eikellegi kõrts väljast: pikk palkmaja rookatusega, aknad valged, uks lahti', a: [13, 7], h: 6.4, b: 1, l: { r: 5, v: [1, .66, .30], h: 1.1, vir: .12 } },
+    eikorts_taga: { k: 'kõrtsi tagaseinad seest: kaks akent, kannuriiulid, kriiditahvel, varnas kaks kasukat', a: [13, 7], h: 2.6, taga: 1, joon: [[-6.02, -3.12], [-6.02, 2.92], [6.30, 2.92]] }, eikorts_ees: { k: 'kõrtsi esiseinad kahe palgi kõrguselt, lävi, pingid, puuriit ja tünn', a: [13, 7], h: .7, joon: [[-6.36, -3.22], [6.36, -3.22], [6.36, 3.20]] },
+    kortsilaud: { k: 'kõrtsilaud kahe pingiga: 1 supp, plaastrid ja võõrad kindad, 2 piits ja leib, 3 kaks taldrikut', v: 3, a: [1.9, 1.7], h: .95 }, kann: { k: 'tühjad õllekannud: 1 kolm reas, 2 kaks kaerakoti kõrval, 3 kolm keldriluugil', v: 3, r: .32, h: .5 },
+    yksikuks: { k: 'uks müürijupis, taga ei ole midagi', a: [2.4, .6], h: 2.9 }, lauduks: { k: 'laudadega kinni löödud mõisauks, peal paber punase pitseriga', a: [1.6, .4], h: 2.5 },
+    jaanituli: { k: 'suur jaanituli püsti laotud puudest, kivid ümber', r: 1.1, h: 2.6, l: { r: 11, v: [1.3, .66, .24], h: 1.4, vir: .26 } }, istepakk: { k: 'puupakk istumiseks', v: 2, r: .25, h: .42 }, kriidipakk: { k: 'pakk kriiditükkide ja lapiga', r: .25, h: .45 },
+    kirjapult: { k: 'seistes kirjutamise pult: 1 ühele, 2 pikk kahele, lehed üle serva', v: 2, a: [1.3, .7], h: 1.25 }, tindikatel: { k: 'malmkatel ääreni tinti täis, maas loik', r: .5, h: .85 }, liivahunnik: { k: 'kuivatusliiva hunnik: 1 kühvliga, 2 paberinurk paistab', v: 2, r: .62, h: .6 },
+    paberid: { k: 'maha pillatud lehed', v: 3, m: 1, h: .05 }, raamatuvirn: { k: 'arveraamatud virnas: 1 kõrge küünlaga, 2 madal sulega', v: 2, r: .34, h: .8 }, paberipuu: { k: 'kask, mille okste küljes on kirjad', v: 2, r: .22, h: 5.6, t: 1 },
+    alleekask: { k: 'allee vana jäme kask suvises lehes', v: 2, r: .32, h: 7.6, t: 1 }, juunikask: { k: 'kask suvises lehes', v: 3, r: .2, h: 7, t: 1 }, pikkhein: { k: 'niitmata hein', v: 2, m: 1, t: 1, h: .75 }, karikakar: { k: 'karikakrapuhmas', v: 3, m: 1, h: .4 },
+    suurraamat: { k: 'avatud raamat, mis on suurem kui voodi; peale võib astuda, sulg nagu oda', r: 0, h: .3, l: { r: 4, v: [1, .80, .5], h: 1.2, vir: .04 } }, kirjarida: { k: 'põrandale kirjutatud rida', v: 3, r: 0, m: 1, h: .02 }
+  },
+  /* 13. peatükk (rpg/kunst/saar7_maa.py). tuulik: olek s0–s3 ütleb, kuhu tuul puhub (0 +x, 1 +y, 2 −x, 3 −y); labad vaatavad vastutuult. suurtuulik: olekud k0–k7 on labade asendid, 11,25 kraadi haaval (pöörab mootor.js, kui kirjel on `labad`) */
+  tuuled: {
+    tuulik: { k: 'seisev pukktuulik, neli laba X-asendis, saba vastasküljel', r: 1.35, h: 6, b: 1, o: ['s0', 's1', 's2', 's3'] }, suurtuulik: { k: 'möldri suur tuulik, labad purjedega', r: 2.2, h: 9.6, b: 1, labad: 8, o: ['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'] }, veerekivi: { k: 'veerev veskikivi, püsti (Möldri lask)', r: .5, h: 1.3, b: 1, o: ['k0', 'k1', 'k2', 'k3'] },
+    hakk: { k: 'rukkihakk: kaheksa vihku püsti ja üks kübaraks; hakk2 kõrval lamav vihk', v: 2, r: .66, h: 1.75 }, tuuletoke: { k: 'maakividest laotud kõrge tõke, mätas harjal', s: 'xy', a: [3.3, .95], h: 1.9, b: 1 },
+    tuuletalu: { k: 'rehielamu, harjal puust tuulelipp: 1 kala, 2 lind', v: 2, a: [9, 6], h: 7.2, b: 1, l: kyynal }, moldrimaja: { k: 'möldri ait tuulelipuga, seina ääres jahukotid ja veskikivi', a: [4, 3], h: 4.6, b: 1 },
+    murdlaba: { k: 'maas lamav tuulikulaba, võres lüngad', v: 2, r: 0, h: .3 }, jahukott: { k: 'jahukott puust sildiga', r: .3, h: .75 }, kotihirmutis: { k: 'hernehirmutis möldri kotiga seljas: 1 punane sall ja luuk, 2 kübar ja kased, 3 pada peas ja pott', v: 3, r: .2, h: 1.9 }, veskikivi: { k: 'vana veskikivi rohu sees', r: .6, h: .3 },
+    rukis: { k: 'lõikamata rukis, rinnuni', v: 2, m: 1, t: 1, h: 1.15 }, korred: { k: 'lõigatud põllu tüükad', v: 2, m: 1, h: .1 }, nooplett: { k: 'poelett õues, punane varikatus, nööbid ja naelad', a: [2, .7], h: 2 }
+  },
   yhis: {
     kirst: { k: 'rautatud puukirst', a: [.9, .6], h: .7, o: ['kinni', 'lahti'] }, kirst_suur: { k: 'suur kirjatud pruudikirst, kuldne kiri', a: [1.2, .7], h: .9, o: ['kinni', 'lahti'] },
     tynn: { k: 'tammevaat', v: 2, r: .35, h: .9 }, kast: { k: 'laudadest kast', v: 2, a: [.7, .7], h: .7 }, kotid: { k: 'viljakotid hunnikus', r: .45, h: .6 }, korv: { k: 'vitstest korv', r: .25, h: .35 },
