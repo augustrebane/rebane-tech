@@ -29,7 +29,7 @@ function joonista(t) {
   if (vald) { const [x, y] = koht(vald), w = laius(vald.n, k, 800) / 2 + 4; hoia(vald.n, x, y); nimi = [servas(x, w), y + (m ? 20 : 30)]; KATE.push([nimi[0] - w, nimi[1] - k, nimi[0] + w, nimi[1] + 4]); }
   for (const v of S) {
     if (n >= (m ? 7 : 11) * z) break; const [x, y] = koht(v); if (x < vasakult() + 4 || x > W - 4 || y < r.y || y > r.y + r.h + 30) continue;
-    const w = Math.max(m ? 46 : 64, suur * Math.sqrt(arvuks(v.R[g]) / mx)), h = w * .62, bx = piir(r.x + w / 2, r.x + r.w - w / 2, x), by = Math.max(r.y + h / 2, y - h * .5 - (m ? 12 : 22)), b = [bx - w / 2, by - h / 2, bx + w / 2, by + h / 2 + 4]; nina = [x - 5, by, x + 5, y + 2]; if (Math.abs(bx - x) > w * .6 || !vabaks(b) || !vabaks(nina)) continue;
+    const w = Math.max(m ? 46 : 64, suur * Math.sqrt(arvuks(v.R[g]) / mx)), h = w * .62, bx = piir(r.x + w / 2, r.x + r.w - w / 2, x), by = Math.max(r.y + h / 2, y - h * .5 - (m ? 12 : 22)), b = [bx - w / 2, by - h / 2, bx + w / 2, by + h / 2 + 4], nina = [x - 5, by, x + 5, y + 2]; if (Math.abs(bx - x) > w * .6 || !vabaks(b) || !vabaks(nina)) continue;
     KATE.push(b, nina); mull(bx, by + (t ? Math.sin(t / 900 + n * 2) * 1.5 : 0), w, h, x, y, TERE[g], v.R[g] < 0 ? '1–4' : nf(v.R[g]), v === vald ? '#ff9a5c' : v === S[0] ? '#ffd9a8' : '#fff2dc', m); n++;
   }
   if (vald) silt(vald.n, ...nimi, { k, p: 800, v: '#ffd0a6', s: '#0b0f2d' }); vallanimed(vald?.n);

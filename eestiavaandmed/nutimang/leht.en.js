@@ -7,5 +7,5 @@ const LEHT = {
   pea: K => ['Where can you play a phone game in the forest?', `There is a phone game at ${nf(K.length)} trails, visitor centres and campfire sites.`],
   algus: () => 'In a phone game, your phone leads you along the trail and asks a question about nature at every point. Most games run in the Loquiz app, which you can get from your phone’s app store. The game password or QR code is on the information board at the site.',
   algusLisa: K => { const L = K.map((r, i) => [i, r]).filter(([, r]) => sobib(r) && r[5].o.k).sort((a, b) => a[1][5].o.k - b[1][5].o.k); return L.length ? `<h2>Shorter trails first</h2><ul class="kohad">${L.map(([i, r]) => rida(i, nimi(r), asukoht(r[4]), rmkKm(r[5].o.k))).join('')}</ul>` : ''; },
-  koht: (r, { o }) => rmkArvud([['Raja pikkus', o.k && rmkKm(o.k)]]) + `<dl class="selgitus rmk"><div><dt>What kind of game is it?</dt><dd>${rmkTekst(o, 'N')}</dd></div></dl>` + rmkInfo(o, [], 'Phone game'),
+  koht: (r, { o }) => rmkArvud([['Trail length', o.k && rmkKm(o.k)]]) + `<dl class="selgitus rmk"><div><dt>What kind of game is it?</dt><dd>${rmkTekst(o, 'N')}</dd></div></dl>` + rmkInfo(o, [], 'Phone game'),
 };

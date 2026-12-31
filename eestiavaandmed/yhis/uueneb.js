@@ -3,7 +3,7 @@
 // Lehtedel laeb selle alus.js. Valimiste lehtedel kirjutab nupu teksti yhis/otse.js.
 (() => {
   const nupp = document.getElementById('uueneb'); if (!nupp) return;
-  const EN = document.documentElement.lang === 'en', { kui, osa, leht, andmed: fail, kuni: kindel } = nupp.dataset, KUUD = ['jaan', 'veebr', 'märts', 'apr', 'mai', 'juuni', 'juuli', 'aug', 'sept', 'okt', 'nov', 'dets'], TUND = 36e5, PAEV = 24 * TUND, avati = Date.now();
+  const EN = document.documentElement.lang === 'en', { kui, osa, leht, andmed: fail, kuni: kindel } = nupp.dataset, KUUD = ['jaan', 'veebr', 'märts', 'apr', 'mai', 'juuni', 'juuli', 'aug', 'sept', 'okt', 'nov', 'dets'], KUUL = ['jaanuaril', 'veebruaril', 'märtsil', 'aprillil', 'mail', 'juunil', 'juulil', 'augustil', 'septembril', 'oktoobril', 'novembril', 'detsembril'], TUND = 36e5, PAEV = 24 * TUND, avati = Date.now();
   const samm = kui === 'iga_tund' ? 'iga_tund' : ['paev', 'borss'].includes(kui) ? 'paev' : 'nadal', PIIR = { iga_tund: 2.5 * TUND, paev: 36 * TUND, nadal: 8.5 * PAEV };
   let viimane = 0, kuniAeg = kindel || '', kysiti = 0, dialoog;
   /** Järgmine kord pärast hetke t: iga tund, iga päev kell 3 (elektri hind kell 12) või esmaspäeval kell 3 maailmaaja järgi, nagu uuenda.py. */
@@ -13,7 +13,7 @@
   };
   const paevake = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Tallinn' }), vahe = t => Math.round((Date.parse(paevake(t)) - Date.parse(paevake(Date.now()))) / PAEV);
   const kell = t => { const [a, b] = new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Tallinn' }).split(':'); return EN ? `${a}:${b}` : `${+a}.${b}`; };
-  const pikk = t => { const o = { timeZone: 'Europe/Tallinn' }, d = new Date(t); return EN ? 'on ' + d.toLocaleDateString('en-GB', { ...o, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') : `${d.toLocaleDateString('et-EE', { ...o, weekday: 'long' }).replace(/reede$/, 'reedel').replace(/päev$/, 'päeval')}, ${d.toLocaleDateString('et-EE', { ...o, day: 'numeric', month: 'long' }).replace(' ', '\u00a0').replace(/$/, 'l').replace(/(r|t|s)l$/, '$1il')}`; };
+  const pikk = t => { const o = { timeZone: 'Europe/Tallinn' }, d = new Date(t); return EN ? 'on ' + d.toLocaleDateString('en-GB', { ...o, weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') : `${d.toLocaleDateString('et-EE', { ...o, weekday: 'long' }).replace(/reede$/, 'reedel').replace(/päev$/, 'päeval')}, ${+paevake(t).slice(8)}.\u00a0${KUUL[paevake(t).slice(5, 7) - 1]}`; };
   const paev = t => ({ [-1]: 'eile', 0: 'täna', 1: 'homme' })[vahe(t)] || pikk(t);
   const hilineb = () => !!viimane && Date.now() - viimane > PIIR[samm];
   const kaibOtse = () => leht && typeof Otse === 'object' && Otse.kaib();
@@ -37,8 +37,9 @@
   }, KASITSI = 'Uued arvud lisame ise, kui allikas need avaldab. Täpset päeva me ette ei tea.';
   /** Mis aja kohta on lehe arvud: andmefaili väli kuni („2025“, „2026-11“, „2026-12-29“ või sama koos kellaajaga); kui seda ei ole, siis päev, millal andmed küsisime. */
   async function kuni() {
-    if (kindel || ['ei', 'pidev', 'avades', 'arvutus'].includes(kui)) return; if (typeof malu === 'object') for (let i = 0; i < 24 && !malu[fail]; i++) await new Promise(r => setTimeout(r, 250));
-    const d = typeof malu === 'object' && await malu[fail]?.catch(() => null); kysiti = Date.parse(d?.seis) || 0; kuniAeg = `${d?.kuni || d?.seis || (viimane ? paevake(viimane) : '')}`; naita();
+    if (kindel || ['ei', 'pidev', 'avades', 'arvutus'].includes(kui)) return; if (fail && typeof malu === 'object') for (let i = 0; i < 24 && !malu[fail]; i++) await new Promise(r => setTimeout(r, 250));
+    const d = fail && typeof malu === 'object' && await malu[fail]?.catch(() => null); kysiti = Date.parse(d?.seis) || 0; kuniAeg = `${d?.kuni || d?.seis || (viimane ? paevake(viimane) : '')}`; if (fail === 'meretase' && /T\d\d$/.test(kuniAeg)) { const t = Date.parse(kuniAeg + ':00Z'); kuniAeg = `${paevake(t)}T${new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', timeZone: 'Europe/Tallinn' }).slice(0, 2)}`; }   // see fail on maailmaaja järgi
+    naita();
   }
   const osad = () => /^(\d{4})(?:-(\d\d))?(?:-(\d\d))?(?:T(\d\d)(?::(\d\d))?)?/.exec(/^\d{4}[–/]/.test(kuniAeg) ? '' : kuniAeg);
   /** Lühike kuupäev päisesse: „31. dets 2026“, „nov 2026“, „2025. aasta“; tunniandmetel „täna kell 19.00“. */
@@ -53,11 +54,11 @@
     const suur = kui === 'pidev' || kui === 'avades' ? 'Praegu' : kui === 'arvutus' ? 'Täna' : k || silt, lause = hiline ? 'Allikas ei ole vastanud. Näitame viimaseid andmeid, mis kätte saime.' : kaibOtse() ? 'Hääletamise nädalal küsime uusi arve iga paari minuti järel.' : !osa && ['kuu', 'kvartal', 'aasta', 'harva_uus', 'valimised'].includes(kui) ? KASITSI : SELETUS[kui];
     d.innerHTML = `<button type="button" class="sulge" aria-label="Sulge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="uuenduse-nimi">${suur === silt ? '' : '<small>Andmete seis</small>'}${suur}</h2>`
       + (a ? `<div class="uuejoon" style="--p:${Math.max(.04, a.p).toFixed(3)}"><i aria-hidden="true"></i><p><b>Viimati kontrollisime</b><span>${a.v || (kysiti ? paev(kysiti) : 'aega ei saanud küsida')}</span></p><p><b>Järgmine kord</b><span>${a.j}</span></p></div>` : '') + `<p>${lause}${leht && !kaibOtse() && /^Uueneb /.test(silt) && kui === 'paev' && silt !== 'Uueneb iga päev' ? ` Uued arvud tulevad ${silt.slice(7)}.` : ''}</p>`;
-    document.body.append(d); d.addEventListener('close', () => { d.remove(); nupp.focus({ preventScroll: true }); }); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.sulge')) d.close(); }); d.showModal(); d.focus();
+    document.body.append(d); d.addEventListener('close', () => { d.remove(); nupp.focus({ preventScroll: true }); }); d.addEventListener('click', e => { if (aknaTaga(d, e) || e.target.closest('.sulge')) d.close(); }); d.showModal(); d.focus();
   }
   function naita() {
     const a = ajad(), s = nupp.querySelector('s'), t = nupp.querySelector('span'); nupp.dataset.silt ||= t.textContent;
-    const uus = kui === 'pidev' || kui === 'avades' ? '<i>Andmed: </i>praegu' : kui === 'arvutus' ? `Täna, ${new Date().getDate()}${EN ? '' : '.'} ${KUUD[new Date().getMonth()]}` : kuniAeg ? `<i>Andmed: </i>${lyhike()}` : '';
+    const uus = kui === 'pidev' || kui === 'avades' ? '<i>Andmed: </i>praegu' : kui === 'arvutus' ? `Täna, ${new Date().getDate()}${EN ? '' : '.'} ${KUUD[new Date().getMonth()]}` : kuniAeg ? `<i>${kuniAeg.slice(0, 10) > paevake(Date.now()) ? 'Andmed kuni ' : 'Andmed: '}</i>${lyhike()}` : '';
     if (uus && !(leht && typeof Otse === 'object' && Otse.seis(leht).liik === 'uus' && Otse.seis(leht).lyhike) && t.innerHTML !== uus) t.innerHTML = uus; if (leht) return;
     nupp.classList.toggle('kaib', !!a && a.p < 1); nupp.classList.toggle('uus', !!a && a.p >= 1); if (a) s.style.setProperty('--p', Math.max(.06, a.p).toFixed(3));
   }

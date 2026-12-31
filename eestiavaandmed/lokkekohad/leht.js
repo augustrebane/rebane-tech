@@ -2,7 +2,7 @@
 const RYHMAD = [['Lõkkekohad', 'Lõkkekoht', '#c0392b'], ['Telkimisalad', 'Telkimisala', '#7a4fb0'], ['Raja, onni või torni juures', 'Lõkkekoht raja juures', '#8a5a1f']], on = c => r => r[5].o.f.includes(c);
 const LEHT = {
   markus: rmkMarkus, avanes: rmkLisad, lahkus: radaLahti,
-  ikoon: 'tuli', varv: '#c0392b', nimetus: ['lõkkekoht', 'lõkkekohta'], raadius: 15, siia: ['matk', 'suplus', 'loomad', 'bussiga'], lood: true, juhu: 'Juhuslik lõkkekoht', yhes: true, ryhmad: RYHMAD, kaardile: rmkKaart,
+  ikoon: 'tuli', varv: '#c0392b', nimetus: ['lõkkekoht', 'lõkkekohta'], raadius: 15, siia: ['matk', 'suplus', 'loomad', 'bussiga'], lood: true, juhu: 'Juhuslik lõkkekoht', yhes: true, ryhmad: RYHMAD, margid: ['tuli', 'telk', 'tuli'], kaardile: rmkKaart,
   andmed: () => rmkKohad((l, o) => l === 4 ? 0 : l === 5 ? 1 : /[kl]/.test(o.f) && l !== 7 ? 2 : -1), filtrid: [['kat', 'Varjualune', on('a')], ['grill', 'Grillrest', on('g')], ['puu', 'Puukuur', on('u')], ['vesi', 'Vesi lähedal', on('W')], ['wc', 'Käimla', on('q')], ['telk', 'Telgi koht', r => r[5].o.t > 0]],
   pea: K => ['Kus saab metsas lõket teha?', `RMK kaardil on ${nf(K.length)} kohta, kuhu on lõkkease valmis tehtud.`],
   algus: () => 'Lõket tohib teha ainult selleks valmis tehtud kohas. Suure tuleohu ajal ei tohi seda teha ka seal: vaata enne minekut Keskkonnaagentuuri tuleohukaarti.',

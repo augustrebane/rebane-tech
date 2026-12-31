@@ -46,6 +46,15 @@ const IKOON = {
 };
 /** Fakt lehel sama märgiga, mis on kaardil. */
 const fakt = (ikoon, varv, arv, tekst, klass = '') => `<div class="fakt ikooniga"><i style="--v:${varv}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[ikoon]}</svg></i><div><b class="${klass}">${arv}</b><p>${tekst}</p></div></div>`;
+/** Väikesed ümmargused märgid kaardikihi jaoks: `L` on [tunnus, ikoon, värv], pildi nimi kaardil on `pm-tunnus`. */
+const pisimargid = (m, L) => Promise.all(L.map(([id, ikoon, varv]) => new Promise(ok => {
+  const p = new Image(); p.onerror = ok; p.onload = () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 96; g.shadowColor = 'rgba(11,18,48,.35)'; g.shadowBlur = 6; g.shadowOffsetY = 3; g.fillStyle = '#fff'; g.beginPath(); g.arc(48, 46, 40, 0, 7); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = varv; g.beginPath(); g.arc(48, 46, 34.5, 0, 7); g.fill(); g.drawImage(p, 26, 24, 44, 44); if (!m.hasImage(`pm-${id}`)) m.addImage(`pm-${id}`, g.getImageData(0, 0, 96, 96), { pixelRatio: 3 }); ok(); };
+  p.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="#fff">${IKOON[ikoon]}</svg>`)}`;
+})));
+/** Paljude kohtade kaardil on iga koht kaugelt vaadates väike täpp, nii et on näha, kus neid on palju ja kus vähe. Lähemal kasvab täpp märgiks. */
+const tapiraadius = n => { const a = Math.max(1.6, Math.min(4, 66 / Math.sqrt(n))); return ['interpolate', ['exponential', 1.4], ['zoom'], 5.5, a, 8, a * 1.6, 10, 6, 14, 10]; }, tapiserv = ['interpolate', ['linear'], ['zoom'], 7.5, 0, 9.5, 1.8];
+/** Kui sõrme all on kaugelt vaadates mitu täppi, viib vajutus lähemale. Tagastab `true`, kui kaart liikus. */
+const lahemale = (m, e, kiht) => { const r = sormega.matches ? 12 : 5; if (m.getZoom() >= 9.5 || m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: [kiht] }).length < 2) return false; m.easeTo({ center: e.lngLat, zoom: Math.min(m.getZoom() + 2.4, 11), padding: varu(), duration: rahulik.matches ? 0 : 600 }); return true; };
 /** Tilgakujuline märk nagu KäpaKohtingus. */
 function mark(m, x, y, { ikoon, varv, nimi, valitud, vajuta }) {
   const el = document.createElement(vajuta ? 'button' : 'div'); el.className = 'mark' + (valitud ? ' valitud' : ''); el.style.setProperty('--v', varv);

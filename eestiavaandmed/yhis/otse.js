@@ -20,7 +20,7 @@ const Otse = (() => {
   const uuendatud = t => { const p = paevake(t), n = Math.round((Date.parse(paevake(Date.now())) - Date.parse(p)) / PAEV); return { liik: 'uus', tekst: `Uuendatud ${millal(t)}`, lyhike: `Uuendatud ${n === 0 ? 'täna' : n === 1 ? 'eile' : EN ? osa(t, { day: 'numeric', month: 'short' }) : `${+p.slice(8)}.${+p.slice(5, 7)}`}` }; };
   /** Lehe seis: { liik: ootab või uus, tekst, lyhike }. */
   const seis = k => {
-    if (k === 'valimisekraan') k = 'valimisohtu';
+    if (k === 'valimisekraan') k = 'valimisohtu'; else if (k === 'minuvalimised') k = Date.now() < ALGUS ? 'erakonnad' : 'valimisohtu';
     const r = D?.read.find(q => q[0] === (FAIL[k] || k));
     if (k === 'valimiskalender') return { liik: 'uus', tekst: 'Uueneb iga päev' };
     if (k === 'valimisohtu') return r ? uuendatud(r[1]) : Date.now() < ALGUS ? { liik: 'ootab', tekst: 'Uueneb alates 1. märtsist', lyhike: 'Uueneb 1. märtsist' } : kaib() && varske() ? { liik: 'ootab', tekst: 'Esimesed arvud tulevad varsti', lyhike: 'Arvud tulevad varsti' } : { liik: 'ootab', tekst: 'Ootame uusi arve' };

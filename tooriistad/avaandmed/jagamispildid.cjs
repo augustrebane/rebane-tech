@@ -186,6 +186,7 @@ const L = {
   valimisosalus: ['Riigikogu valimised alates 1992. aastast', 'Riigikogu elections since 1992'],
   valimisohtu: ['Osalus maakondades, päev-päevalt', 'Turnout by county, day by day'],
   valimisekraan: ['Loendur, kaardid ja mälumäng telerisse', 'A countdown, maps and a quiz for your TV'],
+  minuvalimised: ['Sinu poliitikud, erakonnad ja piirkonnad koos', 'Your politicians, parties and areas together'],
   suletud: ['RMK teated radade, tornide ja lõkkekohtade kohta', 'RMK notices on trails, towers and campfire sites'],
   keeluaeg: ['Kaitsealad, kuhu osa aastast minna ei tohi', 'Protected areas closed for part of the year'],
   metsaoo: ['Metsaonnid, metsamajad ja telkimiskohad', 'Forest huts, cabins and places to camp'],
@@ -225,7 +226,7 @@ const V = {
   saadik: { lava: 1 }, fraktsioonid: { lava: 660 }, xtee: { lava: 1 }, lahetused: { lava: 1 }, kohalolek: { lava: 660 }, istungid: { lava: 1 }, koned: { lava: 1 },
   eelnoutee: { lava: 1 }, algatajad: { lava: 1 }, kysimused: { lava: 1 }, koosseisud: { lava: 1 },
   suletud: { c: [25.6, 58.95], z: 7.1, a: 'RMK, ' + O }, keeluaeg: { c: [25.3, 58.95], z: 7.2, a: 'RMK, ' + O }, metsaoo: { c: [25.4, 58.9], z: 7.1, a: 'RMK, ' + O }, lokkekohad: { c: [24.152, 59.0965], z: 13.6, siit: 'lokkekohad/#508706.6550830', a: 'RMK, ' + O }, pikkmatk: { c: [25.2, 58.75], z: 6.9, a: 'RMK, ' + O }, nutimang: { c: [26.0895, 59.5699], z: 13.7, siit: 'nutimang/#618683.6604981', a: 'RMK, ' + O }, ratastool: { c: [25.6440, 59.4727], z: 13.1, siit: 'ratastool/#592912.6593017', a: 'RMK, ' + O }, bussmetsa: { c: [27.0250, 58.1282], z: 12.5, siit: 'bussmetsa/#677752.6448261', a: 'RMK, peatus.ee, ' + O }, pimedat: { lava: 1 },
-  valimiskalender: { lava: 1 }, haaletuskoht: { lava: 1 }, kandidaadid: { lava: 1 }, kohajagamine: { lava: 1 }, kohahind: { lava: 1 }, haaletusaeg: { lava: 1 }, valismaal: { lava: 1 }, vordle: { lava: 1 }, erakonnad: { lava: 1 }, erakonnaraha: { lava: 1 }, valimisosalus: { lava: 1 }, valimisohtu: { lava: 1 }, valimisekraan: { lava: 1 },
+  valimiskalender: { lava: 1 }, haaletuskoht: { lava: 1 }, kandidaadid: { lava: 1 }, kohajagamine: { lava: 1 }, kohahind: { lava: 1 }, haaletusaeg: { lava: 1 }, valismaal: { lava: 1 }, vordle: { lava: 1 }, erakonnad: { lava: 1 }, erakonnaraha: { lava: 1 }, valimisosalus: { lava: 1 }, valimisohtu: { lava: 1 }, valimisekraan: { lava: 1 }, minuvalimised: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
 const J = {
@@ -248,7 +249,7 @@ async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' võ
     // verevaru muutub iga tund: pildil on kõik tilgad ühepalju täis
     await p.route(/andmed\/veri\.json/, async r => { const v = await r.fetch(), d = await v.json(); d.read = d.read.map(q => [q[0], 4, 0]); r.fulfill({ response: v, json: d }); });
     for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart) { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
-    if (kitsas || k === 'valimisekraan') await p.evaluate(() => window.pildiks?.()); await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
+    if (kitsas || k === 'valimisekraan' || k === 'minuvalimised') await p.evaluate(() => window.pildiks?.()); await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
   }
   await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });
   await p.goto(u + 'eestiavaandmed/' + (siit || k + '/')); await valmis(); await p.waitForTimeout(koht || siit ? 3500 : 1800);

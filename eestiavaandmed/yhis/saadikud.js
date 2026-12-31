@@ -12,7 +12,7 @@ const eelnou = q => INGLISE ? q[2] || `“${q[1]}”` : q[1], lyhem = (s, n) => 
 let HA; async function laeHaaled() {
   let D = await andmed('riigikogu'); if (!D.saadikud) D = await hangi('../andmed/riigikogu.json'); /* värskes failis ei pruugi nimelisi hääli veel olla */ const R = D.read, vorrelda = new Intl.Collator(INGLISE ? 'en' : 'et').compare, voti = n => n.replace(/^(.*) (\S+)$/, '$2 $1');
   const S = D.saadikud.map(([n, fr, v]) => ({ n, fr, v })).sort((a, b) => vorrelda(voti(a.n), voti(b.n))); HA = { D, R, S, arv: [] };
-  HA.F = D.fraktsioonid.map(([a, n, e], i) => ({ i, n: INGLISE ? e.replace(/^Estonian | Parliamentary Group$/g, '') : n, taisnimi: INGLISE ? e : a, tahis: { Keskerakond: INGLISE ? 'Centre' : 'Kesk', Sotsiaaldemokraadid: 'SDE', EKRE: 'EKRE', Fraktsioonita: INGLISE ? 'Non-affiliated' : 'Fraktsioonita', Reformierakond: 'Reform' }[n] || (INGLISE ? e.replace(/^Estonian | (Party )?Parliamentary Group$/g, '') : n), muud: a.startsWith('Fraktsiooni mitte'), kohti: fraktsiooniArv(R.length - 1, i).reduce((x, y) => x + y, 0) }));
+  HA.F = D.fraktsioonid.map(([a, n, e], i) => ({ i, et: n, n: INGLISE ? e.replace(/^Estonian | Parliamentary Group$/g, '') : n, taisnimi: INGLISE ? e : a, tahis: { Keskerakond: INGLISE ? 'Centre' : 'Kesk', Sotsiaaldemokraadid: 'SDE', EKRE: 'EKRE', Fraktsioonita: INGLISE ? 'Non-affiliated' : 'Fraktsioonita', Reformierakond: 'Reform' }[n] || (INGLISE ? e.replace(/^Estonian | (Party )?Parliamentary Group$/g, '') : n), muud: a.startsWith('Fraktsiooni mitte'), kohti: fraktsiooniArv(R.length - 1, i).reduce((x, y) => x + y, 0) }));
   HA.F.sort((a, b) => a.muud - b.muud || b.kohti - a.kohti || vorrelda(a.n, b.n)); return HA;
 }
 /** Fraktsiooni nimi ühe inimese juures. */

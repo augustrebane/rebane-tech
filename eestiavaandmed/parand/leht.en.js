@@ -69,17 +69,14 @@ async function nimesildid() {
   else lingist(h);
   meenuta(k => { kirjuta(k.t); umbrus(k); });
   siitOk(siit); m = await kaartP;
-  m.addSource('kohad', { type: 'geojson', cluster: true, clusterRadius: 58, clusterMaxZoom: 11, data: punktid() }); allikas(m, 'nimed', FC([]));
-  const vaba = ['!', ['has', 'point_count']];
-  m.addLayer({ id: 'hulk', type: 'circle', source: 'kohad', filter: ['has', 'point_count'], paint: { 'circle-color': LUGU, 'circle-radius': ['step', ['get', 'point_count'], 18, 100, 22, 1000, 27], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
-  m.addLayer({ id: 'hulk-arv', type: 'symbol', source: 'kohad', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
-  m.addLayer({ id: 'kohad', type: 'circle', source: 'kohad', filter: vaba, layout: { 'circle-sort-key': ['get', 'l'] }, paint: { 'circle-color': ['match', ['get', 'l'], 0, LOOTA, 2, LOODUS, LUGU], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, ['match', ['get', 'l'], 0, 5, 7], 15, ['match', ['get', 'l'], 0, 8, 11]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+  allikas(m, 'kohad', punktid()); allikas(m, 'nimed', FC([]));
+  m.addLayer({ id: 'kohad', type: 'circle', source: 'kohad', layout: { 'circle-sort-key': ['get', 'l'] }, paint: { 'circle-color': ['match', ['get', 'l'], 0, LOOTA, 2, LOODUS, LUGU], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5.5, ['match', ['get', 'l'], 0, .7, 1.5], 8, ['match', ['get', 'l'], 0, 1.6, 2.6], 11, ['match', ['get', 'l'], 0, 5, 7], 15, ['match', ['get', 'l'], 0, 8, 11]], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 11, 2] } });
   m.addLayer({ id: 'kohad-nimi', type: 'symbol', source: 'nimed', minzoom: 13, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'text-offset': [0, .95], 'text-anchor': 'top', 'text-max-width': 9, 'symbol-sort-key': ['get', 'j'] }, paint: { 'text-color': '#4f1a33', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
-  legend(m, [['punkt suur', LUGU, 'Several places together, tap to zoom in'], ['punkt', LUGU, 'Place with a story'], ['punkt vaike', LOOTA, 'Place without a story'], ['punkt', LOODUS, 'Protected tree, stone or spring'], ['parand', '#f2701c', 'Chosen place']]);
-  for (const l of ['hulk', 'kohad']) osutab(m, l);
+  legend(m, [['punkt', LUGU, 'Place with a story'], ['punkt vaike', LOOTA, 'Place without a story'], ['punkt', LOODUS, 'Protected tree, stone or spring'], ['parand', '#f2701c', 'Chosen place']]);
+  osutab(m, 'kohad');
   m.on('click', async e => {
-    const f = vajutatud(m, e.point, ['kohad', 'hulk']); if (!f) return siit(e.lngLat.lng, e.lngLat.lat);
-    if (f.layer.id === 'kohad') return vali(f.properties.i, { lend: false }); m.easeTo({ center: f.geometry.coordinates, zoom: await m.getSource('kohad').getClusterExpansionZoom(f.properties.cluster_id) + .3, padding: varu(), duration: rahulik.matches ? 0 : 500 });
+    if (lahemale(m, e, 'kohad')) return; const f = vajutatud(m, e.point, ['kohad']); if (!f) return siit(e.lngLat.lng, e.lngLat.lat);
+    vali(f.properties.i, { lend: false });
   });
   m.on('moveend', nimesildid); if (valitud !== null && valitud !== undefined) margi($('pealkiri').textContent, true); else if (siin) umbrus(siin); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();

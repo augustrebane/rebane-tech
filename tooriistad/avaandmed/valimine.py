@@ -201,6 +201,38 @@ def valimisohtu(kaust, uus=UUS):
     on = n or lisa; kirjuta(kaust, 'valimisohtu', dict(kuni=aeg[:10] if on else '2023-03-05', aeg=aeg if on else '', **lisa, read=[*L, [2023, A]]), 1)
 
 
+def ringkondade_haaled(s):
+    """Tulemuste failist iga ringkond: [loetud jaoskondi, kokku, kas e-hääled on loetud, {erakond: hääli}]; üksikkandidaadid on koos tühja nime all."""
+    import erakonnad as E
+    LYHI = {t: n for n, t, _ in E.TEADA.values() if t}; O = {}
+    for d in re.findall(r'<district>[\s\S]*?</district>', s[s.find('<districts>'):] if '<districts>' in s else ''):
+        V = {}; arv = lambda t: int((re.search(rf'<{t}>(\d+)', d) or [0, 0])[1])
+        for n, k, h in re.findall(r'<party>\s*<name>([^<]*)</name>\s*<code>([^<]*)</code>\s*<votes>(\d+)', d): V[LYHI.get(k) or E.ilus(html.unescape(n))] = int(h)
+        y = sum(int(h) for q in re.findall(r'<independentCandidate>[\s\S]*?</independentCandidate>', d) for h in re.findall(r'<votes>(\d+)', q))
+        if y: V[''] = y
+        kokku = int((re.search(r'<statistics>\s*<votes>(\d+)', d) or [0, 0])[1])
+        if sum(V.values()) != kokku: raise RuntimeError(f'ringkond {arv("number")}: häältest {kokku} on erakondade kaupa {sum(V.values())}')
+        O[arv('number')] = [arv('confirmedPollingStationsCount'), arv('totalPollingStationsCount'), int('<eVotesCounted>true' in d), V]
+    if O and sorted(O) != list(range(1, 13)): raise RuntimeError(f'ringkondi {len(O)}')
+    return [O[i] for i in sorted(O)]
+
+
+def ringkonnatulemus(kaust, uus=UUS):
+    """Leht „Minu valimised“. Read: 12 ringkonda järjekorras, [2023. aasta hääled {erakond: hääli}, 2027. aasta seis nagu funktsioonis ringkondade_haaled või None]. Valimisõhtul lisanduvad `loetud`: [jaoskondi, kokku, kas e-hääled on loetud], `kand`: {kandidaadi number: hääli} ja `valitud`: numbrid, kui kohad on jagatud. Nimesid siin ei ole, need on failis kandidaadinimed."""
+    P = VALIMISPAEV[uus]; V = vana(kaust, 'ringkonnatulemus') or {}
+    if V and (TANA < P or TANA > P + datetime.timedelta(35)): return
+    A = [q[0] for q in V['read']] if V else [q[3] for q in ringkondade_haaled(xml('RK_2023', 'RESULTS'))]; s = xml(uus, 'RESULTS') if TANA >= P else ''; B, lisa = ringkondade_haaled(s), {}
+    if B and sum(sum(q[3].values()) for q in B):
+        m = re.search(r'<confirmedPollingStationsCount>(\d+)</confirmedPollingStationsCount>\s*<totalPollingStationsCount>(\d+)', s); K, on = {}, []
+        for q in re.findall(r'<candidate>[\s\S]*?</candidate>', s[:s.find('<districts>')]):
+            nr = int(re.search(r'<registrationNumber>(\d+)', q)[1]); K[nr] = int(re.search(r'<votes>(\d+)', q)[1])
+            if '<elected>true' in q: on.append(nr)
+        lisa = dict(loetud=[int(m[1]), int(m[2]), int('<eVotesCounted>true' in s)], kand=dict(sorted(K.items())), **({'valitud': sorted(on)} if len(on) == 101 else {}))
+    elif 'loetud' in V: raise RuntimeError('ringkondade hääled puuduvad, varem olid')
+    else: B = []
+    kirjuta(kaust, 'ringkonnatulemus', dict(kuni=P.isoformat() if B else '2023-03-05', **lisa, read=[[a, B[i] if B else None] for i, a in enumerate(A)]), 12)
+
+
 # ---- Hääletamine välismaal ----
 # välisesinduse nime lõpp: (linn, riik, laiuskraad, pikkuskraad)
 LINNAD = {'New Yorgis': ('New York', 'US', 40.75, -73.97), 'San Franciscos': ('San Francisco', 'US', 37.79, -122.4), 'Washingtonis': ('Washington', 'US', 38.91, -77.05), 'Abu Dhabis': ('Abu Dhabi', 'AE', 24.45, 54.38), 'Canberras': ('Canberra', 'AU', -35.31, 149.1), 'Viinis': ('Viin', 'AT', 48.2, 16.37), 'Brüsselis': ('Brüssel', 'BE', 50.84, 4.37), 'Kairos': ('Kairo', 'EG', 30.06, 31.22), 'Thbilisis': ('Thbilisi', 'GE', 41.72, 44.78), 'Pekingis': ('Peking', 'CN', 39.95, 116.45), 'Madridis': ('Madrid', 'ES', 40.43, -3.68), 'Haagis': ('Haag', 'NL', 52.09, 4.3), 'Dublinis': ('Dublin', 'IE', 53.33, -6.26), 'Tel Avivis': ('Tel Aviv', 'IL', 32.07, 34.79), 'New Delhis': ('New Delhi', 'IN', 28.6, 77.19), 'Roomas': ('Rooma', 'IT', 41.92, 12.5), 'Tokyos': ('Tokyo', 'JP', 35.67, 139.71), 'Torontos': ('Toronto', 'CA', 43.67, -79.39), 'Ottawas': ('Ottawa', 'CA', 45.42, -75.7), 'Astanas': ('Astana', 'KZ', 51.13, 71.43), 'Soulis': ('Soul', 'KR', 37.56, 126.98), 'Ateenas': ('Ateena', 'GR', 37.99, 23.76), 'Vilniuses': ('Vilnius', 'LT', 54.69, 25.25), 'Riias': ('Riia', 'LV', 56.95, 24.11), 'Oslos': ('Oslo', 'NO', 59.92, 10.73), 'Varssavis': ('Varssavi', 'PL', 52.19, 21.02), 'Lissabonis': ('Lissabon', 'PT', 38.73, -9.15), 'Pariisis': ('Pariis', 'FR', 48.87, 2.31), 'Stockholmis': ('Stockholm', 'SE', 59.34, 18.07), 'Bukarestis': ('Bukarest', 'RO', 44.46, 26.08), 'Berliinis': ('Berliin', 'DE', 52.51, 13.36), 'Singapuris': ('Singapur', 'SG', 1.3, 103.84), 'Helsingis': ('Helsingi', 'FI', 60.16, 24.96), 'Londonis': ('London', 'GB', 51.5, -.18), 'Kopenhaagenis': ('Kopenhaagen', 'DK', 55.69, 12.59), 'Prahas': ('Praha', 'CZ', 50.09, 14.4), 'Ankaras': ('Ankara', 'TR', 39.88, 32.86), 'Kiievis': ('Kiiev', 'UA', 50.45, 30.5), 'Budapestis': ('Budapest', 'HU', 47.52, 19.03), 'Minskis': ('Minsk', 'BY', 53.92, 27.6), 'Moskvas': ('Moskva', 'RU', 55.76, 37.6)}
@@ -292,8 +324,8 @@ def erakondade_haaled(kaust):
     E.erakondade_haaled(kaust, xml, vana, UUS, VALIMISPAEV[UUS])
 
 
-KOIK = haaletuskohad, kandidaadid, valismaal, erakonnaraha, tulemused, valimisohtu, erakonnad
-KIIRED = valimisohtu, tulemused, erakondade_haaled      # valimisnädalal iga kolme minuti järel (valimisohtu.sh)
+KOIK = haaletuskohad, kandidaadid, valismaal, erakonnaraha, tulemused, valimisohtu, ringkonnatulemus, erakonnad
+KIIRED = valimisohtu, tulemused, ringkonnatulemus, erakondade_haaled      # valimisnädalal iga kolme minuti järel (valimisohtu.sh)
 
 
 def koik(kaust, osad=KOIK):

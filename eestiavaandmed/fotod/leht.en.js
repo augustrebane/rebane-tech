@@ -43,6 +43,9 @@ function ava(L, i) {
   const h = decodeURIComponent(location.hash.slice(1)).split('|'); if (+h[1] && +h[2]) { kirjuta(h[0]); vali({ t: h[0], x: +h[1], y: +h[2] }); } meenuta(k => { kirjuta(k.t); vali(k); }); if (!kodu) vali(naide(0));
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
   m = await avaKaart({ asukoht: siit }); allikas(m, 'vanad', vanad()); allikas(m, 'uued', FC([]));
+  // Lähemal on kaardi asemel õhufoto, tänavate nimed jäävad peale
+  m.addSource('foto', { type: 'raster', scheme: 'tms', tileSize: 256, minzoom: 9, maxzoom: 18, bounds: [21, 57.4, 28.4, 59.9], tiles: ['https://tiles.maaamet.ee/tm/tms/1.0.0/foto@GMC/{z}/{x}/{y}.jpg'] }); m.addLayer({ id: 'foto', type: 'raster', source: 'foto', minzoom: 9.5, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 9.5, 0, 11, 1] } }, nimedeAlla(m));
+  for (const l of m.getStyle().layers) if (l.type === 'symbol' && l.layout?.['text-field']) { m.setPaintProperty(l.id, 'text-color', ['step', ['zoom'], '#3a4650', 10.4, '#fff']); m.setPaintProperty(l.id, 'text-halo-color', ['step', ['zoom'], '#fff', 10.4, 'rgba(8,14,34,.8)']); m.setPaintProperty(l.id, 'text-halo-width', 1.6); }
   m.addLayer({ id: 'vanad', type: 'circle', source: 'vanad', paint: { 'circle-color': VANA, 'circle-opacity': .85, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 2.5, 11, 5, 14, 9], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, .4, 12, 2] } }, nimedeAlla(m));
   m.addLayer({ id: 'uued', type: 'circle', source: 'uued', minzoom: 10, paint: { 'circle-color': UUS, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 9], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, .6, 12, 2] } }, nimedeAlla(m));
   legend(m, [['punkt', VANA, 'Old photo, 1939–1992'], ['punkt', UUS, 'Colour photo, since 2006'], ['kodu', '#f2701c', 'Chosen place']]);

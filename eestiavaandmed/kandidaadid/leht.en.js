@@ -15,7 +15,7 @@ function leia(t) {
 }
 function kandidaat() {
   $('pealkiri').textContent = kes[0]; $('alapealkiri').textContent = `${LABI ? 'Stood' : 'Standing'} for the Riigikogu in ${D.aasta}.`;
-  sisuks(`${tagasiNool('All candidates')}${faktid([['Number', kes[1]], ['Party', esc(N.erakonnad[kes[2]] || 'independent')], ['District', kes[3]]])}${vordleNupp(`kandidaat=${kes[1]}`, 'Compare with another candidate')}<h2>${erakond(kes[2])} <small>Candidates in district ${kes[3]}, ${RINGKOND[kes[3] - 1]}</small></h2>${numbriread(N.read.filter(q => q[2] === kes[2] && q[3] === kes[3]))}`);
+  sisuks(`${tagasiNool('All candidates')}${faktid([['Number', kes[1]], ['Party', esc(N.erakonnad[kes[2]] || 'independent')], ['District', kes[3]]])}${Minu.nupp('p', `k:${kes[1]}`)}${vordleNupp(`kandidaat=${kes[1]}`, 'Compare with another candidate')}<h2>${erakond(kes[2])} <small>Candidates in district ${kes[3]}, ${RINGKOND[kes[3] - 1]}</small></h2>${numbriread(N.read.filter(q => q[2] === kes[2] && q[3] === kes[3]))}`);
 }
 function naita() {
   const R = K.filter(siin), Q = R.filter(RYHM[ryhm][1]), n = Q.length, s = R.length, p = Math.round(n / s * 100), kohti = ringkond ? D.kohti[ringkond - 1] : 101, oli = LABI ? 'were' : 'are', kus = ringkond ? `District ${ringkond}, ${RINGKOND[ringkond - 1]}` : 'All of Estonia', valimised = `in the ${D.aasta} parliamentary election`;

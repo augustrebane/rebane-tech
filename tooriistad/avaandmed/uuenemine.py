@@ -19,7 +19,7 @@ paev      | gripp      | gripp
 paev      | tolm       | tolm
 paev      | hanked     | hanked
 paev      | meretase   | meri
-paev      | valimine   | erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal valimisekraan
+paev      | valimine   | erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal valimisekraan minuvalimised
 paev      | metsateated | suletud
 nadal     | liinid     | bussiga oopaev
 nadal     | rmk        | bussmetsa keeluaeg lokkekohad metsaoo nutimang pikkmatk pimedat ratastool
@@ -79,14 +79,14 @@ SILT = dict(pidev='Uueneb kogu aeg', avades='Alati värske', arvutus='Uueneb iga
             kvartal='Uueneb iga kvartal', aasta='Uueneb kord aastas', harva_uus='Uueneb harva', valimised='Uueneb valimistel', ei='Andmed ei muutu')
 
 
-VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal valimisekraan'.split())
+VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal valimisekraan minuvalimised'.split())
 
 
 # Mis failist tuleb andmete kuupäev (väli kuni või seis), kui faili nimi ei ole sama mis lehel
 ANDMED = dict(suplus='rannailm', hinnad='tarbijahind', palgakodu='rahvastik', vordle='rahvastik', fraktsioonid='riigikogu', saadik='riigikogu', koolitee='onnetus', varjumiskoht='varju', meri='meretase',
-              kohajagamine='kohahind', valimisekraan='erakonnad', suletud='metsateated', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()})
+              kohajagamine='kohahind', valimisekraan='erakonnad', minuvalimised='erakonnad', suletud='metsateated', bussiga='', oopaev='', tulevik='', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()})
 # Kuupäev lehtedel, mille andmetel oma faili kaustas andmed/ ei ole
-KUNI = dict(koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', matk='2026-12-01')
+KUNI = dict(koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01')
 
 
 def mark(k):

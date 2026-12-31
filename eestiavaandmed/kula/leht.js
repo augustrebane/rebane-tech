@@ -35,7 +35,7 @@ async function vali(k, { kirjutaVali = true, tosta = true } = {}) {
     + `<h2>Naaberkohad</h2><div class="kiibid">${L.map(([, z]) => `<button type="button" data-k="${z.i}">${esc(z.n)}</button>`).join('')}<button type="button" data-k="juhu">Juhuslik koht</button></div>`;
   document.querySelector('.sisu').scrollTop = 0;
 }
-function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kula', varv: '#f2701c', nimi: k.n, valitud: true }); m.setFilter('kulad', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'i'], k.i]]); m.setFilter('kulad-nimi', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'i'], k.i]]); lenda(m, k.x, k.y, Math.max(11.5, m.getZoom())); }
+function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kula', varv: '#f2701c', nimi: k.n, valitud: true }); for (const i of ['kulad', 'kulad-nimi']) m.setFilter(i, ['!=', ['get', 'i'], k.i]); lenda(m, k.x, k.y, Math.max(11.5, m.getZoom())); }
 (async () => {
   let a; try { [a, PY] = await Promise.all([hangi('kylad.json'), hangi('pyhad.json')]); } catch (e) { return viga($('info'), e); }
   OV = a.ov; D = a.read.map(([i, n, l, o, x, y, lugu, muu]) => ({ i, n, liik: l, o, ov: OV[o], x, y, lugu, muu, q: norm(n), l: lame(n), koik: lame(`${n} ${muu || ''} ${l} ${OV[o].join(' ')}`).split(' ') }));
@@ -43,25 +43,22 @@ function kaardile(k) { if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, 
   kirjuta = otsing($('otsi'), $('vasted'), otsiKyla, v => vali(v.k, { kirjutaVali: false }), () => algusesse()); ajalugu.taasta = h => { const k = id.get(h); if (k) vali(k); return k; };
   $('info').onclick = e => { const k = e.target.dataset?.k; if (e.target.closest('.tagasi')) { kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (k) vali(k === 'juhu' ? juhu() : id.get(k)); };
   $('info').innerHTML = `<div class="rohk"><p style="margin:0">Siin on ${nf(D.length)} küla, alevikku, alevit ja linna. ${nf(D.filter(k => k.lugu).length)} kohal on nime lugu.</p></div><div class="kiibid"><button type="button" data-k="juhu">Juhuslik koht</button>${NAITED.map(n => D.find(k => k.n === n && k.lugu)).filter(Boolean).map(k => `<button type="button" data-k="${k.i}">${esc(k.n)}</button>`).join('')}</div>`;
-  const algusse = algvaade(), algusesse = () => { valitud = null; ++jrk; nool?.remove(); nool = null; if (m) for (const i of ['kulad', 'kulad-nimi']) m.setFilter(i, ['!', ['has', 'point_count']]); algusse(m); };
+  const algusse = algvaade(), algusesse = () => { valitud = null; ++jrk; nool?.remove(); nool = null; if (m) for (const i of ['kulad', 'kulad-nimi']) m.setFilter(i, null); algusse(m); };
   const h = decodeURIComponent(location.hash.slice(1)).split('|'), algus = id.get(h[0]) || h[1] && D.find(k => k.q === norm(h[0]).replace(/ (kula|küla|alevik|alev|linn)$/, '') && k.ov[0] === h[1]);
   if (algus) vali(algus);
   meenuta(a => { const k = kylaks(a); return k ? void vali(k) : false; });
   const siit = (lon, lat) => kaardilt(lon, lat, a => { const k = kylaks(a); k ? vali(k) : teade(/^(Tallinn|Kohtla-Järve)/.test(a.kov) ? 'Tallinna ja Kohtla-Järvet selles nimekirjas ei ole.' : 'Selle koha nime lugu siin ei ole.'); });
   m = await avaKaart({ asukoht: siit });
-  m.addSource('kulad', { type: 'geojson', cluster: true, clusterRadius: 60, clusterMaxZoom: 9, data: FC(D.map(k => punkt(k.x, k.y, { i: k.i, n: k.n }))) }); allikas(m, 'pyha', FC(PY.map(p => punkt(p[1], p[2], { t: p[0] || 'Nimeta pühapaik' }))));
+  allikas(m, 'kulad', FC(D.map(k => punkt(k.x, k.y, { i: k.i, n: k.n })))); allikas(m, 'pyha', FC(PY.map(p => punkt(p[1], p[2], { t: p[0] || 'Nimeta pühapaik' }))));
   m.addLayer({ id: 'pyha', type: 'circle', source: 'pyha', minzoom: 10, paint: { 'circle-radius': 6, 'circle-color': '#f2c14e', 'circle-stroke-color': '#17181a', 'circle-stroke-width': 1.5 } });
   m.addLayer({ id: 'pyha-nimi', type: 'symbol', source: 'pyha', minzoom: 12.5, layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, .8], 'text-anchor': 'top' }, paint: { 'text-color': '#13232b', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
-  m.addLayer({ id: 'hulk', type: 'circle', source: 'kulad', filter: ['has', 'point_count'], paint: { 'circle-color': '#2c5a3f', 'circle-radius': ['step', ['get', 'point_count'], 18, 40, 22, 120, 27], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
-  m.addLayer({ id: 'hulk-arv', type: 'symbol', source: 'kulad', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count'], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
-  m.addLayer({ id: 'kulad', type: 'circle', source: 'kulad', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': '#2c5a3f', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 7, 13, 11], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } });
-  m.addLayer({ id: 'kulad-nimi', type: 'symbol', source: 'kulad', minzoom: 9.5, filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top' }, paint: { 'text-color': '#1f432e', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
-  legend(m, [['punkt suur', '#2c5a3f', 'Mitu küla koos, vajuta ja vaata lähemalt'], ['punkt', '#2c5a3f', 'Küla, alevik või linn'], ['kula', '#f2701c', 'Valitud koht'], PY.length && ['punkt tume', '#f2c14e', 'Pühapaik, näha lähemal']]);
-  osutab(m, 'kulad'); osutab(m, 'hulk'); osutab(m, 'pyha');
+  m.addLayer({ id: 'kulad', type: 'circle', source: 'kulad', paint: { 'circle-color': '#2c5a3f', 'circle-radius': tapiraadius(D.length), 'circle-stroke-color': '#fff', 'circle-stroke-width': tapiserv } });
+  m.addLayer({ id: 'kulad-nimi', type: 'symbol', source: 'kulad', minzoom: 9.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, .95], 'text-anchor': 'top' }, paint: { 'text-color': '#1f432e', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
+  legend(m, [['punkt', '#2c5a3f', 'Küla, alevik või linn'], ['kula', '#f2701c', 'Valitud koht'], PY.length && ['punkt tume', '#f2c14e', 'Pühapaik, näha lähemal']]);
+  osutab(m, 'kulad'); osutab(m, 'pyha');
   m.on('click', async e => {
-    const f = vajutatud(m, e.point, ['kulad', 'hulk', 'pyha'].filter(l => m.getLayer(l))); if (!f) return siit(e.lngLat.lng, e.lngLat.lat);
-    if (f.layer.id === 'pyha') hypikaken(m, f.geometry.coordinates, f.properties.t); else if (f.layer.id === 'kulad') vali(id.get(f.properties.i));
-    else m.easeTo({ center: f.geometry.coordinates, zoom: await m.getSource('kulad').getClusterExpansionZoom(f.properties.cluster_id) + .3, padding: varu(), duration: rahulik.matches ? 0 : 500 });
+    if (lahemale(m, e, 'kulad')) return; const f = vajutatud(m, e.point, ['kulad', 'pyha'].filter(l => m.getLayer(l))); if (!f) return siit(e.lngLat.lng, e.lngLat.lat);
+    if (f.layer.id === 'pyha') hypikaken(m, f.geometry.coordinates, f.properties.t); else vali(id.get(f.properties.i));
   });
   if (valitud) kaardile(valitud); else m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 });
 })();

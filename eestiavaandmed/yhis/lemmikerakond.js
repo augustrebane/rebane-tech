@@ -17,10 +17,11 @@ const Lemmikud = (() => {
     const enne = kohad(), vaikselt = matchMedia('(prefers-reduced-motion: reduce)').matches; L = loe(); document.querySelectorAll('.erakonnataht').forEach(sea); for (const f of kuulajad) f(muutus);
     if (!vaikselt) for (const [n, y] of kohad()) { const d = enne.get(n) - y; if (d) document.querySelector(`li > .erakonnataht[data-erakond="${CSS.escape(n)}"]`).parentNode.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.8,.3,1)' }); }
   }
+  /** Paneb erakonna lemmikuks või võtab ära; annab uue seisu. */
+  function vaheta(n) { const k = lyhi(n), enne = loe(), oli = enne.includes(k); try { localStorage.setItem(VOTI, JSON.stringify(oli ? enne.filter(q => q !== k) : [...enne, k])); } catch { /* brauser ei luba meelde jätta */ } uuenda({ nimi: n, on: !oli }); return !oli; }
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('.erakonnataht'); if (!b) return; const n = b.dataset.erakond, k = lyhi(n), enne = loe(), oli = enne.includes(k); try { localStorage.setItem(VOTI, JSON.stringify(oli ? enne.filter(q => q !== k) : [...enne, k])); } catch { /* brauser ei luba meelde jätta */ }
-    uuenda({ nimi: n, on: !oli }); const u = document.querySelector(`.erakonnataht[data-erakond="${CSS.escape(n)}"]`); u?.focus({ preventScroll: true }); if (!oli) u?.classList.add('uus');
+    const b = e.target.closest?.('.erakonnataht'); if (!b) return; const n = b.dataset.erakond, oli = !vaheta(n); const u = document.querySelector(`.erakonnataht[data-erakond="${CSS.escape(n)}"]`); u?.focus({ preventScroll: true }); if (!oli) u?.classList.add('uus');
   });
   addEventListener('storage', e => { if (e.key === VOTI) uuenda(); }); addEventListener('pageshow', e => { if (e.persisted) uuenda(); });
-  return { on, ette, nupp, tahed, kuula: f => kuulajad.push(f), olemas: () => L.length > 0 };
+  return { on, vaheta, ette, nupp, tahed, kuula: f => kuulajad.push(f), olemas: () => L.length > 0 };
 })();
