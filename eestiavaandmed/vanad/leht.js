@@ -72,7 +72,7 @@ let pildiNr = 0, pildiKoht, ootaja; function ajapildid(k) {
   ootaja = kuiPaistab(e, async () => { for (const [i, b] of [...e.children].entries()) { if (nr !== pildiNr) return; const g = b.firstChild; await new Promise(z => { g.onload = () => { g.classList.add('valmis'); b.classList.remove('tyhi'); z(); }; g.onerror = () => { b.classList.add('tyhi'); z(); }; setTimeout(z, 6000); g.src = i === VIIMANE ? paring(P, 'EESTIFOTO').replace('/ajalooline?', '/fotokaart?') : paring(P, AJAD[i].kihid); }); } });
 }
 function koht2(k, { suum = 14.6, lend = true } = {}) {
-  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'Mis siin enne oli?'; $('alapealkiri').textContent = oma ? 'Lohista aega ja vaata, mis siin enne oli.' : `Näiteks ${k.t}. Lohista aega või kirjuta oma aadress.`; hash(); tekst(); ajapildid(k); $('lingid').innerHTML = siia(k, ['maapind', 'fotod', 'parand', 'loomad']);
+  siin = k; if (oma) $('info').innerHTML = ''; $('pealkiri').textContent = oma ? k.t : 'Mis siin enne oli?'; $('alapealkiri').textContent = oma ? 'Lohista ajariba ja vaata, mis siin enne oli.' : `Näiteks ${k.t}. Lohista aega või kirjuta oma aadress.`; hash(); tekst(); ajapildid(k); $('lingid').innerHTML = siia(k, ['maapind', 'fotod', 'parand', 'loomad']);
   if (!m) return; nool?.remove(); nool = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true }); if (lend) lenda(m, k.x, k.y, Math.max(suum, Math.min(16.5, m.getZoom())));
 }
 const naide = ([t, lon, lat]) => { const [x, y] = LEST.xy(lon, lat); return { t, x, y }; };

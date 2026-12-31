@@ -4,7 +4,7 @@ const TALLINN = '#7cc4ff', MINU = '#ff9a5c', KORTER = 60, JOONIS = $('plaan'), v
 let D, N, minu = -1, teine = 0, kirjuta = () => {};
 /** Koha arvud: aastapalk, ruutmeetri hind ja mitu ruutmeetrit palga eest saab. Koht −1 on kogu Eesti. Hinda ei ole seal, kus müüdi alla kümne korteri. */
 const palk = i => D.t.tulu.aastas?.[i + 1] ?? (i < 0 ? D.t.tulu.e : D.t.tulu.v[i]) * 12, hind = i => i < 0 ? D.t.hind.e : D.t.hind.v[i], pind = i => hind(i) ? palk(i) / hind(i) : null, m2 = v => nf(v, v < 9.95 ? 1 : 0) + '\u00a0m²', nimi = i => i < 0 ? 'Estonia' : D.ov[i];
-/** Kus: „Viljandi vallas”, „Tartus”. */
+/** Kus: „Viljandi vallas“, „Tartus“. */
 const kus = i => 'in ' + (i < 0 ? 'Estonia' : D.ov[i].replace(/ linn$/, '')), suur = s => s[0].toUpperCase() + s.slice(1);
 
 /* Põhiplaan meetrites: tubade arv ja mööbel sõltuvad pindalast, mööbel on alati päris suuruses */

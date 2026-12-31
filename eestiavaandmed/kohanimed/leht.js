@@ -2,14 +2,14 @@
 const LOPUD = ['-vere', '-ste', '-la', '-küla', '-mäe', '-metsa', '-saare', '-nurme'];
 /** Mida lõpp tähendab: Eesti kohanimeraamatu järgi. */
 const TAHENDUS = {
-  '-vere': 'Selle lõpu algus ei ole kindel. Ühe arvamuse järgi tuleb see sõnast „veer” ja tähendas kunagi metsa, metsast küngast või kallast, teise järgi taraga piiratud maad.',
+  '-vere': 'Selle lõpu algus ei ole kindel. Ühe arvamuse järgi tuleb see sõnast „veer“ ja tähendas kunagi metsa, metsast küngast või kallast, teise järgi taraga piiratud maad.',
   '-ste': 'Enamasti peetakse neid nimesid inimeste nimedest tulnuks: küla sai nime seal elanud suguvõsa järgi.',
   '-la': 'See on vana kohta näitav lõpp. Nime algus on sageli olnud inimese nimi.',
-  '-küla': 'Nime lõpus on lihtsalt sõna „küla”. Vahel on see hiljem -la lõpuks lühenenud.',
-  '-mäe': 'Tuleb sõnast „mägi”. Vahel sai küla selle lõpu alles hiljem, naabrite eeskujul.',
-  '-metsa': 'Tuleb sõnast „mets”.',
-  '-saare': 'Tuleb sõnast „saar”. Saareks kutsuti ka kuivemat kohta soos ja metsatukka lagedal, seega leidub neid nimesid ka merest kaugel.',
-  '-nurme': 'Tuleb sõnast „nurm”, mis tähendab põldu või niitu.',
+  '-küla': 'Nime lõpus on lihtsalt sõna „küla“. Vahel on see hiljem -la lõpuks lühenenud.',
+  '-mäe': 'Tuleb sõnast „mägi“. Vahel sai küla selle lõpu alles hiljem, naabrite eeskujul.',
+  '-metsa': 'Tuleb sõnast „mets“.',
+  '-saare': 'Tuleb sõnast „saar“. Saareks kutsuti ka kuivemat kohta soos ja metsatukka lagedal, seega leidub neid nimesid ka merest kaugel.',
+  '-nurme': 'Tuleb sõnast „nurm“, mis tähendab põldu või niitu.',
 };
 const MAAL = { Harju: 'Harjumaal', Hiiu: 'Hiiumaal', 'Ida-Viru': 'Ida-Virumaal', Jõgeva: 'Jõgevamaal', Järva: 'Järvamaal', Lääne: 'Läänemaal', 'Lääne-Viru': 'Lääne-Virumaal', Põlva: 'Põlvamaal', Pärnu: 'Pärnumaal', Rapla: 'Raplamaal', Saare: 'Saaremaal', Tartu: 'Tartumaal', Valga: 'Valgamaal', Viljandi: 'Viljandimaal', Võru: 'Võrumaal' };
 let m, D, valik = '-vere', siin, nool, jrk = 0, kirjuta = () => {}; const lood = {};

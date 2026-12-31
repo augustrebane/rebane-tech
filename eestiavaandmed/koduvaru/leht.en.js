@@ -1,5 +1,5 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
-// Kodused varud: sahver, kus kanistrid ja purgid kasvavad koos pere suuruse ja päevadega. Nimekiri ja kolm liitrit vett inimese kohta päevas on Päästeameti „Koduste varude meelespeast”
+// Kodused varud: sahver, kus kanistrid ja purgid kasvavad koos pere suuruse ja päevadega. Nimekiri ja kolm liitrit vett inimese kohta päevas on Päästeameti „Koduste varude meelespeast“
 let n = 3, d = 7, valitud = 'vesi', L, RAAM; const olemas = new Set();
 /** Asi: [tunnus, nimi, selgitus]. */
 const ASJAD = [['vesi', 'Drinking water', 'Three litres per person a day.'], ['toit', 'Food', 'Tinned food, packet soups, crispbread, nuts, dried fruit, biscuits, muesli bars, honey. Baby food if needed. Half of the supplies should not need any preparation.'], ['raadio', 'Radio', 'A battery-powered radio with batteries for several uses, or a radio with a solar panel or a hand crank.'], ['valgus', 'Light', 'A torch and spare batteries, a lantern or lamp, candles and matches.'], ['aku', 'Power bank', 'A charged power bank for your phone.'], ['raha', 'Cash', 'Enough to last your household for one week.'],

@@ -21,7 +21,7 @@ let m, META = new Map(), metaAeg = 0, siin = null, valitud = null, kirjuta = () 
 const L = new Map(), peidus = new Set(), nyyd = () => Date.now() + nihe, SOLM = 1.852, PIIR = 36e5;
 const pealkiri = $('pealkiri').textContent, kell = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/Tallinn', hour: 'numeric', minute: '2-digit' });
 
-/** „MY STAR” → „My Star”; lühendid ja numbritega nimed jäävad suurte tähtedega. */
+/** „MY STAR“ → „My Star“; lühendid ja numbritega nimed jäävad suurte tähtedega. */
 const VAIKE = new Set('SEA BAY SKY SUN ICE RED ICY OLD NEW THE VON VAN DER JAN MAR MED BIG BOY EVE EVA IDA AVA ANN KAI KIM LEA PIA UTO NOR PRO ACE'.split(' '));
 const nimeks = s => s.trim().split(/\s+/).map(o => /\d/.test(o) || !/[AEIOUY]/.test(o) || o.length < 4 && !VAIKE.has(o) ? o : o[0] + o.slice(1).toLowerCase().replace(/([-.'])(\p{L})/gu, (_, a, b) => a + b.toUpperCase())).join(' ');
 /** Laeva enda sisestatud sihtkoht lahti kirjutatult; tundmatu tekst jääb nii, nagu laev selle saatis. */

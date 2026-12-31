@@ -455,7 +455,7 @@ def pealkiri(s):
     s = re.sub(r'[А-яЁё][^A-Za-z]*$', '', re.sub(r'\s+', ' ', s)).strip().lstrip('"“”„').strip(); s = re.sub('“?STOPP”', 'STOPP', s).rstrip('.*,!“”" ')
     if sum(q.isupper() for q in s) > .5 * sum(q.isalpha() for q in s):
         s = s.lower(); s = s[:1].upper() + s[1:]; s = re.sub(r'\bbalti(cu)?\b', lambda m: 'Balti' + (m[1] or ''), re.sub(r'\btaevaskoja', 'Taevaskoja', re.sub(r'[\w-]+', lambda m: NIMED.get(m[0], m[0]), s)))
-    s = re.sub(r'„([^“”„]*)[“”]', r'‚\1‘', re.sub(r'“([^“”„]*)“', r'„\1”', s).replace('Ei" ', 'Ei ').replace(' - ', ' – ').replace('"', '')); s = re.sub('[„“”](?=$)', '', s)
+    s = re.sub(r'„([^“”„]*)[“”]', r'‚\1‘', re.sub(r'“([^“”„]*)“', r'„\1“', s).replace('Ei" ', 'Ei ').replace(' - ', ' – ').replace('"', '')); s = re.sub('[„“”](?=$)', '', s)
     return s if len(s) < 110 else s[:104].rsplit(' ', 1)[0] + ' …'
 
 

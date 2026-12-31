@@ -8,7 +8,7 @@ const vahe = k => Math.round(100 * HIND[k].EE / HIND[k][maa]) - 100, pluss = p =
 function naita() {
   const p = vahe(kaup), kus = maa === 'EU' ? 'Euroopa Liidus keskmiselt' : RIIGIS[maa], J = Object.keys(KAUP).sort((a, b) => vahe(b) - vahe(a));
   $('pealkiri').textContent = p ? `${KAUP[kaup][0]}: Eestis ${Math.abs(p)}% ${p > 0 ? 'kallim' : 'odavam'}${MITMUS.includes(kaup) ? 'ad' : ''} kui ${kus}` : `${KAUP[kaup][0]}: Eestis sama hinnaga kui ${kus}`;
-  $('alapealkiri').textContent = 'Mida kõrgemal õhupall lendab, seda kallim on kaup Eestis. Joonest allpool on kaubad, mis on Eestis odavamad. Puuduta õhupalli.';
+  $('alapealkiri').textContent = 'Mida kõrgemal õhupall lendab, seda kallim on kaup Eestis. Joonest allpool on kaubad, mis on Eestis odavamad. Vajuta õhupallile.';
   sisuks(`${valik('m', MAAD.map(k => [k, k === 'EU' ? 'ELi keskmine' : RIIGID[k]]), maa, 'Millega võrrelda')}<h2>Kui palju on hinnad Eestis kõrgemad kui ${kus}? <small>${AASTA}. aastal; miinus tähendab, et Eestis on odavam</small></h2>${tulbaread(J.map(k => [Math.abs(vahe(k)), `<em class="${vahe(k) < 0 ? 'odav' : ''}"></em>${KAUP[k][0]}`, pluss(vahe(k)), k]), 'g', kaup)}`);
   L.nimi(`Õhupallid näitavad ${Object.keys(KAUP).length} kauba hinda. ${$('pealkiri').textContent}.`); L.uuesti();
 }

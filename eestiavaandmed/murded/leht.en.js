@@ -1,5 +1,5 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
-// Murdesõnad kihelkondade kaupa öisel kaardil: puuduta oma kanti ja näed, kuidas seal öeldi. Fail murded.json (Eesti Keele Instituudi sõnastikud, vt tooriistad/avaandmed/kool.py algust)
+// Murdesõnad kihelkondade kaupa öisel kaardil: vajuta oma kandile ja näed, kuidas seal öeldi. Fail murded.json (Eesti Keele Instituudi sõnastikud, vt tooriistad/avaandmed/kool.py algust)
 let KI, G, asi = 'sipelgas', sona = null, kihel = null, aadressiga = false, kirjuta = () => {}, L;
 // [nimi, omastav, pealkiri, lisaks]
 const ASJAD = {

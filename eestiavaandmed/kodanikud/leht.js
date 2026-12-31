@@ -11,7 +11,7 @@ const mitu = n => n < 5 ? 'alla 5' : nf(n), jrk = () => Object.entries(R[j][2]).
 function naita() {
   const [y, kokku, E] = R[j], J = jrk(), Q = J.slice(0, 10), n = E[riik]; if (!Q.some(q => q[0] === riik)) Q.push([riik, n || 0]);
   $('pealkiri').textContent = riik === J[0][0] ? `Välismaal elab kõige rohkem Eesti kodanikke ${RIIGIS[riik]}: ${nf(n)}` : `${RIIGID[riik]}: ${n ? `${mitu(n)} Eesti ${n < 5 ? 'kodaniku' : 'kodanikku'}` : 'mitte ühtegi Eesti kodanikku'}`;
-  $('alapealkiri').textContent = `${y}. aasta 1. jaanuaril elas välismaal kokku ${nf(kokku)} Eesti kodanikku ${J.length} riigis ja alal. Mida suurem ring, seda rohkem inimesi. Puuduta riiki.`;
+  $('alapealkiri').textContent = `${y}. aasta 1. jaanuaril elas välismaal kokku ${nf(kokku)} Eesti kodanikku ${J.length} riigis ja alal. Mida suurem ring, seda rohkem inimesi. Vajuta riigile.`;
   sisuks(`${valik('v', [['maailm', 'Kogu maailm'], ['euroopa', 'Euroopa']], vaade, 'Kaart')}<h2>Kus elab kõige rohkem Eesti kodanikke? <small>Inimeste arv 1. jaanuaril ${y}</small></h2>${tulbaread(Q.map(([k, n]) => [n, RIIGID[k], n ? mitu(n) : '0', k]), 'k', riik)}`);
   L.nimi(`Kaart: Eesti kodanikud välismaal ${y}. aastal. ${$('pealkiri').textContent}.`); L.uuesti();
 }
