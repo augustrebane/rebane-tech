@@ -9,8 +9,8 @@ function naita() {
   const lugu = !v ? `Koht ei olnud siis linn või jäi loenduse tabelist välja. Esimene arv on ${A[e]}. aastast.` : tarn(n, i) ? `Arvus on ka linnale allunud väiksemad kohad, seepärast ei saa seda ${A[10]}. aasta arvuga (${nf(u)}) täpselt võrrelda.` : i === 10 ? e < 8 && !tarn(n, e) ? `${A[e]}. aastal oli elanikke ${nf(E[e])} ja 2000. aastal ${nf(E[8])}.` : `2000. aastal oli elanikke ${nf(E[8])}.`
     : v / u >= 1.05 ? `${viim}, see on ${nf((1 - u / v) * 100)}% vähem.` : u / v >= 1.95 ? `${viim}, see on ${k1(u / v)} korda rohkem.` : u / v >= 1.05 ? `${viim}, see on ${nf((u / v - 1) * 100)}% rohkem.` : `${viim}, peaaegu sama palju.`;
   $('pealkiri').textContent = v ? `${y}. aastal elas ${linnas(n)} ${nf(v)} inimest` : `${n === 'Tallinn' ? 'Tallinna' : n} kohta ${y}. aasta arvu ei ole`;
-  $('alapealkiri').textContent = `${lugu} Mida rohkem maju, seda suurem linn. ${naide ? `${n} on näide: vajuta kaardil oma linnale.` : 'Puuduta kaardil mõnda teist linna.'}`;
-  sisuks(`<h2>${n === 'Tallinn' ? 'Tallinna' : n} elanike arv</h2>${faktid(A.map((z, k) => [z, E[k] ? arv(valitud, k) : 0]).filter(z => z[1]))}<h2>Suurimad linnad <small>Elanike arv ${y}. aastal</small></h2>${tulbaread(S.map(q => [q[3][i], q[0], arv(q, i), R.indexOf(q)]), 'n', R.indexOf(valitud))}`);
+  $('alapealkiri').textContent = `${lugu} ${naide ? 'Vajuta kaardil oma linnale.' : 'Vajuta kaardil mõnele teisele linnale.'}`;
+  sisuks(`<h2>${n === 'Tallinn' ? 'Tallinna' : n} elanike arv</h2>${faktid(A.map((z, k) => [z, E[k] ? arv(valitud, k) : 0]).filter(z => z[1]))}<h2>Suurimad linnad <small>Elanike arv ${y}. aastal</small></h2>${tulbaread(S.map(q => [q[3][i], q[0], arv(q, i), R.indexOf(q)]), 'n', R.indexOf(valitud))}<p class="mut">Mida rohkem maju pildil, seda suurem linn.</p>`);
   L?.nimi(`Eesti kaart, iga linn on majadegrupp. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /** Majadegrupp: laius käib elanike arvu järgi, uuemal ajal on suures linnas ka kortermajad ja igas suuremas kohas torn. */

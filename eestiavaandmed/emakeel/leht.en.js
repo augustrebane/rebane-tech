@@ -9,9 +9,9 @@ const suurimad = () => VALD.filter(v => arvuks(v.R[keel]) > 0).sort((a, b) => ar
 function naita() {
   const kokku = E[14], S = suurimad()[0], kus = `in ${S.n}`, osa = i => Math.round(E[i] / kokku * 100);
   $('pealkiri').textContent = keel ? `${KEELED[keel]} is the mother tongue of ${nf(E[keel])} people` : `Estonian is the mother tongue of ${osa(0)} people in a hundred`;
-  $('alapealkiri').textContent = keel ? `More speakers of ${KEELED[keel]} live ${kus} than anywhere else: ${nf(S.R[keel])}. Each bubble says hello: the bigger the bubble, the more speakers.` : `The 2021 census recorded over 200 different mother tongues. After Estonian the most common is Russian, the mother tongue of ${osa(1)} people in a hundred. Tap your municipality on the map.`;
+  $('alapealkiri').textContent = keel ? `Most of them live ${kus}: ${nf(S.R[keel])}. The bigger the bubble, the more speakers.` : `The second most common is Russian, with ${osa(1)} people in a hundred. Tap your municipality on the map.`;
   const oma = vald && KEELED.map((_, i) => [vald.R[i], i]).filter(q => q[0]).sort((a, b) => arvuks(b[0]) - arvuks(a[0])).slice(0, 4);
-  sisuks(`${vald ? `<h2>Mother tongues in ${vald.n}</h2>${faktid(oma.map(([v, i]) => [keelena(i), v < 0 ? 'under 5' : `${nf(v)} (${sadast(v, vald.R[14])})`]))}` : ''}<h2>Choose a language <small>Native speakers in Estonia</small></h2>${tulbaread(KEELED.map((n, i) => [E[i], n, nf(E[i]), i]), 'g', keel)}`);
+  sisuks(`${vald ? `<h2>Mother tongues in ${vald.n}</h2>${faktid(oma.map(([v, i]) => [keelena(i), v < 0 ? 'under 5' : `${nf(v)} (${sadast(v, vald.R[14])})`]))}` : ''}<h2>Choose a language <small>Native speakers in Estonia</small></h2>${tulbaread(KEELED.map((n, i) => [E[i], n, nf(E[i]), i]), 'g', keel)}<p class="mut">The 2021 census recorded over 200 different mother tongues.</p>`);
   L?.nimi(`Map of Estonia by municipality, with greetings in bubbles. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /** Jutumull: laius `w`, kõrgus `h`, keskkoht (x, y), nina otsaga punktis (nx, ny). */

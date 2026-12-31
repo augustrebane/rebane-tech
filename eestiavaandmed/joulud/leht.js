@@ -30,7 +30,7 @@ const loend = () => { const L = J.map(j => [valgeid(j) / moodetud(j), j]).sort((
 const linnad = () => `<div class="kiibid">${LINNAD.map(([n], i) => `<button type="button" data-l="${i}">${n}</button>`).join('')}</div>`;
 function naitaAlgust() {
   siin = null; koduM?.remove(); koduM = null; $('pealkiri').textContent = 'Kui tihti on jõulud valged?'; $('alapealkiri').textContent = aastaLause(aasta);
-  $('info').innerHTML = `<h2>Vaata oma linna</h2>${linnad()}<h2>Mitmel aastal olid jõulud valged? <small>Valged jõulud / mõõdetud aastad, ${A0}–${A1}</small></h2><p class="mut">Vajuta ilmajaamale ja näed iga aastat eraldi.</p>${loend()}`; document.querySelector('.sisu').scrollTop = 0; jaamad();
+  $('info').innerHTML = `<h2>Vaata oma linna</h2>${linnad()}<h2>Mitmel aastal olid jõulud valged? <small>Valgete jõulude arv ja mõõdetud aastate arv, ${A0}–${A1}</small></h2><p class="mut">Vajuta ilmajaamale ja näed iga aastat eraldi.</p>${loend()}`; document.querySelector('.sisu').scrollTop = 0; jaamad();
 }
 function naita(k, raami = true) {
   siin = k; const [[d, j]] = lahim(k), n = valgeid(j), M = moodetud(j), pool = A0 + Math.ceil((A1 - A0 + 1) / 2) - 1, viimane = [...Array(A1 - A0 + 1)].map((_, i) => A1 - i).find(a => valge(j, a)), mx = Math.max(...j.V.filter(v => v !== null)), mxA = A0 + j.V.lastIndexOf(mx), tais = M === A1 - A0 + 1;

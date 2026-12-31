@@ -8,9 +8,9 @@ const suurimad = () => VALD.filter(v => arvuks(v.R[keel]) > 0).sort((a, b) => ar
 function naita() {
   const kokku = E[14], S = suurimad()[0], kus = S.n === 'Tallinn' ? 'Tallinnas' : `kohas ${S.n}`, osa = i => Math.round(E[i] / kokku * 100);
   $('pealkiri').textContent = keel ? `${keelena(keel)} on emakeel ${nf(E[keel])} inimesel` : `Eesti keel on emakeel ${osa(0)} inimesel sajast`;
-  $('alapealkiri').textContent = keel ? `Kõige rohkem ${KEELED[keel].toLowerCase()} keele rääkijaid elab ${kus}: ${nf(S.R[keel])}. Jutumullis on tervitus: mida suurem mull, seda rohkem rääkijaid.` : `2021. aasta loendusel pandi kirja üle 200 eri emakeele. Suuruselt teine on vene keel: see on emakeel ${osa(1)} inimesel sajast. Vajuta kaardil oma vallale või linnale.`;
+  $('alapealkiri').textContent = keel ? `Kõige rohkem elab neid ${kus}: ${nf(S.R[keel])}. Mida suurem jutumull, seda rohkem rääkijaid.` : `Suuruselt teine on vene keel: ${osa(1)} inimesel sajast. Vajuta kaardil oma vallale või linnale.`;
   const oma = vald && KEELED.map((_, i) => [vald.R[i], i]).filter(q => q[0]).sort((a, b) => arvuks(b[0]) - arvuks(a[0])).slice(0, 4);
-  sisuks(`${vald ? `<h2>${vald.n === 'Tallinn' ? 'Tallinna' : vald.n.replace(/ vald$/, ' valla').replace(/ linn$/, ' linna')} elanike emakeel</h2>${faktid(oma.map(([v, i]) => [keelena(i), v < 0 ? 'alla 5' : `${nf(v)} (${sadast(v, vald.R[14])})`]))}` : ''}<h2>Vali keel <small>Emakeelena rääkijate arv Eestis</small></h2>${tulbaread(KEELED.map((n, i) => [E[i], n, nf(E[i]), i]), 'g', keel)}`);
+  sisuks(`${vald ? `<h2>${vald.n === 'Tallinn' ? 'Tallinna' : vald.n.replace(/ vald$/, ' valla').replace(/ linn$/, ' linna')} elanike emakeel</h2>${faktid(oma.map(([v, i]) => [keelena(i), v < 0 ? 'alla 5' : `${nf(v)} (${sadast(v, vald.R[14])})`]))}` : ''}<h2>Vali keel <small>Emakeelena rääkijate arv Eestis</small></h2>${tulbaread(KEELED.map((n, i) => [E[i], n, nf(E[i]), i]), 'g', keel)}<p class="mut">2021. aasta loendusel pandi kirja üle 200 eri emakeele.</p>`);
   L?.nimi(`Eesti kaart valdade ja linnade kaupa, jutumullides tervitused. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /** Jutumull: laius `w`, kõrgus `h`, keskkoht (x, y), nina otsaga punktis (nx, ny). */

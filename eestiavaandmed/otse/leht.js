@@ -10,8 +10,8 @@ const mis = s => s > 0 && s < pikkus() ? RIIGID[kelleMaal(s)] || 'meri' : k;
 function naita() {
   const T = O[k][v], N = [...new Set(T.map(q => q[0]))].filter(q => q !== 'EE'), [, kuhu, kus] = SUUND[v], [a, b, d] = N.map(q => RIIGID[q]);
   $('pealkiri').textContent = `${KUST[k]} otse ${kus} on ${a}, siis ${b} ja ${d}`;
-  $('alapealkiri').textContent = ringi() ? `Kui lähed kompassi järgi kogu aeg ${kuhu}, jõuad umbes ${km(kogu())} pärast tagasi koju. Lühim tee see ei ole, aga suund on kogu aeg sama.` : `Kui lähed ${kuhu} ja siis kogu aeg otse edasi, lähed üle mõlema pooluse ja jõuad umbes ${km(kogu())} pärast tagasi koju.`;
-  sisuks(`${valik('v', Object.keys(SUUND).map(q => [q, SUUND[q][0]]), v, 'Suund')}${valik('k', Object.keys(O).map(q => [q, q]), k, 'Kust lähed')}<h2>Kui kaugel on iga riik?</h2>${faktid(N.map(q => [RIIGID[q], km(T.find(a => a[0] === q)[1])]))}`); kirjelda(); L.uuesti();
+  $('alapealkiri').textContent = ringi() ? `Kui lähed kompassi järgi kogu aeg ${kuhu}, jõuad umbes ${km(kogu())} pärast tagasi koju.` : `Kui lähed ${kuhu} ja siis kogu aeg otse edasi, lähed üle mõlema pooluse ja jõuad umbes ${km(kogu())} pärast tagasi koju.`;
+  sisuks(`${valik('v', Object.keys(SUUND).map(q => [q, SUUND[q][0]]), v, 'Suund')}${valik('k', Object.keys(O).map(q => [q, q]), k, 'Kust lähed')}<h2>Kui kaugel on iga riik?</h2>${faktid(N.map(q => [RIIGID[q], km(T.find(a => a[0] === q)[1])]))}${ringi() ? `<p class="mut">Kompassi järgi minnes on suund kogu aeg sama. Kõige lühem tee see ei ole.</p>` : ''}`); kirjelda(); L.uuesti();
 }
 const kirjelda = () => L.nimi(`Maakera ja teekond ${SUUND[v][1]}. ${$('pealkiri').textContent}. Läbitud ${labitud()}: ${mis(s)}.`);
 function liugur() {

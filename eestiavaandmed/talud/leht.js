@@ -4,9 +4,9 @@ let T, AA, L, riba, nr, ryhm = 4, LAPID = [];      // T[aasta] = [[tootjaid, hek
 const summa = (Q, i) => Q.reduce((s, r) => s + r[i], 0);
 function naita() {
   const y = AA[nr], [Q, K] = T[y], [n, ha] = Q[ryhm], y0 = AA[0], sajast = Math.round(Q[4][1] / K[1] * 100), kokku = nf(summa(Q, 0));
-  $('pealkiri').textContent = `Igast sajast hektarist ${nr < AA.length - 1 ? 'oli' : 'on'} ${sajast} suurte tootjate käes`;
-  $('alapealkiri').textContent = `Tootja on siin nii talu kui ka ettevõte. ${y}.\u00a0aastal oli suuri, vähemalt 100 hektariga tootjaid ${nf(Q[4][0])}. Vähemalt 5 hektariga tootjaid oli kokku ${nr ? `${kokku}, ${y0}.\u00a0aastal ${nf(summa(T[y0][0], 0))}` : kokku}.`;
-  sisuks(`<h2>Kui palju maad tootjatel on? <small>Tootjate arv ${y}. aastal</small></h2>${tulbaread(SUURUS.map(([t], i) => [Q[i][0], t, nf(Q[i][0]), i]), 'g', ryhm)}<h2>${SUURUS[ryhm][0].replace('hektarit', 'hektariga')} tootjad <small>${y}. aastal</small></h2>${faktid([['Põllumajandus&shy;maad', `${nf(ha)} ha`], ['Osa kogu põllumajandus&shy;maast', `${Math.round(ha / K[1] * 100)}%`]])}<h2>Kui palju maad on ühel tootjal? <small>Keskmiselt, alates 5 hektarist</small></h2>${faktid(AA.map(a => [a, `${Math.round(summa(T[a][0], 1) / summa(T[a][0], 0))} ha`]))}`);
+  $('pealkiri').textContent = `${sajast}% põllumaast ${nr < AA.length - 1 ? 'oli' : 'on'} suurte tootjate käes`;
+  $('alapealkiri').textContent = `Suur tootja on talu või ettevõte, kellel on vähemalt 100 hektarit. ${y}.\u00a0aastal oli neid ${nf(Q[4][0])}.`;
+  sisuks(`<h2>Kui palju maad tootjatel on? <small>Tootjate arv ${y}. aastal</small></h2>${tulbaread(SUURUS.map(([t], i) => [Q[i][0], t, nf(Q[i][0]), i]), 'g', ryhm)}<h2>${SUURUS[ryhm][0].replace('hektarit', 'hektariga')} tootjad <small>${y}. aastal</small></h2>${faktid([['Põllumajandus&shy;maad', `${nf(ha)} ha`], ['Osa kogu põllumajandus&shy;maast', `${Math.round(ha / K[1] * 100)}%`]])}<h2>Kui palju maad on ühel tootjal? <small>Keskmiselt, alates 5 hektarist</small></h2>${faktid(AA.map(a => [a, `${Math.round(summa(T[a][0], 1) / summa(T[a][0], 0))} ha`]))}<p class="mut">Vähemalt 5 hektariga tootjaid oli kokku ${nr ? `${kokku}, ${y0}.\u00a0aastal ${nf(summa(T[y0][0], 0))}` : kokku}.</p>`);
   L?.nimi(`Põllud õhust, ${y}. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* ---- Lapid ---- */

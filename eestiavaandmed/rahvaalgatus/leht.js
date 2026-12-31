@@ -11,9 +11,9 @@ function seis(q) {
 }
 function naita() {
   const J = valitud(), q = on; $('pealkiri').textContent = q.oma ? `${q.oma}: ${nf(q.s)} allkirja` : `See algatus sai ${nf(q.s)} allkirja`;
-  $('alapealkiri').textContent = [q.t ? `Algataja pealkiri: „${q.t}“.` : PEIDUS[q.kood][1], q === A[0] && teema === '' ? 'Sellel on keskkonnas Rahvaalgatus.ee kõige rohkem allkirju.' : q === J[0] && teema !== '' ? `Teemas „${TEEMA[teema]}“ on sellel kõige rohkem allkirju.` : '', seis(q)].filter(Boolean).join(' ');
+  $('alapealkiri').textContent = [q.oma ? '' : q.t ? `Algataja pealkiri: „${q.t}“.` : PEIDUS[q.kood][1], q === A[0] && teema === '' ? 'Nii palju allkirju ei ole ühelgi teisel algatusel.' : q === J[0] && teema !== '' ? `Teemas „${TEEMA[teema]}“ on sellel kõige rohkem allkirju.` : '', seis(q)].filter(Boolean).join(' ');
   sisuks(`${valik('v', [['', 'Kõik teemad'], ...TEEMA.map((t, i) => [i, t])], teema, 'Teema')}<h2>Enim allkirju saanud algatused <small>${teema === '' ? 'Allkirjade arv' : `Teema „${TEEMA[teema]}“, allkirjade arv`}</small></h2>${tulbaread(J.slice(0, 5).map(q => [q.s, q.oma || (q.t ? `„${esc(q.t)}“` : nimi(q)), nf(q.s), q.i]), 'k', on.i)}
-    <p class="mut">Jutumärkides pealkiri on algataja sõnastus, mitte meie väide.</p><p class="mut">Kui algatusel on vähemalt ${PIIR} allkirja, peab Riigikogu komisjon seda arutama. ${nf(KOKKU)} algatusest on nii palju allkirju saanud ${A.length}.</p>`);
+    <p class="mut">Jutumärkides pealkiri on algataja sõnastus, mitte meie väide.</p><p class="mut">Kui algatusel on vähemalt ${PIIR} allkirja, peab Riigikogu komisjon seda arutama. ${nf(KOKKU)} algatusest on nii palju allkirju saanud ${A.length}.</p>${q.oma && q.t ? `<p class="mut">Algataja pealkiri: „${esc(q.t)}“.</p>` : ''}`);
   L?.nimi(`Laternad öötaevas, iga latern on üks algatus: mida kõrgemal, seda rohkem allkirju. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* Joonis */

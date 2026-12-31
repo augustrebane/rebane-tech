@@ -6,7 +6,7 @@ const teised = () => M.map((r, i) => [siia_ ? r[valitud] : M[valitud][i], i]).fi
 function naita() {
   const g = valitud, T = teised(), [v, j] = T[0], n = summa(T.map(q => q[0])), tuli = summa(M.map(r => r[g])), laks = summa(M[g]), vahe = tuli - laks;
   $('pealkiri').textContent = siia_ ? `${kuhu(g)} koliti kõige rohkem ${kust(j)}` : `${kust(g)} koliti kõige rohkem ${kuhu(j)}`;
-  $('alapealkiri').textContent = `${siia_ ? `${Y}. aastal koliti ${kuhu(g)} teistest maakondadest ${nf(n)} korda, neist ${nf(v)} korda ${kust(j)}` : `${Y}. aastal koliti ${kust(g)} teistesse maakondadesse ${nf(n)} korda, neist ${nf(v)} korda ${kuhu(j)}`}. Vajuta kaardil teisele maakonnale.`;
+  $('alapealkiri').textContent = `${Y}. aastal koliti ${siia_ ? `${kuhu(g)} mujalt Eestist ${nf(n)} korda, neist ${nf(v)} korda ${kust(j)}` : `${kust(g)} mujale Eestisse ${nf(n)} korda, neist ${nf(v)} korda ${kuhu(j)}`}. Vajuta oma maakonnale.`;
   sisuks(`${valik('s', [['siia', 'Siia tuldi'], ['ara', 'Siit mindi']], siia_ ? 'siia' : 'ara', 'Kolimise suund')}<h2>${nimeta(g)} <small>Kolimiste arv ${Y}. aastal</small></h2>${faktid([['Tuli juurde', nf(tuli)], ['Läks ära', nf(laks)], [vahe < 0 ? 'Läks rohkem, kui tuli' : 'Tuli rohkem, kui läks', nf(Math.abs(vahe))]])}<h2>${siia_ ? `Kust ${kuhu(g)} koliti? <small>Kolimiste arv</small>` : `Kuhu ${kust(g)} koliti? <small>Kolimiste arv</small>`}</h2>${tulbaread(T.map(([v, i]) => [v, nimeta(i), nf(v), i]), 'g')}`);
   L?.nimi(`Eesti kaart maakondade kaupa, jooned näitavad kolimisi. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
