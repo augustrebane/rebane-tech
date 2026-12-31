@@ -4,7 +4,7 @@ const lyhike = n => n.replace('Koristajad ja abilised kontoris, hotellis jms asu
 const TUNTUD = { 'Gümnaasiumiõpetajad': 'Õpetaja', 'Õenduse tippspetsialistid': 'Õde', Veoautojuhid: 'Veoautojuht', 'Poemüüjad': 'Müüja', Kokad: 'Kokk', Politseinikud: 'Politseinik' }, euro = v => Number(v).toLocaleString('et-EE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function naita() {
   const q = T[i], n = T.length, a = piir(0, n - 5, i - 2); $('pealkiri').textContent = `${nimi(q)}: ${euro(q[1])} eurot tunnis`; $('alapealkiri').textContent = `Keskmine tunnitasu enne maksude mahaarvamist ${KUNI}. aasta oktoobris. Vähem teeniti ${T.filter(r => r[1] < q[1]).length} ametis, rohkem ${T.filter(r => r[1] > q[1]).length} ametis.`;
-  sisuks(`<label class="ametivalik">Leia amet<select id="amet">${VALIK}</select></label>${valik('a', Object.keys(TUNTUD).map(k => [T.findIndex(q => q[0] === k), TUNTUD[k]]).filter(q => q[0] >= 0), i, 'Tuntud ametid')}<h2>${nimi(q)}</h2>${faktid([...(q[2] ? [['Mehed', `${euro(q[2])} € tunnis`]] : []), ...(q[3] ? [['Naised', `${euro(q[3])} € tunnis`]] : []), ...(q[4] ? [['Palgatöötajaid Eestis', nf(q[4])]] : []), [`${TUNDE} töötunni eest (meie arvutus)`, `${nf(Math.round(q[1] * TUNDE))} €`]])}<h2>Peaaegu sama tunnitasu</h2>${tulbaread(T.slice(a, a + 5).map((q, j) => [q[1], nimi(q), `${euro(q[1])} €`, a + j]).reverse(), 'a', i)}`);
+  sisuks(`<label class="ametivalik">Leia amet<select id="amet">${VALIK}</select></label>${valik('a', Object.keys(TUNTUD).map(k => [T.findIndex(q => q[0] === k), TUNTUD[k]]).filter(q => q[0] >= 0), i, 'Tuntud ametid')}<h2>${nimi(q)}</h2>${faktid([...(q[2] ? [['Mehed', `${euro(q[2])} € tunnis`]] : []), ...(q[3] ? [['Naised', `${euro(q[3])} € tunnis`]] : []), ...(q[4] ? [['Palgatöötajaid Eestis', nf(q[4])]] : []), [`${TUNDE} töötunni eest (meie arvutus)`, `${nf(Math.round(q[1] * TUNDE))} €`]])}<h2>Peaaegu sama tunnitasuga ametid</h2>${tulbaread(T.slice(a, a + 5).map((q, j) => [q[1], nimi(q), `${euro(q[1])} €`, a + j]).reverse(), 'a', i)}`);
   $('amet').value = i; L?.nimi(`Ametid ridadena, üks münt on üks euro tunnis. ${nimi(q)}: ${euro(q[1])} eurot tunnis.`); L?.uuesti();
 }
 /** Ametid, mis on joonisel alati, kõige tuntumad ees: väiksemale ekraanile mahub neist vähem. */
@@ -42,7 +42,7 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a; try { a = await andmed('ametid'); } catch (e) { return viga($('info'), e); }
   T = a.read; KUNI = a.kuni; i = Math.max(0, T.findIndex(q => q[0] === Object.keys(TUNTUD)[0])); VALIK = T.map((q, j) => [nimi(q), j]).sort((a, b) => a[0].localeCompare(b[0], 'et')).map(([n, j]) => `<option value="${j}">${n}</option>`).join('');
-  $('seis').textContent = `Praegu on uusim ${KUNI}. aasta uuring, praegused palgad on teistsugused.`;
+  $('seis').textContent = `Uusim uuring on ${KUNI}. aastast, seega on palgad nüüd teistsugused.`;
   const mis = (x, y) => READ.find(([, a, h]) => y >= a && y < a + h && x > vaba().x - 14)?.[0] ?? -1;
   L = lava(joonista, { elav: false, klops: (x, y) => { const k = mis(x, y); if (k >= 0) riba.sea(k); } }); L.C.addEventListener('pointermove', e => L.osutab(mis(e.clientX, e.clientY) >= 0));
   riba = ajariba({ min: 0, max: T.length - 1, v: i, nimi: 'Amet tunnitasu järgi', silt: v => `${nf(T[v][1], 2)} €`, tekst: v => nimi(T[v]), margid: [[0, Math.round(T[0][1])], ...[8, 10, 15].map(v => [T.findIndex(q => q[1] >= v), v])].map(([j, v]) => [j, `${v} €`]), mangi: 22, muutus: v => { i = v; naita(); } }); naita();

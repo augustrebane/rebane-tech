@@ -6,10 +6,10 @@ const KUUS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'A
 function naita() {
   const [y, n, lahku, pruut, peig, M] = P[j], [y0, , , e0, p0] = P[0], mx = M.indexOf(Math.max(...M)), mn = M.indexOf(Math.min(...M));
   if (vaade === 'vanus') {
-    $('pealkiri').textContent = `The average bride is ${k1(pruut)} and the groom ${k1(peig)} years old`;
-    $('alapealkiri').textContent = `Average age at first marriage in ${y}. ${j ? `In ${y0} the bride was ${k1(e0)} and the groom ${k1(p0)}.` : 'Drag the slider to see how the age has changed.'}`;
-  } else { $('pealkiri').textContent = `In ${y} most weddings were in ${KUUS[mx]}`; $('alapealkiri').textContent = `${nf(M[mx])} couples married in ${KUUS[mx]}, ${nf(M[mn])} in ${KUUS[mn]}. Each flower is ${LILL} couples.`; }
-  sisuks(`${valik('v', [['vanus', 'Age'], ['kuu', 'Month']], vaade, 'What to show')}<h2>${y}</h2>${faktid([['Married', `${nf(n)} couples`], ['Divorced', `${nf(lahku)} couples`], ...(vaade === 'vanus' ? [['Most weddings', suur(KUUS[mx])]] : [['Average age of the bride', k1(pruut)], ['Average age of the groom', k1(peig)]])])}`);
+    $('pealkiri').textContent = `In ${y} the average bride was ${k1(pruut)} years old and the groom ${k1(peig)}`;
+    $('alapealkiri').textContent = `This is the average age at first marriage. ${j ? `In ${y0} the bride was ${k1(e0)} and the groom ${k1(p0)}.` : 'Drag the slider to see how the age has changed.'}`;
+  } else { $('pealkiri').textContent = `${KUUS[mx]} had the most weddings in ${y}`; $('alapealkiri').textContent = `${nf(M[mx])} couples married in ${KUUS[mx]} and the fewest, ${nf(M[mn])}, in ${KUUS[mn]}. Each flower stands for ${LILL} couples.`; }
+  sisuks(`${valik('v', [['vanus', 'Age'], ['kuu', 'Month']], vaade, 'What to show')}<h2>Marriages and divorces in ${y}</h2>${faktid([['Married', `${nf(n)} couples`], ['Divorced', `${nf(lahku)} couples`], ...(vaade === 'vanus' ? [['Most weddings', KUUS[mx]]] : [['Average age of the bride', `${k1(pruut)} years`], ['Average age of the groom', `${k1(peig)} years`]])])}`);
   L?.nimi(`${vaade === 'vanus' ? 'A bride and a groom stand on a line of age.' : 'Twelve wreaths of flowers, one for each month.'} ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 const paar = {

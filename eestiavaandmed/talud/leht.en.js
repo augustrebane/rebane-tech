@@ -7,7 +7,7 @@ function naita() {
   const y = AA[nr], [Q, K] = T[y], [n, ha] = Q[ryhm], y0 = AA[0], sajast = Math.round(Q[4][1] / K[1] * 100), kokku = nf(summa(Q, 0));
   $('pealkiri').textContent = `Large producers ${nr < AA.length - 1 ? 'held' : 'hold'} ${sajast} of every 100 hectares`;
   $('alapealkiri').textContent = `Producers here are both family farms and companies. In ${y} there were ${nf(Q[4][0])} large producers with at least 100 hectares. Producers with at least 5 hectares numbered ${nr ? `${kokku}, compared with ${nf(summa(T[y0][0], 0))} in ${y0}` : kokku}.`;
-  sisuks(`<h2>Producers by size of land, ${y}</h2>${tulbaread(SUURUS.map(([t], i) => [Q[i][0], t, nf(Q[i][0]), i]), 'g', ryhm)}<h2>${SUURUS[ryhm][0]}, ${y}</h2>${faktid([['Farmland', `${nf(ha)} ha`], ['Share of all farmland', `${Math.round(ha / K[1] * 100)}%`]])}<h2>Average land, producers with at least 5 hectares</h2>${faktid(AA.map(a => [a, `${Math.round(summa(T[a][0], 1) / summa(T[a][0], 0))} ha`]))}`);
+  sisuks(`<h2>How much land do producers have? <small>Number of producers in ${y}</small></h2>${tulbaread(SUURUS.map(([t], i) => [Q[i][0], t, nf(Q[i][0]), i]), 'g', ryhm)}<h2>Producers with ${SUURUS[ryhm][0].toLowerCase()} <small>In ${y}</small></h2>${faktid([['Farmland', `${nf(ha)} ha`], ['Share of all farmland', `${Math.round(ha / K[1] * 100)}%`]])}<h2>How much land does one producer have? <small>Average for producers with at least 5 hectares</small></h2>${faktid(AA.map(a => [a, `${Math.round(summa(T[a][0], 1) / summa(T[a][0], 0))} ha`]))}`);
   L?.nimi(`Fields from the air, ${y}. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* ---- Lapid ---- */

@@ -6,12 +6,12 @@ const sajast = (j, a, b) => SAJAST[j].slice(a, b).reduce((s, v) => s + v, 0), va
 function naita() {
   const q = R[i], [liik, y, e, h, , V] = q, [nimi, kohas] = VALIMINE[liik], nupud = valik('v', [['osa', 'Kui paljud'], ['vanus', 'Mis vanuses']], vaade, 'Mida pilt näitab');
   if (vaade === 'osa') {
-    const S = kasvav(), pool = R.filter(q => osa(q) > 50), [liik0, y0] = pool[0] || []; $('pealkiri').textContent = `${y}. aastal hääletas internetis ${Math.round(osa(q))} hääletajat sajast`; $('alapealkiri').textContent = `Need olid ${nimi}. E\u2011hääletajaid oli ${nf(e)} ja kõiki hääletajaid ${nf(h)}.`;
-    sisuks(`${nupud}<h2>E-hääletajate osa kõigist hääletajatest</h2>${faktid([[`Kõige vähem, ${valimised(S[0])}`, protsent(S[0])], [`Kõige rohkem, ${valimised(S.at(-1))}`, protsent(S.at(-1))], [`Viimati, ${valimised(R.at(-1))}`, protsent(R.at(-1))]])}<p class="mut">${pool.length === 1 ? `${y0}. aasta ${VALIMINE[liik0][0]} olid ainsad, kus e\u2011hääletajaid oli üle poole. ` : ''}Osa sõltub ka sellest, mis valimised parajasti on.</p>`);
+    const S = kasvav(), pool = R.filter(q => osa(q) > 50), [liik0, y0] = pool[0] || []; $('pealkiri').textContent = `${y}. aastal hääletas internetis ${Math.round(osa(q))} hääletajat sajast`; $('alapealkiri').textContent = `Need olid ${nimi}. Hääletas ${nf(h)} inimest, neist ${nf(e)} internetis.`;
+    sisuks(`${nupud}<h2>Kui suur osa hääletas internetis?</h2>${faktid([[`Kõige vähem (${valimised(S[0])})`, protsent(S[0])], [`Kõige rohkem (${valimised(S.at(-1))})`, protsent(S.at(-1))], [`Viimati (${valimised(R.at(-1))})`, protsent(R.at(-1))]])}<p class="mut">${pool.length === 1 ? `${y0}. aasta ${VALIMINE[liik0][0]} olid ainsad, kus e\u2011hääletajaid oli üle poole. ` : ''}E-hääletajate osa sõltub ka sellest, mis valimised parajasti on.</p>`);
   } else {
-    const j = V.indexOf(Math.max(...V)), read = [['Alla 35-aastased', 0, 3], ['35–54-aastased', 3, 5], ['55-aastased ja vanemad', 5, 8]].map(([n, a, b]) => [n, `${sajast(i, a, b)}${i ? ` (${R[0][1]}: ${sajast(0, a, b)})` : ''}`]);
-    $('pealkiri').textContent = `E\u2011hääletajate seas oli kõige rohkem ${vanus(j)}aastaseid: ${SAJAST[i][j]} sajast`; $('alapealkiri').textContent = `${y}. aastal, ${kohas}. Internetis hääletas ${nf(e)} inimest, neist ${nf(V[j])} olid ${vanus(j)}aastased.`;
-    sisuks(`${nupud}<h2>Sajast e-hääletajast, ${y}</h2>${faktid(read)}<p class="mut">Vanuserühmad ei ole ühesuurused. Seepärast ei näita pilt, kui suur osa ühest rühmast internetis hääletas.</p>`);
+    const j = V.indexOf(Math.max(...V)), read = [['Alla 35-aastased', 0, 3], ['35–54-aastased', 3, 5], ['55-aastased ja vanemad', 5, 8]].map(([n, a, b]) => [n, `${sajast(i, a, b)}${i ? ` (${R[0][1]}. aastal ${sajast(0, a, b)})` : ''}`]);
+    $('pealkiri').textContent = `E\u2011hääletajate seas oli kõige rohkem ${vanus(j)}aastaseid: ${SAJAST[i][j]} sajast`; $('alapealkiri').textContent = `${y}. aasta ${kohas} hääletas internetis ${nf(e)} inimest, neist ${nf(V[j])} olid ${vanus(j)}aastased.`;
+    sisuks(`${nupud}<h2>Kui vanad e-hääletajad olid? <small>Mitu e-hääletajat sajast ${y}. aastal</small></h2>${faktid(read)}<p class="mut">Vanuserühmad ei ole ühesuurused. Seepärast ei näita pilt, kui suur osa ühest rühmast internetis hääletas.</p>`);
   }
   L?.nimi(vaade === 'osa' ? `Valimiskast sedelitega ja arvuti kirjadega, kokku sada hääletajat. ${$('pealkiri').textContent}.` : `Kirjade virnad vanuserühmade kaupa, kokku sada e-hääletajat. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

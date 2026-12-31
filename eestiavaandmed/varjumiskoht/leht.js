@@ -4,20 +4,20 @@ const NAIDIS = { t: 'Tartu', x: 659300, y: 6474000 }, RAADIUS = 1000, kohti = n 
 $('kaarditeade') || $('kaart').insertAdjacentHTML('afterend', '<p id="kaarditeade" class="kaarditeade" role="status" hidden></p>');
 /** Olukord: [nupu tekst, juhis]. Jutumärkides on Päästeameti enda sõnad. */
 const OLUKORD = {
-  kodus: ['Kodus või tööl', 'Jää majja. Kui majas on varjumiskoht, mine kohe sinna. Kui ei ole, vali ruum „võimalikult madalal korrusel“, „võimalikult mitme tugeva seina taga“ ja „võimalikult kaugel“ akendest. Sobib näiteks kelder, koridor või trepikoda.'],
-  tanaval: ['Tänaval', '„Liigu lähimasse siseruumi.“ Avalik varjumiskoht on hea siis, kui see on päris lähedal. Kui kuhugi sisse ei saa, heida tugeva seina või kraavi varju pikali ning kaitse pea ja kael.'],
-  bussis: ['Bussis või autos', 'Kui sõiduk peatub, välju ja „varju lähimasse siseruumi“. Kui välja ei saa, kummardu võimalikult madalale, akendest allapoole, ning kaitse pea ja kael.'],
-  looduses: ['Looduses', '„Liigu lähimasse siseruumi.“ Kui ühtegi maja lähedal ei ole, heida kraavi, valli või müüri varju pikali ning kaitse pea ja kael.']
+  kodus: ['Kodus või tööl', 'Jää majja. Kui majas on varjumiskoht, mine kohe sinna. Kui ei ole, vali ruum „võimalikult madalal korrusel”, „võimalikult mitme tugeva seina taga” ja „võimalikult kaugel” akendest. Sobib näiteks kelder, koridor või trepikoda.'],
+  tanaval: ['Tänaval', '„Liigu lähimasse siseruumi.” Avalik varjumiskoht on hea siis, kui see on päris lähedal. Kui kuhugi sisse ei saa, heida tugeva seina või kraavi varju pikali ning kaitse pea ja kael.'],
+  bussis: ['Bussis või autos', 'Kui sõiduk peatub, välju ja „varju lähimasse siseruumi”. Kui välja ei saa, kummardu võimalikult madalale, akendest allapoole, ning kaitse pea ja kael.'],
+  looduses: ['Looduses', '„Liigu lähimasse siseruumi.” Kui ühtegi maja lähedal ei ole, heida kraavi, valli või müüri varju pikali ning kaitse pea ja kael.']
 };
 const valdOn = k => { const [a, b] = yhikuks(k.x, k.y); return VALD.find(v => ringeSees(v.K, a, b)); }, vallas = v => K.filter(a => a.v === v.n).length, kui = d => d < 30 ? 'siinsamas' : vm(d);
 function naita() {
   const v = valdOn(paik()), n = v && vallas(v), [d] = LAHI[0] || [];
   $('pealkiri').textContent = !siin ? `Eestis on ${K.length} avalikku varjumiskohta` : !LAHI.length ? 'Lähedal avalikku varjumiskohta ei ole' : d < 30 ? 'Avalik varjumiskoht on siinsamas' : `Lähim avalik varjumiskoht on ${vm(d)} kaugusel`;
-  $('alapealkiri').textContent = 'Päästeamet: „Varju seal, kus parasjagu viibid!“ Kodus või tööl jää ohu korral paigale. Avalik varjumiskoht on neile, kes on sel hetkel tänaval selle lähedal.';
+  $('alapealkiri').textContent = 'Päästeamet: „Varju seal, kus parasjagu viibid!” Kodus või tööl jää ohu korral paigale. Avalik varjumiskoht on neile, kes on sel hetkel tänaval selle lähedal.';
   sisuks(`${siin ? tagasiNool('Algusesse') : ''}<h2>Kuhu varjuda, kui oled …</h2>${valik('g', Object.entries(OLUKORD).map(([k, q]) => [k, q[0]]), olukord, 'Kus sa oled')}<p>${OLUKORD[olukord][1]}</p>
     ${v ? `<h2>${v.n}: ${n ? kohti(n) : 'avalikke kohti ei ole'}</h2>` : ''}${siin ? '' : '<p>Näidiskoht on Tartu. Kirjuta oma aadress või vajuta kaardile.</p>'}${LAHI.length ? `<p class="mut">Kuni 1 km kaugusel linnulennult:</p>${faktid(LAHI.map(([d, a]) => [esc(a.n), kui(d)]))}` : '<p>Kuni 1 km kaugusel avalikku varjumiskohta ei ole. Parim koht on lähim siseruum: madalal korrusel, mitme tugeva seina taga ja akendest kaugel.</p>'}${siin?.umbes ? `<p class="mut umbkaudne">Sinu asukoht on umbkaudne, eksimus kuni ${vm(siin.umbes)}.</p>` : ''}
     <h2>Kohad kaardil</h2>${valik('p', [['eesti', 'Terve Eesti'], ['lahi', 'Lähemalt']], vaade, 'Kaardi vaade')}${faktid([['Tallinnas', kohti(K.filter(a => a.v === 'Tallinn').length)], ['Kogu Eestis', kohti(K.length)]])}
-    <h2>Kas need on praegu lahti?</h2><p>Rahu ajal võivad kohad olla kinni. Need „avatakse ohuolukorras Vabariigi Valitsuse otsusel“.</p>${siin ? `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'emo', 'apteegid'])}</div>` : ''}<p class="mut">Iga tuli kaardil on üks avalik varjumiskoht. Nimekiri on ${kp(SEIS)} seisuga.</p>`);
+    <h2>Kas varjumiskohad on praegu lahti?</h2><p>Rahu ajal võivad kohad olla kinni. Need „avatakse ohuolukorras Vabariigi Valitsuse otsusel”.</p>${siin ? `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'emo', 'apteegid'])}</div>` : ''}<p class="mut">Iga tuli kaardil on üks avalik varjumiskoht. Nimekiri on seisuga ${kp(SEIS)}.</p>`);
   L?.nimi(`Eesti kaart, kus iga tuli on üks avalik varjumiskoht. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 const otsiLahimad = () => { const k = paik(); LAHI = K.map(a => [Math.hypot(a.x - k.x, a.y - k.y), a]).filter(q => q[0] <= RAADIUS).sort((a, b) => a[0] - b[0]).slice(0, 4); };

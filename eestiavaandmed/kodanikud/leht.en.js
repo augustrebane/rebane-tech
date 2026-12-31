@@ -13,7 +13,7 @@ function naita() {
   const [y, kokku, E] = R[j], J = jrk(), Q = J.slice(0, 10), n = E[riik]; if (!Q.some(q => q[0] === riik)) Q.push([riik, n || 0]);
   $('pealkiri').textContent = riik === J[0][0] ? `Most Estonian citizens abroad live ${RIIGIS[riik]}: ${nf(n)}` : `${RIIGID[riik]}: ${n ? `${mitu(n)} Estonian citizens` : 'no Estonian citizens'}`;
   $('alapealkiri').textContent = `On 1 January ${y} a total of ${nf(kokku)} Estonian citizens lived abroad, in ${J.length} countries and territories. The larger the circle, the more people. Tap a country.`;
-  sisuks(`${valik('v', [['maailm', 'Whole world'], ['euroopa', 'Europe']], vaade, 'Map')}<h2>Estonian citizens, 1 January ${y}</h2>${tulbaread(Q.map(([k, n]) => [n, RIIGID[k], n ? mitu(n) : '0', k]), 'k', riik)}`);
+  sisuks(`${valik('v', [['maailm', 'Whole world'], ['euroopa', 'Europe']], vaade, 'Map')}<h2>Where do most Estonian citizens abroad live? <small>Number of people on 1 January ${y}</small></h2>${tulbaread(Q.map(([k, n]) => [n, RIIGID[k], n ? mitu(n) : '0', k]), 'k', riik)}`);
   L.nimi(`Map: Estonian citizens abroad in ${y}. ${$('pealkiri').textContent}.`); L.uuesti();
 }
 

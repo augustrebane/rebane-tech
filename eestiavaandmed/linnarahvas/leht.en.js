@@ -9,7 +9,7 @@ function naita() {
     : v / u >= 1.05 ? `${viim}, which is ${nf((1 - u / v) * 100)}% fewer.` : u / v >= 1.95 ? `${viim}, which is ${k1(u / v)} times as many.` : u / v >= 1.05 ? `${viim}, which is ${nf((u / v - 1) * 100)}% more.` : `${viim}, almost the same.`;
   $('pealkiri').textContent = v ? `${nf(v)} people lived in ${n} in ${y}` : `There is no ${y} figure for ${n}`;
   $('alapealkiri').textContent = `${lugu} The more houses, the bigger the town. ${naide ? `${n} is an example: tap your town on the map.` : 'Tap another town on the map.'}`;
-  sisuks(`<h2>${n}, residents</h2>${faktid(A.map((z, k) => [z, E[k] ? arv(valitud, k) : 0]).filter(z => z[1]))}<h2>Largest towns in ${y}</h2>${tulbaread(S.map(q => [q[3][i], q[0], arv(q, i), R.indexOf(q)]), 'n', R.indexOf(valitud))}`);
+  sisuks(`<h2>Residents of ${n}</h2>${faktid(A.map((z, k) => [z, E[k] ? arv(valitud, k) : 0]).filter(z => z[1]))}<h2>Largest towns <small>Residents in ${y}</small></h2>${tulbaread(S.map(q => [q[3][i], q[0], arv(q, i), R.indexOf(q)]), 'n', R.indexOf(valitud))}`);
   L?.nimi(`Map of Estonia, each town is a group of houses. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /** Majadegrupp: laius käib elanike arvu järgi, uuemal ajal on suures linnas ka kortermajad ja igas suuremas kohas torn. */

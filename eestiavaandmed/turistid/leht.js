@@ -8,9 +8,9 @@ const JRK = ['FI', 'LV', 'DE', 'LT', 'GB', 'US', 'SE', 'PL', 'RU'];
 
 function naita() {
   const o = kuu(), D = R.get(y)['*'], n = o.find(q => q[0] === riik)[1], z = viimane(y), aasta = D.reduce((a, b) => a + (b || 0), 0);
-  $('pealkiri').textContent = `${KUUS[k]} ${y} ööbis Eestis ${nf(n)} ${riik === 'FI' ? 'Soome elanikku' : `inimest ${riik === 'muu' ? 'teistest riikidest' : RIIGIST[riik]}`}`;
-  $('alapealkiri').textContent = `Kokku ööbis sel kuul hotellides ja mujal majutuses ${nf(D[k])} välismaalast. Üks reisija pildil on ${nf(YKS)} inimest.`;
-  sisuks(`${valik('y', [...new Set([R.size + 2004, TAIS, 2019, 2005])].map(a => [a, a]), y, 'Aasta')}<h2>Kust nad tulid: ${vaike(KUUD[k])} ${y}</h2>${tulbaread([...o].sort((a, b) => (a[0] === 'muu') - (b[0] === 'muu') || b[1] - a[1]).map(([g, v]) => [v, nimi(g), nf(v), g]), 'g', riik)}${faktid([[z < 11 ? `${y}. aastal, jaanuar kuni ${vaike(KUUD[z])}` : `${y}. aastal kokku`, nf(aasta)]])}`);
+  $('pealkiri').textContent = `${y}. aasta ${vaike(KUUS[k])} ööbis Eestis ${nf(n)} inimest ${riik === 'muu' ? 'teistest riikidest' : RIIGIST[riik]}`;
+  $('alapealkiri').textContent = `Kokku ööbis sel kuul hotellides ja muudes majutuskohtades ${nf(D[k])} välismaalast. Üks reisija pildil tähendab ${nf(YKS)} inimest.`;
+  sisuks(`${valik('y', [...new Set([R.size + 2004, TAIS, 2019, 2005])].map(a => [a, a]), y, 'Aasta')}<h2>Kust külalised tulid? <small>Inimeste arv ${y}. aasta ${vaike(KUUS[k])}</small></h2>${tulbaread([...o].sort((a, b) => (a[0] === 'muu') - (b[0] === 'muu') || b[1] - a[1]).map(([g, v]) => [v, nimi(g), nf(v), g]), 'g', riik)}${faktid([[z < 11 ? `${y}. aasta ${z + 1} kuuga kokku` : `${y}. aastal kokku`, nf(aasta)]])}`);
   L.nimi(`Reisijad sadamas laeva ees. ${$('pealkiri').textContent}, kokku ${nf(D[k])} välismaalast.`); L.uuesti();
 }
 function liugur() {

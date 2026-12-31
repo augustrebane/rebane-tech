@@ -17,7 +17,7 @@ const sajast = k => (T[k]?.[aasta - A0] || 0) / KOKKU[aasta - A0] * 100, euro = 
 function naita() {
   F = sajaks(V.map(sajast)); const n = F[V.indexOf(vald)], [nimi, , , osad] = VALD[vald]; $('pealkiri').textContent = `${nimi}: ${n} ${n === 1 ? 'euro' : 'eurot'} sajast`; $('alapealkiri').textContent = `Nii palju kulus selleks ${aasta}. aastal igast sajast riigi eurost. Kokku kulutati ${k1(KOKKU[aasta - A0] / 1000)} miljardit eurot.`;
   const D = Object.keys(osad).map(k => [sajast(k), osad[k]]), muu = sajast(vald) - D.reduce((s, q) => s + q[0], 0); D.sort((a, b) => b[0] - a[0]); if (muu > .005) D.push([muu, 'Muu']);
-  sisuks(`<h2>Sajast eurost, ${aasta}</h2><p class="mut">Vali rida või vajuta purgile.</p>${tulbaread(V.map((k, i) => [sajast(k), VALD[k][0], `${F[i]} €`, k]).sort((a, b) => b[0] - a[0]), 'k', vald)}<h2>${nimi}, täpsemalt</h2>${faktid(D.map(([v, a]) => [a, euro(v)]))}<p class="mut">Eurot igast sajast riigi eurost, ${aasta}. aasta.</p>`);
+  sisuks(`<h2>Kuhu läks sada eurot ${aasta}. aastal?</h2><p class="mut">Vali rida või vajuta purgile.</p>${tulbaread(V.map((k, i) => [sajast(k), VALD[k][0], `${F[i]} €`, k]).sort((a, b) => b[0] - a[0]), 'k', vald)}<h2>${nimi} täpsemalt</h2>${faktid(D.map(([v, a]) => [a, euro(v)]))}<p class="mut">Eurot igast sajast riigi eurost ${aasta}. aastal.</p>`);
   L?.nimi(`Kümme purki müntidega, ${aasta}. aasta. ${V.map((k, i) => `${VALD[k][0]}: ${F[i]} €`).join(', ')}.`); L?.uuesti();
 }
 const M = []; let KOHAD = [];

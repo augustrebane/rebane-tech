@@ -7,13 +7,13 @@ const PEIDUS = { nimi: ['Algatus inimese või erakonna kohta', 'Algatus on inime
 const kuuNr = a => piir(0, 11, Math.round((a - Math.floor(a)) * 12 - .5)), nimi = q => q.oma || q.t || `${PEIDUS[q.kood][0]}, ${String(kuuNr(q.a) + 1).padStart(2, 0)}.${Math.floor(q.a)}`, valitud = () => teema === '' ? A : A.filter(q => q.k === +teema);
 function seis(q) {
   if (q.f === 0) return 'Allkirju kogutakse veel.'; const y = Math.floor(q.a), kuu = KUUNI[kuuNr(q.a)];
-  return `Allkirju koguti kuni ${y}. aasta ${kuu}. ${q.f === 1 ? 'Riigikogu arutab seda.' : q.f === 2 ? 'Riigikogus on selle arutelu lõppenud.' : 'Seda ei ole Riigikogule edasi saadetud.'}`;
+  return `Allkirju koguti ${y}. aasta ${kuu}. ${q.f === 1 ? 'Riigikogu arutab seda.' : q.f === 2 ? 'Riigikogus on selle arutelu lõppenud.' : 'Seda ei ole Riigikogule edasi saadetud.'}`;
 }
 function naita() {
   const J = valitud(), q = on; $('pealkiri').textContent = q.oma ? `${q.oma}: ${nf(q.s)} allkirja` : `See algatus sai ${nf(q.s)} allkirja`;
-  $('alapealkiri').textContent = [q.t ? `Algataja pealkiri: „${q.t}”.` : PEIDUS[q.kood][1], q === A[0] && teema === '' ? 'Kõige rohkem allkirju keskkonnas Rahvaalgatus.ee.' : q === J[0] && teema !== '' ? `Teemas „${TEEMA[teema]}” kõige rohkem allkirju.` : '', seis(q)].filter(Boolean).join(' ');
-  sisuks(`${valik('v', [['', 'Kõik teemad'], ...TEEMA.map((t, i) => [i, t])], teema, 'Teema')}<h2>${teema === '' ? 'Kõige rohkem allkirju' : `${TEEMA[teema]}: kõige rohkem allkirju`}</h2>${tulbaread(J.slice(0, 5).map(q => [q.s, q.oma || (q.t ? `„${esc(q.t)}”` : nimi(q)), nf(q.s), q.i]), 'k', on.i)}
-    <p class="mut">Jutumärkides pealkiri on algataja sõnastus, mitte meie väide.</p><p class="mut">Kui algatusel on vähemalt ${PIIR} allkirja, peab Riigikogu komisjon seda arutama. ${nf(KOKKU)} algatusest on ${PIIR} allkirja kokku saanud ${A.length}.</p>`);
+  $('alapealkiri').textContent = [q.t ? `Algataja pealkiri: „${q.t}”.` : PEIDUS[q.kood][1], q === A[0] && teema === '' ? 'Sellel on keskkonnas Rahvaalgatus.ee kõige rohkem allkirju.' : q === J[0] && teema !== '' ? `Teemas „${TEEMA[teema]}” on sellel kõige rohkem allkirju.` : '', seis(q)].filter(Boolean).join(' ');
+  sisuks(`${valik('v', [['', 'Kõik teemad'], ...TEEMA.map((t, i) => [i, t])], teema, 'Teema')}<h2>Enim allkirju saanud algatused <small>${teema === '' ? 'Allkirjade arv' : `Teema „${TEEMA[teema]}”, allkirjade arv`}</small></h2>${tulbaread(J.slice(0, 5).map(q => [q.s, q.oma || (q.t ? `„${esc(q.t)}”` : nimi(q)), nf(q.s), q.i]), 'k', on.i)}
+    <p class="mut">Jutumärkides pealkiri on algataja sõnastus, mitte meie väide.</p><p class="mut">Kui algatusel on vähemalt ${PIIR} allkirja, peab Riigikogu komisjon seda arutama. ${nf(KOKKU)} algatusest on nii palju allkirju saanud ${A.length}.</p>`);
   L?.nimi(`Laternad öötaevas, iga latern on üks algatus: mida kõrgemal, seda rohkem allkirju. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* Joonis */

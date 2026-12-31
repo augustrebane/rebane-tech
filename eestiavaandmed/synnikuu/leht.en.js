@@ -5,12 +5,12 @@ const KUUD = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'A
 const KUUS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], KOMPS = 50, suur = s => s[0].toUpperCase() + s.slice(1);
 function naita() {
   const y = R[j][0]; K = R[j][1]; if (!K) {
-    $('pealkiri').textContent = `There are no figures by month for ${y}`; $('alapealkiri').textContent = 'For the war years only the figure for the whole year is known. Move the slider forward or back.'; $('info').innerHTML = '';
+    $('pealkiri').textContent = `There are no figures by month for ${y}`; $('alapealkiri').textContent = 'For 1941 and 1943–1946 only the figure for the whole year is known. Move the slider forward or back.'; $('info').innerHTML = '';
   } else {
     const J = K.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), [mx, mi] = J[0], [mn, ni] = J[11]; k = oma ?? mi; const ees = K.filter(v => v > K[k]).length + 1, samu = K.filter(v => v === K[k]).length;
-    $('pealkiri').textContent = `In ${y} most children were born in ${KUUS[mi]}`;
-    $('alapealkiri').textContent = `${nf(mx)} children were born in ${KUUS[mi]}, and the fewest in ${KUUS[ni]}, ${nf(mn)}. In the whole year ${nf(K.reduce((a, b) => a + b, 0))} children were born. Each bundle is ${KOMPS} children. Tap your birth month.`;
-    sisuks(`<h2>${suur(KUUD[k])} ${y}</h2>${faktid([['Born', `${nf(K[k])} children`], ['Average per day', `${Math.round(K[k] / new Date(y, k + 1, 0).getDate())} children`], ['Rank among the months', samu > 1 ? `no. ${ees}–${ees + samu - 1}` : `no. ${ees}`]])}<h2>Children per month</h2>${tulbaread(K.map((v, i) => [v, suur(KUUD[i]), nf(v), i]), 'k', k)}`);
+    $('pealkiri').textContent = `${KUUS[mi]} had the most births in ${y}`;
+    $('alapealkiri').textContent = `${nf(mx)} children were born in ${KUUS[mi]} and the fewest, ${nf(mn)}, in ${KUUS[ni]}. In the whole year ${nf(K.reduce((a, b) => a + b, 0))} children were born. Each bundle stands for ${KOMPS} children. Tap your birth month.`;
+    sisuks(`<h2>${suur(KUUD[k])} ${y}</h2>${faktid([['Born', `${nf(K[k])} children`], ['Average per day', `${Math.round(K[k] / new Date(y, k + 1, 0).getDate())} children`], ['Rank among the months', samu > 1 ? `no. ${ees}–${ees + samu - 1}` : `no. ${ees}`]])}<h2>Births by month</h2>${tulbaread(K.map((v, i) => [v, suur(KUUD[i]), nf(v), i]), 'k', k)}`);
   }
   L?.nimi(`The circle of the year: each month has as many bundles as children were born. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

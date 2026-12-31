@@ -3,9 +3,9 @@ let D, K, i, L, riba; const nait = {}, KUUS = ['jaanuaris', 'veebruaris', 'märt
 const paevas = ([y, k, n]) => n / new Date(y, k + 1, 0).getDate(), kuul = ([y, k]) => `${y}. aasta ${KUUS[k]}`, kuu = ([y, k]) => `${KUU[k]} ${y}`;
 function naita() {
   const q = K[i], p = paevas(q), tipp = K.reduce((a, b) => b[2] > a[2] ? b : a), viimane = K.at(-1), kuid = viimane[1] + 1, summa = y => K.reduce((s, a) => s + (a[0] === y ? a[2] : 0), 0), A = [...new Set(K.map(a => a[0]))].filter(y => K.filter(a => a[0] === y).length === 12 || y === viimane[0]);
-  $('pealkiri').textContent = `Eestis oli ${kuul(q)} ${nf(q[2])} küberjuhtumit`; $('alapealkiri').textContent = `Loeme ainult neid, mis midagi päriselt häirisid. Neid oli umbes ${p < 10 ? k1(p) : Math.round(p)} päevas. Kõige rohkem oli neid ${kuul(tipp)}: ${nf(tipp[2])}.`;
-  sisuks(`<h2>Juhtumeid aastas</h2>${tulbaread(A.map(y => [summa(y), y === viimane[0] && kuid < 12 ? `${y}, ${kuid} kuud` : `${y}`, nf(summa(y)), y]), 'y', q[0])}<p class="mut">Häiris tähendab, et juhtum segas mõnda teenust või ohustas andmeid. ${suurelt(kuul(viimane))} olid üle poole neist võltslehed, millega püütakse paroole ja pangaandmeid: ${nf(D.votlehti)} juhtumit ${nf(viimane[2])}-st. Juhtumite arv ei näita, kui suur oli kahju.</p>
-    <p class="mut">Aasta arv on kuude summa. Amet täpsustab arve hiljem: ${D.aastaarv.map(([y, n]) => `${y}. aasta kohta ${nf(n)}`).reverse().join(', ')}.</p>`);
+  $('pealkiri').textContent = `Eestis oli ${kuul(q)} ${nf(q[2])} küberjuhtumit`; $('alapealkiri').textContent = `Arvus on ainult juhtumid, mis midagi päriselt häirisid. Neid oli umbes ${p < 10 ? k1(p) : Math.round(p)} päevas. Kõige rohkem oli neid ${kuul(tipp)}: ${nf(tipp[2])}.`;
+  sisuks(`<h2>Küberjuhtumid aastate kaupa</h2>${tulbaread(A.map(y => [summa(y), y === viimane[0] && kuid < 12 ? `${y} (${kuid} kuud)` : `${y}`, nf(summa(y)), y]), 'y', q[0])}<p class="mut">„Häiris” tähendab, et juhtum segas mõnda teenust või ohustas andmeid. ${suurelt(kuul(viimane))} olid üle poole juhtumitest võltslehed, millega püütakse paroole ja pangaandmeid: ${nf(D.votlehti)} juhtumit ${nf(viimane[2])}-st. Juhtumite arv ei näita, kui suur oli kahju.</p>
+    <p class="mut">Aasta arv on kuude arvud kokku. Riigi Infosüsteemi Amet täpsustab arve hiljem: ${D.aastaarv.map(([y, n]) => `${y}. aasta kohta ${nf(n)}`).reverse().join(', ')}.</p>`);
   L?.nimi(`Õngekonksud meres, iga konks on üks küberjuhtum päevas. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 const suurelt = s => s[0].toUpperCase() + s.slice(1);

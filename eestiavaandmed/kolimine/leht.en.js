@@ -6,9 +6,9 @@ const summa = Q => Q.reduce((a, b) => a + b, 0), nimeta = i => MAAKOND[MKD.mk[i]
 const teised = () => M.map((r, i) => [siia_ ? r[valitud] : M[valitud][i], i]).filter(q => q[1] !== valitud).sort((a, b) => b[0] - a[0]);
 function naita() {
   const g = valitud, T = teised(), [v, j] = T[0], n = summa(T.map(q => q[0])), tuli = summa(M.map(r => r[g])), laks = summa(M[g]), vahe = tuli - laks;
-  $('pealkiri').textContent = siia_ ? `Most moves to ${kuhu(g)} came from ${kust(j)}` : `Most moves from ${kust(g)} were to ${kuhu(j)}`;
+  $('pealkiri').textContent = siia_ ? `The most moves to ${kuhu(g)} came from ${kust(j)}` : `The most moves from ${kust(g)} were to ${kuhu(j)}`;
   $('alapealkiri').textContent = `${siia_ ? `In ${Y} there were ${nf(n)} moves from other counties to ${kuhu(g)}, ${nf(v)} of them from ${kust(j)}` : `In ${Y} there were ${nf(n)} moves from ${kust(g)} to other counties, ${nf(v)} of them to ${kuhu(j)}`}. Tap another county on the map.`;
-  sisuks(`${valik('s', [['siia', 'Moved here'], ['ara', 'Moved away']], siia_ ? 'siia' : 'ara', 'Direction of moves')}<h2>${nimeta(g)}, moves in ${Y}</h2>${faktid([['Moved in', nf(tuli)], ['Moved out', nf(laks)], [vahe < 0 ? 'More left than came' : 'More came than left', nf(Math.abs(vahe))]])}<h2>${siia_ ? 'Where from, number of moves' : 'Where to, number of moves'}</h2>${tulbaread(T.map(([v, i]) => [v, nimeta(i), nf(v), i]), 'g')}`);
+  sisuks(`${valik('s', [['siia', 'Moved here'], ['ara', 'Moved away']], siia_ ? 'siia' : 'ara', 'Direction of moves')}<h2>${nimeta(g)} <small>Moves in ${Y}</small></h2>${faktid([['Moved in', nf(tuli)], ['Moved out', nf(laks)], [vahe < 0 ? 'More moved out than in' : 'More moved in than out', nf(Math.abs(vahe))]])}<h2>${siia_ ? `Where did people moving to ${kuhu(g)} come from? <small>Number of moves</small>` : `Where did people leaving ${kust(g)} go? <small>Number of moves</small>`}</h2>${tulbaread(T.map(([v, i]) => [v, nimeta(i), nf(v), i]), 'g')}`);
   L?.nimi(`Map of Estonia by county, the lines show moves. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /** Kaubik: `h` on kõrgus, (x, y) rataste all, `suund` alla nulli sõidab vasakule. */

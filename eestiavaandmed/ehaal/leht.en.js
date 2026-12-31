@@ -8,11 +8,11 @@ function naita() {
   const q = R[i], [liik, y, e, h, , V] = q, [nimi, kohas] = VALIMINE[liik], nupud = valik('v', [['osa', 'How many'], ['vanus', 'What age']], vaade, 'What the picture shows');
   if (vaade === 'osa') {
     const S = kasvav(), pool = R.filter(q => osa(q) > 50), [liik0, y0] = pool[0] || []; $('pealkiri').textContent = `In ${y}, ${Math.round(osa(q))} in 100 voters voted online`; $('alapealkiri').textContent = `These were ${nimi}. ${nf(e)} people voted online out of ${nf(h)} voters in all.`;
-    sisuks(`${nupud}<h2>Online voters as a share of all voters</h2>${faktid([[`Fewest, ${valimised(S[0])}`, protsent(S[0])], [`Most, ${valimised(S.at(-1))}`, protsent(S.at(-1))], [`Latest, ${valimised(R.at(-1))}`, protsent(R.at(-1))]])}<p class="mut">${pool.length === 1 ? `The ${y0} ${VALIMINE[liik0][0]} were the only ones where more than half voted online. ` : ''}The share also depends on which election it is.</p>`);
+    sisuks(`${nupud}<h2>Online voters as a share of all voters <small>By election</small></h2>${faktid([[`Lowest (${valimised(S[0])})`, protsent(S[0])], [`Highest (${valimised(S.at(-1))})`, protsent(S.at(-1))], [`Latest (${valimised(R.at(-1))})`, protsent(R.at(-1))]])}<p class="mut">${pool.length === 1 ? `The ${y0} ${VALIMINE[liik0][0]} were the only ones where more than half voted online. ` : ''}The share also depends on which election it is.</p>`);
   } else {
     const j = V.indexOf(Math.max(...V)), read = [['Under 35', 0, 3], ['Aged 35–54', 3, 5], ['Aged 55 and over', 5, 8]].map(([n, a, b]) => [n, `${sajast(i, a, b)}${i ? ` (${R[0][1]}: ${sajast(0, a, b)})` : ''}`]);
-    $('pealkiri').textContent = `Largest group of online voters: ages ${VANUS[j]}, ${SAJAST[i][j]} in 100`; $('alapealkiri').textContent = `${kohas}, ${y}. ${nf(e)} people voted online, ${nf(V[j])} of them aged ${VANUS[j]}.`;
-    sisuks(`${nupud}<h2>Out of 100 online voters, ${y}</h2>${faktid(read)}<p class="mut">The age groups are not of equal size. That is why the picture does not show what share of a group voted online.</p>`);
+    $('pealkiri').textContent = `The largest group of online voters was aged ${VANUS[j]}: ${SAJAST[i][j]} in 100`; $('alapealkiri').textContent = `${kohas}, ${y}. ${nf(e)} people voted online, ${nf(V[j])} of them aged ${VANUS[j]}.`;
+    sisuks(`${nupud}<h2>How old are online voters? <small>Out of 100 online voters in ${y}</small></h2>${faktid(read)}<p class="mut">The age groups are not of equal size. That is why the picture does not show what share of a group voted online.</p>`);
   }
   L?.nimi(vaade === 'osa' ? `A ballot box with papers and a computer with letters, a hundred voters in all. ${$('pealkiri').textContent}.` : `Stacks of letters by age group, a hundred online voters in all. ${$('pealkiri').textContent}.`); L?.uuesti();
 }

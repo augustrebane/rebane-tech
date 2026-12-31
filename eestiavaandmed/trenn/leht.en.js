@@ -2,10 +2,10 @@
 // Mis trenni tehakse: iga ala on oma väljak, suurus näitab treenijate arvu ja üks kuju on 200 treenijat. Fail trenn.json (Statistikaamet, tooriistad/avaandmed/kool.py)
 let J, A0, A1, aasta, ryhm = 'k', ala = null, riba, L; const KUJU = 200;
 // Rühm: [nimi, keda arv loeb]
-const RYHMAD = { k: ['Everyone', 'participants'], n: ['Children and young people', 'participants aged 19 or under'], t: ['Adults', 'adult participants'], N: ['Women', 'women and girls'], M: ['Men', 'men and boys'] };
+const RYHMAD = { k: ['All', 'participants'], n: ['Children and young people', 'participants aged 19 or under'], t: ['Adults', 'adult participants'], N: ['Women', 'women and girls'], M: ['Men', 'men and boys'] };
 // Ala: [nimi sildil, väljaku joonis, taust, lause pealkirja jaoks]
 const TA = {
-  'Kulturism ja fitness': ['gym', 'saal', '#343b5e'],
+  'Kulturism ja fitness': ['gym training', 'saal', '#343b5e'],
   'Jalgpall': ['foot­ball', 'jalg', '#3f7f58'],
   'Ujumine': ['swim­ming', 'ujula', '#2f7fb0'],
   'Aeroobika ja rühmatreeningud': ['group classes', 'ryhm', '#6b5795'],
@@ -96,10 +96,10 @@ let S = [], PAIGAS = {}, VAADE, VALJAK, RIDU = [], KOHAD = {};
 function naita() {
   S = loend(); const j = aasta - A0; if (ala && !S.some(q => q[0] === ala)) ala = null; const e = ala || S[0][0], R = J.read.find(q => q[0] === e)[1], n = R[ryhm][j], [nimi,,, la] = alast(e), yl = nimi.replaceAll('\u00ad', '');
   const suur = yl[0].toUpperCase() + yl.slice(1), osa = q => `${Math.round(q / n * 100)}%`, v0 = R[ryhm][0], [rn, keda] = RYHMAD[ryhm], lause = la && la.split('|'), kes = ryhm === 'k' ? suur : `${suur}, ${rn.toLowerCase()}`;
-  $('pealkiri').textContent = ala ? `${kes}: ${nf(n)} participants` : `${suur} is the most popular${ryhm === 'k' ? '' : ` among ${rn.toLowerCase()}`}: ${nf(n)} participants`;
+  $('pealkiri').textContent = ala ? `${kes}: ${nf(n)} participants` : `The most popular sport${ryhm === 'k' ? '' : ` among ${rn.toLowerCase()}`} is ${yl}: ${nf(n)} participants`;
   $('alapealkiri').textContent = `At the end of ${aasta}, sports clubs and sports schools had ${nf(J.kokku[ryhm][j])} ${keda}. Anyone who trains at several clubs is counted several times. One figure is ${KUJU} participants.`;
   const F = ryhm === 'k' ? [['Children and young people, 19 or under', osa(R.n[j])], ['Adults', osa(R.t[j])], ['Women', osa(R.N[j])], ['Men', osa(R.M[j])]] : []; if (j) F.push([`In ${A0}`, v0 ? `${nf(v0)} participants` : 'no data']);
-  sisuks(`${valik('g', Object.entries(RYHMAD).map(([k, q]) => [k, q[0]]), ryhm, 'Who trains')}${F.length ? `<h2>${kes}, ${aasta}</h2>${faktid(F)}` : ''}<h2>${ryhm === 'k' ? 'Largest sports' : `${rn}: largest sports`}, ${aasta}</h2>${tulbaread(S.map(([a, v]) => [v, `<em style="--c:${alast(a)[2]}"></em>${alast(a)[0]}`, nf(v), a]), 'k', ala)}<p class="mut">Press a court or a row to see one sport on its own.</p>`);
+  sisuks(`${valik('g', Object.entries(RYHMAD).map(([k, q]) => [k, q[0]]), ryhm, 'Who trains')}${F.length ? `<h2>${kes} <small>At the end of ${aasta}</small></h2>${faktid(F)}` : ''}<h2>Which sports have the most participants? <small>${ryhm === 'k' ? 'At' : `${rn}, at`} the end of ${aasta}</small></h2>${tulbaread(S.map(([a, v]) => [v, `<em style="--c:${alast(a)[2]}"></em>${alast(a)[0]}`, nf(v), a]), 'k', ala)}<p class="mut">Tap a court or a row to see one sport on its own.</p>`);
   L?.nimi(`Sports grounds: a larger one means more participants. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 function joonista(t) { const m = MOB(), r = vaba(), kiire = rahulik.matches, v = m ? 2 : 4;

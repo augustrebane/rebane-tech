@@ -1,15 +1,15 @@
 // Mis saastab Eesti õhku: iga allika kohal on suits, mille kõrgus on tema osa. Fail ohusaaste.json (tooriistad/avaandmed/energia.py): [aine, read], rida on [aasta, kokku, energia, liiklus, kodude küte, põld ja laut, tööstus, prügi, muu], tonnides (süsihappegaas tuhandetes tonnides)
 let A, i, riba, L, aine = 'pm', valitud = null, nait = {}, laeMx = {};
-const AINED = [['pm', 'Peentolm', 'peentolmu', 'peentolmust', 1, 'Peentolm on nii peen, et jõuab sügavale kopsu.'], ['co2', 'Süsihappegaas', 'süsihappegaasi', 'süsihappegaasist', 1000, 'Süsihappegaas soojendab kliimat.'], ['nh3', 'Ammoniaak', 'ammoniaaki', 'ammoniaagist', 1, 'Ammoniaak tuleb sõnnikust ja väetisest.']];
+const AINED = [['pm', 'Peentolm', 'peentolmu', 'peentolmust', 1, 'Peentolm on nii peen, et jõuab sügavale kopsudesse.'], ['co2', 'Süsihappegaas', 'süsihappegaasi', 'süsihappegaasist', 1000, 'Süsihappegaas soojendab kliimat.'], ['nh3', 'Ammoniaak', 'ammoniaaki', 'ammoniaagist', 1, 'Ammoniaak tuleb sõnnikust ja väetisest.']];
 const ALLIKAD = [['Elekter, soe ja põlevkiviõli', 'Energia', 'energia tegemisest'], ['Autod, rongid, laevad', 'Liiklus', 'autodest ja muust liiklusest'], ['Kodude küte', 'Kodud', 'kodude kütmisest'], ['Põld ja laut', 'Põld ja laut', 'põllult ja laudast'], ['Tööstus ja ehitus', 'Tööstus', 'tööstusest ja ehitusest'], ['Prügi ja reovesi', 'Prügi', 'prügist ja reoveest'], ['Muu', 'Muu', 'mujalt']];
 /** Seitsme rühma osad protsentides; mis rühma ei läinud, on „Muu" all. */
 function osad(k = aine, n = i) { const [, kokku, ...D] = A[k][n], s = D.reduce((a, b) => a + b, 0), K = Math.max(kokku, s); D[6] += K - s; return D.map(v => v / K * 100); }
-const suurim = P => P.indexOf(Math.max(...P)), osana = v => v < .5 ? 'alla 1%' : `${Math.round(v)}%`, kogus = v => v >= 1e6 ? `${k1(v / 1e6)} mln t` : `${nf(Math.round(v / 100) * 100)} t`;
+const suurim = P => P.indexOf(Math.max(...P)), osana = v => v < .5 ? 'alla 1%' : `${Math.round(v)}%`, kogus = v => v >= 1e6 ? `${k1(v / 1e6)} miljonit tonni` : `${nf(Math.round(v / 100) * 100)} tonni`;
 function naita() {
   const q = AINED.find(q => q[0] === aine), D = A[aine], y = D[i][0], P = osad(), j = suurim(P), g = valitud, teine = (k, n) => { const P = osad(k), j = suurim(P); return [n, `${ALLIKAD[j][1]} ${Math.round(P[j])}%`]; };
   $('pealkiri').textContent = g === null ? `${y}. aastal tuli Eestis kõige rohkem ${q[2]} ${ALLIKAD[j][2]}: ${osana(P[j])}` : `${y}. aastal tuli ${osana(P[g])} Eesti ${q[3]} ${ALLIKAD[g][2]}`;
   $('alapealkiri').textContent = `${q[5]} Kokku paisati seda Eestis õhku ${kogus(D[i][1] * q[4])}.`;
-  sisuks(`${valik('aine', AINED.map(q => [q[0], q[1]]), aine, 'Aine')}<h2>Kust ${q[1].toLowerCase()} tuleb, ${y}</h2>${tulbaread(ALLIKAD.map((a, k) => [P[k], a[0], osana(P[k]), k]), 'g', g ?? j)}<h2>Õhku paisati kokku</h2>${faktid([D[0], D.at(-1)].map(r => [r[0], kogus(r[1] * q[4])]))}<h2>Teised ained: suurim tegija, ${y}</h2>${faktid([teine('nox', 'Lämmastikoksiidid'), teine('ch4', 'Metaan')])}`);
+  sisuks(`${valik('aine', AINED.map(q => [q[0], q[1]]), aine, 'Aine')}<h2>Kust tuli ${q[1].toLowerCase()}? <small>${y}. aastal</small></h2>${tulbaread(ALLIKAD.map((a, k) => [P[k], a[0], osana(P[k]), k]), 'g', g ?? j)}<h2>Kui palju ${q[2]} õhku paisati?</h2>${faktid([D[0], D.at(-1)].map(r => [`${r[0]}. aastal`, kogus(r[1] * q[4])]))}<h2>Kust tuli kõige rohkem teisi aineid? <small>${y}. aastal</small></h2>${faktid([teine('nox', 'Lämmastikoksiidid'), teine('ch4', 'Metaan')])}`);
   L?.nimi(`Kuus saasteallikat, iga kohal suits: mida kõrgem suits, seda suurem osa. ${$('pealkiri').textContent}. ${ALLIKAD.slice(0, 6).map((a, k) => `${a[1]} ${osana(P[k])}`).join(', ')}.`); L?.uuesti();
 }
 /** Üks saasteallikas: x on keskkoht, y maapind, z suurus. */

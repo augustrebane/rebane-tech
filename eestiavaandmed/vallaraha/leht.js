@@ -8,7 +8,7 @@ const eurod = r => LIIGID.map(q => q[4] < 0 ? R[r][1] - R[r][2].reduce((a, b) =>
 function naita() {
   const V = eurod(on), e = eurod(0), J = V.map((_, i) => i).sort((a, b) => (a === MUU) - (b === MUU) || V[b] - V[a]);
   $('pealkiri').textContent = `${on ? suurelt(kus(R[on][0])) : 'Eesti valdades ja linnades'} ${liik === MUU ? 'läks' : 'läheb'} ${LIIGID[liik][2]} ${nf(V[liik])} eurot elaniku kohta aastas`; $('alapealkiri').textContent = `See on ${Math.round(V[liik] / R[on][1] * 100)} eurot igast sajast. ${on ? `Eesti keskmine on ${nf(e[liik])} eurot. ` : ''}Kokku kulus ${D.kuni}. aastal ${nf(R[on][1])} eurot elaniku kohta.`;
-  sisuks(`${on ? tagasiNool('Kogu Eesti') : ''}<h2>${on ? R[on][0] : 'Kogu Eesti'}, eurot elaniku kohta</h2>${tulbaread(J.map(i => [V[i], nimeks(i), nf(V[i]), i]), 'k', liik)}${on && R[on][0] === 'Jõhvi vald' ? '<p class="mut">Jõhvi ja Toila valla arvud on siin kokku.</p>' : ''}${siin ? `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'bussiga', 'koolitee'])}</div>` : ''}`);
+  sisuks(`${on ? tagasiNool('Kogu Eesti') : ''}<h2>Kuhu raha kulub? <small>${on ? R[on][0] : 'Kogu Eesti'}: eurot elaniku kohta ${D.kuni}. aastal</small></h2>${tulbaread(J.map(i => [V[i], nimeks(i), nf(V[i]), i]), 'k', liik)}${on && R[on][0] === 'Jõhvi vald' ? '<p class="mut">Jõhvi ja Toila valla arvud on siin kokku.</p>' : ''}${siin ? `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(siin, ['kodu', 'bussiga', 'koolitee'])}</div>` : ''}`);
   L?.nimi(`Öine tänav, iga maja on üks kululiik ja iga valge aken kindel arv eurosid. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 /* Joonis */

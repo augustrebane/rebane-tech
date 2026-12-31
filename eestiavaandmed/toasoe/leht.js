@@ -1,13 +1,13 @@
 // Maja lõige, kus toa suurus on tema osa kodude energiast ja põrandariba näitab, millest see energia tuli. Fail toasoe.json (tooriistad/avaandmed/energia.py), rida on [milleks, kokku, puit, kaugküte, soojuspump, elekter, gaas, muu], teradžaulides
 let R, D, L, valitud = 'toasoe', TOAD = [];
-const MILLEKS = [['toasoe', 'Toad soojaks', 'Tubade soojus', '#ff9a5c', 'tubade kütmiseks'], ['seadmed', 'Valgus ja seadmed', 'Valgus ja seadmed', '#ffd95a', 'valguseks ja seadmeteks'], ['vesi', 'Soe vesi', 'Soe vesi', '#7cc8ff', 'sooja vee jaoks'], ['sook', 'Söögitegemine', 'Söök', '#a5dc8c', 'söögi tegemiseks']];
+const MILLEKS = [['toasoe', 'Toad soojaks', 'Tubade soojus', '#ff9a5c', 'tubade kütmiseks'], ['seadmed', 'Valgus ja seadmed', 'Valgus ja seadmed', '#ffd95a', 'valguse ja seadmete jaoks'], ['vesi', 'Soe vesi', 'Soe vesi', '#7cc8ff', 'sooja vee jaoks'], ['sook', 'Söögitegemine', 'Söök', '#a5dc8c', 'söögi tegemiseks']];
 const MILLEST = [['Puit', '#a5713f', 'puidust'], ['Kaugküte', '#ff7f5c', 'kaugküttest'], ['Soojuspump (õhust ja maast võetud soojus)', '#7fd6b8', 'soojuspumbast'], ['Elekter', '#ffd95a', 'elektrist'], ['Gaas', '#7cb4ff', 'gaasist'], ['Muu', '#8b93b8', 'mujalt']];
 const LUMI = Array.from({ length: 70 }, (_, k) => [k * .61803 % 1, k * .754877 % 1, .6 + k * 7 % 10 / 7]), rida = k => R.find(q => q[0] === k), osa = k => rida(k)[1] / D.kokku;
 function naita() {
   const o = MILLEKS.find(q => q[0] === valitud), [, kokku, ...M] = rida(valitud), P = M.map(v => v / kokku * 100), J = P.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]), z = v => v < .5 ? 'alla 1%' : `${Math.round(v)}%`;
   $('pealkiri').textContent = `${Math.round(osa(valitud) * 100)}% Eesti kodude energiast läks ${D.kuni}. aastal ${o[4]}`;
-  $('alapealkiri').textContent = J[0][0] > 99.5 ? `See tuli kõik ${MILLEST[J[0][1]][2]}.` : `Sellest ${Math.round(J[0][0])}% tuli ${MILLEST[J[0][1]][2]} ja ${Math.round(J[1][0])}% ${MILLEST[J[1][1]][2]}.`;
-  sisuks(`<h2>Osa kodu energiast, ${D.kuni}</h2>${tulbaread(MILLEKS.map(q => [osa(q[0]), tapiga(q[3], q[1]), z(osa(q[0]) * 100), q[0]]), 'toaks', valitud)}<h2>${o[1]}: millest, ${D.kuni}</h2>${seisuread(MILLEST.map((q, k) => [P[k], tapiga(q[1], q[0]), z(P[k])]).filter(q => q[0] > 0))}`);
+  $('alapealkiri').textContent = J[0][0] > 99.5 ? `Kogu see energia tuli ${MILLEST[J[0][1]][2]}.` : `Sellest ${Math.round(J[0][0])}% tuli ${MILLEST[J[0][1]][2]} ja ${Math.round(J[1][0])}% ${MILLEST[J[1][1]][2]}.`;
+  sisuks(`<h2>Milleks kodudes energiat kulus? <small>Osa kogu kodude energiast ${D.kuni}. aastal</small></h2>${tulbaread(MILLEKS.map(q => [osa(q[0]), tapiga(q[3], q[1]), z(osa(q[0]) * 100), q[0]]), 'toaks', valitud)}<h2>Millest saadi energia ${o[4]}? <small>${D.kuni}. aastal</small></h2>${seisuread(MILLEST.map((q, k) => [P[k], tapiga(q[1], q[0]), z(P[k])]).filter(q => q[0] > 0))}`);
   L?.nimi(`Maja lõige, kus iga toa suurus on tema osa kodude energiast. ${$('pealkiri').textContent}. ${$('alapealkiri').textContent}`); L?.uuesti();
 }
 /** Toa sisu: elutuba ahjuga, lamp ja teler, vann, pliit. */

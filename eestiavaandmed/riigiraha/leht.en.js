@@ -3,23 +3,23 @@
 let T, KOKKU, A0, A1, aasta, vald = '10', riba, L;
 // Valdkonna number: [nimi, nimi purgi all, nimi telefonis, { osa number: nimi }]
 const VALD = {
-  '10': ['Pensions and benefits', 'Pensions, benefits', 'Pensions', { '10.1': 'Sickness and disability', '10.2': 'Old age', '10.3': 'Loss of a provider', '10.4': 'Family and children', '10.5': 'Unemployment' }],
-  '07': ['Health care', 'Health', 'Health', { '07.1': 'Medicines and aids', '07.2': 'Care outside hospital', '07.3': 'Hospitals' }],
+  '10': ['Pensions and benefits', 'Pensions, benefits', 'Pensions', { '10.1': 'Sickness and disability', '10.2': 'Old age', '10.3': 'Survivors’ pensions', '10.4': 'Family and children', '10.5': 'Unemployment' }],
+  '07': ['Health care', 'Health', 'Health', { '07.1': 'Medicines and medical aids', '07.2': 'Care outside hospital', '07.3': 'Hospitals' }],
   '09': ['Education', 'Education', 'Education', { '09.1': 'Kindergarten and primary school', '09.2': 'Secondary education', '09.4': 'Higher education' }],
   '04': ['Roads and economy', 'Roads, economy', 'Roads', { '04.2': 'Farming, forests and fish', '04.3': 'Fuel and energy', '04.5': 'Transport and roads' }],
   '02': ['Defence', 'Defence', 'Defence', { '02.1': 'Military defence', '02.3': 'Military aid abroad' }],
   '01': ['Running the state', 'Government', 'State', { '01.1': 'Parliament, government and agencies', '01.3': 'General services', '01.4': 'Basic research', '01.7': 'Interest on public debt' }],
   '03': ['Police and rescue', 'Safety', 'Police', { '03.1': 'Police', '03.2': 'Rescue service', '03.3': 'Courts', '03.4': 'Prisons' }],
   '08': ['Culture and sport', 'Culture, sport', 'Culture', { '08.1': 'Sport and leisure', '08.2': 'Culture', '08.3': 'Public broadcasting and publishing' }],
-  '05': ['Environment', 'Environment', 'Nature', { '05.1': 'Waste', '05.2': 'Waste water', '05.4': 'Nature protection' }],
+  '05': ['Environment', 'Environment', 'Nature', { '05.1': 'Waste', '05.2': 'Waste water', '05.4': 'Nature conservation' }],
   '06': ['Housing and street lights', 'Housing', 'Housing', { '06.1': 'Housing', '06.3': 'Water supply', '06.4': 'Street lighting' }]
 }, V = ['10', '07', '09', '04', '02', '01', '03', '08', '05', '06'];
-const sajast = k => (T[k]?.[aasta - A0] || 0) / KOKKU[aasta - A0] * 100, euro = v => Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; let F;
+const sajast = k => (T[k]?.[aasta - A0] || 0) / KOKKU[aasta - A0] * 100, euro = v => Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/^-?/, s => s + '€'); let F;
 function naita() {
-  F = sajaks(V.map(sajast)); const n = F[V.indexOf(vald)], [nimi, , , osad] = VALD[vald]; $('pealkiri').textContent = `${nimi}: ${n} ${n === 1 ? 'euro' : 'euros'} in a hundred`; $('alapealkiri').textContent = `This much of every hundred euros of public money went to it in ${aasta}. Total spending was ${k1(KOKKU[aasta - A0] / 1000)} billion euros.`;
+  F = sajaks(V.map(sajast)); const n = F[V.indexOf(vald)], [nimi, , , osad] = VALD[vald]; $('pealkiri').textContent = `${nimi}: ${n} ${n === 1 ? 'euro' : 'euros'} out of every hundred`; $('alapealkiri').textContent = `That is how much of every hundred euros of public money was spent on this in ${aasta}. Total spending was ${k1(KOKKU[aasta - A0] / 1000)} billion euros.`;
   const D = Object.keys(osad).map(k => [sajast(k), osad[k]]), muu = sajast(vald) - D.reduce((s, q) => s + q[0], 0); D.sort((a, b) => b[0] - a[0]); if (muu > .005) D.push([muu, 'Other']);
-  sisuks(`<h2>Out of a hundred euros, ${aasta}</h2><p class="mut">Choose a row or tap a jar.</p>${tulbaread(V.map((k, i) => [sajast(k), VALD[k][0], `${F[i]} €`, k]).sort((a, b) => b[0] - a[0]), 'k', vald)}<h2>${nimi} in detail</h2>${faktid(D.map(([v, a]) => [a, euro(v)]))}<p class="mut">Euros out of every hundred euros of public money, ${aasta}.</p>`);
-  L?.nimi(`Ten jars with coins, ${aasta}. ${V.map((k, i) => `${VALD[k][0]}: ${F[i]} €`).join(', ')}.`); L?.uuesti();
+  sisuks(`<h2>Where do a hundred euros go? <small>Euros out of every hundred in ${aasta}</small></h2><p class="mut">Choose a row or tap a jar.</p>${tulbaread(V.map((k, i) => [sajast(k), VALD[k][0], `€${F[i]}`, k]).sort((a, b) => b[0] - a[0]), 'k', vald)}<h2>${nimi} in detail</h2>${faktid(D.map(([v, a]) => [a, euro(v)]))}<p class="mut">Euros out of every hundred euros of public money, ${aasta}.</p>`);
+  L?.nimi(`Ten jars with coins, ${aasta}. ${V.map((k, i) => `${VALD[k][0]}: €${F[i]}`).join(', ')}.`); L?.uuesti();
 }
 const M = []; let KOHAD = [];
 function joonista() {
@@ -34,7 +34,7 @@ function joonista() {
     }
     c.strokeStyle = on ? 'rgba(255,220,190,.95)' : 'rgba(205,222,255,.55)'; c.lineWidth = m ? 1.4 : 2.4; c.beginPath(); c.roundRect(x - jw / 2, yb - jh, jw, jh, u); c.stroke(); kast(x - jw * .46, yb - jh - (m ? 5 : 10), jw * .92, m ? 7 : 14, 3, on ? '#c86a35' : '#6d6aa8');
     c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineCap = 'round'; c.lineWidth = m ? 1.6 : 3.4; c.beginPath(); c.moveTo(x - jw * .37, yb - jh * .86); c.lineTo(x - jw * .37, yb - jh * .62); c.stroke();
-    silt(`${F[i]} €`, x, yb - jh + (m ? 19 : 1.2 * ka), { k: m ? 17 : ka, p: 800, v: on ? '#ffe0c4' : '#fff', s: '#2a2354' }); silt(VALD[k][m ? 2 : 1], x, yb + (m ? 18 : 22 + ka / 3), { k: m ? Math.min(13, w * .19) : Math.min(24, w * .097), p: on ? 800 : 600, v: on ? '#ffd3b3' : '#dfe3fb', s: '#2a2354', l: 3 });
+    silt(`€${F[i]}`, x, yb - jh + (m ? 19 : 1.2 * ka), { k: m ? 17 : ka, p: 800, v: on ? '#ffe0c4' : '#fff', s: '#2a2354' }); silt(VALD[k][m ? 2 : 1], x, yb + (m ? 18 : 22 + ka / 3), { k: m ? Math.min(13, w * .19) : Math.min(24, w * .097), p: on ? 800 : 600, v: on ? '#ffd3b3' : '#dfe3fb', s: '#2a2354', l: 3 });
   });
   if (liigub) L.uuesti();
 }
