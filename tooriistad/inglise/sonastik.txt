@@ -791,6 +791,7 @@ Eesti kaardid ja avaandmed lihtsas keeles => Estonian maps and open data in plai
 Üle 160 tasuta lehe Eesti kohta: kodu ümbrus, loodus, ajalugu, tervis, raha ja riik. Kirjuta aadress ja vaata ringi. Lisaks eestikeelne mäng Taevaraud. => Over 160 free pages about Estonia: your home area, nature, history, health, money and the state. Enter an address and look around. Plus the role-playing game Taevaraud.
 Rebane istub talveöös künkal ja tema saba otsast algavad virmalised => A fox sits on a hill on a winter night and the aurora starts from the tip of its tail
 Soome keeles on virmalised rebasetuled. => In Finnish, auroras are called fox fires.
+Rebane süütab need sabaga. => The fox lights them with its tail.
 Vana jutu järgi süttivad need siis, kui rebane sabaga üle lume tõmbab. => An old tale says they light up when a fox sweeps its tail over the snow.
 Avasta Eestit => Discover Estonia
 Kodu, ilm, hinnad ja valimised => Weather, prices and elections
