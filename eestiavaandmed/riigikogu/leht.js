@@ -2,7 +2,7 @@
 let D, R, S, F, vaade = 'h', h, avatud = -1, kes = null, L, riba, KESK, TAPNE, nupud, ajastus, SILT;      // TAPNE: aasta keskmine; KESK: sama täisarvudes ringide jaoks, kokku 101; kes: ring, mida vajutati; SILT: selle sildi kast
 const VALIK = ['poolt', 'vastu', 'erapooletu', 'kohal, aga ei hääletanud', 'puudus'], LYHI = i => i === 3 ? 'ei hääletanud' : VALIK[i], MARK = z => `<em class="haalemark" style="--c:${HAALEVARV[z]}"></em>`, voeti = q => q[4] < 3;
 /** Miks eelnõu läbi läks või ei läinud: poolthäälte arv ja see, mis otsustas (q[4]). */
-const POHJUS = ([a, b], miks) => miks === 2 ? `Poolt hääletas ${a} saadikut 101-st.` : miks === 3 ? `Poolt hääletas ${a} saadikut, vaja oli 51.` : `Poolt hääletas ${a} saadikut, ${b ? `vastu ${b}` : 'vastu ei olnud keegi'}.`;
+const POHJUS = ([a, b], miks) => miks === 3 ? `Poolt hääletas ${a} saadikut, vaja oli 51.` : `Poolt hääletas ${a} saadikut, ${b ? `vastu ${b}` : 'vastu ei olnud keegi'}.`;
 /** Osad täisarvudeks nii, et summa on täpselt `n`. */
 const jaota = (V, n) => { const f = V.map(Math.floor); let j = n - f.reduce((a, b) => a + b, 0); V.map((v, i) => [v - f[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (j-- > 0) f[i]++; }); return f; };
 /** Fraktsiooni liikmed hääletuse ajal: hääle järgi reas, sama hääl tähestiku järjekorras. */

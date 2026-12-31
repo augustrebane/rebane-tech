@@ -9,7 +9,7 @@ function sisu() {
   sisuks(`<div class="valitud" role="status">${q ? `<b>${esc(nimi(q))}</b><span>${paevi(q[7])}, vastu võetud ${vastu(q)}</span>` : '<span>Vajuta pildil tulukesele, siis näed, mis seadus see on.</span>'}</div>
     <h2>Kus aeg kulub? <small>Mitme päevaga said pooled seadused selle osa läbi</small></h2>${seisuread([[S[0], 'Kuni 1. lugemiseni', nf(S[0])], [S[1], 'Sealt 2. lugemiseni', nf(S[1])], [S[2], 'Sealt vastuvõtmiseni', nf(S[2])]])}
     <h2>Kõige kiiremini <small>Päevi algatamisest vastuvõtmiseni</small></h2>${read(jrk.slice(0, 5))}<h2>Kõige kauem <small>Päevi algatamisest vastuvõtmiseni</small></h2>${read(jrk.slice(-5).reverse())}
-    <h2>Kelle eelnõud? <small>Mitme päevaga sai pool neist eelnõudest seaduseks</small></h2>${seisuread(K.map(([v, t, n]) => [v, `${t} ${n}`, nf(v)]))}<p class="mut">Andmed ei ütle, miks mõni eelnõu võttis kauem aega. Kiirus ei näita, kas seadus on hea.</p>`);
+    <h2>Kelle eelnõud? <small>Mitme päevaga jõudis pool vastu võetud eelnõudest seaduseks</small></h2>${seisuread(K.map(([v, t, n]) => [v, `${t} ${n}`, nf(v)]))}<p class="mut">Andmed ei ütle, miks mõni eelnõu võttis kauem aega. Kiirus ei näita, kas seadus on hea.</p>`);
 }
 /* Joonis */
 const SUVA = Array.from({ length: 900 }, (_, k) => [(k * .61803) % 1, (k * .754877) % 1, (k * .56984) % 1]), seis = {}, TUL = [], AKEN = [27, 13];

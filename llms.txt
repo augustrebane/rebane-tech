@@ -53,7 +53,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mis seisis selle päeva ajalehes?](https://rebane.tech/eestiavaandmed/ajaleht/): Otsi vanadest Eesti ajalehtedest sõna või nime, lappa sünnipäeva lehte ja loe, mida kirjutati sinu kodukohast.
 - [Mida tähendab -vere küla nime lõpus?](https://rebane.tech/eestiavaandmed/kohanimed/): Eesti külade, alevike, alevite ja linnade nimed kaardil. Kirjuta nimi või selle lõpp, näiteks -vere, ja vaata, kus selliseid nimesid on.
 - [Pärandi kaart: veskid, kõrtsid, hiied ja lood](https://rebane.tech/eestiavaandmed/parand/): Üle 50 000 koha üle Eesti: vanad talud, veskid, kõrtsid, ohvrikivid, põlispuud ja punkrid. Vaata, mis on sinu lähedal.
-- [Kus on lähim EMO?](https://rebane.tech/eestiavaandmed/emo/): Kirjuta aadress ja vaata, kui kaugel on lähim erakorralise meditsiini osakond ja kui palju patsiente seal käib.
+- [Kus on lähim EMO?](https://rebane.tech/eestiavaandmed/emo/): Kirjuta aadress ja vaata, millisesse EMO-sse jõuab sealt autoga kõige kiiremini, kui kaua see aega võtab ja kui palju patsiente seal käib.
 - [Millist verd on praegu vaja?](https://rebane.tech/eestiavaandmed/veri/): Vaata, millise veregrupi verd on verekeskusel praegu vähe, kellele sinu veri sobib ja kus saab lähiajal verd anda.
 - [Kui paljud on gripi vastu vaktsineeritud?](https://rebane.tech/eestiavaandmed/gripp/): Vaata, kui suur osa elanikest on sel talvel igas maakonnas gripi vastu vaktsineeritud, ja võrdle vanuserühmi.
 - [Kas on sinu kord minna sõeluuringule?](https://rebane.tech/eestiavaandmed/soeluuring/): Vali sünniaasta ja vaata, kas on sinu kord minna rinnavähi, emakakaelavähi või soolevähi sõeluuringule.
@@ -159,8 +159,11 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kui paljud hääletavad internetis?](https://rebane.tech/eestiavaandmed/ehaal/): Vaata, mitu hääletajat sajast on igal Eesti valimisel alates 2005. aastast hääletanud internetis ja mis vanuses nad on.
 - [Kus käiakse kõige rohkem valimas?](https://rebane.tech/eestiavaandmed/osalus/): Vaata kaardilt, kui suur osa valijatest käis igas Eesti linnas ja vallas 2025. ja 2021. aasta kohalikel valimistel hääletamas.
 - [Kui palju on Eestis seadusi?](https://rebane.tech/eestiavaandmed/seadused/): Vaata raamaturiiulilt kõiki kehtivaid Eesti seadusi: kui pikad need on, kui vanad ja mitu korda on neid muudetud. Otsi seadust nime järgi.
+- [Mis sõna seadus nii seletab?](https://rebane.tech/eestiavaandmed/seadusesona/): Arva ära, millist sõna Eesti seadus kirjeldab. Sõnastikust leiad, mida tähendavad seaduses sajad sõnad, näiteks kuja, peitvara ja noor.
+- [Kuidas saada vähese puhkusega palju vabu päevi?](https://rebane.tech/eestiavaandmed/vabadpaevad/): Vali, mitu päeva puhkust võtad, ja vaata kalendrist, millal saad kõige rohkem vabu päevi järjest. Siin on ka riigipühad ja lipupäevad.
 - [Millele kogutakse kõige rohkem allkirju?](https://rebane.tech/eestiavaandmed/rahvaalgatus/): Vaata, millised rahvaalgatused on saanud kõige rohkem allkirju, mis teemadest need räägivad ja mitu neist on jõudnud Riigikogu komisjoni.
 - [Kuhu läheb sinu valla raha?](https://rebane.tech/eestiavaandmed/vallaraha/): Vaata, kui palju kulutab sinu linn või vald ühe elaniku kohta koolidele, lasteaedadele, teedele, kultuurile ja muule.
+- [Kelle maa peal sa seisad?](https://rebane.tech/eestiavaandmed/kellemaa/): Kirjuta aadress ja vaata, kas seal on riigi, valla, linna või erainimese maa, kui suur maatükk on ja kas seal tohib käia.
 - [Mitu küberjuhtumit on Eestis ühes kuus?](https://rebane.tech/eestiavaandmed/kyber/): Vaata kuude kaupa, mitu küberjuhtumit on Eestis alates 2018. aastast olnud: võltslehed, katkestused ja muud juhtumid, mis midagi häirisid.
 - [Kust on Eesti e-residendid pärit?](https://rebane.tech/eestiavaandmed/eresidendid/): Vaata maailmakaardilt, mis riikide kodanikest on saanud Eesti e-residendid ja mitu ettevõtet nad on siin loonud.
 - [Kui kiire on internet sinu vallas?](https://rebane.tech/eestiavaandmed/internet/): Vaata öiselt kaardilt, kui kiire on internet Eesti linnades ja valdades. Püsiühendus ja mobiilne internet, inimeste endi mõõtmised.

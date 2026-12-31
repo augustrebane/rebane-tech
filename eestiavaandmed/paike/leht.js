@@ -147,7 +147,7 @@ function margid2() {
   if (!nool) { nool = mark(m, ...LEST.xy(...ll), { ikoon: 'paike', varv: '#f2701c', nimi: 'Sinu täpp', valitud: true }); nool.setDraggable(true); nool.on('drag', () => { const { lng, lat } = nool.getLngLat(); seaTapp(lng, lat); }); nool.on('dragend', () => { const { lng, lat } = nool.getLngLat(); vajutus(lng, lat); }); }
   nool.setLngLat(ll); kaareks(); kaar.setLngLat(ll);
 }
-const uuesti = () => { silmapiir(); vastus(); };
+const uuesti = () => { silmapiir(); vastus(); if (Ringi.lahti) ringipilt.uuenda(); };
 const seaTapp = (lon, lat) => { const [a, b] = meetrid(lon, lat); tapp = { lon, lat, mx: a, my: b }; silmapiir(); vastus(); margid2(); };
 
 /* Vastus */
@@ -196,7 +196,7 @@ async function laeAla(b) {
 const kastis = (lon, lat, r) => { const a = r / 111320, b = a / Math.cos(lat * R1); return [lon - b, lat - a, lon + b, lat + a]; };
 function viga2(k) { katki = true; $('tais').hidden = true; $('paevavastus').innerHTML = '<p class="suur">Maju ei saanud laadida<small>Maa- ja Ruumiameti andmeid ei saanud praegu laadida. Ilma majadeta me varje näidata ei saa.</small></p><button type="button" class="nupp" id="uuesti">Proovi uuesti</button>'; $('uuesti').onclick = () => vali(k, { lend: false, jaab: hoitud }); $('alapealkiri').textContent = 'Majade andmeid ei saanud praegu laadida.'; }
 async function vali(k, { lend = true, jaab = false, suum = 17 } = {}) {
-  const nr = ++jrk, [lon, lat] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y); siin = k; if (!jaab) { hoitud = false; tapp = null; } maja = null;
+  const nr = ++jrk, [lon, lat] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y); siin = k; if (!jaab) { hoitud = false; tapp = null; $('tais').hidden = true; } maja = null;
   $('pealkiri').textContent = oma ? k.t : 'Millal paistab päike?'; $('naide').hidden = oma; $('lingid').innerHTML = oma ? siia(k, ['majad', 'vaade', 'vanad', 'fotod']) : ''; $('lingidpea').hidden = !oma;
   if (!K0 || Math.hypot(...meetrid(lon, lat)) > 2500) { keskpunkt(lon, lat); majad.clear(); laetud = []; puupalad.clear(); majakatus.clear(); puudeks(); if (m) vormid(); }
   if (jaab && tapp) { const [a, b] = meetrid(tapp.lon, tapp.lat); tapp.mx = a; tapp.my = b; } const alg = jaab && tapp ? [tapp.lon, tapp.lat] : [lon, lat];

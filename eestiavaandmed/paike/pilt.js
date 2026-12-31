@@ -75,8 +75,10 @@ void main() { if (pime < 1. && z < -.35) discard; float h = m.y, w = m.z; vec2 e
   /** Päikese tee sel päeval: [minut, suund, kõrgus, mis jääb ette]. */
   const tee = d => { const v = [d, tapp.mx, tapp.my, tase, puudega].join(); if (teed[d]?.v !== v) { const T = []; for (let m = 0; m <= 1440; m += 4) { const p = taevas(d, m, tapp.lat, tapp.lon); if (p.korgus > -.6) T.push([m, p.suund, p.korgus, ees(p)]); } teed[d] = { v, T }; } return teed[d].T; };
   const joon = (T, f) => { c.beginPath(); let e = null; for (const q of T) { const p = r.P(q[1], q[2]); if (p && e && f(q)) { c.moveTo(...e); c.lineTo(...p); } e = p; } c.stroke(); };
+  /** Telefon võib videokaardi mälu ära võtta, kui leht on taustal: siis teeme pildi uuesti. */
+  function taasta() { if (gl?.isContextLost()) gl = null; if (gl === null) try { alusta(); varjuks = ''; } catch (e) { console.warn(e.message); gl = undefined; } if (gl) vormid(); }
   function joonista(_, raam) {
-    r = raam; const s = taevas(paevK, naha, tapp.lat, tapp.lon), { oo, alus } = Ringi.taevas(c, r, s.korgus), t = hetk(paevK, naha), mis = ees(s), q = s.korgus > -1.5 && r.P(s.suund, s.korgus);
+    if (gl?.isContextLost()) taasta(); r = raam; const s = taevas(paevK, naha, tapp.lat, tapp.lon), { oo, alus } = Ringi.taevas(c, r, s.korgus), t = hetk(paevK, naha), mis = ees(s), q = s.korgus > -1.5 && r.P(s.suund, s.korgus);
     if (oo > .3) { if (Math.abs(t - taheaeg) > 3e5) { taheaeg = t; Ringi.tahed(tapp.lat, tapp.lon, t).then(T => { tahed = T; Ringi.uuenda(); }, () => {}); } Ringi.taheks(c, r, tahed, k => (oo - .3) / .7 * Math.min(1, Math.max(.15, k / 14))); }
     if (q) Ringi.ketas(c, q); if (gl) maastik(s, alus); else serv(alus, oo);
     c.lineCap = 'round'; c.lineJoin = 'round'; const a = paevK.slice(0, 4), vahe = d => Math.abs(Date.parse(d) - Date.parse(paevK)) / 864e5, muud = [[`${a}-06-21`, '21. juuni', '#ffe0a3'], [`${a}-12-21`, '21. detsember', '#cfe0ff']].filter(([d]) => vahe(d) > 10 && vahe(d) < 355);
@@ -93,7 +95,7 @@ void main() { if (pime < 1. && z < -.35) discard; float h = m.y, w = m.z; vec2 e
   /** Päikese teel saab aega ka otse valida. */
   const vajutus = (x, y) => { if (!r) return; let b = [30]; for (const [m, w, k] of tee(paevK)) { const p = r.P(w, k), d = p ? Math.hypot(p[0] - x, p[1] - y) : 99; if (d < b[0]) b = [d, m]; } if (b[1] !== undefined) riba.sea(b[1]); else { const s = taevas(paevK, naha, tapp.lat, tapp.lon), p = r.P(s.suund, s.korgus); if (!p || p[0] < 0 || p[0] > r.W) Ringi.poora(s.suund, Math.max(8, s.korgus * .6)); } };
   return { ava(sulgus) {
-    if (gl === null) try { alusta(); } catch (e) { console.warn(e.message); gl = undefined; } if (gl?.isContextLost()) gl = undefined; if (gl) vormid(); taheaeg = 0; const s = taevas(paevK, naha, tapp.lat, tapp.lon), koht = s.korgus > 0 ? s : { suund: 180, korgus: 12 };
+    teed = {}; taasta(); taheaeg = 0; const s = taevas(paevK, naha, tapp.lat, tapp.lon), koht = s.korgus > 0 ? s : { suund: 180, korgus: 12 };
     Ringi.pilt({ nimi: 'Majad, puud ja päikese tee sinu täpi ümber', az: koht.suund, tous: Math.max(Ringi.kalle(), Math.min(22, koht.korgus * .6)), koht: [tapp.lon, tapp.lat], ajad: $('ajad'), mark: 'M60 41a12 12 0 1 0 .01 0z', joonista: (l, q) => { c = l; joonista(l, q); }, silt: () => $('alapealkiri').textContent, vajutus, sulgus });
-  } };
+  }, /** Puud või majad jõudsid kohale siis, kui vaade oli juba lahti. */ uuenda() { teed = {}; if (gl) vormid(); Ringi.uuenda(); } };
 })();

@@ -3,7 +3,7 @@ let R, RAHVAS, j, ryhm = 0, L, riba;
 const NIMED = ['1 inimene', '2 inimest', '3 inimest', '4 inimest', '5 või rohkem'], VARV = ['#ff9a5c', '#8ea3e6', '#7385cf', '#5f70b8', '#4f5ea3'], MITMES = ['', '', 'teine', 'kolmas', 'neljas', 'viies', 'kuues'];
 function naita() {
   const [y, p, n1, n] = R[j], [y0, [e0]] = R[0], viim = j === R.length - 1, mitmes = MITMES[Math.round(RAHVAS / 1000 / n1)];
-  $('pealkiri').textContent = `${Math.round(p[0])} kodus sajast elab ainult üks inimene`;
+  $('pealkiri').textContent = `${y}. aastal ${viim ? 'elab' : 'elas'} ${Math.round(p[0])} kodus sajast ainult üks inimene`;
   $('alapealkiri').textContent = `${j ? `${y0}. aastal oli neid ${Math.round(e0)} sajast. ` : ''}Iga laud on üks kodu${ryhm === null ? ' ja iga tool üks inimene' : `, eredates elab ${ryhm === 4 ? '5 või rohkem inimest' : NIMED[ryhm].replace(' ', '\u00a0')}`}.`;
   sisuks(`<h2>Mitu inimest kodus elab? <small>Mitu kodu sajast</small></h2>${tulbaread(sajaks(p).map((v, i) => [v, `<em style="--c:${VARV[i]}"></em>${NIMED[i]}`, v, i]), 'r', ryhm)}<p class="mut">${y}. aastal oli Eestis ${nf(n * 1000)} leibkonda, neist ${nf(n1 * 1000)} olid ühe inimese kodud.${viim && mitmes ? ` Üksi elab umbes iga ${mitmes} inimene.` : ''}</p>`);
   L?.nimi(`Sada söögilauda ülalt vaadates. ${$('pealkiri').textContent}.`); L?.uuesti();

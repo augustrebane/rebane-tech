@@ -96,3 +96,4 @@ tervik olunupp
 .*\.plaadid > a
 The rule is available only in Estonian.
 Bricolage, system-ui, sans-serif
+^(jäätee|pimeda aeg)$

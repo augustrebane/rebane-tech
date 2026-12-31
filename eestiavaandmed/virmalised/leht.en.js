@@ -47,9 +47,11 @@ function selgem(o) {
 function selgeMark(s) { selgeM?.remove(); selgeM = null; if (!m || !s) return; const [x, y] = LEST.xy(s.lo, s.la); selgeM = mark(m, x, y, { ikoon: 'taht', varv: '#a86412', nimi: `Clearer sky: ${s.nimi}` }); selgeM.koht = s; }
 
 /* Öö tunnid liuguril: rada näitab, millal näeb */
+/** Praegune kellaaeg liuguril, veerandtunni täpsusega. */
+const praeguTund = o => Math.max(0, Math.min((o.b - o.a) / TUND, Math.round((Date.now() - o.a) / TUND * 4) / 4));
 function teeRiba() {
   const o = OOD[valitud]; if (!o) return; const n = (o.b - o.a) / TUND, M = [], algus = o.a, samm = n > 11 ? 3 : n > 6 ? 2 : 1;
-  for (let k = 0; k <= n; k++) { const h = parseInt(taistund(algus + k * TUND), 10); if (k === 0 && o.pooleli) M.push([0, 'now']); else if (h % samm === 0 && !(o.pooleli && k < n * .17)) M.push([k, String(h)]); }
+  for (let k = 0; k <= n; k++) { const h = parseInt(taistund(algus + k * TUND), 10); if (k === 0 && o.pooleli) M.push([praeguTund(o), 'now']); else if (h % samm === 0 && !(o.pooleli && Math.abs(k - praeguTund(o)) < n * .17)) M.push([k, String(h)]); }
   riba?.peata(); riba = ajariba({ min: 0, max: n, samm: .25, v: tund, nimi: 'Time at night', tekst: v => kell(algus + v * TUND), margid: M, mangi: 2.2, muutus: v => { const muutus = v !== tund; tund = v; joonistaTund(); if (muutus) { tunniJutt(); if (Ringi.lahti) Ringi.uuenda(); } } });
   const V = { 0: 'rgba(160,172,208,.45)', 1: '#f0b64a', 2: '#2fd394' }, inp = $('ajad').querySelector('input'); inp.style.setProperty('--rada', `linear-gradient(90deg, ${o.H.map((h, k) => `${V[h.v ?? 0]} ${(k / n * 100).toFixed(1)}%`).join(', ')})`); joonistaTund();
 }
@@ -104,7 +106,7 @@ in vec2 a; uniform mat4 M; uniform vec4 R; out vec2 q; void main() { q = R.xy + 
         for (const u of ['M', 'R', 'A', 'P', 'f', 'aeg', 'suum', 'on']) U[u] = gl.getUniformLocation(pr, u); vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); tA = tekst(); tP = tekst(); lae(tA, 1, 1, new Uint8Array(4)); lae(tP, 1, 1, new Uint8Array(4));
       },
       render(_, a) {
-        gl.activeTexture(gl.TEXTURE0); if (soovA) { lae(tA, V0.w, V0.h, soovA); soovA = null; } if (soovP) { lae(tP, PV.w, PV.h, soovP); soovP = null; } const nyyd = performance.now(), liigub = !rahulik.matches && !document.hidden && nyyd < elus; if (viimane && liigub) aeg += Math.min(.1, (nyyd - viimane) / 1000) * Math.min(1, (elus - nyyd) / 6000); viimane = nyyd;
+        gl.activeTexture(gl.TEXTURE0); if (soovA) { lae(tA, V0.w, V0.h, soovA); soovA = null; } if (soovP) { lae(tP, PV.w, PV.h, soovP); soovP = null; } const nyyd = performance.now(), liigub = !rahulik.matches && !document.hidden && !Ringi.lahti && nyyd < elus; if (viimane && liigub) aeg += Math.min(.1, (nyyd - viimane) / 1000) * Math.min(1, (elus - nyyd) / 6000); viimane = nyyd;
         gl.useProgram(pr); gl.bindVertexArray(vao); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniformMatrix4fv(U.M, false, new Float32Array(a.defaultProjectionData?.mainMatrix || a)); gl.uniform4f(U.R, ...R); gl.uniform1i(U.A, 0); gl.uniform1i(U.P, 1); gl.uniform1f(U.f, f); gl.uniform1f(U.aeg, aeg); gl.uniform1f(U.suum, m.getZoom()); gl.uniform1f(U.on, onPilv);
         gl.bindTexture(gl.TEXTURE_2D, tA); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tP); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
         clearTimeout(ajasti); if (liigub) ajasti = setTimeout(() => m.triggerRepaint(), 30);
@@ -119,7 +121,7 @@ const naitaVaadet = (v, kohe) => { m?.fitBounds(VAADE[v], { padding: { ...varu(l
 function pilguKaar([lo, la]) { const P = []; for (let a = -64; a <= 64; a += 2) { const d = 800 / 6371, r = a * KRAAD, f = la * KRAAD, y = Math.asin(Math.sin(f) * Math.cos(d) + Math.cos(f) * Math.sin(d) * Math.cos(r)); P.push([lo + Math.atan2(Math.sin(r) * Math.sin(d) * Math.cos(f), Math.cos(d) - Math.sin(f) * Math.sin(y)) / KRAAD, y / KRAAD]); } return FC([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: P } }]); }
 
 /** Seab valitud öö: liugur läheb praegusele tunnile või selle öö parimale tunnile. */
-function valiOo(i) { valitud = i; const o = OOD[i]; if (!o) return; $('tais').hidden = !OVAAL && !KP; tund = o.pooleli ? 0 : Math.max(0, Math.min((o.b - o.a) / TUND, ((o.parim?.t ?? o.a) - o.a) / TUND)); kirjelda(); if ($('ajad').hidden) return; teeRiba(); }
+function valiOo(i) { valitud = i; const o = OOD[i]; if (!o) return; $('tais').hidden = !OVAAL && !KP; tund = o.pooleli ? praeguTund(o) : Math.max(0, Math.min((o.b - o.a) / TUND, ((o.parim?.t ?? o.a) - o.a) / TUND)); kirjelda(); if ($('ajad').hidden) return; teeRiba(); }
 function koikValmis() { arvuta(); kuma.uuenda(); valiOo(0); }
 async function vali(k, { lend = true } = {}) {
   siin = k; const nr2 = ++nr, [lo, la] = pikk(k); hash(); $('lingid').innerHTML = siia(k, ['oo', 'paike', 'vaade', 'loomad']);
