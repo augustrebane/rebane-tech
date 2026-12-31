@@ -1,14 +1,14 @@
 """Metsa minek: RMK puhkekohad, rajad, teated, liikumispiirangud ja pikad matkateed (rmk.ee avalik andmeliides) ning lähimad peatused (riiklik sõiduplaan).
 
 rmk.json      read: [nr, liik, x, y, nimi, kus, lisa]; liik on number loendis LIIGID, x ja y on L-EST97 meetrites
-              lisa: k raja pikkus km, f märgid (vt MARGID), v varustus, w vesi, p parkimine, t telke, i inimesi majas, L ligipääs, N nutimäng, b peatused [[nimi, meetrit, tööpäeval, laupäeval, pühapäeval, r = rong]]
+              lisa: k raja pikkus km, f märgid (vt MARGID; O: RMK lubab ööbida), v varustus, w vesi, p parkimine, t telke, i inimesi majas, L ligipääs, N nutimäng, b peatused [[nimi, meetrit, tööpäeval, laupäeval, pühapäeval, r = rong]]
 rmk_en.json   nr: samad tekstid inglise keeles (n nimi, v, w, p, L, N)
 rmkrajad.json read: [nr, [[x, y, vahed ...], ...]]
-metsateated.json read: [nr, tase, tekst, inglise keeles, kuni, [kohtade numbrid]]; tase 0 suletud, 1 osaliselt suletud, 2 ettevaatust, 3 külastuskeskuse teade
+metsateated.json read: [nr, tase, tekst, inglise keeles, kuni, [kohtade numbrid], [[matkatee, mitmes lõik], ...]]; kohti ei ole, kui RMK teade ei ütle, mis koha kohta see käib; tase 0 suletud, 1 osaliselt suletud, 2 ettevaatust, 3 külastuskeskuse teade
 keeluaeg.json read: [kaitseala, vöönd, algus, lõpp, erand, hektarid, [[x, y, vahed ...], ...]]; algus ja lõpp on kuu * 100 + päev. Kaitsealuse liigi elupaigal nime ei ole: liiki me ei avalda.
 pikkmatk.json read: [nr, nimi, km, [[lõigu algus, lõigu lõpp, km], ...], [x, y, vahed ...], [joone punktide km-id sajandikes, vahena], [[km, koha nr, meetrit teest], ...]]
 """
-import collections, csv, datetime, heapq, io, json, math, os, re, zipfile
+import collections, csv, datetime, heapq, html, io, json, math, os, re, zipfile
 from kant import GTFS, lest, nimi as peatusenimi, toopaev
 from liinid import lihtsam
 
@@ -28,7 +28,7 @@ def kysi(lae, tee):
 
 def puhas(s, piir=600):
     """RMK tekst ilma viideteta mujale, telefonide ja e-posti aadressideta."""
-    s = re.sub(r'\s*\n\s*', '\n', (s or '').replace('\xa0', ' ')).strip()
+    s = re.sub(r'\s*\n\s*', '\n', html.unescape(s or '').replace('\xa0', ' ')).strip()
     L = [r for r in s.split('\n') if r and not re.search(r'põhimõtte|vaata\s?siit|vaata lisa|vaata ka teisi|nutimängu? juhend|principles|see here|read more|find out more|see also other', r, re.I)]
     s = ' '.join(r if re.search(r'[.!?:;,]$', r) else r + '.' for r in L)
     s = ' '.join(q for q in re.split(r'(?<=[.!?])\s+(?=[A-ZÕÄÖÜŠŽ0-9„“"])', s) if not re.search(r'@|\+372|https?:|www\.|\bsiin\.|\bhere\.', q))
@@ -157,7 +157,7 @@ def pikad(lae, kujud, kohad):
             km += pikk; L.append([*(x.strip() for x in re.split(r'\s*[–-]\s*', m[1], maxsplit=1)), pikk])
         oo = []
         for r in kohad:
-            if LIIGID[r[1]] not in ('telkimisala', 'metsaonn', 'lokkekoht') or not (LIIGID[r[1]] != 'lokkekoht' or r[6].get('t')): continue
+            if LIIGID[r[1]] not in ('telkimisala', 'metsaonn', 'lokkekoht') or LIIGID[r[1]] == 'lokkekoht' and 'O' not in r[6]['f']: continue
             b = min(((max(0, min(1, ((r[2] - ax) * (bx - ax) + (r[3] - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 or 1))), i) for i, ((ax, ay), (bx, by)) in enumerate(zip(P, P[1:])) if min(ax, bx) - 1300 < r[2] < max(ax, bx) + 1300 and min(ay, by) - 1300 < r[3] < max(ay, by) + 1300),
                     key=lambda q: math.hypot(P[q[1]][0] + (P[q[1] + 1][0] - P[q[1]][0]) * q[0] - r[2], P[q[1]][1] + (P[q[1] + 1][1] - P[q[1]][1]) * q[0] - r[3]), default=None)
             if not b: continue
@@ -175,11 +175,12 @@ def rmk(VALJA, lae, kirjuta, malu=''):
         if x['obj_id'] in nahtud: continue
         nahtud.add(x['obj_id']); nr, s, liik = x['obj_id'], S.get(x['id']), MUUD.get(x['object_type'], x['object_type']); F, L = x['facilities'], {}
         a, b = lest(x['coords'][0]['lng'], x['coords'][0]['lat']); n = re.sub(r'\s+', ' ', re.sub(r'\s*\([^)]*\)\s*$', '', x['title'])).strip(); m = re.search(r'\(([\d]+(?:[.,]\d+)?)\s*km\)', x['title'])
-        var = osa(s, 'amenities'); vl = var.lower(); ilma = re.sub(r'puu(?:de|halgude|-)?\s*(?:varjualu\w*|katusealu\w*|alus\w*|kuur\w*)', '', vl); vesi = osa(s, 'water').lower(); telk = osa(s, 'camping')
+        var = osa(s, 'amenities'); vl = var.lower(); kute = re.sub(r'[^.,;()\n]*(?:puudu|pole|ei ole)[^.,;()\n]*', '', vl); ilma = re.sub(r'puu(?:de|halgude|-)?\s*(?:varjualu\w*|katusealu\w*|alus\w*|kuur\w*)', '', vl); vesi = osa(s, 'water').lower(); telk = osa(s, 'camping')
         if nr in G: rajad.append([nr, [vahedeks(lihtsam(p, 8)) for p in G[nr] if len(p) > 1]])
+        ring = F['circular'] or nr in G and (kokku := sum(map(pikkus, G[nr]))) > 0 and any(math.dist(p[0], p[-1]) < 150 and pikkus(p) > .6 * kokku for p in G[nr] if len(p) > 3)      # RMK märk puudub mõnel rajal, mille joon ise alguspunkti tagasi jõuab
         if m: L['k'] = float(m[1].replace(',', '.'))
         elif liik in ('matkarada', 'opperada', 'jalgrattarada') and nr in G and (k := sum(map(pikkus, G[nr])) / 1000) >= .3: L['k'] = round(k, 1)
-        f = ''.join(k for k, r in MARGID.items() if re.search(r, ilma if k == 'a' else vl)) + ('W' if vesi and not re.search(r'puudu|pole|ei ole|ei sobi|kaasa võt|võta kaasa|lähim|saab osta', vesi) else '') + ('k' if F['campfire_covered'] else '') + ('l' if F['campfire_open'] else '') + ('r' if F['circular'] else '') + ('T' if F['maintenance_winter'] or F['maintenance_year_round'] else '') + ('j' if F['accessibility']['parking'] else '') + ('n' if F['smart_game'] else '') + ('L' if F['accessibility']['disabled'] else '')
+        f = ''.join(k for k, r in MARGID.items() if re.search(r, ilma if k == 'a' else kute if k == 'h' else vl)) + ('W' if vesi and not re.search(r'puudu|pole|ei ole|ei sobi|kaasa võt|võta kaasa|lähim|saab osta', vesi) else '') + ('k' if F['campfire_covered'] else '') + ('l' if F['campfire_open'] else '') + ('r' if ring else '') + ('T' if F['maintenance_winter'] or F['maintenance_year_round'] else '') + ('j' if F['accessibility']['parking'] else '') + ('n' if F['smart_game'] else '') + ('L' if F['accessibility']['disabled'] else '') + ('O' if F['overnight'] or liik == 'lokkekoht' and re.search(r'paigaldada\s+(?:kuni\s+)?\d+', telk, re.I) else '')
         L['f'] = f
         for k, v in dict(v=var, w=osa(s, 'water'), p=osa(s, 'parking'), L=osa(s, 'accessibility'), N=osa(s, 'smart_game')).items():
             if q := puhas(v): L[k] = q
@@ -188,7 +189,7 @@ def rmk(VALJA, lae, kirjuta, malu=''):
         if q := lahimad(P, a, b): L['b'] = q
         read.append([nr, LIIGID.index(liik), a, b, n, KUS.get(str(nr)) or MAAKOND.get((x['regions'] or [''])[0], ''), L])
         if e := E.get(nr):
-            z = SE.get(e['id']); T = {'n': re.sub(r'\s+', ' ', re.sub(r'\s*\([^)]*\)\s*$', '', e['title'])).strip()}
+            z = SE.get(e['id']); T = {'n': re.sub(r'\s+', ' ', re.sub(r'\s*\([^)]*\)\s*$', '', html.unescape(e['title']))).strip()}
             for k, v in dict(v=osa(z, 'amenities'), w=osa(z, 'water'), p=osa(z, 'parking'), L=osa(z, 'accessibility'), N=osa(z, 'smart_game')).items():
                 if q := puhas(v): T[k] = q
             en[nr] = T
@@ -214,15 +215,17 @@ def keeluaeg(lae, kirjuta, tana):
 
 def teated(VALJA, lae, kirjuta):
     """Teated uuenevad iga päev. Lõppenud teated jätab leht ise kõrvale."""
-    ET, EN = (kysi(lae, f'notifications?lang={k}')['notifications'] for k in ('et', 'en')); K = json.load(open(os.path.join(VALJA, 'rmk.json'), encoding='utf-8'))['read']; LIIK, NIMI = {r[0]: LIIGID[r[1]] for r in K}, sorted(((r[4], r[0]) for r in K if len(r[4]) > 6), key=lambda r: -len(r[0])); V = []
-    tekst = lambda s: puhas(re.sub(r'<[^>]+>', '', re.sub(r'</p>|<br\s*/?>|</li>', '\n', s)).replace('&nbsp;', ' ').replace('&amp;', '&').replace('&#8211;', '–'), 700)
+    ET, EN = (kysi(lae, f'notifications?lang={k}')['notifications'] for k in ('et', 'en')); K = json.load(open(os.path.join(VALJA, 'rmk.json'), encoding='utf-8'))['read']; TEED = kysi(lae, 'hiking-routes/parts.json'); LIIK, NIMI = {r[0]: LIIGID[r[1]] for r in K}, sorted(((r[4], r[0]) for r in K if len(r[4]) > 6), key=lambda r: -len(r[0])); V = []
+    tekst = lambda s: puhas(re.sub(r'<[^>]+>', '', re.sub(r'</p>|<br\s*/?>|</li>', '\n', s)), 700)
     inglise = {(n['end_date'], *sorted(n['obj_ids'])): tekst(n['content_html']) for n in EN}
     for n in ET:
         t = tekst(n['content_html']); o = [i for i in n['obj_ids'] if i in LIIK] or [i for k, i in NIMI if k.lower() in t.lower()][:1]; vt = t.lower()
-        if not t or not o: continue
-        if all(LIIK[i] == 'kulastuskeskus' for i in o): tase = 3
+        tee = [[q['routeObjId'], q['order']] for q in TEED if q['obj_id'] in n['obj_ids'] and q.get('language', 'et') == 'et']
+        if not t or not o and not tee and n['obj_ids']: continue
+        if 'torn' in vt and 'rada' not in vt.replace('rajatorn', '').replace('õpperaja', ''): o = [i for i in o if LIIK[i] == 'vaatetorn'] or o      # teade on ainult torni kohta, rada ise on avatud
+        if o and all(LIIK[i] == 'kulastuskeskus' for i in o): tase = 3
         elif re.search(r'lõik on suletud|lõik suletud|rajalõik', vt) and 'suletud' in vt: tase = 1
         elif re.search(r'suletud|taristut kasutada', vt): tase = 0
         else: tase = 2
-        V.append([n['id'], tase, t, inglise.get((n['end_date'], *sorted(n['obj_ids'])), ''), n['end_date'], o])
+        V.append([n['id'], tase, t, inglise.get((n['end_date'], *sorted(n['obj_ids'])), ''), n['end_date'], o, *([tee] if tee else [])])
     kirjuta('metsateated', sorted(V, key=lambda r: (r[1], r[0])), datetime.date.today().isoformat()); return len(V)

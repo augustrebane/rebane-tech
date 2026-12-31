@@ -4,9 +4,9 @@ const HIND = ['Tasuta', 'Tasuline', 'Tasuta', 'Tasuta'], KORD = ['Onn on kõigil
 const LEHT = {
   markus: rmkMarkus, avanes: rmkLisad, lahkus: radaLahti,
   ikoon: 'telk', varv: '#2e7d32', nimetus: ['ööbimiskoht', 'ööbimiskohta'], raadius: 25, siia: ['matk', 'loomad', 'oo', 'bussiga'], lood: true, juhu: 'Juhuslik koht', ryhmad: RYHMAD, kaardile: rmkKaart,
-  andmed: () => rmkKohad((l, o) => l === 6 ? 0 : l === 7 ? 1 : l === 5 ? 2 : o.t ? 3 : -1), filtrid: [['ahi', 'Ahi või kamin', r => lipp(r, 'h')], ['kat', 'Varjualune', r => lipp(r, 'a') || r[2] < 2], ['vesi', 'Vesi lähedal', r => lipp(r, 'W')], ['wc', 'Käimla', r => lipp(r, 'q')]],
+  andmed: () => rmkKohad((l, o) => l === 6 ? 0 : l === 7 ? 1 : l === 5 ? 2 : o.t || o.f.includes('O') ? 3 : -1), filtrid: [['ahi', 'Ahi või kamin', r => lipp(r, 'h')], ['kat', 'Varjualune', r => lipp(r, 'a') || r[2] < 2], ['vesi', 'Vesi lähedal', r => lipp(r, 'W')], ['wc', 'Käimla', r => lipp(r, 'q')]],
   pea: K => { const n = i => K.filter(r => r[2] === i).length; return ['Kus saab metsas ööbida?', `${n(0)} tasuta metsaonni, ${n(1)} metsamaja ja ${n(2) + n(3)} telkimiskohta.`]; },
   algus: () => 'Metsaonnis võib ööbida tasuta. Uks on lahti ja kohta kinni panna ei saa, seega võib keegi juba ees olla. Metsamaja on tasuline ja tuleb enne broneerida.',
   algusLisa: K => `<h2>Metsaonnid</h2><ul class="kohad">${K.map((r, i) => [i, r]).filter(([, r]) => r[2] === (ryhm === '' ? 0 : +ryhm) && sobib(r)).sort((a, b) => a[1][3].localeCompare(b[1][3], 'et')).slice(0, 30).map(([i, r]) => rida(i, nimi(r), asukoht(r[4]), lipp(r, 'h') ? 'ahi või kamin' : '')).join('')}</ul>`.replace('Metsaonnid', RYHMAD[ryhm === '' ? 0 : +ryhm][0]),
-  koht: (r, { o }) => rmkArvud([['Hind', HIND[r[2]]], ['Magamiskohti', o.i], ['Telke', o.t && `kuni ${o.t}`]]) + (KORD[r[2]] ? `<p>${KORD[r[2]]}</p>` : '') + rmkInfo(o),
+  koht: (r, { o }) => rmkArvud([['Hind', HIND[r[2]]], ['Magamiskohti', o.i], ['Telke', o.t && `kuni ${o.t}`], ['Telkimine', !o.t && r[2] > 1 && 'Lubatud']]) + (KORD[r[2]] ? `<p>${KORD[r[2]]}</p>` : '') + rmkInfo(o),
 };

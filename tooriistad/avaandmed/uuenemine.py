@@ -84,9 +84,9 @@ VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid koh
 
 # Mis failist tuleb andmete kuupäev (väli kuni või seis), kui faili nimi ei ole sama mis lehel
 ANDMED = dict(suplus='rannailm', hinnad='tarbijahind', palgakodu='rahvastik', vordle='rahvastik', fraktsioonid='riigikogu', saadik='riigikogu', koolitee='onnetus', varjumiskoht='varju', meri='meretase',
-              kohajagamine='kohahind', valimisekraan='erakonnad', minuvalimised='erakonnad', suletud='metsateated', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()})
+              kohajagamine='kohahind', valimisekraan='erakonnad', minuvalimised='erakonnad', suletud='metsateated', bussiga='', oopaev='', tulevik='', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()})
 # Kuupäev lehtedel, mille andmetel oma faili kaustas andmed/ ei ole
-KUNI = dict(koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', matk='2026-12-01')
+KUNI = dict(koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01')
 
 
 def mark(k):

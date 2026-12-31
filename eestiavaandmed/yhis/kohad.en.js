@@ -64,8 +64,10 @@ function umbrus(k, lend = true) {
   $('info').innerHTML = pildirida(L.filter(l => l[1] < raadius * 3000), 'Nearest photos') + `<h2>Nearest places</h2>${kohad(L.slice(0, nimekiri))}${L.length > nimekiri ? '<button type="button" class="nupp vaikne veelnupp" data-k="veel">Show more</button>' : ''}<div class="lingid">${siia(k, LEHT.siia)}</div>`;
   if (nimekiri === 8) document.querySelector('.sisu').scrollTop = 0;
 }
+/** Kohad täpselt samas punktis, näiteks kaks rada ühest parklast: link hoiab meeles, mitmes neist avati. */
+const samas = r => K.filter(q => q[X] === r[X] && q[Y] === r[Y]);
 async function vali(i, { lend = true } = {}) {
-  valitud = i; document.body.classList.add('koht-lahti'); read.innerHTML = ''; const nr = ++jrk, r = K[i], k = { x: r[X], y: r[Y] }, d = r[LISA] || {}, l = liik(r), n = nimi(r); leheKoht(1); $('valik').hidden = true; ajalukku(`#${r[X]}.${r[Y]}`);
+  valitud = i; document.body.classList.add('koht-lahti'); read.innerHTML = ''; const nr = ++jrk, r = K[i], k = { x: r[X], y: r[Y] }, d = r[LISA] || {}, l = liik(r), n = nimi(r); leheKoht(1); $('valik').hidden = true; ajalukku(`#${r[X]}.${r[Y]}${samas(r).length > 1 && samas(r).indexOf(r) ? `.${samas(r).indexOf(r)}` : ''}`);
   pealkiri(n, [l.toLowerCase() === n.toLowerCase() ? '' : l, asukoht(r[KUS])].filter(Boolean).join('. ')); const [lon, lat] = LEST.ll(k.x, k.y);
   $('info').innerHTML = tagasiRida('tagasi', siin ? siin.t : 'All places')
     + `<div id="pilt" class="pildikoht">${LEHT.pildid || d.p ? '<p class="mut">Loading the picture …</p>' : ''}</div>${LEHT.koht?.(r, d) || ''}<div id="viki">${d.w ? '<p class="mut">Loading the story …</p>' : ''}</div>`
@@ -111,7 +113,7 @@ const punktid = () => FC(K.flatMap((r, i) => sobib(r) ? [punkt(r[X], r[Y], { i, 
   read.onclick = $('info').onclick = e => { const b = e.target.closest('[data-i], [data-k], [data-l], [data-pilt]'); if (!b) return; if (b.dataset.pilt) return vaata(lahtised.map(x => ({ ...x, url: x.suur })), +b.dataset.pilt, nimi(K[valitud])); if (b.dataset.k === 'lugu') { const nr = jrk; return koguLugu(b, K[valitud]?.[LISA]?.w, () => nr === jrk); } if (b.dataset.l) LEHT.klikk(b.dataset.l); else if (b.dataset.i) vali(+b.dataset.i); else if (b.dataset.k === 'juhu') juhu(); else if (b.dataset.k === 'veel') { nimekiri += 12; umbrus(siin, false); } else if (b.dataset.k === 'tagasi' || b.dataset.k === 'algus') siin && b.dataset.k === 'tagasi' ? umbrus(siin) : koguEesti(); };
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); nimekiri = 8; umbrus(k); });
   $('ryhm').onchange = () => { ryhm = $('ryhm').value; nimekiri = 8; m?.getSource('kohad')?.setData(punktid()); if (siin) umbrus(siin, false); else if (valitud === null) avaleht(false); };
-  const L = lingiKoht(), lingist = () => { if (LEHT.lingist?.(kohaTunnus(location.hash))) return true; const h = location.hash.slice(1).split('.'), i = h.length === 2 ? K.findIndex(r => r[X] === +h[0] && r[Y] === +h[1]) : -1; if (i >= 0) vali(i); return i >= 0; }; if (L) { kirjuta(L.t); umbrus(L); } else lingist();
+  const L = lingiKoht(), lingist = () => { if (LEHT.lingist?.(kohaTunnus(location.hash))) return true; const h = location.hash.slice(1).split('.'), r = h.length === 2 || h.length === 3 ? K.filter(r => r[X] === +h[0] && r[Y] === +h[1])[+h[2] || 0] : null, i = r ? K.indexOf(r) : -1; if (i >= 0) vali(i); return i >= 0; }; if (L) { kirjuta(L.t); umbrus(L); } else lingist();
   ajalugu.taasta = lingist;
   meenuta(k => { kirjuta(k.t); umbrus(k); });
   siitOk(siit); m = await kaartP; await LEHT.kaardile?.(m); const hulgad = K.length > 300 && !LEHT.esil, vaba = LEHT.esil ? ['step', ['zoom'], ['==', ['get', 'e'], 1], 10, true] : ['!', ['has', 'point_count']], varvid = ['match', ['get', 'r'], ...G.slice(0, -1).flatMap((g, i) => [i, g[2]]), G.at(-1)[2]];

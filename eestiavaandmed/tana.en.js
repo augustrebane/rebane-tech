@@ -84,7 +84,7 @@ const Tana = (() => {
     const d = Math.round((B.pikkus - E.pikkus) / 6e4), m = Math.abs(d); rida('t-paike', `Daylight ${valgeAeg(E)}, ${d ? `${m} min ${d > 0 ? 'longer' : 'shorter'}` : 'the same'} tomorrow`);
   }
   async function taevas(n, k) {
-    try { await laeKaardiabi(); await Promise.all([laeKood('yhis/maastik'), laeKood('oo/taevas', true), laeKood('virmalised/mudel'), laeKood('elekter/hind', true)]); await laeKood('virmalised/ood'); } catch (e) { console.warn(e.message); if (n === nr) { rida('t-paike', 'Could not work out the sun times'); rida('t-virmalised', 'Could not load data'); A.viga = true; joonista(); } return; }
+    try { await laeKaardiabi(); await Promise.all([laeKood('yhis/maastik'), laeKood('oo/taevas', true), laeKood('yhis/selgus', true), laeKood('virmalised/mudel'), laeKood('elekter/hind', true)]); await laeKood('virmalised/ood'); } catch (e) { console.warn(e.message); if (n === nr) { rida('t-paike', 'Could not work out the sun times'); rida('t-virmalised', 'Could not load data'); A.viga = true; joonista(); } return; }
     if (n !== nr) return; const [lo, la] = k.lon ? [k.lon, k.lat] : LEST.ll(k.x, k.y); paikene(la, lo); joonista();
     const D = pimeAeg(Date.now(), la, lo, -9); // NOAA suur fail kehtib ainult praeguse tunni kohta, päeval ei ole seda vaja
     const [, W] = await Promise.all([laeRiba(!!D && D.algus - Date.now() < 2 * TUND), pilved([[la, lo]]).catch(e => (console.warn(e.message), null))]); if (n !== nr) return;
