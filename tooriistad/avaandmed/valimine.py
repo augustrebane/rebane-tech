@@ -3,7 +3,7 @@
 Allikad: Valimiste infosüsteemi avaandmed (opendata.valimised.ee), Riigi valimisteenistuse valimiste statistika 1992–2023 ja Vabariigi Valimiskomisjoni otsus kohtade jagamise kohta (valimised.ee), Maa- ja Ruumiamet (aadressid), Erakondade Rahastamise Järelevalve Komisjon (erjk.ee).
 
 2027. aasta failid võetakse kasutusele siis, kui need on täis: enne seda jääb leht eelmiste valimiste andmete juurde. Kandidaatide nimesid ega sünniaegu failidesse ei pane, ainult vanus ja sugu."""
-import csv, datetime, hashlib, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
+import csv, datetime, hashlib, html, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 from tervishoid import TANA, kirjuta
 
@@ -80,6 +80,23 @@ def haaletuskohad(kaust, valimised=(UUS, 'KOV_2025')):
 
 
 # ---- Kandidaadid ----
+VAIKE = {'von', 'van', 'der', 'den', 'af', 'zu'}
+suurtaht = lambda n: re.sub(r'[^\s-]+', lambda m: m[0].lower() if m[0].lower() in VAIKE else m[0][0].upper() + m[0][1:].lower(), n.strip())
+
+
+def kandidaadinimed(kaust, s, valimine):
+    """2027. aasta kandidaatide ametlik nimekiri. Read: [nimi, number, erakonna järjekord loendis `erakonnad`, ringkond], numbri järgi; erakonnad on tähestiku järjekorras ja üksikkandidaadid (tühi nimi) lõpus. Muud (vanus, haridus, töökoht) siia faili ei pane."""
+    import erakonnad as E
+    LYHI = {t: n for n, t, _ in E.TEADA.values() if t}; nr = p = None; L = []
+    for m in re.finditer(r'<districtNumber>(\d+)</districtNumber>|<party>\s*<partyCode>([^<]*)</partyCode>\s*<partyName>([^<]*)</partyName>|<candidate>([\s\S]*?)</candidate>', s):
+        if m[1]: nr = int(m[1]); continue
+        if m[4] is None: p = LYHI.get(m[2]) or ('' if 'SIK' in m[2] and 'ksik' in m[3] else E.ilus(html.unescape(m[3]))); continue
+        ees, pere = (re.search(f'<{k}>([^<]*)', m[4])[1] for k in ('forename', 'surname')); L.append([suurtaht(html.unescape(f'{ees} {pere}')), int(re.search(r'<candidateRegNumber>(\d+)', m[4])[1]), p, nr])
+    N = sorted({q[2] for q in L}, key=lambda n: (not n, E.tahestik(n)))
+    if len({q[1] for q in L}) != len(L) or len({q[3] for q in L}) != 12 or not all(q[2] is not None and len(q[0]) > 4 for q in L): raise RuntimeError(f'kandidaatide nimekiri: {len(L)} nime, {len(N)} erakonda')
+    kirjuta(kaust, 'kandidaadinimed', dict(kuni=min(TANA, VALIMISPAEV[valimine]).isoformat(), aasta=VALIMISPAEV[valimine].year, erakonnad=N, read=sorted(([n, k, N.index(e), r] for n, k, e, r in L), key=lambda q: q[1])), 400)
+
+
 def kandidaadid(kaust, valimised=(UUS, 'RK_2023')):
     """Read: [vanus valimispäeval, naine, ringkond, kas osutus valituks], nooremad ees. Uued kandidaadid võtame siis, kui registreerimise tähtaeg (40. päev enne valimisi) on möödas."""
     for v in valimised:
@@ -94,6 +111,7 @@ def kandidaadid(kaust, valimised=(UUS, 'RK_2023')):
     t = lae(f'{VIS}{v}/RESULTS.xml') or ''; V = {int(re.search(r'<registrationNumber>(\d+)', q)[1]) for q in re.findall(r'<candidate>[\s\S]*?</candidate>', t) if '<elected>true' in q}
     if len(V) not in (0, 101) or len({q[2] for q in K}) != 12 or min(q[0] for q in K) < 21: raise RuntimeError(f'valituid {len(V)}, ringkondi {len({q[2] for q in K})}')
     kirjuta(kaust, 'kandidaadid', dict(kuni=min(TANA, VALIMISPAEV[v]).isoformat(), aasta=VALIMISPAEV[v].year, kohti=KOHTI[v], read=sorted(q[:3] + [int(q[3] in V)] for q in K)), 400)
+    if v == UUS: kandidaadinimed(kaust, s, v)
 
 
 # ---- Valimiste statistika 1992–2023 (valimised.ee, vaadatud 31.12.2026); 2027. aasta lisandub ise ----

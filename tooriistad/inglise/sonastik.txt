@@ -5826,8 +5826,13 @@ Vaata, mitu inimest kandideerib Riigikokku, kui vanad nad on ja kui palju on nen
 Kandidaatide vanus ja sugu ringkondade kaupa. => Age and sex of candidates by district.
 Kuidas inimesed pildil seisavad? => How are the people arranged in the picture?
 Vanuse järgi: noorim on ukse juures, vanim järjekorra lõpus. Iga kuju on üks kandidaat. => By age: the youngest is at the door, the oldest at the end of the queue. Each figure is one candidate.
-Miks nimesid ei ole? => Why are there no names?
-See leht räägib kandidaatidest kokku, mitte ühest inimesest. Nimed avaldab valimisteenistus. => This page is about the candidates as a group, not about individuals. The State Electoral Office publishes the names.
+Otsi kandidaati => Search for a candidate
+Kandidaadi nimi või number => Candidate's name or number
+Kõik kandidaadid => All candidates
+Üksikkandidaadid => Independent candidates
+Sellist kandidaati ametlikus nimekirjas ei ole. Kontrolli kirjapilti. => There is no such candidate in the official list. Check the spelling.
+Kust tulevad nimed? => Where do the names come from?
+Valimisteenistuse ametlikust nimekirjast, kui 2027. aasta oma on avaldatud. Erakonnad on tähestiku ja inimesed numbri järjekorras. => From the official list of the State Electoral Office, once the 2027 list is published. Parties are in alphabetical order and people in order of their number.
 Vanused valimispäeva seisuga, keskmised ja osakaalud. => The ages on election day, the averages and the shares.
 Allikad: Valimiste infosüsteem, Riigikogu valimiste kandidaadid ja tulemus; Vabariigi Valimiskomisjon, kohtade jagamine ringkondadele 2027. => Sources: Estonian Election Information System, candidates and results of the Riigikogu elections; National Electoral Committee, allocation of seats to districts for 2027.
 Alla 35 => Under 35
