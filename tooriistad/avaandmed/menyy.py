@@ -186,7 +186,7 @@ LEHED = [
     ('kohajagamine', 'Kuidas saab koha'),
     ('kohahind', 'Koha hind'),
     ('haaletusaeg', 'Hääletamise aeg'),
-    ('valismaal', 'Hääletus välismaal'),
+    ('valismaal', 'Hääletamine välismaal'),
     ('erakonnad', 'Erakonnad'),
     ('erakonnaraha', 'Erakondade raha'),
     ('valimisosalus', 'Osalus läbi aja'),

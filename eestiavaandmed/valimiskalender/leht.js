@@ -7,7 +7,7 @@ const jaga = d => { const q = new Date(P0 + d * PAEV); return [q.getUTCDate(), q
 const SUNDMUS = [
   [5, 5, 'Jaoskonnad on paigas', 'Vallad ja linnad määravad hiljemalt sel päeval, kus saab hääletada.', 0],
   [20, 20, 'Kandidaatide esitamine lõpeb', 'Kandidaate saab esitada kella 18.00-ni.', 0],
-  [25, 25, 'Kandidaadid on teada', 'Valimisteenistus registreerib kandidaadid hiljemalt sel päeval.', 0],
+  [25, 25, 'Kandidaadid on teada', 'Vabariigi Valimiskomisjon registreerib kandidaadid hiljemalt sel päeval.', 0],
   [35, 35, 'Valijate nimekiri', 'Sinu ringkond sõltub aadressist, mis on sel päeval rahvastikuregistris. Hilisemat kolimist enam ei arvestata.', 0],
   [50, 55, 'Hääletamine välismaal', 'Eesti saatkondades ja konsulaatides saab hääletada vähemalt kahel päeval.', 1],
   [59, 64, 'E-hääletamine', 'Internetis saab hääletada 1. märtsi kella 9.00-st 6. märtsi kella 20.00-ni, ka öösel.', 1],
@@ -25,7 +25,7 @@ function naita() {
   const on = kaib(d), jargmine = SUNDMUS.find(q => q[0] > d), ei = 'ei saa'; [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(d);
   const internetis = d === 59 ? 'alates kella 9.00-st' : d === 64 ? 'kuni kella 20.00-ni' : d > 59 && d < 64 ? 'kogu ööpäev' : ei, jaoskonnas = d === 65 ? '9.00–20.00' : d > 62 && d < 65 ? '12.00–20.00' : d > 58 && d < 63 ? 'mõnes, 12.00–20.00' : ei;
   sisuks(`<h2>${on.map((q, i) => i ? vaike(q[2]) : q[2]).join(' ja ') || 'Sel päeval tähtaega ei ole'}</h2><p>${on.length ? on.map(q => q[3]).join(' ') : jargmine ? `Järgmine tähtis päev on ${kuup(jargmine[0])}: ${vaike(jargmine[2])}.` : 'Valimised on läbi.'}</p>
-    ${on.some(q => q[4]) ? `<h2>Kuidas saab ${kuup(d, KUUL)} hääletada?</h2>${faktid([['Internetis', internetis], ['Jaoskonnas', jaoskonnas], ['Kodus, kui oled seda vallalt või linnalt taotlenud', d > 62 ? '9.00–20.00' : ei], ['Välismaal', d < 56 ? 'saatkonna päevadel' : ei]])}` : d < VALIMISPAEV ? `<h2>Millal saab hääletada?</h2>${faktid([['Välismaal saatkonnas', vahemik([50, 55])], ['Internetis', vahemik([59, 64])], ['Jaoskonnas', vahemik([59, 65])], ['Kodus, kui oled seda taotlenud', vahemik([63, 65])]])}` : ''}
+    ${on.some(q => q[4]) ? `<h2>Kuidas saab ${kuup(d, KUUL)} hääletada?</h2>${faktid([['Internetis', internetis], ['Jaoskonnas', jaoskonnas], ['Kodus, kui oled seda vallalt või linnalt taotlenud', d > 62 ? '9.00–20.00' : ei], ['Välismaal saatkonnas', d < 56 ? 'saatkonna päevadel' : ei]])}` : d < VALIMISPAEV ? `<h2>Millal saab hääletada?</h2>${faktid([['Välismaal saatkonnas', vahemik([50, 55])], ['Internetis', vahemik([59, 64])], ['Jaoskonnas', vahemik([59, 65])], ['Kodus, kui oled seda taotlenud', vahemik([63, 65])]])}` : ''}
     <h2>Kõik tähtsad päevad</h2>${nupuread(SUNDMUS.map((q, i) => [i, q[2], vahemik(q), q[4] ? '#ff9a5c' : '#b9c8f5']), 'i', i => on.includes(SUNDMUS[i]))}<p class="mut varvid"><span><em style="--c:#ff9a5c"></em>saab hääletada</span><span><em style="--c:#b9c8f5"></em>muu tähtaeg</span></p>`);
   L?.nimi(`Kolm küngast: jaanuar, veebruar ja märts 2027. Rebane seisab rajal kohal ${kuup(d)}. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
@@ -63,7 +63,7 @@ function joonista(t) {
 /** Lähim päev lõuendi punktile. */
 const lahim = (x, y) => { let b = 90, j = -1; for (let q = 0; q <= VIIMANE; q++) { const [a, h] = rajal(q), u = Math.abs(a - x) + Math.abs(h - y - 8) * 1.6; if (u < b) { b = u; j = q; } } return j; };
 {
-  d = Math.round(piir(0, VIIMANE, (Date.now() - P0) / PAEV - .5)); L = lava(joonista, { klops: (x, y) => { const j = lahim(x, y); if (j >= 0) riba.sea(j); } }); REBANE.onload = () => L.uuesti();
+  d = Math.round(piir(0, VIIMANE, (Date.now() + 72e5 - P0) / PAEV - .5)); L = lava(joonista, { klops: (x, y) => { const j = lahim(x, y); if (j >= 0) riba.sea(j); } }); REBANE.onload = () => L.uuesti();
   riba = ajariba({ min: 0, max: VIIMANE, v: d, nimi: 'Päev', tekst: v => kuup(v), margid: [...ESIMENE, VIIMANE].map(q => [q, kuup(q)]), mangi: 7, muutus: v => { d = v; naita(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) riba.sea(SUNDMUS[+b.dataset.i][0]); }; naita(); pysikorgus(() => Array.from({ length: VIIMANE + 1 }, (_, q) => tekstid(q)));
 }

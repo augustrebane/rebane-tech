@@ -13,7 +13,7 @@ const tekstid = v => { if (vaade === 's') return [v ? `${kohtiAntud(v)} of 101 s
 function naita() {
   const nupud = valik('v', [['s', 'Chamber'], ['p', 'Try it yourself']], vaade, 'What the picture shows'); [$('pealkiri').textContent, $('alapealkiri').textContent] = tekstid(vaade === 's' ? jark : osa);
   if (vaade === 's') sisuks(`${nupud}<h2>${RING[jark]}</h2><p>${SELGITUS[jark]()}</p><h2>Seats by round <small>In ${Y}, 101 in total</small></h2>${nupuread(MANDAAT.map(([n, v], j) => [j + 1, n, MANDAADID[j], v]), 'i', i => i === jark)}`);
-  else { const { k, hind, x } = arvuta(), taisi = Math.floor(x + 1e-9), jaak = Math.round((x - taisi) * 100); sisuks(`${nupud}${ringkonnavalik(ringkond)}<h2>How did we get this number?</h2><p>${!osa ? 'With no votes, every box stays empty.' : taisi ? `The votes fill ${taisi === 1 ? 'one box' : `${taisi} boxes`}${jaak ? ` and ${jaak}% of the next` : ''}.` : `The votes fill ${jaak}% of the first box.`} A part-filled box counts as a seat if it is at least 75% full.</p>${faktid([['Seats in the district in 2027', k], [`Valid votes in ${Y}`, nf(HAALI[ringkond - 1])], ['One seat takes', `${nf(hind)} votes`]])}<p class="mut">This is an example, not a forecast. The list must also win at least 5% of the votes nationwide.</p>`); }
+  else { const { k, hind, x } = arvuta(), taisi = Math.floor(x + 1e-9), jaak = Math.round((x - taisi) * 100); sisuks(`${nupud}${ringkonnavalik(ringkond)}<h2>How did we get this number?</h2><p>${!osa ? 'With no votes, every box stays empty.' : taisi ? `The votes fill ${taisi === 1 ? 'one box' : `${taisi} boxes`}${jaak ? ` and ${jaak}% of the next` : ''}.` : `The votes fill ${jaak}% of the first box.`} A part-filled box counts as a seat if it is at least 75% full.</p>${faktid([['Seats in the district in 2027', k], [`Valid votes in ${Y}`, nf(HAALI[ringkond - 1])], ['One seat takes', `${nf(hind)} votes`]])}<p class="mut">${Y < 2027 ? 'This is an example, not a forecast: the 2023 votes are divided by the 2027 seats.' : 'This is an example.'} The list must also win at least 5% of the votes nationwide.</p>`); }
   L?.nimi(vaade === 's' ? `The Riigikogu chamber with 101 chairs, ${kohtiAntud()} of them filled. ${$('pealkiri').textContent}.` : `There is one box for each seat, filled by votes. ${$('pealkiri').textContent}.`); L?.uuesti();
 }
 
@@ -37,7 +37,7 @@ function kastid() {
 /** Kummalgi vaatel on oma liugur. */
 function liugur() {
   riba?.peata(); const e = document.createElement('div'); e.id = 'ajad'; e.className = 'ajad vaba'; $('ajad').replaceWith(e);
-  riba = vaade === 's' ? ajariba({ min: 0, max: 3, v: jark, nimi: 'Round', tekst: v => RING[v], silt: () => '', margid: [[0, 'Start'], [1, '1st'], [2, '2nd'], [3, '3rd']], mangi: .5, muutus: v => { jark = v; naita(); } }) : ajariba({ min: 0, max: 60, v: osa, nimi: 'The list\'s share of votes in the district', tekst: v => `${v}%`, margid: [0, 20, 40, 60].map(v => [v, `${v}%`]), muutus: v => { osa = v; naita(); } });
+  riba = vaade === 's' ? ajariba({ min: 0, max: 3, v: jark, nimi: 'Round', tekst: v => RING[v], silt: () => '', margid: [[0, 'Start'], [1, '1st'], [2, '2nd'], [3, '3rd']], mangi: .5, muutus: v => { jark = v; naita(); } }) : ajariba({ min: 0, max: 60, v: osa, nimi: 'The list’s share of votes in the district', tekst: v => `${v}%`, margid: [0, 20, 40, 60].map(v => [v, `${v}%`]), muutus: v => { osa = v; naita(); } });
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let D; try { D = await andmed('kohahind'); } catch (e) { return viga($('info'), e); }

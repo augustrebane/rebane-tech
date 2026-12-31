@@ -3,7 +3,7 @@
 Allikad: Valimiste infosüsteemi avaandmed (opendata.valimised.ee), Riigi valimisteenistuse valimiste statistika 1992–2023 ja Vabariigi Valimiskomisjoni otsus kohtade jagamise kohta (valimised.ee), Maa- ja Ruumiamet (aadressid), Erakondade Rahastamise Järelevalve Komisjon (erjk.ee).
 
 2027. aasta failid võetakse kasutusele siis, kui need on täis: enne seda jääb leht eelmiste valimiste andmete juurde. Kandidaatide nimesid ega sünniaegu failidesse ei pane, ainult vanus ja sugu."""
-import csv, datetime, hashlib, html, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
+import csv, datetime, functools, hashlib, html, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 from tervishoid import TANA, kirjuta
 
@@ -26,6 +26,15 @@ def lae(url, paus=.5):
         except (OSError, TimeoutError):
             if k == 2: raise
         time.sleep(4)
+
+
+@functools.lru_cache(None)
+def xml(valimine, fail):
+    """Üks valimiste XML-fail (iga faili küsime ühe ringi jooksul ühe korra) või '', kui seda veel ei ole. Poolik, tühi või vale vastus on viga: siis jäävad lehele eelmised arvud."""
+    s = lae(f'{VIS}{valimine}/{fail}.xml')
+    if s is None: return ''
+    if not s.lstrip().startswith('<?xml') or not s.rstrip().endswith('</OutputReport>'): raise RuntimeError(f'{valimine}/{fail}: vastus on poolik')
+    return s
 
 
 def vana(kaust, nimi):
@@ -81,7 +90,7 @@ def haaletuskohad(kaust, valimised=(UUS, 'KOV_2025')):
 
 # ---- Kandidaadid ----
 VAIKE = {'von', 'van', 'der', 'den', 'af', 'zu'}
-suurtaht = lambda n: re.sub(r'[^\s-]+', lambda m: m[0].lower() if m[0].lower() in VAIKE else m[0][0].upper() + m[0][1:].lower(), n.strip())
+suurtaht = lambda n, pere=True: re.sub(r"[^\s'’-]+", lambda m: m[0].lower() if pere and m[0].lower() in VAIKE else m[0][0].upper() + m[0][1:].lower().replace('i\u0307', 'i'), ' '.join(n.split()))      # „von“ ja teised on väikese tähega ainult perekonnanimes
 
 
 def kandidaadinimed(kaust, s, valimine):
@@ -91,7 +100,7 @@ def kandidaadinimed(kaust, s, valimine):
     for m in re.finditer(r'<districtNumber>(\d+)</districtNumber>|<party>\s*<partyCode>([^<]*)</partyCode>\s*<partyName>([^<]*)</partyName>|<candidate>([\s\S]*?)</candidate>', s):
         if m[1]: nr = int(m[1]); continue
         if m[4] is None: p = LYHI.get(m[2]) or ('' if 'SIK' in m[2] and 'ksik' in m[3] else E.ilus(html.unescape(m[3]))); continue
-        ees, pere = (re.search(f'<{k}>([^<]*)', m[4])[1] for k in ('forename', 'surname')); L.append([suurtaht(html.unescape(f'{ees} {pere}')), int(re.search(r'<candidateRegNumber>(\d+)', m[4])[1]), p, nr])
+        ees, pere = (re.search(f'<{k}>([^<]*)', m[4])[1] for k in ('forename', 'surname')); L.append([f'{suurtaht(html.unescape(ees), False)} {suurtaht(html.unescape(pere))}', int(re.search(r'<candidateRegNumber>(\d+)', m[4])[1]), p, nr])
     N = sorted({q[2] for q in L}, key=lambda n: (not n, E.tahestik(n)))
     if len({q[1] for q in L}) != len(L) or len({q[3] for q in L}) != 12 or not all(q[2] is not None and len(q[0]) > 4 for q in L): raise RuntimeError(f'kandidaatide nimekiri: {len(L)} nime, {len(N)} erakonda')
     kirjuta(kaust, 'kandidaadinimed', dict(kuni=min(TANA, VALIMISPAEV[valimine]).isoformat(), aasta=VALIMISPAEV[valimine].year, erakonnad=N, read=sorted(([n, k, N.index(e), r] for n, k, e, r in L), key=lambda q: q[1])), 400)
@@ -102,13 +111,14 @@ def kandidaadid(kaust, valimised=(UUS, 'RK_2023')):
     for v in valimised:
         P = VALIMISPAEV[v]
         if TANA < P - datetime.timedelta(39): continue
-        s = lae(f'{VIS}{v}/ELECTION_CANDIDATES.xml') or ''; K, nr = [], None
+        s = xml(v, 'ELECTION_CANDIDATES'); K, nr = [], None
         for m in re.finditer(r'<districtNumber>(\d+)</districtNumber>|<candidate>([\s\S]*?)</candidate>', s):
             if m[1]: nr = int(m[1]); continue
             d, k, y = map(int, re.search(r'<birthday>(\d+)\.(\d+)\.(\d+)', m[2]).groups()); K.append([P.year - y - ((P.month, P.day) < (k, d)), int(re.search(r'<sex>(\w)', m[2])[1] == 'F'), nr, int(re.search(r'<candidateRegNumber>(\d+)', m[2])[1])])
-        if len(K) >= 400: break
+        if len(K) >= 600: break      # vähem on osaline nimekiri: kõige vähem on kandidaate olnud 628 (1992)
+        if v == UUS and (vana(kaust, 'kandidaadid') or {}).get('aasta') == VALIMISPAEV[v].year: raise RuntimeError(f'kandidaate {len(K)}, varem oli rohkem')
     else: raise RuntimeError('kandidaate ei ole')
-    t = lae(f'{VIS}{v}/RESULTS.xml') or ''; V = {int(re.search(r'<registrationNumber>(\d+)', q)[1]) for q in re.findall(r'<candidate>[\s\S]*?</candidate>', t) if '<elected>true' in q}
+    t = xml(v, 'RESULTS'); V = {int(re.search(r'<registrationNumber>(\d+)', q)[1]) for q in re.findall(r'<candidate>[\s\S]*?</candidate>', t) if '<elected>true' in q}
     if len(V) not in (0, 101) or len({q[2] for q in K}) != 12 or min(q[0] for q in K) < 21: raise RuntimeError(f'valituid {len(V)}, ringkondi {len({q[2] for q in K})}')
     kirjuta(kaust, 'kandidaadid', dict(kuni=min(TANA, VALIMISPAEV[v]).isoformat(), aasta=VALIMISPAEV[v].year, kohti=KOHTI[v], read=sorted(q[:3] + [int(q[3] in V)] for q in K)), 400)
     if v == UUS: kandidaadinimed(kaust, s, v)
@@ -123,19 +133,23 @@ EEL = {1999: (0, 63150, 8305), 2003: (0, 105688, 19701), 2007: (30275, 103144, 3
 VALIS = {1992: (9349, 0), 1995: (6678, 0), 1999: (3294, 0), 2003: (1915, 0), 2007: (2146, 119), 2011: (1568, 1195), 2015: (1251, 2747), 2019: (2107, 4347), 2023: (1826, 7264)}
 
 
+# 2023. aasta tulemus, mis enam ei muutu: kehtivaid hääli ringkondades, isiku-, ringkonna- ja kompensatsioonimandaate, hääletajaid kuuel eelhääletamise päeval ja valimispäeval (funktsioonidest tulemus ja paevade_kaupa, 31.12.2026)
+A2023 = dict(haali=[61610, 74813, 51084, 105586, 35856, 28277, 29542, 39297, 46891, 49068, 44403, 43872], mandaadid=[9, 66, 26], paevad=[78563, 64787, 61429, 69178, 86040, 96860, 156944])
+
+
 def osavott(valimine):
     """Osavõtt maakondade kaupa: ({maakond, Tallinn, Tartu linn, FOREIGN, TOTAL: [[hääletanuid, % valijatest], …]}, millal koostatud). Kuus esimest seisu on eelhääletamise päevade õhtud, siis valimispäev kell 12, 16 ja 20."""
-    s = lae(f'{VIS}{valimine}/PARTICIPATION_INFO.xml') or ''; O = {re.search(r'<description>([^<]*)', d)[1]: [[int(a), float(b)] for a, b in re.findall(r'<votedCount>(\d+)</votedCount>\s*<percentage>([^<]*)', d)] for d in re.findall(r'<participationInfo>[\s\S]*?</participationInfo>', s)}
+    s = xml(valimine, 'PARTICIPATION_INFO'); O = {re.search(r'<description>([^<]*)', d)[1]: [[int(a), float(b)] for a, b in re.findall(r'<votedCount>(\d+)</votedCount>\s*<percentage>([^<]*)', d)] for d in re.findall(r'<participationInfo>[\s\S]*?</participationInfo>', s)}
     return O, (re.search(r'<generated>([^<]+)', s) or ['', ''])[1]
 
 
 def tulemus(valimine):
     """Lõplik tulemus, kui kõigi jaoskondade ja e-hääled on loetud ning 101 kohta jagatud, muidu None: valijaid, hääletanuid, kehtetuid sedeleid, internetis, enne valimispäeva jaoskonnas, välismaal paberil, kehtivaid hääli ringkondades, isiku-, ringkonna- ja kompensatsioonimandaate."""
-    s = lae(f'{VIS}{valimine}/RESULTS.xml') or ''; arv = lambda t: int((re.search(rf'<{t}>(\d+)', s) or [0, 0])[1])
+    s = xml(valimine, 'RESULTS'); arv = lambda t: int((re.search(rf'<{t}>(\d+)', s) or [0, 0])[1])
     if not arv('totalPollingStationsCount') or arv('confirmedPollingStationsCount') < arv('totalPollingStationsCount') or '<eVotesCounted>true' not in s: return None
     i = s.find('<districts>'); D = [int(q) for q in re.findall(r'<statistics>\s*<votes>(\d+)', s[i:])]; M = [sum(1 for q in re.findall(r'<candidate>[\s\S]*?</candidate>', s[:i]) if f'<mandateType>{t}' in q) for t in ('PERSONAL', 'DISTRICT', 'COMPENSATION')]
     if len(D) != 12 or sum(M) != 101: return None
-    q = dict(re.findall(r'<name>([^<]*)</name>\s*<value>(\d+)', (lae(f'{VIS}{valimine}/VOTING_RESULT_IN_COUNTIES.xml') or '')[:4000])); L = [int(q.get(n, 0)) for n in ('Valijaid', 'Hääletanuid', 'Kehtetuid sedeleid', 'Elektrooniliselt hääletanuid', 'Eelhääletanuid', 'Välisriikides hääletanuid')]
+    q = dict(re.findall(r'<name>([^<]*)</name>\s*<value>(\d+)', xml(valimine, 'VOTING_RESULT_IN_COUNTIES')[:4000])); L = [int(q.get(n, 0)) for n in ('Valijaid', 'Hääletanuid', 'Kehtetuid sedeleid', 'Elektrooniliselt hääletanuid', 'Eelhääletanuid', 'Välisriikides hääletanuid')]
     if not all(L) or sum(D) + L[2] != L[1]: return None
     return dict(zip(('valijaid', 'haaletajaid', 'kehtetuid', 'internetis', 'enne', 'valis'), L), haali=D, mandaadid=M)
 
@@ -155,15 +169,15 @@ def valmis(kaust, nimi, uus, enne):
 def tulemused(kaust, uus=UUS):
     """Neli faili, mille arvud tulevad valimiste lõpptulemusest: `kohahind`, `haaletusaeg`, `valimisosalus` ja välismaal hääletanud failis `valismaal`. 2027. aasta rida tekib siis, kui kõik hääled on loetud; kuni valimiste tulemus on kinnitamata, on failides `esialgne`."""
     if valmis(kaust, 'kohahind', uus, 0) and valmis(kaust, 'haaletusaeg', uus, 0) and valmis(kaust, 'valimisosalus', uus, 0): return
-    A = tulemus('RK_2023'); U = tulemus(uus) if TANA >= VALIMISPAEV[uus] else None; y = VALIMISPAEV[uus].year
-    if not A or sum(A['haali']) != 610299: raise RuntimeError('2023. aasta tulemus')
-    lisa = dict(esialgne=1) if U and TANA < VALIMISPAEV[uus] + datetime.timedelta(30) else {}; kuni = VALIMISPAEV[uus].isoformat() if U else '2023-03-05'
+    A = A2023; U = tulemus(uus) if TANA >= VALIMISPAEV[uus] else None; y = VALIMISPAEV[uus].year
+    if not U and (vana(kaust, 'kohahind') or {}).get('kuni', '') >= VALIMISPAEV[uus].isoformat(): return      # ülelugemise ajal jääb lehele eelmine tulemus
+    lisa = dict(esialgne=1) if U and TANA < VALIMISPAEV[uus] + datetime.timedelta(45) else {}; kuni = VALIMISPAEV[uus].isoformat() if U else '2023-03-05'
     kirjuta(kaust, 'kohahind', dict(kuni=kuni if U else '2026-12-03', **lisa, read=[[2023, KOHTI['RK_2023'], A['haali'], A['mandaadid']], [2027, KOHTI['RK_2027'], *([U['haali'], U['mandaadid']] if U else [None, None])]]), 2)
     E = [[v, RIIGIKOGU[v][1], e, a + b, RIIGIKOGU[v][1] - e - a - b] for v, (e, a, b) in EEL.items()]
     if U: E.append([y, U['haaletajaid'], U['internetis'], U['enne'], U['haaletajaid'] - U['internetis'] - U['enne']])
-    kirjuta(kaust, 'haaletusaeg', dict(kuni=kuni, **lisa, paevad=paevade_kaupa(uus, U['haaletajaid']) if U else paevade_kaupa('RK_2023', RIIGIKOGU[2023][1]), read=E), 7)
+    kirjuta(kaust, 'haaletusaeg', dict(kuni=kuni, **lisa, paevad=paevade_kaupa(uus, U['haaletajaid']) if U else A['paevad'], read=E), 7)
     O = [[v, *q] for v, q in RIIGIKOGU.items()]
-    if U: O.append([y, U['valijaid'], U['haaletajaid'], len(re.findall('<candidate>', lae(f'{VIS}{uus}/ELECTION_CANDIDATES.xml'))), round(U['kehtetuid'] / U['haaletajaid'] * 100, 1)])
+    if U: O.append([y, U['valijaid'], U['haaletajaid'], len(re.findall('<candidate>', xml(uus, 'ELECTION_CANDIDATES'))), round(U['kehtetuid'] / U['haaletajaid'] * 100, 1)])
     kirjuta(kaust, 'valimisosalus', dict(kuni=kuni, **lisa, read=O), 9)
     return U
 
@@ -171,15 +185,18 @@ def tulemused(kaust, uus=UUS):
 def valimisohtu(kaust, uus=UUS):
     """Read: [aasta, {maakond, Tallinn, Tartu linn, FOREIGN, TOTAL: seisud}], uuemad ees; 2027. aasta rida tekib esimese hääletamispäeva õhtul. `aeg`: millal viimane seis on koostatud; `praegu`: [kellaaeg, hääletajaid, neist internetis, % valijatest] vahepealne koguarv; `loetud`: [loetud jaoskondi, jaoskondi kokku, kas e-hääled on loetud] valimisõhtul."""
     if valmis(kaust, 'valimisohtu', uus, 6): return
-    O, aeg = osavott(uus); n = len(O.get('TOTAL', [])); L, lisa = [], {}; y = VALIMISPAEV[uus].year
+    O, aeg = osavott(uus); n = len(O.get('TOTAL', [])); L, lisa = [], {}; y = VALIMISPAEV[uus].year; V = vana(kaust, 'valimisohtu') or {}
+    if n < max([len(q[1]['TOTAL']) for q in V.get('read', []) if q[0] == y] or [0]): raise RuntimeError(f'seise {n}, varem oli rohkem')
     if n:
         if n > 9 or len(O) != 19: raise RuntimeError(f'seise {n}, ridu {len(O)}')
         L.append([y, {k: v[:n] for k, v in O.items()}])
     q = json.loads(lae(f'{VIS}{uus}/total-voters.json') or '{}').get('TOTAL') or {}
     if q.get('total-voters') and q.get('eligible-voters'): lisa['praegu'] = [q['time'], q['total-voters'], q['online-voters'], round(q['total-voters'] / q['eligible-voters'] * 100, 1)]; aeg = max(aeg, q['time'])
-    s = lae(f'{VIS}{uus}/RESULTS.xml') if TANA >= VALIMISPAEV[uus] else None
+    elif 'praegu' in V: lisa['praegu'] = V['praegu']; aeg = max(aeg, V['praegu'][0])
+    s = xml(uus, 'RESULTS') if TANA >= VALIMISPAEV[uus] else ''
     if s and (m := re.search(r'<confirmedPollingStationsCount>(\d+)</confirmedPollingStationsCount>\s*<totalPollingStationsCount>(\d+)', s)): lisa['loetud'] = [int(m[1]), int(m[2]), int('<eVotesCounted>true' in s)]
-    enne = next((q[1] for q in (vana(kaust, 'valimisohtu') or {}).get('read', []) if q[0] == 2023), None); A = enne if enne and len(enne) == 19 else osavott('RK_2023')[0]      # 2023. aasta arvud enam ei muutu
+    elif 'loetud' in V: raise RuntimeError('loetud jaoskondade arv puudub')
+    enne = next((q[1] for q in V.get('read', []) if q[0] == 2023), None); A = enne if enne and len(enne) == 19 else osavott('RK_2023')[0]      # 2023. aasta arvud enam ei muutu
     if len(A) != 19 or any(len(q) != 9 for q in A.values()): raise RuntimeError('2023. aasta osavõtt')
     on = n or lisa; kirjuta(kaust, 'valimisohtu', dict(kuni=aeg[:10] if on else '2023-03-05', aeg=aeg if on else '', **lisa, read=[*L, [2023, A]]), 1)
 
@@ -266,12 +283,12 @@ def otse(kaust, korras):
 
 def erakonnad(kaust):
     import erakonnad as E
-    E.erakonnad(kaust, lae, VIS, vana, UUS, TANA >= VALIMISPAEV[UUS] - datetime.timedelta(39)); erakondade_haaled(kaust)
+    E.erakonnad(kaust, lae, xml, vana, UUS, TANA >= VALIMISPAEV[UUS] - datetime.timedelta(39)); erakondade_haaled(kaust)
 
 
 def erakondade_haaled(kaust):
     import erakonnad as E
-    E.erakondade_haaled(kaust, lae, VIS, vana, UUS, VALIMISPAEV[UUS])
+    E.erakondade_haaled(kaust, xml, vana, UUS, VALIMISPAEV[UUS])
 
 
 KOIK = haaletuskohad, kandidaadid, valismaal, erakonnaraha, tulemused, valimisohtu, erakonnad
