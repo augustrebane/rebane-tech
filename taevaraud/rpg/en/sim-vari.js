@@ -112,8 +112,17 @@ OSAD.vari = {
   /* Sõnum teisest seadmest. a: [mis, koletise number, …]. Kõik arvud on võõrad: piiratakse. */
   _variSonum(E, s, a) {
     const [mis, vid, x, y, z, w, u] = a, v = (q, p, d) => Math.max(p, Math.min(d, num(q))); if (mis === 'l') { if (!((s._lisaN = Math.min(6, num(s._lisaN) + (this.aeg - num(s._lisaT)) * 2)) >= 1)) return; s._lisaN--; s._lisaT = this.aeg; V.lisa(this, { x: v(vid, 0, 999), y: v(x, 0, 999), suund: v(y, -7, 7), l: v(z, .5, 12), w: v(w, .5, 4), kestus: v(u, .1, 6), vork: 1 }); return; } if (mis === 'm') { s.variK = v(vid, 1, 1.5); return; }
+    if (mis === 'c') {      // käsk maas (sim-kask.js): kirjutas teise seadme koletis
+      if (!this._koosKask || !((s._kaskN = Math.min(8, num(s._kaskN === undefined ? 8 : s._kaskN) + (this.aeg - num(s._kaskT)) * 2)) >= 1)) return; s._kaskN--; s._kaskT = this.aeg; const k = E.leia(a[8]); this._koosKask(k && k.kes === 'kuri' ? k : null, v(vid, 0, 999), v(x, 0, 999), v(y, 0, 2) | 0, v(z, .5, 9), v(w, .1, 3), v(u, .5, 14), a[7] === 1 ? 1 : 0); return;
+    }
+    if (mis === 'i') {      // iil (sim-tuul.js): algas teises seadmes
+      if (!this._koosIil || !((s._iilN = Math.min(4, num(s._iilN === undefined ? 4 : s._iilN) + (this.aeg - num(s._iilT)) * .5)) >= 1)) return; s._iilN--; s._iilT = this.aeg; this._koosIil(v(vid, -7, 7), v(x, .2, 3), v(y, .3, 4), v(z, 1, 12), v(w, -1, 999), v(u, -1, 999), a[7], v(a[8], 0, 3) | 0); return;
+    }
+    if (mis === 'e' || mis === 'd') {      // helin (sim-kell.js): ring algas teises seadmes; vaenlase ring jõudis sõbrani
+      if (!this._koosRing || !((s._heliN = Math.min(12, num(s._heliN === undefined ? 12 : s._heliN) + (this.aeg - num(s._heliT)) * 4)) >= 1)) return; s._heliN--; s._heliT = this.aeg; if (mis === 'd') s.teabT = this.aeg + R.kell.TEAB; else this._koosRing(s, v(vid, 0, 999), v(x, 0, 999), v(y, .5, 16), v(z, .01, 9), w === 1 ? 1 : 0, u); return;
+    }
     if (mis === 'r') { this._tantsuring(v(vid, 0, 999), v(x, 0, 999), v(y, 0, 9), v(z, 0, 9)); return; } if (mis === 'y') { if (this.syytaLatern) this.syytaLatern(this.obj.find(b => b.id === vid), 1); return; } const o = E.leia(vid); if (!o || o.kes !== 'kuri') return; const omanik = o.nukk && o.om === s.pid;
-    if (mis === 'q') { if (!o.nukk && o.boss && o.def.sona && !o.surnud && !o.eiTouse && !(o.polvili > 0) && o.def.sonaAeg && this.aeg - num(o._sonaT) < .9 && this.d(o, s) < V.L * 1.5 + 2) o.def.sona(this, o, s); } else if (mis === 'x') { if (!o.boss) o.eiTouse = 1; } else if (mis === 'v') this.voru(o, v(x, 0, 30), 1);
+    if (mis === 'q') { if (!o.nukk && o.boss && o.def.sona && !o.surnud && !o.eiTouse && !(o.polvili > 0) && o.def.sonaAeg && this.aeg - num(o._sonaT) < .9 && this.d(o, s) < V.L * 1.5 + 2) o.def.sona(this, o, s); } else if (mis === 'x') { if (!o.boss) o.eiTouse = 1; } else if (mis === 'v') this.voru(o, v(x, 0, 30), 1); else if (mis === 'g') { if (!o.nukk && !o.surnud && o.def.leidis) o.def.leidis(this, o, s); }
     else if (!omanik) return; else if (mis === 'k') { if (o.def.sonum) o.def.sonum(this, o, v(x, 0, 9) | 0, v(y, 0, 30)); } else if (mis === 'u') { if (o.surnud) this._uinub(o); else if (o.boss) { o.polvili = o.argeb = 0; this.fx({ k: 'uinub', id: o.id, x: o.x, y: o.y }); } } else if (mis === 'p') { o.polvili = o.argeb = v(x, 0, 5); polvitab(this, o); } else if (mis === 't') { o.polvili = o.argeb = 0; this.fx({ k: 'touseb', id: o.id, x: o.x, y: o.y }); if (o.def.tousis) o.def.tousis(this, o); } else if (mis === 's' && o.def.oeldud) { o.eiTouse = 1; o.def.oeldud(this, o); } else if (mis === 'h' && o.def.vastab) o.def.vastab(this, o);
   },
   /* Pimelatern: langenud, kes on r meetri sees, jäävad magama nagu varjus (kuldne võru hoiab neid ikka üleval) */

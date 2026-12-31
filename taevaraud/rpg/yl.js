@@ -179,6 +179,8 @@ const KUULAB = {
   },
   /* Õlgkuju pandi maha omal maal (sim-piir.js): sama mis asja kasutamine */
   kuju(K, E, e, mang, V) { const q = PA().find(z => z.id === e.id && z.kuju); if (q && !E.kasutatud[q.id] && Y.kehtib(K, q.kui)) { kuulda(mang, 'asi', q.id); kasutas(K, E, q, mang, V); } },
+  /* Mängija lõi loo kella (sim-kell.js): sama mis asja kasutamine. Vaenlase helin ei loe */
+  kell(K, E, e, mang, V) { if (e.kuri || e.sober || !e.id) return; const q = PA().find(z => z.id === e.id && z.kell); if (q && !E.kasutatud[q.id] && Y.kehtib(K, q.kui)) { kuulda(mang, 'asi', q.id); kasutas(K, E, q, mang, V); } },
   surm(K, E, e, mang, V) {
     if ((e.kes && e.kes !== 'kuri') || !e.t) return; E.tapetud[e.t] = num(E.tapetud[e.t]) + 1; if (e.nid) E.nimega[e.nid] = num(E.nimega[e.nid]) + 1; if (e.boss) E.bossid[e.t] = num(E.bossid[e.t]) + 1;
     for (const id of kasil(K)) { const s = etapp(K, id).siht, q = E.yl[id]; if (!s || s.k !== 'tapa' || (s.t !== e.t && s.t !== e.nid)) continue; q.n++; if (q.n >= (s.n || 1)) edasi(K, id, mang, V); else V.push({ liik: 'loendur', id, nimi: YL()[id].nimi, n: q.n, vaja: s.n }); }

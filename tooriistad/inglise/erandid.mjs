@@ -2670,12 +2670,12 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   ],
   [AVA + 'algatajad/leht.js']: [
     ["KELLE = ['Valitsuse', 'Komisjonide', 'Fraktsioonide', 'Saadikute']", "KELLE = ['the government', 'committees', 'parliamentary groups', 'MPs']"],
-    ["`${kes === '' ? `${ROOMA[q[0]]} Riigikogu` : KELLE[kes]} ${nf(n)} eelnõust ${nuud() ? 'on saanud seaduseks' : 'sai seaduseks'} ${nf(V[0])}`", "`${nf(V[0])} of ${nf(n)} bills ${kes === '' ? `in the ${ROOMA[q[0]]} Riigikogu` : `from ${KELLE[kes]}`} ${nuud() ? 'have become law' : 'became law'}`"],
+    ["`${kes === '' ? `${ROOMA[q[0]]} Riigikogu` : KELLE[kes]} ${nf(n)} eelnõust ${nuud() ? 'on saanud seaduseks' : 'sai seaduseks'} ${nf(V[0])}`", "`${nf(V[0])} of ${nf(n)} bills ${kes === '' ? `in the ${ROOMA[q[0]]}\\u00a0Riigikogu` : `from ${KELLE[kes]}`} ${nuud() ? 'have become law' : 'became law'}`"],
     ["`${ROOMA[q[0]]} koosseis, ${nuud() ? `alates ${y(q)}. aastast` : `${y(q)}–${y(R[v + 1])}`}. Iga tilk on üks eelnõu.`", "`${ROOMA[q[0]]} Riigikogu, ${nuud() ? `since ${y(q)}` : `${y(q)}–${y(R[v + 1])}`}. Each drop is one bill.`"],
     ["Seaduseks sai 100 eelnõust${nuud() ? ', pooleli olevaid arvestamata' : ''}", "Became law, out of 100 bills${nuud() ? ', not counting those in progress' : ''}"],
     ["${kes === '' ? 'Kõik algatajad' : KES[kes]}, eelnõude arv", "${kes === '' ? 'All sponsors' : KES[kes]}, number of bills"],
     ["` Pildil ei ole ${q[3]} eelnõu, mille algatas keegi muu, näiteks president.`", "` The picture leaves out ${q[3]} ${q[3] === 1 ? 'bill' : 'bills'} introduced by someone else, such as the President.`"],
-    ["`${y(R[v])}, ${ROOMA[R[v][0]]} koosseis`", "`${y(R[v])}, ${ROOMA[R[v][0]]} Riigikogu`"],
+    ["`${y(R[v])}, ${ROOMA[R[v][0]]} koosseis`", "`${y(R[v])}, ${ROOMA[R[v][0]]}\\u00a0Riigikogu`"],
   ],
   [AVA + 'kysimused/leht.js']: [
     ["pm: ['Peaminister', 'Peaminister', 'Peaministrile'], haridus: ['Haridus', 'Haridusminister', 'Haridusministrile'], oigus: ['Justiits', 'Justiitsminister', 'Justiitsministrile'], sise: ['Sise', 'Siseminister', 'Siseministrile'], raha: ['Rahandus', 'Rahandusminister', 'Rahandusministrile']", "pm: ['Prime Minister', 'Prime Minister', 'The Prime Minister'], haridus: ['Education', 'Education', 'The education minister'], oigus: ['Justice', 'Justice', 'The justice minister'], sise: ['Interior', 'Interior', 'The interior minister'], raha: ['Finance', 'Finance', 'The finance minister']"],
@@ -2701,7 +2701,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["`${y(q)}. aastal oli 101 saadikust ${q[3]} esimest korda Riigikogus`", "`In ${y(q)}, ${q[3]} of the 101 MPs were in the Riigikogu for the first time`"],
     ["`${ROOMA[q[0]]} koosseisu algus, ${paev(q)}.`", "`Start of the ${ROOMA[q[0]]} Riigikogu, ${paev(q)}.`"],
     ["${ROOMA[q[0]]} koosseis koos asendusliikmetega", "${ROOMA[q[0]]} Riigikogu, including substitute members"],
-    ["`${y(R[v])}, ${ROOMA[R[v][0]]} koosseis`", "`${y(R[v])}, ${ROOMA[R[v][0]]} Riigikogu`"],
+    ["`${y(R[v])}, ${ROOMA[R[v][0]]} koosseis`", "`${y(R[v])}, ${ROOMA[R[v][0]]}\\u00a0Riigikogu`"],
   ],
   // LOPP uued
 };

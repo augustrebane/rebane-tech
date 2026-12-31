@@ -15,12 +15,12 @@ const { boss, vali, loob, utleb, LG, lubatud, D } = R.koletised2.bossiabi, PI = 
 const KOPUTUS = .65, KAES = 6, RIPUB = 8, PEAL = .45, TUKUB = [1.5, 2.5, 4], ERK = 5, AUK = 1.4, VOOT = 4.6, KOMISTAB = 1.3, MINEK = 1.15, LIGI = 4.5, KULG = 1.15, SONA_T = 4, TAGASI = .15, KORDI = 2, KANNATAB = 15;
 const VASTUS = '“Yes, presently,” says Koit, and looks past you towards the sea.', SONA = '“Let go,” you say. “Let me.”', KULD = '#ffd98a', LATERNAKIHT = ['koit_latern'], LATERNAVALGUS = { r: 6.5, v: [1.6, 1.15, .52], h: 1.3 };
 
-boss('koit', { n: 'Koit', liik: 'unetu', hingeline: 1, elu: 28, kahju: 4, kiirus: 2, r: .42, m: 1, kaitse: 1, vastu: { hing: 20 }, nimed: ['koit'], arkanim: 'seis', sonaLipp: 'tuhk_potis', sonaT: SONA_T, tasakaal: 42, valgus: { r: 3, v: [1.2, .9, .45], h: 1.2 },
+boss('koit', { n: 'Koit', liik: 'unetu', hingeline: 1, elu: 26, kahju: 3.2, kiirus: 2, r: .42, m: 1, kaitse: 1, vastu: { hing: 20 }, nimed: ['koit'], arkanim: 'seis', sonaLipp: 'tuhk_potis', sonaT: SONA_T, tasakaal: 42, valgus: { r: 3, v: [1.2, .9, .45], h: 1.2 },
   vihje: 'He knocks first; the third knock strikes. In your shadow he dozes off. When he walks to the door, stand still between him and the door.',
   lyogid: {
     /* Luud lükkab uksest eemale: ta seisab ise ukse pool */
     luud: { eel: .72, kestus: 1.3, kuju: 'koonus', r: 3.1, nurk: 170, hoiatus: 1, kahju: 1.15, touge: 10, cd: 1.8, zet: 0, paus: .3 },
-    koputus: { n: 'eri', eel: .35, kestus: 2.1, cd: 4, zet: 0, kord: 1.85, paus: .2, f(S, o, t) { const s = t.siht, n = o.jark > 1 ? 2 : 1; for (let i = 0; i < n; i++) S.hiljem(i * .9, () => S._uksevalgus(o, s, i), o); } },
+    koputus: { n: 'eri', eel: .35, kestus: 2.1, cd: 4, zet: 0, kord: 1.4, paus: .2, f(S, o, t) { const s = t.siht, n = o.jark > 1 ? 2 : 1; for (let i = 0; i < n; i++) S.hiljem(i * .9, () => S._uksevalgus(o, s, i), o); } },
     /* Latern vingub ringi: valguslaigud sinna, kus sa oled ja kuhu sa jõuad */
     laigud: { n: 'eri', eel: .3, kestus: 1.4, cd: 3, zet: 0, kord: .85, paus: .2, f(S, o, t) { const s = t.siht; for (let i = 0; i < 3; i++) S.hiljem(i * .34, () => { const p = i % 2 ? S.ennusta(s, .6) : s; S.hoog(o, { kuju: 'ring', x: p.x, y: p.y, r: 1.5, t: .95, varv: KULD }, this.kord * t.korda, 'tuli'); }, o); } },
     riputab: { n: 'eri', eel: .8, kestus: 1.2, zet: 0, paus: .3, f(S, o) { S._riputab(o); } },

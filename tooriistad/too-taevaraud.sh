@@ -5,10 +5,10 @@ set -euo pipefail
 siia="$(cd "$(dirname "$0")/.." && pwd)/taevaraud"; sealt="$1/demo"
 [ -f "$sealt/js/f6-taevaraud.js" ] || { echo "Mängu ei leidnud: $sealt"; exit 1; }
 rm -rf "$siia/rpg"; mkdir -p "$siia/js"; cp "$sealt/js/f6-taevaraud.js" "$siia/js/"; cp -r "$sealt/rpg" "$siia/rpg"; rm -rf "$siia/rpg/liides-naidis.js" "$siia/rpg/en/liides-naidis.js" "$siia/rpg/kunst/__pycache__"
-# Veebis on DEMO: uued mängijad saavad esimese saare, varasemad mängijad ka teise (peatükid 6–9) ja mandri alguse (10. peatükk). Hilisemate peatükkide faile siia ei panda.
+# Veebis on DEMO: uued mängijad saavad esimese saare, varasemad mängijad ka teise (peatükid 6–9) ja mandri (peatükid 10–13). Hilisemate peatükkide faile siia ei panda.
 grep -q 'RPG_VANAD' "$siia/js/f6-taevaraud.js" || { echo "See versioon ei erista varasemaid mängijaid"; exit 1; }
 grep -q 'RPG_VANAD' "$siia/index.html" || { echo "Lehel index.html puudub window.RPG_VANAD (avaldamise hetk)"; exit 1; }
-find "$siia/rpg" -maxdepth 2 \( -name 'lugu[5-9]*.js' -o -name 'maailm[5-9]*.js' \) -delete
+find "$siia/rpg" -maxdepth 2 \( -name 'lugu[89]*.js' -o -name 'maailm[89]*.js' \) -delete
 cp "$1/rpg/koos/tuba-firebase.js" "$siia/konto/tuba.js"; cp "$1/rpg/koos/tuba-reeglid.json" "$siia/../firebase/database.rules.json"      # koos mängimise ühendus ja selle andmebaasi reeglid
 python3 - "$siia/rpg" <<'P'
 import sys
