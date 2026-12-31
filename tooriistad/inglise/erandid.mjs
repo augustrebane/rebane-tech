@@ -2938,7 +2938,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["d === 59 ? 'alates kella 9.00-st' : d === 64 ? 'kuni kella 20.00-ni' : d > 59 && d < 64 ? 'kogu ööpäev' : ei, d === 65 ? '9.00–20.00' : d > 62 && d < 65 ? '12.00–20.00' : d > 58 && d < 63 ? 'mõned avatud, 12.00–20.00' : ei, d > 62 && d < 66 ? '9.00–20.00' : ei]", "d === 59 ? 'from 9:00' : d === 64 ? 'until 20:00' : d > 59 && d < 64 ? 'all day and night' : ei, d === 65 ? '9:00–20:00' : d > 62 && d < 65 ? '12:00–20:00' : d > 58 && d < 63 ? 'some open, 12:00–20:00' : ei, d > 62 && d < 66 ? '9:00–20:00' : ei]"],
   ],
   // Valimiste lehtede lõpp
-  [AVA + 'yhis/otse.js']: [["paevake(Date.now() - PAEV) ? 'eile'", "paevake(Date.now() - PAEV) ? 'yesterday'"], ["} kell ${kell(t)}`;", "} at ${kell(t)}`;"]],
+  [AVA + 'yhis/otse.js']: [["/^Uueneb /", "/^Updates /"], ["paevake(Date.now() - PAEV) ? 'eile'", "paevake(Date.now() - PAEV) ? 'yesterday'"], ["} kell ${kell(t)}`;", "} at ${kell(t)}`;"]],
   [AVA + 'otsekast.js']: [
     ["`valijatest hääletas. Kõik hääled on loetud.`", "`of voters voted. All votes have been counted.`"],
     ["`valijatest hääletas. Loetud on ${nf(x)} ${x === 1 ? 'jaoskond' : 'jaoskonda'} ${nf(n)}-st.`", "`of voters voted. Polling stations counted: ${nf(x)} of ${nf(n)}.`"],

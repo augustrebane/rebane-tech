@@ -29,7 +29,7 @@ const Otse = (() => {
     if (r) return uuendatud(r[1]);
     const [ajani, tekst] = OOTAB[TULEMUS.includes(k) ? 'tulemus' : k]; return { liik: 'ootab', tekst: Date.now() < ajani ? tekst : 'Waiting for new figures' };
   };
-  const kirjuta = (e, s) => { const h = `<s></s><span>${(e.id === 'uueneb' && s.lyhike || s.tekst).replace(/^Uueneb /, '<i>$&</i>')}</span>`; if (e.className !== `otseseis ${s.liik}`) e.className = `otseseis ${s.liik}`; if (e.innerHTML !== h) e.innerHTML = h; };
+  const kirjuta = (e, s) => { const h = `<s></s><span>${(e.id === 'uueneb' && s.lyhike || s.tekst).replace(/^Updates /, '<i>$&</i>')}</span>`; if (e.className !== `otseseis ${s.liik}`) e.className = `otseseis ${s.liik}`; if (e.innerHTML !== h) e.innerHTML = h; };
   const kuva = [() => { for (const e of document.querySelectorAll('.otseseis[data-leht]')) kirjuta(e, seis(e.dataset.leht)); for (const e of document.querySelectorAll('.otsemark')) e.hidden = !loeb(e.dataset.otse); }];
   const naita = () => { for (const f of kuva) f(); };
   const lae = async () => {
