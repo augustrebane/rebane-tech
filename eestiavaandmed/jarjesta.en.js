@@ -44,18 +44,20 @@
     const veerge = V[1].offsetTop === V[0].offsetTop && V[2].offsetTop === V[0].offsetTop ? 4 : 2, v = Math.max(0, Math.min(veerge - 1, Math.floor(x / (nav.offsetWidth / veerge)))), i = v + (veerge === 2 && y > V[2].offsetTop ? 2 : 0);
     if (i === V.indexOf(e) || D.koht && Math.hypot(x - D.koht[0], y - D.koht[1]) < 24) return false; D.koht = [x, y]; return tosta(e, i, null, e);
   };
+  /** Lohistamise ajal jääb tulpade kõrgus samaks (teemad lähevad vajadusel madalamaks), muidu hüppaks kogu leht iga kord, kui teema üle täis tulba liigub. Lahti lastes läheb leht pehmelt uude kõrgusse. */
+  const lukusta = on => { const V = kastid(); nav.style.gridTemplateRows = on ? [V[0], V[2]].filter((s, i) => !i || s.offsetTop > V[0].offsetTop).map(s => `${s.getBoundingClientRect().height}px`).join(' ') : ''; nav.classList.toggle('lukus', on); };
   const kaader = () => {
     if (!D?.kaib) return; const { e } = D, n = nav.getBoundingClientRect(); if (D.y < 76 && n.top < 60) scrollBy(0, -9); else if (D.y > innerHeight - 96 && n.bottom > innerHeight - 20) scrollBy(0, 9);
     sihi(D.x - D.dx, D.y - D.dy); e.style.translate = ''; const r = e.getBoundingClientRect(); e.style.translate = `${D.x - D.dx - r.x - r.width / 2}px ${D.y - D.dy - r.y - r.height / 2}px`; requestAnimationFrame(kaader);
   };
   const lase = () => {
-    if (!D) return; const { e, kaib } = D; D = null; if (!kaib) return; document.documentElement.classList.remove('lohistab'); const t = e.style.translate; e.style.translate = ''; const maha = () => e.classList.remove('votud'); ytle(VIHJE); loeEtte(kohast(e));
+    if (!D) return; const { e, kaib } = D; D = null; if (!kaib) return; document.documentElement.classList.remove('lohistab'); const r = e.getBoundingClientRect(), h = nav.offsetHeight; liigu(() => { e.style.translate = ''; lukusta(false); }, e); const q = e.getBoundingClientRect(), t = `${r.x - q.x}px ${r.y - q.y}px`, maha = () => e.classList.remove('votud'); if (sile() && nav.offsetHeight !== h) nav.animate([{ height: `${h}px` }, { height: `${nav.offsetHeight}px` }], { duration: 220, easing: 'cubic-bezier(.2, .7, .2, 1)' }); ytle(VIHJE); loeEtte(kohast(e));
     if (sile()) e.animate([{ translate: t }, { translate: '0 0' }], { duration: 200, easing: 'cubic-bezier(.2, .7, .2, 1)', id: 'maha' }).finished.then(maha, maha); else maha();
   };
   nav.addEventListener('pointerdown', e => { lohistas = false; if (!muudab || D || e.button || !e.isPrimary) return; const a = e.target.closest('.teemakast > a'), q = a || e.target.closest('.teemakast > h2')?.parentNode; if (!q) return; const r = q.getBoundingClientRect(); D = { e: q, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.x - r.width / 2, dy: e.clientY - r.y - r.height / 2 }; });
   nav.addEventListener('pointermove', e => {
     if (!D || e.pointerId !== D.id) return; D.x = e.clientX; D.y = e.clientY; if (D.kaib || Math.hypot(D.x - D.x0, D.y - D.y0) < 6) return;
-    D.kaib = lohistas = true; vali(null); nav.setPointerCapture(D.id); D.e.classList.add('votud'); document.documentElement.classList.add('lohistab'); requestAnimationFrame(kaader);
+    D.kaib = lohistas = true; vali(null); nav.setPointerCapture(D.id); lukusta(true); D.e.classList.add('votud'); document.documentElement.classList.add('lohistab'); requestAnimationFrame(kaader);
   });
   for (const k of ['pointerup', 'pointercancel']) nav.addEventListener(k, e => { if (D && e.pointerId === D.id) lase(); });
   nav.addEventListener('dragstart', e => { if (muudab) e.preventDefault(); });
