@@ -44,9 +44,10 @@ const juhuNupp = () => K.some(r => r[LISA]?.w || LEHT.lood) ? `<div class="kiibi
 
 /** Koha fotod libistatava reana, vajutus avab täisekraanil. F: [[fail, silt]] */
 let lahtised = []; const EESTI = () => [[21.8, 57.5], [28.2, LEHT.merel ? 59.95 : 59.7]];
-const pildid = async (F, alt) => {
-  const V = await fotod(F.map(f => f[0])); lahtised = V.map((x, i) => x && { ...x, silt: F[i][1], alt }).filter(Boolean); if (!lahtised.length) throw Error('pildid');
-  return rada(lahtised.map((x, i) => `<figure class="kohapilt" data-kaob><button type="button" data-pilt="${i}" aria-label="Open the picture full screen">${x.silt ? `<b>${esc(x.silt)}</b>` : ''}<img src="${esc(x.url)}" width="${x.w}" height="${x.h}" alt="${esc(alt)}"${i ? ' loading="lazy"' : ''}></button><figcaption>${x.all}</figcaption></figure>`), 'Pictures', lahtised.length > 1 ? 'fotod-rida' : 'fotod-rida yks');
+const pildid = async (F, alt) => pildireaks((await fotod(F.map(f => f[0])).catch(() => Promise.all(F.map(otsepilt)))).map((x, i) => x && { ...x, silt: F[i][1] }).filter(Boolean), alt);
+const pildireaks = (L, alt) => {
+  lahtised = L.map(x => ({ alt, ...x })); if (!lahtised.length) throw Error('pildid');
+  return rada(lahtised.map((x, i) => `<figure class="kohapilt${x.keskel ? ' keskel' : ''}" data-kaob><button type="button" data-pilt="${i}" aria-label="Open the picture full screen">${x.silt ? `<b>${esc(x.silt)}</b>` : ''}<img src="${esc(x.url)}" width="${x.w}" height="${x.h}" alt="${esc(x.alt)}"${i ? ' loading="lazy"' : ''}></button><figcaption>${x.all}</figcaption></figure>`), 'Pictures', lahtised.length > 1 ? 'fotod-rida' : 'fotod-rida yks');
 };
 const esifoto = r => LEHT.foto ? LEHT.foto(r) : r[LISA]?.mh ? [r[LISA].p, ''] : null;
 /** Kohad, millel on pilt: rida kaarte, mida saab libistada. L: [[i, kaugus]] */
@@ -70,12 +71,12 @@ async function vali(i, { lend = true } = {}) {
   valitud = i; document.body.classList.add('koht-lahti'); read.innerHTML = ''; const nr = ++jrk, r = K[i], k = { x: r[X], y: r[Y] }, d = r[LISA] || {}, l = liik(r), n = nimi(r); leheKoht(1); $('valik').hidden = true; ajalukku(`#${r[X]}.${r[Y]}${samas(r).length > 1 && samas(r).indexOf(r) ? `.${samas(r).indexOf(r)}` : ''}`);
   pealkiri(n, [l.toLowerCase() === n.toLowerCase() ? '' : l, asukoht(r[KUS])].filter(Boolean).join('. ')); const [lon, lat] = LEST.ll(k.x, k.y);
   $('info').innerHTML = tagasiRida('tagasi', siin ? siin.t : 'All places')
-    + `<div id="pilt" class="pildikoht">${LEHT.pildid || d.p ? '<p class="mut">Loading the picture …</p>' : ''}</div>${LEHT.koht?.(r, d) || ''}<div id="viki">${d.w ? '<p class="mut">Loading the story …</p>' : ''}</div>`
+    + `<div id="pilt" class="pildikoht">${LEHT.vaated ? pildireaks(LEHT.vaated(r, d), esc(n)) : LEHT.pildid || d.p ? '<p class="mut">Loading the picture …</p>' : ''}</div>${LEHT.koht?.(r, d) || ''}<div id="viki">${d.w ? '<p class="mut">Loading the story …</p>' : ''}</div>`
     + `<div class="lingid">${LEHT.siht?.(r) ?? !LEHT.merel ? `<a class="peamine" href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">${NOOL}Directions</a>` : ''}${siia({ t: n, ...k }, LEHT.siia.slice(0, 3))}</div>`
     + (d.m ? `<p class="mut">Monument no. ${d.m} in the registry</p>` : '') + `<h2>Other places nearby</h2>${kohad(lahimad(k, i, () => true).slice(0, 5))}${juhuNupp()}`;
   document.querySelector('.sisu').scrollTop = 0; margi(lend); LEHT.avanes?.(r, d, () => nr === jrk);
   const uuesti = `<button type="button" class="nupp vaikne" data-i="${i}">Try again</button>`, pane = (id, L, veaks) => L.then(h => { if (nr === jrk) $(id).innerHTML = h; }, e => { console.warn(e); if (nr === jrk) $(id).innerHTML = veaks; });
-  if (LEHT.pildid || d.p) pane('pilt', pildid(LEHT.pildid?.(d) || [[d.p, '']], n).then(h => { setTimeout(() => LEHT.avatud?.(r, d)); return h; }), `<p class="mut">The picture could not be loaded right now.</p>${LEHT.pildid ? uuesti : ''}`); if (d.w) pane('viki', viki(d.w), `<p>The story could not be loaded right now.</p>${uuesti}`);
+  if (!LEHT.vaated && (LEHT.pildid || d.p)) pane('pilt', pildid(LEHT.pildid?.(d) || [[d.p, '', d.mh]], n).then(h => { setTimeout(() => LEHT.avatud?.(r, d)); return h; }), `<p class="mut">The picture could not be loaded right now.</p>${LEHT.pildid ? uuesti : ''}`); if (d.w) pane('viki', viki(d.w), `<p>The story could not be loaded right now.</p>${uuesti}`);
 }
 function margi(lend) { if (!m || valitud === null) return; const r = K[valitud]; LEHT.valitud?.(r); nool?.remove(); nool = mark(m, r[X], r[Y], { ikoon: LEHT.ikoon, varv: '#f2701c', nimi: nimi(r), valitud: true }); const s = LEHT.ulatus?.(r); if (lend && s) mahutaKohad(m, [[r[X] - s, r[Y] - s], [r[X] + s, r[Y] + s]], { padding: varu(16) }); else if (lend) lenda(m, r[X], r[Y], Math.max(LEHT.merel ? 10 : 13, m.getZoom())); }
 /** Pildirida on kohe pealkirja all, enne nuppe ja loendit. */

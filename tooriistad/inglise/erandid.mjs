@@ -570,6 +570,7 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["`${l.n} raudtee`", "`${l.n} railway`"],
     ["'Hästi säilinud', 'Suurem osa on alles', 'Osaliselt alles', 'Vähe on alles', 'Näha on ainult jäljed', 'Hävinud, jälgi ei ole näha'", "'Well preserved', 'Mostly preserved', 'Partly preserved', 'Little remains', 'Only traces remain', 'Destroyed, no traces visible'"],
     ["a: 'kuni 1997'", "a: 'until 1997'"],
+    ["`${y.slice(0, 4)}ndad`", "`${y.slice(0, 4)}s`"],
     ["a: '1896 kuni umbes 2001'", "a: '1896 to about 2001'"],
     ["`avati ${loetelu(A)}`", "`${loetelu(A)} opened`"], ["`suleti ${loetelu(B)}`", "`${loetelu(B)} closed`"], [")} ja ${L.at(-1)}`", ")} and ${L.at(-1)}`"],
     ["`Kokku umbes ${nf(Math.round(kmAastal(aasta) / 10) * 10)} km raudteid.`", "`About ${nf(Math.round(kmAastal(aasta) / 10) * 10)} km of railways in total.`"],
