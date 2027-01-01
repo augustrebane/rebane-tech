@@ -63,7 +63,8 @@ const Kudum = { koht() {} };
     /* Silt on triibu kohal; kui näpp või kursor on kõrgemal, tõuseb silt temast üle */
     const alus = yb - 11, tous = naps === null ? 0 : piir(0, 18 * m.rida + 34, alus - naps[0] + naps[1]); silt += (tous - silt) * kiirus(.09); if (Math.abs(tous - silt) < .3) silt = tous;
     if (margil.dataset.i !== i + ILM[i] + '') { margil.dataset.i = i + ILM[i] + ''; margil.innerHTML = `<span>${ALGUS + i}</span><b>${kraad(i)}</b><i></i>`; laius = margil.offsetWidth; }
-    const px = piir(8, W - laius - 8, mx - laius / 2); margil.style.transform = `translate(${px.toFixed(1)}px,${(alus - 36 - silt).toFixed(1)}px)`; margil.lastChild.style.left = piir(20, laius - 20, mx - px).toFixed(1) + 'px';
+    // Nõel osutab täpselt valitud aastale ka äärmise triibu juures: sildi ümaras nurgas algab ta kõrgemalt
+    const px = piir(4, W - laius - 4, mx - laius / 2), n = piir(3, laius - 3, mx - px), e = Math.min(n, laius - n, 18), yles = 18 - Math.sqrt(324 - (18 - e) ** 2); margil.style.transform = `translate(${px.toFixed(1)}px,${(alus - 36 - silt).toFixed(1)}px)`; margil.lastChild.style.cssText = `left:${n.toFixed(1)}px;top:${(36 - yles).toFixed(1)}px;height:${(10 + yles).toFixed(1)}px`;
     return !!vana || mx !== siht || silt !== tous || joud !== (valik === null ? 0 : 1) || valik !== null && kuni < 1e8;
   };
   const seis = () => { const i = valik ?? N - 1; k.setAttribute('aria-valuenow', ALGUS + i); k.setAttribute('aria-valuetext', `${ALGUS + i}: ${kraad(i)}`); };
