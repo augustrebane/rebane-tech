@@ -5,10 +5,10 @@ function vaba() {
   const l = leht.getBoundingClientRect(); if (lai.matches) return { x: l.right + 34, y: 34, w: Math.max(200, W - l.right - 68), h: H - 68 };
   const y = document.querySelector('.otsi').getBoundingClientRect().bottom + 14; return { x: 14, y, w: W - 28, h: Math.max(150, l.top - y - 16) };
 }
-/** Suurendus: kahe sõrmega, topeltpuudutuse või hiirerattaga; suurendatud pilti saab lohistada. Kaardiga lehel (pind.js) suureneb kaart ja nimed jäävad sama suureks, mujal kogu pilt. x ja y on nihe lõuendi punktides. Kui leht ise näitab kaarti lähedalt (sihi), saab seda ka lohistada ja kuni kogu Eestini kaugemale viia: siis on z alla 1. `mine(1)` viib lehe enda vaatesse; `nupp`: „Kogu Eesti“ on näha; `ankur`: leht valis uue vaate. */
+/** Suurendus: kaarti saab suurendada kahe sõrmega, topeltpuudutuse ja hiirerattaga (`hiirega`), muud pilti ainult kahe sõrmega telefonis, sest lähemalt ei ole seal midagi uut näha; suurendatud pilti saab lohistada. Kaardiga lehel (pind.js) suureneb kaart ja nimed jäävad sama suureks, mujal kogu pilt. x ja y on nihe lõuendi punktides. Kui leht ise näitab kaarti lähedalt (sihi), saab seda ka lohistada ja kuni kogu Eestini kaugemale viia: siis on z alla 1. `mine(1)` viib lehe enda vaatesse; `nupp`: „Kogu Eesti“ on näha; `ankur`: leht valis uue vaate. */
 const SUUM = { z: 1, x: 0, y: 0, kaib: false, nupp: false, mine() {}, ankur() {}, nihkes: () => SUUM.z !== 1 || !!SUUM.x || !!SUUM.y };
-function suurenda(C, uuesti, kaardil) {
-  const P = new Map(), en = document.documentElement.lang === 'en', nupp = document.createElement('button'), SUURIM = kaardil ? 8 : 5; let G, lohistas = false, tapp = [0, 0, 0], jark = 0, koju = false, ratas;
+function suurenda(C, uuesti, kaardil, hiirega) {
+  const P = new Map(), en = document.documentElement.lang === 'en', nupp = document.createElement('button'), SUURIM = kaardil ? 8 : hiirega ? 5 : 3; let G, lohistas = false, tapp = [0, 0, 0], jark = 0, koju = false;
   nupp.type = 'button'; nupp.className = 'tervik'; nupp.hidden = true; nupp.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.500v5.500H3.500M15 3.500v5.500h5.500M9 20.500V15H3.500M15 20.500V15h5.500"/></svg>${kaardil ? en ? 'All of Estonia' : 'Kogu Eesti' : en ? 'Whole picture' : 'Kogu pilt'}`; C.after(nupp);
   /** Kui kaugele saab minna: vähim suurendus ja kaardi servad, kui z = 1. */
   const piirid = () => { const r = vaba(), S = { r, m: 1, x: r.x, y: r.y, w: r.w, h: r.h }; if (!kaardil) return S; const a = raamiPaik(PIND.eesti, r), k = raamiPaik(PIND.kogu, r), q = a.s / k.s; return q < 1.05 ? S : { r, m: 1 / q, x: a.x + (r.x - k.x) * q, y: a.y + (r.y - k.y) * q, w: r.w * q, h: r.h * q }; };
@@ -29,16 +29,22 @@ function suurenda(C, uuesti, kaardil) {
     const dx = p[0] - G.m[0], dy = p[1] - G.m[1]; if (G.lukus || !lohistas && Math.hypot(dx, dy) < 7) return; if (!lohistas) C.setPointerCapture(e.pointerId); lohistas = SUUM.kaib = true; sea(SUUM.z, G.x + dx, G.y + dy);
   }, true);
   for (const n of ['pointerup', 'pointercancel']) C.addEventListener(n, e => {
-    if (!P.delete(e.pointerId)) return; if (P.size) return algus(); SUUM.kaib = false; uuesti(); if (lohistas || n !== 'pointerup') return;
+    if (!P.delete(e.pointerId)) return; if (P.size) return algus(); SUUM.kaib = false; uuesti(); if (lohistas || n !== 'pointerup' || !hiirega) return;
     const [x, y] = koht(e), t = performance.now(); if (t - tapp[2] < 320 && Math.hypot(x - tapp[0], y - tapp[1]) < 28) { tapp = [0, 0, 0]; SUUM.mine(SUUM.z > SUURIM * .6 ? 1 : SUUM.z * 2.2, x, y); } else tapp = [x, y, t];
   }, true);
   C.addEventListener('click', e => { if (lohistas) { lohistas = false; e.stopImmediatePropagation(); } }, true); C.addEventListener('gesturestart', e => e.preventDefault());
-  C.addEventListener('wheel', e => { if (e.deltaY >= 0 && SUUM.z <= piirid().m) return; e.preventDefault(); jark++; koju = false; SUUM.kaib = true; clearTimeout(ratas); ratas = setTimeout(() => { SUUM.kaib = false; uuesti(); }, 160); umber(SUUM.z * Math.exp(-e.deltaY * (e.deltaMode ? 16 : 1) * (e.ctrlKey ? .01 : .0022)), ...koht(e)); }, { passive: false });
+  /** Hiireratas annab ainult sihi, kaart liigub sinna pehmelt ja punkt hiire all jääb paigale. Ka Ctrl-klahviga suureneb ainult kaart, mitte kogu leht. */
+  let siht = 1, kus, viimati = 0, rattaga = -1; const veere = () => {
+    if (rattaga !== jark) return; const d = siht - SUUM.z, kohal = rahulik.matches || Math.abs(d) < .004 * SUUM.z; SUUM.kaib = !kohal; umber(kohal ? siht : SUUM.z + d * .24, ...kus); if (kohal) rattaga = -1; else requestAnimationFrame(veere);
+  };
+  if (hiirega) C.addEventListener('wheel', e => {
+    e.preventDefault(); if (e.timeStamp - viimati > 250 && rattaga !== jark) siht = SUUM.z; viimati = e.timeStamp; kus = koht(e); siht = piir(piirid().m, SUURIM, siht * Math.exp(-piir(-130, 130, e.deltaY * (e.deltaMode ? 33 : 1)) * (e.ctrlKey && Math.abs(e.deltaY) < 50 ? .01 : .0022))); if (rattaga !== jark) { rattaga = ++jark; koju = false; requestAnimationFrame(veere); }
+  }, { passive: false });
   nupp.addEventListener('click', () => { const { r, m } = piirid(); SUUM.mine(m, r.x + r.w / 2, r.y + r.h / 2); }); let laius0 = innerWidth; new ResizeObserver(() => { const poore = innerWidth !== laius0; laius0 = innerWidth; if (!SUUM.nihkes()) return; if (poore) { jark++; SUUM.kaib = koju = false; pane(1, 0, 0); } else if (!koju) sea(SUUM.z, SUUM.x, SUUM.y); }).observe(leht); // telefoni pöörates näitame jälle kõike
   if (!kaardil) for (const n of ['pointermove', 'pointerdown']) C.addEventListener(n, e => { if (SUUM.z === 1) return; const r = C.getBoundingClientRect(), [x, y] = koht(e); Object.defineProperties(e, { clientX: { value: r.left + (x - SUUM.x) / SUUM.z }, clientY: { value: r.top + (y - SUUM.y) / SUUM.z } }); }, true); // lehed küsivad hiire kohta suurendamata pildil
 }
-/** `joonista(t)` joonistab ühe kaadri; `elav`: joonis liigub ka ise. Vähendatud liikumise soovi korral joonistame ainult siis, kui midagi muutus. `suum: false`: leht kasutab lohistamist ise. `kaart`: joonis arvestab suurendust ise (joonistaPind). Annab { uuesti(), nimi(tekst) }. */
-function lava(joonista, { elav = true, klops, suum = true, kaart = typeof PIND !== 'undefined' } = {}) {
+/** `joonista(t)` joonistab ühe kaadri; `elav`: joonis liigub ka ise. Vähendatud liikumise soovi korral joonistame ainult siis, kui midagi muutus. `suum`: true on kaardil (ka hiirerattaga), muul pildil vaikimisi ainult kahe sõrmega, false: leht kasutab lohistamist ise. `kaart`: joonis arvestab suurendust ise (joonistaPind). Annab { uuesti(), nimi(tekst) }. */
+function lava(joonista, { elav = true, klops, kaart = typeof PIND !== 'undefined', suum = kaart || 'sormed' } = {}) {
   const C = $('lava'); c = C.getContext('2d'); let D = 1, vaja = true, valmis = false, eelmine = 0, puutus = performance.now(); for (const n of ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown', 'scroll']) addEventListener(n, () => { puutus = performance.now(); }, { passive: true, capture: true });
   /** Joonis liigub ise, kuni seda on näha: kui leht on pildi peale tõmmatud või keegi pole kaks minutit midagi puudutanud, joonistame aku säästmiseks ainult kord minutis. */
   const liigub = t => t - eelmine > (t - puutus > 12e4 || !lai.matches && leht.getBoundingClientRect().top < 90 ? 6e4 : 30);
@@ -46,7 +52,7 @@ function lava(joonista, { elav = true, klops, suum = true, kaart = typeof PIND !
   new ResizeObserver(suurus).observe(C); new ResizeObserver(() => { vaja = true; }).observe(leht); addEventListener('resize', suurus); suurus();
   document.fonts.load('800 20px Bricolage').catch(() => {}).then(() => { valmis = vaja = true; });
   const kaader = t => { requestAnimationFrame(kaader); if (!valmis || document.hidden || !W || !(vaja || elav && !rahulik.matches && liigub(t))) return; vaja = false; eelmine = t; c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); if (!kaart && SUUM.z > 1) c.setTransform(D * SUUM.z, 0, 0, D * SUUM.z, D * SUUM.x, D * SUUM.y); joonista(rahulik.matches ? 0 : t); };
-  requestAnimationFrame(kaader); if (suum) suurenda(C, () => { vaja = true; }, kaart); window.visualViewport?.addEventListener('resize', () => { C.style.touchAction = visualViewport.scale > 1.02 ? 'manipulation' : ''; }); // kui kogu leht on suurendatud, saab selle siit jälle väikseks
+  requestAnimationFrame(kaader); if (suum) suurenda(C, () => { vaja = true; }, kaart, suum === true); window.visualViewport?.addEventListener('resize', () => { C.style.touchAction = visualViewport.scale > 1.02 ? 'manipulation' : ''; }); // kui kogu leht on suurendatud, saab selle siit jälle väikseks
   if (klops) C.addEventListener('click', e => { const r = C.getBoundingClientRect(), q = kaart ? { z: 1, x: 0, y: 0 } : SUUM; klops((e.clientX - r.left - q.x) / q.z, (e.clientY - r.top - q.y) / q.z); });
   return { uuesti: () => { vaja = true; puutus = performance.now(); }, nimi: t => C.setAttribute('aria-label', t), osutab: on => { C.style.cursor = on ? 'pointer' : ''; }, C };
 }

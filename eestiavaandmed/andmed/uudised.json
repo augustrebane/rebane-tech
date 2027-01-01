@@ -1,4 +1,6 @@
 {"read":[
+{"p":"2027-01-01","l":"teater","et":"Teater: vaata kaardilt, kus on täna, homme või nädalavahetusel vabu kohti","en":"Theatre: see on the map where there are free seats today, tomorrow or at the weekend"},
+{"p":"2027-01-01","et":"Kaartide suurendamine: kaart suureneb nüüd pehmelt ja joonistatud pilt ei hüppa enam hiireratast keerates suureks","en":"Zooming maps: maps now zoom smoothly, and drawings no longer jump when you turn the mouse wheel"},
 {"p":"2027-01-01","et":"Muuda teemade järjekorda: tõsta esilehel tulpi ja teemasid ise ümber, järjekord jääb meelde","en":"Change the order of themes: move columns and themes around on the front page, and your order is remembered"},
 {"p":"2027-01-01","et":"Lehtede vahetus: lehed ja teemad lähevad nüüd pehmelt üle, tagasi tulles oled samas kohas","en":"Moving between pages: pages and themes now fade softly, and going back takes you to the same spot"},
 {"p":"2027-01-01","l":"misaasta","et":"Mängud: edetabelis on nüüd ka läbi aegade kümme parimat","en":"Games: the leaderboard now also shows the all-time top ten"},

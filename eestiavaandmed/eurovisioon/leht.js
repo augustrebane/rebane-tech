@@ -43,6 +43,6 @@ function joonista(t) {
   MAAD = K.map(([k, x, y, R]) => { const K = R.map(q => { let u = 0, v = 0; const o = []; for (let i = 0; i < q.length; i += 2) o.push([u += q[i], v += q[i + 1]]); return o; }), tee = new Path2D; for (const q of K) { q.forEach((p, i) => i ? tee.lineTo(...p) : tee.moveTo(...p)); tee.closePath(); } return { k, x, y, K, tee } });
   const sees = (K, x, y) => { let s = false; for (const q of K) for (let i = 0, j = q.length - 1; i < q.length; j = i++) if (q[i][1] > y !== q[j][1] > y && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) s = !s; return s; };
   const mis = (x, y) => RINGID.find(q => Math.hypot(q[0] - x, q[1] - y) < q[2] + 3)?.[3] || MAAD.find(z => RIIK[z.k] && sees(z.K, (x - V.x) / V.s, (y - V.y) / V.s))?.k, vali = k => { riik = k === riik ? null : k; naita(); };
-  L = lava(joonista, { elav: false, klops: (x, y) => { const k = mis(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!mis(e.clientX, e.clientY))); liugur(); naita();
+  L = lava(joonista, { elav: false, suum: true, klops: (x, y) => { const k = mis(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!mis(e.clientX, e.clientY))); liugur(); naita();
   ajalugu.lisa.k = [() => riik, k => vali(k || riik)]; $('info').onclick = e => { const b = e.target.closest('[data-s], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); const y = nr && aastad()[nr - 1]; suund = b.dataset.s; nr = y ? Math.max(0, aastad().indexOf(y) + 1) : 0; riba.peata(); liugur(); naita(); };
 })();
