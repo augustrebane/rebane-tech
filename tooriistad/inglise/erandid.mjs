@@ -3063,6 +3063,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   [AVA + 'minuvalimised/leht.js']: [
     ['? \'Valmis\' : valikud(k)', '? \'Done\' : valikud(k)'],
     ['`Kandidaat nr ${id.slice(2)}`', '`Candidate no. ${id.slice(2)}`'],
+    ['${uus ? `${kohti} kohta${osa ? `, loetud ${osa}` : \'\'}` : `${kohti} kohta, ${nf(o.s)} häält`}', '${uus ? `${kohti} seats${osa ? `, ${osa} counted` : \'\'}` : `${kohti} seats, ${nf(o.s)} votes`}'],
     ['|| \'Üksikkandidaat\'', '|| \'Independent\''],
     ['`Nr ${r}, ${RINGKOND[r - 1]}`', '`No. ${r}, ${RINGKOND[r - 1]}`'],
     ['n: `Ringkond nr\\u00a0${i + 1}`', 'n: `District no.\\u00a0${i + 1}`'],
