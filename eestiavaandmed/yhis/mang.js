@@ -54,7 +54,7 @@ const manglaadija = f => { $('info').innerHTML = '<p class="ootab">Laen küsimus
     `M.vasta(oige, pakkumine, tapsus)`: kuni 80 punkti täpsuse (0…1) ja õige vastuse puhul kuni 20 punkti kiiruse eest. */
 function mang(o) {
   const nimi = document.body.dataset.mang, voti = [...document.body.classList].at(-1), AVA = $('pealkiri').textContent, M = { nr: 0, olek: 'a', T: [], P: [], X: [], Q: [], jarjest: 0, kulunud: 0, ajaga: mangumalu('ajaga') !== 0, get q() { return M.Q[M.nr]; }, uuesti: () => M.L?.uuesti() };
-  const oigeid = () => M.T.filter(Boolean).length, kokku = () => M.X.reduce((a, b) => a + b, 0), punkte = n => `${n} ${n === 1 ? 'punkt' : 'punkti'}`, parim = () => mangumalu(`${voti}P`) || 0, suurim = () => M.Q.length * 100; let arvud = null, tabel, vahetus = 0, nupuaeg = 0;
+  const oigeid = () => M.T.filter(Boolean).length, kokku = () => M.X.reduce((a, b) => a + b, 0), punkte = n => `${n} ${n === 1 ? 'punkt' : 'punkti'}`, parim = () => mangumalu(`${voti}P`) || 0, suurim = () => M.Q.length * 100; let arvud = null, tabel, ajavahemik, vahetus = 0, nupuaeg = 0;
   /** Kui kaugel on praeguse vaate liikumine: 0…1; joonistab edasi, kuni see on valmis. */
   M.hoog = (ms, viide = 0) => { if (rahulik.matches) return 1; const q = piir(0, 1, (performance.now() - vahetus - viide) / ms); if (q < 1) M.uuesti(); return 1 - (1 - q) ** 3; };
   const olekusse = x => { M.olek = x; vahetus = performance.now(); };
@@ -65,17 +65,18 @@ function mang(o) {
       html: `<div class="mangnupud"><button type="button" class="nupp" data-mang="uuesti">Mängi uuesti</button>${P ? '<button type="button" class="nupp vaikne" data-jaga>Jaga tulemust</button>' : ''}</div><div id="edetabel"></div><h2>Õiged vastused</h2><dl class="sonad mangulugu">${M.Q.map((q, i) => { const [k, v, l] = o.rida(q, i, M); return `<div class="${M.T[i] ? 'oige' : 'vale'}"><dt>${k}</dt><dd>${v}${l ? ` <a href="${leheaadress(l[0])}">${l[1]}</a>` : ''}</dd></div>`; }).join('')}</dl>${ajavalik()}${o.algus?.() || ''}` };
   }
   const avaleht = () => ({ p: AVA, a: `${suureks(MITU9[M.Q.length] || String(M.Q.length))} küsimust. Punkte saad õige${M.ajaga ? ' ja kiire' : ''} vastuse eest.${parim() ? ` Sinu parim tulemus on ${punkte(parim())}.` : ''}`, html: `<div class="mangnupud"><button type="button" class="nupp alusta" data-mang="alusta">Alusta mängu</button></div>${ajavalik()}${o.algus?.() || ''}<div id="edetabel"></div>` });
-  /** Selle nädala kümme parimat. Kui sinu tulemus mahub nende hulka, saad selle mängunimega lisada. */
+  /** Selle nädala ja läbi aegade kümme parimat. Kui sinu tulemus mahub nädala parimate hulka, saad selle mängunimega lisada. */
   async function edetabeliks() {
     const P = M.olek === 'l' ? kokku() : 0; tabel ??= TABEL.parimad(voti); const T = await tabel, e = $('edetabel'); if (!T) { tabel = undefined; return; } if (!e || M.olek === 'k' || M.olek === 'v') return;
-    let n = mangumalu('nimi'); if (!Number.isInteger(n)) mangumalu('nimi', n = TABEL.uusNimi()); const oma = mangumalu('tabelis')?.[TABEL.nadal()]?.[voti], L = T.slice(0, TABEL.suurim), koht = T.filter(r => r.p >= P).length + 1, saab = M.olek === 'l' && M.ajaga && P > 0 && !M.lisatud && koht <= TABEL.suurim && !(oma >= P);
-    if (!L.length && !saab) { e.innerHTML = M.olek === 'a' ? '<h2>Selle nädala parimad</h2><p class="mut">Sel nädalal ei ole veel keegi edetabelis. Ole esimene!</p>' : ''; return; }
-    const lisamine = saab ? `<div class="tabelisse"><p>Sinu tulemus annab selle nädala edetabelis <b>${koht}. koha</b>. Sinu mängunimi on <b>${TABEL.nimi(n)}</b>.</p><div class="mangnupud"><button type="button" class="nupp" data-mang="tabelisse">Lisa edetabelisse</button><button type="button" class="nupp vaikne" data-mang="nimi">Võta teine nimi</button></div></div>` : M.olek === 'l' && M.ajaga && !M.lisatud && P && koht > TABEL.suurim ? `<p class="mut">Edetabelisse pääsemiseks on vaja üle ${punkte(L.at(-1).p)}.</p>` : '';
-    e.innerHTML = `${saab ? lisamine : ''}${L.length ? `<h2>Selle nädala parimad</h2><ol class="edetabel">${L.map((r, i) => `<li${oma && r.n === n ? ' class="omarida"' : ''}><i>${i + 1}</i><b>${TABEL.nimi(r.n)}</b><span>${nf(r.p)}</span></li>`).join('')}</ol>` : ''}${saab ? '' : lisamine}`;
+    let n = mangumalu('nimi'); if (!Number.isInteger(n)) mangumalu('nimi', n = TABEL.uusNimi()); const oma = mangumalu('tabelis')?.[TABEL.nadal()]?.[voti], L = T.nadal.slice(0, TABEL.suurim), K = T.koik.slice(0, TABEL.suurim), kohal = V => V.filter(r => r.p >= P).length + 1, koht = kohal(T.nadal), ajakoht = M.ajakoht = kohal(T.koik), saab = M.olek === 'l' && M.ajaga && P > 0 && !M.lisatud && koht <= TABEL.suurim && !(oma >= P);
+    if (!K.length && !saab) { e.innerHTML = M.olek === 'a' ? '<h2>Parimad tulemused</h2><p class="mut">Edetabelis ei ole veel kedagi. Ole esimene!</p>' : ''; return; }
+    const lisamine = saab ? `<div class="tabelisse"><p>Sinu tulemus annab selle nädala edetabelis <b>${koht}. koha</b>${ajakoht > TABEL.suurim ? '' : ` ja läbi aegade <b>${ajakoht}. koha</b>`}. Sinu mängunimi on <b>${TABEL.nimi(n)}</b>.</p><div class="mangnupud"><button type="button" class="nupp" data-mang="tabelisse">Lisa edetabelisse</button><button type="button" class="nupp vaikne" data-mang="nimi">Võta teine nimi</button></div></div>` : M.olek === 'l' && M.ajaga && !M.lisatud && P && koht > TABEL.suurim ? `<p class="mut">Selle nädala edetabelisse pääsemiseks on vaja üle ${punkte(L.at(-1).p)}.</p>` : '';
+    const kumb = ajavahemik ?? (L.length ? 'nadal' : 'koik'), V = kumb === 'nadal' ? L : K, minu = kumb === 'nadal' ? oma : mangumalu(`${voti}A`), read = V.length ? `<ol class="edetabel">${V.map((r, i) => `<li${minu && r.n === n && r.p <= parim() ? ' class="omarida"' : ''}><i>${i + 1}</i><b>${TABEL.nimi(r.n)}</b><span>${nf(r.p)}</span></li>`).join('')}</ol>` : '<p class="mut">Sel nädalal ei ole veel keegi edetabelis. Ole esimene!</p>';
+    e.innerHTML = `${saab ? lisamine : ''}${K.length ? `<h2>Parimad tulemused</h2>${valik('tabel', [['nadal', 'Sel nädalal'], ['koik', 'Läbi aegade']], kumb, 'Parimad tulemused', true)}${read}` : ''}${saab ? '' : lisamine}`;
   }
   async function tabelisse(b) {
-    const P = kokku(), n = mangumalu('nimi'); b.disabled = true; if (!await TABEL.lisa(voti, n, P)) { b.disabled = false; loeEtte('Ei õnnestunud. Proovi uuesti.'); b.textContent = 'Ei õnnestunud, proovi uuesti'; return; }
-    const A = mangumalu('tabelis')?.[TABEL.nadal()] || {}; mangumalu('tabelis', { [TABEL.nadal()]: { ...A, [voti]: P } }); M.lisatud = true; tabel = undefined; await edetabeliks(); loeEtte('Sinu tulemus on edetabelis.');
+    const P = kokku(), n = mangumalu('nimi'), ajas = M.ajakoht <= TABEL.suurim; b.disabled = true; if (!await TABEL.lisa(voti, n, P, ajas)) { b.disabled = false; loeEtte('Ei õnnestunud. Proovi uuesti.'); b.textContent = 'Ei õnnestunud, proovi uuesti'; return; }
+    const A = mangumalu('tabelis')?.[TABEL.nadal()] || {}; mangumalu('tabelis', { [TABEL.nadal()]: { ...A, [voti]: P } }); if (ajas) mangumalu(`${voti}A`, P); M.lisatud = true; tabel = undefined; await edetabeliks(); loeEtte('Sinu tulemus on edetabelis.');
   }
   M.naita = () => {
     const l = M.olek === 'l', v = M.olek === 'v', k = M.olek === 'k', N = M.Q.length, s = l ? tulemus() : v ? o.vastus(M) : k ? o.kysi(M) : avaleht(), X = M.X[M.nr]; if (!l) window.mangutulemus = '';
@@ -102,6 +103,7 @@ function mang(o) {
   info.addEventListener('input', e => { if (e.target.id === 'liugur') liugurile(); }); M.liugurile = liugurile;
   info.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.mang === 'edasi') { if (performance.now() - nupuaeg > 250) M.edasi(); } else if (d.mang === 'uuesti' || d.mang === 'alusta') { M.alusta(); algusse(); } else if (d.mang === 'tabelisse') tabelisse(b); else if (d.mang === 'nimi') { mangumalu('nimi', TABEL.uusNimi()); edetabeliks().then(() => $('info').querySelector('[data-mang=nimi]')?.focus({ preventScroll: true })); }
+    else if (d.tabel) { ajavahemik = d.tabel; edetabeliks().then(() => info.querySelector(`[data-tabel=${d.tabel}]`)?.focus({ preventScroll: true })); }
     else if (d.ajaga) { M.ajaga = d.ajaga === '1'; mangumalu('ajaga', +d.ajaga); if (M.olek === 'l') M.avalehele(); else M.naita(); } else if (d.samm) { const r = $('liugur'); liugurile(+r.value + d.samm * r.step); } else if (!('jaga' in d)) o.vota?.(d, M);
   });
   info.addEventListener('change', e => { if (e.target.matches('select')) o.vota?.({ vali: e.target.value }, M); });
