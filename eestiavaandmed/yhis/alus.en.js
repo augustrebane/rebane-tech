@@ -64,7 +64,7 @@ const aadressid = async q => liigaVara ? [] : (await inads({ address: q })).map(
 const LIIGID_EN = { jõgi: 'River', oja: 'stream', peakraav: 'ditch', kraav: 'ditch', kanal: 'canal', rahvuspark: 'National Park', looduskaitseala: 'Nature Reserve', maastikukaitseala: 'Landscape Reserve', loodusreservaat: 'strict nature reserve', hoiuala: 'conservation area', supluskoht: 'swimming spot', rand: 'beach', matkarajad: 'hiking trails', matkarada: 'hiking trail', õpperada: 'study trail', loodusrada: 'nature trail', terviserada: 'health trail', matkatee: 'hiking route' };
 const liiginimi = s => s === 'Peipsi järv' ? 'Lake Peipus' : s.replace(/ ([a-zõäöü]+)$/, (k, l) => LIIGID_EN[l] ? ` ${LIIGID_EN[l]}` : k);
 const loeKoht = s => { try { const k = JSON.parse(window[s].getItem('koht')); return k && k.t && +k.x && +k.y ? k : null; } catch { return null; } };
-const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = !!$('r-kaardid');
+const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = document.body.classList.contains('ava');
 const jataKoht = (k, oma) => { for (const s of oma ? ['sessionStorage', 'localStorage'] : ['sessionStorage']) try { k ? window[s].setItem('koht', JSON.stringify(k)) : window[s].removeItem('koht'); } catch { /* salvestus keelatud */ } };
 
 /* Koht aadressiribal. Uus koht läheb brauseri ajalukku: telefoni tagasinupp viib eelmise koha juurde, mitte lehelt ära. Sama koha muu seis (aeg, kiht) ainult asendab aadressi. */
@@ -164,7 +164,7 @@ function otsing(inp, ul, otsi, vali, algus) {
   const kast = inp.parentNode, lahti = () => !ul.hidden, kinni = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
   const joonista = teade => {
     ul.innerHTML = L.map((x, i) => `<li role="option" id="${ul.id}-${i}" aria-selected="${i === k}" data-i="${i}">${esc(x.t)}<small>${esc(x.pikk && x.pikk !== x.t ? x.pikk : '')}</small></li>`).join('') || `<li class="tyhi">${teade || 'Nothing found. Check the spelling.'}</li>`;
-    kuulda.textContent = L.length ? `${L.length} ${L.length === 1 ? 'vaste' : 'vastet'}` : teade || 'Nothing found. Check the spelling.';
+    kuulda.textContent = L.length ? `${L.length} ${L.length === 1 ? 'match' : 'matches'}` : teade || 'Nothing found. Check the spelling.';
     ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); if (L.length) inp.setAttribute('aria-activedescendant', `${ul.id}-${k}`);
   };
   const katki = () => { clearTimeout(aeg); ++jrk; kohe = false; };
@@ -185,7 +185,7 @@ function otsing(inp, ul, otsi, vali, algus) {
   });
   ul.addEventListener('mousedown', e => e.preventDefault());
   ul.addEventListener('click', e => { const l = e.target.closest('[data-i]'); if (l) vota(+l.dataset.i); });
-  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); if (inp.dataset.koht !== 'ei') jataKoht(null, loendil); if (algus) { onKoht(); if (location.hash) ajalukku(location.pathname); algus(); } inp.focus(); });
+  kast.querySelector('.tyhjaks').addEventListener('click', () => { const pooleli = loendil && inp.value !== viimane; katki(); viimane = inp.value = ''; kinni(); /* esilehel kustutab rist ka meelde jäetud koha, aga mitte siis, kui väljal oli alles pooleli tekst */ if (inp.dataset.koht !== 'ei' && !pooleli) jataKoht(null, loendil); if (algus) { onKoht(); if (location.hash) ajalukku(location.pathname); algus(); } inp.focus(); });
   // Loend läheb kinni, kui vajutatakse mujale või liigutakse klaviatuuriga edasi
   document.addEventListener('pointerdown', e => { if (!kast.contains(e.target)) { katki(); kinni(); } });
   kast.addEventListener('focusout', e => { if (e.relatedTarget && !kast.contains(e.relatedTarget)) { katki(); kinni(); } });
