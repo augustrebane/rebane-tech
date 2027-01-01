@@ -124,7 +124,7 @@ const punktid = () => FC(K.flatMap((r, i) => sobib(r) ? [punkt(r[X], r[Y], { i, 
   LEHT.peal?.(m); legend(m, [...(LEHT.legendEes || []), ...G.map(g => ['punkt', g[2], g[0]]), ...(LEHT.legend || []), [LEHT.ikoon, '#f2701c', 'Chosen place']]);
   const kihid = ['kohad']; [...kihid, ...(LEHT.kihid || [])].forEach(l => osutab(m, l));
   m.on('click', async e => {
-    if (hulgad && lahemale(m, e, 'kohad')) return; const f = vajutatud(m, e.point, kihid), j = !f && LEHT.kihid && vajutatud(m, e.point, LEHT.kihid); if (j) return LEHT.klikk(j.properties.l); if (!f) return LEHT.hoiab?.() || siit(e.lngLat.lng, e.lngLat.lat);
+    if (LEHT.esmalt?.(e)) return; if (hulgad && lahemale(m, e, 'kohad')) return; const f = vajutatud(m, e.point, kihid), j = !f && LEHT.kihid && vajutatud(m, e.point, LEHT.kihid); if (j) return LEHT.klikk(j.properties.l); if (!f) return LEHT.hoiab?.() || siit(e.lngLat.lng, e.lngLat.lat);
     vali(f.properties.i, { lend: false });
   });
   if (valitud !== null) margi(true); else if (siin) umbrus(siin); else if (!LEHT.vaatele?.()) m.fitBounds(EESTI(), { padding: varu(10), duration: 0 });

@@ -31,6 +31,8 @@ function reas(l) {
   const J = [...l.P.map(p => [p, 0]), ...l.V.map(p => [p, 1])], lahus = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), R = []; let i = J.findIndex(([p]) => !J.some(([q]) => q !== p && lahus(q.at(-1), p[0]) < 30)); if (i < 0) i = 0;
   for (R.push(...J.splice(i, 1)); J.length; R.push(...J.splice(i, 1))) { const ots = R.at(-1)[0].at(-1); i = J.reduce((b, [p], j) => lahus(p[0], ots) < lahus(J[b][0][0], ots) ? j : b, 0); } return R.reverse().map(([p, v]) => [p.slice().reverse(), v]);
 }
+/** Nimega raudteed, pikim ees. */
+const nimega = () => LIINID.filter(l => l.n).sort((a, b) => LUGU[b.n].km - LUGU[a.n].km);
 const liiniRead = L => `<ul class="kohad">${L.map(l => `<li><button type="button" data-l="${LIINID.indexOf(l)}"><b>${l.n}</b><small>${LUGU[l.n].a}</small><u>${LUGU[l.n].km} km</u></button></li>`).join('')}</ul>`;
 
 /* Ajariba: raudteed kasvavad oma avamise aastal ja muutuvad sulgemise aastal oranžiks */
@@ -43,8 +45,8 @@ function syndmus(a) {
   return [y, A.length ? `${loetelu(A)} opened` : '', B.length ? `${loetelu(B)} closed` : ''].filter(Boolean);
 }
 function aastaTekst() {
-  $('alapealkiri').textContent = aasta === NYYD ? 'Drag the year or type an address.' : `About ${nf(Math.round(kmAastal(aasta) / 10) * 10)} km of railways in total.`;
-  if (aasta === NYYD) $('syndmus').textContent = 'Tap an orange line and ride along by train.'; else { const [y, ...S] = syndmus(aasta); $('syndmus').innerHTML = `<b>${y}:</b> ${S.join(', ')}`; }
+  $('alapealkiri').textContent = aasta === NYYD ? 'Ride the train or drag the year.' : `About ${nf(Math.round(kmAastal(aasta) / 10) * 10)} km of railways in total.`;
+  if (aasta === NYYD) $('syndmus').textContent = 'Trains no longer run on the orange lines.'; else { const [y, ...S] = syndmus(aasta); $('syndmus').innerHTML = `<b>${y}:</b> ${S.join(', ')}`; }
 }
 let kasvamas = 0;
 function rajadKaardile() {
@@ -57,7 +59,7 @@ function kasva() {
 }
 const aastale = a => { if (aasta === a) return; aasta = a; for (const r of RAJAD) if (aasta === NYYD && r.a === Infinity) r.f = 1; kasva(); tosta(); };
 /** Uus ajariba päises; vana kuulajad kaovad koos temaga. `null` peidab riba. */
-function uusRiba(s) { riba?.peata(); const e = $('ajad').cloneNode(false); $('ajad').replaceWith(e); e.hidden = $('syndmus').hidden = !s; e.removeAttribute('style'); riba = s && ajariba(s); }
+function uusRiba(s) { riba?.peata(); const e = $('ajad').cloneNode(false); $('ajad').replaceWith(e); e.hidden = $('syndmus').hidden = !s; e.removeAttribute('style'); e.classList.toggle('soiduriba', !!soit); riba = s && ajariba(s); nupud(); }
 const koduRiba = () => { if (soit || valik !== null || siin || valitud !== null) return; uusRiba({ min: ALGUS_AASTA, max: NYYD, v: aasta, nimi: 'Year', tekst: v => v === NYYD ? 'Today' : `${v}`, silt: v => v === NYYD ? 'Today' : `${v}`, margid: [...[1870, 1900, 1930, 1960, 1990].map(v => [v, `${v}`]), [NYYD, 'Today']], mangi: rahulik.matches ? 0 : 6, muutus: v => { aastale(v); aastaTekst(); } }); aastaTekst(); };
 
 /* Sõit: rong läheb mööda liini, kaart tuleb järele ja all on soovi korral 1930. aastate kaart */
@@ -67,10 +69,34 @@ function soiduks(n) {
   for (const j of J) { const e = V.at(-1); if (e && (e.nimi === j.nimi || j.s - e.s < 500)) { if (K[j.i][LISA].mh && !K[e.i][LISA].mh) e.i = j.i; } else V.push(j); }
   if (!V.length || V[0].s > 1500) V.unshift({ i: -1, nimi: A, s: 0 }); if (t.pikk - V.at(-1).s > 1500) V.push({ i: -1, nimi: B, s: t.pikk }); V[0].s = 0; V.at(-1).s = t.pikk; if (!on(A)) V[0].nimi = A; if (!on(B)) V.at(-1).nimi = B;
   const aeg = Math.max(18, Math.min(60, t.pikk / 1000 * .62)), km = Math.round(t.pikk / 100) / 10; soit = { n, t, J: V, s: 0, siht: 0, jargib: true, sees: false, suum: Math.max(10.9, Math.min(12.6, Math.log2(40660 / (t.pikk / aeg / 135)))), kaib: 0, jaam: -1 };
-  uusRiba({ min: 0, max: km, samm: .1, v: 0, nimi: 'Position of the train', tekst: v => `${nf(v, 1)} km`, silt: v => `${Math.round(v)} km`, margid: [[0, V[0].nimi], [km, V.at(-1).nimi]], mangi: rahulik.matches ? 0 : km / aeg, muutus: v => { if (!soit) return; soit.siht = v / km * t.pikk; if (!riba?.kaib()) soit.jargib = true; soida(); } });
-  const b = $('ajad').querySelector('.mangi'); if (b) { const nimeta = () => { const s = riba?.kaib() ? 'Stop the train' : 'Ride along'; if (b.title !== s) { b.title = s; b.setAttribute('aria-label', s); } }; nimeta(); b.addEventListener('click', () => { if (soit) soit.jargib = true; requestAnimationFrame(nimeta); }); } $('syndmus').textContent = b ? 'Press the button and ride along.' : 'Drag the train along the railway.'; rong?.sea(t, 0); m?.triggerRepaint(); if (rong && vanal) eelda(soit);
+  uusRiba({ min: 0, max: km, samm: .1, v: 0, nimi: 'Position of the train', tekst: v => `${nf(v, 1)} km`, silt: v => v <= 0 ? V[0].nimi : v >= km ? V.at(-1).nimi : `${Math.round(v)} km`, margid: [[0, V[0].nimi], [km, V.at(-1).nimi]], mangi: rahulik.matches ? 0 : km / aeg, muutus: v => { if (!soit) return; soit.siht = v / km * t.pikk; if (!riba?.kaib()) soit.jargib = true; soida(); } });
+  $('syndmus').hidden = true; rong?.sea(t, 0); m?.triggerRepaint(); if (rong && vanal) eelda(soit);
 }
-const jaamTekstiks = () => { const { J, s, t } = soit, i = Math.max(0, J.findLastIndex(j => j.s <= s + 150)), uus = J[i]; if (t.pikk - s < 30) $('syndmus').innerHTML = `<b>${J.at(-1).nimi}</b>, last stop`; else $('syndmus').innerHTML = s - uus.s < 900 && uus.s ? `Station: <b>${uus.nimi}</b>` : `Next station: <b>${J[i + 1].nimi}</b>`; if (soit.jaam !== i) { soit.jaam = i; for (const b of document.querySelectorAll('.rongipeatused li')) b.classList.toggle('on', +b.dataset.j === i); jaamapilt(uus); } };
+/** Suur nupp päises ütleb alati sõnadega, mida ta teeb: avalehel valib raudtee, raudteel paneb rongi sõitma või peatab selle. */
+const NUPUPILT = { rong: '<path fill-rule="evenodd" d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3l2 3h-2.4l-1.3-2H8.7l-1.3 2H5l2-3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm-.5 3v5h11V6zM8 13.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm8 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/>', soida: '<path d="M7 4.5v15l12.5-7.5z"/>', peata: '<path d="M6.5 5h4v14h-4zm7 0h4v14h-4z"/>', uuesti: '<path d="M12 5V1.5L6.5 6.5 12 11.5V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z"/>' };
+let nupuseis = '';
+function nupud() {
+  const q = soit, kaib = q && (q.ootel || riba?.kaib()), N = !q ? valik === null && !siin && valitud === null ? [['vali', 'rong', 'Ride the train']] : [] : kaib ? [['peata', 'peata', 'Stop the train']] : q.t.pikk - q.siht < 30 ? [['uuesti', 'uuesti', 'Ride again'], ['vali', 'rong', 'Another railway']] : rahulik.matches ? [['jaama', 'soida', 'To the next station']] : [['soida', 'soida', q.siht ? 'Continue the ride' : 'Ride the train']];
+  const e = $('soidunupud'), seis = N.join(); if (seis === nupuseis) return; nupuseis = seis; const fookus = e.contains(document.activeElement); e.hidden = !N.length;
+  e.innerHTML = N.map(([s, p, t], i) => `<button type="button" class="nupp${i ? ' vaikne' : ''}" data-s="${s}"><svg viewBox="0 0 24 24" aria-hidden="true">${NUPUPILT[p]}</svg>${t}</button>`).join(''); if (fookus) e.querySelector('button')?.focus({ preventScroll: true });
+}
+/** Enne sõitu läheb kaart rongi juurde, siis rong väljub. */
+function soiduta(s) {
+  const q = soit; if (s === 'vali') return valiRaudtee(); if (!q) return; if (s === 'peata') { q.ootel = false; riba.peata(); return nupud(); }
+  if (s === 'uuesti') { q.s = q.siht = 0; riba.sea(0); if (rahulik.matches) { q.jargib = true; return nupud(); } } if (s === 'jaama') { q.jargib = true; return riba.sea((q.J.find(j => j.s > q.siht + 120) || q.J.at(-1)).s / 1000); }
+  const valja = () => { q.ootel = false; q.uus = 1; q.jargib = true; riba.mangi(); nupud(); }; if (!m || !rong) return valja(); if (q.jargib && q.uus && s !== 'uuesti') return valja();
+  if (!q.sees) { q.sees = true; leheKoht(0); tosta(); } q.ootel = true; nupud(); m.easeTo({ center: LEST.ll(...q.t.koht(q.s)), zoom: q.uus ? m.getZoom() : q.suum, padding: varu(0), duration: 1500 }); m.once('moveend', () => { if (soit === q && q.ootel) valja(); });
+}
+$('soidunupud').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-s]'); if (b) soiduta(b.dataset.s); });
+/** Raudteede loend: valitud raudteel hakkab rong kohe sõitma. */
+function valiRaudtee() {
+  let d = $('raudteeaken'); if (!d) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="raudteeaken" class="vallad raudteevalik" aria-labelledby="raudteeaken-p"><div class="vallad-pea"><h2 id="raudteeaken-p" tabindex="-1">Choose a railway</h2><button type="button" class="sulge" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="vallad-keri">${liiniRead(nimega())}</div></dialog>`);
+    d = $('raudteeaken'); d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-l]'); if (!b) { if (e.target === d || e.target.closest('.sulge')) d.close(); return; } d.close(); liin(+b.dataset.l); soiduta(rahulik.matches ? 'jaama' : 'soida'); });
+  }
+  d.showModal(); d.querySelector('h2').focus(); d.querySelector('.vallad-keri').scrollTop = 0;
+}
+const jaamTekstiks = () => { nupud(); const { J, s, t, n } = soit, e = $('alapealkiri'), l = LUGU[LIINID[n].n]; if (s < 30 && !riba?.kaib()) { e.textContent = `${l.a}, ${l.km} km`; return; } const i = Math.max(0, J.findLastIndex(j => j.s <= s + 150)), uus = J[i]; if (t.pikk - s < 30) e.innerHTML = `<b>${J.at(-1).nimi}</b>, last stop`; else e.innerHTML = s - uus.s < 900 && uus.s ? `Station: <b>${uus.nimi}</b>` : `Next station: <b>${J[i + 1].nimi}</b>`; if (soit.jaam !== i) { soit.jaam = i; for (const b of document.querySelectorAll('.rongipeatused li')) b.classList.toggle('on', +b.dataset.j === i); jaamapilt(uus); } };
 /** Kui rong jõuab jaama, millel on foto, tuleb foto korraks kaardile. */
 function jaamapilt(j) {
   const e = $('jaamapilt'), d = j.i >= 0 && K[j.i][LISA]; clearTimeout(soit.pildiaeg); if (!d?.mh || !soit.s) { e.classList.remove('on'); return; } const p = new Image(); p.onload = () => { if (soit?.J[soit.jaam] !== j) return; e.innerHTML = `<img src="${p.src}" alt=""><b>${esc(j.nimi)}</b>`; e.classList.add('on'); soit.pildiaeg = setTimeout(() => e.classList.remove('on'), 6000); }; p.src = pisipilt(d.p, d.mh);
@@ -111,7 +137,7 @@ const tosta = () => {
   m.setPaintProperty('serv', 'line-opacity', vanaOn ? .35 : .95); for (const k of ['praegu', 'haru', 'haru-serv', 'haru-vahe']) m.setPaintProperty(k, 'line-opacity', tana * muu); for (const k of ['kohad', 'kohad-nimi']) if (m.getLayer(k)) m.setLayoutProperty(k, 'visibility', tana && !(vanaOn && k !== 'kohad') ? 'visible' : 'none');
   for (const k of ['liininimi', 'sihtnimi']) { m.setFilter(k, ['<=', ['get', 'a'], aasta]); m.setPaintProperty(k, 'text-color', ['case', ['<=', ['get', 'b'], aasta], '#8f3508', OLEMAS]); m.setPaintProperty(k, 'text-opacity', valik === null ? 1 : soit?.sees ? 0 : ['case', ['==', ['get', 'l'], valik], 1, .35]); } m.getSource('kohad')?.setData(punktid());
 };
-const algusLoend = () => `<h2>Closed railways</h2>${liiniRead(LIINID.filter(l => l.n))}`;
+const algusLoend = () => `<h2>Closed railways</h2>${liiniRead(nimega())}`;
 const LEHT = {
   ikoon: 'rong', varv: '#54492f', nimetus: ['railway site', 'railway sites'], raadius: 10, siia: ['vanad:1935', 'parand', 'moisad', 'vabadussoda'], juhu: 'Random story', yhes: true,
   ryhmad: [['Stations and stops', 'Station', '#5c2206'], ['Water towers', 'Water tower', '#14708f'], ['Bridges and embankments', 'Bridge or embankment', '#b0760f'], ['Other railway remains', 'Railway remains', '#6c7a89']], legendEes: [['joon', OLEMAS, 'Trains run'], ['joon', KADUNUD, 'Lost railway'], ['joon ohuke', HARU, 'Lost branch: industry, forest, army'], ['joon ohuke', '#8b93ab', 'Other tracks today']], kihid: ['sihtnimi', 'liininimi', 'vajutus'], esil: r => valik !== null && r[LISA]?.L?.includes(valik), nimedAlates: 9.5,
@@ -125,6 +151,7 @@ const LEHT = {
   juures: k => { const [d, l] = lahimLiin(k); return fakt('rong', '#8a3b12', vm(d), l.n ? `The ${liiniNimi(l)} (${LUGU[l.n].a}) once ran this far away.` : 'A smaller railway once ran this far away: a branch line, or one for industry or the army.') + (l.n ? `<div class="kiibid"><button type="button" data-l="${LIINID.indexOf(l)}">See this railway</button></div>` : ''); },
   koht: (r, d) => (d.t ? `<p class="lugu" lang="et">${esc(d.t)}</p>` : '') + (d.o ? `<div class="rohk"><p style="margin:0">${d.t ? '<strong>On site:</strong> ' : ''}<span lang="et">${esc(d.o)}</span></p></div>` : '') + (d.s ? `<p>${SEISUD[d.s]}.</p>` : '') + (d.L ? `<div class="kiibid">${d.L.map(i => `<button type="button" data-l="${i}">${liiniNimi(LIINID[i])}</button>`).join('')}</div>` : ''),
   vaatele: liinile, lingist: h => { const n = h ? LIINID.findIndex(l => l.n === h && LUGU[l.n]) : -1; if (n >= 0) liin(n); return n >= 0; }, lahkus: lahku, hoiab: () => !!soit?.sees,
+  esmalt: e => { if (!soit || !rong?.tabab(e.point)) return false; soiduta(soit.ootel || riba.kaib() ? 'peata' : soit.t.pikk - soit.siht < 30 ? 'uuesti' : rahulik.matches ? 'jaama' : 'soida'); return true; },
   klikk: n => {
     if (n === 'vana' || n === 'uus') { vanal = n === 'vana'; for (const b of document.querySelectorAll('[data-l="vana"], [data-l="uus"]')) b.setAttribute('aria-pressed', (b.dataset.l === 'vana') === vanal); return vanaKaart(); }
     if (n < 0) return vali(-1 - n, { lend: false }); if (n !== 'koik') return liin(+n); valik = null; lopetaSoit(); tosta(); if (siin) umbrus(siin); else { avaleht(); m?.fitBounds(EESTI(), { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); }
@@ -140,7 +167,7 @@ const LEHT = {
     allikas(m, 'sihid', FC(SIHID.map(([liin, t, x, y, k], j) => { const i = LIINID.findIndex(l => l.n === liin), o = LUGU[liin].o; return punkt(x, y, { l: i, t, k, d: { left: [.6, 0], right: [-.6, 0], top: [0, .5], bottom: [0, -.5] }[k], a: o[0][0], b: Math.max(...o.map(o => o[1])), s: j }); })));
     m.addLayer({ id: 'sihtnimi', type: 'symbol', source: 'sihid', maxzoom: 6.8, layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': z(5, 11, 6.8, 13.5), 'text-anchor': ['get', 'k'], 'text-offset': ['array', 'number', 2, ['get', 'd']], 'symbol-sort-key': ['get', 's'], 'text-padding': 1 }, paint: { 'text-halo-color': '#fff', 'text-halo-width': 2 } });
     m.addLayer({ id: 'liininimi', type: 'symbol', source: 'nimed', minzoom: 6.8, layout: { 'text-field': ['step', ['zoom'], ['get', 'n'], 7.6, ['format', ['get', 'n'], {}, '\n', {}, ['get', 't'], { 'font-scale': .86 }]], 'text-font': ['Noto Sans Bold'], 'text-size': z(7, 12.5, 11, 15), 'text-variable-anchor-offset': ['match', ['get', 'r'], 1, ['literal', ['top', [0, .8], 'bottom', [0, -.8]]], ['literal', ['left', [.9, 0], 'right', [-.9, 0]]]], 'text-justify': 'auto', 'text-max-width': 14, 'symbol-sort-key': ['get', 's'] }, paint: { 'text-halo-color': '#fff', 'text-halo-width': 2 } });
-    rong = rongiks(m); if (soit) { rong.sea(soit.t, soit.s); if (vanal) eelda(soit); } for (const s of ['pointerdown', 'wheel']) m.getCanvasContainer().addEventListener(s, () => { if (soit) soit.jargib = false; }, { capture: true, passive: true }); m.on('zoomend', vanaKaart); rajadKaardile(); kasva(); tosta();
+    rong = rongiks(m); if (soit) { rong.sea(soit.t, soit.s); if (vanal) eelda(soit); } for (const s of ['pointerdown', 'wheel']) m.getCanvasContainer().addEventListener(s, () => { if (soit) soit.jargib = false; }, { capture: true, passive: true }); m.on('zoom', vanaKaart); rajadKaardile(); kasva(); tosta();
   }, peal: m => { m.moveLayer('liininimi'); m.moveLayer('sihtnimi'); tosta(); }, valitud: r => { if (r) lahku(); if (valik !== null) { valik = null; lopetaSoit(); tosta(); } },
 };
 /** Joone osa kohast t0 kohani t1 (meetrites algusest). */
