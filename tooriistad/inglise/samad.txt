@@ -104,3 +104,9 @@ an hour
 >Look from higher up
 Lahemaa
 Matsalu
+ease-out
+forwards
+#lopp
+ease-in
+expect
+manual

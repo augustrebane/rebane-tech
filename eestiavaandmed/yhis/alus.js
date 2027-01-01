@@ -19,6 +19,10 @@ AbortSignal.any ??= L => { const c = new AbortController(), katki = () => c.abor
 // Poolik link (jagamisel lõigati lõpp ära) ei tohi lehte peatada
 try { decodeURIComponent(location.hash); } catch { let h = location.hash.replace(/(%[0-9a-f]{0,2})+$/i, ''); try { decodeURIComponent(h); } catch { h = ''; } history.replaceState(null, '', location.pathname + location.search + h); }
 const $ = i => document.getElementById(i);
+// Lehe esimene avanemine: kuni andmed on teel, on joonis ja paneeli tekst peidus; kui sisu on käes, ilmub kõik korraga pehmelt (stiil.css, html.valmis)
+{ const I = $('info'), D = document.documentElement.classList, valmis = () => { D.add('valmis', 'ilmumas'); setTimeout(() => D.remove('ilmumas'), 700); }; if (!I) valmis(); else { const M = new MutationObserver(() => { if (!I.childElementCount || I.querySelector(':scope > .ootab')) return; M.disconnect(); valmis(); }); M.observe(I, { childList: true }); } }
+// Nupp „tagasi teema juurde“: kui teemast just tuldi, läheb brauser ise tagasi. Siis on teema kohe ees ja samas kohas, kus see jäi
+addEventListener('click', e => { const a = e.target.closest?.('a.teemale'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.navigation?.entries) return; if (navigation.entries()[navigation.currentEntry?.index - 1]?.url === a.href) { e.preventDefault(); history.back(); } });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = (n, d = 0) => Number(n).toLocaleString('et-EE', { maximumFractionDigits: d });
 const pct = x => Math.round(x * 100) + '%';
