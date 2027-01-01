@@ -184,22 +184,22 @@ const UMBES = 300;
 /** Hoiab lehe algvaate meeles ja annab funktsiooni, mis toob selle tagasi. */
 const algvaade = () => { const P = ['pealkiri', 'alapealkiri'].map(i => [$(i), $(i).textContent]), html = $('info').innerHTML; return m => { for (const [e, t] of P) e.textContent = t; delete leht.dataset.olek; $('info').innerHTML = html; document.querySelector('.sisu').scrollTop = 0; m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); }; };
 const meenuta = naita => { try { if (sessionStorage.getItem('algusesse')) return sessionStorage.removeItem('algusesse'); } catch { /* salvestus keelatud */ } const k = location.hash.length < 2 && !$('otsi')?.kiire && valitudKoht(); if (k && naita(k) !== false) meenus = true; };
-/** Lehe algus: tutvustus esimesel korral ja asukoht ise, kui inimene on selle varem lubanud. Lingiga kindlale kohale tulles kumbagi ei ole. */
+/** Lehe algus: tutvustus esimesel korral ja asukoht ise, kui inimene on selle varem lubanud. Lingiga kindlale kohale tulles kumbagi ei ole. Brauseri luba küsib ainult nupp. */
 function alusta(asukoht, onKaart) {
   let tegutseb = false, tapp; for (const s of ['pointerdown', 'keydown', 'input', 'wheel']) addEventListener(s, () => { tegutseb = true; }, { once: true, capture: true, passive: true });
   leiaMind = (ise = false) => {
     if (!navigator.geolocation) return ise || teade('See seade ei jaga asukohta.');
     let ootel = true; const otsib = v => { for (const e of document.querySelectorAll('.siin, .umbrus')) e.classList.toggle('otsib', v); }; otsib(true); onKaart.then(() => otsib(ootel)); // kaardi nupp tekib alles koos kaardiga
     navigator.geolocation.getCurrentPosition(async p => {
-      const m = await onKaart; ootel = false; otsib(false); meeles.sea('kaart-asukoht', '1'); if (ise && tegutseb) return;
+      const m = await onKaart; ootel = false; otsib(false); if (ise && tegutseb) return;
       const c = [p.coords.longitude, p.coords.latitude]; if (m) { tapp?.remove(); const d = document.createElement('div'); d.className = 'mina'; tapp = new maplibregl.Marker({ element: d }).setLngLat(c).addTo(m); }
       minuKoht = p.coords.accuracy > UMBES ? Math.round(p.coords.accuracy) : true; asukoht(...c); if (p.coords.accuracy > UMBES) setTimeout(() => document.querySelector('.umbkaudne') || teade(`Asukoht on umbkaudne, eksimus kuni ${vm(p.coords.accuracy)}. Täpsema vastuse saad aadressiga.`, 8000), 2500);
-    }, e => { ootel = false; otsib(false); if (e.code === 1) meeles.sea('kaart-asukoht'); if (!ise) teade(e.code === 1 ? 'Asukoha kasutamine on brauseris keelatud. Kirjuta aadress otsingusse.' : 'Asukohta ei õnnestunud määrata. Kirjuta aadress otsingusse.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    }, e => { ootel = false; otsib(false); if (!ise) teade(e.code === 1 ? 'Asukoha kasutamine on brauseris keelatud. Kirjuta aadress otsingusse.' : 'Asukohta ei õnnestunud määrata. Kirjuta aadress otsingusse.'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   };
-  if (meenus || location.hash.length > 1) return;
+  const kohaga = meenus || !!lingiKoht(); if (location.hash.length > 1 && !kohaga) return; if (kohaga) document.body.classList.add('kohaga'); // nupp tuleb nähtavale, kui koht ristiga ära võetakse
   if (navigator.geolocation) { ($('esiosa') || $('valik') || $('info')).insertAdjacentHTML('beforebegin', `<button type="button" class="nupp umbrus">${SIHIK}Näita minu ümbrust</button>`); document.querySelector('.umbrus').addEventListener('click', e => { e.stopPropagation(); leiaMind(); }); }
-  const uus = !meeles.v('kaart-tuttav'); if (uus) tutvustus();
-  (navigator.permissions?.query({ name: 'geolocation' }) ?? Promise.reject()).then(l => l.state, () => 'prompt').then(l => { if (l === 'granted' && !uus || l === 'prompt' && meeles.v('kaart-asukoht') === '1') leiaMind(true); });
+  if (kohaga) return; const uus = !meeles.v('kaart-tuttav'); if (uus) tutvustus();
+  (navigator.permissions?.query({ name: 'geolocation' }) ?? Promise.reject()).then(l => { if (l.state === 'granted' && !uus) leiaMind(true); }, () => {}); // brauseri luba küsime ainult nupust
 }
 /** Lühike tutvustus esimesel korral, kõigi kaartide peale üks kord. Asukohta küsib brauser alles siis, kui inimene seda siit soovib. */
 function tutvustus() {

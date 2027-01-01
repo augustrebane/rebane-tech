@@ -62,7 +62,7 @@ const aadressid = async q => liigaVara ? [] : (await inads({ address: q })).map(
 /** Koha nimi koos liigiga (jõgi, rahvuspark, matkarada): inglise lehel saab liik inglise vaste. */
 const liiginimi = s => s;
 const loeKoht = s => { try { const k = JSON.parse(window[s].getItem('koht')); return k && k.t && +k.x && +k.y ? k : null; } catch { return null; } };
-const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = !!$('r-kaardid');
+const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = document.body.classList.contains('ava');
 const jataKoht = (k, oma) => { for (const s of oma ? ['sessionStorage', 'localStorage'] : ['sessionStorage']) try { k ? window[s].setItem('koht', JSON.stringify(k)) : window[s].removeItem('koht'); } catch { /* salvestus keelatud */ } };
 
 /* Koht aadressiribal. Uus koht läheb brauseri ajalukku: telefoni tagasinupp viib eelmise koha juurde, mitte lehelt ära. Sama koha muu seis (aeg, kiht) ainult asendab aadressi. */
@@ -183,7 +183,7 @@ function otsing(inp, ul, otsi, vali, algus) {
   });
   ul.addEventListener('mousedown', e => e.preventDefault());
   ul.addEventListener('click', e => { const l = e.target.closest('[data-i]'); if (l) vota(+l.dataset.i); });
-  kast.querySelector('.tyhjaks').addEventListener('click', () => { katki(); viimane = inp.value = ''; kinni(); if (inp.dataset.koht !== 'ei') jataKoht(null, loendil); if (algus) { onKoht(); if (location.hash) ajalukku(location.pathname); algus(); } inp.focus(); });
+  kast.querySelector('.tyhjaks').addEventListener('click', () => { const pooleli = loendil && inp.value !== viimane; katki(); viimane = inp.value = ''; kinni(); /* esilehel kustutab rist ka meelde jäetud koha, aga mitte siis, kui väljal oli alles pooleli tekst */ if (inp.dataset.koht !== 'ei' && !pooleli) jataKoht(null, loendil); if (algus) { onKoht(); if (location.hash) ajalukku(location.pathname); algus(); } inp.focus(); });
   // Loend läheb kinni, kui vajutatakse mujale või liigutakse klaviatuuriga edasi
   document.addEventListener('pointerdown', e => { if (!kast.contains(e.target)) { katki(); kinni(); } });
   kast.addEventListener('focusout', e => { if (e.relatedTarget && !kast.contains(e.relatedTarget)) { katki(); kinni(); } });
