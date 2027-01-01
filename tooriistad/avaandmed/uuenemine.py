@@ -26,12 +26,12 @@ nadal     | rmk        | bussmetsa keeluaeg lokkekohad metsaoo nutimang pikkmatk
 nadal     | kodu       | kodu
 nadal     | toompea    | algatajad eelnoutee istungid kohalolek koned koosseisud kysimused lahetused
 nadal     | riik       | riigikogu saadik fraktsioonid rahvaalgatus seadused
-nadal     | tervishoid | apteegid emo
+nadal     | tervishoid | apteegid
 nadal     | liiklus    | autod
 nadal     | energia    | kaitseala
 nadal     | talu       | mesilased
 nadal     | raha       | kytus
-nadal     | turva      | kodutuli kulutuli uppumine vabatahtlikud valjakutsed vargus
+nadal     | turva      | kodutuli kulutuli uppumine vabatahtlikud valjakutsed
 nadal     | onnetus    | koolitee
 nadal     | laadimine  | laadimine
 nadal     | tulevik    | tulevik
@@ -48,7 +48,7 @@ kuu       | rahvastik  | palgakodu rahvastik
 kuu       | -          | kyber
 kvartal   | raha       | maksud
 kvartal   | -          | internet
-aasta     | tervishoid | arstid eluiga emad nakkus opid puugid ravimid soeluuring synnikaal synnitus vigastused
+aasta     | tervishoid | arstid eluiga emad emo nakkus opid puugid ravimid soeluuring synnikaal synnitus vigastused
 aasta     | toimib     | imikud vaktsiin
 aasta     | maailm     | esimene euroopahinnad euroopapalk kaubad rahulolu
 aasta     | kooliaeg   | eurovisioon keeled trenn
@@ -62,7 +62,7 @@ aasta     | energia    | ohusaaste prygi toasoe veekulu vool
 aasta     | liiklus    | onnetused
 aasta     | raha       | riigiraha
 aasta     | riik       | vallaraha
-aasta     | turva      | torm
+aasta     | turva      | torm vargus
 aasta     | -          | eestisuurus linnud matk muna nimed pettus pollud riigieksam seadusesona seened
 harva_uus | raha       | ametid
 harva_uus | tervishoid | helkur suits uni

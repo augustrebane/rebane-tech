@@ -53,7 +53,7 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading laws …</p>'; let a; try { a = await andmed('eelnoutee'); } catch (e) { return viga($('info'), e); }
   R = a.read; const mx = Math.max(...R.map(q => q[7])); R.map((q, i) => [q[7], i]).sort((a, b) => a[0] - b[0]).forEach(([, i], n) => { TUL[i] = { jrk: n }; }); PAEVAD = []; for (let d = 0; d < mx; d += d < 300 ? 10 : 50) PAEVAD.push(d); PAEVAD.push(Math.ceil(mx / 10) * 10); POOL = keskmine(R.map(q => q[7])); j = PAEVAD.findIndex(d => d >= POOL);
-  $('alapealkiri').textContent = `The XV Riigikogu has passed ${R.length} laws. Half of them took up to ${POOL} days.`;
+  $('alapealkiri').textContent = `The current Riigikogu has passed ${R.length} laws. Half of them took up to ${POOL} days.`;
   L = lava(joonista, { klops: (x, y) => { const q = TUL.map((o, i) => [Math.hypot(o.x - x, o.y - y), i]).sort((a, b) => a[0] - b[0])[0]; on = q[0] < 24 && q[1] !== on ? q[1] : null; sisu(); L.uuesti(); } });
   riba = ajariba({ min: 0, max: PAEVAD.length - 1, v: j, nimi: 'Days since introduction', tekst: v => paevi(PAEVAD[v]), silt: v => nf(PAEVAD[v]), margid: [0, 100, 200, 300, PAEVAD.at(-1)].map(d => [PAEVAD.indexOf(d), nf(d)]).filter(q => q[0] >= 0), mangi: 7, puhkab: j, muutus: v => { j = v; pealkiri(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; on = +b.dataset.i === on ? null : +b.dataset.i; sisu(); L.uuesti(); }; pealkiri(); sisu(); pysikorgus(() => PAEVAD.map(d => [tekst(d), $('alapealkiri').textContent]));

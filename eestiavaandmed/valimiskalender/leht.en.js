@@ -52,7 +52,7 @@ function joonista(t) {
 /** Lähim päev lõuendi punktile. */
 const lahim = (x, y) => { let b = 90, j = -1; for (let q = 0; q <= VIIMANE; q++) { const [a, h] = rajal(q), u = Math.abs(a - x) + Math.abs(h - y - 8) * 1.6; if (u < b) { b = u; j = q; } } return j; };
 {
-  d = Math.round(piir(0, VIIMANE, (Date.now() + 72e5 - P0) / PAEV - .5)); L = lava(joonista, { klops: (x, y) => { const j = lahim(x, y); if (j >= 0) riba.sea(j); } }); REBANE.onload = () => L.uuesti();
+  d = Math.max(0, Math.floor((Date.now() + 72e5 - P0) / PAEV)); if (d > VIIMANE) d = VALIMISPAEV; L = lava(joonista, { klops: (x, y) => { const j = lahim(x, y); if (j >= 0) riba.sea(j); } }); REBANE.onload = () => L.uuesti();
   riba = ajariba({ min: 0, max: VIIMANE, v: d, nimi: 'Day', tekst: v => kuup(v), margid: [...ESIMENE, VIIMANE].map(q => [q, kuup(q)]), mangi: 7, muutus: v => { d = v; naita(); } });
   $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (b) riba.sea(SUNDMUS[+b.dataset.i][0]); }; naita(); pysikorgus(() => Array.from({ length: VIIMANE + 1 }, (_, q) => tekstid(q)));
 }

@@ -5,7 +5,7 @@ let T, KOKKU, A0, A1, aasta, vald = '10', riba, L;
 const VALD = {
   '10': ['Pensions and benefits', 'Pensions, benefits', 'Pensions', { '10.1': 'Sickness and disability', '10.2': 'Old age', '10.3': 'Survivors’ pensions', '10.4': 'Family and children', '10.5': 'Unemployment' }],
   '07': ['Health care', 'Health', 'Health', { '07.1': 'Medicines and medical aids', '07.2': 'Care outside hospital', '07.3': 'Hospitals' }],
-  '09': ['Education', 'Education', 'Education', { '09.1': 'Kindergarten and primary school', '09.2': 'Secondary education', '09.4': 'Higher education' }],
+  '09': ['Education', 'Education', 'Education', { '09.1': 'Nursery and primary school', '09.2': 'Secondary education', '09.4': 'Higher education' }],
   '04': ['Roads and economy', 'Roads, economy', 'Roads', { '04.2': 'Farming, forests and fish', '04.3': 'Fuel and energy', '04.5': 'Transport and roads' }],
   '02': ['Defence', 'Defence', 'Defence', { '02.1': 'Military defence', '02.3': 'Military aid abroad' }],
   '01': ['Running the state', 'Government', 'State', { '01.1': 'Parliament, government and agencies', '01.3': 'General services', '01.4': 'Basic research', '01.7': 'Interest on public debt' }],

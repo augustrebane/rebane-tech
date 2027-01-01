@@ -40,19 +40,23 @@ function libista(svg, vali) {
 
 // Andmed uuenevad harul „avaandmed"; kui sealt ei saa, siis lehe enda koopia
 const VARSKE = 'https://raw.githubusercontent.com/augustrebane/rebane-tech/avaandmed/', malu = {};
+/** Oma andmefailides on ainult tavaline tekst: kui allikast tuleks kaasa lehe kood, siis see ei käivitu. */
+const TAG = /(?:<|\\u003c)(?=[a-z\/!?])/gi;
 /** `ms` on aeg vastuse alguseni: kui andmed juba tulevad, siis aeglast võrku ei katkestata. */
-const hangi = async (url, ms) => { const c = new AbortController(), t = ms && setTimeout(() => c.abort(), ms); let r; try { r = await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); } if (!r.ok) throw Error(url); return r.json(); };
-const andmed = n => malu[n] ??= (location.hostname === 'rebane.tech' ? hangi(`${VARSKE}${n}.json`, 5000) : Promise.reject()).catch(() => hangi(`../andmed/${n}.json`)).catch(e => { delete malu[n]; throw e; });
+const hangi = async (url, ms) => { const c = new AbortController(), t = ms && setTimeout(() => c.abort(), ms); let r; try { r = await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); } if (!r.ok) throw Error(url); const s = await r.text(); return JSON.parse(s, s.search(TAG) >= 0 && !/^https:/.test(url.replace(VARSKE, '')) ? (k, v) => typeof v === 'string' ? v.replace(TAG, '‹') : v : undefined); };
+const andmed = n => malu[n] ??= (location.hostname === 'rebane.tech' ? hangi(`${VARSKE}${n}.json`, 5000) : Promise.reject()).catch(() => hangi(`../andmed/${n}.json`, 2e4)).catch(e => { delete malu[n]; throw e; });
 
 // Aadressid: Maa- ja Ruumiameti In-ADS
 const IN = 'https://inaadress.maaamet.ee/inaadress/gazetteer?';
 const inads = async q => { const r = await fetch(IN + new URLSearchParams({ results: 8, ...q }), { signal: AbortSignal.timeout(8000) }), d = await r.json(); if (!r.ok && d.error !== 'EIEESTI') throw Error(d.error); return d.addresses || []; }; // EIEESTI: koht on väljaspool Eestit
-const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' ? a.omavalitsus : a.asustusyksus || a.omavalitsus) : ''), pikk: a.ipikkaadress, x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond, maja: !!a.aadresstekst, ehr: a.liikVal === 'EHITISHOONE' ? a.tunnus : '' });
+const koht = a => ({ t: (a.aadresstekst || a.ipikkaadress.split(', ')[0]) + (a.aadresstekst ? ', ' + (a.omavalitsus === 'Tallinn' ? a.omavalitsus : a.asustusyksus || a.omavalitsus) : ''), pikk: a.ipikkaadress.split(', ').filter((q, i, L) => q !== L[i - 1]).join(', '), x: +a.viitepunkt_x, y: +a.viitepunkt_y, lon: +a.viitepunkt_l, lat: +a.viitepunkt_b, asula: a.asustusyksus, kov: a.omavalitsus, mk: a.maakond, maja: !!a.aadresstekst && a.liikVal !== 'TANAV', ehr: a.liikVal === 'EHITISHOONE' ? a.tunnus : '' });
 // In-ADSi kasutustingimused (p 2.4): ise tohib otsida alates neljandast tähest ja poole sekundi pikkuse pausi järel; „Otsi“ klaviatuuril otsib kohe
 let liigaVara = false;
-const aadressid = async q => liigaVara ? [] : (await inads({ address: q })).map(koht).filter(k => k.x);
+const aadressid = async q => liigaVara ? [] : (await inads({ address: q })).map(koht).filter(k => k.x).sort((a, b) => /maa/i.test(q) ? 0 : !a.kov - !b.kov); // „Tartu“ on enne linn ja alles siis maakond
 
 /** Koht, mida praegu vaadatakse, käib sama vahekaardi piires ühelt kaardilt teisele kaasa. Oma aadress jääb brauserisse ka järgmiseks korraks: see on avaandmete lehel valitud koht või esimene otsitud aadress. */
+/** Koha nimi koos liigiga (jõgi, rahvuspark, matkarada): inglise lehel saab liik inglise vaste. */
+const liiginimi = s => s;
 const loeKoht = s => { try { const k = JSON.parse(window[s].getItem('koht')); return k && k.t && +k.x && +k.y ? k : null; } catch { return null; } };
 const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = !!$('r-kaardid');
 const jataKoht = (k, oma) => { for (const s of oma ? ['sessionStorage', 'localStorage'] : ['sessionStorage']) try { k ? window[s].setItem('koht', JSON.stringify(k)) : window[s].removeItem('koht'); } catch { /* salvestus keelatud */ } };
@@ -134,6 +138,13 @@ if ($('leheotsi')) {
   otsing(inp, $('vasted'), async q => { const R = leiaLehed(q, await lehed()).slice(0, 7); if (!R.length) R.teade = 'Sellist lehte ei ole. Proovi teist sõna.'; return R; }, x => { location.href = new URL(x.href, kodu).href; });
 }
 const viga = (el, e) => { console.error(e); document.body.classList.add('katki'); el.innerHTML = '<p>Andmete laadimine ei õnnestunud. Kontrolli ühendust.</p><button type="button" class="nupp">Proovi uuesti</button>'; el.querySelector('button').onclick = e => { e.stopPropagation(); location.reload(); }; };
+/** Ütleb ekraanilugejale, mis lehel muutus, kui fookus jääb vajutatud nupule. */
+let loeEtteKast; const loeEtte = s => { if (!loeEtteKast) { loeEtteKast = Object.assign(document.createElement('p'), { className: 'peidus' }); loeEtteKast.setAttribute('role', 'status'); document.body.append(loeEtteKast); } setTimeout(() => { loeEtteKast.textContent = s; }, 60); };
+/** Fail on käes, aga teise kujuga, kui leht ootab: ka siis ütleme, et andmeid ei saanud, mitte ei jää igavesti laadima. Võrgu ja kaardi vead siia ei kuulu. */
+{
+  const vale = (e, kus) => { if (!/\/eestiavaandmed\//.test(kus) || /maplibre/.test(kus) || /fetch|load failed|network|abort/i.test(e?.message)) return; setTimeout(() => { const i = $('info'); if (i && (i.querySelector(':scope > .ootab') || !i.textContent.trim()) && !document.body.classList.contains('katki')) viga($('info'), e); }, 1500); };
+  addEventListener('unhandledrejection', e => vale(e.reason, String(e.reason?.stack))); addEventListener('error', e => vale(e.error, String(e.filename)));
+}
 // Teine keel avaneb sama koha juures
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-keel]'); if (a) a.hash = location.hash; });
 /* Alla tõmmates värskendamine puuteekraanil, sama keerdus rebasesaba mis avalehel. Kaardil algab tõmme otsinguribalt või lehe sisust, kui see on üleval; kaarti ennast saab ikka lohistada. */

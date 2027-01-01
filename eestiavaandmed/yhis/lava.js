@@ -39,14 +39,16 @@ function suurenda(C, uuesti, kaardil) {
 }
 /** `joonista(t)` joonistab ühe kaadri; `elav`: joonis liigub ka ise. Vähendatud liikumise soovi korral joonistame ainult siis, kui midagi muutus. `suum: false`: leht kasutab lohistamist ise. `kaart`: joonis arvestab suurendust ise (joonistaPind). Annab { uuesti(), nimi(tekst) }. */
 function lava(joonista, { elav = true, klops, suum = true, kaart = typeof PIND !== 'undefined' } = {}) {
-  const C = $('lava'); c = C.getContext('2d'); let D = 1, vaja = true, valmis = false, eelmine = 0;
+  const C = $('lava'); c = C.getContext('2d'); let D = 1, vaja = true, valmis = false, eelmine = 0, puutus = performance.now(); for (const n of ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown', 'scroll']) addEventListener(n, () => { puutus = performance.now(); }, { passive: true, capture: true });
+  /** Joonis liigub ise, kuni seda on näha: kui leht on pildi peale tõmmatud või keegi pole kaks minutit midagi puudutanud, joonistame aku säästmiseks ainult kord minutis. */
+  const liigub = t => t - eelmine > (t - puutus > 12e4 || !lai.matches && leht.getBoundingClientRect().top < 90 ? 6e4 : 30);
   const suurus = () => { D = Math.min(2, devicePixelRatio || 1); W = C.clientWidth; H = C.clientHeight; C.width = Math.round(W * D); C.height = Math.round(H * D); vaja = true; };
   new ResizeObserver(suurus).observe(C); new ResizeObserver(() => { vaja = true; }).observe(leht); addEventListener('resize', suurus); suurus();
   document.fonts.load('800 20px Bricolage').catch(() => {}).then(() => { valmis = vaja = true; });
-  const kaader = t => { requestAnimationFrame(kaader); if (!valmis || document.hidden || !W || !(vaja || elav && !rahulik.matches && t - eelmine > 30)) return; vaja = false; eelmine = t; c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); if (!kaart && SUUM.z > 1) c.setTransform(D * SUUM.z, 0, 0, D * SUUM.z, D * SUUM.x, D * SUUM.y); joonista(rahulik.matches ? 0 : t); };
+  const kaader = t => { requestAnimationFrame(kaader); if (!valmis || document.hidden || !W || !(vaja || elav && !rahulik.matches && liigub(t))) return; vaja = false; eelmine = t; c.setTransform(D, 0, 0, D, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); if (!kaart && SUUM.z > 1) c.setTransform(D * SUUM.z, 0, 0, D * SUUM.z, D * SUUM.x, D * SUUM.y); joonista(rahulik.matches ? 0 : t); };
   requestAnimationFrame(kaader); if (suum) suurenda(C, () => { vaja = true; }, kaart); window.visualViewport?.addEventListener('resize', () => { C.style.touchAction = visualViewport.scale > 1.02 ? 'manipulation' : ''; }); // kui kogu leht on suurendatud, saab selle siit jälle väikseks
   if (klops) C.addEventListener('click', e => { const r = C.getBoundingClientRect(), q = kaart ? { z: 1, x: 0, y: 0 } : SUUM; klops((e.clientX - r.left - q.x) / q.z, (e.clientY - r.top - q.y) / q.z); });
-  return { uuesti: () => { vaja = true; }, nimi: t => C.setAttribute('aria-label', t), osutab: on => { C.style.cursor = on ? 'pointer' : ''; }, C };
+  return { uuesti: () => { vaja = true; puutus = performance.now(); }, nimi: t => C.setAttribute('aria-label', t), osutab: on => { C.style.cursor = on ? 'pointer' : ''; }, C };
 }
 /** Tekst tumeda äärega: jääb loetavaks iga tausta peal. */
 function silt(t, x, y, { k = 14, p = 700, j = 'center', v = '#fff', s = '#0f1440', l = 4 } = {}) { c.font = `${p} ${k}px Bricolage, system-ui, sans-serif`; c.textAlign = j; c.lineJoin = 'round'; if (l) { c.lineWidth = l; c.strokeStyle = s; c.strokeText(t, x, y); } c.fillStyle = v; c.fillText(t, x, y); c.textAlign = 'left'; }

@@ -10,7 +10,7 @@ document.head.append(Object.assign(document.createElement('script'), { src: '/ta
     for (let a; (a = css.indexOf(P, i)) >= 0;) { let j = a + P.length, d = 0, koma = 0; for (; j < css.length && (d || css[j] !== ')'); j++) { if (css[j] === '(') d++; else if (css[j] === ')') d--; else if (css[j] === ',' && !d) koma = j; } o += css.slice(i, a) + (tume ? css.slice(koma + 1, j) : css.slice(a + P.length, koma)); i = j + 1; }
     return o + css.slice(i);
   };
-  const lisa = async e => { if (omad.has(e) || e.dataset.vana) return; omad.set(e, null); const css = e.tagName === 'STYLE' ? e.textContent : await fetch(e.href).then(r => r.text()).catch(() => ''); if (!css.includes(P)) return; const st = document.createElement('style'); st.dataset.vana = '1'; st.textContent = vali(css); omad.set(e, [css, st]); e.after(st); };
+  const lisa = async e => { if (omad.has(e) || e.dataset.vana) return; omad.set(e, null); let css = e.tagName === 'STYLE' ? e.textContent : await fetch(e.href).then(r => r.text()).catch(() => ''); if (!css.includes(P)) return; if (e.href) css = css.replace(/url\(\s*(["']?)(?!data:|https?:|\/|#)([^"')]+)\1\s*\)/gi, (m, q, u) => `url("${new URL(u, e.href).href}")`); /* pildid on stiilifaili, mitte lehe kõrval */ const st = document.createElement('style'); st.dataset.vana = '1'; st.textContent = vali(css); omad.set(e, [css, st]); e.after(st); };
   const koik = () => document.querySelectorAll('style, link[rel=stylesheet]').forEach(lisa); koik(); new MutationObserver(koik).observe(document.documentElement, { childList: true, subtree: true });
   mq.addEventListener?.('change', () => { for (const x of omad.values()) if (x) x[1].textContent = vali(x[0]); });
 })();

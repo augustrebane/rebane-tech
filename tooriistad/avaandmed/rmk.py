@@ -28,7 +28,7 @@ def kysi(lae, tee):
 
 def puhas(s, piir=600):
     """RMK tekst ilma viideteta mujale, telefonide ja e-posti aadressideta."""
-    s = re.sub(r'\s*\n\s*', '\n', html.unescape(s or '').replace('\xa0', ' ')).strip()
+    s = re.sub(r'\s*\n\s*', '\n', html.unescape(html.unescape(s or '')).replace('\xa0', ' ')).strip()
     L = [r for r in s.split('\n') if r and not re.search(r'põhimõtte|vaata\s?siit|vaata lisa|vaata ka teisi|nutimängu? juhend|principles|see here|read more|find out more|see also other', r, re.I)]
     s = ' '.join(r if re.search(r'[.!?:;,]$', r) else r + '.' for r in L)
     s = ' '.join(q for q in re.split(r'(?<=[.!?])\s+(?=[A-ZÕÄÖÜŠŽ0-9„“"])', s) if not re.search(r'@|\+372|https?:|www\.|\bsiin\.|\bhere\.', q))
@@ -189,7 +189,7 @@ def rmk(VALJA, lae, kirjuta, malu=''):
         if q := lahimad(P, a, b): L['b'] = q
         read.append([nr, LIIGID.index(liik), a, b, n, KUS.get(str(nr)) or MAAKOND.get((x['regions'] or [''])[0], ''), L])
         if e := E.get(nr):
-            z = SE.get(e['id']); T = {'n': re.sub(r'\s+', ' ', re.sub(r'\s*\([^)]*\)\s*$', '', html.unescape(e['title']))).strip()}
+            z = SE.get(e['id']); T = {'n': re.sub(r'\s+', ' ', re.sub(r'\s*\([^)]*\)\s*$', '', html.unescape(html.unescape(e['title'])))).strip().replace('isitor Center', 'isitor Centre').replace('isitor center', 'isitor centre').replace('forest hut', 'forest cabin')}
             for k, v in dict(v=osa(z, 'amenities'), w=osa(z, 'water'), p=osa(z, 'parking'), L=osa(z, 'accessibility'), N=osa(z, 'smart_game')).items():
                 if q := puhas(v): T[k] = q
             en[nr] = T

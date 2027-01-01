@@ -60,10 +60,10 @@
   function naita() {
     const a = ajad(), s = nupp.querySelector('s'), t = nupp.querySelector('span'); nupp.dataset.silt ||= t.textContent;
     const uus = kui === 'pidev' || kui === 'avades' ? '<i>Data: </i>live' : kui === 'arvutus' ? `Today, ${+paevake(Date.now()).slice(8)}${EN ? '' : '.'} ${KUUD[paevake(Date.now()).slice(5, 7) - 1]}` : kuniAeg ? `<i>${kuniAeg.slice(0, 10) > paevake(Date.now()) ? 'Data until ' : 'Data: '}</i>${lyhike()}` : '';
-    if (uus && !(leht && typeof Otse === 'object' && Otse.seis(leht).liik === 'uus' && Otse.seis(leht).lyhike) && t.innerHTML !== uus) t.innerHTML = uus; if (leht) return;
+    if (uus && !(leht && typeof Otse === 'object' && Otse.seis(leht).liik === 'uus' && Otse.seis(leht).lyhike) && t.innerHTML !== uus) t.innerHTML = uus; nupp.classList.toggle('kuupaevaga', !!uus); if (leht) return;
     nupp.classList.toggle('kaib', !!a && a.p < 1); nupp.classList.toggle('uus', !!a && a.p >= 1); if (a) s.style.setProperty('--p', Math.max(.06, a.p).toFixed(3));
   }
   nupp.addEventListener('click', ava); naita(); if (leht && typeof Otse === 'object') Otse.lisa(naita);
   const lae = async () => { if (!osa || document.hidden) return; try { const r = (await hangi(`${location.hostname === 'rebane.tech' ? VARSKE : '../andmed/'}seis.json`, 8000)).read[osa]; viimane = (r?.aeg || 0) * 1000; } catch { /* aeg jääb teadmata */ } naita(); };
-  lae().then(kuni); setInterval(() => { if (!document.hidden) naita(); }, 6e4); setInterval(lae, 9e5);
+  lae().then(kuni); setInterval(() => { if (!document.hidden) naita(); }, 6e4); setInterval(() => { if (!document.hidden) lae(); }, 9e5);
 })();

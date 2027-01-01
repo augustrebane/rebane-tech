@@ -154,6 +154,7 @@ const OSA = {
     ${rida('vaba', ...vabaPea(r))}
     ${rida('turva', `${mitu(r.v.kokku, 'vargus', 'vargust')} kahe aastaga`, `${t.lause} ${r.o.length ? `Liiklusõnnetusi oli viie aastaga ${nf(r.o.length)}.` : 'Liiklusõnnetusi viie aastaga ei olnud.'}`.trim(), t.palju ? 'palju' : '')}
     ${rida('tulevik', E ? E.viga ? 'Mis siia tuleb?' : E.veel ? 'Vaatan ehitusi …' : E.pooleli.length ? `${mitu(E.pooleli.length, 'ehitus', 'ehitust')} pooleli` : 'Pooleli ehitusi ei ole' : 'Vaatan ehitusi …', E && !E.viga && !E.veel ? `Kuni 1 km kaugusel. ${loetle(E.plaanis.length && `Plaanis on veel ${mitu(E.plaanis.length, 'maja', 'maja')}`, !E.menViga && `kehtivaid planeeringuid on ${nf(E.plaanid.length)}`)}` : 'Ehitisregister ja planeeringud.')}</ul>
+    <p class="mut">Vahemaad on linnulennult. Mööda teed on kaugus pikem.</p>
     <button type="button" id="lisa" class="nupp vaikne vordle">${vordlus.some(sama(siin)) ? 'Võrdluses' : 'Lisa võrdlusse'}</button><div id="vordlus"></div><h2 class="veel">Veel selle koha kohta</h2>${lingid(['vanad', 'fotod', 'majad', 'paike', 'maasees', 'maapind', 'vaade', 'loomad', 'parand', 'oo', 'virmalised', 'saared'])}`;
   },
   maja(r) {

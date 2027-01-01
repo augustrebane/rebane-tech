@@ -6,7 +6,7 @@ const lugemisaeg = s => { const m = s / SONU_MINUTIS, h = Math.round(m / 60); re
 const JARJEST = { s: { nupp: 'Longest', pealkiri: 'Longest laws <small>Number of words</small>', arv: q => nf(q.s), vordle: (a, b) => b.s - a.s }, m: { nupp: 'Most amended', pealkiri: 'Most amended laws', arv: q => korda(q.m), vordle: (a, b) => b.m - a.m || b.s - a.s }, a: { nupp: 'Oldest', pealkiri: 'Oldest laws in force <small>Year passed</small>', arv: q => `${q.a}`, vordle: (a, b) => a.a - b.a || b.s - a.s } };
 function naita() {
   const J = JARK[jark], esi = J[0], y = Math.max(...S.map(q => q.v || 0)), V = JARJEST[jark];
-  if (on) { $('pealkiri').textContent = `${on.n}: ${nf(on.s)} words`; $('alapealkiri').textContent = `Passed in ${on.a}. ${on.m ? `Amended ${korda(on.m)}, most recently in ${on.v}` : 'Never amended'}. Reading it takes ${lugemisaeg(on.s)}.`; }
+  if (on) { $('pealkiri').textContent = `${on.n}: ${nf(on.s)} words`; $('alapealkiri').textContent = `Passed in ${on.a}. ${on.m ? `Amended ${korda(on.m)}${on.v ? `, most recently in ${on.v}` : ''}` : 'Never amended'}. Reading it takes ${lugemisaeg(on.s)}.`; }
   else if (jark === 's') { $('pealkiri').textContent = `Estonia has ${S.length} laws in force, about ${k1(KOKKU / 1e6)} million words in all`; $('alapealkiri').textContent = `Someone reading ${SONU_MINUTIS} words a minute for 8 hours a day would finish them all in ${Math.round(KOKKU / SONU_MINUTIS / 60 / 8)} working days. The data is as of ${kp(D.kuni)}.`; }
   else if (jark === 'm') { $('pealkiri').textContent = `The most amended law is the ${esi.n}: ${korda(esi.m)}`; $('alapealkiri').textContent = `${S.filter(q => q.v === y).length} of the ${S.length} laws were last amended in ${y}. ${S.filter(q => !q.m).length} laws have never been amended.`; }
   else { $('pealkiri').textContent = `The oldest laws in force date from ${esi.a}`; $('alapealkiri').textContent = `${S.filter(q => q.a < 2000).length} laws now in force were passed in the 1990s.`; }
@@ -47,7 +47,7 @@ function joonista() {
 const raamat = (x, y) => { const { O, h, x0, y0 } = riiul(); let see, d = 14; for (const [q, j, a, b] of O) { if (y < y0 + j * h || y > y0 + (j + 1) * h) continue; const k = Math.abs(piir(x0 + a, x0 + a + b, x) - x); if (k < d) { d = k; see = q; } } return see; };
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading laws …</p>'; try { D = await andmed('seadused'); } catch (e) { return viga($('info'), e); }
-  S = D.read.map(([, n, e, s, , m, a, v], i) => ({ i, n: en && e || n, s, m, a, v })); KOKKU = S.reduce((s, q) => s + q.s, 0); ENIM = Math.max(...S.map(q => q.m)); JARK = Object.fromEntries(Object.entries(JARJEST).map(([k, q]) => [k, [...S].sort(q.vordle)]));
+  S = D.read.map(([, n, e, s, , m, a, v], i) => ({ i, n: en && e || n, s, m, a, v: v > +D.kuni.slice(0, 4) ? 0 : v })); /* allikas on ka vigaseid kuupäevi */ KOKKU = S.reduce((s, q) => s + q.s, 0); ENIM = Math.max(...S.map(q => q.m)); JARK = Object.fromEntries(Object.entries(JARJEST).map(([k, q]) => [k, [...S].sort(q.vordle)]));
   L = lava(joonista, { elav: false, klops: (x, y) => { const q = raamat(x, y); if (q) vali(q); } }); L.osutab(true); kirjuta = loendiotsing('seaduseotsi', 'Find a law, for example tax', 'Find a law', leia, ({ q }) => { on = q; naita(); }, () => { on = null; naita(); });
   $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k], .tagasi'); if (!b) return; if (b.dataset.k) return vali(S[b.dataset.k]); if (b.dataset.v) jark = b.dataset.v; on = null; kirjuta(''); naita(); }; naita();
 })();

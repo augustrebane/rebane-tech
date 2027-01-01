@@ -48,7 +48,7 @@ def kirjuta(nimi, read, kuni, **muu):
         raise RuntimeError(f'{nimi}: ridu {len(read)}, enne {enne}; vana fail jääb')
     f = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
     pea = f(dict(seis=TANA.isoformat(), kuni=kuni, **muu))[:-1]
-    s = pea + ',"read":[\n' + ',\n'.join(map(f, read)) + '\n]}\n'
+    s = re.sub(r'<(?=[A-Za-z/!?])', '‹', pea + ',"read":[\n' + ',\n'.join(map(f, read)) + '\n]}\n')      # allika tekstis ei tohi olla lehe koodi
     open(tee, 'w', encoding='utf-8').write(s)
     print(f'{nimi}: {len(read)} rida, {len(s.encode()) // 1024} KB, andmed kuni {kuni}')
 
@@ -265,6 +265,14 @@ def kool():
 
 
 # ---------- riigihanked ----------
+def kontaktita(t):
+    """Hanke kirjeldus ilma inimese kontaktita: e-post, telefon ja kontaktisiku lause jäävad ainult riigihangete lehele."""
+    t = re.sub(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+', '(e-post hanke lehel)', t)
+    t = re.sub(r'(?i)[^.;]*\bkontaktisik\w*[^.;]*', ' (kontakt hanke lehel)', t)
+    t = re.sub(r'(?i)\b(?:tel|telefon\w*|mob\w*)\b\.?:?\s*\+?\d[\d\s-]{5,14}|\+372[\s-]?\d[\d\s-]{5,9}|(?<![\d.,-])5\d{2}[\s-]\d{4,5}(?![\d.,-]?\d)', '(telefon hanke lehel)', t)
+    return re.sub(r'(?:[A-ZÕÄÖÜŠŽ][\w-]+ ){1,2}[A-ZÕÄÖÜŠŽ][\w-]+,? *(?=\((?:telefon|e-post) hanke lehel\))', '', t)
+
+
 def hanked():
     silt = lambda e: e.tag.split('}')[-1]
 
@@ -303,7 +311,7 @@ def hanked():
             eur = raha is not None and raha.get('currencyID', 'EUR') == 'EUR' and raha.text
             kirjeldus = re.split(r'\s*/\s*Kõrvaldamise alused', re.sub(r'\s+', ' ', tekst(pr, 'Description')))[0]
             koht = tekst(pr, 'RealizedLocation', 'Address', 'CityName')
-            q = dict(id=viide, n=tekst(pr, 'Name'), d=re.sub(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+', '(e-post hanke lehel)', kirjeldus)[:420], o=org.get(tekst(e, 'ContractingParty', 'Party', 'PartyIdentification', 'ID'), ''), y=tekst(pr, 'ProcurementTypeCode'),
+            q = dict(id=viide, n=tekst(pr, 'Name'), d=kontaktita(kirjeldus)[:420], o=org.get(tekst(e, 'ContractingParty', 'Party', 'PartyIdentification', 'ID'), ''), y=tekst(pr, 'ProcurementTypeCode'),
                      c=[tekst(c, 'ItemClassificationCode') for c in pr if silt(c) in ('MainCommodityClassification', 'AdditionalCommodityClassification')][:6],
                      e=round(float(raha.text)) if eur else None, t=tahtaeg.strip(), g='' if re.match(r'(täpsustamata|eesti)$', koht, re.I) else koht)
             jrk, kaust = (tekst(e, 'IssueDate')[:10], int(tekst(e, 'VersionID') or 0)), tekst(e, 'ContractFolderID')

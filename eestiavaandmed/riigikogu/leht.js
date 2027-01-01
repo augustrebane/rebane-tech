@@ -33,11 +33,13 @@ function varvid(cx, y, ruum, haaled) {
   const k = MOB() ? 13 : 16, d = k * .42, vahe = k * 1.25, O = VALIK.map((_, i) => [i, `${haaled ? `${haaled[i]} ` : ''}${LYHI(i)}`]).filter(([i]) => !haaled || i > 1 && haaled[i]); c.font = `600 ${k}px Bricolage, system-ui, sans-serif`; const w = q => d * 2 + k * .45 + c.measureText(q[1]).width, pikk = L => L.reduce((s, q) => s + w(q) + vahe, -vahe), pool = O.length > 3 ? 3 : 2;
   (pikk(O) <= ruum ? [O] : [O.slice(0, pool), O.slice(pool)]).forEach((L, n) => { let x = cx - pikk(L) / 2; for (const q of L) { iste(x + d, y + n * k * 1.6, d, q[0]); silt(q[1], x + d * 2 + k * .45, y + n * k * 1.6 + k * .36, { k, v: '#dfe6f5', p: 600, j: 'left', l: 0 }); x += w(q) + vahe; } });
 }
+/** Jagamispildil (1) ja esilehe plaadil (2) on viimane hääletus, kus oli nii poolt- kui ka vastuhääli, ja juhist ei ole. */
+let pildil = 0; window.pildiks = async kast => { while (!L || !R) await new Promise(r => setTimeout(r, 50)); pildil = kast ? 2 : 1; h = R.map(q => q[3][0] > 9 && q[3][1] > 9).lastIndexOf(true); L.uuesti(); };
 function joonista(t) {
   const m = MOB(); taevas(t, ['#0b0f2d', '#1d1f52', '#3b3270']); if (!R) return; const kesk = vaade === 'k', G = kesk ? null : ryhmad(), K = istmed(), { cx, cy, S: s, P, d } = K, haaled = kesk ? KESK : R[h][3], Z = kesk ? KESK.flatMap((n, k) => Array(n).fill(k)) : G.flatMap(f => liikmed(f).map(q => haal(q, h))), y = cy + s * .055; hele(cx, cy, s * 1.05, '#8ea3e6', .16);
-  P.forEach(([x, y], i) => iste(x, y, d, Z[i])); if (!kesk) kaarenimed(G.map(f => [f.n, f.tahis]), K);
+  P.forEach(([x, y], i) => iste(x, y, d, Z[i])); if (!kesk && pildil < 2) kaarenimed(G.map(f => [f.n, f.tahis]), K);
   const k = Math.max(m ? 12 : 16, s * .062); if (kesk) { kiri(`${haali(haaled)}`, cx, cy - s * .06, s * .27, '#fff', 800); kiri('andis hääle', cx, y, k, '#c3cdea', 600); } else ['poolt', 'vastu'].forEach((n, i) => { const x = cx + s * (i ? .17 : -.17); kiri(`${haaled[i]}`, x, cy - s * .06, s * .2, HAALEVARV[i], 800); kiri(n, x, y, k, '#dfe6f5', 600); });
-  varvid(cx, y + (m ? 44 : 70), W - 24, kesk ? null : haaled); kiri(kesk ? `1 ring on 1 saadik, ${D.kuni.slice(0, 4)}. aasta keskmine` : '1 ring on 1 saadik. Vajuta ja näed nime.', cx, y + (m ? 24 : 40), m ? 12 : 16, '#c3cdea', 600);
+  if (pildil === 2) return; varvid(cx, y + (m ? 44 : 70), W - 24, kesk ? null : haaled); kiri(kesk ? `1 ring on 1 saadik, ${D.kuni.slice(0, 4)}. aasta keskmine` : pildil ? '1 ring on 1 saadik' : '1 ring on 1 saadik. Vajuta ja näed nime.', cx, y + (m ? 24 : 40), m ? 12 : 16, '#c3cdea', 600);
   SILT = null; const i = kes ? G?.flatMap(liikmed).indexOf(kes) ?? -1 : -1; if (i < 0) return; const [a, b] = P[i], z = haal(kes, h); c.strokeStyle = '#fff'; c.lineWidth = m ? 2.5 : 3.5; c.beginPath(); c.arc(a, b, d + (m ? 2.5 : 4), 0, 7); c.stroke();
   SILT = margis(a, b - d - (m ? 58 : 80), `${kes.n}, ${liikmeKohta(F.find(f => f.i === fraktsioonis(kes, h)))}`, `${VALIK[z]} ›`, { v: HAALEKIRI[z], k2: m ? 16 : 22 });
 }

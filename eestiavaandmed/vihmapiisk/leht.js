@@ -78,7 +78,7 @@ const osad = () => { const O = [[0, J.osa[0]], [2, J.osa[2] + J.osa[4]], [1, J.o
 function vastus(k, naidis) {
   const t = tee, [meri, lause] = MERED[t.meri], jogesid = t.R.filter(r => !r.jarv).length, K = t.R.filter((r, i) => r.jarv || r.km >= .3 || !i);
   $('pealkiri').textContent = naidis ? 'Eesti pikim tee merre' : k.t; $('alapealkiri').textContent = t.otse ? `Meri on kohe siin: ${kmTekst(t.km)} pärast ${lause}.` : `${kmTekst(t.km)} pärast ${lause}.`;
-  $('info').innerHTML = `<h2>${t.otse ? 'Piisa tee' : jogesid === 1 ? 'Piisa tee mööda ühte jõge' : `Piisa tee mööda ${nf(jogesid)} jõge ja oja`}</h2><ol class="teekond" style="--v:${MERED[t.meri][3]}">${K.map(r => `<li${r.jarv ? ' class="jarv"' : ''}>${esc(r.n)}${r.jarv ? '' : `<span>${kmTekst(r.km)}</span>`}</li>`).join('')}<li class="meri">${t.meri === 4 ? 'Läti jõed ja Liivi laht' : t.meri === 6 ? 'Siin meie andmed lõpevad' : meri}</li></ol>
+  $('info').innerHTML = `<h2>${t.otse ? 'Piisa tee' : jogesid === 1 ? 'Piisa tee mööda ühte jõge' : `Piisa tee mööda ${nf(jogesid)} jõge ja oja`}</h2><ol class="teekond" style="--v:${MERED[t.meri][3]}">${K.map(r => `<li${r.jarv ? ' class="jarv"' : ''}>${esc(liiginimi(r.n))}${r.jarv ? '' : `<span>${kmTekst(r.km)}</span>`}</li>`).join('')}<li class="meri">${t.meri === 4 ? 'Läti jõed ja Liivi laht' : t.meri === 6 ? 'Siin meie andmed lõpevad' : meri}</li></ol>
     <button type="button" class="nupp" data-uuesti>Lase piisk uuesti</button><h2>Proovi mujalt</h2>${nupud()}${osad()}` + (naidis ? '' : `<h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(k, ['kodu', 'maapind', 'vesi', 'suplus', 'maasees', 'matk'])}</div>`);
   document.querySelector('.sisu').scrollTop = 0;
 }
@@ -93,7 +93,7 @@ const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
   $('info').innerHTML = '<p class="ootab">Laen jõgesid …</p>'; try { J = await hangi('joed.json'); } catch (e) { return viga($('info'), e); } valmista();
   const kokku = L.map(() => -1), alla = (i, sees = new Set()) => { if (kokku[i] >= 0 || sees.has(i)) return Math.max(0, kokku[i]); sees.add(i); const l = L[i]; if (l.a < 0) return kokku[i] = l.km; const a = L[l.a]; let s = 0; for (let n = l.v + 1; n < a.P.length; n++) s += Math.hypot(a.P[n][0] - a.P[n - 1][0], a.P[n][1] - a.P[n - 1][1]); return kokku[i] = l.km + alla(l.a, sees) - a.km + s * a.f; };
   const e = L.reduce((b, l, i) => alla(i) > kokku[b] ? i : b, 0); { const T = [], R = [], v = allavoolu(e, 0, T, R); pikim = { T, R, ...v }; }
-  $('info').innerHTML = `<h2>Proovi siit</h2>${nupud()}${osad()}<p class="mut">Kaardil liigub piisk mööda Eesti pikimat teed: ${esc(L[e].n)}, ${kmTekst(pikim.km)} mereni.</p>`;
+  $('info').innerHTML = `<h2>Proovi siit</h2>${nupud()}${osad()}<p class="mut">Kaardil liigub piisk mööda Eesti pikimat teed: ${esc(liiginimi(L[e].n))}, ${kmTekst(pikim.km)} mereni.</p>`;
   const algusse = algvaade(), algusesse = () => { siin = null; tee = pikim; algusse(m); naitaTeed(false); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }, algusesse); tee = pikim;
   $('info').onclick = ev => { const d = ev.target.closest('button')?.dataset; if (!d) return; if ('uuesti' in d) { if (!lai.matches) leheKoht(1); mahutaKohad(m, tee.T, { maxZoom: 12 }); voola(); } else if ('pikim' in d) { kirjuta(''); ajalukku(location.pathname); leheKoht(1); naitaPikimat(); } else if (d.paik) { const [t, x, y] = PAIGAD[d.paik]; kirjuta(t); leheKoht(1); vali({ t, x, y }); } };

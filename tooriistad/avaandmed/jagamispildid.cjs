@@ -186,7 +186,7 @@ const L = {
   vordle: ['Vallad, maakonnad, riigid, erakonnad ja saadikud', 'Municipalities, counties, countries, parties and MPs'],
   erakonnad: ['Liikmed, hääled, kohad ja raha', 'Members, votes, seats and money'],
   erakonnaraha: ['Tulud ja kulud alates 2014. aastast', 'Income and spending since 2014'],
-  valimisosalus: ['Riigikogu valimised alates 1992. aastast', 'Riigikogu elections since 1992'],
+  valimisosalus: ['Hääletajate osa alates 1992. aastast', 'Turnout since 1992'],
   valimisohtu: ['Osalus maakondades, päev-päevalt', 'Turnout by county, day by day'],
   valimisekraan: ['Loendur, kaardid ja mälumäng telerisse', 'A countdown, maps and a quiz for your TV'],
   minuvalimised: ['Sinu poliitikud, erakonnad ja piirkonnad koos', 'Your politicians, parties and areas together'],
@@ -212,7 +212,7 @@ const V = {
   muistne: { c: EESTI, z: 6.9 }, moisad: { c: EESTI, z: 6.9 }, parand: { c: EESTI, z: 6.9 }, raudteed: { c: EESTI, z: 7 }, vabadussoda: { c: EESTI, z: 6.9 },
   vrakid: { c: [23.9, 59.1], z: 7.2 }, tuletornid: { c: [23.6, 58.85], z: 7 }, varinad: { c: [24.4, 58.8], z: 6.7 }, saared: { c: [22.8, 58.55], z: 8 }, suplus: { c: [25.2, 58.8], z: 7.1 }, vesi: { c: EESTI, z: 7.1 }, laadimine: { c: [24.64, 59.41], z: 10.2 },
   loomad: { c: [25.2, 58.9], z: 7, a: O + ', GBIF' }, linnud: { c: [25.2, 58.9], z: 7, a: O + ', GBIF' }, maasees: { c: EESTI, z: 7, a: 'Keskkonnaagentuur, ' + O }, tulevik: { c: [24.752, 59.43], z: 13, siit: 'tulevik/#Tallinn|542900|6587500', a: MRA }, matk: { c: [25.8, 59.5], z: 9.4, a: 'RMK, ' + O },
-  meri: { c: [23.4, 58.9], z: 7.4, siit: 'meri/#|||0', a: 'Mapterhorn, EMODnet, ' + O }, aike: { c: [24.87, 58.62], z: 6.95, siit: 'aike/#|||2019-06-13', a: 'Soome Ilmateenistus, ' + O }, laevad: { c: [24.6, 59.65], z: 8, a: 'Fintraffic, ' + O }, kosmos: { c: [24.6, 58.8], z: 7, a: 'NASA, ' + O }, oo: { c: [23.85, 59.1], z: 7.2, a: 'NASA, ' + O },
+  meri: { c: [23.4, 58.9], z: 7.4, siit: 'meri/#|||0', a: 'Mapterhorn, EMODnet, ' + O }, aike: { c: [24.87, 58.62], z: 6.95, siit: 'aike/#|||2019-06-13', a: 'Soome Ilmateenistus, ' + O }, laevad: { c: [24.6, 59.65], z: 8, a: 'Fintraffic, ' + O }, kosmos: { c: [24.6, 58.8], z: 7, a: 'NASA, ' + O }, oo: { c: [23.85, 59.1], z: 7.2, siit: 'oo/#Vabaduse väljak, Tallinn|542400|6588900', a: 'NASA, ' + O },
   kula: { c: [25.88, 59.585], z: 11, siit: 'kula/#Käsmu|608900|6608400' }, kodu: { c: [26.6885, 58.3642], z: 13.9, koht: 1 }, koolitee: { c: [26.6935, 58.3638], z: 14.05, koht: 1 }, majad: { c: [26.7235, 58.3798], z: 14.9, p: 48, s: 8, koht: 1, a: MRA }, fotod: { c: [26.728, 58.379], z: 14.8, siit: 'fotod/#Tartu|659300|6474000', foto: 1948, a: MRA }, vanad: { c: [26.722, 58.378], z: 15, koht: 1, a: MRA },
   paike: { c: [26.7215, 58.38095], z: 16.95, siit: 'paike/#Tartu|659184|6474417|2027-06-21|1080', a: MRA }, vaade: { c: [26.75, 57.95], z: 8.6, siit: 'vaade/#Suur Munamägi|682100|6401500', a: 'Mapterhorn, ' + O },
   maapind: { c: [22.6693, 58.3727], z: 16.9, joon: 905, eel: () => { document.head.append(Object.assign(document.createElement('style'), { textContent: ':root { --x: 905px !important }' })); }, a: MRA },
@@ -251,8 +251,8 @@ async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' võ
   if (lava) { // peidetud paneel jätab joonisele sama vaba osa, mis pildil: jagamispildil parem pool, kastis kogu pind
     // verevaru muutub iga tund: pildil on kõik tilgad ühepalju täis
     await p.route(/andmed\/veri\.json/, async r => { const v = await r.fetch(), d = await v.json(); d.read = d.read.map(q => [q[0], 4, 0]); r.fulfill({ response: v, json: d }); });
-    for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart), .hea dd { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
-    if (kitsas || ['valimisekraan', 'minuvalimised', 'seadusesona'].includes(k)) await p.evaluate(kast => window.pildiks?.(kast), kitsas); await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
+    for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart), .hea dd, .tervik { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
+    if (kitsas || ['valimisekraan', 'minuvalimised', 'seadusesona', 'riigikogu', 'kandidaadid'].includes(k)) await p.evaluate(kast => window.pildiks?.(kast), kitsas); await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
   }
   await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });
   await p.goto(u + 'eestiavaandmed/' + (siit || k + '/')); await valmis(); await p.waitForTimeout(koht || siit ? 3500 : 1800);

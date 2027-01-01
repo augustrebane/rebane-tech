@@ -34,6 +34,8 @@ var Teed = (() => {
     return b;
   }
   const lae = () => V ? Promise.resolve() : laadimas ||= fetch(new URL('teed.bin', SIIN), { signal: AbortSignal.timeout(40000) }).then(r => { if (!r.ok) throw Error('teed.bin'); return r.arrayBuffer(); }).then(ava).catch(e => { laadimas = null; throw e; });
+  /** Leht ei oota teedevõrku ära: kui külastaja valib koha enne, kui teed on käes, ütleb leht, et otsib, ja teeb siis `edasi()`. Viimane valik loeb, `null` tühistab. */
+  let ootel = null; const oota = edasi => { ootel = edasi; if (!edasi) return; $('info').innerHTML = '<p class="ootab">Finding routes …</p>'; lae().then(() => { if (ootel === edasi) { ootel = null; edasi(); } }, e => { if (ootel === edasi) viga($('info'), e); }); };
   /** Kiireim tee ühest kohast kõikjale (Dijkstra). Mitme koha loendi puhul kaugus neist lähimast; joont siis ei saa. */
   function siit(p) {
     const HL = [p].flat().map(haara).filter(Boolean), h = HL[0]; if (!h) return { kuhu: () => null, joon: () => null }; const omad = new Map(); for (const g of HL) omad.set(g.k, [...omad.get(g.k) || [], g]);
@@ -79,5 +81,5 @@ var Teed = (() => {
   /** Tee kaardile: [[x, y], …]. Kui autoteed ei ole, siis sirge joon. */
   let viimane = {}; const rada = (k, o) => { if (viimane.k !== k) viimane = { k, s: siit(k), J: new Map() }; if (!viimane.J.has(o)) viimane.J.set(o, viimane.s.joon(o) || [[k.x, k.y], [o.x, o.y]]); return viimane.J.get(o); };
   const SIIN = document.currentScript ? document.currentScript.src : location.href;
-  return { get valmis() { return !!V; }, lae, siit, jarjest, aeg, km, kuidas, rida, rada };
+  return { get valmis() { return !!V; }, lae, oota, siit, jarjest, aeg, km, kuidas, rida, rada };
 })();
