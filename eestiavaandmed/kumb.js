@@ -1,4 +1,4 @@
-// Avaandmete esileht: „Arva ära“. Kaks valda või linna kõrvuti ja üks küsimus; vastuse järel on näha mõlema arv ning tee võrdluse lehele.
+// Avaandmete esileht: „Kiire mäng“. Kaks valda või linna kõrvuti ja üks küsimus; vastuse järel on näha mõlema arv ning tee võrdluse lehele.
 // Arvud on failist rahvastik.json ja kujud failist rahvastik/piirid.json, samad mis lehel „Võrdle“. Kui oma koht on valitud, on iga teine kord üks pool kodu vald. Vastuseid me ei salvesta ega saada.
 (() => {
   const kast = $('kumb'), P = [...kast.querySelectorAll('.kumb')], jargmine = $('k-jargmine'), link = $('k-link'), kymnendik = v => Number(v).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'et-EE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), pr = v => `${kymnendik(v)}%`, eur = v => `${nf(v)} €`;

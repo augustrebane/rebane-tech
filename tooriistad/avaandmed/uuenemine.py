@@ -5,7 +5,7 @@ Sagedus ütleb, kui tihti tulevad uued arvud: meie küsime neid osa järgi iga t
   avades   leht küsib andmed allikast siis, kui see avatakse      pidev    leht küsib uuesti ka siis, kui see on lahti
   arvutus  arvutame iga päeva jaoks uuesti, andmeid ei küsita      iga_tund paev borss nadal kuu kvartal aasta      harva_uus: harvem kui kord aastas
   valimised  pärast valimisi                                      ei       ajaloo, looduse või valmis uuringu andmed, mis ei muutu
-Mängudel („Arva ära“) märki ei ole: nad kasutavad teiste lehtede andmeid."""
+Teemal „Mängud“ märki ei ole: nad kasutavad teiste lehtede andmeid."""
 import re
 
 TABEL = '''

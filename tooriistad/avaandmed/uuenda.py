@@ -728,7 +728,7 @@ def toompea():
 
 
 def mangud():
-    """Mängude andmed (teema „Arva ära“): kokku pandud teiste lehtede failidest, seepärast kõige viimasena."""
+    """Mängude andmed (teema „Mängud“): kokku pandud teiste lehtede failidest, seepärast kõige viimasena."""
     import mangud as T
     T.koik(VALJA)
 
