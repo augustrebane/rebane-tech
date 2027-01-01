@@ -97,3 +97,5 @@ tervik olunupp
 The rule is available only in Estonian.
 Bricolage, system-ui, sans-serif
 ^(jäätee|pimeda aeg)$
+out of 100
+an hour
