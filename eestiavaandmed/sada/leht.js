@@ -40,5 +40,5 @@ manglaadija(async () => {
     haara(x, y, f, M) { if (f === 2) return; const a = ala(vaba(), M.q[1]), k = piir(0, 100 / a.rida - 1, Math.floor((y - a.y) / a.h)); M.liugurile(piir(0, 100, k * a.rida + piir(0, a.rida, Math.round((x - a.x) / a.s + .25)))); },
     vota: (d, M) => { if (d.vasta !== undefined) M.vasta(Math.abs(p - oige(M.q)) <= 7, p); },
     kysi: M => ({ p: M.q[2], a: 'Tõmba näpuga üle piltide või kasuta liugurit.', html: `${mangliugur({ min: 0, max: 100, v: p, nimi: 'Mitu sajast', loe })}<div class="mangnupud"><button type="button" class="nupp" data-vasta>Vasta</button></div><p class="mut">Õige on vastus, mis eksib kuni 7 võrra.</p>` }),
-    vastus(M) { const o = oige(M.q), d = Math.abs(o - p); return { p: `Õige vastus on ${o} sajast`, a: `${d ? `Sina pakkusid ${p}, eksisid ${d} võrra.` : 'Arvasid täpselt ära!'} ${M.q[3](D.sada[M.q[0]][0])}`, leht: M.q[4] }; }, rida: (q, i, M) => [q[2], `${oige(q)} sajast. Sina pakkusid ${M.P[i]}.`, q[4]] });
+    vastus(M) { const o = oige(M.q), d = Math.abs(o - p); return { kys: M.q[2], p: `Õige vastus on ${o} sajast`, a: `${d ? `Sina pakkusid ${p}, eksisid ${d} võrra.` : 'Arvasid täpselt ära!'} ${M.q[3](D.sada[M.q[0]][0])}`, leht: M.q[4] }; }, rida: (q, i, M) => [q[2], `${oige(q)} sajast. Sina pakkusid ${M.P[i]}.`, q[4]] });
 });

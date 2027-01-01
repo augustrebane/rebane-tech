@@ -28,7 +28,7 @@ const taplirida = (T, nr, N, tekst) => { let e = $('ringid'); if (!e) { e = Obje
 const NIMETUSED = { 'Aeroobika ja rühmatreeningud': 'Aerobics and group classes', 'Akrobaatiline võimlemine': 'Acrobatic gymnastics', Harrastusvõimlemine: 'Recreational gymnastics', 'Ilu- ja rühmvõimlemine': 'Rhythmic gymnastics', Jalgpall: 'Football', Jäähoki: 'Ice hockey', Kergejõustik: 'Athletics', Korvpall: 'Basketball', 'Kulturism ja fitness': 'Bodybuilding and fitness', Orienteerumisjooks: 'Orienteering', 'Praktikal laskmine': 'Practical shooting', Sulgpall: 'Badminton', Ujumine: 'Swimming', Võistlustants: 'Dancesport', Võrkpall: 'Volleyball', Ahven: 'Perch', Angerjas: 'Eel', Emakala: 'Eelpout', Forell: 'Trout', Haug: 'Pike', Kilu: 'Sprat', Koha: 'Pikeperch', Latikas: 'Bream', Lest: 'Flounder', Lõhe: 'Salmon', 'Nurg ja särg': 'Silver bream and roach', Räim: 'Baltic herring', Siig: 'Whitefish', Säinas: 'Ide', Tint: 'Smelt', Tuulehaug: 'Garfish', Vimb: 'Vimba bream' }, nimetus = n => NIMETUSED[n] || n;
 /** Ootab andmed ära ja käivitab mängu; vea korral on nupp „Proovi uuesti“. */
 const manglaadija = f => { $('info').innerHTML = '<p class="ootab">Loading questions …</p>'; f().catch(e => viga($('info'), e)); };
-/** Mäng küsimus küsimuse haaval. `uued()`: küsimused; `kysi(M)`: { p, a, html } enne vastust; `vastus(M)`: { p, a, html, leht } pärast; `rida(q, i, M)`: [küsimus, vastus, leht] tulemuse loendis; `uus(M)`: uue küsimuse algus; `joonista(t, r, M)`; `klops(x, y, M)`, `haara(x, y, f, M)` (f: 0 algus, 1 liikus, 2 lõpp), `klahv(e, M)` lõuendil, `vota(andmed, M)` nupud paneelis, `liugur(v, M)`. */
+/** Mäng küsimus küsimuse haaval. `uued()`: küsimused; `kysi(M)`: { p, a, html } enne vastust; `vastus(M)`: { p, a, html, leht, kys } pärast (kys: küsimus vastuse kohale, kui vastusest üksi ei selgu, mida küsiti); `rida(q, i, M)`: [küsimus, vastus, leht] tulemuse loendis; `uus(M)`: uue küsimuse algus; `joonista(t, r, M)`; `klops(x, y, M)`, `haara(x, y, f, M)` (f: 0 algus, 1 liikus, 2 lõpp), `klahv(e, M)` lõuendil, `vota(andmed, M)` nupud paneelis, `liugur(v, M)`. */
 function mang(o) {
   const nimi = document.body.dataset.mang, voti = [...document.body.classList].at(-1), M = { nr: 0, olek: 'k', T: [], P: [], Q: [], get q() { return M.Q[M.nr]; }, uuesti: () => M.L?.uuesti() };
   const oigeid = () => M.T.filter(Boolean).length;
@@ -39,7 +39,7 @@ function mang(o) {
   }
   M.naita = () => {
     const l = M.olek === 'l', v = M.olek === 'v', N = M.Q.length, s = l ? tulemus() : v ? o.vastus(M) : o.kysi(M); if (!l) window.mangutulemus = '';
-    $('pealkiri').textContent = s.p; $('alapealkiri').textContent = s.a || ''; taplirida(M.T, l ? -1 : M.nr, N, l ? 'Game over' : `Question ${M.nr + 1}/${N}`);
+    $('pealkiri').textContent = s.p; $('alapealkiri').textContent = s.a || ''; taplirida(M.T, l ? -1 : M.nr, N, l ? 'Game over' : `Question ${M.nr + 1}/${N}`); M.kysis ??= Object.assign(document.createElement('p'), { id: 'kysis' }); M.kysis.textContent = v && s.kys || ''; M.kysis.hidden = !M.kysis.textContent; $('pealkiri').before(M.kysis);
     sisuks((v ? `${M.T[M.nr] ? '<p class="peidus">Right answer.</p>' : '<p class="peidus">Wrong answer.</p>'}<div class="mangnupud"><button type="button" class="nupp" data-mang="edasi">${M.nr + 1 < N ? 'Next question' : 'See the result'}</button></div>` : '') + (s.html || '') + (v && s.leht ? lisaks(s.leht) : ''));
     M.L?.nimi(`${s.p}. ${s.a || ''}`); M.uuesti();
   };
