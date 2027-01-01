@@ -1,9 +1,9 @@
 'use strict';
-/* SEO töölaud: kuus vaadet külastustest (seo-vaated.js), Google'i otsing ja lehtede kontroll. Kõik on näha siin, Google'i aknaid ei ava.
+/* SEO töölaud: kuus vaadet külastustest (seo-vaated.js), Google'i otsing (näha esimeses vaates) ja lehtede kontroll. Kõik on näha siin, Google'i aknaid ei ava.
    Arvud toob taustal tooriistad/statistika/saada.mjs andmebaasi harusse statistika {aeg, vead, kylastused, tunnid, otsing}, mida saab lugeda ainult omanik.
    Lehtede kontroll käib siinsamas brauseris: loeb iga avaliku lehe ja vaatab, kas otsimootor saab kõik vajaliku kätte. */
 const TEENUSKONTO = 'statistika@rebane-projektid.iam.gserviceaccount.com', KASK = `gcloud config set project rebane-projektid && gcloud services enable analyticsdata.googleapis.com searchconsole.googleapis.com && gcloud iam service-accounts create statistika && sleep 10 && gcloud projects add-iam-policy-binding rebane-projektid --member=serviceAccount:${TEENUSKONTO} --role=roles/firebasedatabase.admin --condition=None >/dev/null && gcloud iam service-accounts keys create voti.json --iam-account=${TEENUSKONTO} && clear && cat voti.json && rm voti.json`;
-let stat = null, statLaetud = false, kyla = null, seoRead = null, seoKaib = false, koikSonad = false, koikVead = false;
+let stat = null, statLaetud = false, kyla = null, seoRead = null, seoKaib = false, koikSonad = false, sonaLeht = null, koikVead = false;
 const liida = (R, f) => { const M = new Map(); for (const [k, n] of R || []) M.set(f(k), (M.get(f(k)) || 0) + n); return [...M].sort((a, b) => b[1] - a[1]); };
 /** Uus seis andmebaasist. kyla kuju kasutab ka nädala kokkuvõte. */
 function votaStat(v) {
@@ -33,6 +33,8 @@ async function seoKontroll() {
 
 /* ---------- Vaade ---------- */
 const kestus = s => s < 60 ? `${Math.round(s)} sekundit` : mitu(Math.round(s / 60), 'minut', 'minutit'), koma = n => String(n).replace('.', ','), arv = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+/** Arv ja õige sõnavorm, tuhanded tühikuga. */
+const arvuga = (n, y, p) => `${arv(n)} ${n === 1 ? y : p}`;
 const muutus = (a, b) => !b ? '' : a === b ? 'sama palju kui enne' : `${Math.abs(Math.round((a - b) / b * 100))}% ${a > b ? 'rohkem' : 'vähem'} kui enne`;
 /** Read riba ja arvuga. R = [[nimi, arv]]. */
 const ribad = (R, max) => R.map(([n, v]) => `<div class="rb"><p><span>${esc(n)}</span><span>${arv(v)}</span></p><u style="width:${Math.max(1, v / max * 100).toFixed(1)}%"></u></div>`).join('');
@@ -44,27 +46,46 @@ const SAMMUD = {
   voti: () => samm(1, 'Tee Google’is lugemise konto', 'Kopeeri käsk, ava Google’i käsurida, kleebi ja vajuta Enter. Lõpus ilmub võti, mis algab märgiga {. Kopeeri see tervenisti.', `<button type="button" class="nupp" data-g="kask">Kopeeri käsk</button>${viide('https://shell.cloud.google.com/?project=rebane-projektid&show=terminal', 'Ava käsurida')}`) + samm(2, 'Pane võti GitHubi', 'Nimeks kirjuta REBANE_ANALYTICS ja sisuks kleebi võti. Ära saada võtit vestlusesse.', `<button type="button" class="nupp" data-g="saladus">Kopeeri nimi</button>${viide('https://github.com/augustrebane/rebane-tech/settings/secrets/actions/new', 'Ava GitHub')}`),
   kylastused: n => samm(n, 'Luba kontol näha külastusi', 'Analyticsis: Admin, Property access management, pluss, lisa konto nimi, roll Viewer.', konto + viide('https://analytics.google.com/analytics/web/#/a/p571784902/admin/suiteusermanagement/property', 'Ava Analytics')),
 };
-/** Google'i otsing 28 päevaga: arvud, klikid päevas, võimalused ja lehed. Otsisõnad ise on esimeses vaates (seo-vaated.js). */
-function otsinguKaart() {
-  const o = stat?.otsing; if (!o) return ''; const [k, n, p] = o.nyyd, e = o.enne || [0, 0, 0], V = voimalused(), G = liida(o.lehed, lehenimi);
-  return `<section class="kaart"><div class="pr"><h2>Google’i otsing</h2><small id="klikipaev" aria-live="polite">Viimased 28 päeva</small></div><div class="kolm"><div><b>${arv(k)}</b><span>klikki</span><small>${muutus(k, e[0])}</small></div><div><b>${arv(n)}</b><span>korda näidati</span><small>${muutus(n, e[1])}</small></div><div><b>${n ? koma(p) : '–'}</b><span>keskmine koht</span><small>${e[2] && n ? `enne ${koma(e[2])}` : ''}</small></div></div>${tulbad((o.paevad || []).map(([d, x]) => [Date.parse(d + 'T12:00'), x]), 'klikipaev')}<p class="mut">Klikid päevas. Google annab need arvud kaks kuni kolm päeva hiljem.${o.kaart ? o.kaart.vigu ? ` Failis sitemap.xml on ${mitu(o.kaart.vigu, 'viga', 'viga')}.` : ' Lehtede nimekiri (sitemap.xml) on Google’il korras.' : ' Lehtede nimekirja (sitemap.xml) seisu näeb Search Console’is.'}</p></section>
-    ${V.length || G.length ? `<div class="veerud">${V.length ? `<section class="kaart"><h2>Siit saab juurde</h2><p class="mut">Neid otsitakse, aga rebane.tech ei ole veel esimeste seas.</p>${V.map(([s, , n, p]) => `<div class="r"><div><b>${esc(s)}</b><small>näidati ${mitu(n, 'kord', 'korda')}, koht ${koma(p)}</small></div></div>`).join('')}<div class="teod"><button type="button" class="nupp lai" data-g="voimalus">Kopeeri Claude’ile</button></div></section>` : ''}${G.length ? `<section class="kaart"><div class="pr"><h2>Lehed otsingus</h2><small>Klikid viimase 28 päeva jooksul</small></div>${ribad(G.slice(0, 6), Math.max(1, G[0][1]))}</section>` : ''}</div>` : ''}`;
+/** Otsisõnad, parim koht ees: [sõna, klikke, näidati, koht, koht eelmise 28 päevaga või 0]. Sama sõna sidekriipsuga ja ilma on üks rida, koht on siis kaalutud keskmine. */
+function otsisonad() {
+  const M = new Map(); for (const [s, k, n, p, e] of stat?.otsing?.sonad || []) { const v = s.toLowerCase().replace(/[-–—_.,/]+/g, ' ').replace(/\s+/g, ' ').trim() || s, x = M.get(v); if (!x) M.set(v, { s, k, n, suurim: n, P: [[p, n]], E: e ? [[e, n]] : [] }); else { if (n > x.suurim) { x.s = s; x.suurim = n; } x.k += k; x.n += n; x.P.push([p, n]); if (e) x.E.push([e, n]); } }
+  const kesk = R => { const k = R.reduce((a, [, n]) => a + (n || 1), 0); return R.length ? R.reduce((a, [p, n]) => a + p * (n || 1), 0) / k : 0; }; return [...M.values()].map(x => [x.s, x.k, x.n, kesk(x.P), kesk(x.E)]).sort((a, b) => a[3] - b[3] || b[2] - a[2]);
 }
-/** Otsisõnad, kus leht on teise poole või teise lehe peal: väike parandus toob siin kõige rohkem juurde. */
-const voimalused = () => (stat?.otsing?.sonad || []).filter(([, , n, p]) => p > 3.5 && p <= 20 && n >= 10).sort((a, b) => b[2] - a[2]).slice(0, 4);
+/** Google'i tulemuste leht: 0 = esimene (kohad 1–10), 1 = teine, 2 = kaugemal. */
+const lehel = p => { const k = Math.round(p); return k <= 10 ? 0 : k <= 20 ? 1 : 2; }, LEHEL = [['1. leht', '1–10'], ['2. leht', '11–20'], ['Kaugemal', 'üle 20']];
+/** Kus sa Google'is oled: kolm nuppu (mitu sõna on mis lehel) ja sõnad, parim koht üleval. Ilma kinnituseta teade, et konto kinnitab end ise (tooriistad/statistika/saada.mjs). */
+function sonaKaart() {
+  const o = stat?.otsing, pea = (t = '') => `<div class="vpr murra"><h3>Kus sa Google’is oled</h3>${t}</div>`;
+  if (!o) return stat?.vead?.otsing === 'oigus' ? `${pea('<span class="lukk">Ootab Google’i kinnitust</span>')}<p class="vmut">Konto kinnitab end Google’is ise, umbes tunni pärast. Siis näed siin, milliste sõnadega sind otsitakse ja kui eespool sa oled.</p>` : `${pea()}<p class="vmut">${TAKISTUS[stat?.vead?.otsing] || 'Otsisõnad tulevad järgmise uuendusega.'}</p>`;
+  const W = otsisonad(); if (!W.length) return `${pea()}<p class="vmut">Google ei ole veel ühtegi otsisõna näidanud.</p>`;
+  const A = [0, 1, 2].map(g => W.filter(w => lehel(w[3]) === g).length), g = A[sonaLeht] ? sonaLeht : null, V = g == null ? W : W.filter(w => lehel(w[3]) === g), vordlus = W.some(w => w[4]), N = koikSonad ? V.length : 7;
+  const liikus = (p, e) => { if (!vordlus) return ''; if (!e) return '<em class="muut null">uus</em>'; const d = Math.round(e) - Math.round(p); return d ? `<em class="muut${d < 0 ? ' alla' : ''}">${d > 0 ? '↑' : '↓'} ${mitu(Math.abs(d), 'koht', 'kohta')}</em>` : '<em class="muut null">sama koht</em>'; };
+  return `${pea()}<p class="vmut">Parim koht on kõige üleval. Google’i ühele lehele mahub kümme tulemust.</p><div class="tasemed" role="group" aria-label="Näita ainult ühe lehe sõnu">${LEHEL.map(([n, k], i) => `<button type="button" class="t${i}" data-g="sonaleht" data-i="${i}" aria-pressed="${g === i}" ${A[i] ? '' : 'disabled'}><b>${A[i]}<i> sõna</i></b><span>${n}</span><small><s>kohad </s>${k}</small></button>`).join('')}</div>
+    ${V.slice(0, N).map(([s, k, n, p, e]) => `<div class="sona"><span class="koht t${lehel(p)}">${Math.round(p)}.</span><div><b>${esc(s)}</b><small>näidati ${arvuga(n, 'kord', 'korda')}${k ? `, ${arvuga(k, 'klikk', 'klikki')}` : ''}</small></div>${liikus(p, e)}</div>`).join('')}${V.length > 7 ? `<div class="teod"><button type="button" class="nupp lai" data-g="sonad">${koikSonad ? 'Näita vähem' : `Näita kõiki ${V.length}`}</button></div>` : ''}
+    <p class="vmut sonamark">Koht on 28 päeva keskmine. ${vordlus ? 'Nool näitab, mitu kohta sõna eelmise 28 päevaga võrreldes ette- või tahapoole liikus.' : 'Kui Google’il on kahe kuu arvud, näed siin ka seda, kas koht paranes.'}</p>`;
+}
+/** Google'i otsing 28 päevaga: arvud ja klikid päevas. */
+function otsinguKaart() {
+  const o = stat?.otsing; if (!o) return ''; const [k, n, p] = o.nyyd, e = o.enne || [0, 0, 0];
+  return `<section class="kast goog-o"><div class="vpr"><h3>Google’i otsing</h3><small id="klikipaev" aria-live="polite">Viimased 28 päeva</small></div><div class="vkolm"><div><b>${arv(k)}</b><span>${k === 1 ? 'klikk' : 'klikki'}</span><small>${muutus(k, e[0])}</small></div><div><b>${arv(n)}</b><span>korda näidati</span><small>${muutus(n, e[1])}</small></div><div><b>${n ? koma(p) : '–'}</b><span>keskmine koht</span><small>${e[2] && n ? `enne ${koma(e[2])}` : ''}</small></div></div>${tulbad((o.paevad || []).map(([d, x]) => [Date.parse(d + 'T12:00'), x]), 'klikipaev')}<p class="vmut sonamark">Klikid päevas. Google loendab neid ise ja saadab arvud kaks kuni kolm päeva hiljem, seepärast ei klapi need täpselt ülal olevate külastustega.</p></section>`;
+}
+/** Lehed, kuhu Google'ist klikitakse, rohkem klikke ees. */
+function otsinguLehed() { const G = liida(stat?.otsing?.lehed, l => lehenimi(l).replace(/ \(EN\)$/, '')).filter(x => x[1]).slice(0, 8); return G.length ? `<section class="kast goog-l"><div class="vpr murra"><h3>Kuhu Google’ist tullakse</h3><small>klikke 28 päevaga</small></div>${ribad(G, G[0][1])}</section>` : ''; }
+/** Otsisõnad, kus leht on esikolmiku taga või teisel lehel: väike parandus toob siin kõige rohkem juurde. */
+const voimalused = () => otsisonad().filter(([, , n, p]) => Math.round(p) > 3 && lehel(p) < 2 && n >= 10).sort((a, b) => b[2] - a[2]).slice(0, 4);
 function kontrolliKaart() {
-  const H = seoRead?.halvad || [], nupp = `<button type="button" class="nupp" data-g="kontroll" ${seoKaib ? 'disabled' : ''}>${seoKaib ? 'Kontrollin …' : 'Kontrolli uuesti'}</button>`;
+  const H = seoRead?.halvad || [], KV = stat?.otsing?.kaart, nimekiri = KV?.vigu ? `<div class="r"><div><b>Lehtede nimekiri (sitemap.xml)</b><small>Google leidis sealt ${mitu(KV.vigu, 'vea', 'viga')}.</small></div>${markus('hil', 'Paranda')}</div>` : '', nupp = `<button type="button" class="nupp" data-g="kontroll" ${seoKaib ? 'disabled' : ''}>${seoKaib ? 'Kontrollin …' : 'Kontrolli uuesti'}</button>`;
   if (!seoRead) return '<section class="kaart"><h2>Lehtede kontroll</h2><p class="jutt">Loen lehti …</p></section>';
-  if (!H.length) return `<section class="kaart rida"><span class="ring roh">${ik('ok', 22)}</span><div><b>Kõik ${seoRead.n} lehte on otsingu jaoks korras</b><small>Kontrollisin pealkirju, kirjeldusi, aadresse, keeli ja jagamispilte ${vanus(seoRead.t).replace('praegu', 'just praegu')}.</small></div>${nupp}</section>`;
-  return `<section class="kaart"><div class="pr"><h2>${mitu(H.length, 'leht vajab', 'lehte vajab')} parandamist</h2><small>Viimane kontroll: ${vanus(seoRead.t)}</small></div>${H.slice(0, koikVead ? 99 : 5).map(r => `<div class="r"><div><b>${esc(lehenimi(r.a))}</b><small>${esc(r.P.join('; '))}</small></div>${markus('hil', 'Paranda')}</div>`).join('')}<div class="teod">${H.length > 5 ? `<button type="button" class="nupp" data-g="vead">${koikVead ? 'Näita vähem' : `Näita kõiki ${H.length}`}</button>` : ''}<button type="button" class="nupp" data-g="puudused">Kopeeri Claude’ile</button>${nupp}</div></section>`;
+  if (!H.length && !nimekiri) return `<section class="kaart rida"><span class="ring roh">${ik('ok', 22)}</span><div><b>Kõik ${seoRead.n} lehte on otsingu jaoks korras</b><small>Kontrollisin pealkirju, kirjeldusi, aadresse, keeli ja jagamispilte ${vanus(seoRead.t).replace('praegu', 'just praegu')}.${KV ? ' Lehtede nimekirja loeb Google vigadeta.' : ''}</small></div>${nupp}</section>`;
+  return `<section class="kaart"><div class="pr"><h2>${H.length ? `${mitu(H.length, 'leht vajab', 'lehte vajab')} parandamist` : 'Lehtede nimekiri vajab parandamist'}</h2><small>Viimane kontroll: ${vanus(seoRead.t)}</small></div>${nimekiri}${H.slice(0, koikVead ? 999 : 5).map(r => `<div class="r"><div><b>${esc(lehenimi(r.a))}</b><small>${esc(r.P.join('; '))}</small></div>${markus('hil', 'Paranda')}</div>`).join('')}<div class="teod">${H.length > 5 ? `<button type="button" class="nupp" data-g="vead">${koikVead ? 'Näita vähem' : `Näita kõiki ${H.length}`}</button>` : ''}${H.length ? '<button type="button" class="nupp" data-g="puudused">Kopeeri Claude’ile</button>' : ''}${nupp}</div></section>`;
 }
 VAATED.seo = () => ({ pealkiri: 'SEO töölaud', jutt: !statLaetud ? 'Laen arve …' : stat ? `Arvud uuenesid ${vanus(stat.aeg)}.` : 'Kuidas lehte leitakse ja mida parandada.', paiga: seoLeht });
 /** Haldus joonistab end iga minut uuesti; siin muutub ainult see osa, mille arvud muutusid, et graafikud ei hakkaks otsast peale. */
 function seoLeht(e) {
   if (!seoRead && !seoKaib) setTimeout(seoKontroll); const T = stat?.tunnid, viga = stat?.vead?.tunnid; let ala = $('seokast');
   if (!ala) { e.innerHTML = '<div id="seokast"></div><div id="seokontroll"></div>'; ala = $('seokast'); }
-  if (seoVaated.valmis(T)) { if (ala.dataset.olek !== 'vaated') { ala.innerHTML = ''; ala.dataset.olek = 'vaated'; } seoVaated.naita(ala, [stat.aeg, T.aeg, stat.vead?.otsing].join()); const L = $('seolisa'), H = otsinguKaart() + kontrolliKaart(); if (L.dataset.h !== H) { L.innerHTML = H; L.dataset.h = H; } $('seokontroll').innerHTML = ''; return; }
-  seoVaated.peata(); ala.dataset.olek = 'ootan'; ala.innerHTML = !statLaetud ? '' : !stat ? `<section class="kaart"><h2>Pane arvud siia käima</h2><p class="mut">Seda on vaja teha üks kord. Edaspidi uuenevad arvud siin ise.</p>${SAMMUD.voti()}${SAMMUD.kylastused(3)}</section>` : viga === 'oigus' ? `<section class="kaart"><h2>Pane arvud siia käima</h2>${SAMMUD.kylastused(1)}</section>` : `<section class="kaart"><h2>Graafikud on kohe valmis</h2><p class="mut">${TAKISTUS[viga] || (T ? 'Loetud on alles esimesed külastused. Graafikud ilmuvad siia, kui arve on kahe päeva jagu.' : 'Arvud tulevad järgmise uuendusega, umbes tunni pärast.')}</p>${kyla ? `<p class="jutt">Viimase 7 päevaga: ${mitu(arv(kyla.inimesi), 'külastaja', 'külastajat')} ja ${mitu(arv(kyla.vaatamisi), 'vaatamine', 'vaatamist')}.</p>` : ''}</section>`;
+  if (seoVaated.valmis(T)) { if (ala.dataset.olek !== 'vaated') { ala.innerHTML = ''; ala.dataset.olek = 'vaated'; } seoVaated.naita(ala, [stat.aeg, T.aeg, stat.vead?.otsing].join()); const L = $('seolisa'), H = kontrolliKaart(); if (L.dataset.h !== H) { L.innerHTML = H; L.dataset.h = H; } $('seokontroll').innerHTML = ''; return; }
+  seoVaated.peata(); ala.dataset.olek = 'ootan'; ala.innerHTML = !statLaetud ? '' : !stat ? `<section class="kaart"><h2>Pane arvud siia käima</h2><p class="mut">Seda on vaja teha üks kord. Edaspidi uuenevad arvud siin ise.</p>${SAMMUD.voti()}${SAMMUD.kylastused(3)}</section>` : viga === 'oigus' ? `<section class="kaart"><h2>Pane arvud siia käima</h2>${SAMMUD.kylastused(1)}</section>` : `<section class="kaart"><h2>Graafikud on kohe valmis</h2><p class="mut">${TAKISTUS[viga] || (T ? 'Loetud on alles esimesed külastused. Graafikud ilmuvad siia, kui arve on kahe päeva jagu.' : 'Arvud tulevad järgmise uuendusega, umbes tunni pärast.')}</p>${kyla ? `<p class="jutt">Viimase 7 päevaga: ${arvuga(kyla.inimesi, 'külastaja', 'külastajat')} ja ${arvuga(kyla.vaatamisi, 'vaatamine', 'vaatamist')}.</p>` : ''}</section>`;
   $('seokontroll').innerHTML = kontrolliKaart();
 }
 const paevaarv = b => { const e = $(b.dataset.paev); if (e) e.textContent = b.getAttribute('aria-label'); };
@@ -72,9 +93,9 @@ TEOD.seo = b => {
   if (b.dataset.paev) return paevaarv(b);
   switch (b.dataset.g) {
     case 'kask': return kopeeri(KASK); case 'saladus': return kopeeri('REBANE_ANALYTICS'); case 'konto': return kopeeri(TEENUSKONTO); case 'kontroll': return seoKontroll();
-    case 'sonad': koikSonad = !koikSonad; return seoVaated.sonad(); case 'vead': koikVead = !koikVead; return naita();
+    case 'sonad': koikSonad = !koikSonad; return seoVaated.sonad('[data-g=sonad]'); case 'sonaleht': sonaLeht = sonaLeht === +b.dataset.i ? null : +b.dataset.i; koikSonad = false; return seoVaated.sonad(`[data-i="${b.dataset.i}"]`); case 'vead': koikVead = !koikVead; return naita();
     case 'puudused': return kopeeri(`rebane.tech: paranda nende lehtede leitavust Google’is. Näita muudatusi enne avaldamist.\n\n${seoRead.halvad.map(r => `${r.a}: ${r.P.join('; ')}`).join('\n')}`);
-    case 'voimalus': return kopeeri(`rebane.tech: neid sõnu otsitakse Google’is, aga leht ei ole esimeste seas. Paku iga sõna kohta, millist lehte ja mida seal muuta. Näita enne avaldamist.\n\n${voimalused().map(([s, k, n, p]) => `${s}: ${k} klikki, näidati ${n} korda, koht ${koma(p)}`).join('\n')}`);
+    case 'voimalus': return kopeeri(`rebane.tech: neid sõnu otsitakse Google’is, aga leht ei ole esimeste seas. Paku iga sõna kohta, millist lehte ja mida seal muuta. Näita enne avaldamist.\n\n${voimalused().map(([s, k, n, p]) => `${s}: ${k} klikki, näidati ${n} korda, koht ${Math.round(p)}`).join('\n')}`);
   }
 };
 for (const e of ['pointerover', 'focusin']) document.addEventListener(e, x => { const b = x.target.closest?.('[data-paev]'); if (b) paevaarv(b); });
