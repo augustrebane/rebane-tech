@@ -21,5 +21,7 @@ const fotod = async F => {
     return { url: i.thumburl, suur: i.width > 960 && /\/960px-/.test(i.thumburl) ? i.thumburl.replace('/960px-', i.width > 1920 ? '/1920px-' : i.width > 1280 ? '/1280px-' : '/960px-') : i.thumburl, w: +i.thumbwidth, h: +i.thumbheight, all: `Photo: ${esc(a ? `${a}, Wikimedia Commons` : 'Wikimedia Commons')}, ${esc(l)}` };
   });
 };
-/** Väike pilt kaardi jaoks; autori ja litsentsi näeb pilti avades. */
-const pisipilt = (f, h) => { const n = encodeURIComponent(f.replace(/ /g, '_')); return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h}/${n}/${/\.tiff?$/i.test(f) ? 'lossy-page1-330px-' + n + '.jpg' : '330px-' + n}`; };
+/** Pilt otse Commonsist, tavaliselt väike; autori ja litsentsi näeb pilti avades. Laiuseks kõlbavad 330, 500, 960, 1280 ja 1920, aga mitte üle pildi enda laiuse. */
+const pisipilt = (f, h, lai = 330) => { const n = encodeURIComponent(f.replace(/ /g, '_')); return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h}/${n}/${/\.tiff?$/i.test(f) ? `lossy-page1-${lai}px-${n}.jpg` : `${lai}px-${n}`}`; };
+/** Kui Commonsi andmeteenus ei vasta, näitame pilti ikka: siis on juures faili nimi, mille järgi autori leiab. [fail, silt, räsi] → sama kuju, mis annab `fotod`. */
+const otsepilt = async ([f, , h]) => { const katse = lai => new Promise((ok, ei) => { const p = new Image(); p.onload = () => ok({ url: p.src, suur: p.src, w: p.naturalWidth, h: p.naturalHeight, all: `Photo: Wikimedia Commons, ${esc(f)}` }); p.onerror = ei; p.src = pisipilt(f, h, lai); }); return h ? katse(960).catch(() => katse(330)).catch(() => null) : null; };

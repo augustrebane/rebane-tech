@@ -30,21 +30,30 @@ function rongiks(m) {
   return { sea: (t, uus) => { if (t !== T) TOSS.length = 0; T = t; s = uus; }, joonista, /** Kas punkt ekraanil on rongi peal. */ tabab: p => !!T && PAIK.some(([x, y]) => Math.hypot(x - p.x, y - p.y) < 24), peida: () => { T = null; TOSS.length = 0; joonista(); },
     /** Annab `true`, kuni õhus on tossu. */ suits: (dt, kiirus) => { for (const q of TOSS) q.t += dt; while (TOSS[0]?.t > TOSS[0]?.elu) TOSS.shift(); pausil -= dt; if (T && kiirus && pausil < 0) { const [x, y] = T.koht(kus - 6.3 * suurus() * mpx()); TOSS.push({ x, y, t: 0, elu: 1.9 + Math.random() * .9, dx: 16 + Math.random() * 22 }); pausil = .07; } return TOSS.length > 0; } };
 }
-/** 1930. aastate Eesti kaart 1:200 000 (Maa- ja Ruumiamet) kaardikihina `vana`. Teenus annab pilte ainult L-EST97 ruutudena, seepärast pöörame iga pildi siin veebikaardi ruudu järgi paika. Lähemalt kui suum 10,5, sest teenus kaugemalt kaarti ei anna. */
-const VANAD = new Map(), VANASUUM = 11;
-function vanaPilt(x, y) {
-  const v = `${x}/${y}`; if (VANAD.has(v)) return VANAD.get(v); const W = 1024, n = 2 ** VANASUUM, nurk = (i, j) => LEST.xy(i / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * j / n))) * 180 / Math.PI);
-  const p = (async () => {
-    const N = [nurk(x, y), nurk(x + 1, y), nurk(x, y + 1), nurk(x + 1, y + 1)], X = N.map(p => p[0]), Y = N.map(p => p[1]), x0 = Math.min(...X), y1 = Math.max(...Y), mp = Math.hypot(N[1][0] - N[0][0], N[1][1] - N[0][1]) / W, w = Math.ceil((Math.max(...X) - x0) / mp), h = Math.ceil((y1 - Math.min(...Y)) / mp);
-    const kysi = () => fetch('https://kaart.maaamet.ee/wms/ajalooline?' + new URLSearchParams({ service: 'WMS', version: '1.1.1', request: 'GetMap', styles: '', srs: 'EPSG:3301', layers: 'ew_200T', bbox: [x0, y1 - h * mp, x0 + w * mp, y1].join(), width: w, height: h, format: 'image/jpeg' }), { signal: AbortSignal.timeout(25000) }).then(r => { if (!r.ok || !r.headers.get('content-type')?.startsWith('image')) throw Error('vana kaart'); return r; }), r = await kysi().catch(() => new Promise(ok => setTimeout(ok, 1500)).then(kysi));   // kaart ei küsi puuduvat ruutu ise uuesti
-    const P = N.slice(0, 3).map(([a, b]) => [(a - x0) / mp, (y1 - b) / mp]), [a, b, c, d] = [P[1][0] - P[0][0], P[1][1] - P[0][1], P[2][0] - P[0][0], P[2][1] - P[0][1]], D = a * d - b * c, k = document.createElement('canvas'), g = k.getContext('2d'); k.width = k.height = W;
-    g.setTransform(W * d / D, -W * b / D, -W * c / D, W * a / D, W * (c * P[0][1] - d * P[0][0]) / D, W * (b * P[0][0] - a * P[0][1]) / D); g.drawImage(await createImageBitmap(await r.blob()), 0, 0); return new Promise(ok => k.toBlob(b => ok(b.arrayBuffer()), 'image/jpeg', .9));
-  })(); VANAD.set(v, p); if (VANAD.size > 60) VANAD.delete(VANAD.keys().next().value); p.catch(() => VANAD.delete(v)); return p;
+/** Maa- ja Ruumiameti pilt, mille keskel on koht (x, y): `vana` on 1930. aastate kaart, muidu tänane ortofoto. Pilt katab `m` meetrit laiust ja on `w` × `h` pikslit. */
+const maapilt = (x, y, vana, m = 1200, w = 960, h = 720) => `https://kaart.maaamet.ee/wms/${vana ? 'ajalooline' : 'fotokaart'}?service=WMS&version=1.1.1&request=GetMap&styles=&srs=EPSG:3301&layers=${vana ? 'ew_200T,ew_50T' : 'EESTIFOTO'}&bbox=${[x - m / 2, y - m * h / w / 2, x + m / 2, y + m * h / w / 2].map(Math.round)}&width=${w}&height=${h}&format=image/jpeg`;
+/** 1930. aastate Eesti kaart (Maa- ja Ruumiamet) kaardikihina `vana`: kaugemalt 1:200 000, päris lähedalt 1:50 000 seal, kus seda on. Teenus annab pilte ainult L-EST97 ruutudena, seepärast pöörame iga pildi siin veebikaardi ruudu järgi paika. */
+const VANAD = new Map(), VANASUUM = [5, 13], VANAALUS = 8;
+const vanaSuum = z => Math.max(VANASUUM[0], Math.min(VANASUUM[1], Math.round(z)));
+/** Ruudu nurgad ja pilt, mis selle katab: { N, x0, y1, mp, pilt }. Meeles on teenuse enda pildid, sest pööratud pilt võtab mitu korda rohkem mälu. */
+function vanaPilt(z, x, y) {
+  const v = `${z}/${x}/${y}`; if (VANAD.has(v)) return VANAD.get(v); const W = 1024, n = 2 ** z, nurk = (i, j) => LEST.xy(i / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * j / n))) * 180 / Math.PI);
+  const N = [nurk(x, y), nurk(x + 1, y), nurk(x, y + 1), nurk(x + 1, y + 1)], X = N.map(p => p[0]), Y = N.map(p => p[1]), x0 = Math.min(...X), y1 = Math.max(...Y), mp = Math.hypot(N[1][0] - N[0][0], N[1][1] - N[0][1]) / W, w = Math.ceil((Math.max(...X) - x0) / mp), h = Math.ceil((y1 - Math.min(...Y)) / mp);
+  const kysi = () => fetch('https://kaart.maaamet.ee/wms/ajalooline?' + new URLSearchParams({ service: 'WMS', version: '1.1.1', request: 'GetMap', styles: '', srs: 'EPSG:3301', layers: z > 12 ? 'ew_200T,ew_50T' : 'ew_200T', bbox: [x0, y1 - h * mp, x0 + w * mp, y1].join(), width: w, height: h, format: 'image/jpeg' }), { signal: AbortSignal.timeout(25000) }).then(r => { if (!r.ok || !r.headers.get('content-type')?.startsWith('image')) throw Error('vana kaart'); return r.blob(); });
+  const p = kysi().catch(() => new Promise(ok => setTimeout(ok, 1500)).then(kysi)).then(pilt => ({ N, x0, y1, mp, pilt }));   // kaart ei küsi puuduvat ruutu ise uuesti
+  VANAD.set(v, p); if (VANAD.size > 90) VANAD.delete(VANAD.keys().next().value); p.catch(() => VANAD.delete(v)); return p;
 }
-/** Küsib ette ruudu, kuhu see koht jääb. */
-const vanaRuut = (lon, lat) => { const n = 2 ** VANASUUM, r = lat * Math.PI / 180; vanaPilt(Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n)).catch(() => {}); };
+/** Pöörab pildi ruudu järgi paika. Vana kaardi servast väljas on teenuse pilt puhasvalge: see läheb läbipaistvaks, et seal paistaks tänane kaart. */
+async function vanaRuuduks(z, x, y) {
+  const { N, x0, y1, mp, pilt } = await vanaPilt(z, x, y), W = 1024, P = N.slice(0, 3).map(([a, b]) => [(a - x0) / mp, (y1 - b) / mp]), [a, b, c, d] = [P[1][0] - P[0][0], P[1][1] - P[0][1], P[2][0] - P[0][0], P[2][1] - P[0][1]], D = a * d - b * c, k = document.createElement('canvas'), g = k.getContext('2d', { willReadFrequently: z < 13 }); k.width = k.height = W;
+  const b0 = await createImageBitmap(pilt); g.setTransform(W * d / D, -W * b / D, -W * c / D, W * a / D, W * (c * P[0][1] - d * P[0][0]) / D, W * (b * P[0][0] - a * P[0][1]) / D); g.drawImage(b0, 0, 0); b0.close();
+  if (z < 13) { const I = g.getImageData(0, 0, W, W), A = I.data; let n = 0; for (let i = 0; i < A.length; i += 4) if (A[i] > 251 && A[i + 1] > 251 && A[i + 2] > 251) { A[i + 3] = 0; n++; } if (n > 2000) g.putImageData(I, 0, 0); }
+  return createImageBitmap(k);
+}
+/** Küsib ette ruudu, kuhu see koht selles suumis jääb. */
+const vanaRuut = (lon, lat, z) => { const n = 2 ** z, r = lat * Math.PI / 180; vanaPilt(z, Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n)).catch(() => {}); };
+/** Kaks kihti: `vana-alus` on kogu aeg sama jäme pilt, et suumides ei paistaks vahepeal tänane kaart, `vana` selle peal läheb suumiga teravamaks. */
 function vanaKaardiks(m, enne) {
-  try { maplibregl.addProtocol('vana', async ({ url }) => { const [x, y] = url.slice(7).split('/').slice(1).map(Number); return { data: (await vanaPilt(x, y)).slice(0) }; }); } catch { /* juba olemas */ }
-  m.addSource('vana', { type: 'raster', tiles: ['vana://{z}/{x}/{y}'], tileSize: 512, minzoom: VANASUUM, maxzoom: VANASUUM, bounds: [21.7, 57.45, 28.3, 59.75] });
-  m.addLayer({ id: 'vana', type: 'raster', source: 'vana', minzoom: 10.5, layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 350 } }, enne);
+  try { maplibregl.addProtocol('vana', async ({ url }) => ({ data: await vanaRuuduks(...url.slice(7).split('/').map(Number)) })); } catch { /* juba olemas */ }
+  for (const [id, a, b] of [['vana-alus', VANAALUS, VANAALUS], ['vana', ...VANASUUM]]) { m.addSource(id, { type: 'raster', tiles: ['vana://{z}/{x}/{y}'], tileSize: 512, minzoom: a, maxzoom: b, bounds: [21.7, 57.45, 28.3, 59.75] }); m.addLayer({ id, type: 'raster', source: id, layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 300 } }, enne); }
 }
