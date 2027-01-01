@@ -33,7 +33,7 @@ function loigud(src, f) {
     while ((m = re.exec(src))) {
       if (m.index > i) osa(i, src.slice(i, m.index));
       if (m[2]?.trim()) { if (!/ld\+json/.test(m[1])) js(m[2], m.index + m[0].indexOf('>') + 1); }
-      else for (const x of m[0].match(/^<svg/) ? [...m[0].slice(0, m[0].indexOf('>')).matchAll(/ (aria-label)="([^"]*)/g)] : /^<(style|script|!)/.test(m[0]) ? [] : m[0].matchAll(/ (title|aria-label|placeholder|alt|content|label)="([^"]*)/g)) if (x[1] !== 'content' || /(description|title|image:alt)"/.test(m[0])) osa(m.index + x.index + x[1].length + 3, x[2]);
+      else for (const x of m[0].match(/^<svg/) ? [...m[0].slice(0, m[0].indexOf('>')).matchAll(/ (aria-label)="([^"]*)/g)] : /^<(style|script|!)/.test(m[0]) ? [] : m[0].matchAll(/ (title|aria-label|placeholder|alt|content|label|data-mang)="([^"]*)/g)) if (x[1] !== 'content' || /(description|title|image:alt)"/.test(m[0])) osa(m.index + x.index + x[1].length + 3, x[2]);
       i = m.index + m[0].length;
     }
   }
@@ -63,7 +63,7 @@ function lingid(s, nimi) {
   if (nimi === 'index.html') s = s.replace(/href="eestiavaandmed\/(kodu\/)?"/g, 'href="eestiavaandmed/$1en.html"');
   else s = s.replace(new RegExp(`(["'\`])((?:\\.\\./)?(?:${S})/)(?=["'\`#])`, 'g'), '$1$2en.html').replace(/href="\.\.\/(#\w+)?"/g, 'href="../en.html$1"').replace(/href="\/"/g, 'href="/en.html"').replace(/href="\/eestiavaandmed\/"/g, 'href="/eestiavaandmed/en.html"');
   s = s.replaceAll('../${s}/#', '../${s}/en.html#').replaceAll('data-keel href="en.html" hreflang="en" lang="en" title="In English">EN<', 'data-keel href="./" hreflang="et" lang="et" title="Eesti keeles">ET<');
-  return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|viki|inimesed|vallad|soiduplaan|tervis|alustus|leht|kihid|taevas|hind|tana|otsing|latid|riigid|valimine|rmk|rada|teed|selgus|ringi|pilt|uueneb|otse|otsekast|kumb|lemmikerakond|minu|lemmik)\.js/g, '$1$2.en.js');
+  return s.replace(/(src="(?:\.\.\/)?(?:(?:yhis|oo)\/)?)(alus|kaart|jaga|ehitus|kohad|vaataja|viki|inimesed|vallad|soiduplaan|tervis|alustus|leht|kihid|taevas|hind|tana|otsing|latid|riigid|valimine|rmk|rada|teed|selgus|ringi|mang|mets|pilt|uueneb|otse|otsekast|kumb|lemmikerakond|minu|lemmik)\.js/g, '$1$2.en.js');
 }
 const LINK = /(<link rel="alternate" hreflang="[^>]*>)+\n?/g;
 /** Otsimootorile: mis leht see on ja mille all ta on. Võtab kõik lehe enda pealkirjast ja kirjeldusest. */
@@ -89,7 +89,7 @@ function leht(fail) {
 }
 const js = f => fs.writeFileSync(f.replace(/\.js$/, '.en.js'), '// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.\n' + tolgi(f));
 leht(path.join(juur, 'index.html')); leht(path.join(AVA, 'index.html')); js(path.join(AVA, 'tana.js')); js(path.join(AVA, 'otsekast.js')); js(path.join(AVA, 'alustus.js')); js(path.join(AVA, 'kumb.js'));
-for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja', 'viki', 'inimesed', 'vallad', 'soiduplaan', 'tervis', 'riigid', 'valimine', 'otse', 'lemmik', 'lemmikerakond', 'minu', 'uueneb', 'rmk', 'rada', 'teed', 'selgus', 'ringi']) if (fs.existsSync(path.join(AVA, 'yhis', f + '.js'))) js(path.join(AVA, 'yhis', f + '.js'));
+for (const f of ['alus', 'kaart', 'jaga', 'ehitus', 'kohad', 'vaataja', 'viki', 'inimesed', 'vallad', 'soiduplaan', 'tervis', 'riigid', 'valimine', 'otse', 'lemmik', 'lemmikerakond', 'minu', 'uueneb', 'rmk', 'rada', 'teed', 'selgus', 'ringi', 'mang', 'mets']) if (fs.existsSync(path.join(AVA, 'yhis', f + '.js'))) js(path.join(AVA, 'yhis', f + '.js'));
 for (const d of LEHED) { leht(path.join(AVA, d, 'index.html')); for (const f of ['leht', 'kihid', 'taevas', 'hind', 'otsing', 'latid', 'pilt']) if (fs.existsSync(path.join(AVA, d, f + '.js'))) js(path.join(AVA, d, f + '.js')); }
 if (process.env.PUUDU) fs.writeFileSync(process.env.PUUDU, JSON.stringify([...new Set(puudu)]));
 const vaba = [...SONAD.keys()].filter(k => !kasutatud.has(k)); if (process.argv.includes('-v')) console.log('KASUTAMATA\n' + vaba.join('\n'));

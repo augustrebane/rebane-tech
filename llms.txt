@@ -213,6 +213,26 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kui pika raja jõuad enne pimedat läbi?](https://rebane.tech/eestiavaandmed/pimedat/): Vali kellaaeg ja kõndimise kiirus. Näed, mitu kilomeetrit jõuad enne loojangut ja millised lähedased rajad jõuad enne pimedat läbi käia.
 - [Ratastooliga metsa: kuhu pääseb](https://rebane.tech/eestiavaandmed/ratastool/): Rajad, lõkkekohad ja külastuskeskused, mille RMK on märkinud ratastooliga ligipääsetavaks, koos kirjeldusega.
 - [Nutimäng: metsarajad, kus saab telefoniga mängida](https://rebane.tech/eestiavaandmed/nutimang/): RMK nutimängud matka- ja õpperadadel. Leia lähim mäng ja vaata, kui pikk rada on ja kust saad mängu koodi.
+- [Kui kõrge on vaatetorn?](https://rebane.tech/eestiavaandmed/vaatetornid/): Vaata 36 RMK vaatetorni kõrvuti, madalast 4 meetri kõrgusest platvormist kuni 30 meetri kõrguse tornini.
+- [Kust saab metsas vett?](https://rebane.tech/eestiavaandmed/metsavesi/): Vaata kaardilt, millises RMK puhkekohas on kraan või kaev, kus saab vett järvest ja kuhu tuleb vesi kaasa võtta.
+- [Mida matkaraja ääres näeb?](https://rebane.tech/eestiavaandmed/rajaaares/): Vali, kas tahad näha juga, koobast, rändrahnu või kopratammi, ja vaata, millise raja ääres see on.
+- [Kui pikk on laudtee rabas?](https://rebane.tech/eestiavaandmed/laudtee/): Kõnni mööda laudteed edasi. Iga silt näitab, kus üks Eesti laudtee lõpeb. Kõige pikem on viis kilomeetrit.
+- [Milline matkarada on mägine?](https://rebane.tech/eestiavaandmed/magirada/): Vali rada ja vaata, kuidas maapind raja algusest lõpuni tõuseb ja langeb ning mitu meetrit tuleb kokku tõusta.
+- [Kui palju tähti telgist näeb?](https://rebane.tech/eestiavaandmed/telgitahed/): Vali RMK telkimiskoht ja vaata, mitu tähte seal selgel ööl paistab. Linna kohal näeb neid kümme korda vähem.
+- [Kus on kõige üksildasem lõke?](https://rebane.tech/eestiavaandmed/yksilone/): Vali RMK lõkkekoht ja vaata, kui kaugel ja mis suunas on lähim maja, bussipeatus ja järgmine lõke.
+- [Kui erinevad on rahvuspargid?](https://rebane.tech/eestiavaandmed/rahvuspargid/): Kuus Eesti rahvusparki kõrvuti ja ühes mõõtkavas: kui suured nad on, mitu rada ja lõkkekohta seal on ja kui vanad nad on.
+- [Kuhu täna metsa minna?](https://rebane.tech/eestiavaandmed/kuhutana/): Vali, kui palju aega sul on ja mis maakonnas oled. Leiame sulle matkaraja, mille jõuad selle ajaga läbi käia.
+- [Kuhu minna telkima suure seltskonnaga?](https://rebane.tech/eestiavaandmed/mitutelki/): Vali, mitu telki teil on, ja vaata, millisesse RMK telkimiskohta te kõik korraga mahute.
+- [Mis vald on täna peidus?](https://rebane.tech/eestiavaandmed/paevavald/): Iga päev on peidus üks Eesti vald või linn. Sul on kuus pakkumist ja iga kord näed, kui kaugel ja mis suunas otsitav on.
+- [Kui hästi tunned Eesti kaarti?](https://rebane.tech/eestiavaandmed/kaardile/): Leia tühjalt Eesti kaardilt linnad, saared ja väiksemad kohad. Näitame, mitu kilomeetrit läks mööda.
+- [Mis on Eesti kohta tõsi ja mis vale?](https://rebane.tech/eestiavaandmed/tosi/): Kaheksa lauset Eesti inimeste, järvede, filmide ja hindade kohta. Lohista kaart paremale, kui see on tõsi, ja vasakule, kui ei ole.
+- [Kuidas on Eesti muutunud? Joonista!](https://rebane.tech/eestiavaandmed/joonistaise/): Joone algus on ette antud, ülejäänu tõmba näpuga ise. Siis näitame, kuidas koolide, laste, turistide või palgaga päriselt läks.
+- [Mitu inimest sajast? Arva ära!](https://rebane.tech/eestiavaandmed/sada/): Kui Eestis elaks sada inimest, siis mitu neist kannaks helkurit või elaks üksi? Värvi näpuga nii palju, kui arvad.
+- [Kas mäletad vanu poehindu?](https://rebane.tech/eestiavaandmed/mismaksis/): Letil on piim, leib või kana ja silt aastaga. Sea liuguriga hind, mis sinu arvates siis poes oli.
+- [Mis kuus see juhtub?](https://rebane.tech/eestiavaandmed/miskuus/): Millal sünnib kõige rohkem lapsi, millal on kulutulekahjud ja millal tuuakse Eestisse arbuuse? Vali aastaringilt õige kuu.
+- [Mis aasta see oli?](https://rebane.tech/eestiavaandmed/misaasta/): Viis vihjet ühe aasta kohta: sünnid, pulmad, Eurovisiooni punktid, palk ja film. Ava neid nii vähe kui saad ja arva aasta ära.
+- [Kas tunned koha õhust ära?](https://rebane.tech/eestiavaandmed/piltohust/): Alguses näed aerofotost ainult väikest tükki. Arva, mis koht see on, või tõuse kõrgemale ja vaata rohkem.
+- [Mida on rohkem ja mida vähem?](https://rebane.tech/eestiavaandmed/jarjekord/): Linnad, saared, filmid, järved ja trennid: pane neli asja järjekorda ja vaata, kas need läksid õigesti.
 
 ## Muu
 

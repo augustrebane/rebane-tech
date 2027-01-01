@@ -176,6 +176,26 @@ const L = {
   kyber: ['Juhtumid, mis midagi häirisid', 'Incidents that disrupted something'],
   eresidendid: ['Päritoluriigid maailmakaardil', 'Home countries on the world map'],
   internet: ['Mõõdetud kiirus kaardil', 'Measured speeds on the map'],
+  paevavald: ['Iga päev üks Eesti vald, kuus pakkumist', 'One Estonian municipality a day, six guesses'],
+  kaardile: ['Linnad, saared ja väiksemad kohad', 'Towns, islands and smaller places'],
+  tosi: ['Kaheksa lauset Eesti kohta', 'Eight statements about Estonia'],
+  joonistaise: ['Arva, kuidas joon edasi läks', 'Guess how the line went on'],
+  sada: ['Helkurid, usk, suitsetamine ja netiostud', 'Reflectors, religion, smoking and online shopping'],
+  mismaksis: ['Leiva, piima ja või hind varem', 'Past prices of bread, milk and butter'],
+  miskuus: ['Millal on torme, pulmi ja seeni kõige rohkem?', 'When are storms, weddings and mushrooms at their peak?'],
+  misaasta: ['Viis vihjet ühe aasta kohta', 'Five clues about one year'],
+  piltohust: ['Linnused, sadamad, karjäärid ja rannad', 'Castles, harbours, quarries and beaches'],
+  jarjekord: ['Linnad, järved, hinnad ja filmid', 'Towns, lakes, prices and films'],
+  vaatetornid: ['36 torni kõrvuti', '36 towers side by side'],
+  metsavesi: ['Kraanid, kaevud, allikad ja järved', 'Taps, wells, springs and lakes'],
+  rajaaares: ['Kosed, koopad, kivid ja linnused', 'Waterfalls, caves, boulders and hillforts'],
+  laudtee: ['Rabade laudteede pikkus', 'Boardwalk lengths in the bogs'],
+  magirada: ['Kui palju rada tõuseb ja langeb', 'How much a trail climbs and falls'],
+  telgitahed: ['Kus on kõige pimedam telkimiskoht?', 'Where is the darkest campsite?'],
+  yksilone: ['Kui kaugel on lähim maja?', 'How far is the nearest house?'],
+  rahvuspargid: ['Kuus parki samas mõõtkavas', 'Six parks at the same scale'],
+  kuhutana: ['Juhuslik matkarada sinu maakonnas', 'A random trail in your county'],
+  mitutelki: ['Mitu telki mahub telkimiskohta?', 'How many tents fit at a campsite?'],
   saadik: ['Selle aasta hääled lõpphääletustel', 'This year’s final votes, MP by MP'],
   fraktsioonid: ['Riigikogu lõpphääletused', 'Final votes in the Riigikogu'],
   xtee: ['X-tee päringud alates 2003. aastast', 'X-tee queries since 2003'],
@@ -240,6 +260,10 @@ const V = {
   saadik: { lava: 1 }, fraktsioonid: { lava: 660 }, xtee: { lava: 1 }, seadusesona: { lava: 1 }, vabadpaevad: { lava: 1 }, kellemaa: { c: [25.3, 58.95], z: 6.9, a: 'Maa- ja Ruumiamet, ' + O }, lahetused: { lava: 1 }, kohalolek: { lava: 660 }, istungid: { lava: 1 }, koned: { lava: 1 },
   eelnoutee: { lava: 1 }, algatajad: { lava: 1 }, kysimused: { lava: 1 }, koosseisud: { lava: 1 },
   suletud: { c: [25.6, 58.95], z: 7.1, a: 'RMK, ' + O }, keeluaeg: { c: [25.3, 58.95], z: 7.2, a: 'RMK, ' + O }, metsaoo: { c: [25.4, 58.9], z: 7.1, a: 'RMK, ' + O }, lokkekohad: { c: [24.152, 59.0965], z: 13.6, siit: 'lokkekohad/#508706.6550830', a: 'RMK, ' + O }, pikkmatk: { c: [25.2, 58.75], z: 6.9, a: 'RMK, ' + O }, nutimang: { c: [26.0895, 59.5699], z: 13.7, siit: 'nutimang/#618683.6604981', a: 'RMK, ' + O }, ratastool: { c: [25.6440, 59.4727], z: 13.1, siit: 'ratastool/#592912.6593017', a: 'RMK, ' + O }, bussmetsa: { c: [27.0250, 58.1282], z: 12.5, siit: 'bussmetsa/#677752.6448261', a: 'RMK, peatus.ee, ' + O }, pimedat: { lava: 1 },
+  // Mängudes on küsimus juhuslik: `seeme` hoiab selle igal korral samana ja `tee` teeb enne pilti mõne käigu
+  paevavald: { lava: 1, seeme: 5, tee: "pakutud = ['Hiiumaa vald', 'Rapla vald', 'Mulgi vald'].map(n => VALD.findIndex(v => v.n === n)); peidus = VALD.findIndex(v => v.n === 'Kastre vald'); naita()" }, kaardile: { lava: 1, seeme: 5, tee: "{ const r = vaba(); document.getElementById('lava').dispatchEvent(new MouseEvent('click', { clientX: r.x + r.w * .62, clientY: r.y + r.h * .55, bubbles: true })); }" },
+  tosi: { lava: 1, seeme: 5 }, joonistaise: { lava: 1, seeme: 5, tee: "for (let i = 18; i < 47; i++) J[i] = 25100 - 6900 * Math.sin((i - 17) / 19) - 700 * Math.sin(i / 2); dispatchEvent(new Event('resize'))" }, sada: { lava: 1, seeme: 5 }, mismaksis: { lava: 1, seeme: 5 }, miskuus: { lava: 1, seeme: 5 }, misaasta: { lava: 1, seeme: 5, tee: "for (let i = 0; i < 3; i++) document.querySelector('[data-vihje]').click()" }, piltohust: { lava: 1, seeme: 5 }, jarjekord: { lava: 1, seeme: 5, tee: "for (const i of [1, 3]) document.querySelector(`[data-asi='${i}']`).click()" },
+  vaatetornid: { lava: 1 }, metsavesi: { lava: 1 }, rajaaares: { lava: 1 }, laudtee: { lava: 1 }, magirada: { lava: 1 }, telgitahed: { lava: 1 }, yksilone: { lava: 1 }, rahvuspargid: { lava: 1 }, kuhutana: { lava: 1, seeme: 5 }, mitutelki: { lava: 1 },
   valimiskalender: { lava: 1 }, haaletuskoht: { lava: 1 }, kandidaadid: { lava: 1 }, kohajagamine: { lava: 1 }, kohahind: { lava: 1 }, haaletusaeg: { lava: 1 }, valismaal: { lava: 1 }, vordle: { lava: 1 }, erakonnad: { lava: 1 }, erakonnaraha: { lava: 1 }, valimisosalus: { lava: 1 }, valimisohtu: { lava: 1 }, valimisekraan: { lava: 1 }, minuvalimised: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
@@ -250,20 +274,21 @@ const J = {
 const LAIUS = { px: 1200, py: 630, ruum: { left: 0, top: 0, right: 0, bottom: 330 } }, LAI = { kodu: { c: [26.727, 58.3778], z: 14.9, koht: [659300, 6474000] }, tulevik: { c: [24.752, 59.4245], z: 12.9 }, muistne: { c: [25.3, 59], z: 6.9 }, laadimine: { c: [24.74, 59.42], z: 10.3 }, meri: { c: [23.1, 58.75], z: 7.4 }, kosmos: { c: [24.9, 58.9], z: 6.9 } };
 const LJ = { virmalised: [1900, -420, 0], synnipaev: [1080, -220, 0], vanapilt: [1700, -250, 0], elekter: [1200, 0, -40] }; // virmaliste kasti rebase paneb peale stiil.css, nii istub ta alati teksti kohal ja jalad ei kao värvi alla
 // Esilehe kitsas kast: sama kaart püsti, tähtis koht ülal ja tekst all. Siin on ainult see, mis erineb jagamispildist
-const KITSAS = { px: 640, py: 680, all: 250, lava: 330 }, K = { maapind: { z: 16.4, joon: 320, eel: () => { document.head.append(Object.assign(document.createElement('style'), { textContent: ':root { --x: 320px !important }' })); } }, koolitee: { z: 13.9 }, majad: { z: 14.7 }, oo: { c: [24.6, 59.2], z: 7.2 }, laevad: { c: [24.75, 59.72], z: 7.8 }, vrakid: { c: [24.3, 59.35], z: 7 }, tuletornid: { c: [23.4, 58.75], z: 6.8 }, varinad: { c: [24.2, 58.95], z: 6.7 }, matk: { z: 9.1 }, saared: { z: 7.7 }, vaade: { c: [26.95, 57.85] }, emo: { siit: '', c: [25.1, 58.85], z: 6.8 }, synnitus: { c: [25.1, 58.85], z: 6.8 } };
+const KITSAS = { px: 640, py: 680, all: 250, lava: 330 }, K = { maapind: { z: 16.4, joon: 320, eel: () => { document.head.append(Object.assign(document.createElement('style'), { textContent: ':root { --x: 320px !important }' })); } }, koolitee: { z: 13.9 }, majad: { z: 14.7 }, oo: { c: [24.6, 59.2], z: 7.2 }, laevad: { c: [24.75, 59.72], z: 7.8 }, vrakid: { c: [24.3, 59.35], z: 7 }, tuletornid: { c: [23.4, 58.75], z: 6.8 }, varinad: { c: [24.2, 58.95], z: 6.7 }, matk: { z: 9.1 }, saared: { z: 7.7 }, vaade: { c: [26.95, 57.85] }, vaatetornid: { tee: 'i = 23; naita()' }, emo: { siit: '', c: [25.1, 58.85], z: 6.8 }, synnitus: { c: [25.1, 58.85], z: 6.8 } };
 const lai = new Set('kodu vanad vanapilt muistne kohanimed parand virmalised kosmos meri rahvastik'.split(' ')), pealkirjad = f => Object.fromEntries([...loe(f).matchAll(/<a href="(\w+)\/(?:en\.html)?"(?:(?!<\/a>)[\s\S])*?<h3>(.*?)<\/h3>/g)].map(m => [m[1], m[2]]));
 const KEELED = [['jagamine.jpg', pealkirjad(A + 'index.html')], ['jagamine.en.jpg', pealkirjad(A + 'en.html')]];
 
 /** Pildistab lehe päris kaardi ja sama vaate paljast aluskaardist, kus ei ole nimesid ega lehe enda kihte. */
 async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' või 'kitsas' esilehe kast
-  const kitsas = kast === 'kitsas', { c, z, p: kalle = 0, s: poore = 0, koht, siit, eel, foto, svg, lava } = kitsas ? { ...V[k], z: V[k].z - .25, ...K[k] } : kast ? { ...V[k], ...LAI[k] } : V[k], ruum = kitsas ? { left: 0, top: 0, right: 0, bottom: KITSAS.all } : kast ? LAIUS.ruum : { left: 500, top: 0, right: 0, bottom: 0 }, x = await b.newContext({ viewport: kitsas ? { width: KITSAS.px, height: lava ? KITSAS.lava : KITSAS.py } : { width: 1200, height: 630 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce' }), p = await x.newPage(), valmis = () => p.waitForFunction(() => window.KK?.loaded(), null, { timeout: 30000 }), klops = n => p.screenshot({ path: `${KAUST}/${n}${kast ? '-' + kast : ''}.png` });
+  const kitsas = kast === 'kitsas', { c, z, p: kalle = 0, s: poore = 0, koht, siit, eel, foto, svg, lava, seeme, tee } = kitsas ? { ...V[k], z: V[k].z - .25, ...K[k] } : kast ? { ...V[k], ...LAI[k] } : V[k], ruum = kitsas ? { left: 0, top: 0, right: 0, bottom: KITSAS.all } : kast ? LAIUS.ruum : { left: 500, top: 0, right: 0, bottom: 0 }, x = await b.newContext({ viewport: kitsas ? { width: KITSAS.px, height: lava ? KITSAS.lava : KITSAS.py } : { width: 1200, height: 630 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce' }), p = await x.newPage(), valmis = () => p.waitForFunction(() => window.KK?.loaded(), null, { timeout: 30000 }), klops = n => p.screenshot({ path: `${KAUST}/${n}${kast ? '-' + kast : ''}.png` });
   if (svg) { await p.setContent('<style>body{margin:0}svg{display:block}</style>' + svg(kast)); await klops(k); return x.close(); }
   await x.addInitScript(koht => { localStorage.setItem('kaart-tuttav', '1'); localStorage.setItem('moot', '0'); if (koht) localStorage.setItem('koht', JSON.stringify({ x: koht[0] || 657296, y: koht[1] || 6472486, t: 'Nooruse tn 9, Tartu linn', nimi: 'Nooruse tn 9, Tartu linn', kov: 'Tartu linn', mk: 'Tartu maakond' })); }, koht || false);
+  if (seeme) await x.addInitScript(a => { let s = a; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; }, seeme);
   if (lava) { // peidetud paneel jätab joonisele sama vaba osa, mis pildil: jagamispildil parem pool, kastis kogu pind
     // verevaru muutub iga tund: pildil on kõik tilgad ühepalju täis
     await p.route(/andmed\/veri\.json/, async r => { const v = await r.fetch(), d = await v.json(); d.read = d.read.map(q => [q[0], 4, 0]); r.fulfill({ response: v, json: d }); });
     for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart), .hea dd, .tervik { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
-    if (kitsas || ['valimisekraan', 'minuvalimised', 'seadusesona', 'riigikogu', 'kandidaadid'].includes(k)) await p.evaluate(kast => window.pildiks?.(kast), kitsas); await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
+    if (kitsas || ['valimisekraan', 'minuvalimised', 'seadusesona', 'riigikogu', 'kandidaadid', 'kuhutana'].includes(k)) await p.evaluate(kast => window.pildiks?.(kast), kitsas); if (tee) { await p.waitForTimeout(900); await p.evaluate(tee); } await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
   }
   await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });
   await p.goto(u + 'eestiavaandmed/' + (siit || k + '/')); await valmis(); await p.waitForTimeout(koht || siit ? 3500 : 1800);

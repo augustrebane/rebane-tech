@@ -1,7 +1,7 @@
 // Avaandmete esilehe alustus: kaks küsimust (kodukoht ja huvid). Valitud teemad tulevad märkide hulgas ette ning „Avasta“ ja rebase küsimused on nende lehtedest.
 // Valik on ainult selles brauseris: localStorage „huvid“ on teemade tunnuste massiiv. Tühi massiiv tähendab, et inimene jättis valimata või pani kasti kinni. Statistikasse ega mujale see ei lähe.
 const Alustus = (() => {
-  const VOTI = 'huvid', nav = $('teemad'), MARGID = [...nav.children].filter(a => a.hash && a.hash !== '#lemmikud' && a.hash !== '#koik' && document.querySelector(`.teema${a.hash}`)), LOPP = [...nav.children].filter(a => !MARGID.includes(a)), tunnus = a => a.hash.slice(1);
+  const VOTI = 'huvid', nav = $('teemad'), MARGID = [...nav.children].filter(a => a.hash && !a.matches('.abi') && document.querySelector(`.teema${a.hash}`)), LOPP = [...nav.children].filter(a => !MARGID.includes(a)), tunnus = a => a.hash.slice(1);
   const sile = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let H = null, dialoog = null;
   const loe = () => { try { const h = JSON.parse(localStorage.getItem(VOTI)); H = Array.isArray(h) ? MARGID.map(tunnus).filter(k => h.includes(k)) : null; } catch { /* salvestus keelatud: valik kehtib, kuni leht on lahti */ } return H || []; };
