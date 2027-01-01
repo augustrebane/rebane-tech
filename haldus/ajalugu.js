@@ -42,7 +42,7 @@ function mulliSisu(i, B, R, r) {
   return `${pea}<ul>${L.slice(0, 5).map(x => rida(...x)).join('')}</ul>${L.length > 5 ? `<p>ja veel ${L.length - 5}</p>` : ''}`;
 }
 function ajalooKaart() {
-  const pea = `<div class="pr"><h2>Vigade ajalugu</h2><small>kontroll iga tund</small></div>`, T = avalik.ajalugu; if (!T?.read) return `<section class="kaart ajalugu">${pea}<p class="jutt">${!avalik.aeg ? 'Laen …' : 'Ajalugu tuleb pärast järgmist andmete uuendust.'}</p></section>`;
+  const pea = `<div class="pr"><h2>Vigade ajalugu</h2><small>Kontrollime iga tund</small></div>`, T = avalik.ajalugu; if (!T?.read) return `<section class="kaart ajalugu">${pea}<p class="jutt">${!avalik.aeg ? 'Laen …' : 'Ajalugu tuleb pärast järgmist andmete uuendust.'}</p></section>`;
   const B = ajatulbad(), K = ajalooRead(B), R = K.filter(r => !r.tumm), sum = c => R.reduce((s, r) => s + r[c], 0), vigu = sum('vigu'), kokku = sum('kokku'), korda = sum('korda'), naha = koikAjalugu ? K : K.slice(0, 6);
   const V = B.map((_, i) => R.filter(r => r.O[i].v).length), H = B.map((_, i) => R.filter(r => r.O[i].h && !r.O[i].v).length), M = B.map((_, i) => R.some(r => r.O[i].j || r.O[i].h || r.O[i].v)), laeg = Math.max(3, ...V.map((v, i) => v + H[i])), ees = i => B[i][0] > Date.now() / TUND, viimane = V.findLastIndex(v => v), n = B.length, samm = n === 28 ? 4 : 6;
   ajaseis = { B, R, naha, algne: viimane >= 0 ? viimane : Math.max(0, M.lastIndexOf(true)) }; const piir = (avalik.aeg - vahe * TUND) / PAEV, kylast = Object.entries(autovead).flatMap(([p, X]) => +p >= Math.floor(piir) ? Object.values(X || {}) : []).filter(x => x.aeg >= avalik.aeg - vahe * TUND && !window.VOORAS_VIGA?.(x.v)).reduce((s, x) => s + x.n, 0);
