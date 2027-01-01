@@ -8251,3 +8251,5 @@ Otsi lavastust => Find a play
 Lavastus, teater või linn => Play, theatre or town
 Lavastus või aadress => Play or address
 Minu ümbrus => Near me
+vaste => match
+vastet => matches

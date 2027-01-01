@@ -164,7 +164,7 @@ function otsing(inp, ul, otsi, vali, algus) {
   const kast = inp.parentNode, lahti = () => !ul.hidden, kinni = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
   const joonista = teade => {
     ul.innerHTML = L.map((x, i) => `<li role="option" id="${ul.id}-${i}" aria-selected="${i === k}" data-i="${i}">${esc(x.t)}<small>${esc(x.pikk && x.pikk !== x.t ? x.pikk : '')}</small></li>`).join('') || `<li class="tyhi">${teade || 'Nothing found. Check the spelling.'}</li>`;
-    kuulda.textContent = L.length ? `${L.length} ${L.length === 1 ? 'vaste' : 'vastet'}` : teade || 'Nothing found. Check the spelling.';
+    kuulda.textContent = L.length ? `${L.length} ${L.length === 1 ? 'match' : 'matches'}` : teade || 'Nothing found. Check the spelling.';
     ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); if (L.length) inp.setAttribute('aria-activedescendant', `${ul.id}-${k}`);
   };
   const katki = () => { clearTimeout(aeg); ++jrk; kohe = false; };
