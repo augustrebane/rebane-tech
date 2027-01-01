@@ -92,7 +92,7 @@ if ($('leht')) { // avaandmete loendil kaarti ei ole, sealt võetakse siit ainul
   // Kõrgeimas asendis jääb otsinguriba alla 10 px vahe ka siis, kui telefoni all on koduriba või üleval sälk
   const otsi = document.querySelector('.otsi'), px = (e, k, muidu) => { const v = e && parseFloat(getComputedStyle(e)[k]); return Number.isFinite(v) ? v : muidu; };
   const korgeim = () => Math.floor(innerHeight - px(leht, 'bottom', 12) - px(otsi, 'top', 8) - px(otsi, 'height', 54) - 10);
-  const korgused = () => [madal(), Math.round(innerHeight * .46), korgeim()]; let koht = 1;
+  const korgused = () => [madal(), Math.round(innerHeight * (+leht.dataset.osa || .46)), korgeim()]; /* data-osa: kui suure osa ekraanist leht alguses võtab */ let koht = 1;
   const sea = k => { const muutus = k !== koht; koht = k; leht.dataset.koht = k; document.documentElement.style.setProperty('--h', korgused()[k] + 'px'); $('kang').setAttribute('aria-expanded', k > 0); if (muutus) leht.dispatchEvent(new Event('korgus')); };
   window.leheKoht = k => { if (!lai.matches) sea(k); };
   sea(1); addEventListener('resize', () => sea(koht)); const moot = new ResizeObserver(() => { if (koht === 0 && !leht.classList.contains('lohistab')) sea(0); }); paised.forEach(e => moot.observe(e));

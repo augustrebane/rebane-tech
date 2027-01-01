@@ -15,6 +15,7 @@
   const suur = () => { const e = document.querySelector(':is(main, .sisu) .suur:not([data-viga])'); return e && [puhas([...e.childNodes].filter(n => n.nodeName !== 'SMALL').map(n => n.textContent).join('')), e]; }, leia = (s, re, f) => { const e = document.querySelector(s), l = e?.textContent.match(re); return l && [f(puhas(l[1])), e]; };
   /** Lehe leid ühe lausega ja element, mille järele nupp läheb. Lehel, mida siin ei ole, on leid klassis „suur". */
   const LEIUD = {
+    mang: () => window.mangutulemus ? [window.mangutulemus, null] : null, // teema „Arva ära“: mitu vastust oli õige
     oo: () => { const l = leia('#alapealkiri', /about ([\d\s.,]*\d) stars/, n => `On a clear night you can see about ${n} stars above my home.`); return l && [l[0], $('taevajutt')]; },
     meri: () => leia('#koht p', /about (\d+) m above/, n => `My home is about ${n} m above sea level.`),
     loomad: () => leia('.rohk.rebane p strong', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.rohk') : x),
@@ -30,7 +31,7 @@
       return [n > 1 ? `Within a kilometre of my home there are ${nf(n)} places to eat and ${mitu(p, 'toidupood', 'toidupoodi')}.` : `The nearest grocery shop is ${vm(kaugel.d)} from my home.`, $('lisa')];
     },
   };
-  const VABA = ['kosmos', 'synnipaev', 'palgakodu']; // siin ei sõltu leid kohast
+  const VABA = ['mang', 'kosmos', 'synnipaev', 'palgakodu']; // siin ei sõltu leid kohast
   function leid() {
     const l = Object.keys(LEIUD).find(k => NIMI.contains(k)), h = oma(); if (!h && !VABA.some(k => NIMI.contains(k))) return null;
     let r = null; try { r = l ? LEIUD[l]() : suur(); } catch { /* leht alles laadib */ } if (!r?.[0] || r[0].length > 130 || /…$/.test(r[0])) return null;
@@ -65,7 +66,7 @@
   /** `kohe`: inimene vajutas nuppu „Jaga koos aadressiga", linnuke on siis juba peal. */
   function ava(kohe) {
     const l = leid(), o = oma(); koik = false; tekst = l ? l[0] : ''; kast?.remove(); kast = document.createElement('dialog'); kast.className = 'tutvustus klaas jagakast'; kast.setAttribute('aria-labelledby', 'jaga-pealkiri');
-    kast.innerHTML = `<button type="button" class="sulge" data-t="sulge" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="jaga-pealkiri">${kohe ? 'Share this place' : tekst ? 'Share what you found' : 'Share this page'}</h2>${o && !AVALEHT ? '<div class="jagavalik" role="group" aria-label="What to share?"><button type="button" data-t="vaade" aria-pressed="true">This view</button><button type="button" data-t="koik" aria-pressed="false">All topics</button></div>' : ''}<div class="jagapilt"></div>
+    kast.innerHTML = `<button type="button" class="sulge" data-t="sulge" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="jaga-pealkiri">${kohe ? 'Share this place' : tekst ? NIMI.contains('mang') ? 'Jaga oma tulemust' : 'Share what you found' : 'Share this page'}</h2>${o && !AVALEHT ? '<div class="jagavalik" role="group" aria-label="What to share?"><button type="button" data-t="vaade" aria-pressed="true">This view</button><button type="button" data-t="koik" aria-pressed="false">All topics</button></div>' : ''}<div class="jagapilt"></div>
       ${o ? `<label class="linnuke"><input type="checkbox" role="switch"${kohe ? ' checked' : ''}><span>Add this place to the link<small>${o[0] ? `<b>${esc(o[0])}</b>. ` : ''}Otherwise nobody sees which address you looked at.</small></span></label>` : ''}
       <button type="button" class="nupp jagapea" data-t="jaga" hidden>${MARK}Share</button><div class="jagaread">${KANALID.map(([t, silt, v, i]) => `<button type="button" data-t="${t}"${t === 'pilt' ? ' disabled' : ''}><i style="--v:${v}">${i}</i>${silt}</button>`).join('')}</div><p class="mut" role="status">Facebook shows the page’s own picture with a link. If you want this picture, save it and add it to your post.</p>`;
     document.body.append(kast); kast.addEventListener('click', vajutus); kast.addEventListener('close', () => { kast.remove(); if (url) URL.revokeObjectURL(url); url = fail = null; }); kast.tabIndex = -1; kast.showModal(); kast.focus();

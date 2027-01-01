@@ -4,7 +4,8 @@ Rida: sagedus, siis iga kogumise osa (uuenda.py funktsiooni nimi) lehed. Osa on 
 Sagedus ütleb, kui tihti tulevad uued arvud: meie küsime neid osa järgi iga tund, iga päev või igal esmaspäeval.
   avades   leht küsib andmed allikast siis, kui see avatakse      pidev    leht küsib uuesti ka siis, kui see on lahti
   arvutus  arvutame iga päeva jaoks uuesti, andmeid ei küsita      iga_tund paev borss nadal kuu kvartal aasta      harva_uus: harvem kui kord aastas
-  valimised  pärast valimisi                                      ei       ajaloo, looduse või valmis uuringu andmed, mis ei muutu"""
+  valimised  pärast valimisi                                      ei       ajaloo, looduse või valmis uuringu andmed, mis ei muutu
+Mängudel („Arva ära“) märki ei ole: nad kasutavad teiste lehtede andmeid."""
 import re
 
 TABEL = '''
@@ -22,7 +23,7 @@ paev      | meretase   | meri
 paev      | valimine   | erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal valimisekraan minuvalimised
 paev      | metsateated | suletud
 nadal     | liinid     | bussiga oopaev
-nadal     | rmk        | bussmetsa keeluaeg lokkekohad metsaoo nutimang pikkmatk pimedat ratastool
+nadal     | rmk        | bussmetsa keeluaeg kuhutana laudtee lokkekohad magirada metsaoo metsavesi mitutelki nutimang pikkmatk pimedat rahvuspargid rajaaares ratastool telgitahed vaatetornid yksilone
 nadal     | kodu       | kodu
 nadal     | toompea    | algatajad eelnoutee istungid kohalolek koned koosseisud kysimused lahetused
 nadal     | riik       | riigikogu saadik fraktsioonid rahvaalgatus seadused
@@ -86,7 +87,7 @@ VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid koh
 
 # Mis failist tuleb andmete kuupäev (väli kuni või seis), kui faili nimi ei ole sama mis lehel
 ANDMED = dict(suplus='rannailm', hinnad='tarbijahind', palgakodu='rahvastik', vordle='rahvastik', fraktsioonid='riigikogu', saadik='riigikogu', koolitee='onnetus', varjumiskoht='varju', meri='meretase',
-              kohajagamine='kohahind', valimisekraan='erakonnad', minuvalimised='erakonnad', suletud='metsateated', bussiga='', oopaev='', tulevik='', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()})
+              kohajagamine='kohahind', valimisekraan='erakonnad', minuvalimised='erakonnad', suletud='metsateated', bussiga='', oopaev='', tulevik='', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()}, yksilone='metsalokked', magirada='rajakorgus', kuhutana='metsarajad', **{k: 'metsafaktid' for k in 'laudtee metsavesi mitutelki rahvuspargid rajaaares telgitahed vaatetornid'.split()})
 # Kuupäev lehtedel, mille andmetel oma faili kaustas andmed/ ei ole
 KUNI = dict(koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01', seadusesona='2026-12-30')
 

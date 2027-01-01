@@ -194,7 +194,8 @@ def rmk(VALJA, lae, kirjuta, malu=''):
                 if q := puhas(v): T[k] = q
             en[nr] = T
     tana = datetime.date.today().isoformat(); kirjuta('rmk', read, tana, buss=f'{paev[:4]}-{paev[4:6]}-{paev[6:]}'); kirjuta('rmk_en', [[k, v] for k, v in sorted(en.items())], tana); kirjuta('rmkrajad', rajad, tana)
-    kirjuta('pikkmatk', pikad(lae, G, read), tana); keeluaeg(lae, kirjuta, tana); return len(read)
+    kirjuta('pikkmatk', pikad(lae, G, read), tana); keeluaeg(lae, kirjuta, tana)
+    import metsalehed; metsalehed.koik(VALJA, kirjuta, I, S, {n: SE[x['id']] for n, x in E.items() if x['id'] in SE}, G, tana); return len(read)
 
 
 def keeluaeg(lae, kirjuta, tana):
