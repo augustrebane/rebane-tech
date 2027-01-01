@@ -45,5 +45,5 @@ function joonista(t) {
   const kes = (x, y) => { if (!RAAM) return; const X = (x - RAAM[0]) / RAAM[2], Y = (y - RAAM[1]) / RAAM[2]; return Object.keys(KOHT).find(k => Math.abs(X - KOHT[k][0]) < pool(k) + (pool(k) === 40 ? 6 : 0) && Y > KOHT[k][1] - 58 && Y < KOHT[k][1] + 8); };
   L = lava(joonista, { klops: (x, y) => { const k = kes(x, y); if (k) margi(k); } }); L.C.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') L.osutab(!!kes(e.clientX, e.clientY)); });
   ajariba({ min: 1, max: 8, v: n, nimi: 'Inimesi peres', tekst: v => v === 1 ? '1 inimene' : `${v} inimest`, margid: [[1, '1'], [8, '8']], muutus: v => { n = v; naita(); } });
-  $('info').onclick = e => { const b = e.target.closest('[data-p], [data-k]'); if (!b) return; if (b.dataset.k) return margi(b.dataset.k); d = +b.dataset.p; naita(); }; naita();
+  ajalugu.lisa.asi = [() => valitud, k => { valitud = k; naita(); }]; $('info').onclick = e => { const b = e.target.closest('[data-p], [data-k]'); if (!b) return; if (b.dataset.k) return margi(b.dataset.k); d = +b.dataset.p; naita(); }; naita();
 })();

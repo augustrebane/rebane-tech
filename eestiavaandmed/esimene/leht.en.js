@@ -47,5 +47,5 @@ const kellel = (x, y) => KOHAD.map(q => [Math.hypot(q[0] - x, q[1] - y), q[2]]).
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a, K; try { [a, K] = await Promise.all([andmed('esimene'), hangi('kujud.json')]); } catch (e) { return viga($('info'), e); }
   for (const k in K) { const q = lahti(K[k]), y = q.flat().map(p => p[1]); KUJU[k] = rada(q); KORGE[k] = (Math.max(...y) - Math.min(...y)) / 400; } R = new Map(a.read.map(([k, y, V, lis]) => [k, { y, V, lis }]));
   L = lava(joonista, { klops: (x, y) => { riik = kellel(x, y) || null; L.uuesti(); } }); L.C.addEventListener('pointermove', e => L.osutab(!!kellel(e.clientX, e.clientY))); naita();
-  $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; mis = b.dataset.i; riik = null; T0 = 0; naita(); };
+  ajalugu.lisa.riik = [() => riik, k => { riik = k || null; L.uuesti(); }]; $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; mis = b.dataset.i; riik = null; T0 = 0; naita(); };
 })();

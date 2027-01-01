@@ -36,5 +36,5 @@ const kellel = (x, y) => Object.keys(P.EUR).find(k => k !== 'EE' && kujuSees(MAA
   A = a.aastad; VIGASED = a.valja; BRUTO = a.bruto; j = A.length - 1; P = { EUR: {}, PPS: {} }; for (const [k, e, p] of a.read) { P.EUR[k] = e; P.PPS[k] = p; } const vali = k => { riik = k; naita(); };
   L = lava(joonista, { elav: false, klops: (x, y) => { const k = kellel(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!kellel(e.clientX, e.clientY)));
   riba = ajariba({ min: 0, max: j, v: j, nimi: 'Year', tekst: v => `${A[v]}`, margid: [[0, `${A[0]}`], [j, `${A[j]}`]], mangi: 1.4, muutus: v => { j = v; naita(); } }); naita();
-  $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); vaade = b.dataset.v; naita(); };
+  ajalugu.lisa.k = [() => riik, k => vali(k)]; $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); vaade = b.dataset.v; naita(); };
 })();

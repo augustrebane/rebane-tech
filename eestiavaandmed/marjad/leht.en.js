@@ -41,5 +41,5 @@ function joonista() {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { [a] = await Promise.all([andmed('marjad'), laeVallad()]); } catch (e) { return viga($('info'), e); }
   A = a.read.map(([n, M, m, p, j]) => ({ n, M, m, p, j, V: VALD.find(v => v.n === n) })); seis = a.kuni;
   const siin = (x, y) => { const v = valdSiin(x, y); return v && A.find(q => q.V === v); }; L = lava(joonista, { elav: false, klops: (x, y) => { const q = siin(x, y); if (q) { valitud = q.n; naita(); } } }); L.C.addEventListener('pointermove', e => L.osutab(siin(e.clientX, e.clientY))); laePind(L.uuesti); naita();
-  $('info').onclick = e => { const b = e.target.closest('[data-mari], [data-viis], [data-v]'); if (!b) return; const { mari: k, viis: w, v } = b.dataset; if (k) { mari = k; valitud = null; } else if (w) { viis = w; valitud = null; } else valitud = A[v].n; naita(); };
+  ajalugu.lisa.v = [() => valitud, v => { valitud = v || null; naita(); }]; $('info').onclick = e => { const b = e.target.closest('[data-mari], [data-viis], [data-v]'); if (!b) return; const { mari: k, viis: w, v } = b.dataset; if (k) { mari = k; valitud = null; } else if (w) { viis = w; valitud = null; } else valitud = A[v].n; naita(); };
 })();

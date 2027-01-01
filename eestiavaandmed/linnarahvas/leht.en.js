@@ -34,5 +34,5 @@ function joonista() {
   R = d.read; A = d.aastad; MK = MKD.k.map(K => kujundiks(K.map(lahtikujund))); valitud = R.find(q => q[0] === 'Tartu'); const vali = q => { valitud = q; naide = false; naita(); };
   L = lava(joonista, { elav: false, klops: (x, y) => { const [k, q] = R.filter(q => q[3][i] || q[3][10]).map(q => { const [a, b] = lestis(q[1], q[2]); return [Math.hypot(a - x, b - y), q]; }).reduce((a, b) => b[0] < a[0] ? b : a); if (k < 60) vali(q); } }); L.osutab(true); laePind(L.uuesti);
   riba = ajariba({ min: 0, max: A.length - 1, v: i, nimi: 'Census year', tekst: v => `${A[v]}`, margid: [0, 4, 8, 10].map(v => [v, `${A[v]}`]), mangi: 1, muutus: v => { i = v; naita(); } });
-  $('info').onclick = e => { const b = e.target.closest('[data-n]'); if (b) vali(R[+b.dataset.n]); }; naita();
+  ajalugu.lisa.n = [() => valitud?.[0], n => { const q = R.find(q => q[0] === n); if (q) vali(q); }]; $('info').onclick = e => { const b = e.target.closest('[data-n]'); if (b) vali(R[+b.dataset.n]); }; naita();
 })();

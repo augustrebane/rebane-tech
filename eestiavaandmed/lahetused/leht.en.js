@@ -52,5 +52,5 @@ function mis(x, y) { let b = 16, on; for (const [k] of S) if (LINN[k]) { const d
   for (const k in w) if (k !== 'AQ') { KUJU[k] = lahti(w[k]).map(r => r.map(([a, b]) => maa([a / 10, b / 10]))); TEE[k] = rada(KUJU[k]); }
   const vali = k => { riik = k === riik ? undefined : k; if (riik && vaade === 'euroopa') { const [x, y] = maa(LINN[riik]), [a, b, u, v] = RAAM.euroopa; if (x < a || x > b || y < u || y > v) vaade = 'maailm'; } naita(); };
   L = lava(joonista, { klops: (x, y) => { const k = V && mis(x, y); if (k) vali(k); else if (riik) vali(riik); } }); L.C.addEventListener('pointermove', e => L.osutab(!!V && !!mis(e.clientX, e.clientY)));
-  $('info').onclick = e => { const b = e.target.closest('[data-a], [data-v], [data-r]'); if (!b) return; if (b.dataset.r) return vali(b.dataset.r); if (b.dataset.v) vaade = b.dataset.v; else aeg = +b.dataset.a; naita(); }; naita();
+  ajalugu.lisa.v = [() => vaade, v => { vaade = v; naita(); }]; ajalugu.lisa.r = [() => riik, k => vali(k || riik)]; $('info').onclick = e => { const b = e.target.closest('[data-a], [data-v], [data-r]'); if (!b) return; if (b.dataset.r) return vali(b.dataset.r); if (b.dataset.v) vaade = b.dataset.v; else aeg = +b.dataset.a; naita(); }; naita();
 })();

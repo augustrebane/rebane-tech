@@ -30,5 +30,5 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; try { [D, M] = await Promise.all([andmed('eresidendid'), hangi('kaart.json')]); } catch (e) { return viga($('info'), e); }
   R = D.read.filter(q => M.riigid[q[0]]); L = lava(joonista, { klops: (px, py) => { const v = mahuta(); let see = -1, d = (MOB() ? 16 : 20) ** 2; R.forEach((q, j) => { const P = M.riigid[q[0]][2]; for (let k = 0; k < P.length; k += 2) { const z = (v.x + P[k] * v.s - px) ** 2 + (v.y + P[k + 1] * v.s - py) ** 2; if (z < d) { d = z; see = j; } } }); if (see >= 0) vali(see); } }); L.osutab(true);
-  kirjuta = loendiotsing('riigiotsi', 'Search for a country', 'Search for a country', leia, ({ j }) => { i = j; naita(); }, () => { i = 0; naita(); }); $('info').onclick = e => { const b = e.target.closest('[data-k], .tagasi'); if (b) vali(+(b.dataset.k ?? 0)); }; naita();
+  kirjuta = loendiotsing('riigiotsi', 'Search for a country', 'Search for a country', leia, ({ j }) => { i = j; naita(); }, () => { i = 0; naita(); }); ajalugu.lisa.k = [() => i ? R[i][0] : '', k => vali(Math.max(0, R.findIndex(q => q[0] === k)))]; $('info').onclick = e => { const b = e.target.closest('[data-k], .tagasi'); if (b) vali(+(b.dataset.k ?? 0)); }; naita();
 })();

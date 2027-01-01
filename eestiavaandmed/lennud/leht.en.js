@@ -36,5 +36,5 @@ function joonista(t) {
   D = a; R = a.read.filter(r => e.koht[r[0]]); muud = a.read.filter(r => !e.koht[r[0]] && r[0] !== 'Estonia'); const mx = a.kokku.length - 1; i = mx; const lahim = (x, y) => { if (!Z) return null; let b = null, dd = 1600; for (const [n, , a1, b1] of NAHA) { const d = (a1 - x) ** 2 + (b1 - y) ** 2; if (d < dd) { dd = d; b = n; } } return b; };
   L = lava(joonista, { klops: (x, y) => { const n = lahim(x, y); if (n) { valitud = n === valitud ? null : n; naita(); } } }); L.C.addEventListener('pointermove', v => L.osutab(!!lahim(v.clientX, v.clientY)));
   riba = ajariba({ min: 0, max: mx, v: i, nimi: 'Month', tekst: kuu, margid: a.kokku.map((_, k) => k).filter(k => kuuNr(k) % 12 === 0).map(k => [k, `${aastaNr(k)}`]).slice(-6), mangi: 2.4, muutus: v => { i = v; naita(); } }); naita();
-  $('info').onclick = v => { if (v.target.closest('[data-koik]')) { koik = true; return naita(); } const b = v.target.closest('[data-r]'); if (b) { valitud = b.dataset.r === valitud ? null : b.dataset.r; naita(); } };
+  ajalugu.lisa.r = [() => valitud, v => { valitud = v || null; naita(); }]; $('info').onclick = v => { if (v.target.closest('[data-koik]')) { koik = true; return naita(); } const b = v.target.closest('[data-r]'); if (b) { valitud = b.dataset.r === valitud ? null : b.dataset.r; naita(); } };
 })();

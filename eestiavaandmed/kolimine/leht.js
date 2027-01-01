@@ -33,5 +33,5 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let d; try { [d] = await Promise.all([andmed('kolimine'), laeMaakonnad()]); } catch (e) { return viga($('info'), e); }
   M = d.read; Y = d.kuni; MK = MKD.k.map(R => { const K = R.map(lahtikujund); return { K, tee: kujundiks(K) }; }); const mis = (x, y) => MK.findIndex(k => ringeSees(k.K, (x - PIND.x) / PIND.s, (y - PIND.y) / PIND.s)), vali = i => { valitud = i; naita(); };
   L = lava(joonista, { klops: (x, y) => { const i = mis(x, y); if (i >= 0) vali(i); } }); L.C.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') L.osutab(mis(e.clientX, e.clientY) >= 0); }); laePind(L.uuesti);
-  $('info').onclick = e => { const b = e.target.closest('[data-s], [data-g]'); if (!b) return; if (b.dataset.g) return vali(+b.dataset.g); siia_ = b.dataset.s === 'siia'; naita(); }; naita();
+  ajalugu.lisa.g = [() => valitud, v => { if (MK[v]) vali(+v); }]; $('info').onclick = e => { const b = e.target.closest('[data-s], [data-g]'); if (!b) return; if (b.dataset.g) return vali(+b.dataset.g); siia_ = b.dataset.s === 'siia'; naita(); }; naita();
 })();

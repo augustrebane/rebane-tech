@@ -52,5 +52,5 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a; try { a = await andmed('turistid'); } catch (e) { return viga($('info'), e); }
   R = new Map(a.read); const A = [...R.keys()]; TAIS = A.findLast(q => viimane(q) === 11); y = TAIS; const vali = g => { riik = g; naita(); };
   L = lava(joonista, { klops: (x, y) => { const q = KOHAD.map(p => [Math.hypot(p[0] - x, p[1] - y), p[2]]).sort((a, b) => a[0] - b[0])[0]; if (q?.[0] < 28) vali(q[1]); } }); liugur(); naita();
-  $('info').onclick = e => { const b = e.target.closest('[data-y], [data-g]'); if (!b) return; if (b.dataset.g) return vali(b.dataset.g); y = +b.dataset.y; liugur(); naita(); };
+  ajalugu.lisa.g = [() => riik, g => vali(g)]; $('info').onclick = e => { const b = e.target.closest('[data-y], [data-g]'); if (!b) return; if (b.dataset.g) return vali(b.dataset.g); y = +b.dataset.y; liugur(); naita(); };
 })();

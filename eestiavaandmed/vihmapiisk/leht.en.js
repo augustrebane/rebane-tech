@@ -97,6 +97,7 @@ const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
   $('info').innerHTML = `<h2>Try one of these places</h2>${nupud()}${osad()}<p class="mut">The drop on the map follows Estonia’s longest route: ${esc(liiginimi(L[e].n))}, ${kmTekst(pikim.km)} to the sea.</p>`;
   const algusse = algvaade(), algusesse = () => { siin = null; tee = pikim; algusse(m); naitaTeed(false); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }, algusesse); tee = pikim;
+  ajalugu.lisa.pikim = [() => !siin && $('pealkiri').textContent === 'Eesti pikim tee merre' ? 1 : '', v => { if (v) naitaPikimat(); }];
   $('info').onclick = ev => { const d = ev.target.closest('button')?.dataset; if (!d) return; if ('uuesti' in d) { if (!lai.matches) leheKoht(1); mahutaKohad(m, tee.T, { maxZoom: 12 }); voola(); } else if ('pikim' in d) { kirjuta(''); ajalukku(location.pathname); leheKoht(1); naitaPikimat(); } else if (d.paik) { const [t, x, y] = PAIGAD[d.paik]; kirjuta(t); leheKoht(1); vali({ t, x, y }); } };
   const k = lingiKoht(); if (k) { kirjuta(k.t); vali(k); } else meenuta(k => { kirjuta(k.t); return vali(k); });
   m = await kaartP; siitOk(); joonista(); if (!siin) m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 }); naitaTeed(!!siin);

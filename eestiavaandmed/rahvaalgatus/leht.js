@@ -42,5 +42,5 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Laen algatusi …</p>'; let a; try { a = await andmed('rahvaalgatus'); } catch (e) { return viga($('info'), e); }
   A = a.read.map(([s, k, a, f, kood, t, oma, omaEn, tEn], i) => ({ i, s, k, a, f, kood, t: en && tEn || t, oma: en ? omaEn : oma })); MUU = a.vahem; KOKKU = A.length + MUU.length; A1 = Math.ceil(Math.max(...A.map(q => q.a), ...MUU.map(q => q[1]))); on = A[0];
   const vali = q => { if (q) { on = q; naita(); } }; L = lava(joonista, { klops: (x, y) => { let see, d = MOB() ? 22 : 30; for (const q of valitud()) { const [a, b] = paik(q.s, q.a), z = Math.hypot(a - x, b - y); if (z < d) { d = z; see = q; } } vali(see); } }); L.osutab(true);
-  $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.k) return vali(A[b.dataset.k]); teema = b.dataset.v; vali(valitud()[0]); }; naita();
+  ajalugu.lisa.k = [() => on && `${on.a}-${on.s}`, v => vali(A.find(q => `${q.a}-${q.s}` === v))]; $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.k) return vali(A[b.dataset.k]); teema = b.dataset.v; vali(valitud()[0]); }; naita();
 })();

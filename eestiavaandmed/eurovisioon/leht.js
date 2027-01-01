@@ -44,5 +44,5 @@ function joonista(t) {
   const sees = (K, x, y) => { let s = false; for (const q of K) for (let i = 0, j = q.length - 1; i < q.length; j = i++) if (q[i][1] > y !== q[j][1] > y && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) s = !s; return s; };
   const mis = (x, y) => RINGID.find(q => Math.hypot(q[0] - x, q[1] - y) < q[2] + 3)?.[3] || MAAD.find(z => RIIK[z.k] && sees(z.K, (x - V.x) / V.s, (y - V.y) / V.s))?.k, vali = k => { riik = k === riik ? null : k; naita(); };
   L = lava(joonista, { elav: false, klops: (x, y) => { const k = mis(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!mis(e.clientX, e.clientY))); liugur(); naita();
-  $('info').onclick = e => { const b = e.target.closest('[data-s], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); const y = nr && aastad()[nr - 1]; suund = b.dataset.s; nr = y ? Math.max(0, aastad().indexOf(y) + 1) : 0; riba.peata(); liugur(); naita(); };
+  ajalugu.lisa.k = [() => riik, k => vali(k || riik)]; $('info').onclick = e => { const b = e.target.closest('[data-s], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); const y = nr && aastad()[nr - 1]; suund = b.dataset.s; nr = y ? Math.max(0, aastad().indexOf(y) + 1) : 0; riba.peata(); liugur(); naita(); };
 })();

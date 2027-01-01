@@ -51,7 +51,7 @@ async function ava(koht) {
 }
 const mis = (x, y) => { if (!D || !KOHT.dx) return -1; const i = Math.round((x - KOHT.x0) / KOHT.dx), r = vaba(); return y > r.y && Math.abs(x - KOHT.x0 - i * KOHT.dx) < KOHT.dx / 2 && D.lood[lugu][2][i] ? i : -1; };
 $('lava').addEventListener('pointermove', e => L?.osutab(mis(e.clientX, e.clientY) >= 0));
-$('info').onclick = e => { const b = e.target.closest('[data-j], [data-t]'); if (!b) return; if (b.dataset.t) valiLugu(b.dataset.t); else { on = +b.dataset.j; naita(); } };
+ajalugu.lisa.j = [() => J?.[on]?.[0], n => { const i = J.findIndex(q => q[0] === n); if (i >= 0) { on = i; naita(); } }]; $('info').onclick = e => { const b = e.target.closest('[data-j], [data-t]'); if (!b) return; if (b.dataset.t) valiLugu(b.dataset.t); else { on = +b.dataset.j; naita(); } };
 /** Valitud jaam ja selle tunni vesi kaardi jaoks. */
 const vesi = () => { const v = rida()?.[h], e = aeg(h); return v === null || v === undefined ? null : { nimi: J[on][0], lon: J[on][1], lat: J[on][2], cm: v, jutt: `${kohas(J[on][0])} oli vesi nii kõrgel ${e.p}. ${KUUL[e.k]} ${e.a} kell ${e.t}.00.` }; };
 /** Kõik jaamad kaardile: viimane näit või (`see`) valitud tunni näit. */

@@ -60,7 +60,7 @@ aasta     | rahvas     | kolimine pulmad sinuvanused synnikuu yksi
 aasta     | loodus     | mets ookylm triibud tuul
 aasta     | energia    | ohusaaste prygi toasoe veekulu vool
 aasta     | liiklus    | onnetused
-aasta     | raha       | riigiraha
+aasta     | raha       | riigiraha toiduhinnad
 aasta     | riik       | vallaraha
 aasta     | turva      | torm vargus
 aasta     | -          | eestisuurus linnud matk muna nimed pettus pollud riigieksam seadusesona seened
