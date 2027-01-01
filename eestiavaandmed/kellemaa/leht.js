@@ -86,7 +86,7 @@ function joonista() {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; try { D = await hangi('maa.json'); } catch (e) { return viga($('info'), e); }
   $('seis').textContent = kp(D.seis); const kohaks = k => { if (k) { kirjuta(k.t); vali(k); } }, siit = (lon, lat) => kaardilt(lon, lat, kohaks), algusesse = () => { nihe++; naitaAlgust(); m?.fitBounds(RAAM, { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse);
-  $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; const { n, v } = b.dataset; if (b.classList.contains('tagasi')) { kirjuta(''); ajalukku(location.pathname); algusesse(); } else if ('uuesti' in b.dataset) naita(siin, false); else if (v) naitaValda(v); else if (n) { const [t, x, y] = NAITED[n]; kohaks({ t, x, y }); } };
+  ajalugu.lisa.v = [() => vald, n => { if (n) naitaValda(n); }]; $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; const { n, v } = b.dataset; if (b.classList.contains('tagasi')) { kirjuta(''); ajalukku(location.pathname); algusesse(); } else if ('uuesti' in b.dataset) naita(siin, false); else if (v) naitaValda(v); else if (n) { const [t, x, y] = NAITED[n]; kohaks({ t, x, y }); } };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naita(link); } else { naitaAlgust(); meenuta(k => { kirjuta(k.t); vali(k); }); }
   m = await kaartP; siitOk(); joonista(); if (!siin) m.fitBounds(RAAM, { padding: varu(10), duration: 0 }); kaardile(true); m.on('moveend', lahedal); lahedal(); m.on('click', e => siit(e.lngLat.lng, e.lngLat.lat));
 })();

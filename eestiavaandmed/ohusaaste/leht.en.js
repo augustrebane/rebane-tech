@@ -56,6 +56,6 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; let a; try { a = await andmed('ohusaaste'); } catch (e) { return viga($('info'), e); }
   A = Object.fromEntries(a.read); const D = A[aine], [A0, A1] = [D[0][0], D.at(-1)[0]], valiAllikas = k => { valitud = valitud === k ? null : k; naita(); }; i = D.length - 1;
   L = lava(joonista, { klops: (x, y) => { const r = ala(), k = Math.floor((x - r.x) / (r.w / 6)); if (k >= 0 && k < 6 && y > r.y && y < r.b) valiAllikas(k); } }); L.osutab(true);
-  $('info').onclick = e => { const b = e.target.closest('[data-aine], [data-g]'); if (!b) return; if (b.dataset.g) return valiAllikas(+b.dataset.g); aine = b.dataset.aine; valitud = null; nait = {}; naita(); };
+  ajalugu.lisa.g = [() => valitud, v => { if (v) valiAllikas(+v); }]; $('info').onclick = e => { const b = e.target.closest('[data-aine], [data-g]'); if (!b) return; if (b.dataset.g) return valiAllikas(+b.dataset.g); aine = b.dataset.aine; valitud = null; nait = {}; naita(); };
   riba = ajariba({ min: A0, max: A1, v: A1, nimi: 'Year', tekst: v => `${v}`, margid: [A0, 2010, 2015, 2020, A1].map(y => [y, `${y}`]), mangi: 2.2, muutus: v => { i = v - A0; naita(); } }); naita();
 })();

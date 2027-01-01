@@ -49,7 +49,7 @@ function joonista() {
   riba = ajariba({ min: A0, max: A1, v: A1, nimi: 'Year', tekst: v => `${v}`, margid: [A0, 2000, 2010, A1].map(y => [y, `${y}`]), mangi: 2.4, muutus: v => { if (aasta === v) return; aasta = v; pealkiri(); if (!siin) sisu(); kaardile(); } });
   const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), algusesse = () => { naitaAlgust(); m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse);
-  $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('tagasi')) { if (haigla && siin) return naita(siin); kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (b.dataset.h) naitaHaiglat(S[b.dataset.h]); };
+  ajalugu.lisa.h = [() => haigla?.n, n => { const s = S.find(s => s.n === n); if (s) naitaHaiglat(s); }]; $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('tagasi')) { if (haigla && siin) return naita(siin); kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (b.dataset.h) naitaHaiglat(S[b.dataset.h]); };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naita(link); } else { naitaAlgust(); meenuta(k => { kirjuta(k.t); vali(k); }); }
   Teed.lae().catch(() => {}); m = await kaartP; siitOk(); joonista(); if (siin) naita(siin); else { m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 }); kaardile(); } m.on('click', e => { const f = vajutatud(m, e.point, ['haiglad']); if (f) naitaHaiglat(S[f.properties.i]); else siit(e.lngLat.lng, e.lngLat.lat); });
 })();

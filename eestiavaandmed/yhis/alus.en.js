@@ -64,13 +64,14 @@ const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sess
 const jataKoht = (k, oma) => { for (const s of oma ? ['sessionStorage', 'localStorage'] : ['sessionStorage']) try { k ? window[s].setItem('koht', JSON.stringify(k)) : window[s].removeItem('koht'); } catch { /* salvestus keelatud */ } };
 
 /* Koht aadressiribal. Uus koht läheb brauseri ajalukku: telefoni tagasinupp viib eelmise koha juurde, mitte lehelt ära. Sama koha muu seis (aeg, kiht) ainult asendab aadressi. */
-const kohaTunnus = h => { let s = h.replace(/^[^#]*#?/, ''); try { s = decodeURIComponent(s); } catch { /* vigane link */ } return s.split('|').slice(0, ajalugu.osi).join('|').replace(/^\|+$/, ''); };
+const kohaTunnus = h => { let s = h.replace(/^[^#]*#?/, ''); try { s = decodeURIComponent(s); } catch { /* vigane link */ } return s.split('|').filter(x => !x.startsWith('v=')).slice(0, ajalugu.osi).join('|').replace(/^\|+$/, ''); };
 /** `osi`: mitu osa aadressist teeb koha; `taasta(k)`: lehe enda tagasitee, kui aadressis ei ole punkti `#nimi|x|y`; `algus()`: lehe algvaade. */
-const ajalugu = { osi: 3, on: false, koht: '', kohad: new Map(), taasta: null, algus: null, vali: null };
+const ajalugu = { osi: 3, on: false, koht: '', kohad: new Map(), taasta: null, algus: null, vali: null, v: '', lisa: {}, kirja() {}, varsti() {} };
 /** Kas koht on valitud: siis ei ole nuppu „Näita minu ümbrust" enam vaja. */
 const onKoht = k => { document.body.classList.toggle('kohaga', !!k); if (k?.x) ajalugu.kohad.set(kohaTunnus(kohaAadress(k)), k); }, kohaAadress = k => '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'));
 ajalugu.koht = kohaTunnus(location.hash);
-const ajalukku = aadress => { const uus = kohaTunnus(aadress); history[uus !== ajalugu.koht && navigator.userActivation?.hasBeenActive !== false ? 'pushState' : 'replaceState'](null, '', aadress); ajalugu.on = true; ajalugu.koht = uus; onKoht(!!uus); };
+const valikuga = a => ajalugu.v ? `${a}${a.includes('#') ? '%7C' : '#'}v=${ajalugu.v}` : a;
+const ajalukku = aadress => { const uus = kohaTunnus(aadress); aadress = valikuga(aadress); history[uus !== ajalugu.koht && navigator.userActivation?.hasBeenActive !== false ? 'pushState' : 'replaceState'](null, '', aadress); ajalugu.on = true; ajalugu.koht = uus; onKoht(!!uus); ajalugu.varsti(); };
 addEventListener('popstate', () => {
   const uus = kohaTunnus(location.hash); if (uus === ajalugu.koht || !ajalugu.on && !(ajalugu.vali && lingiKoht())) return; ajalugu.on = true; ajalugu.koht = uus; onKoht(!!uus); if (ajalugu.taasta?.(uus)) return; const k = uus && (ajalugu.kohad.get(uus) || lingiKoht());
   if (k && ajalugu.vali) ajalugu.vali(k); else if (!uus && ajalugu.algus) ajalugu.algus(); else { if (!uus) try { sessionStorage.setItem('algusesse', '1'); } catch { /* salvestus keelatud */ } location.reload(); }
@@ -82,6 +83,66 @@ const votaLingist = () => { const k = lingiKoht(), o = omaKoht(); if (k) jataKoh
 /** Kas inimene tuli kaardile jagatud lingiga (mitte meie enda lehelt)? */
 const jagatud = !loendil && !document.referrer.startsWith(location.origin + '/') && !!lingiKoht();
 if (jagatud && performance.getEntriesByType('navigation')[0]?.type === 'navigate') votaLingist();
+
+/* Lehe valik (aasta, rühm, riik …) aadressiribal: `#v=võti~väärtus~tunnus~…`. Jagatud link, uuesti laadimine ja teine keel avavad siis sama vaate. Kirja läheb ainult see, mida inimene siin ise valis; aadressi ega ise pakutud koduvalda seal ei ole.
+ * Valik loetakse lehelt: ajariba, rippmenüüd ja nupud, millel on `aria-pressed`. Kui valik on näha ainult joonisel, annab leht selle ise: `ajalugu.lisa.nimi = [() => väärtus, väärtus => pane]`; `pane` annab `false`, kui leht ei ole veel valmis.
+ * `tunnus` on lühike räsi valiku nimest: kui andmeid tuleb juurde ja järjekord muutub, leiame sama aasta või riigi ikka üles. Lehed, mis hoiavad aadressiribal oma asju ise, on siit väljas. */
+if (!/\/eestiavaandmed\/(?:(?:aike|ajaleht|fraktsioonid|kodu|kohanimed|koned|kosmos|linnud|palgakodu|pikkmatk|riigikogu|saadik|synnipaev|vaade|valimisekraan|vordle)\/|[^/]*$)/.test(location.pathname)) {
+  const VALIK = /(?:^#|\||%7C)v(?:=|%3D)(.*)$/i, lingil = location.hash.match(VALIK), MUU = '.ajad, .otsi, dialog, .jalus, .teised, .erakonnataht, .minunupp', puutus = new Map(); let algus, enne, taastab = false, aeg = 0;
+  const tunnus = (s, koik) => { let h = 7; for (const x of koik ? s : s.replace(/[^\p{L}]/gu, '') || s) h = (h * 31 + x.codePointAt()) % 46656; return h.toString(36); }, arv = e => e.labels?.[0]?.textContent || '';
+  /** Lehe seis: võti → { l: liik, on: [[väärtus, tunnus]], e: elemendid }. */
+  const loe = () => {
+    const S = new Map(), r = document.querySelector('#ajad input[type=range]'); if (r) S.set('ajad', { l: 'riba', on: [[r.value, tunnus(r.tekst?.(+r.value) ?? '', 1)]], e: [r] });
+    for (const e of document.querySelectorAll('.sisu button[aria-pressed], .sisu select[id], .sisu input[id]')) {
+      if (e.closest(MUU) || e.closest('[hidden]')) continue; if (e.localName === 'select') { const o = e.selectedOptions[0]; S.set(e.id, { l: 'menyy', on: [[e.value, tunnus(o?.textContent ?? '')]], e: [e] }); continue; }
+      if (e.localName === 'input') { if (/^(checkbox|range|number)$/.test(e.type)) S.set(e.id, { l: e.type === 'checkbox' ? 'linnuke' : 'vali', on: [[e.type === 'checkbox' ? String(+e.checked) : e.value, tunnus(arv(e))]], e: [e] }); continue; }
+      const k = Object.keys(e.dataset)[0]; if (!k) continue; if (!S.has(k)) S.set(k, { l: 'nupp', on: [], e: [] }); const g = S.get(k); g.e.push(e); if (e.getAttribute('aria-pressed') === 'true' && !g.on.some(x => x[0] === e.dataset[k])) g.on.push([e.dataset[k], tunnus(e.textContent)]);
+    }
+    for (const [k, [anna]] of Object.entries(ajalugu.lisa)) { const v = anna(); S.set(k, { l: 'lisa', on: [[v === null || v === undefined ? '' : String(v), '']], e: [] }); } return S;
+  };
+  const alusta = () => { if (algus) return; algus = loe(); const r = algus.get('ajad'); if (r) r.on[0][0] = r.e[0].defaultValue; };
+  const vaartus = g => g ? g.on.map(x => x[0]).join('~') : null, kelle = e => { const b = e.closest?.('button, select, input, label'); if (!b) return ''; if (b.closest('#ajad')) return 'ajad'; if (!b.closest('.sisu') || b.closest(MUU)) return null; return b.localName === 'button' ? Object.keys(b.dataset)[0] || null : (b.control || b).id || null; };
+  /** Kirjutab valiku aadressiribale. Kui väärtus muutus ise (näiteks otsing pakkus koduvalla), siis see ei ole enam inimese valik. */
+  ajalugu.kirja = () => {
+    clearTimeout(aeg); aeg = 0; if (taastab) return; const S = loe(), L = []; let uus = false;
+    if (enne && enne.koht === ajalugu.koht) for (const [k, g] of S) if ((k === 'ajad' || g.l === 'lisa' || enne.koik && !$('otsi')) && enne.has(k) && vaartus(enne.get(k)) !== vaartus(g)) puutus.set(k, null);
+    if (enne && enne.koht !== ajalugu.koht) puutus.delete(enne.k); /* valla rida pani koha aadressiribale: seda jagab inimene linnukesega */ enne = null;
+    for (const k of [...puutus.keys()]) { const g = S.get(k); if (!g) continue; const v = vaartus(g); if (k !== 'ajad' && puutus.get(k) !== null && puutus.get(k) !== v) { puutus.delete(k); continue; } puutus.set(k, v); if (!algus || v !== vaartus(algus.get(k))) uus = true; for (const [a, b] of g.on.length ? g.on : [['', '']]) L.push(k, a, b); }
+    const v = uus ? L.map(encodeURIComponent).join('~') : ''; if (v === ajalugu.v && VALIK.test(location.hash) === !!v) return; ajalugu.v = v;
+    try { history.replaceState(history.state, '', location.pathname + location.search + valikuga(location.hash.replace(VALIK, ''))); } catch { /* brauser lubab aadressi muuta ainult mõne korra järjest */ }
+  };
+  ajalugu.varsti = () => { if (!puutus.size && !enne) return; clearTimeout(aeg); aeg = setTimeout(ajalugu.kirja, 350); };
+  for (const n of ['pointerdown', 'keydown', 'focusin']) document.addEventListener(n, e => { if (!e.isTrusted) return; if (n !== 'focusin') taastab = false; alusta(); }, true);
+  for (const n of ['click', 'input', 'change']) document.addEventListener(n, e => {
+    if (taastab || !e.target.closest) return; alusta(); const k = kelle(e.target), pilt = e.target.closest('#lava, #kaart');
+    // Vajutus joonisel või loendi real, mis ise vajutatuks ei jää: inimese valik on kõik, mis sellest muutus
+    if (n === 'click' && (k || pilt) || n === 'change' && k && k !== 'ajad') { if (enne && n === 'click') ajalugu.kirja(); enne = loe(); enne.koik = n === 'click' && (pilt || !enne.has(k)); enne.koht = ajalugu.koht; enne.k = k; } if (k) puutus.set(k, null); ajalugu.varsti();
+  }, true);
+  addEventListener('popstate', () => ajalugu.varsti());
+  document.addEventListener('click', e => { if (aeg && e.target.closest?.('[data-keel]')) ajalugu.kirja(); }, true); addEventListener('pagehide', () => { if (aeg) ajalugu.kirja(); });
+  /** Paneb lingi valiku peale samade nuppudega, mida vajutaks inimene: üks samm korraga, kuni kõik klapib. Mida lehel enam ei ole, jääb vahele. */
+  const taasta = async () => {
+    let T; try { T = decodeURIComponent(lingil[1]).split('~'); } catch { return; } const SOOV = new Map(); for (let i = 0; i + 2 < T.length && i < 60; i += 3) { const [k, v, t] = T.slice(i, i + 3); if (!SOOV.has(k)) SOOV.set(k, []); if (v || t) SOOV.get(k).push([v, t]); }
+    if (!SOOV.size) return; taastab = true; const kordi = new Map(), sisse = (e, n) => e.dispatchEvent(new Event(n, { bubbles: true })), vajuta = b => b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    /** Teeb võtme `k` jaoks ühe sammu; `false`, kui midagi teha ei ole. */
+    const samm = (k, soov, g) => {
+      const e = g.e[0], [v, t] = soov[0] || ['', '']; if (g.l === 'lisa') { if (g.on[0][0] === v) return false; return ajalugu.lisa[k][1](v) === false ? 'oota' : true; }
+      if (g.l === 'riba') { let x = +v; if (!isFinite(x)) return false; const a = +e.min, b = +e.max, s = +e.step || 1, klapib = y => tunnus(e.tekst(y), 1) === t; if (e.tekst && !(x >= a && x <= b && klapib(x)) && (b - a) / s < 3000) for (let y = b; y >= a; y = +(y - s).toFixed(6)) if (klapib(y)) { x = y; break; } x = Math.min(b, Math.max(a, x)); if (+e.value === x) return false; e.value = x; sisse(e, 'input'); return true; }
+      if (g.l === 'menyy') { const O = [...e.options], o = O.find(o => o.value === v && tunnus(o.textContent) === t) || O.find(o => tunnus(o.textContent) === t) || O.find(o => o.value === v); if (!o || e.value === o.value) return false; e.value = o.value; sisse(e, 'change'); return true; }
+      if (g.l === 'linnuke') { if (String(+e.checked) === v) return false; vajuta(e); return true; } if (g.l === 'vali') { if (e.value === v) return false; const oli = e.value; e.value = v; if (e.value === oli) return false; sisse(e, 'input'); sisse(e, 'change'); return true; }
+      const on = b => b.getAttribute('aria-pressed') === 'true', B = soov.map(([v, t]) => g.e.find(b => b.dataset[k] === v && tunnus(b.textContent) === t) || g.e.find(b => tunnus(b.textContent) === t) || g.e.find(b => b.dataset[k] === v)).filter(Boolean); if (soov.length && !B.length) return false;
+      const b = B.find(b => !on(b)) || g.e.find(b => on(b) && !B.includes(b)); if (!b) return false; vajuta(b); return true;
+    };
+    const lopp = performance.now() + 2e4, koht0 = location.hash; let vaikne = 0;
+    while (taastab && vaikne < 8 && performance.now() < lopp) {
+      await new Promise(r => setTimeout(r, 40)); if (!taastab) break; const S = loe(); if (![...SOOV.keys()].some(k => S.has(k))) continue; if (!algus) { alusta(); if (lingiKoht()) await new Promise(r => setTimeout(r, 700)); continue; } let tegi = false; /* koht läheb paika enne */
+      for (const [k, soov] of SOOV) { const g = S.get(k), n = kordi.get(k) || 0; const t = g && n < 5 && samm(k, soov, g); if (t) { if (t !== 'oota') kordi.set(k, n + 1); tegi = true; break; } } vaikne = tegi ? 0 : vaikne + 1;
+    }
+    if (taastab && koht0 && ajalugu.kohale && kordi.size) { history.replaceState(history.state, '', location.pathname + location.search + koht0); ajalugu.kohale(); await new Promise(r => setTimeout(r, 60)); } /* rühma valik pani lingi koha kinni */
+    if (taastab) document.activeElement?.closest?.('.sisu')?.contains(document.activeElement) && document.activeElement.blur(); taastab = false; for (const k of SOOV.keys()) puutus.set(k, null); ajalugu.kirja();
+  };
+  if (lingil) { history.replaceState(history.state, '', location.pathname + location.search + location.hash.replace(VALIK, '')); ajalugu.koht = kohaTunnus(location.hash); ajalugu.v = lingil[1].replace(/%7E/gi, '~'); setTimeout(taasta); }
+}
 
 /** Kui pealkirjas on juba vastus, siis on selle kohal väike rida lehe küsimusega: nii on kohe selge, millele leht vastab. */
 { const h = $('pealkiri'), k = h?.textContent.trim(); if (k && h.parentElement.id === 'lehepea' && !document.body.classList.contains('ava')) {

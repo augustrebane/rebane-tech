@@ -48,6 +48,25 @@ def hinnad(kaust):
     kirjuta(kaust, 'tarbijahind', dict(kuni=f'{b}-{kuu:02d}', algus=A[0], kuu=kuu, read=L), 10)
 
 
+# Toidu hinnaindeks Eurostatis (ECOICOP 2): mille järgi viimasest päris hinnast edasi arvutada
+TOIDU_INDEKS = dict(leib='CP01113', sai='CP01113', piim='CP01142', voi='CP01152', juust='CP01145', munad='CP01148', kana='CP011224', siga='CP011222', kartul='CP01175', oun='CP01163', jahu='CP01112', suhkur='CP01181')
+
+
+def toiduhinnad(kaust):
+    """Kaheteistkümne toidu hind aastate kaupa. 1996–2007: LE13 (perede ostuhind), 2016–2025: Eesti Konjunktuuriinstituut (kauplused.xlsx), 2008–2015 nende vahele arvutatud hinnaindeksiga prc_hicp_aind.
+    Need read on failis juba olemas ja ei muutu. Siin lisandub kord aastas uus aasta: viimane hind korda hinnaindeksi muutus (arvutatud), palk tabelist PA103."""
+    d = vana(kaust, 'toiduhinnad'); y = d['algus'] + len(d['palk'])
+    if y < TANA.year:
+        palk = [v for q, v in tabel('PA103', Näitaja=['Keskmine brutokuupalk, eurot'], Tegevusala=['Kokku – kõik tegevusalad']) if q['Vaatlusperiood'] == str(y)]
+        j = json.loads(kysi('https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_ainr?geo=EE&unit=INX_A_AVG&lang=EN' + ''.join(f'&time={t}' for t in (y - 1, y)) + ''.join(f'&coicop18={k}' for k in sorted(set(TOIDU_INDEKS.values())))))
+        aeg, kood = (j['dimension'][k]['category']['index'] for k in ('time', 'coicop18')); I = {(k, t): j['value'].get(str(i * len(aeg) + n)) for k, i in kood.items() for t, n in aeg.items()}
+        if palk and palk[0] and all(I.get((k, str(t))) for k in TOIDU_INDEKS.values() for t in (y - 1, y)):
+            for k, L in d['read']:
+                L.append(round(L[-1] * I[TOIDU_INDEKS[k], str(y)] / I[TOIDU_INDEKS[k], str(y - 1)], 2))
+            d['palk'].append(round(palk[0])); d['arvutatud'].append(y); d['kuni'] = str(y)
+    d.pop('seis', None); kirjuta(kaust, 'toiduhinnad', d, 12)
+
+
 def riigiraha(kaust):
     """Valitsemissektori kulud (RR056), miljonit eurot. Rida: [valdkonna number, [kulu aastate kaupa]]; „07“ on valdkond ja „07.3“ selle osa. kokku: kõik kulud."""
     T = collections.defaultdict(dict)
@@ -164,7 +183,7 @@ def maksud(kaust):
 def koik(kaust):
     """Kõik raha lehed; ühe allika viga ei peata teisi."""
     vead = []
-    for f in (hinnad, riigiraha, ametid, kodulaen, kytus, maksud):
+    for f in (hinnad, toiduhinnad, riigiraha, ametid, kodulaen, kytus, maksud):
         try:
             f(kaust)
         except Exception as e:

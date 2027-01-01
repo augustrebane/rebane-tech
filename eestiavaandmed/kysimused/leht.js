@@ -47,5 +47,5 @@ function joonista(t) {
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen küsimusi …</p>'; try { D = await andmed('kysimused'); } catch (e) { return viga($('info'), e); }
   Q = D.read.sort((a, b) => a[2] - b[2]); L = lava(joonista, { klops: (x, y) => { const p = Object.values(KOHT).filter(p => NIMED()[p.k] && PAIK.P.includes(p)).map(p => [Math.hypot(p.X - x, p.Y - y) - Math.max(p.R, 22), p.k]).sort((a, b) => a[0] - b[0])[0]; on = p && p[0] < 6 && p[1] !== on ? p[1] : ''; naita(); } });
-  $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.v) { if (viis === b.dataset.v) return; viis = b.dataset.v; on = ''; KOHT = []; } else on = b.dataset.k === on ? '' : b.dataset.k; naita(); }; naita();
+  ajalugu.lisa.k = [() => on, k => { on = k; naita(); }]; $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.v) { if (viis === b.dataset.v) return; viis = b.dataset.v; on = ''; KOHT = []; } else on = b.dataset.k === on ? '' : b.dataset.k; naita(); }; naita();
 })();

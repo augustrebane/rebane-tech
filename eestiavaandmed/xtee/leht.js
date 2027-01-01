@@ -49,5 +49,5 @@ function joonista(t) {
   R = D.read; i = R.length - 1; const vali = k => { on = on === k ? null : k; naita(); }, mx = Math.max(...R.map(paevas));
   L = lava(joonista, { klops: (x, y) => { const q = KOHAD.map(p => [Math.hypot(p[0] - x, p[1] - y), p[2]]).sort((a, b) => a[0] - b[0])[0]; if (q?.[0] < 34) vali(q[1]); else if (on) vali(on); } }); L.C.addEventListener('pointermove', e => L.osutab(KOHAD.some(p => Math.hypot(p[0] - e.clientX, p[1] - e.clientY) < 34)));
   riba = ajariba({ min: 0, max: i, v: i, nimi: 'Aasta', tekst: v => `${R[v][0]}`, margid: [0, 7, 14, i].map(k => [k, `${R[k][0]}`]), mangi: 1.6, tulbad: () => R.map(q => paevas(q) / mx), muutus: v => { i = v; naita(); } });
-  $('info').onclick = e => { const b = e.target.closest('[data-k]'); if (b) vali(b.dataset.k); }; naita(); pysikorgus(() => R.map(pea));
+  ajalugu.lisa.k = [() => on, k => vali(k || on)]; $('info').onclick = e => { const b = e.target.closest('[data-k]'); if (b) vali(b.dataset.k); }; naita(); pysikorgus(() => R.map(pea));
 })();

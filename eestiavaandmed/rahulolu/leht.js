@@ -36,5 +36,5 @@ function joonista(t) {
   H1 = new Map(a.read); EE = a.ee; AASTA = a.kuni; KAHTLANE = a.u; UUS = a.p; L = lava(joonista);
   riba = ajariba({ min: 0, max: 10, v: j, nimi: 'Kui rahul sa oma eluga oled, nullist kümneni', tekst: v => valitud ? `${v}` : 'vali arv', margid: [[0, '0'], [10, '10']], muutus: v => { j = v; naita(); } }); naita();
   for (const n of ['input', 'click']) $('ajad').addEventListener(n, () => { if (valitud) return; valitud = true; riba.sea(riba.v()); }, true);      // ka siis, kui inimene puudutab nuppu seal, kus see juba on
-  $('info').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { riik = b.dataset.k; naita(); } };
+  ajalugu.lisa.k = [() => riik, k => { riik = k; naita(); }]; $('info').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { riik = b.dataset.k; naita(); } };
 })();

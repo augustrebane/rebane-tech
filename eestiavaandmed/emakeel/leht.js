@@ -37,5 +37,5 @@ function joonista(t) {
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let d; try { [d] = await Promise.all([andmed('emakeel'), laeVallad()]); } catch (e) { return viga($('info'), e); }
   const R = new Map(d.read.map(([n, ...r]) => [n, r])); for (const v of VALD) v.R = R.get(v.n); if (VALD.some(v => !v.R)) return viga($('info'), new Error('vald on puudu')); E = d.eesti; PIND.eesti[3] += .42;      // ülal on ruumi Tallinna jutumullile
   L = lava(joonista, { klops: (x, y) => { const v = valdSiin(x, y); if (v) { vald = v === vald ? null : v; naita(); } } }); L.C.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') L.osutab(!!valdSiin(e.clientX, e.clientY)); }); laePind(L.uuesti);
-  $('info').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { keel = +b.dataset.g; naita(); } }; naita();
+  ajalugu.lisa.vald = [() => vald?.n, n => { vald = VALD.find(v => v.n === n) || null; naita(); }]; $('info').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { keel = +b.dataset.g; naita(); } }; naita();
 })();

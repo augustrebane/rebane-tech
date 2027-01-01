@@ -55,5 +55,5 @@ function joonista(t) {
   $('alapealkiri').textContent = `Praegune Riigikogu on vastu võtnud ${R.length} seadust. Pooled neist said valmis kuni ${POOL} päevaga.`;
   L = lava(joonista, { klops: (x, y) => { const q = TUL.map((o, i) => [Math.hypot(o.x - x, o.y - y), i]).sort((a, b) => a[0] - b[0])[0]; on = q[0] < 24 && q[1] !== on ? q[1] : null; sisu(); L.uuesti(); } });
   riba = ajariba({ min: 0, max: PAEVAD.length - 1, v: j, nimi: 'Päevi algatamisest', tekst: v => paevi(PAEVAD[v]), silt: v => nf(PAEVAD[v]), margid: [0, 100, 200, 300, PAEVAD.at(-1)].map(d => [PAEVAD.indexOf(d), nf(d)]).filter(q => q[0] >= 0), mangi: 7, puhkab: j, muutus: v => { j = v; pealkiri(); } });
-  $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; on = +b.dataset.i === on ? null : +b.dataset.i; sisu(); L.uuesti(); }; pealkiri(); sisu(); pysikorgus(() => PAEVAD.map(d => [tekst(d), $('alapealkiri').textContent]));
+  ajalugu.lisa.i = [() => on === null ? '' : R[on][0], n => { const i = R.findIndex(q => String(q[0]) === n); on = i < 0 ? null : i; sisu(); L.uuesti(); }]; $('info').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; on = +b.dataset.i === on ? null : +b.dataset.i; sisu(); L.uuesti(); }; pealkiri(); sisu(); pysikorgus(() => PAEVAD.map(d => [tekst(d), $('alapealkiri').textContent]));
 })();

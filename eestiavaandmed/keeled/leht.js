@@ -35,5 +35,5 @@ function joonista(t) {
   T = Object.fromEntries(a.read.map(([k, R, M]) => [k, [R, M]])); A0 = a.algus; aasta = A1 = +a.kuni; const mis = (x, y) => Object.keys(MULL).find(k => { const b = MULL[k]; return b.r > 5 && Math.abs(x - b.x) < b.r && Math.abs(y - b.y) < b.r * .8; }), vali = k => { keel = k === keel ? null : k; naita(); };
   L = lava(joonista, { klops: (x, y) => { const k = mis(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!mis(e.clientX, e.clientY))); const n = A1 - A0;
   riba = ajariba({ min: A0, max: A1, v: aasta, nimi: 'Õppeaasta', tekst: oppeaasta, margid: [A0, A0 + Math.round(n / 2), A1].map(v => [v, oppeaasta(v)]), mangi: 1.4, muutus: v => { aasta = v; naita(); } }); naita();
-  $('info').onclick = e => { const b = e.target.closest('[data-m], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); maa = b.dataset.m; keel = null; naita(); };
+  ajalugu.lisa.k = [() => keel, k => { if (k !== (keel ?? '')) vali(k || keel); }]; $('info').onclick = e => { const b = e.target.closest('[data-m], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); maa = b.dataset.m; keel = null; naita(); };
 })();

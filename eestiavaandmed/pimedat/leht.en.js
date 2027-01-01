@@ -75,7 +75,7 @@ function lohista() {
   C.addEventListener('pointerdown', e => { all++; if (all > 1 || SUUM.z > 1) lahti(); }); C.addEventListener('pointermove', e => { if (SUUM.z > 1 || SUUM.kaib || e.pointerType !== 'mouse' && all !== 1 || e.pointerType === 'mouse' && !e.buttons) return; kus(e); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { all = 0; lahti(); });
 }
-const valiRada = r => { rada = rada === r ? null : r; naita(); };
+const valiRada = r => { rada = rada === r ? null : r; naita(); }; ajalugu.lisa.r = [() => rada?.nr, v => { if (!R.length) return false; rada = R.find(r => String(r.nr) === v) || null; naita(); }];
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading trails …</p>'; let d; try { d = await rmkKohad((l, o) => l < 2 && o.k ? 0 : -1); } catch (e) { return viga($('info'), e); } $('seis').textContent = kp(d.seis);
   R = d.k.map(r => ({ x: r[0], y: r[1], n: r[3], k: r[5].o.k, ring: r[5].o.f.includes('r'), nr: r[5].nr, T: r[5].T, o: r[5].o })); const vali = k => { siin = k; oma = true; rada = null; ajalukku(kohaAadress(k)); lahemal(); sea(true); }, siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });

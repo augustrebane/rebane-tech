@@ -34,5 +34,5 @@ function joonista() {
   A0 = a.algus; A1 = +a.kuni; J = a.read.map(([n, lo, la, K]) => ({ n, lo, la, L: K, V: K.filter(v => v !== null) })); on = J.find(j => j.n === 'Tõravere') || J[0]; teeTapid();
   const lahim = (x, y) => J.filter(j => j.xy).map(j => [Math.hypot(j.xy[0] - x, j.xy[1] - y), j]).sort((p, q) => p[0] - q[0])[0]; L = lava(joonista, { elav: false, klops: (x, y) => { const q = lahim(x, y); if (q?.[0] < 60) { on = q[1]; naita(); } } }); L.C.addEventListener('pointermove', e => L.osutab(lahim(e.clientX, e.clientY)?.[0] < 40)); laePind(L.uuesti);
   riba = ajariba({ min: ESIMENE, max: VIIMANE, v: paev, nimi: 'Kuupäev', tekst: kuup, margid: [[14, '15.04'], [44, '15.05'], [75, '15.06']], mangi: 12, muutus: v => { paev = v; naita(); } }); naita();
-  $('info').onclick = e => { const b = e.target.closest('[data-j]'); if (b) { on = J.find(j => j.n === b.dataset.j); naita(); } };
+  ajalugu.lisa.j = [() => on.n, n => { const j = J.find(j => j.n === n); if (j) { on = j; naita(); } }]; $('info').onclick = e => { const b = e.target.closest('[data-j]'); if (b) { on = J.find(j => j.n === b.dataset.j); naita(); } };
 })();
