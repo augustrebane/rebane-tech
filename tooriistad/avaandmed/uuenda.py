@@ -800,6 +800,11 @@ def seisud(tulemus):
     json.dump(dict(aeg=int(time.time()), read=R), open(tee, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
+def teater():
+    import teater as T
+    T.teater(VALJA, lae)
+
+
 def kaes(tund, paev, nadal):
     """Osad, mille aeg on käes: tunnised 45 minuti, päevased iga öö kella 3 ja nädalased iga esmaspäeva kella 3 järel (UTC). Ebaõnnestunut proovib uuesti kolme tunni pärast."""
     try:
@@ -852,7 +857,7 @@ if __name__ == '__main__':
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
     nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid, toimib, raha, liiklus, loodus, pold, talu, kooliaeg, kultuur, rahvas, turva, energia, maailm, pood, riik, toompea, rmk, mangud], [valimine, metsateated, hanked, elekter, meretase, suplus, rannailm, aike, veri, gripp, ohk, tolm]
-    tund = [rannailm, veri, ohk] + ([valimisohtu] if datetime.date(2027, 3, 1) <= TANA <= datetime.date(2027, 3, 10) else [])
+    tund = [rannailm, veri, ohk, teater] + ([valimisohtu] if datetime.date(2027, 3, 1) <= TANA <= datetime.date(2027, 3, 10) else [])
     vead, tulemus = 0, {}
     osad = kaes(tund, paev, nadal) if mis == 'aeg' else {'tund': tund, 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]
     if os.environ.get('GITHUB_OUTPUT'):

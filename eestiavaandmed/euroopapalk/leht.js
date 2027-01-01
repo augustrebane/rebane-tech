@@ -33,7 +33,7 @@ const kellel = (x, y) => Object.keys(P.EUR).find(k => k !== 'EE' && kujuSees(MAA
   $('info').innerHTML = '<p class="ootab">Laen andmeid …</p>'; let a, K; try { [a, K] = await Promise.all([andmed('euroopapalk'), hangi('../eurovisioon/kaart.json')]); } catch (e) { return viga($('info'), e); }
   MAAD = Object.fromEntries(K.map(([k, x, y, R]) => { const K = lahti(R), ala = q => Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % q.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2; return [{ EL: 'GR', UK: 'GB' }[k] || k, { x, y, K, tee: rada(K), r: Math.sqrt(Math.max(...K.map(ala))) * .85 }]; }));
   A = a.aastad; VIGASED = a.valja; BRUTO = a.bruto; j = A.length - 1; P = { EUR: {}, PPS: {} }; for (const [k, e, p] of a.read) { P.EUR[k] = e; P.PPS[k] = p; } const vali = k => { riik = k; naita(); };
-  L = lava(joonista, { elav: false, klops: (x, y) => { const k = kellel(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!kellel(e.clientX, e.clientY)));
+  L = lava(joonista, { elav: false, suum: true, klops: (x, y) => { const k = kellel(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!kellel(e.clientX, e.clientY)));
   riba = ajariba({ min: 0, max: j, v: j, nimi: 'Aasta', tekst: v => `${A[v]}`, margid: [[0, `${A[0]}`], [j, `${A[j]}`]], mangi: 1.4, muutus: v => { j = v; naita(); } }); naita();
   ajalugu.lisa.k = [() => riik, k => vali(k)]; $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); vaade = b.dataset.v; naita(); };
 })();

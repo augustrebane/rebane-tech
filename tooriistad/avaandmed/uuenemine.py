@@ -15,6 +15,7 @@ arvutus   | -          | tahed oo paike valimiskalender kosmos vabadpaevad
 iga_tund  | rannailm   | suplus
 iga_tund  | veri       | veri
 iga_tund  | ohk        | ohk
+iga_tund  | teater     | teater
 borss     | elekter    | elekter
 paev      | gripp      | gripp
 paev      | tolm       | tolm

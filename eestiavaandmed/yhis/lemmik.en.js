@@ -47,7 +47,7 @@
   const koopia = k => { const a = LEHED.get(k).cloneNode(true); a.classList.remove('otsekast', 'ekraanikast'); for (const e of a.querySelectorAll('[id], .kirjeldus, .avanupp')) e.remove(); return a; };
   kuva = () => {
     const O = L.filter(k => LEHED.has(k)), n = O.length; if (naidatud !== O.join()) { naidatud = O.join(); kast.replaceChildren(...O.map(koopia)); }
-    const m = K('lemmikviit').lastChild; m.hidden = !n; m.textContent = n; K('lemmikjutt').hidden = K('lemmikalus').hidden = !n; K('lemmiktyhi').hidden = n > 0 || saadetud.length > 0; K('lemmikpakkumine').hidden = !saadetud.length;
+    K('lemmikviit').classList.toggle('olemas', n > 0); K('lemmikjutt').hidden = K('lemmikalus').hidden = !n; K('lemmiktyhi').hidden = n > 0 || saadetud.length > 0; K('lemmikpakkumine').hidden = !saadetud.length;
   };
   K('lemmiksaada').onclick = async () => {
     const url = `${location.origin}${location.pathname}#lemmikud=${L.filter(k => LEHED.has(k)).join('.')}`;

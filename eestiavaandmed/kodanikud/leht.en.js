@@ -49,7 +49,7 @@ function mis(x, y) {
     const q = KUJU[k].reduce((a, b) => b.length > a.length ? b : a), A = q.map(p => p[0]), B = q.map(p => p[1]); KOHT[k] = [(Math.min(...A) + Math.max(...A)) / 2, (Math.min(...B) + Math.max(...B)) / 2];
   }
   for (const k in OMA) KOHT[k] = maa(OMA[k]); R = a.read; j = R.length - 1; const vali = k => { riik = k; naita(); };
-  L = lava(joonista, { klops: (x, y) => { const k = mis(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!V && !!mis(e.clientX, e.clientY)));
+  L = lava(joonista, { suum: true, klops: (x, y) => { const k = mis(x, y); if (k) vali(k); } }); L.C.addEventListener('pointermove', e => L.osutab(!!V && !!mis(e.clientX, e.clientY)));
   riba = ajariba({ min: 0, max: j, v: j, nimi: 'Year', tekst: v => `${R[v][0]}`, margid: R.map((q, i) => [i, `${q[0]}`]), mangi: 1.1, muutus: v => { j = v; naita(); } }); naita();
   ajalugu.lisa.k = [() => riik, k => vali(k)]; $('info').onclick = e => { const b = e.target.closest('[data-v], [data-k]'); if (!b) return; if (b.dataset.k) return vali(b.dataset.k); vaade = b.dataset.v; naita(); };
 })();
