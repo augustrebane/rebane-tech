@@ -4,9 +4,9 @@ let A, R, v = 22, riba, L; const seis = {}, pikkus = k => k < 1 ? `${nf(k * 1000
 // Puud ja laukad raja kõrval: [sügavus, külg, laius, kas puu, kõrgus]
 const RABA = (() => { const j = seeme(77); return Array.from({ length: 46 }, () => [j() * 4, (j() < .5 ? -1 : 1) * (1.5 + j() * 7), .5 + j() * 1.3, j() < .56, .5 + j() * .8]); })();
 function naita() {
-  const d = v / 10, P = A.filter(q => q.k > d + 1e-9), q = R.find(q => q.k >= d - 1e-9) || R.at(-1), n = P.length; $('pealkiri').textContent = d >= 5 ? `Kõige pikem laudtee on ${rajakm(5)} pikk` : d ? `${n} ${jagu(n, 'rajal', 'rajal')} on laudtee pikem kui ${pikkus(d)}` : `Kui pikk on laudtee rabas?`; $('alapealkiri').textContent = 'Kõnni edasi. Iga silt näitab, kus üks laudtee lõpeb.';
-  sisuks(`<h2>Järgmine silt</h2>${faktid(q.n.slice(0, 1).map(u => [`${u.n}, ${esc(u.kus)}`, pikkus(q.k)]))}${metsalink('matk', `|||${q.n[0].rada}`, 'Vaata rada kaardil')}<h2>Kõik laudteed <small>Laudtee pikkus sellel rajal</small></h2>${tulbaread(A.map((u, j) => [u.k, u.n, pikkus(u.k), j]), 'i', q.k === d ? A.indexOf(q.n[0]) : -1)}`);
-  L?.nimi(`Laudtee rabas. Oled kõndinud ${rajakm(d)}. Järgmine silt: ${q.n.map(u => u.n).join(' and ')}, ${pikkus(q.k)}.`); L?.uuesti();
+  const d = v / 10, P = A.filter(q => q.k > d + 1e-9), q = R.find(q => q.k >= d - 1e-9) || R.at(-1), n = P.length; $('pealkiri').textContent = d >= 5 ? `The longest boardwalk is ${rajakm(5)} long` : d ? `${n} ${jagu(n, 'trail has a boardwalk', 'trails have a boardwalk')} longer than ${pikkus(d)}` : `How long is a bog boardwalk?`; $('alapealkiri').textContent = 'Keep walking. Each sign shows where one boardwalk ends.';
+  sisuks(`<h2>Next sign</h2>${faktid(q.n.slice(0, 1).map(u => [`${u.n}, ${esc(u.kus)}`, pikkus(q.k)]))}${metsalink('matk', `|||${q.n[0].rada}`, 'See the trail on the map')}<h2>All boardwalks <small>Length of the boardwalk on each trail</small></h2>${tulbaread(A.map((u, j) => [u.k, u.n, pikkus(u.k), j]), 'i', q.k === d ? A.indexOf(q.n[0]) : -1)}`);
+  L?.nimi(`A boardwalk across a bog. You have walked ${rajakm(d)}. Next sign: ${q.n.map(u => u.n).join(' and ')}, ${pikkus(q.k)}.`); L?.uuesti();
 }
 function joonista(t) {
   const m = MOB(), r = vaba(), siht = v / 10, d = lahene(seis, 'd', siht, .14), hy = r.y + r.h * (m ? .3 : .34), cx = r.x + r.w * .5, F = (H * (m ? .9 : 1.05) - hy) * .62, koht = (x, z) => [cx + x * F * .42 / z, hy + F / z]; if (Math.abs(d - siht) > .002) L.uuesti(); else seis.d = siht;
@@ -28,5 +28,5 @@ function joonista(t) {
 }
 metsaleht(async () => (await metsaandmed('metsafaktid'))[0], D => {
   A = D.laudteed.map(([nr, n, k, kus, rada]) => ({ nr, n, k, kus, rada })).sort((a, b) => b.k - a.k); R = []; for (const u of [...A].reverse()) { const q = R.at(-1); if (q?.k === u.k) q.n.push(u); else R.push({ k: u.k, n: [u] }); }
-  L = lava(joonista, { elav: false }); riba = ajariba({ min: 0, max: MAX, v, nimi: 'Mitu kilomeetrit oled kõndinud', tekst: x => rajakm(x / 10), silt: x => rajakm(x / 10), margid: [0, 1, 2, 3, 4, 5].map(k => [k * 10, `${k} km`]), mangi: 3.5, muutus: x => { v = x; naita(); } }); naita();
+  L = lava(joonista, { elav: false }); riba = ajariba({ min: 0, max: MAX, v, nimi: 'How many kilometres you have walked', tekst: x => rajakm(x / 10), silt: x => rajakm(x / 10), margid: [0, 1, 2, 3, 4, 5].map(k => [k * 10, `${k} km`]), mangi: 3.5, muutus: x => { v = x; naita(); } }); naita();
 }, { nupp: d => { if (d.i) riba.sea(Math.round(A[+d.i].k * 10)); } });

@@ -1,9 +1,9 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Tähed telgi kohal: päris tähed, nii palju kui selles kohas palja silmaga näeb. Telkimiskohad failist metsafaktid.json, linnade valgus oo/heledus.bin (yhis/selgus.js) ja tähed oo/tahed.bin
-let O, NIMED, i, TAEVAS, L, HALVIM; const KRAAD = Math.PI / 180, LINNAD3 = [['Tallinna kesklinn', 542400, 6589000], ['Tartu city centre', 659300, 6474000], ['Pärnu kesklinn', 529300, 6471600]], umbkaudu = n => nf(Math.round(n / (n < 1000 ? 50 : 100)) * (n < 1000 ? 50 : 100));
+let O, NIMED, i, TAEVAS, L, HALVIM; const KRAAD = Math.PI / 180, LINNAD3 = [['Central Tallinn', 542400, 6589000], ['Central Tartu', 659300, 6474000], ['Central Pärnu', 529300, 6471600]], umbkaudu = n => nf(Math.round(n / (n < 1000 ? 50 : 100)) * (n < 1000 ? 50 : 100));
 // Taevas on 29. septembril 2026 kell 23 Eesti keskel (58,7° ja 25°): siis on ööd juba pimedad. Pilt vaatab põhja poole.
 const AEG = (Date.UTC(2026, 8, 29, 20) - Date.UTC(2000, 0, 1, 12)) / 864e5, LST = (((18.697374558 + 24.06570982441908 * AEG) * 15 + 25) % 360 + 360) % 360, LAIUS = 58.7 * KRAAD;
-const KUJU = [['Big Dipper', [[206.89, 49.31], [200.98, 54.93], [193.51, 55.96], [183.86, 57.03], [178.46, 53.69], [165.46, 56.38], [165.93, 61.75], [183.86, 57.03]]], ['Cassiopeia', [[2.29, 59.15], [10.13, 56.54], [14.18, 60.72], [21.45, 60.24], [28.6, 63.67]]], ['Pole Star', [[37.95, 89.26]]]];
+const KUJU = [['Plough', [[206.89, 49.31], [200.98, 54.93], [193.51, 55.96], [183.86, 57.03], [178.46, 53.69], [165.46, 56.38], [165.93, 61.75], [183.86, 57.03]]], ['Cassiopeia', [[2.29, 59.15], [10.13, 56.54], [14.18, 60.72], [21.45, 60.24], [28.6, 63.67]]], ['North Star', [[37.95, 89.26]]]];
 /** Tähe asimuut ja kõrgus radiaanides. */
 const lind = (ra, de) => { const h = (LST - ra) * KRAAD, d = de * KRAAD, s = Math.sin(LAIUS) * Math.sin(d) + Math.cos(LAIUS) * Math.cos(d) * Math.cos(h); return [Math.atan2(-Math.cos(d) * Math.sin(h), Math.sin(d) * Math.cos(LAIUS) - Math.cos(d) * Math.cos(h) * Math.sin(LAIUS)), Math.asin(s)]; };
 /** Punkt pildil: vaade 20° põhjast itta ja 38° üles. */
@@ -11,9 +11,9 @@ const pildil = ([a, h]) => { const d = a - 20 * KRAAD, x = Math.cos(h) * Math.si
 /** Tähed: [heledus koos õhukihi mõjuga, x, y]; mida madalamal täht on, seda tuhmim ta paistab. */
 function loeTahed(b) { const v = new DataView(b), R = []; for (let k = 0; k + 5 < b.byteLength; k += 6) { const A = lind(v.getUint16(k, true) / 65535 * 360, v.getInt16(k + 2, true) / 360), m = v.getUint8(k + 4) / 28 - 2; if (A[1] <= 0) continue; R.push([m + .2 * (1 / (Math.sin(A[1]) + .50572 * (A[1] / KRAAD + 6.07995) ** -1.6364) - 1), ...(pildil(A) || [9, 9])]); } return R.sort((a, b) => a[0] - b[0]); }
 function naita() {
-  const q = O[i]; $('pealkiri').textContent = `Näed umbes ${umbkaudu(q.s)} tähte`; $('alapealkiri').textContent = `${q.n}${q.kus ? `, ${q.kus}` : ''}. Nii palju tähti näeb selgel ööl, kui Kuud taevas ei ole.`;
-  sisuks(`${metsavalik('Vali telkimiskoht', [...(q.linn ? [[i, `Praegu: ${q.n}`]] : []), ...NIMED.map(j => [j, O[j].n])], i)}${q.linn ? '' : kohalink(q.l, q.x, q.y, q.pn)}<h2>Võrdle linnaga <small>Mitu tähte näeb</small></h2>${tulbaread([...new Set([0, 1, 2, HALVIM, O.length - 1, i])].sort((a, b) => O[a].s - O[b].s).map(j => [O[j].s, esc(O[j].n), umbkaudu(O[j].s), j]), 'i', i, O.at(-1).s)}<p class="mut">RMK telkimiskohtadest on kõige pimedam ${esc(O.at(-1).n)} ja kõige valgem ${esc(O[HALVIM].n)}.</p>`);
-  L?.nimi(`Öötaevas telgi kohal: umbes ${umbkaudu(q.s)} stars. ${q.n}.`); L?.uuesti();
+  const q = O[i]; $('pealkiri').textContent = `You see about ${umbkaudu(q.s)} stars`; $('alapealkiri').textContent = `${q.n}${q.kus ? `, ${q.kus}` : ''}. That is how many stars there are on a clear night without the Moon.`;
+  sisuks(`${metsavalik('Choose a campsite', [...(q.linn ? [[i, `Now: ${q.n}`]] : []), ...NIMED.map(j => [j, O[j].n])], i)}${q.linn ? '' : kohalink(q.l, q.x, q.y, q.pn)}<h2>Compare with a city <small>Number of stars you see</small></h2>${tulbaread([...new Set([0, 1, 2, HALVIM, O.length - 1, i])].sort((a, b) => O[a].s - O[b].s).map(j => [O[j].s, esc(O[j].n), umbkaudu(O[j].s), j]), 'i', i, O.at(-1).s)}<p class="mut">Of the RMK (State Forest) campsites, ${esc(O.at(-1).n)} is the darkest and ${esc(O[HALVIM].n)} the lightest.</p>`);
+  L?.nimi(`Night sky above a tent: about ${umbkaudu(q.s)} stars. ${q.n}.`); L?.uuesti();
 }
 function joonista(t) {
   const m = MOB(), r = vaba(), q = O[i], cx = r.x + r.w * .57, S = m ? 215 : 490, cy = r.y + r.h * .46, hz = m ? r.y + r.h - 10 : H - 74, u = q.linn ? [1, .72, .5][i] : piir(0, .3, (6.64 - q.piir) * .75);

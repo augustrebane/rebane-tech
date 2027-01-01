@@ -23,6 +23,8 @@ function tahed(r, n, N) {
   for (let i = 0; i < N; i++) taht(x + (i % veerge - (Math.min(veerge, N - (i / veerge | 0) * veerge) - 1) / 2) * s * 2.6, y + (i / veerge | 0) * s * 2.5, s, i < n ? '#ffd27a' : 'rgba(223,230,245,.16)'); silt(`${n}/${N}`, x, y + (read - 1) * s * 2.5 + s * 3.1, { k: s * 1.7, p: 800, l: 0 });
 }
 const taplirida = (T, nr, N, tekst) => { let e = $('ringid'); if (!e) { e = Object.assign(document.createElement('p'), { id: 'ringid', className: 'ringid' }); $('pealkiri').before(e); } e.innerHTML = Array.from({ length: N }, (_, i) => `<i class="${T[i] == null ? i === nr ? 'nyyd' : '' : T[i] ? 'oige' : 'vale'}"></i>`).join('') + `<span>${tekst}</span>`; };
+/** Trennide ja kalade nimed on andmetes eesti keeles; inglise lehel on siin vasted. */
+const nimetus = n => n;
 /** Ootab andmed ära ja käivitab mängu; vea korral on nupp „Proovi uuesti“. */
 const manglaadija = f => { $('info').innerHTML = '<p class="ootab">Laen küsimusi …</p>'; f().catch(e => viga($('info'), e)); };
 /** Mäng küsimus küsimuse haaval. `uued()`: küsimused; `kysi(M)`: { p, a, html } enne vastust; `vastus(M)`: { p, a, html, leht } pärast; `rida(q, i, M)`: [küsimus, vastus, leht] tulemuse loendis; `uus(M)`: uue küsimuse algus; `joonista(t, r, M)`; `klops(x, y, M)`, `haara(x, y, f, M)` (f: 0 algus, 1 liikus, 2 lõpp), `klahv(e, M)` lõuendil, `vota(andmed, M)` nupud paneelis, `liugur(v, M)`. */

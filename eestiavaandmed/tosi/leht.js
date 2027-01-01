@@ -9,7 +9,7 @@ const PAARID = [
   ['saar', (a, b) => `${a} on suurem saar kui ${b}.`, v => `${yks1(v)} km²`, () => 'See on saare pindala.', ['saared', 'Saared']],
   ['jarv', (a, b) => `${a} on sügavam kui ${b}.`, v => `${yks1(v)} m`, () => 'Nii sügav on järve kõige sügavam koht.', ['jarved', 'Järved']],
   ['film', (a, b) => `Filmi „${a}“ vaatas kinos rohkem inimesi kui filmi „${b}“.`, v => nf(v), () => 'Nii palju kordi käidi filmi Eesti kinodes vaatamas.', ['kino', 'Kino']],
-  ['trenn', (a, b) => `Alal „${a}“ on Eestis rohkem harrastajaid kui alal „${b}“.`, v => nf(v), () => `Nii palju inimesi käis ${D.jaeg.trenn}. aastal selles trennis.`, ['trenn', 'Trenn']],
+  ['trenn', (a, b) => `Alal „${nimetus(a)}“ on Eestis rohkem harrastajaid kui alal „${nimetus(b)}“.`, v => nf(v), () => `Nii palju inimesi käis ${D.jaeg.trenn}. aastal selles trennis.`, ['trenn', 'Trenn'], nimetus],
   ['auto', (a, b) => `${D.jaeg.auto}. aastal võeti Eestis arvele rohkem ${a} kui ${b} autosid.`, v => nf(v), () => 'Nii palju selle margi autosid võeti Eestis esimest korda arvele.', ['autod', 'Autod']],
   ['valdkm', (a, b) => `${a} on pindalalt suurem kui ${b}.`, v => `${nf(v)} km²`, () => 'See on maa pindala.', ['rahvastik', 'Eesti arvudes']],
   ['vald', (a, b) => `${a} on elanike arvult suurem kui ${b}.`, v => nf(v), () => `Nii palju inimesi elas seal ${D.jaeg.vald}. aasta algul.`, ['rahvastik', 'Eesti arvudes']],

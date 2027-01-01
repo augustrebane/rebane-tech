@@ -99,3 +99,8 @@ Bricolage, system-ui, sans-serif
 ^(jäätee|pimeda aeg)$
 out of 100
 an hour
+>Show the real line
+>Draw again
+>Look from higher up
+Lahemaa
+Matsalu

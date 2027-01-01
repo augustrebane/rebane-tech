@@ -1,10 +1,10 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Mitu telki mahub: lagendikul on täpselt nii palju telke, kui valid. Fail metsafaktid.json (tooriistad/avaandmed/metsalehed.py), telkide arv RMK kirjeldustest
-let K, a = 7, on = 0, riba, L; const ARV = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 150], VARV = ['#d9652b', '#7f95dc', '#c96a3a', '#8ea3e6'], telke = n => `${n} ${jagu(n, 'telk', 'telki')}`;
+let K, a = 7, on = 0, riba, L; const ARV = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 150], VARV = ['#d9652b', '#7f95dc', '#c96a3a', '#8ea3e6'], telke = n => `${n} ${jagu(n, 'tent', 'tents')}`;
 function naita() {
-  const n = ARV[a], P = K.filter(q => q.t >= n); if (on >= P.length) on = 0; const q = P[on]; $('pealkiri').textContent = `${telke(n)} mahub ${P.length} ${jagu(P.length, 'places', 'places')}`; $('alapealkiri').textContent = `Arvestame neljakohaliste telkidega. Nii mahub magama kuni ${nf(n * 4)} inimest.`;
-  sisuks(`<h2>${esc(q.n)}</h2>${faktid([['Mitu telki mahub korraga?', telke(q.t)], ['Kus see on?', esc(q.kus)]])}${q.l === 11 ? '<p class="mut">Siin peetakse suurüritusi. Telkida tohib ainult siis, kui oled RMK-ga enne kirjalikult kokku leppinud.</p>' : kohalink(q.l, q.x, q.y, q.pn)}<h2>${P.length > 12 ? 'Kõige suuremad kohad' : 'Siia mahute'}</h2>${tulbaread(P.slice(0, 12).map((u, j) => [u.t, esc(u.n), telke(u.t), j]), 'i', on, K[0].t)}`);
-  L?.nimi(`Metsalagendik lõkke ja telkidega: ${telke(n)}.`); L?.uuesti();
+  const n = ARV[a], P = K.filter(q => q.t >= n); if (on >= P.length) on = 0; const q = P[on]; $('pealkiri').textContent = `${P.length} ${jagu(P.length, 'place has', 'places have')} room for ${telke(n)}`; $('alapealkiri').textContent = `We count four-person tents. That sleeps up to ${nf(n * 4)} people.`;
+  sisuks(`<h2>${esc(q.n)}</h2>${faktid([['How many tents fit at once?', telke(q.t)], ['Where is it?', esc(q.kus)]])}${q.l === 11 ? '<p class="mut">Big events are held here. You may camp only if you have agreed it with RMK (State Forest) in writing beforehand.</p>' : kohalink(q.l, q.x, q.y, q.pn)}<h2>${P.length > 12 ? 'Largest places' : 'You all fit here'}</h2>${tulbaread(P.slice(0, 12).map((u, j) => [u.t, esc(u.n), telke(u.t), j]), 'i', on, K[0].t)}`);
+  L?.nimi(`A forest clearing with a campfire and ${telke(n)}.`); L?.uuesti();
 }
 function joonista(t) {
   const m = MOB(), r = vaba(), n = ARV[a], hy = r.y + r.h * .36, mw = m ? 104 : 240, P = K.filter(q => q.t >= n); taevas(t, ['#0b0f2d', '#232356', '#51407a']); metsariba(hy + 4, m ? 46 : 120, '#151c4a', 23, c, 0, W, .36); const g = c.createLinearGradient(0, hy, 0, H); g.addColorStop(0, '#26365e'); g.addColorStop(1, '#16204a'); c.fillStyle = g; c.fillRect(0, hy, W, H - hy);
@@ -17,5 +17,5 @@ function joonista(t) {
 }
 metsaleht(async () => { const [D] = await Promise.all([metsaandmed('metsafaktid'), laeMaakonnad()]); return D[0]; }, D => {
   K = D.telgid.map(([nr, n, t, x, y, kus, l]) => ({ nr, pn: n, n: metsanimi(nr, n), t, x, y, kus, l })); L = lava(joonista, {});
-  riba = ajariba({ min: 0, max: ARV.length - 1, v: a, nimi: 'Mitu telki teil on?', tekst: v => telke(ARV[v]), silt: v => telke(ARV[v]), margid: [[0, '1'], [5, '6'], [7, '10'], [10, '30'], [13, '150']], mangi: 1, muutus: v => { a = v; on = 0; naita(); } }); naita();
+  riba = ajariba({ min: 0, max: ARV.length - 1, v: a, nimi: 'How many tents do you have?', tekst: v => telke(ARV[v]), silt: v => telke(ARV[v]), margid: [[0, '1'], [5, '6'], [7, '10'], [10, '30'], [13, '150']], mangi: 1, muutus: v => { a = v; on = 0; naita(); } }); naita();
 }, { nupp: d => { if (d.i) { on = +d.i; naita(); } } });

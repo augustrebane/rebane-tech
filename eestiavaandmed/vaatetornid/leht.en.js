@@ -3,10 +3,10 @@
 let T, KINNI, i, riba, L, VEERG = [0, 1]; const seis = {}, pea = { u: null, h: null };
 const mt = v => `${nf(v, 1)}\u00a0m`, korruseid = h => Math.max(1, Math.round(h / 3)), umbes = q => q.n === 'Rauna' ? 'about ' : '';
 function naita() {
-  const q = T[i], k = korruseid(q.h); $('pealkiri').textContent = `${q.n} torn on ${umbes(q)}${mt(q.h)} kõrge`; $('alapealkiri').textContent = `${q.kus}. Siin on ${T.length} RMK vaatetorni kõrvuti.`;
-  sisuks(`${faktid([['Sama kõrge kui maja, millel on', `${k} ${jagu(k, 'floor', 'floors')}`], ['Kas torn on suletud?', KINNI.has(q.nr) ? 'Jah, RMK teatel' : 'RMK teateid ei ole'], ['Ülemine platvorm', q.p ? `${mt(q.p)} kõrgusel` : 'RMK ei ütle'], ['Korraga võib tornis olla', q.mitu ? `to ${q.mitu} inimest` : 'RMK ei ütle']])}${metsalink('vaade', [`${q.n} torn`, q.x, q.y, Math.round(q.p || q.h)].join('|'), 'Kui kaugele sealt näeb?')}
-<h2>The tallest towers</h2>${tulbaread(T.map((t, j) => [t.h, t.n, mt(t.h), j]).slice(-10).reverse(), 'i', i)}<h2>Kõige madalamad tornid</h2>${tulbaread(T.map((t, j) => [t.h, t.n, mt(t.h), j]).slice(0, 5), 'i', i, T.at(-1).h)}`);
-  L?.nimi(`${T.length} vaatetorni kõrvuti. Valitud on ${q.n} torn, kõrgus ${mt(q.h)}.`); L?.uuesti();
+  const q = T[i], k = korruseid(q.h); $('pealkiri').textContent = `${q.n} tower is ${umbes(q)}${mt(q.h)} tall`; $('alapealkiri').textContent = `${q.kus}. Here are ${T.length} State Forest (RMK) lookout towers side by side.`;
+  sisuks(`${faktid([['As tall as a building with', `${k} ${jagu(k, 'floor', 'floors')}`], ['Is the tower closed?', KINNI.has(q.nr) ? 'Yes, says RMK' : 'No notice from RMK'], ['Top platform', q.p ? `${mt(q.p)} up` : 'RMK does not say'], ['At once, the tower can hold', q.mitu ? `up to ${q.mitu} people` : 'RMK does not say']])}${metsalink('vaade', [`${q.n} tower`, q.x, q.y, Math.round(q.p || q.h)].join('|'), 'How far can you see from there?')}
+<h2>Tallest towers</h2>${tulbaread(T.map((t, j) => [t.h, t.n, mt(t.h), j]).slice(-10).reverse(), 'i', i)}<h2>Lowest towers</h2>${tulbaread(T.map((t, j) => [t.h, t.n, mt(t.h), j]).slice(0, 5), 'i', i, T.at(-1).h)}`);
+  L?.nimi(`${T.length} lookout towers side by side. Selected: ${q.n} tower, height ${mt(q.h)}.`); L?.uuesti();
 }
 /** Torn: jalad, risttoed, platvorm ja katus. Metalltornil (`l`) on toed mõlemat pidi. */
 function torn(x, b, h, w, v, l) {
@@ -30,5 +30,5 @@ const mis = x => { const j = Math.floor((x - VEERG[0]) / VEERG[1]); return j >= 
 metsaleht(async () => { const [D] = await Promise.all([metsaandmed('metsafaktid'), laeMaakonnad(), metsasuletud().then(S => { KINNI = S; })]); return D[0]; }, D => {
   T = D.tornid.map(([nr, n, h, p, l, x, y, kus, mitu]) => ({ nr, n, h, p, l, x, y, kus, mitu })).sort((a, b) => a.h - b.h); i = T.length - 1;
   L = lava(joonista, { elav: false, klops: x => { const j = mis(x); if (j >= 0) riba.sea(j); } }); L.C.addEventListener('pointermove', e => L.osutab(mis(e.clientX) >= 0));
-  riba = ajariba({ min: 0, max: T.length - 1, v: i, nimi: 'Observation tower', tekst: v => `${T[v].n}, ${mt(T[v].h)}`, silt: v => T[v].n, margid: [[0, 'Madalaim'], [T.length - 1, 'Kõrgeim']], muutus: v => { i = v; naita(); } }); naita();
+  riba = ajariba({ min: 0, max: T.length - 1, v: i, nimi: 'Lookout tower', tekst: v => `${T[v].n}, ${mt(T[v].h)}`, silt: v => T[v].n, margid: [[0, 'Lowest'], [T.length - 1, 'Tallest']], muutus: v => { i = v; naita(); } }); naita();
 }, { nupp: d => { if (d.i) riba.sea(+d.i); } });

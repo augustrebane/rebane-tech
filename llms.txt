@@ -232,7 +232,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mis kuus see juhtub?](https://rebane.tech/eestiavaandmed/miskuus/): Millal sünnib kõige rohkem lapsi, millal on kulutulekahjud ja millal tuuakse Eestisse arbuuse? Vali aastaringilt õige kuu.
 - [Mis aasta see oli?](https://rebane.tech/eestiavaandmed/misaasta/): Viis vihjet ühe aasta kohta: sünnid, pulmad, Eurovisiooni punktid, palk ja film. Ava neid nii vähe kui saad ja arva aasta ära.
 - [Kas tunned koha õhust ära?](https://rebane.tech/eestiavaandmed/piltohust/): Alguses näed aerofotost ainult väikest tükki. Arva, mis koht see on, või tõuse kõrgemale ja vaata rohkem.
-- [Mida on rohkem ja mida vähem?](https://rebane.tech/eestiavaandmed/jarjekord/): Linnad, saared, filmid, jarjekord ja trennid: pane neli asja järjekorda ja vaata, kas need läksid õigesti.
+- [Mida on rohkem ja mida vähem?](https://rebane.tech/eestiavaandmed/jarjekord/): Linnad, saared, filmid, järved ja trennid: pane neli asja järjekorda ja vaata, kas need läksid õigesti.
 
 ## Muu
 
