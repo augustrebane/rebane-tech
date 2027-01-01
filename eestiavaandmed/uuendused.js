@@ -16,5 +16,5 @@
 (async () => {
   const e = document.getElementById('esiseis'), en = document.documentElement.lang === 'en'; let t; if (!e) return; try { t = (await hangi(`${location.hostname === 'rebane.tech' ? VARSKE : 'andmed/'}seis.json`, 8000)).aeg * 1000; } catch { return; } if (!t) return;
   const o = { timeZone: 'Europe/Tallinn' }, p = q => new Date(q).toLocaleDateString('sv-SE', o), [h, m] = new Date(t).toLocaleTimeString('en-GB', { ...o, hour: '2-digit', minute: '2-digit' }).split(':'), tana = p(t) === p(Date.now()), k = en ? `${h}:${m}` : `${+h}.${m}`, d = new Date(t).toLocaleDateString(en ? 'en-GB' : 'et-EE', { ...o, day: 'numeric', month: 'long' });
-  e.textContent = en ? `Data updated ${tana ? `today at ${k}` : `on ${d}`}` : `Andmed uuenesid ${tana ? `täna kell ${k}` : `${d}l`.replace(/([rts])l$/, '$1il')}`; e.hidden = false;
+  e.textContent = en ? `Data updated ${tana ? `today at ${k}` : `on ${d}`}` : `Andmed uuenesid ${tana ? `täna kell ${k}` : `${d}l`.replace(/berl$/, 'bril').replace(/([rts]|ll)l$/, '$1il')}`; e.hidden = false;
 })();

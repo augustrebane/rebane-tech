@@ -33,7 +33,7 @@ function loigud(src, f) {
     while ((m = re.exec(src))) {
       if (m.index > i) osa(i, src.slice(i, m.index));
       if (m[2]?.trim()) { if (!/ld\+json/.test(m[1])) js(m[2], m.index + m[0].indexOf('>') + 1); }
-      else for (const x of m[0].match(/^<svg/) ? [...m[0].slice(0, m[0].indexOf('>')).matchAll(/ (aria-label)="([^"]*)/g)] : /^<(style|script|!)/.test(m[0]) ? [] : m[0].matchAll(/ (title|aria-label|placeholder|alt|content|label)="([^"]*)/g)) if (x[1] !== 'content' || /(description|title|image:alt)"/.test(m[0])) osa(m.index + x.index + x[1].length + 3, x[2]);
+      else for (const x of m[0].match(/^<svg/) ? [...m[0].slice(0, m[0].indexOf('>')).matchAll(/ (aria-label)="([^"]*)/g)] : /^<(style|script|!)/.test(m[0]) ? [] : m[0].matchAll(/ (title|aria-label|placeholder|alt|content|label|data-mang)="([^"]*)/g)) if (x[1] !== 'content' || /(description|title|image:alt)"/.test(m[0])) osa(m.index + x.index + x[1].length + 3, x[2]);
       i = m.index + m[0].length;
     }
   }

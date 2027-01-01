@@ -17,7 +17,7 @@ function naita() {
   L?.nimi(`Eesti kaart valdadega. ${$('pealkiri').textContent} ${pakutud.map(i => VALD[i].n).join(', ')}`); L?.uuesti();
 }
 const jata = () => { if (paevane) mangumalu('paevavald', { p: TANA, L: pakutud.map(i => VALD[i].n) }); };
-function paku() { if (valitud < 0 || labi()) return; pakutud = [...pakutud, valitud]; valitud = -1; jata(); document.querySelector('.sisu').scrollTop = 0; naita(); loeEtte(`${$('pealkiri').textContent} ${$('alapealkiri').textContent}`); if (labi()) fookusesse(); }
+function paku() { if (valitud < 0 || labi()) return; pakutud = [...pakutud, valitud]; valitud = -1; jata(); document.querySelector('.sisu').scrollTop = 0; naita(); fookusesse(); }
 const vali = i => { if (labi() || i < 0 || pakutud.includes(i)) return; valitud = i; naita(); };
 function joonista() {
   const m = MOB(), l = labi(); sihi(eestiRaam(m ? 30 : 46)); if (liigub()) L?.uuesti(); joonistaPind(); if (!VALD.length || !D) return;

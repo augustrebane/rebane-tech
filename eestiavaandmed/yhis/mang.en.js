@@ -1,6 +1,6 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Teema „Arva ära“ mängude ühine osa: küsimused järjest, vastus, tulemus ja selle pilt. Küsimused tulevad failist mangud.json (tooriistad/avaandmed/mangud.py). Vajab alus.js, lava.js, esemed.js ja tervis.js
-const OIGE = '#7fd8a4', PAKUTUD = '#ff9a5c', HELE = '#dfe6ff', TUHM = '#9fabd2', MITMEST = { 5: 'viiest', 6: 'kuuest', 7: 'seitsmest', 8: 'kaheksast' };
+const OIGE = '#7fd8a4', PAKUTUD = '#ff9a5c', HELE = '#dfe6ff', TUHM = '#9fabd2';
 const juhuslik = n => Math.floor(Math.random() * n), sega = L => { const R = [...L]; for (let i = R.length - 1; i > 0; i--) { const j = juhuslik(i + 1); [R[i], R[j]] = [R[j], R[i]]; } return R; }, suureks = s => s[0].toUpperCase() + s.slice(1);
 /** Küsimuste varu: `vota(n)` annab n küsimust ja kordab neid alles siis, kui kõik on olnud. */
 const pakist = L => { let P = []; return n => { const V = []; while (V.length < Math.min(n, L.length)) { if (!P.length) P = sega(L.filter(q => !V.includes(q))); V.push(P.pop()); } return V; }; };
@@ -33,7 +33,7 @@ function mang(o) {
   const nimi = document.body.dataset.mang, voti = [...document.body.classList].at(-1), M = { nr: 0, olek: 'k', T: [], P: [], Q: [], get q() { return M.Q[M.nr]; }, uuesti: () => M.L?.uuesti() };
   const oigeid = () => M.T.filter(Boolean).length;
   function tulemus() {
-    const n = oigeid(), N = M.Q.length, enne = mangumalu(voti) ?? -1; if (n > enne && !M.kirjas) mangumalu(voti, n); const uus = M.uusparim ??= n > enne && enne >= 0; M.kirjas = true; window.mangutulemus = n ? `I got ${n} of ${N} questions right in the game “${nimi}”.` : '';
+    const n = oigeid(), N = M.Q.length, enne = mangumalu(voti) ?? -1; if (n > enne && !M.kirjas) mangumalu(voti, n); const uus = M.uusparim ??= n > enne && enne >= 0; M.kirjas = true; window.mangutulemus = n ? `My score in the game “${nimi}”: ${n} right out of ${N}.` : '';
     return { p: n === N ? `All ${N} answers are right!` : n ? n === 1 ? 'You got one answer right' : `You got ${n} answers right` : 'No right answers this time', a: n === N ? 'It does not get better than that.' : uus ? 'That is your new best score.' : enne > n ? `Your best score is ${enne}.` : 'A new game has new questions.',
       html: `<div class="mangnupud"><button type="button" class="nupp" data-mang="uuesti">Play again</button><button type="button" class="nupp vaikne" data-jaga>Share the result</button></div><h2>Right answers</h2><dl class="sonad mangulugu">${M.Q.map((q, i) => { const [k, v, l] = o.rida(q, i, M); return `<div class="${M.T[i] ? 'oige' : 'vale'}"><dt>${k}</dt><dd>${v}${l ? ` <a href="${leheaadress(l[0])}">${l[1]}</a>` : ''}</dd></div>`; }).join('')}</dl>` };
   }

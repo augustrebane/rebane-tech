@@ -1,5 +1,5 @@
 // Vaatetornid: RMK tornid kõrvuti, madalamast kõrgemani. Fail metsafaktid.json (tooriistad/avaandmed/metsalehed.py)
-let T, KINNI, i, riba, L, VEERG = [0, 1]; const seis = {}, pea = { u: null, h: null };
+let T, KINNI, i, riba, L, VEERG = [0, 1]; const seis = {};
 const mt = v => `${nf(v, 1)}\u00a0m`, korruseid = h => Math.max(1, Math.round(h / 3)), umbes = q => q.n === 'Rauna' ? 'umbes ' : '';
 function naita() {
   const q = T[i], k = korruseid(q.h); $('pealkiri').textContent = `${q.n} torn on ${umbes(q)}${mt(q.h)} kõrge`; $('alapealkiri').textContent = `${q.kus}. Siin on ${T.length} RMK vaatetorni kõrvuti.`;
