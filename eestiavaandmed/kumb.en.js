@@ -46,7 +46,7 @@
     P.forEach((b, j) => {
       b.querySelector('canvas').style.scale = vastatud && kys[1] === KYS()[2][1] ? S[j].s / yhine : ''; b.querySelector('b').textContent = D.ov[paar[j]]; const e = b.querySelector('span'); if (vastatud) loe(e, A[j], kys[3]); else e.textContent = ''; b.classList.toggle('oige', vastatud && j === suurem); b.disabled = vastatud;
     });
-    $('k-vaag').style.setProperty('--p', `${vastatud ? A[0] / (A[0] + A[1]) * 100 : 50}%`); jargmine.textContent = vastatud ? 'Next' : 'Another pair'; jargmine.classList.toggle('vaikne', !vastatud); link.hidden = !vastatud; if (vastatud) link.setAttribute('href', `vordle/${document.documentElement.lang === 'en' ? 'en.html' : ''}#vald=${paar.map(i => encodeURIComponent(D.ov[i])).join(',')}`);
+    $('k-vaag').style.setProperty('--vaekoht', `${vastatud ? A[0] / (A[0] + A[1]) * 100 : 50}%`); jargmine.textContent = vastatud ? 'Next' : 'Another pair'; jargmine.classList.toggle('vaikne', !vastatud); link.hidden = !vastatud; if (vastatud) link.setAttribute('href', `vordle/${document.documentElement.lang === 'en' ? 'en.html' : ''}#vald=${paar.map(i => encodeURIComponent(D.ov[i])).join(',')}`);
     if (!vastatud) $('k-vastus').innerHTML = '<b>What do you think?</b><small>Tap one of them.</small>';
   }
   function vasta(j) {
