@@ -27,7 +27,7 @@ const L = {
   moisad: ['Mõisad ja nende saksakeelsed nimed', 'Manors and their old German names'],
   ajaleht: ['Vali päev ja ava tolle aja leht', 'Pick a day and open an old newspaper'],
   nimed: ['Kus nad elavad ja kui vanad nad on', 'Where they live and how old they are'],
-  raudteed: ['Kadunud liinid, jaamad ja sillad', 'Lost lines, stations and bridges'],
+  raudteed: ['Sõida rongiga vanal kaardil', 'Ride a train on a 1930s map'],
   vabadussoda: ['Vabadussõja paigad 1918–1920', 'War of Independence sites 1918–1920'],
   vrakid: ['Allveelaevad, sõjalaevad ja purjekad', 'Submarines, warships and sailing ships'],
   tuletornid: ['Millal see valmis ja kui kõrge see on', 'When it was built and how tall it is'],
@@ -241,7 +241,7 @@ const rahvastik = kast => {
 // Kaardi vaade: keskpunkt [pikkus, laius] ja suum. Keskpunkt satub pildi parempoolse osa keskele. koht: 1 = lehel on valitud avalik näidisaadress või [x, y], siit: täpsem aadress, p ja s: kalle ja pööre, eel: mida teha enne pildistamist, foto: pildista avatud fotot, joon: võrdluse joone koht, svg: kaart joonistatakse siin, lava: joonis tuleb lehe enda lõuendilt (yhis/lava.js)
 const EESTI = [25.3, 58.75], O = 'OpenStreetMap', MRA = 'Maa- ja Ruumiamet, ' + O;
 const V = {
-  muistne: { c: EESTI, z: 6.9 }, moisad: { c: EESTI, z: 6.9 }, parand: { c: EESTI, z: 6.9 }, raudteed: { c: EESTI, z: 7 }, vabadussoda: { c: EESTI, z: 6.9 },
+  muistne: { c: EESTI, z: 6.9 }, moisad: { c: EESTI, z: 6.9 }, parand: { c: EESTI, z: 6.9 }, raudteed: { c: [23.849, 58.677], z: 11.35, siit: 'raudteed/#Rapla–Virtsu', a: MRA, eel: () => { soit.sees = true; vanaKaart(); for (let i = 0; i < 40; i++) { rong.sea(soit.t, 65900 + i * 130); rong.joonista(); rong.suits(.055, true); } rong.joonista(); } }, vabadussoda: { c: EESTI, z: 6.9 },
   vrakid: { c: [23.9, 59.1], z: 7.2 }, tuletornid: { c: [23.6, 58.85], z: 7 }, varinad: { c: [24.4, 58.8], z: 6.7 }, saared: { c: [22.8, 58.55], z: 8 }, suplus: { c: [25.2, 58.8], z: 7.1 }, vesi: { c: EESTI, z: 7.1 }, laadimine: { c: [24.64, 59.41], z: 10.2 },
   loomad: { c: [25.2, 58.9], z: 7, a: O + ', GBIF' }, linnud: { c: [25.2, 58.9], z: 7, a: O + ', GBIF' }, maasees: { c: EESTI, z: 7, a: 'Keskkonnaagentuur, ' + O }, tulevik: { c: [24.752, 59.43], z: 13, siit: 'tulevik/#Tallinn|542900|6587500', a: MRA }, matk: { c: [25.8, 59.5], z: 9.4, a: 'RMK, ' + O },
   meri: { c: [23.4, 58.9], z: 7.4, siit: 'meri/#|||0', a: 'Mapterhorn, EMODnet, ' + O }, aike: { c: [24.87, 58.62], z: 6.95, siit: 'aike/#|||2019-06-13', a: 'Soome Ilmateenistus, ' + O }, laevad: { c: [24.6, 59.65], z: 8, a: 'Fintraffic, ' + O }, kosmos: { c: [24.6, 58.8], z: 7, a: 'NASA, ' + O }, oo: { c: [23.85, 59.1], z: 7.2, siit: 'oo/#Vabaduse väljak, Tallinn|542400|6588900', a: 'NASA, ' + O },
@@ -300,7 +300,7 @@ async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' võ
   await p.addStyleTag({ content: 'body > :not(#kaart), .maplibregl-control-container, .kohasilm { display: none !important } #kaart { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important } * { animation: none !important; transition: none !important }' });
   const vaata = () => p.evaluate(([c, z, pitch, bearing, ruum]) => { KK.stop(); KK.setMaxBounds(null); KK.setMinZoom(3); KK.resize(); KK.jumpTo({ center: c, zoom: z, pitch, bearing, padding: ruum }); }, [c, z, kalle, poore, ruum]);
   await vaata(); await p.waitForTimeout(700); await vaata(); if (eel) await p.evaluate(eel); await valmis(); await p.waitForTimeout(kalle ? 5000 : 1500); if (!foto) await klops(k); if (kast) { console.log('kast', k); return x.close(); }
-  await p.evaluate(() => { for (const e of document.querySelectorAll('.maplibregl-marker, #kaart .maa, #kaart .helbed')) e.style.display = 'none'; for (const l of KK.getStyle().layers) KK.setLayoutProperty(l.id, 'visibility', l.type !== 'symbol' && (!l.source || l.source === 'openmaptiles') ? 'visible' : 'none'); });
+  await p.evaluate(() => { for (const e of document.querySelectorAll('.maplibregl-marker, .rongilava, #kaart .maa, #kaart .helbed')) e.style.display = 'none'; for (const l of KK.getStyle().layers) KK.setLayoutProperty(l.id, 'visibility', l.type !== 'symbol' && (!l.source || l.source === 'openmaptiles') ? 'visible' : 'none'); });
   await p.waitForTimeout(500); await valmis(); await p.waitForTimeout(700); await klops(k + '-alus'); await x.close(); console.log('kaart', k);
 }
 

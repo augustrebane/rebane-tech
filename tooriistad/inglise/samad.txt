@@ -111,3 +111,4 @@ ease-in
 expect
 manual
 teemajark
+Mõisaküla|Mõniste|Aseri|Vääna|[A-ZÕÄÖÜ][a-zõäöü]+(–[A-ZÕÄÖÜ][a-zõäöü]+(-[A-ZÕÄÖÜ][a-zõäöü]+)?)+|Nõmme-Väike–Vääna
