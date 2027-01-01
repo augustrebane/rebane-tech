@@ -1,0 +1,37 @@
+// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
+// Ostutšekk saja euro kohta. Fail rahakott.json (tooriistad/avaandmed/pood.py)
+let D, T, A0, A1, aasta, valitud = '', riba, L, KOHAD = [];
+// Kood → [nimi tšekil, millele raha läks, mis seal sees on]
+const RIDA = { toit: ['Food and drink', 'food and drink', 'Food, coffee, juice and water bought in shops. Alcohol has its own line.'], auto: ['Cars and fuel', 'cars and fuel', 'Buying cars and bicycles, fuel, repairs and parking.'], energia: ['Electricity and heating', 'power and heating', 'Electricity, district heating, gas and firewood.'], vabaaeg: ['Leisure and trips', 'leisure and trips', 'Sport, culture, books, games, pets and package holidays.'], kohvik: ['Cafés and hotels', 'cafés and hotels', 'Eating out and overnight stays.'], korter: ['Rent, water, repairs', 'rent, water and repairs', 'Rent paid by tenants, water, waste collection and home repairs.'], riided: ['Clothes and shoes', 'clothes and shoes', 'New clothes and shoes, and mending them.'], kodu: ['Furniture and home goods', 'furniture and home goods', 'Furniture, appliances, dishes, tools and cleaning products.'], alkohol: ['Alcohol', 'alcohol', 'Alcohol bought in shops. Drinks in a café are on the café line.'], tervis: ['Health and medicines', 'health and medicines', 'What people paid themselves: medicines, dentists, glasses and visit fees.'], side: ['Phone and internet', 'phones and the internet', 'Phones, computers, mobile bills, internet and television.'], pank: ['Banks and insurance', 'banks and insurance', 'Insurance and bank services. Loan repayments are not included.'], soit: ['Tickets and parcels', 'tickets and parcels', 'Bus, train, ferry and plane tickets, taxis and sending parcels.'], tubakas: ['Tobacco', 'tobacco', 'Cigarettes and other tobacco products.'], muu: ['Everything else', 'everything else', 'Hairdressers, beauty products, jewellery, education, childcare and care.'] };
+const KOOD = Object.keys(RIDA), osa = (k, a = aasta) => T[k][a - A0], eur = v => Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), kuus = (k, a = aasta) => D.eur[a - A0] / 12 * (k ? osa(k, a) / 100 : 1), eurot = v => `${nf(Math.round(v))} ${Math.round(v) === 1 ? 'euro' : 'euros'}`;
+function naita() {
+  const k = valitud || 'toit', [n, mille, sees] = RIDA[k];
+  $('pealkiri').textContent = `${eurot(osa(k))} out of every 100 went on ${mille} in\u00a0${aasta}`; $('alapealkiri').textContent = 'The receipt shows where every 100 euros spent in Estonia went on average.';
+  sisuks(`<h2>${n}</h2><p class="mut">${sees}</p><div id="graaf"></div>${faktid([[`Per person a month, ${aasta}`, `${nf(Math.round(kuus(k)))} €`], [`Per person a month, ${A0}`, `${nf(Math.round(kuus(k, A0)))} €`]])}
+<h2>The whole receipt <small>Euros out of 100, ${aasta}</small></h2><p class="mut">Choose a line here or on the receipt.</p>${tulbaread(KOOD.map(q => [osa(q), RIDA[q][0], eur(osa(q)), q]).sort((a, b) => b[0] - a[0]), 'k', k)}
+<h2>How much is spent in total? <small>Per person a month</small></h2><div id="kokku"></div>`);
+  const ots = { algus: A0, esile: aasta, vali: a => riba.sea(a) }; aastagraaf($('graaf'), { ...ots, V: T[k], nimi: 'Euros out of 100 by year', loe: v => `${eur(v)} € out of 100` }); aastagraaf($('kokku'), { ...ots, V: D.eur.map(v => v / 12), nimi: 'Total spending by year', loe: v => `${nf(Math.round(v))} € a month` });
+  L?.nimi(`A receipt for 100 euros, ${aasta}. ${KOOD.map(q => `${RIDA[q][0]} ${eur(osa(q))} €`).join('; ')}`); L?.uuesti();
+}
+const heledus = {}, arvud = {};
+function joonista() {
+  const m = MOB(), r = vaba(), G = c.createLinearGradient(0, 0, 0, H); G.addColorStop(0, '#2b1d52'); G.addColorStop(1, '#5b3f86'); c.fillStyle = G; c.fillRect(0, 0, W, H); hele(r.x + r.w / 2, r.y + r.h * .3, r.w * .7, '#c9a2ff', .22);
+  // Mündid taustal
+  if (!m) for (const [u, v, q] of [[.06, .2, .05], [.95, .16, .06], [.04, .78, .065], [.96, .7, .05], [.12, .5, .035], [.9, .44, .035]]) { const x = r.x + u * r.w, y = r.y + v * r.h, s = q * r.h; ovaal(x + 4, y + 6, s, s, 'rgba(0,0,0,.25)'); ovaal(x, y, s, s, '#d9a12e'); ovaal(x, y, s * .84, s * .84, '#f6c95a'); silt('€', x, y + s * .36, { k: s, p: 800, v: '#b57f1c', l: 0 }); }
+  const lai1 = Math.min(r.w - (m ? 24 : 60), r.h * (m ? 1.35 : .8)), x0 = r.x + (r.w - lai1) / 2, hamm = m ? 6 : 11, pea = r.h * .115, lopp = r.h * .1, rh = (r.h - pea - lopp - hamm * 2) / KOOD.length, k0 = Math.min(rh * .74, m ? 13.5 : 23), ser = lai1 * .05, yl = r.y + hamm, al = r.y + r.h - hamm; let liigub = false; KOHAD = [];
+  const paber = (dx, dy, v) => laik(v, () => { const n = 2 * Math.round(lai1 / (hamm * 2.2)); c.moveTo(x0 + dx, yl + dy); for (let i = 1; i <= n; i++) c.lineTo(x0 + dx + lai1 * i / n, yl + dy - (i % 2 ? hamm : 0)); for (let i = n; i >= 0; i--) c.lineTo(x0 + dx + lai1 * i / n, al + dy + (i % 2 ? hamm : 0)); }); paber(5, 8, 'rgba(10,4,30,.35)'); paber(0, 0, '#fdfbf4');
+  const kp = pea * .5; silt('100 euros', x0 + ser, yl + pea * .64, { k: kp, p: 800, j: 'left', v: '#2a2140', l: 0 }); silt(`${aasta}`, x0 + lai1 - ser, yl + pea * .64, { k: kp * .72, p: 700, j: 'right', v: '#6b5f86', l: 0 }); const krips = y => { c.strokeStyle = '#b9aecb'; c.lineWidth = 1.4; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(x0 + ser, y); c.lineTo(x0 + lai1 - ser, y); c.stroke(); c.setLineDash([]); }; krips(yl + pea * .9);
+  KOOD.forEach((k, i) => {
+    const y = yl + pea + i * rh, [h, e] = esileTosta(heledus, k, valitud), v = lahene(arvud, k, osa(k), .18); if (e || Math.abs(v - osa(k)) > .005) liigub = true; else arvud[k] = osa(k); KOHAD.push([k, x0, y, lai1, rh]); c.globalAlpha = .45 + .55 * h; if (valitud === k) { kast(x0 + ser * .4, y + .5, lai1 - ser * .8, rh - 1, 5, '#ffe3c9'); }
+    const b = y + rh / 2 + k0 * .35, n = RIDA[k][0], a = eur(v), nw = laius(n, k0, 600), aw = laius('00,00', k0, 800), algus = x0 + lai1 * .47, ruum = lai1 - ser - aw - k0 - (algus - x0); kast(algus, y + rh * .24, Math.max(3, ruum * v / 34), rh * .52, 3, valitud === k ? '#e0621c' : '#b79ae0'); silt(n, x0 + ser, b, { k: k0 * Math.min(1, (algus - x0 - ser - 8) / nw), p: 600, j: 'left', v: '#2a2140', l: 0 }); silt(a, x0 + lai1 - ser, b, { k: k0, p: 800, j: 'right', v: '#2a2140', l: 0 }); c.globalAlpha = 1;
+  });
+  krips(al - lopp + 1); silt('Total', x0 + ser, al - lopp * .3, { k: kp * .86, p: 800, j: 'left', v: '#2a2140', l: 0 }); silt('100.00 €', x0 + lai1 - ser, al - lopp * .3, { k: kp * .86, p: 800, j: 'right', v: '#2a2140', l: 0 });
+  if (liigub) L.uuesti();
+}
+const vali = k => { valitud = k === valitud ? '' : k; naita(); };
+(async () => {
+  $('info').innerHTML = '<p class="ootab">Loading …</p>'; try { D = await andmed('rahakott'); } catch (e) { return viga($('info'), e); }
+  T = Object.fromEntries(D.read); A0 = D.algus; A1 = aasta = A0 + D.eur.length - 1; KOOD.splice(0, KOOD.length, ...KOOD.slice(0, -1).sort((a, b) => T[b].at(-1) - T[a].at(-1)), 'muu'); L = puutlava(joonista, (x, y) => kastis(KOHAD, x, y), vali);
+  riba = ajariba({ min: A0, max: A1, v: aasta, nimi: 'Year', tekst: v => `${v}`, margid: [A0, 2005, 2015, A1].map(v => [v, `${v}`]), mangi: 2, muutus: v => { aasta = v; naita(); } }); naita(); ajalugu.lisa.t = [() => valitud, v => { valitud = T[v] ? v : ''; naita(); }];
+  $('info').onclick = e => { const b = e.target.closest('button[data-k]'); if (b) { valitud = b.dataset.k; naita(); } };
+})();

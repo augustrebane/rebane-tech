@@ -61,6 +61,7 @@ aasta     | loodus     | mets ookylm triibud tuul
 aasta     | energia    | ohusaaste prygi toasoe veekulu vool
 aasta     | liiklus    | onnetused
 aasta     | raha       | riigiraha toiduhinnad
+aasta     | pood       | hooajakaup kodumasinad kohv netiost puuviljad rahakott riided tehased vahuvein
 aasta     | riik       | vallaraha
 aasta     | turva      | torm vargus
 aasta     | -          | eestisuurus linnud matk muna nimed pettus pollud riigieksam seadusesona seened
@@ -69,6 +70,7 @@ harva_uus | tervishoid | helkur suits uni
 harva_uus | talu       | talud
 harva_uus | loodus     | jarved
 harva_uus | energia    | polevkivi
+harva_uus | pood       | kodusuurus
 harva_uus | -          | emakeel fotod kodanikud koduvaru kylarahvas laulupeod linnarahvas maapind majad marjad paevakava paikesepaneel saared tuulikud usk
 valimised | riik       | ehaal
 valimised | -          | osalus valimised
