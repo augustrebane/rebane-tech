@@ -1,4 +1,4 @@
-"""Teema „Arva ära" mängude küsimused: andmed/mangud.json. uuenda.py kutsub kord nädalas pärast teisi osi funktsiooni `koik`.
+"""Teema „Mängud" küsimused: andmed/mangud.json. uuenda.py kutsub kord nädalas pärast teisi osi funktsiooni `koik`.
 
 Uusi andmeid siit ei küsita: kõik arvud on samadest failidest, mida näitavad lehe teised lehed. Siin on ainult arvud ja nimed, küsimuste tekstid on lehtede leht.js failides.
 Kui mõni fail on puudu või teise kujuga, tuleb viga ja vana küsimuste fail jääb alles.

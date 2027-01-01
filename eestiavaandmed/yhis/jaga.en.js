@@ -15,7 +15,7 @@
   const suur = () => { const e = document.querySelector(':is(main, .sisu) .suur:not([data-viga])'); return e && [puhas([...e.childNodes].filter(n => n.nodeName !== 'SMALL').map(n => n.textContent).join('')), e]; }, leia = (s, re, f) => { const e = document.querySelector(s), l = e?.textContent.match(re); return l && [f(puhas(l[1])), e]; };
   /** Lehe leid ühe lausega ja element, mille järele nupp läheb. Lehel, mida siin ei ole, on leid klassis „suur". */
   const LEIUD = {
-    mang: () => window.mangutulemus ? [window.mangutulemus, null] : null, // teema „Arva ära“: mitu vastust oli õige
+    mang: () => window.mangutulemus ? [window.mangutulemus, null] : null, // teema „Mängud“: mitu punkti või õiget vastust tuli
     oo: () => { const l = leia('#alapealkiri', /about ([\d\s.,]*\d) stars/, n => `On a clear night you can see about ${n} stars above my home.`); return l && [l[0], $('taevajutt')]; },
     meri: () => leia('#koht p', /about (\d+) m above/, n => `My home is about ${n} m above sea level.`),
     loomad: () => leia('.rohk.rebane p strong', /(.+)/, t => t)?.map((x, i) => i ? x.closest('.rohk') : x),

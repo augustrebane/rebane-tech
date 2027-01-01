@@ -1,7 +1,7 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Sada inimest: värvi sajast nii palju, kui arvad. Arvud on failist mangud.json
-let D, pakk, p = 50; const nait = {}, TAUST = ['#141a45', '#3a3570', '#ffb27a'];
-const KUJU = {
+let D, pakk, p = 50, muutus9 = 0; const nait = {}, TAUST = ['#141a45', '#3a3570', '#ffb27a'];
+const VAIKE = 'rgba(190,202,240,.26)', KUJU = {
   inimene(s, v) { mummu(0, -s * .62, s * .3, v); kast(-s * .36, -s * .24, s * .72, s * 1.1, s * .3, v); },
   kodu(s, v) { hulk(v, [-s * .82, -s * .02], [0, -s * .86], [s * .82, -s * .02]); kast(-s * .58, -s * .1, s * 1.16, s * .92, s * .08, v); },
   kana(s, v) { ovaal(-s * .05, s * .16, s * .62, s * .48, v); mummu(s * .44, -s * .38, s * .28, v); hulk(v, [s * .18, -s * .4], [s * .72, -s * .34], [s * .5, s * .3]); hulk(v, [-s * .5, s * .1], [-s * .9, -s * .4], [-s * .15, -s * .1]); kast(-s * .18, s * .55, s * .1, s * .34, 0, v); kast(s * .12, s * .55, s * .1, s * .34, 0, v); } };
@@ -25,21 +25,24 @@ const KYS = [
   ['eakad', 'inimene', 'How many people in a hundred in Estonia are 65 or older?', a => `This is the figure for the start of ${a}. ${Math.round(D.sada.lapsed[1])} in a hundred were under 15.`, ['sinuvanused', 'People your age']],
   ['tallinn', 'inimene', 'How many people in a hundred in Estonia live in Tallinn?', a => `This is the figure for ${a}: ${nf(D.rahvas.Tallinn)} people live in Tallinn.`, ['rahvastik', 'Estonia in numbers']]];
 const oige = q => Math.round(D.sada[q[0]][1]);
-/** Ruudustik: nii mitu rida, et kujud oleksid võimalikult suured. */
+/** Ruudustik: nii mitu rida, et kujud oleksid võimalikult suured. Ülal on ruum arvu jaoks. */
 function ala(r, kuju) {
-  const m = MOB(), [la, ko] = SUHE[kuju], lai1 = r.w - (m ? 8 : 60), kor = r.h - (m ? 6 : 60), [rida, g] = [10, 20, 25].map(n => [n, Math.min(lai1 / n / la, kor / (100 / n) / ko)]).sort((a, b) => b[1] - a[1])[0], s = Math.min(g * la * 1.25, lai1 / rida), h = g * ko; return { rida, s, h, g, x: r.x + (r.w - s * rida) / 2, y: r.y + (r.h - h * 100 / rida) / 2 };
+  const m = MOB(), [la, ko] = SUHE[kuju], lai1 = r.w - (m ? 8 : 60), yl = m ? 30 : 64, kor = r.h - yl - (m ? 6 : 60), [rida, g] = [10, 20, 25].map(n => [n, Math.min(lai1 / n / la, kor / (100 / n) / ko)]).sort((a, b) => b[1] - a[1])[0], s = Math.min(g * la * 1.25, lai1 / rida), h = g * ko; return { rida, s, h, g, x: r.x + (r.w - s * rida) / 2, y: r.y + yl + (r.h - yl - h * 100 / rida) / 2 };
 }
 function joonista(t, r, M) {
-  mangutaust(...TAUST); const q = M.q, v = M.olek === 'v', o = oige(q), a = ala(r, q[1]), n = v ? lahene(nait, 'n', o, .1) : nait.n = p; if (v && Math.abs(n - o) > .3) M.uuesti();
-  for (let i = 0; i < 100; i++) { c.save(); c.translate(a.x + (i % a.rida + .5) * a.s, a.y + ((i / a.rida | 0) + .5) * a.h); KUJU[q[1]](a.g, i < Math.round(n) ? v ? OIGE : PAKUTUD : 'rgba(190,202,240,.26)'); c.restore(); }
-  if (v && p > 0) { const k = Math.ceil(p / a.rida) - 1, x = a.x + (p - k * a.rida) * a.s, y = a.y + k * a.h; viiv(PAKUTUD, MOB() ? 3 : 5, [x, y + 2], [x, y + a.h - 2]); const f = MOB() ? 13 : 20, t1 = `you: ${p}`, w = laius(t1, f, 700) + f; kast(piir(2, W - w - 2, x - w / 2), y + a.h - 2, w, f * 1.6, f * .5, PAKUTUD); silt(t1, piir(2, W - w - 2, x - w / 2) + w / 2, y + a.h - 2 + f * 1.15, { k: f, p: 700, v: '#2a1408', l: 0 }); }
+  mangutaust(...TAUST); const q = M.q, v = M.olek === 'v', o = oige(q), a = ala(r, q[1]), n = v ? lahene(nait, 'n', o, .1) : nait.n = p; const liigub9 = !rahulik.matches && (v ? Math.abs(n - o) > .3 : performance.now() - muutus9 < 260); if (liigub9) M.uuesti();
+  for (let i = 0; i < 100; i++) { c.save(); c.translate(a.x + (i % a.rida + .5) * a.s, a.y + ((i / a.rida | 0) + .5) * a.h); if (liigub9) { const q = Math.max(0, 1 - Math.abs(i + .5 - n) / 7); c.translate(0, -q * a.h * .22); c.scale(1 + q * .22, 1 + q * .22); } KUJU[q[1]](a.g, v ? i < Math.min(o, p) ? OIGE : i < o && i < Math.round(n) ? 'rgba(127,216,164,.5)' : i < p ? PAKUTUD : VAIKE : i < Math.round(n) ? PAKUTUD : VAIKE); c.restore(); }
+  /* Arv piltide kohal: enne vastust sinu pakkumine, pärast õige arv ja sinu oma kõrvuti */
+  const m = MOB(), f = m ? 20 : 38, y = a.y - (m ? 11 : 22), T = v ? [[`answer: ${o}`, OIGE], [`you: ${p}`, PAKUTUD]] : [[loe(p), PAKUTUD]], vahe = f * 1.2, lai2 = T.reduce((z, [s]) => z + laius(s, f, 800), 0) + vahe * (T.length - 1); let x = r.x + r.w / 2 - lai2 / 2; for (const [s, varv] of T) { silt(s, x, y, { k: f, p: 800, v: varv, j: 'left', l: 0 }); x += laius(s, f, 800) + vahe; }
 }
-const viiv = (v, w, ...P) => { c.strokeStyle = v; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }, loe = v => `${v} in 100`;
+const otsusta = M => { const d = Math.abs(p - oige(M.q)); M.vasta(d <= 7, p, 1 - d / 30); };
+const loe = v => `${v} in 100`;
 manglaadija(async () => {
   D = await andmed('mangud'); pakk = pakist(KYS.filter(q => D.sada[q[0]]));
-  mang({ taust: TAUST, uued: () => pakk(6), uus: () => { p = 50; nait.n = 50; }, joonista, loe, liugur: v => { p = v; },
+  mang({ taust: TAUST, uued: () => pakk(6), uus: () => { p = 50; nait.n = 50; }, joonista, loe, liugur: v => { if (v !== p) muutus9 = performance.now(); p = v; },
+    aeg: 20, tunnus: q => q[0], arv: () => p, teised: v => `Others have guessed ${Math.round(v)} in 100 on average.`, ajaots: otsusta, demo: t => { p = Math.round(50 + 44 * Math.sin(t / 1300)); muutus9 = t; },
     haara(x, y, f, M) { if (f === 2) return; const a = ala(vaba(), M.q[1]), k = piir(0, 100 / a.rida - 1, Math.floor((y - a.y) / a.h)); M.liugurile(piir(0, 100, k * a.rida + piir(0, a.rida, Math.round((x - a.x) / a.s + .25)))); },
-    vota: (d, M) => { if (d.vasta !== undefined) M.vasta(Math.abs(p - oige(M.q)) <= 7, p); },
-    kysi: M => ({ p: M.q[2], a: 'Draw your finger over the pictures or use the slider.', html: `${mangliugur({ min: 0, max: 100, v: p, nimi: 'How many in a hundred', loe })}<div class="mangnupud"><button type="button" class="nupp" data-vasta>Answer</button></div><p class="mut">An answer counts as right if it is off by 7 or less.</p>` }),
+    vota: (d, M) => { if (d.vasta !== undefined) otsusta(M); },
+    kysi: M => ({ juhis: true, p: M.q[2], a: 'Draw your finger over the pictures or use the slider.', html: `${mangliugur({ min: 0, max: 100, v: p, nimi: 'How many in a hundred', loe })}<p class="mut">An answer counts as right if it is off by 7 or less.</p>` }),
     vastus(M) { const o = oige(M.q), d = Math.abs(o - p); return { kys: M.q[2], p: `The right answer is ${o} in 100`, a: `${d ? `You guessed ${p}, off by ${d}.` : 'Exactly right!'} ${M.q[3](D.sada[M.q[0]][0])}`, leht: M.q[4] }; }, rida: (q, i, M) => [q[2], `${oige(q)} in 100. You guessed ${M.P[i]}.`, q[4]] });
 });

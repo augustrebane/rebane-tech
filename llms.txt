@@ -228,11 +228,11 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mis on Eesti kohta tõsi ja mis vale?](https://rebane.tech/eestiavaandmed/tosi/): Kaheksa lauset Eesti inimeste, järvede, filmide ja hindade kohta. Lohista kaart paremale, kui see on tõsi, ja vasakule, kui ei ole.
 - [Kuidas on Eesti muutunud? Joonista!](https://rebane.tech/eestiavaandmed/joonistaise/): Joone algus on ette antud, ülejäänu tõmba näpuga ise. Siis näitame, kuidas koolide, laste, turistide või palgaga päriselt läks.
 - [Mitu inimest sajast? Arva ära!](https://rebane.tech/eestiavaandmed/sada/): Kui Eestis elaks sada inimest, siis mitu neist kannaks helkurit või elaks üksi? Värvi näpuga nii palju, kui arvad.
-- [Kas mäletad vanu poehindu?](https://rebane.tech/eestiavaandmed/mismaksis/): Letil on piim, leib või kana ja silt aastaga. Sea liuguriga hind, mis sinu arvates siis poes oli.
+- [Kas mäletad vanu poehindu?](https://rebane.tech/eestiavaandmed/mismaksis/): Letil on piim, leib või kana ja silt aastaga. Sea hind, mis sinu arvates siis poes oli.
 - [Mis kuus see juhtub?](https://rebane.tech/eestiavaandmed/miskuus/): Millal sünnib kõige rohkem lapsi, millal on kulutulekahjud ja millal tuuakse Eestisse arbuuse? Vali aastaringilt õige kuu.
-- [Mis aasta see oli?](https://rebane.tech/eestiavaandmed/misaasta/): Viis vihjet ühe aasta kohta: sünnid, pulmad, Eurovisiooni punktid, palk ja film. Ava neid nii vähe kui saad ja arva aasta ära.
-- [Kas tunned koha õhust ära?](https://rebane.tech/eestiavaandmed/piltohust/): Alguses näed aerofotost ainult väikest tükki. Arva, mis koht see on, või tõuse kõrgemale ja vaata rohkem.
-- [Mida on rohkem ja mida vähem?](https://rebane.tech/eestiavaandmed/jarjekord/): Linnad, saared, filmid, järved ja trennid: pane neli asja järjekorda ja vaata, kas need läksid õigesti.
+- [Mis aasta see oli?](https://rebane.tech/eestiavaandmed/misaasta/): Viis vihjet ühe aasta kohta: sünnid, pulmad, Eurovisiooni punktid, palk ja film. Mida vähem vihjeid vajad, seda rohkem punkte saad.
+- [Kas tunned koha õhust ära?](https://rebane.tech/eestiavaandmed/piltohust/): Näed Eestit lennukist, aga ainult kaheksa sekundit. Siis tulevad pilved ette ja pead mälu järgi ütlema, mis koht see oli.
+- [Mida on rohkem ja mida vähem?](https://rebane.tech/eestiavaandmed/jarjekord/): Linnad, saared, filmid, järved ja trennid: lohista neli kaarti õigesse järjekorda ja vaata, kas need läksid õigesti.
 
 ## Muu
 
