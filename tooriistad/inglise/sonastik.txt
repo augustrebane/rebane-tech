@@ -8055,7 +8055,7 @@ Allikad: Statistikaamet (CC BY-SA 4.0), Eurostat ja Keskkonnaagentuur. Iga vastu
 Kui hästi tunned Eesti kaarti? | rebane.tech => How well do you know the map of Estonia? | rebane.tech
 Leia tühjalt Eesti kaardilt linnad, saared ja väiksemad kohad. Näitame, mitu kilomeetrit läks mööda. => Find towns, islands and smaller places on a blank map of Estonia. We show how many kilometres you were off.
 Miks kaardil nimesid ei ole? => Why are there no names on the map?
-Siis oleks vastus kohe näha. Näha on ainult maakondade piirid. => You would see the answer straight away. Only county borders are shown.
+Siis oleks vastus kohe näha. Näha on ainult valdade ja linnade piirid. => Then you would see the answer right away. Only municipality borders are shown.
 Kust kohta kaugust mõõdetakse? => Where is the distance measured from?
 Linna ja küla puhul selle keskelt. Saare puhul võtame arvesse ka saare suuruse, nii et suurel saarel ei pea keskkohta tabama. => From the centre of a town or village. For an island we also take its size into account, so you do not have to hit the centre of a big island.
 Kas kaarti saab suurendada? => Can I zoom the map?
