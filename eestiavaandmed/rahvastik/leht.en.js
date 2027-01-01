@@ -143,7 +143,7 @@ Promise.all([andmed('rahvastik'), hangi('piirid.json')]).then(([d, p]) => {
   const B = [...$('vaade').children]; B.forEach((b, i) => b.addEventListener('click', () => { joonis = i; osutab = -1; B.forEach(q => q.setAttribute('aria-pressed', q === b)); naita(); }));
   const ava = vallavalik({ D, kujud: () => K.map(k => k.kuju), valitud: () => minu, vota: valiKoht }); document.querySelectorAll('[data-vali]').forEach(b => b.addEventListener('click', ava));
   $('kohaarvud').addEventListener('click', e => { const q = e.target.closest('[data-q]')?.dataset.q; if (q) { vali(q, q === X ? Y : X); kerima('seosed'); } });
-  $('edetabel').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) { valiKoht(+k.dataset.k); kerima('place'); } });
+  $('edetabel').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) { valiKoht(+k.dataset.k); kerima('koht'); } });
   pilt.addEventListener('click', e => { const i = all(e); osutab = -1; valiKoht(i === minu ? -1 : i); }); pilt.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const i = all(e); pilt.style.cursor = i < 0 ? '' : 'pointer'; if (i !== osutab) { osutab = i; joonista(); } }); pilt.addEventListener('pointerleave', () => { osutab = -1; joonista(); });
   addEventListener('hashchange', () => { const h = lingist(); if (h && (h[0] !== Y || h[1] !== X)) { [Y, X] = h; naita(); } });
   new ResizeObserver(() => { const w = pilt.clientWidth, h = pilt.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || w === W && h === H) return; W = w; H = h; pilt.width = w * d; pilt.height = h * d; if (ootel) cancelAnimationFrame(ootel); kaader(); }).observe(pilt);

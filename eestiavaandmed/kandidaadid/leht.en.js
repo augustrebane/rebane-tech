@@ -41,6 +41,8 @@ function joonista(t) {
   // Vanuse silt on seal, kus algab uus kümnend
   for (const v of [30, 40, 50, 60, 70]) { const i = K.findIndex(q => q[0] >= v); if (i < 0) continue; const [x, y] = P[i], T = `Age ${v}`, k = m ? 12 : 18, w = laius(T, k, 800) + (m ? 10 : 16), h = m ? 17 : 27, X = piir(r.x, r.x + r.w - w, x - w / 2), Y = X < r.x + uw && y - p * 1.15 - h < r.y + uh * 1.04 ? y + 2 : y - p * 1.15 - h; kast(X, Y, w, h, m ? 6 : 9, 'rgba(16,22,58,.94)'); c.strokeStyle = 'rgba(223,230,245,.35)'; c.lineWidth = 1; c.stroke(); kiri(T, X + w / 2, Y + h * .74, k, '#fff', 800); }
 }
+/** Jagamispildil ja esilehe plaadil on naised oranžid: nii on näha, et rühma saab valida. */
+window.pildiks = async () => { while (!L) await new Promise(r => setTimeout(r, 50)); ryhm = 'n'; L.uuesti(); };
 (async () => {
   $('info').innerHTML = '<p class="ootab">Loading …</p>'; try { D = await andmed('kandidaadid'); } catch (e) { return viga($('info'), e); }
   if (D.aasta >= 2027) try { N = await andmed('kandidaadinimed'); } catch { /* arvud on olemas, nimed tulevad järgmisel korral */ }

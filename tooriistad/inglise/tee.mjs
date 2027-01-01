@@ -18,10 +18,10 @@ function loigud(src, f) {
   const L = [], osa = (p, t) => { const l = t.match(/^\s*/)[0].length, s = t.trim(); if (s && /[a-zõäöü]{2}/i.test(s)) L.push([p + l, s]); };
   const js = (kood, off) => {
     const lisa = (a, b) => { const t = kood.slice(a, b); let i = 0; for (const m of [...t.matchAll(/<[^>]*(>|$)/g), { index: t.length, 0: '' }]) { if (m.index > i) osa(off + a + i, t.slice(i, m.index)); for (const x of (m[0] || '').matchAll(/(title|aria-label|placeholder|alt)="([^"]*)/g)) osa(off + a + m.index + x.index + x[1].length + 2, x[2]); i = m.index + m[0].length; } };
-    const KOOD = /^(\$|getElementById|querySelector|querySelectorAll|getItem|setItem|removeItem|matches|closest|setAttribute|getAttribute|addEventListener|createElement|andmed|toggle|add|remove|contains|setFilter|getSource|getLayer|setPaintProperty|setLayoutProperty|getEntriesByType|RegExp)$/;
+    const KOOD = /^(\$|getElementById|querySelector|querySelectorAll|getItem|setItem|removeItem|matches|closest|setAttribute|getAttribute|addEventListener|createElement|andmed|toggle|add|remove|contains|setFilter|getSource|getLayer|setPaintProperty|setLayoutProperty|getEntriesByType|RegExp|kerima)$/, olek = n => n.type === 'AssignmentExpression' && n.left.object?.property?.name === 'dataset'; // kood, mitte tekst
     const k = (n, v) => {
-      if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(x => k(x, v));
-      if (n.type === 'Literal' && typeof n.value === 'string') { const kutse = v?.type === 'CallExpression' && v.callee !== n && (v.callee.name || v.callee.property?.name); if (n.value !== 'border-box' && !(kutse && KOOD.test(kutse) && !(kutse === 'setAttribute' && v.arguments[1] === n && v.arguments[0].value === 'aria-label')) && !(v?.type === 'Property' && v.key === n) && !(v?.type === 'BinaryExpression' && /^[!=]=/.test(v.operator)) && v?.type !== 'MemberExpression' && !(v?.type === 'AssignmentExpression' && v.left.property?.name === 'className') && !(/^[a-z]+$/.test(n.value) && KOODISONA.has(n.value) && v !== VALIK)) lisa(n.start + 1, n.end - 1); }
+      if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(x => k(x, v)); if (olek(n)) return;
+      if (n.type === 'Literal' && typeof n.value === 'string') { const kutse = v?.type === 'CallExpression' && v.callee !== n && (v.callee.name || v.callee.property?.name); if (n.value !== 'border-box' && !(kutse && KOOD.test(kutse) && !(kutse === 'setAttribute' && v.arguments[1] === n && v.arguments[0].value === 'aria-label')) && !(v?.type === 'Property' && v.key === n) && !(v?.type === 'BinaryExpression' && /^([!=]=|in$)/.test(v.operator)) && v?.type !== 'MemberExpression' && !(v?.type === 'AssignmentExpression' && v.left.property?.name === 'className') && !(/^[a-z]+$/.test(n.value) && KOODISONA.has(n.value) && v !== VALIK)) lisa(n.start + 1, n.end - 1); }
       else if (n.type === 'TemplateLiteral') n.quasis.forEach(q => lisa(q.start, q.end));
       for (const x in n) if (x !== 'type') k(n[x], n.type === 'ConditionalExpression' || n.type === 'LogicalExpression' ? VALIK : n);
     };
@@ -45,12 +45,12 @@ function laused(t) {
   return O.join(' ');
 }
 function tolgi(fail) {
-  const nimi = path.relative(juur, fail); let src = fs.readFileSync(fail, 'utf8'); const KAITSE = [];
+  const nimi = path.relative(juur, fail); let src = fs.readFileSync(fail, 'utf8'); const KAITSE = [], KOOD = new Set((ERANDID[nimi] || []).filter(q => q[0] === q[1]).map(q => q[1])); // sama mõlemal pool: kood, mida ei tõlgita
   for (const [a, b] of ERANDID[nimi] || []) { const n = src.split(a).length - 1; if (n !== 1) throw Error(`${nimi}: erand sobib ${n} korda: ${a}`); src = src.replace(a, () => b); KAITSE.push(b); }
-  const kaitstud = KAITSE.map(b => { const i = src.indexOf(b); return [i, i + b.length]; }).filter(q => q[0] >= 0 && q[1] > q[0]);
+  const kaitstud = KAITSE.map(b => { const i = src.indexOf(b); return [i, i + b.length, KOOD.has(b)]; }).filter(q => q[0] >= 0 && q[1] > q[0]);
   let uus = '', i = 0; const varjundus = nimi.endsWith('.js');
   for (const [p, t] of loigud(src, fail)) {
-    if (p < i) continue; let e = SONAD.get(t) ?? laused(t); if (e === undefined) { if ((kahtlane(t) || /^eestiavaandmed.*\.html$/.test(nimi) && /[a-zõäöü]{3}/.test(t) && !SAMA.test(t)) && !kaitstud.some(([a, b]) => p >= a && p < b)) puudu.push(nimi + ': ' + t); continue; }
+    if (p < i || kaitstud.some(([a, b, kood]) => kood && p >= a && p < b)) continue; let e = SONAD.get(t) ?? laused(t); if (e === undefined) { if ((kahtlane(t) || /^eestiavaandmed.*\.html$/.test(nimi) && /[a-zõäöü]{3}/.test(t) && !SAMA.test(t)) && !kaitstud.some(([a, b]) => p >= a && p < b)) puudu.push(nimi + ': ' + t); continue; }
     SONAD.has(t) && kasutatud.add(t); const j = src[p - 1], sulg = src[p + t.length]; if (j === "'" && sulg === "'" || varjundus && e.includes("'") && uuringSulg(src, p) === "'") e = e.replace(/'/g, "\\'"); uus += src.slice(i, p) + e; i = p + t.length;
   }
   uus += src.slice(i);
