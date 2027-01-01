@@ -159,7 +159,7 @@ const L = {
   rahvaalgatus: ['Rahvaalgatused läbi aastate', 'Citizens’ initiatives over the years'],
   riigikogu: ['Riigikogu avalikud lõpphääletused', 'Public final votes in the parliament'],
   vallaraha: ['Koolid, lasteaiad, teed ja kõik muu', 'Schools, nurseries, roads and everything else'],
-  seadusesona: ['Kümme küsimust päris seadustest', 'Ten questions from real laws'],
+  seadusesona: ['Arva sõnu ära või otsi neid sõnastikust', 'Guess the words or look them up'],
   vabadpaevad: ['Riigipühad, puhkus ja lipupäevad', 'Public holidays, leave and flag days'],
   kellemaa: ['Riigi, valla või eramaa, iga maatükk kaardil', 'State, municipal or private: every plot on the map'],
   kyber: ['Juhtumid, mis midagi häirisid', 'Incidents that disrupted something'],
@@ -252,7 +252,7 @@ async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' võ
     // verevaru muutub iga tund: pildil on kõik tilgad ühepalju täis
     await p.route(/andmed\/veri\.json/, async r => { const v = await r.fetch(), d = await v.json(); d.read = d.read.map(q => [q[0], 4, 0]); r.fulfill({ response: v, json: d }); });
     for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart), .hea dd { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
-    if (kitsas || k === 'valimisekraan' || k === 'minuvalimised') await p.evaluate(() => window.pildiks?.()); await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
+    if (kitsas || ['valimisekraan', 'minuvalimised', 'seadusesona'].includes(k)) await p.evaluate(kast => window.pildiks?.(kast), kitsas); await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
   }
   await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });
   await p.goto(u + 'eestiavaandmed/' + (siit || k + '/')); await valmis(); await p.waitForTimeout(koht || siit ? 3500 : 1800);

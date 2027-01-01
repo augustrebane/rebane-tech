@@ -164,7 +164,7 @@ LEHED = [
     ('ehaal', 'E-hääl'),
     ('osalus', 'Osalus valdades'),
     ('seadused', 'Seadused'),
-    ('seadusesona', 'Seaduse sõna'),
+    ('seadusesona', 'Sõnad seaduses'),
     ('vabadpaevad', 'Vabad päevad'),
     ('rahvaalgatus', 'Rahvaalgatus'),
     ('vallaraha', 'Valla raha'),

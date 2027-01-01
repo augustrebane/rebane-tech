@@ -2,7 +2,14 @@
 let m, E, siin, haigla, koduM, aasta, teele = {}, kirjuta = () => {};
 const NAITED = [['Otepää', 646885, 6437793], ['Mustvee', 669439, 6526888], ['Paldiski', 505647, 6579842], ['Ikla', 524361, 6415756], ['Ruhnu', 455038, 6406863]], LASTE = 'Tallinna Lastehaigla';
 const jarjest = k => { if (teele.k !== k) teele = { k, L: Teed.jarjest(k, E.filter(h => h.emo)), muu: Teed.jarjest(k, E.filter(h => !h.emo)) }; return teele.L; }, nr = h => E.indexOf(h), siit = h => [...teele.L, ...teele.muu].find(r => r.o === h);
-const kiire = '<p class="kiire"><b>112</b><span>Kui elu on ohus, helista kohe. Kui asi ei ole kiire, saad nõu perearsti nõuandetelefonilt 1220.</span></p>';
+const TORU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.2 3h2.4c.5 0 .9.3 1 .8l.8 3.4c.1.4 0 .8-.3 1.100L9 10.200a12.500 12.500 0 0 0 4.800 4.800l1.900-2.100c.3-.3.7-.4 1.100-.3l3.400.8c.5.1.8.5.8 1v2.400c0 1.800-1.500 3.300-3.300 3.200C10.300 19.600 4.400 13.700 4 6.300 3.900 4.500 5.400 3 7.200 3z"/></svg>', ABI = [['112', 'Elu on ohus', 'Hädaabinumber', 'Helista 112, kui elu on ohus'], ['1220', 'Asi ei ole kiire', 'Perearsti nõuandetelefon', 'Helista 1220, kui asi ei ole kiire']];
+const kiire = `<button type="button" class="abinupp" aria-haspopup="dialog">${TORU}Helista 112 või 1220</button>`;
+/** Aken, kus saab valida, kuhu helistada. Arvutis on numbrid lihtsalt näha: seal ei ole telefoni, millega helistada. */
+function helista(nupp) {
+  const d = document.createElement('dialog'), tel = matchMedia('(pointer: coarse)').matches; d.className = 'tutvustus klaas varskus abiaken'; d.tabIndex = -1; d.setAttribute('aria-labelledby', 'abi-nimi');
+  d.innerHTML = `<button type="button" class="sulge" aria-label="Sulge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="abi-nimi">Kellele helistada?</h2><div class="abiread">${ABI.map(([n, a, b, silt]) => `${tel ? `<a href="tel:${n}" aria-label="${silt}">` : '<p>'}<i>${TORU}</i><b>${n}</b><span>${a}<small>${b}</small></span>${tel ? '</a>' : '</p>'}`).join('')}</div>`;
+  document.body.append(d); d.addEventListener('close', () => { d.remove(); nupp.focus({ preventScroll: true }); }); d.addEventListener('click', e => { if (aknaTaga(d, e) || e.target.closest('.sulge')) d.close(); }); d.showModal(); d.focus();
+}
 const read = L => `<ul class="kohad teega">${L.map(r => `<li><button type="button" data-h="${nr(r.o)}"><b>${esc(r.o.n)}</b><small>${r.praam ? 'Teel on praam' : `${nf(r.o.kokku)} patsienti ${aasta}. aastal`}</small>${Teed.rida(r)}</button></li>`).join('')}</ul>`;
 const ules = () => { document.querySelector('.sisu').scrollTop = 0; };
 function naitaAlgust() {
@@ -53,7 +60,7 @@ function joonista() {
   aasta = a.kuni; E = a.read.map(([n, x, y, emo, kokku, sisse]) => ({ n, x, y, emo, kokku, sisse })); alad(A);
   const kohalt = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), algusesse = () => { naitaAlgust(); koguEesti(700); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse);
-  $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; const { n, h } = b.dataset; if (b.classList.contains('tagasi')) { if (haigla) return siin ? naita(siin) : algusesse(); kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (h) naitaHaiglat(E[h]); else if (n) { const k = { t: NAITED[n][0], x: NAITED[n][1], y: NAITED[n][2] }; kirjuta(k.t); vali(k); } };
+  $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('abinupp')) return helista(b); const { n, h } = b.dataset; if (b.classList.contains('tagasi')) { if (haigla) return siin ? naita(siin) : algusesse(); kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (h) naitaHaiglat(E[h]); else if (n) { const k = { t: NAITED[n][0], x: NAITED[n][1], y: NAITED[n][2] }; kirjuta(k.t); vali(k); } };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naita(link); } else { naitaAlgust(); meenuta(k => { kirjuta(k.t); vali(k); }); }
   m = await kaartP; siitOk(); joonista(); if (!siin) koguEesti(0); kaardile(true); m.on('click', e => { const f = vajutatud(m, e.point, ['haiglad']); if (f) naitaHaiglat(E[f.properties.i]); else kohalt(e.lngLat.lng, e.lngLat.lat); });
 })();
