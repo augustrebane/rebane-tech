@@ -8248,3 +8248,4 @@ Järgmised etendused => Next performances
 Kuni 50 km sinust, vabu kohti on => Within 50 km of you, with free seats
 Eesti kaart nagu teatrilava: igas linnas, kus mängitakse, on väike näitelava. => A map of Estonia like a theatre stage: every town with a performance has a small stage.
 Laen etendusi … => Loading performances …
+Kaks kohta ja üks küsimus. => Two places and one question.

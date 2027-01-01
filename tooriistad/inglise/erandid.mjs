@@ -3347,6 +3347,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   [AVA + 'kumb.js']: [
     ["eur = v => `${nf(v)} €`", "eur = v => `€${nf(v)}`"],
     ["`Elanikke ${A.rahvas}. aasta algul.`", "`Population at the start of ${A.rahvas}.`"],
+    ["`Õigeid vastuseid ${oigeid}, valesid ${mitu - oigeid}.`", "`${oigeid} right, ${mitu - oigeid} wrong.`"],
     ["` Vahe on ${q < 1.95 ? `${Math.round(q * 100 - 100)}%` : `${kymnendik(q)}-kordne`}.`", "` That is ${q < 1.95 ? `${Math.round(q * 100 - 100)}% more` : `${kymnendik(q)} times as much`}.`"],
   ],
   [AVA + 'otsekast.js']: [
