@@ -34,9 +34,10 @@ function varskenda(kohe) {
 }
 
 /** Iga andmeosa: {nimi, korras, vana, viga, jutt}. Hilinejad ees. */
+const VORGUVIGA = /ei vastanud|katkes|http|url|timed? ?out|connection|remote|ssl|socket|incomplete/i; // muud vead tulevad andmete kujust või meie enda koodist
 function andmeteSeis() {
   if (!avalik.seis) return []; const R = avalik.seis.read || {};
-  return ANDMED.map(([k, nimi, s]) => { const x = R[k], t = x?.aeg ? x.aeg * 1000 : 0, vana = !!t && Date.now() - t > SAGEDUS[s][0]; return { k, nimi, viga: x?.viga || '', vana, teadmata: !x, t, korras: !!t && !vana && !x.viga, jutt: x?.viga ? `Allikas ei vastanud. ${t ? 'Näitame andmeid, mis saime ' + vanus(t) : 'Näitame vanu andmeid'}` : t ? `${vanus(t)}${vana ? ', ' + SAGEDUS[s][1] : x.kuni && /^\d{4}-\d\d-\d\d$/.test(x.kuni) ? ', andmed kuni ' + paevake(Date.parse(x.kuni + 'T12:00')) : ''}` : 'seis selgub järgmise uuendusega' }; })
+  return ANDMED.map(([k, nimi, s]) => { const x = R[k], t = x?.aeg ? x.aeg * 1000 : 0, vana = !!t && Date.now() - t > SAGEDUS[s][0]; return { k, nimi, viga: x?.viga || '', vana, teadmata: !x, t, korras: !!t && !vana && !x.viga, jutt: x?.viga ? `${VORGUVIGA.test(x.viga) ? 'Allikas ei vastanud' : 'Andmeid ei saanud kokku panna'}. ${t ? 'Näitame andmeid, mis saime ' + vanus(t) : 'Näitame varasemaid andmeid'}` : t ? `${vanus(t)}${vana ? ', ' + SAGEDUS[s][1] : x.kuni && /^\d{4}-\d\d-\d\d$/.test(x.kuni) ? ', andmed kuni ' + paevake(Date.parse(x.kuni + 'T12:00')) : ''}` : 'seis selgub järgmise uuendusega' }; })
     .sort((a, b) => !!b.viga - !!a.viga || b.vana - a.vana);
 }
 /** Vead lehe enda saadetud ridadest ja teadetest, sama tekst ühel real. */
