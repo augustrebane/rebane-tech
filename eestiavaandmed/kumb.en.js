@@ -42,6 +42,6 @@
   }
   P.forEach((b, j) => b.onclick = () => vasta(j)); jargmine.onclick = () => { if (!vastatud) kord--; uus(); if (document.activeElement === jargmine && !matchMedia('(pointer: coarse)').matches) P[0].focus({ preventScroll: true }); };
   /** Andmed küsime alles siis, kui kast on ekraani lähedal. */
-  const lae = async () => { try { [D, K] = await Promise.all([hangi(location.hostname === 'rebane.tech' ? `${VARSKE}rahvastik.json` : 'andmed/rahvastik.json', 5000).catch(() => hangi('andmed/rahvastik.json')), hangi('rahvastik/piirid.json').then(p => p.k)]); uus(); kast.classList.add('valmis'); } catch (e) { console.warn(e.message); kast.hidden = true; } };
+  const lae = async () => { try { [D, K] = await Promise.all([hangi(location.hostname === 'rebane.tech' ? `${VARSKE}rahvastik.json` : 'andmed/rahvastik.json', 5000).catch(() => 0).then(d => d?.km ? d : hangi('andmed/rahvastik.json')), hangi('rahvastik/piirid.json').then(p => p.k)]); /* värskes failis ei pruugi pindala veel olla */ uus(); kast.classList.add('valmis'); } catch (e) { console.warn(e.message); kast.hidden = true; } };
   const vaatleja = new IntersectionObserver(L => { if (L.some(q => q.isIntersecting)) { vaatleja.disconnect(); lae(); } }, { rootMargin: '900px 0px' }); vaatleja.observe(kast);
 })();
