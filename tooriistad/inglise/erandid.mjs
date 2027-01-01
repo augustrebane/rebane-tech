@@ -3214,8 +3214,10 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["`${S.nimi(i)}, ${m ? 'Eestis' : 'kogu Eestis'} ${kymnendik(S.osa(KOKKU, i)[1])}%`", "`${S.nimi(i)}, Estonia ${kymnendik(S.osa(KOKKU, i)[1])}%`"],
     ["['', 'Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede', '', '12.00', '16.00'][S.n]", "['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '', '12:00', '16:00'][S.n]"],
   ],
-  [AVA + 'alustus.js']: [
-    ['V.size ? \'Valmis\'', 'V.size ? \'Done\''],
+  [AVA + 'jarjesta.js']: [
+    ['`${nimi(e)}: tulp ${nimi(e.parentNode)}, ', '`${nimi(e)}: column ${nimi(e.parentNode)}, '],
+    ['`Tulp ${nimi(e)}: ', '`Column ${nimi(e)}: '],
+    ['`Vajuta nüüd kohta, kuhu läheb „${nimi(e)}“.`', '`Now tap where “${nimi(e)}” should go.`'],
   ],
   [AVA + 'minuvalimised/leht.js']: [
     ['? \'Valmis\' : valikud(k)', '? \'Done\' : valikud(k)'],

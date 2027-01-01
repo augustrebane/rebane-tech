@@ -15,7 +15,7 @@ const Kudum = { koht() {} };
   const varv = v => { const u = piir(0, .9999, (v - KESK + 20) / 50) * (TOONID.length - 1), i = Math.floor(u); return TOONID[i].map((q, n) => Math.round(q + (TOONID[i + 1][n] - q) * (u - i))); };
   const TAHT = ['..#.....#..', '.###...###.', '###.#.#.###', '.#.##.##.#.', '..#.#.#.#..', '.....#.....'], POHI = [43,58,122], HELE = [196,208,240], TUME = [30,41,95]; /* muster on rahulik sinine, värv jääb triipudele */
   let W, H, D, tel, R, rx, jalg, lai, kangas, vana = null, vahetus = 0, valik = null, kuni = 0, nahtav = true, tootab = false, eelmine = 0;
-  let mx = null, joud = 0, silt = 0, enne = 0, naps = null, sallY = null; /* valitud aasta märk libiseb sujuvalt: mx on märgi koht, joud 0–1 näitab, kas salli hoitakse, silt on sildi tõus, naps on näpu või kursori kõrgus */
+  let mx = null, joud = 0, silt = 0, enne = 0, naps = null, hiirega = false, sallY = null; /* valitud aasta märk libiseb sujuvalt: mx on märgi koht, joud 0–1 näitab, kas salli hoitakse, silt on sildi tõus, naps on näpu või kursori kõrgus */
   const MOOT = () => tel ? { rida: 3.8, ridu: 37, narmas: 14, all: W < 381 ? 81 : 67 } : { rida: 5.2, ridu: 31, narmas: 23, all: 88 };
   /* Kudum joonistatakse üks kord valmis, edasi ainult lainetab */
   const koo = () => {
@@ -40,15 +40,15 @@ const Kudum = { koht() {} };
   };
   const kuma = (x, y, r, v) => { c.save(); c.translate(x, y); c.scale(1, .1); const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${v},.6)`); g.addColorStop(1, `rgba(${v},0)`); c.fillStyle = g; c.fillRect(-r, -r, 2 * r, 2 * r); c.restore(); };
   const joonista = t => {
-    const all = MOOT().all, y0 = H - lai - all, A = tel ? 7 : 14, lame = x => Math.exp(-Math.pow((x - rx) / (R * .52), 4)), y = x => { const l = Math.sin(x / (tel ? 46 : 128) + t * .55) * A + Math.sin(x / (tel ? 21 : 57) - t * .4) * A * .35, h = joud * Math.exp(-Math.pow((x - mx) / (tel ? 46 : 120), 2)); return y0 + (l * (1 - h * .8) - h * (tel ? 7 : 12)) * (1 - lame(x)) + (tel ? 4 : 8) * lame(x); };
+    const all = MOOT().all, y0 = H - lai - all, A = tel ? 5 : 8, lame = x => Math.exp(-Math.pow((x - rx) / (R * .52), 4)), y = x => { const l = Math.sin(x / (tel ? 46 : 128) + t * .32) * A + Math.sin(x / (tel ? 21 : 57) - t * .24) * A * .35, h = joud * Math.exp(-Math.pow((x - mx) / (tel ? 52 : 150), 2)); return y0 + (l * (1 - h * .8) - h * (tel ? 5 : 5)) * (1 - lame(x)) + (tel ? 4 : 8) * lame(x); };
     /* Hoitud koht kerkib ja lainetab vähem, nagu tõstaks keegi salli kergelt üles */
     if (valik !== null && t > kuni) { valik = null; naps = null; seis(); } const siht = ((valik ?? N - 1) + .5) / N * W, dt = Math.min(.1, Math.max(0, t - enne)), kiirus = q => vaikne.matches ? 1 : 1 - Math.exp(-dt / q); enne = t;
-    if (mx === null) mx = siht; mx += (siht - mx) * kiirus(valik === null ? .28 : .045); joud += ((valik === null ? 0 : 1) - joud) * kiirus(.13); sallY = y;
+    if (mx === null) mx = siht; mx += (siht - mx) * kiirus(valik === null ? .8 : hiirega ? .2 : .07); joud += ((valik === null ? 0 : 1) - joud) * kiirus(.32); sallY = y;
     c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
     const sl = tel ? 3 : Math.max(5, Math.ceil(W / 320)), ees = vana ? (t - vahetus) / 1.3 * W : W; if (ees >= W) vana = null; /* uus kudum tuleb vasakult */
     for (let x = 0; x < W; x += sl) { const u = y(x), v = piir(-.26, .26, (y(x + sl) - u) / sl * 1.1), w = Math.min(sl, W - x); c.drawImage(vana && x > ees ? vana : kangas, x * D, 0, w * D, kangas.height, x, u, w + .6, lai); c.fillStyle = v > 0 ? `rgba(8,10,45,${v})` : `rgba(255,255,255,${-v * .6})`; c.fillRect(x, u, w + .3, lai - MOOT().narmas); }
     const kera = (x, r, v1, v2, f) => {
-      const b = y(x) + 2; kuma(x, b, r, '20,22,66'); c.save(); c.translate(x, b - r); c.rotate(f + Math.sin(t * .5 + f) * .25); c.strokeStyle = '#d9c9a8'; c.lineCap = 'round'; c.lineWidth = r * .1;
+      const b = y(x) + 2; kuma(x, b, r, '20,22,66'); c.save(); c.translate(x, b - r); c.rotate(f + Math.sin(t * .35 + f) * .1); c.strokeStyle = '#d9c9a8'; c.lineCap = 'round'; c.lineWidth = r * .1;
       if (f < 1) for (const q of [-1.45, -1.95]) { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(q) * r * 2.1, Math.sin(q) * r * 2.1); c.stroke(); c.fillStyle = '#ffb36b'; c.beginPath(); c.arc(Math.cos(q) * r * 2.15, Math.sin(q) * r * 2.15, r * .13, 0, 7); c.fill(); }
       c.fillStyle = v1; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.clip(); c.strokeStyle = v2; c.lineWidth = r * .07; for (let i = -5; i < 6; i++) { c.beginPath(); c.ellipse(-r * .2, i * r * .2, r * 1.2, r * .55, .6, 0, 7); c.stroke(); } for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(r * .55, r * .3, r * (.25 + i * .16), r * (.6 + i * .16), -.5, 0, 7); c.stroke(); } c.restore();
     };
@@ -75,16 +75,16 @@ const Kudum = { koht() {} };
     if (uus) { R = reb.offsetHeight; rx = reb.offsetLeft + reb.offsetWidth / 2; k.width = W * D; k.height = H * D; vana = null; mx = null; margil.dataset.i = ''; kangas = koo(); joonista(aeg()); } ristid(); kaivita();
   };
   const vali = (i, aega = 6) => { valik = piir(0, N - 1, i); kuni = vaikne.matches ? 1e9 : aeg() + aega; seis(); if (vaikne.matches) joonista(aeg()); };
-  /* Hiir: piisab kursorist salli peal. Telefonis: puudutus või lohistamine, silt jääb pärast veel lugemiseks ette. Salli kohal olev taevas ei vali midagi */
-  let hoian = false; const lahti = aega => { hoian = false; naps = null; if (valik === null) return; if (vaikne.matches) { if (aega < 2) { valik = null; seis(); joonista(aeg()); } } else kuni = aeg() + aega; };
+  /* Hiir: kursor peab salli peal hetke paigal olema või tuleb vajutada, üle libisev kursor midagi ei muuda. Telefonis: puudutus või lohistamine, silt jääb pärast veel lugemiseks ette. Salli kohal olev taevas ei vali midagi */
+  let hoian = false, ootel; const lahti = aega => { clearTimeout(ootel); hoian = false; naps = null; if (valik === null) return; if (vaikne.matches) { if (aega < 2) { valik = null; seis(); joonista(aeg()); } } else kuni = aeg() + aega; };
   const naita = e => {
     const b = k.getBoundingClientRect(), x = e.clientX - b.left, u = e.clientY - b.top, sees = sallY && u > sallY(piir(0, W, x)) - 8 && u < H - 30, hiir = e.pointerType === 'mouse'; k.style.cursor = sees ? 'ew-resize' : 'default';
-    if (e.type === 'pointerdown' && !hiir && sees) hoian = true; if (!sees && !hoian) { if (hiir && naps) lahti(1.2); return; }
-    naps = [u, hiir ? 16 : 40]; vali(Math.floor(x / W * N), 1e9);
+    if (e.type === 'pointerdown' && !hiir && sees) hoian = true; clearTimeout(ootel); if (!sees && !hoian) { if (hiir && naps) lahti(2.5); return; }
+    const vota = () => { hiirega = hiir; naps = [hiir ? 1e4 : u, 40]; vali(Math.floor(x / W * N), 1e9); }; if (!hiir || naps || e.type === 'pointerdown') vota(); else ootel = setTimeout(vota, 260);
   };
   Kudum.koht = q => { const j = lahim(q); if (j === jaam) return; ilm(j); valik = null; seis(); if (!kangas) return; vana = vaikne.matches ? null : kangas; kangas = koo(); vahetus = aeg(); if (vaikne.matches) joonista(aeg()); else kaivita(); };
   ilm(typeof valitudKoht === 'function' ? lahim(valitudKoht()) : null); k.setAttribute('role', 'slider'); k.tabIndex = 0; k.setAttribute('aria-label', en ? 'Average temperature by year' : 'Keskmine temperatuur aastate kaupa'); k.setAttribute('aria-valuemin', ALGUS); k.setAttribute('aria-valuemax', LOPP); seis();
-  k.addEventListener('pointerdown', naita); k.addEventListener('pointermove', naita); for (const q of ['pointerup', 'pointercancel', 'pointerleave']) k.addEventListener(q, e => { if (e.pointerType !== 'mouse') lahti(q === 'pointercancel' ? .3 : 4); else if (q !== 'pointerup') lahti(1.2); });
+  k.addEventListener('pointerdown', naita); k.addEventListener('pointermove', naita); for (const q of ['pointerup', 'pointercancel', 'pointerleave']) k.addEventListener(q, e => { if (e.pointerType !== 'mouse') lahti(q === 'pointercancel' ? .3 : 4); else if (q !== 'pointerup') lahti(2.5); });
   k.addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10, Home: -N, End: N }[e.key]; if (!n) return; e.preventDefault(); vali((valik ?? N - 1) + n); });
   new IntersectionObserver(e => { nahtav = e[0].isIntersecting; if (nahtav) kaivita(); }).observe(k); document.addEventListener('visibilitychange', kaivita); vaikne.addEventListener?.('change', kaivita);
   document.fonts.load('800 17px Bricolage').catch(() => 0).then(() => { sea(); new ResizeObserver(sea).observe(pea); /* seisu rida ja alustuse kast ilmuvad hiljem */ for (const q of pea.querySelectorAll('#esiseis, #alustus')) new ResizeObserver(ristid).observe(q); });

@@ -1,4 +1,6 @@
 {"read":[
+{"p":"2027-01-01","et":"Muuda teemade järjekorda: tõsta esilehel tulpi ja teemasid ise ümber, järjekord jääb meelde","en":"Change the order of themes: move columns and themes around on the front page, and your order is remembered"},
+{"p":"2027-01-01","et":"Lehtede vahetus: lehed ja teemad lähevad nüüd pehmelt üle, tagasi tulles oled samas kohas","en":"Moving between pages: pages and themes now fade softly, and going back takes you to the same spot"},
 {"p":"2027-01-01","l":"misaasta","et":"Mängud: edetabelis on nüüd ka läbi aegade kümme parimat","en":"Games: the leaderboard now also shows the all-time top ten"},
 {"p":"2027-01-01","et":"Avaandmete esileht: teemad on nüüd neljas rühmas, nii leiad õige lehe kiiremini","en":"Open data front page: the themes are now in four groups, so you find the right page faster"},
 {"p":"2027-01-01","l":"piltohust","et":"Mängud: nüüd saab mängida aja peale, koguda punkte ja vaadata, kuidas teistel läks","en":"Games: you can now play against the clock, collect points and see how others did"},
@@ -23,7 +25,6 @@
 {"p":"2026-12-31","l":"moisad","et":"Kohtade kaardid: numbriringide asemel näed iga mõisa, küla ja lõkkekohta oma täpina","en":"Maps of places: every manor, village and campfire site now has its own dot instead of numbered circles"},
 {"p":"2026-12-31","l":"vordle","et":"Arva ära: avalehel saad arvata, kummas vallas on korter kallim või kummas elab rohkem inimesi","en":"Take a guess: on the front page, guess which municipality has dearer flats or more people"},
 {"p":"2026-12-31","l":"vaade","et":"Vaade: täisekraanil on tornid, linnad ja saared nüüd oma kujuga","en":"View: towers, towns and islands now have their own shapes in full screen"},
-{"p":"2026-12-31","et":"Sea leht enda järgi: vali kodukoht ja teemad, mis sind huvitavad, ja need on esilehel ees","en":"Set up the page your way: choose your home and the topics you like, and they come first on the front page"},
 {"p":"2026-12-31","et":"Hea teada: iga lehe lõpus on küsimused ja vastused nüüd ühes kastis, vajutus avab vastuse","en":"Good to know: questions and answers at the end of every page now sit in one box, tap to open an answer"},
 {"p":"2026-12-31","l":"keeluaeg","et":"Liikumiskeeld: leht näitab ka seda, kui samal maal kehtib teine keeld","en":"No-entry areas: the page also shows when another ban applies on the same land"},
 {"p":"2026-12-31","l":"pimedat","et":"Enne pimedat: kui rada ei tee ringi, näed ka tagasijõudmise aega","en":"Before dark: if the trail is not a loop, you also see when you get back"},
