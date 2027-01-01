@@ -19,7 +19,7 @@ const SUNDMUS = [
   [50, 55, 'Hääletamine välismaal', 'Eesti saatkondades ja konsulaatides saab hääletada vähemalt kahel päeval.', 1],
   [59, 64, 'E-hääletamine', 'Internetis saab hääletada 1. märtsi kella 9.00-st 6. märtsi kella 20.00-ni, ka öösel.', 1],
   [59, 62, 'Eelhääletamine', 'Igas vallas ja linnas on avatud vähemalt üks jaoskond. Seal saavad hääletada ka need, kes elavad mujal Eestis.', 1],
-  [63, 64, 'Kõik jaoskonnad on avatud', 'Eelhääletamine käib nüüd kõigis jaoskondades. Hääletada saab ka kodus.', 1],
+  [63, 64, 'Kõik jaoskonnad on avatud', 'Eelhääletamine käib nüüd kõigis jaoskondades, aga ainult oma ringkonnas. Hääletada saab ka kodus.', 1],
   [65, 65, 'Valimispäev', 'Jaoskonnad on avatud kell 9.00–20.00. Paberil saab hääletada ainult oma ringkonnas. Kell 20.00 algab häälte lugemine.', 1],
   [66, 66, 'Hääled loetakse üle', 'Vallad, linnad ja valimisteenistus loevad hääled teist korda.', 0]];
 /** Millal saab päeval `d` hääletada: [internetis, jaoskonnas, kodus]; `ei`: tekst siis, kui ei saa. */

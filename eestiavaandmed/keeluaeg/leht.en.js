@@ -6,7 +6,7 @@ let A, m, v = TANA_V, siin = null, ala = null, koduM, riba, kirjuta = () => {};
 /** Päev, mille seisu näitame: praegune poolkuu näitab tänast päeva, teised oma keskpaika. */
 const paev = q => q === TANA_V ? TANA : (q >> 1) * 100 + 100 + (q % 2 ? 22 : 7), kehtib = (r, d) => r.a <= r.k ? d >= r.a && d <= r.k : d >= r.a || d <= r.k, aastaringne = r => r.a === 101 && r.k === 1231;
 const kuupaev = (d, S) => `${d % 100} ${S[(d / 100 | 0) - 1]}`, aeg = r => aastaringne(r) ? 'all year' : `${kuupaev(r.a, KUUST)} to ${kuupaev(r.k, KUUNI)}`, poolkuu = q => q === TANA_V ? `Today, ${kuupaev(TANA, KUU)}` : `${q % 2 ? 15 : 1}–${q % 2 ? PAEVI[q >> 1] : 14} ${KUU[q >> 1]}`, millal = () => v === TANA_V ? `today, ${kuupaev(TANA, KUUL)}` : `on ${kuupaev(paev(v), KUUL)}`;
-const suurus = ha => ha < 1 ? 'under 1 ha' : ha < 100 ? `${nf(ha)} ha` : `${nf(ha / 100, ha < 1000 ? 1 : 0)} km²`, nimi = r => r.n || 'Habitat of a protected species', voond = r => !r.n ? '' : /reservaat|kaitseala/i.test(r.v) ? r.v : r.v ? `${r.v} zone` : '';
+const suurus = ha => ha < 1 ? 'under 1 ha' : ha < 100 ? `${nf(ha)} ha` : `${nf(ha / 100, ha < 1000 ? 1 : 0)} km²`, nimi = r => r.n ? liiginimi(r.n) : 'Habitat of a protected species', voond = r => !r.n ? '' : /reservaat|kaitseala/i.test(r.v) ? liiginimi(r.v) : r.v ? `${r.v} zone` : '';
 /** Kaugus alani meetrites; 0, kui koht on ala sees. */
 function kaugus(r, x, y) {
   let b = Infinity, sees = false; const [x0, y0, x1, y1] = r.kast, j = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); if (j > 60000) return j;

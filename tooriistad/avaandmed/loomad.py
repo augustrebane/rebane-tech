@@ -11,7 +11,36 @@ SIIA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaa
 MALU = sys.argv[1] if len(sys.argv) > 1 else '/tmp/loomad-malu.json'
 VABA = {'cc0': 'CC0', 'pd': 'vaba', 'cc-by': 'CC BY', 'cc-by-sa': 'CC BY-SA'}
 RYHM = {'Aves': 'l', 'Mammalia': 'i', 'Insecta': 'p', 'Arachnida': 'a', 'Actinopterygii': 'k', 'Amphibia': 'r', 'Reptilia': 'r'}  # muud: m
-OMA = {'Vulpes vulpes': ['536899905.jpg', 'Hanna U.', 'CC BY']}  # Eestis pildistatud punane rebane; iNaturalisti enda pildil on must rebane
+# Meie valitud pildid: iNaturalisti enda pildil on must rebane, jälg, toit või kujuke. Iga pildi liik on vaatlusest üle kontrollitud
+OMA = {
+    'Vulpes vulpes': ['536899905.jpg', 'Hanna U.', 'CC BY'],
+    'Alces alces': ['161083760.jpg', 'Viktor N. Chekan', 'CC BY'],
+    'Talpa europaea': ['767170618.jpg', 'J. A. S.', 'CC BY'],
+    'Nyctereutes procyonoides': ['57389222.jpg', 'Алина Урусова', 'CC BY'],
+    'Martes martes': ['60067274.jpeg', 'Christoph Moning', 'CC BY'],
+    'Canis lupus': ['163256576.jpg', 'Andrew Simon', 'CC BY'],
+    'Pteromys volans': ['292232580.jpg', 'Andrew Bazdyrev', 'CC BY'],
+    'Rattus norvegicus': ['191133092.jpeg', 'Phil James', 'CC BY'],
+    'Capreolus capreolus': ['262581011.jpg', 'Paul Lewis', 'CC BY'],
+    'Castor fiber': ['120665558.jpg', '', 'CC0'],
+    'Larus argentatus': ['176166764.jpeg', '', 'CC0'],
+    'Passer domesticus': ['457100849.jpg', '', 'CC0'],
+    'Cygnus olor': ['627088740.jpg', 'rowan_m', 'CC BY'],
+    'Cyanistes caeruleus': ['737495887.jpg', 'Codrin Bucur', 'CC BY'],
+    'Fringilla coelebs': ['651381661.jpg', 'Вячеслав Шуплецов', 'CC BY'],
+    'Phalacrocorax carbo': ['166845640.jpeg', 'Phil James', 'CC BY'],
+    'Grus grus': ['741699720.jpg', 'Kai Löhr', 'CC BY'],
+    'Haliaeetus albicilla': ['504690709.jpg', 'Jan Ebr & Ivana Ebrová', 'CC BY'],
+    'Curruca communis': ['566161017.jpg', 'SteveM4560', 'CC BY'],
+    'Mareca penelope': ['252827295.jpg', 'Dave', 'CC BY'],
+    'Tringa glareola': ['368957905.jpeg', 'Duarte Frade', 'CC BY'],
+    'Tringa totanus': ['185018116.jpeg', 'Phil James', 'CC BY'],
+    'Coccothraustes coccothraustes': ['80979833.jpg', 'Виктор', 'CC BY'],
+    'Pernis apivorus': ['727320398.jpg', 'Denis Forzy', 'CC BY'],
+    'Sturnus vulgaris': ['256616785.jpg', 'SteveM4560', 'CC BY'],
+    'Pluvialis apricaria': ['344884330.jpeg', 'Katerina Kalogerini', 'CC BY'],
+    'Phylloscopus trochilus': ['74782464.jpeg', 'joba102', 'CC BY'],
+}
 INAT = 'https://api.inaturalist.org/v1/'
 M = json.load(open(MALU, encoding='utf8')) if os.path.exists(MALU) else {'liigid': [], 'gbif': {}, 'pilt': {}}
 

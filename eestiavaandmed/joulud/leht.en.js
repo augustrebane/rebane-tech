@@ -48,10 +48,10 @@ function aastaks() {
 }
 function vali(k) { const j = J.find(z => z.n === k.t && kaugus(z, k) < 50); ajalukku(kohaAadress(k)); leheKoht(1); naita(j ? { ...k, jaam: true } : k); }
 /* ---- Kaart ---- */
-function jaamad() { if (!m) return; const oma = siin && lahim(siin)[0][1]; allikas(m, 'jaamad', FC(J.filter(j => lund(j, aasta) !== null).map(j => punkt(j.x, j.y, { i: J.indexOf(j), n: j.n, v: cm(lund(j, aasta)), on: j === oma, valge: valge(j, aasta) })))); allikas(m, 'side', FC(oma && kaugus(oma, siin) > 1500 ? [joon([[siin.x, siin.y], [oma.x, oma.y]])] : [])); }
+function jaamad() { if (!m) return; const oma = siin && lahim(siin)[0][1]; allikas(m, 'jaamad', FC(J.filter(j => lund(j, aasta) !== null).map(j => punkt(j.x, j.y, { i: J.indexOf(j), n: j.n, v: lund(j, aasta) || j === oma ? cm(lund(j, aasta)) : '', on: j === oma, valge: valge(j, aasta) })))); allikas(m, 'side', FC(oma && kaugus(oma, siin) > 1500 ? [joon([[siin.x, siin.y], [oma.x, oma.y]])] : [])); }
 /** Mõned aeglased helbed kaardi kohal, kui valitud aastal oli kuskil lund. */
 function helbed() {
-  if (rahulik.matches) return; const c = document.createElement('canvas'), g = c.getContext('2d'), H = Array.from({ length: lai.matches ? 60 : 28 }, (_, i) => [Math.random(), Math.random(), .8 + (i % 5) * .45]); c.className = 'helbed'; $('kaart').append(c); let nahtav = 0, w, h, d;
+  if (rahulik.matches) return; const c = Object.assign(document.createElement('canvas'), { ariaHidden: 'true' }), g = c.getContext('2d'), H = Array.from({ length: lai.matches ? 60 : 28 }, (_, i) => [Math.random(), Math.random(), .8 + (i % 5) * .45]); c.className = 'helbed'; $('kaart').append(c); let nahtav = 0, w, h, d;
   const suurus = () => { d = Math.min(2, devicePixelRatio); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; }; suurus(); addEventListener('resize', suurus); let eel = performance.now();
   const samm = t => { requestAnimationFrame(samm); if (document.hidden) return; const dt = Math.min(.05, (t - eel) / 1000), siht = J.some(j => valge(j, aasta)) ? 1 : 0; eel = t; nahtav += (siht - nahtav) * dt * 2; if (nahtav < .01 && !siht) { if (nahtav) { g.clearRect(0, 0, c.width, c.height); nahtav = 0; } return; }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.globalAlpha = .85 * nahtav; for (const q of H) { q[1] += dt * (.012 + q[2] * .012); if (q[1] > 1) { q[1] -= 1.03; q[0] = Math.random(); } g.beginPath(); g.arc(q[0] * w + Math.sin(t / 1700 + q[2] * 9) * 12, q[1] * h, q[2], 0, 7); g.fill(); } }; requestAnimationFrame(samm);

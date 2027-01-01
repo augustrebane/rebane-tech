@@ -5,7 +5,7 @@ const en = document.documentElement.lang === 'en', PIIR = 1000, KUUNI = ['Januar
 const TEEMA = ['Animals', 'Nature', 'Children and family', 'School', 'Health', 'Money and work', 'State and elections', 'Other'];
 /** Miks algataja pealkirja ei näita: [lühidalt nimekirjas, lause]. */
 const PEIDUS = { nimi: ['Initiative about a person or a party', 'The initiative is about a person or a party. We do not show names.'], sobimatu: ['Title not shown', 'We do not show the title.'], vene: ['Title in Russian', 'The initiator’s title is in Russian.'], inglise: ['Title in English', 'The initiator’s title is in English.'], vaatamata: ['Title not reviewed yet', 'We have not reviewed the title yet.'] };
-const kuuNr = a => piir(0, 11, Math.round((a - Math.floor(a)) * 12 - .5)), nimi = q => q.oma || q.t || `${PEIDUS[q.kood][0]}, ${String(kuuNr(q.a) + 1).padStart(2, 0)}.${Math.floor(q.a)}`, valitud = () => teema === '' ? A : A.filter(q => q.k === +teema);
+const kuuNr = a => piir(0, 11, Math.round((a - Math.floor(a)) * 12 - .5)), nimi = q => q.oma || q.t || `${PEIDUS[q.kood][0]}, ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[kuuNr(q.a)]} ${Math.floor(q.a)}`, valitud = () => teema === '' ? A : A.filter(q => q.k === +teema);
 function seis(q) {
   if (q.f === 0) return 'Signatures are still being collected.'; const y = Math.floor(q.a), kuu = KUUNI[kuuNr(q.a)];
   return `Signatures were collected until ${kuu} ${y}. ${q.f === 1 ? 'The Riigikogu is discussing it.' : q.f === 2 ? 'The Riigikogu has finished discussing it.' : 'It has not been sent on to the Riigikogu.'}`;

@@ -46,7 +46,7 @@ function joonista(t) {
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen hääletuskohti …</p>'; let a; try { [a] = await Promise.all([andmed('haaletuskoht'), laeVallad()]); } catch (e) { return viga($('info'), e); }
-  PAEV0 = a.kuni; UUED = a.valimine === 'RK_2027'; K = a.read.map(([x, y, n, t, k, o, r, V, E, L]) => ({ x, y, n, a: t, k, o, r, V, E, L }));
+  PAEV0 = a.kuni; UUED = a.valimine === 'RK_2027'; K = a.read.map(([x, y, n, t, k, o, r, V, E, L]) => ({ x, y, n, a: t.replace(/(, [^,]+)\1$/, '$1'), k, o, r, V, E, L }));
   const omaVald = k => VALD.find(v => v.n === k.t), ava = k => { const v = omaVald(k); if (v) naitaValda(v.n); else naitaKohta(k); }, vali = k => { ajalukku(kohaAadress(k)); leheKoht(1); ava(k); }, siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), tyhjaks = () => { kirjuta(''); ajalukku(location.pathname); algusesse(); };
   L = lava(joonista, { klops: (x, y) => { const p = maapunkt(x, y); if (p[0] > 36e4 && p[0] < 75e4 && p[1] > 637e4 && p[1] < 664e4) siit(...LEST.ll(...p)); else teade('See koht jääb Eestist välja.'); } }); L.osutab(true);
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { SUUM.mine(1); vali(k); }, algusesse); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); if (k) ava(k); else algusesse(); return true; };

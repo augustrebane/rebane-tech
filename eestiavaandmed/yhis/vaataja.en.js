@@ -4,6 +4,8 @@ const NOOLED = { eelmine: 'M15 5l-7 7 7 7', jargmine: 'M9 5l7 7-7 7', kinni: 'M6
 const vnool = n => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NOOLED[n]}"/></svg>`;
 const sujuv = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
+// Klaviatuuriga liikudes keritakse fookuses kaart nähtavale
+document.addEventListener('focusin', e => { const k = e.target.matches?.(':focus-visible') && e.target.closest('.rada-sisu > *'); if (k) k.scrollIntoView({ inline: 'start', block: 'nearest' }); });
 /** Libistatav rida. Kaardid on valmis HTML; nooled on arvutis, telefonis libistatakse näpuga. */
 const rada = (L, silt, klass = '') => `<div class="rada ${klass}" role="group" aria-label="${esc(silt)}"><div class="rada-sisu">${L.join('')}</div>${L.length > 1 ? `<button type="button" class="nool eelmine" aria-label="Previous" disabled>${vnool('eelmine')}</button><button type="button" class="nool jargmine" aria-label="Next">${vnool('jargmine')}</button>` : ''}</div>`;
 const rajaSeis = s => { const r = s.parentNode, [a, b] = r.querySelectorAll(':scope > .nool'); if (!a) return; a.disabled = s.scrollLeft < 8; b.disabled = s.scrollLeft > s.scrollWidth - s.clientWidth - 8; };

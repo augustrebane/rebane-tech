@@ -59,6 +59,11 @@ def riigiraha(kaust):
     kirjuta(kaust, 'riigiraha', dict(kuni=str(A[-1]), algus=A[0], kokku=K, read=[[f, rida(d)] for f, d in sorted(T.items())]), 60)
 
 
+def briti(t):
+    """Ameti nimi Briti kirjapildis: ingliskeelne leht on terves ulatuses Briti inglise keeles."""
+    return re.sub(r'(?<=rgan)iz(?=ation)', 'is', re.sub(r'\bprogram\b', 'programme', t)).replace("'", '’')
+
+
 def ametid(kaust):
     """Keskmine brutotunnitasu ameti järgi (PA633, oktoober iga nelja aasta järel), kõige uuem uuring. Rida: [amet, kõik, mehed, naised, töötajaid täistööajale taandatult, ameti ingliskeelne nimi]. Pearühmi („Juhid“) ei võta, ainult täpsed ametid."""
     m, en = ({v['code']: v for v in json.loads(kysi(u + 'PA633'))['variables']} for u in (PX, PX.replace('/et/', '/en/'))); m, en = m['Ametiala'], next(v for v in en.values() if 'OC1' in v['values'])
@@ -68,7 +73,7 @@ def ametid(kaust):
         if v is not None and q['Ametiala'] not in PEA:
             T[q['Vaatlusperiood']][q['Ametiala']][q['Näitaja'][0], q['Sugu']] = v
     aasta = max(a for a, d in T.items() if len(d) >= 250); KOIK = 'Mehed ja naised'
-    L = [[n, d['K', KOIK], d.get(('K', 'Mehed')), d.get(('K', 'Naised')), round(d['T', KOIK]) if ('T', KOIK) in d else None, EN[n]] for n, d in T[aasta].items() if ('K', KOIK) in d]
+    L = [[n, d['K', KOIK], d.get(('K', 'Mehed')), d.get(('K', 'Naised')), round(d['T', KOIK]) if ('T', KOIK) in d else None, briti(EN[n])] for n, d in T[aasta].items() if ('K', KOIK) in d]
     kirjuta(kaust, 'ametid', dict(kuni=aasta, read=sorted(L, key=lambda r: r[1])), 250)
 
 

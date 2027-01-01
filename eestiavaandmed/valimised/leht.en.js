@@ -4,7 +4,7 @@ let D, R, mis = 'rk', on = -1, esile = -1, siin, L, vali;      // on: valitud li
 /** Erakonnad andmefaili järjekorras; lühike nimi on joonise sildi jaoks. */
 const NIMI = ['Reformierakond', 'EKRE', 'Keskerakond', 'Eesti 200', 'Sotsiaaldemokraadid', 'Isamaa', 'Vasakliit', 'Parempoolsed', 'Rohelised', 'KOOS', 'Independent candidates'], LYHI = i => i === 4 ? 'SDE' : NIMI[i], sai = i => [4, 7, 8, 10].includes(i) ? 'said' : 'sai';
 const VARV = ['#ffd83d', '#3f78e6', '#22a35c', '#2cbcbc', '#f0505c', '#7fd0ff', '#b5487c', '#ff9a3c', '#9fdc58', '#b49af0', '#a3abcd'], UKSIK = 10;
-const VALIMINE = { rk: { nupp: 'Riigikogu 2023', y: 2023, millal: 'Election to the Riigikogu, the parliament of Estonia, in 2023' }, ep: { nupp: 'EU Parliament 2024', y: 2024, millal: 'European Parliament election in 2024' } };
+const VALIMINE = { rk: { nupp: 'Riigikogu 2023', y: 2023, millal: 'Election to the Riigikogu, the parliament of Estonia, in 2023' }, ep: { nupp: 'European Parliament 2024', y: 2024, millal: 'European Parliament election in 2024' } };
 const kus = n => n, suurelt = s => s[0].toUpperCase() + s.slice(1);
 const summa = V => V.reduce((a, b) => a + b, 0), osa = (V, i) => `${kymnendik(V[i] / summa(V) * 100)}%`, haaled = i => i < 0 ? D[mis][1] : R[i][mis === 'rk' ? 3 : 4];
 /** Külastaja lemmikud ees, teised erakonnad tähestiku järgi, üksikkandidaadid lõpus. */

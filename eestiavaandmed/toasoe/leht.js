@@ -7,7 +7,7 @@ function naita() {
   const o = MILLEKS.find(q => q[0] === valitud), [, kokku, ...M] = rida(valitud), P = M.map(v => v / kokku * 100), J = P.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]), z = v => v < .5 ? 'alla 1%' : `${Math.round(v)}%`;
   $('pealkiri').textContent = `${Math.round(osa(valitud) * 100)}% Eesti kodude energiast läks ${D.kuni}. aastal ${o[4]}`;
   $('alapealkiri').textContent = J[0][0] > 99.5 ? `Kogu see energia tuli ${MILLEST[J[0][1]][2]}.` : `Sellest ${Math.round(J[0][0])}% tuli ${MILLEST[J[0][1]][2]} ja ${Math.round(J[1][0])}% ${MILLEST[J[1][1]][2]}.`;
-  sisuks(`<h2>Milleks kodudes energiat kulus? <small>Osa kogu kodude energiast ${D.kuni}. aastal</small></h2>${tulbaread(MILLEKS.map(q => [osa(q[0]), tapiga(q[3], q[1]), z(osa(q[0]) * 100), q[0]]), 'toaks', valitud)}<h2>Millest saadi energia ${o[4]}? <small>${D.kuni}. aastal</small></h2>${seisuread(MILLEST.map((q, k) => [P[k], tapiga(q[1], q[0]), z(P[k])]).filter(q => q[0] > 0))}`);
+  sisuks(`<h2>Milleks kodudes energiat kulus? <small>Osa kodude kogu energiast ${D.kuni}. aastal</small></h2>${tulbaread(MILLEKS.map(q => [osa(q[0]), tapiga(q[3], q[1]), z(osa(q[0]) * 100), q[0]]), 'toaks', valitud)}<h2>Millest saadi energia ${o[4]}? <small>${D.kuni}. aastal</small></h2>${seisuread(MILLEST.map((q, k) => [P[k], tapiga(q[1], q[0]), z(P[k])]).filter(q => q[0] > 0))}`);
   L?.nimi(`Maja lõige, kus iga toa suurus on tema osa kodude energiast. ${$('pealkiri').textContent}. ${$('alapealkiri').textContent}`); L?.uuesti();
 }
 /** Toa sisu: elutuba ahjuga, lamp ja teler, vann, pliit. */

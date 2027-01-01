@@ -10,14 +10,16 @@ function aastagraaf(el, { algus = 0, V, nimi, loe, samm = 1, sildid, esile = alg
   const loeb = document.createElement('p'); loeb.className = 'loeb'; const naita = i => { loeb.innerHTML = `<b>${aeg(i)}</b> ${arv(i)}`; for (const g of svg.querySelectorAll('g')) g.classList.toggle('sees', +g.dataset.i === i); };
   el.classList.add('aastagraaf'); el.replaceChildren(loeb, svg); naita(on); libista(svg, g => naita(g ? +g.dataset.i : on)); if (vali) svg.addEventListener('click', e => { const g = e.target.closest('g'); if (g) vali(algus + +g.dataset.i * samm); });
 }
+/** Väärtus nupu külge: jutumärk nimes ei lõpeta atribuuti. */
+const kulge = v => String(v ?? '').replace(/"/g, '&quot;');
 /** Vajutatavad read tulbaga: [väärtus, nimi, tekst, tunnus]. */
-const tulbaread = (L, voti, on, mx = Math.max(...L.map(r => r[0])) || 1) => `<ul class="maakonnad jaamad tervisread">${L.map(([v, n, t, i]) => `<li><button type="button" data-${voti}="${i}"${on === undefined ? '' : ` aria-pressed="${on === i}"`}><span>${n}</span><i style="--p:${v / mx * 100}%"></i><b>${t}</b></button></li>`).join('')}</ul>`;
+const tulbaread = (L, voti, on, mx = Math.max(...L.map(r => r[0])) || 1) => `<ul class="maakonnad jaamad tervisread">${L.map(([v, n, t, i]) => `<li><button type="button" data-${voti}="${kulge(i)}"${on === undefined ? '' : ` aria-pressed="${on === i}"`}><span>${n}</span><i style="--p:${v / mx * 100}%"></i><b>${t}</b></button></li>`).join('')}</ul>`;
 /** Faktid ridadena: [nimi, väärtus]. */
 const faktid = L => `<ul class="faktid">${L.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`;
 /** Samad read tulbaga, aga ilma nuputa: [väärtus, nimi, tekst, kas esile tõsta]. */
 const seisuread = L => { const mx = Math.max(...L.map(r => r[0])) || 1; return `<ul class="maakonnad jaamad tervisread seisab">${L.map(([v, n, t, on]) => `<li${on ? ' class="on"' : ''}><span>${n}</span><i style="--p:${v / mx * 100}%"></i><b>${t}</b></li>`).join('')}</ul>`; };
 /** Valikunupud ühes rühmas: [tunnus, tekst]. Tunnus on nupu küljes `data-<voti>`. */
-const valik = (voti, L, on, nimi, tihe) => `<div class="kiibid${tihe ? ' tihe' : ''}" role="group" aria-label="${nimi}">${L.map(([k, t]) => `<button type="button" data-${voti}="${k}" aria-pressed="${String(k) === String(on)}">${t}</button>`).join('')}</div>`;
+const valik = (voti, L, on, nimi, tihe) => `<div class="kiibid${tihe ? ' tihe' : ''}" role="group" aria-label="${kulge(nimi)}">${L.map(([k, t]) => `<button type="button" data-${voti}="${kulge(k)}" aria-pressed="${String(k) === String(on)}">${t}</button>`).join('')}</div>`;
 /** Uus sisu paneelis nii, et vajutatud nupp jääb klaviatuuri jaoks valituks. */
 function sisuks(html) { const f = document.activeElement, sees = f?.closest?.('#info'), d = sees && Object.entries(f.dataset)[0], id = sees && f.id; $('info').innerHTML = html; if (d || id) (d ? $('info').querySelector(`[data-${d[0]}="${d[1]}"]`) : $(id))?.focus({ preventScroll: true }); }
 

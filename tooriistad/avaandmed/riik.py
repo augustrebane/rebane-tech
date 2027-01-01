@@ -174,7 +174,7 @@ def seaduse_tekst(kood):
     paev = lambda e: next(((q.text or '')[:10] for q in e.iter() if silt(q) == 'aktikuupaev'), ''); V = koik_sildid(r, 'vastuvoetud'); M = {}
     for m in (q for q in r if silt(q) == 'muutmismarge'):
         a = next((q.text for q in m.iter() if silt(q) == 'aktViide' and q.text), None) or ''.join(''.join(q.itertext()) for q in m if silt(q) == 'avaldamismarge') or paev(m); M[a] = max(M.get(a, ''), paev(m))
-    return [len(re.findall(r'[^\W\d_]{2,}', re.sub(r'<[^>]+>', ' ', ' '.join(S)))), pg, len(M), int((paev(V[0]) if V else '')[:4] or 0), int(max(M.values(), default='')[:4] or 0)]
+    return [len(re.findall(r'[^\W\d_]{2,}', re.sub(r'<[^>]+>', ' ', ' '.join(S)))), pg, len(M), int((paev(V[0]) if V else '')[:4] or 0), int(max((v for v in M.values() if v[:4] <= str(TANA.year)), default='')[:4] or 0)]  # Riigi Teatajas on ka vigaseid kuupäevi (2205)
 
 
 def tolked():
@@ -204,8 +204,8 @@ def seadused(kaust):
         raise RuntimeError(f'seadused: loend on imelik ({len(L)}, {len(S)}, {len(T)})')
     V = {q[0]: q for q in vana(kaust, 'seadused').get('read', [])}; EN = {q[1]: q[2] for q in V.values()}; R = []
     for a in S:
-        k = str(a['globaalID']); n = nimi(a); R.append([k, n, seaduse_nimi(n, T.get(k)) or EN.get(n, ''), *(V[k][3:] if k in V else seaduse_tekst(k))])
-    if any(q[3] < 5 or not 1900 < q[6] <= TANA.year for q in R):
+        k = str(a['globaalID']); n = nimi(a); R.append([k, n, seaduse_nimi(n, T.get(k)) or EN.get(n, ''), *(V[k][3:] if k in V and V[k][7] <= TANA.year else seaduse_tekst(k))])
+    if any(q[3] < 5 or not 1900 < q[6] <= TANA.year or q[7] > TANA.year for q in R):
         raise RuntimeError('seadused: mõne seaduse tekst või aasta on puudu')
     R.sort(key=lambda q: -q[3]); kirjuta(kaust, 'seadused', dict(kuni=TANA.isoformat(), valis=len(L) - len(S), read=R), 350)
 

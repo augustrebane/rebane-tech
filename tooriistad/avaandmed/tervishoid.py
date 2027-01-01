@@ -61,7 +61,7 @@ def kirjuta(kaust, nimi, d, vahemalt=0):
     """Kirjutab faili, kui ridu on piisavalt; muidu jääb vana alles."""
     if len(d['read']) < vahemalt:
         raise RuntimeError(f'{nimi}: ridu ainult {len(d["read"])}')
-    s = json.dumps(dict(seis=TANA.isoformat(), **d), ensure_ascii=False, separators=(',', ':'))
+    s = re.sub(r'<(?=[A-Za-z/!?])', '‹', json.dumps(dict(seis=TANA.isoformat(), **d), ensure_ascii=False, separators=(',', ':')))      # allika tekstis ei tohi olla lehe koodi
     open(os.path.join(kaust, nimi + '.json'), 'w', encoding='utf-8').write(s + '\n')
     print(f'{nimi}: {len(d["read"])} rida, {len(s.encode()) // 1024} KB, andmed kuni {d.get("kuni")}')
 

@@ -41,21 +41,30 @@ function naita() {
   L?.nimi(`Calendar for ${y}. ${$('pealkiri').textContent}. ${$('alapealkiri').textContent}`); L?.uuesti();
 }
 
-/* Joonis: terve aasta kalender */
+const LYHI = ['Jan', 'Feb', 'March', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+/* Joonis: terve aasta kalender. Telefonis on suurelt kaks kuud, mida praegu vaja on, ja nende all kogu aasta väikeselt. */
 function joonista() {
-  const m = MOB(), r = vaba0(); taevas(0, ['#0b0f2d', '#1a1c4c', '#3a2f63'], false); const veerge = r.w / r.h > .95 ? 4 : 3, ridu = 12 / veerge, vx = m ? 12 : 30, vy = m ? 5 : 18, w = (r.w - vx * (veerge - 1)) / veerge, h = (r.h - vy * (ridu - 1)) / ridu, k = m ? piir(9, 13, h * .13) : piir(13, 20, h * .1), s = Math.min(w / 7, (h - k * 1.35) / 6), x1 = r.x + (r.w - (s * 7 * veerge + (w - s * 7 + vx) * (veerge - 1))) / 2, q = vaade === 'puhk' ? nyyd() : null, F = vaade === 'lipp' ? new Map(LIPUD(y).map(p => [p[0], p])) : null; LAHTRID = [];
-  for (let u = 0; u < 12; u++) {
-    const X = x1 + (u % veerge) * (w + vx), Y = r.y + (u / veerge | 0) * (h + vy), n0 = nr(y, u, 1), pikk = nr(y, u + 1, 1) - n0, wd = osad(n0)[3]; silt(SUUR(KUU[u]), X + 1, Y + k * .95, { k, p: 700, j: 'left', v: '#c3cdea', l: 0 });
+  const m = MOB(), r = vaba0(); taevas(0, ['#0b0f2d', '#1a1c4c', '#3a2f63'], false); const q = vaade === 'puhk' ? nyyd() : null, F = vaade === 'lipp' ? new Map(LIPUD(y).map(p => [p[0], p])) : null; LAHTRID = [];
+  const yksKuu = (u, X, Y, s, k, nimi, nv = '#c3cdea') => {
+    const n0 = nr(y, u, 1), pikk = nr(y, u + 1, 1) - n0, wd = osad(n0)[3], nr1 = s > 11.5; silt(nimi, X + 1, Y + k * .95, { k, p: 700, j: 'left', v: nv, l: 0 });
     for (let p = 0; p < pikk; p++) {
       const d = n0 + p, a = (wd + p) % 7, b = (wd + p) / 7 | 0, x = X + a * s, z = Y + k * 1.35 + b * s, v = s * (m ? .86 : .88), pyha = PYHA.has(d), lipp = F?.get(d), puhk = q && d >= q.a && d <= q.b && !pyha, aja = q && d >= q.A && d <= q.B, moodas = d < TANA; LAHTRID.push([x, z, s, d]);
       c.globalAlpha = moodas ? .38 : 1; const varv = puhk ? '#3fbf83' : pyha && !F ? '#ff9a5c' : aja ? '#a9c4ff' : a > 4 ? 'rgba(141,160,232,.42)' : 'rgba(141,160,232,.16)'; if (aja) { c.save(); c.shadowColor = 'rgba(255,255,255,.55)'; c.shadowBlur = m ? 4 : 9; kast(x, z, v, v, v * .24, varv); c.restore(); } else kast(x, z, v, v, v * .24, varv);
       if (lipp) { c.save(); c.beginPath(); c.roundRect(x, z, v, v, v * .18); c.clip(); ['#2f7fe0', '#0b0d1c', '#fff'].forEach((t, i) => { c.fillStyle = t; c.fillRect(x, z + v * i / 3, v, v / 3 + .5); }); c.restore(); if (lipp[2]) { c.strokeStyle = '#ff9a5c'; c.lineWidth = m ? 1.5 : 2.5; c.beginPath(); c.roundRect(x - 1, z - 1, v + 2, v + 2, v * .24); c.stroke(); } }
-      else if (s > 11.5) kiri(`${p + 1}`, x + v / 2, z + v * (m ? .72 : .69), v * (m ? .64 : .56), puhk || pyha && !F || aja ? '#10163a' : a > 4 ? '#dfe6ff' : '#aab4dc', puhk || pyha || aja ? 800 : 600);
-      if (d === TANA) { c.strokeStyle = '#fff'; c.lineWidth = m ? 1.4 : 2; c.beginPath(); c.roundRect(x - .5, z - .5, v + 1, v + 1, v * .26); c.stroke(); } c.globalAlpha = 1;
+      else if (nr1) kiri(`${p + 1}`, x + v / 2, z + v * (m ? .72 : .69), v * (m ? .64 : .56), puhk || pyha && !F || aja ? '#10163a' : a > 4 ? '#dfe6ff' : '#aab4dc', puhk || pyha || aja ? 800 : 600);
+      if (d === TANA) { c.strokeStyle = '#fff'; c.lineWidth = nr1 ? m ? 1.4 : 2 : 1; c.beginPath(); c.roundRect(x - .5, z - .5, v + 1, v + 1, v * .26); c.stroke(); } c.globalAlpha = 1;
     }
+  };
+  if (m) {
+    const kuu = d => osad(d)[0] < y ? 0 : osad(d)[0] > y ? 11 : osad(d)[1], jarg = (vaade === 'lipp' ? LIPUD : PYHAD)(y).find(p => p[0] >= TANA), esi = Math.min(10, kuu(naeb || (q ? q.A : jarg ? jarg[0] : nr(y, 0, 1)))), k = 14, kv = 10.5, hv = r.h < 220 ? 0 : Math.min(r.h * .47, 132), sv = !hv ? 0 : Math.min((r.w - 5 * 9) / 42, (hv / 2 - kv * 1.35 - 4) / 6), s = Math.min((r.w - 26) / 14, (r.h - (hv && 2 * (sv * 6 + kv * 1.35 + 4) + 12) - k * 1.35) / 6), X = r.x + (r.w - s * 14 - 26) / 2, Y = r.y + r.h - 2 * (sv * 6 + kv * 1.35 + 4) + 4, samm = (r.w - sv * 7) / 5;
+    for (const j of [0, 1]) yksKuu(esi + j, X + j * (s * 7 + 26), r.y, s, k, SUUR(KUU[esi + j]), '#fff');
+    if (hv) for (let u = 0; u < 12; u++) yksKuu(u, r.x + (u % 6) * samm, Y + (u / 6 | 0) * (sv * 6 + kv * 1.35 + 4), sv, kv, SUUR(LYHI[u]), u === esi || u === esi + 1 ? '#fff' : '#9fb0ea');
+  } else {
+    const veerge = r.w / r.h > .95 ? 4 : 3, ridu = 12 / veerge, vx = 30, vy = 18, w = (r.w - vx * (veerge - 1)) / veerge, h = (r.h - vy * (ridu - 1)) / ridu, k = piir(13, 20, h * .1), s = Math.min(w / 7, (h - k * 1.35) / 6), x1 = r.x + (r.w - (s * 7 * veerge + (w - s * 7 + vx) * (veerge - 1))) / 2;
+    for (let u = 0; u < 12; u++) yksKuu(u, x1 + (u % veerge) * (w + vx), r.y + (u / veerge | 0) * (h + vy), s, k, SUUR(KUU[u]));
   }
   const V = vaade === 'puhk' ? [['#3fbf83', 'leave'], ['#ff9a5c', 'public holiday'], ['#a9c4ff', 'weekend']] : vaade === 'pyhad' ? [['#ff9a5c', 'public holiday'], ['rgba(141,160,232,.42)', 'weekend']] : [['#ff9a5c', 'homes fly the flag too']], kt = m ? 12 : 16; let xx = 0; const lai1 = V.map(([, t]) => laius(t, kt, 600) + kt * 2), kokku = lai1.reduce((a, b) => a + b, 0) + (V.length - 1) * kt; xx = r.x + (r.w - kokku) / 2; V.forEach(([v, t], i) => { const Y = r.y + r.h + (m ? 14 : 30); if (F) { c.strokeStyle = v; c.lineWidth = 2; c.beginPath(); c.roundRect(xx, Y - kt * .85, kt, kt, 3); c.stroke(); } else kast(xx, Y - kt * .85, kt, kt, 3, v); silt(t, xx + kt * 1.5, Y, { k: kt, p: 600, j: 'left', v: '#dfe6ff', l: 0 }); xx += lai1[i] + kt; });
-  if (naeb) { const e = LAHTRID.find(l => l[3] === naeb); if (e) { const t = PYHA.get(naeb) && !F ? PYHA.get(naeb) : F?.get(naeb)?.[1].split(',')[0] || NADAL[osad(naeb)[3]], yles = e[1] - r.y > (m ? 62 : 90); margis(e[0] + s / 2, yles ? e[1] - (m ? 56 : 80) : e[1] + s + 6, SUUR(t), kuup(naeb), { lai: m ? 260 : 460 }); } }
+  if (naeb) { const e = LAHTRID.find(l => l[3] === naeb); if (e) { const t = PYHA.get(naeb) && !F ? PYHA.get(naeb) : F?.get(naeb)?.[1].split(',')[0] || NADAL[osad(naeb)[3]], yles = e[1] - r.y > (m ? 62 : 90); margis(e[0] + e[2] / 2, yles ? e[1] - (m ? 56 : 80) : e[1] + e[2] + 6, SUUR(t), kuup(naeb), { lai: m ? 260 : 460 }); } }
 }
 /** Kalendri ala: all on ruum värvide seletuse jaoks. */
 const vaba0 = () => { const r = vaba(), m = MOB(); return { ...r, y: r.y + (m ? 0 : 6), h: r.h - (m ? 18 : 48) }; };

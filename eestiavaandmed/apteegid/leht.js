@@ -8,15 +8,22 @@ const jarjest = k => { if (teele.k !== k) { const otse = a => Math.hypot(a.x - k
 /** Vaba ruum kaardi servades: kodu märk vajab ülal ja nimi all rohkem kohta, arvutis katab nurka märkide selgitus. */
 const ruum = () => { const v = varu(70, true); return { ...v, top: v.top + 34 }; };
 const nimi = a => a.haru ? `Haruapteek, ${a.asula}` : a.n, asub = a => a.haru ? a.n : a.asula, read = L => `<ul class="kohad teega">${L.map(r => `<li><button type="button" data-a="${nr(r.o)}"><b>${esc(nimi(r.o))}</b><small>${esc(asub(r.o))}${r.praam ? ', teel on praam' : ''}</small>${Teed.rida(r, 'm')}</button></li>`).join('')}</ul>`;
+/** Asulate kaugused arvutab leht ise, kui teedevõrk on käes. */
+function kaugel() {
+  if (!ASULAD.length) return '<p class="ootab">Arvutan kaugusi …</p>'; const L = KLASS.map((k, i) => ASULAD.filter(a => a.i === i).length), mx = Math.max(...L);
+  return `<ul class="maakonnad jaamad tervisread seisab">${KLASS.map(([, v, t], i) => `<li><span>${t}</span><i style="--p:${L[i] / mx * 100}%;--vt:${v}"></i><b>${nf(L[i])}</b></li>`).join('')}</ul>`;
+}
 function naitaAlgust() {
-  siin = apteek = null; koduM?.remove(); koduM = null; $('pealkiri').textContent = 'Kus on lähim apteek?'; $('alapealkiri').textContent = 'Kirjuta aadress või vajuta kaardile.'; const L = KLASS.map((k, i) => ASULAD.filter(a => a.i === i).length), mx = Math.max(...L);
-  $('info').innerHTML = `<h2>Vaata näidet</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Kui kaugel on Eesti asulatest lähim apteek? <small>Asulate arv, kaugus mööda teed</small></h2><p class="mut">Asula on küla, alevik, alev või linn.</p><ul class="maakonnad jaamad tervisread seisab">${KLASS.map(([, v, t], i) => `<li><span>${t}</span><i style="--p:${L[i] / mx * 100}%;--vt:${v}"></i><b>${nf(L[i])}</b></li>`).join('')}</ul>`; ules(); kaardile();
+  Teed.oota(null); siin = apteek = null; koduM?.remove(); koduM = null; $('pealkiri').textContent = 'Kus on lähim apteek?'; $('alapealkiri').textContent = 'Kirjuta aadress või vajuta kaardile.';
+  $('info').innerHTML = `<h2>Vaata näidet</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Kui kaugel on Eesti asulatest lähim apteek? <small>Asulate arv, kaugus mööda teed</small></h2><p class="mut">Asula on küla, alevik, alev või linn.</p><div id="kaugel">${kaugel()}</div>`; ules(); kaardile();
 }
 function naita(k, raami = true) {
+  if (!Teed.valmis) return Teed.oota(() => naita(k, raami));
   siin = k; apteek = null; const L = jarjest(k), r = L[0], saab = r.min !== null; $('pealkiri').textContent = saab ? `Lähim apteek on ${Teed.km(r.m)} kaugusel` : 'Siit apteeki autoga ei saa'; $('alapealkiri').textContent = saab ? `${nimi(r.o)}. Mööda teed umbes ${Teed.kuidas(r)}.${r.praam ? ' Praami ootamine lisab aega.' : ''}` : `Linnulennult on lähim ${nimi(r.o)}, ${vm(r.d)}.`;
   $('info').innerHTML = `${tagasiNool('Kogu Eesti')}<h2>Lähimad apteegid</h2>${read(L.slice(0, 4))}<p class="mut">Vaata enne minekut apteegi lehelt, kas see on lahti.</p><h2 class="veel">Veel selle koha kohta</h2><div class="lingid">${siia(k, ['emo', 'bussiga', 'kodu', 'synnitus'])}</div>`; ules(); kaardile(raami);
 }
 function naitaApteeki(a) {
+  if (!Teed.valmis) return Teed.oota(() => naitaApteeki(a));
   apteek = a; leheKoht(1); const siit = siin && jarjest(siin).find(r => r.o === a), r = Teed.jarjest(a, A.filter(b => b !== a && Math.hypot(b.x - a.x, b.y - a.y) < 9e4), 'm')[0], b = r.o; $('pealkiri').textContent = nimi(a); $('alapealkiri').textContent = asub(a);
   $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'Kogu Eesti')}${siit ? faktid([siit.min === null ? ['Kaugus linnulennult', vm(siit.d)] : ['Mööda teed siit', `${Teed.km(siit.m)}, ${Teed.kuidas(siit)}`]]) : ''}<h2>Lähim teine apteek</h2>${read([r])}`; ules(); kaardile(); if (m) mahutaKohad(m, siin ? Teed.rada(siin, a) : [[a.x, a.y], [b.x, b.y]], { maxZoom: 14, padding: ruum() });
 }
@@ -39,11 +46,11 @@ function joonista() {
 }
 (async () => {
   let siitOk; const valmis = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ oo: true, asukoht: (...c) => valmis.then(() => siit(...c)) }); kaartP.catch(() => {});
-  $('info').innerHTML = '<p class="ootab">Laen apteeke …</p>'; let a, d; try { [a, d] = await Promise.all([andmed('apteegid'), hangi('../emo/asulad.json'), Teed.lae()]); } catch (e) { return viga($('info'), e); }
-  A = a.read.map(([n, x, y, asula, haru]) => ({ n, x, y, asula, haru })); ASULAD = []; const lahim = Teed.siit(A); for (let i = 0, x = 0, y = 0; i < d.length; i += 2) { const k = { x: (x += d[i]) * 100, y: 6370000 + (y += d[i + 1]) * 100 }; k.i = klass(lahim.kuhu(k)?.m ?? 1 / 0); ASULAD.push(k); }
+  $('info').innerHTML = '<p class="ootab">Laen apteeke …</p>'; let a, d; try { [a, d] = await Promise.all([andmed('apteegid'), hangi('../emo/asulad.json')]); } catch (e) { return viga($('info'), e); }
+  A = a.read.map(([n, x, y, asula, haru]) => ({ n, x, y, asula, haru })); ASULAD = []; const asulad = () => { const lahim = Teed.siit(A); for (let i = 0, x = 0, y = 0; i < d.length; i += 2) { const k = { x: (x += d[i]) * 100, y: 6370000 + (y += d[i + 1]) * 100 }; k.i = klass(lahim.kuhu(k)?.m ?? 1 / 0); ASULAD.push(k); } if ($('kaugel')) $('kaugel').innerHTML = kaugel(); m?.getSource('asulad')?.setData(FC(ASULAD.map(a => punkt(a.x, a.y, { i: a.i })))); };
   $('seis').textContent = kp(a.kuni); const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), algusesse = () => { naitaAlgust(); m?.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: rahulik.matches ? 0 : 700 }); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse);
   $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; const { n, a: i } = b.dataset; if (b.classList.contains('tagasi')) { if (apteek) return siin ? naita(siin) : algusesse(); kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (i) naitaApteeki(A[i]); else if (n) { const k = { t: NAITED[n][0], x: NAITED[n][1], y: NAITED[n][2] }; kirjuta(k.t); vali(k); } };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naita(link); } else { naitaAlgust(); meenuta(k => { kirjuta(k.t); vali(k); }); }
-  m = await kaartP; siitOk(); joonista(); if (!siin) m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 }); kaardile(true); m.on('click', e => { const f = vajutatud(m, e.point, ['apteegid']); if (f) naitaApteeki(A[f.properties.i]); else siit(e.lngLat.lng, e.lngLat.lat); });
+  Teed.lae().then(asulad, e => { if ($('kaugel')) viga($('info'), e); }); m = await kaartP; siitOk(); joonista(); if (!siin) m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 }); kaardile(true); m.on('click', e => { const f = vajutatud(m, e.point, ['apteegid']); if (f) naitaApteeki(A[f.properties.i]); else siit(e.lngLat.lng, e.lngLat.lat); });
 })();

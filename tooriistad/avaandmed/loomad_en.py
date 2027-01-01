@@ -25,5 +25,6 @@ while p * 200 < kokku:
         if e and t['name'] in L:
             N[L[t['name']]] = e
     time.sleep(1.5)
-json.dump(N, open(SIIN + 'nimed.en.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+BRITI = {'Moose': 'Elk', 'Harbor Seal': 'Common Seal', 'Arctic Loon': 'Black-throated Diver', 'Red-throated Loon': 'Red-throated Diver', 'Parasitic Jaeger': 'Arctic Skua', 'Common Merganser': 'Goosander', 'Horned Grebe': 'Slavonian Grebe'}  # briti nimed
+json.dump({k: BRITI.get(v, v) for k, v in N.items()}, open(SIIN + 'nimed.en.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print(len(N), 'nime,', len(L), 'liiki')

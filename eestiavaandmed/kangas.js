@@ -33,7 +33,7 @@ const Kudum = { koht() {} };
   };
   /* Ristpistes tähed, teksti ja nuppude juurde neid ei panda */
   const ristid = () => {
-    const o = pea.querySelector('.ristid') || k.parentNode.insertBefore(Object.assign(document.createElement('canvas'), { className: 'ristid' }), k), b = pea.getBoundingClientRect(), h = b.height, g = o.getContext('2d'), j = juhus(70);
+    const o = pea.querySelector('.ristid') || k.parentNode.insertBefore(Object.assign(document.createElement('canvas'), { className: 'ristid', ariaHidden: 'true' }), k), b = pea.getBoundingClientRect(), h = b.height, g = o.getContext('2d'), j = juhus(70);
     o.width = W * D; o.height = h * D; g.scale(D, D); g.lineCap = 'round'; g.lineWidth = 1.1; const keelud = [...pea.querySelectorAll('.kodumark, .keel, #esiseis, #alustus, h1, #jutt, .otsi, .siitread, .uuendused, .otsetee > *, .rebasejutt, .kootud > .reb')].map(e => e.getBoundingClientRect()).filter(r => r.width);
     const tekst = (e, r) => e.left - 12 < r.x && e.right + 12 > r.x && e.top - 9 < r.y && e.bottom + 9 > r.y;
     for (let i = 0; i < (tel ? 34 : W / 20); i++) { const x = j() * W, y = j() * (h - lai - MOOT().all - 14), s = 1.6 + j() * 2.4, a = .16 + j() * .42; if (keelud.some(e => tekst(e, { x: x + b.left, y: y + b.top }))) continue; g.strokeStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(x - s, y - s); g.lineTo(x + s, y + s); g.moveTo(x + s, y - s); g.lineTo(x - s, y + s); g.stroke(); }

@@ -14,16 +14,17 @@ function helista(nupp) {
 const read = L => `<ul class="kohad teega">${L.map(r => `<li><button type="button" data-h="${nr(r.o)}"><b>${esc(r.o.n)}</b><small>${r.praam ? 'Includes a ferry' : `${nf(r.o.kokku)} patients in ${aasta}`}</small>${Teed.rida(r)}</button></li>`).join('')}</ul>`;
 const ules = () => { document.querySelector('.sisu').scrollTop = 0; };
 function naitaAlgust() {
-  siin = haigla = null; koduM?.remove(); koduM = null; $('pealkiri').textContent = 'Where is the nearest emergency department?'; $('alapealkiri').textContent = 'Type an address or tap the map.';
+  Teed.oota(null); siin = haigla = null; koduM?.remove(); koduM = null; $('pealkiri').textContent = 'Where is the nearest emergency department?'; $('alapealkiri').textContent = 'Type an address or tap the map.';
   $('info').innerHTML = `${kiire}<h2>See an example</h2><div class="kiibid">${NAITED.map(([n], i) => `<button type="button" data-n="${i}">${n}</button>`).join('')}</div><h2>Which emergency departments are busiest? <small>Emergency patients in ${aasta}</small></h2>${tulbaread(E.filter(h => h.emo).map(h => [h.kokku, esc(h.n), nf(h.kokku), nr(h)]), 'h')}<p class="mut">The list shows only emergency departments. ${E.filter(h => !h.emo && h.kokku).map(h => h.n === LASTE ? `Children are seen at ${esc(h.n)}, which had ${nf(h.kokku)} patients.` : `Emergency patients are also seen at ${esc(h.n)}: ${nf(h.kokku)} patients.`).join(' ')}</p>`; ules(); kaardile();
 }
 function naita(k, raami = true) {
+  if (!Teed.valmis) return Teed.oota(() => naita(k, raami));
   siin = k; haigla = null; const L = jarjest(k), r = L[0], saab = r.min !== null, muu = teele.muu.find(z => z.o.n !== LASTE && z.min !== null && z.min < r.min), laste = teele.muu.find(z => z.o.n === LASTE);
   $('pealkiri').textContent = saab ? `The nearest emergency department is about ${Teed.aeg(r.min)} away by car` : 'You cannot drive to an emergency department from here'; $('alapealkiri').textContent = saab ? `${r.o.n}, ${Teed.km(r.m)} by road.${r.praam ? ' The route includes a ferry; waiting for it adds time.' : ''}` : `As the crow flies, the nearest is ${r.o.n}, ${vm(r.d)} away.`;
-  $('info').innerHTML = `${tagasiNool('All of Estonia')}${kiire}<h2>${saab ? 'Which is quickest to reach by car?' : 'Nearest emergency departments'}</h2>${read(L.slice(0, 3))}${muu ? `<p>Even closer, ${Teed.aeg(muu.min)} away, is ${esc(muu.o.n)}. It takes emergency patients, but is not an emergency department.</p>` : ''}${laste?.min < 90 ? `<h2>If a child needs help</h2>${read([laste])}` : ''}<h2 class="veel">More about this place</h2><div class="lingid">${siia(k, ['apteegid', 'bussiga', 'kodu', 'synnitus'])}</div>`; ules(); kaardile(raami);
+  $('info').innerHTML = `${tagasiNool('All of Estonia')}${kiire}<h2>${saab ? 'Which is quickest to reach by car?' : 'Nearest emergency departments'}</h2>${read(L.slice(0, 3))}${muu ? `<p>Even closer, ${Teed.aeg(muu.min)} away, is ${esc(muu.o.n)}. It takes emergency patients, but is not an emergency department.</p>` : ''}${laste && laste.min !== null && laste.min < 90 ? `<h2>If a child needs help</h2>${read([laste])}` : ''}<h2 class="veel">More about this place</h2><div class="lingid">${siia(k, ['apteegid', 'bussiga', 'kodu', 'synnitus'])}</div>`; ules(); kaardile(raami);
 }
 function naitaHaiglat(h) {
-  haigla = h; leheKoht(1); $('pealkiri').textContent = h.n; $('alapealkiri').textContent = h.emo ? 'Emergency department (EMO).' : h.n === LASTE ? 'Emergency care for children.' : 'Takes emergency patients, but is not an emergency department.';
+  Teed.oota(null); haigla = h; leheKoht(1); $('pealkiri').textContent = h.n; $('alapealkiri').textContent = h.emo ? 'Emergency department (EMO).' : h.n === LASTE ? 'Emergency care for children.' : 'Takes emergency patients, but is not an emergency department.';
   $('info').innerHTML = `${tagasiNool(siin ? siin.t : 'All of Estonia')}${kiire}${faktid([[`Emergency patients in ${aasta}`, nf(h.kokku)], ['Average per day', nf(h.kokku / 365)], ['Admitted to hospital', `${nf(h.sisse)} or ${Math.round(h.sisse / h.kokku * 100)}%`], ...(siin ? [siit(h).min === null ? ['Distance as the crow flies', vm(siit(h).d)] : ['By car from here', `about ${Teed.aeg(siit(h).min)}, ${Teed.km(siit(h).m)}`]] : [])])}`; ules(); kaardile(); if (m) mahutaKohad(m, siin ? Teed.rada(siin, h) : [[h.x - 25000, h.y - 18000], [h.x + 25000, h.y + 18000]], { maxZoom: 12, padding: varu(70) });
 }
 /** Kogu Eesti. Paremale jääb ruumi, muidu oleks Narva nuppude all. */
@@ -57,11 +58,11 @@ function joonista() {
 }
 (async () => {
   let siitOk; const valmis = new Promise(r => { siitOk = r; }), kaartP = avaKaart({ oo: true, asukoht: (...c) => valmis.then(() => kohalt(...c)) }); kaartP.catch(() => {});
-  $('info').innerHTML = '<p class="ootab">Loading hospitals …</p>'; let a, A; try { [a, A] = await Promise.all([andmed('emo'), hangi('alad.json'), Teed.lae()]); } catch (e) { return viga($('info'), e); }
+  $('info').innerHTML = kiire + '<p class="ootab">Loading hospitals …</p>'; $('info').onclick = e => { const b = e.target.closest('.abinupp'); if (b) helista(b); }; let a, A; try { [a, A] = await Promise.all([andmed('emo'), hangi('alad.json')]); } catch (e) { viga($('info'), e); $('info').insertAdjacentHTML('afterbegin', kiire); return; }
   aasta = a.kuni; E = a.read.map(([n, x, y, emo, kokku, sisse]) => ({ n, x, y, emo, kokku, sisse })); alad(A);
   const kohalt = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); }), algusesse = () => { naitaAlgust(); koguEesti(700); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, vali, algusesse);
   $('info').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('abinupp')) return helista(b); const { n, h } = b.dataset; if (b.classList.contains('tagasi')) { if (haigla) return siin ? naita(siin) : algusesse(); kirjuta(''); ajalukku(location.pathname); algusesse(); } else if (h) naitaHaiglat(E[h]); else if (n) { const k = { t: NAITED[n][0], x: NAITED[n][1], y: NAITED[n][2] }; kirjuta(k.t); vali(k); } };
   const link = lingiKoht(); if (link) { kirjuta(link.t); onKoht(link); naita(link); } else { naitaAlgust(); meenuta(k => { kirjuta(k.t); vali(k); }); }
-  m = await kaartP; siitOk(); joonista(); if (!siin) koguEesti(0); kaardile(true); m.on('click', e => { const f = vajutatud(m, e.point, ['haiglad']); if (f) naitaHaiglat(E[f.properties.i]); else kohalt(e.lngLat.lng, e.lngLat.lat); });
+  Teed.lae().catch(() => {}); m = await kaartP; siitOk(); joonista(); if (!siin) koguEesti(0); kaardile(true); m.on('click', e => { const f = vajutatud(m, e.point, ['haiglad']); if (f) naitaHaiglat(E[f.properties.i]); else kohalt(e.lngLat.lng, e.lngLat.lat); });
 })();

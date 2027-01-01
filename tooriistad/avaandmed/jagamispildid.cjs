@@ -186,7 +186,7 @@ const L = {
   vordle: ['Vallad, maakonnad, riigid, erakonnad ja saadikud', 'Municipalities, counties, countries, parties and MPs'],
   erakonnad: ['Liikmed, hääled, kohad ja raha', 'Members, votes, seats and money'],
   erakonnaraha: ['Tulud ja kulud alates 2014. aastast', 'Income and spending since 2014'],
-  valimisosalus: ['Riigikogu valimised alates 1992. aastast', 'Riigikogu elections since 1992'],
+  valimisosalus: ['Hääletajate osa alates 1992. aastast', 'Turnout since 1992'],
   valimisohtu: ['Osalus maakondades, päev-päevalt', 'Turnout by county, day by day'],
   valimisekraan: ['Loendur, kaardid ja mälumäng telerisse', 'A countdown, maps and a quiz for your TV'],
   minuvalimised: ['Sinu poliitikud, erakonnad ja piirkonnad koos', 'Your politicians, parties and areas together'],

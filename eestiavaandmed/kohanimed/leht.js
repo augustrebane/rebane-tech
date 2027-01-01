@@ -2,7 +2,7 @@
 const LOPUD = ['-vere', '-ste', '-la', '-küla', '-mäe', '-metsa', '-saare', '-nurme'];
 /** Mida lõpp tähendab: Eesti kohanimeraamatu järgi. */
 const TAHENDUS = {
-  '-vere': 'Selle lõpu algus ei ole kindel. Ühe arvamuse järgi tuleb see sõnast „veer“ ja tähendas kunagi metsa, metsast küngast või kallast, teise järgi taraga piiratud maad.',
+  '-vere': 'Selle lõpu päritolu ei ole kindel. Ühe arvamuse järgi tuleb see sõnast „veer“ ja tähendas kunagi metsa, metsast küngast või kallast, teise järgi taraga piiratud maad.',
   '-ste': 'Enamasti peetakse neid nimesid inimeste nimedest tulnuks: küla sai nime seal elanud suguvõsa järgi.',
   '-la': 'See on vana kohta näitav lõpp. Nime algus on sageli olnud inimese nimi.',
   '-küla': 'Nime lõpus on lihtsalt sõna „küla“. Vahel on see hiljem -la lõpuks lühenenud.',

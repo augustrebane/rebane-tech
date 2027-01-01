@@ -5,7 +5,9 @@
 const EK = $('ekraan'), V = $('vaade'), D = {}, FAILID = ['valimisohtu', 'erakonnad', 'valimisosalus', 'ehaal', 'haaletusaeg', 'kohahind', 'kandidaadid', 'valismaal'], rahulik = matchMedia('(prefers-reduced-motion: reduce)'), PAEV = 864e5, P0 = Date.UTC(2027, 0, 1), KOHTI = 101;
 const sada = v => `${kymnendik(v)}%`, summa = L => L.reduce((a, b) => a + b, 0), vaike = t => t[0].toLowerCase() + t.slice(1), kuup = d => new Date(P0 + d * PAEV).toLocaleDateString(INGLISE ? 'en-GB' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' });
 /** Mis seis on: enne (hääletamist), haaletus, lugemine (jaoskonnad on suletud) või labi. */
-const faas = () => { const t = Date.now(); return t < Otse.ALGUS ? 'enne' : t < Otse.KINNI ? 'haaletus' : D.erakonnad?.haaled?.[0][2] && D.erakonnad.haaled[0][0] >= D.erakonnad.haaled[0][1] || t > Otse.LOPP ? 'labi' : 'lugemine'; };
+const faas = () => { const t = Date.now(); return t < Otse.ALGUS ? 'enne' : t < Otse.KINNI ? 'haaletus' : koikLoetud() ? 'labi' : 'lugemine'; };
+/** Lõpptulemusest räägime alles siis, kui iga jaoskond ja e-hääled on loetud, mitte kella järgi. */
+const koikLoetud = () => { const h = D.erakonnad?.haaled?.[0]; return !!h && !!h[2] && h[0] >= h[1]; };
 /** Viimane Riigikogu valimiste aasta, mille arvud on lõplikud. */
 const aasta = () => D.valimisosalus?.read.at(-1)[0], uus = () => D.valimisohtu?.read.find(q => q[0] === 2027)?.[1], praegu = () => D.valimisohtu?.praegu || (uus()?.TOTAL.length ? [D.valimisohtu.aeg, uus().TOTAL.at(-1)[0], null, uus().TOTAL.at(-1)[1]] : null);
 /** Tänane päev hääletamise kalendris, 0 on 1. jaanuar. */
@@ -16,6 +18,8 @@ const eelmine = {};      // viimati näidatud arvud: uus arv hakkab kasvama vana
 /** Aastaarv ja kuupäev ei murdu kahele reale. */
 const koos = t => t.replace(/(\d)\. (?=aasta|jaanuar|veebruar|märts)/g, '$1.\u00a0').replace(/Ida-(?=Viru(?:maa| County))/g, 'Ida-\u2060').replace(/(\d) (?=January|February|March)/g, '$1\u00a0').replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060');
 const NADAL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** Mis ajaks on osaluse seis: kuus õhtut ja kolm seisu valimispäeval. */
+const AJAL = ['by Monday evening', 'by Tuesday evening', 'by Wednesday evening', 'by Thursday evening', 'by Friday evening', 'by Saturday evening', 'by noon on election day', 'by 16:00 on election day', 'by the end of election day'];
 
 /* ---- Vaated ---- */
 /** Osaluse kõver: 2023. ja 2027. aasta hääletamise päevade kaupa. */
@@ -24,7 +28,9 @@ function kover(W = 640) {
   return `<svg viewBox="0 ${W > 640 ? 26 : 0} ${W} ${W > 640 ? 264 : 300}" role="img" aria-label="Osalus 2023. ja 2027. aastal"><path class="telg" d="M40 250H${W - 40}"/><path class="vana" d="M${J([[0, 0], ...E.map((q, i) => [i + 1, q[1]])])}"/><path class="uus" pathLength="1" d="M${J(nyyd)}"/><circle class="uus" cx="${x(lx)}" cy="${y(lp)}" r="9"/>${[[1, 'M'], [2, 'T'], [3, 'W'], [4, 'T'], [5, 'F'], [6, 'S'], [9, 'S']].map(([i, q]) => `<text x="${x(i)}" y="282">${q}</text>`).join('')}<text x="${x(9)}" y="${y(E[8][1]) + (lx > 6 ? 38 : -16)}">2023</text><text class="uus" x="${x(lx)}" y="${y(lp) - 22}">2027</text></svg>`;
 }
 /** Üks erakond: nimi, tulp, protsent, kohad ja lemmiku täht. */
-const erakonnarida = ([n, q], vana) => `<li><span>${esc(n)}</span><i><s data-p="${q[1]}" data-a="${vana[n] || 0}" style="--p:0"></s></i><b>${sada(q[1])}</b><em>${q[2] ? `${q[2]} ${q[2] === 1 ? 'seat' : 'seats'}` : ''}</em>${Lemmikud.nupp(n)}</li>`;
+const erakonnarida = ([n, q], vana) => `<li><span>${esc(n)}</span><i><s data-p="${q[1]}" data-a="${vana[n] || 0}" style="--p:0"></s></i><b>${sada(q[1])}</b><em>${q[2] && (!D.erakonnad.haaled || koikLoetud()) ? `${q[2]} ${q[2] === 1 ? 'seat' : 'seats'}` : ''}</em>${Lemmikud.nupp(n)}</li>`;
+/** Kelle hääli loendis eraldi ei ole, on siin kokku: nii annavad osad alati 100%. */
+const ulejaanud = muu => muu > .05 ? `<p class="ekteised">All others: <b>${sada(muu)}</b></p>` : '';
 /** Avavaate kastid: [nimi, suur arv, väike selgitus, riba 0–1]. */
 function kastid() {
   const p = praegu(), H = D.erakonnad?.haaled, O = ['Voter turnout', p ? sada(p[3]) : '–', p ? `${nf(p[1])} people` : 'The first number is coming soon', p ? p[3] / 100 : 0];
@@ -36,11 +42,11 @@ const VAATED = {
   kokku: { kas: () => faas() !== 'enne' && !!D.valimisohtu, kest: 40, tee() {
     const algul = faas(), sisu = () => {
       const H = D.erakonnad?.haaled, L = H ? D.erakonnad.read.map(q => [q.n, H[1][q.k]]).filter(q => q[1]) : [], K = Lemmikud.ette(L.filter(q => q[1][1] >= 5 || Lemmikud.on(q[0])), q => q[0]), mx = Math.max(10, ...K.map(q => q[1][1])), muu = 100 - summa(K.map(q => q[1][1])), vana = eelmine.kokku || {}; if (H) eelmine.kokku = Object.fromEntries(L.map(([n, q]) => [n, q[1]]));
-      return `<div class="ekkastid">${kastid().map(([n, v, t, u, liik]) => `<div${liik ? ` class="${liik}"` : ''}><span>${n}</span><b>${v}</b>${u === null ? '' : `<i><s style="--p:${u}"></s></i>`}<small>${t}</small></div>`).join('')}</div><div class="ekpool">${algul === 'haaletus' || !K.length ? `${kover(EK.clientWidth > EK.clientHeight * 1.1 ? 1080 : 640)}<p class="ekteised">Turnout day by day, compared with 2023</p>` : `<ul class="ekread" style="--kynnis:${5 / mx}">${K.map(q => erakonnarida(q, vana)).join('')}</ul>${muu > .05 ? `<p class="ekteised">All others: <b>${sada(muu)}</b></p>` : ''}`}</div>`;
+      return `<div class="ekkastid">${kastid().map(([n, v, t, u, liik]) => `<div${liik ? ` class="${liik}"` : ''}><span>${n}</span><b>${v}</b>${u === null ? '' : `<i><s style="--p:${u}"></s></i>`}<small>${t}</small></div>`).join('')}</div><div class="ekpool">${algul === 'haaletus' || !K.length ? `${kover(EK.clientWidth > EK.clientHeight * 1.1 ? 1080 : 640)}<p class="ekteised">Turnout day by day, compared with 2023</p>` : `<ul class="ekread" style="--kynnis:${5 / mx}">${K.map(q => erakonnarida(q, vana)).join('')}</ul>${ulejaanud(muu)}`}</div>`;
     };
     let seisuks = versioon, t0 = 0;
     return { h: algul === 'labi' ? 'Election result' : `The election now ${Otse.mark(algul === 'haaletus' ? 'osalus' : 'haaled')}`, a: algul === 'haaletus' ? 'How many people have voted so far and how much time is left.' : D.erakonnad?.haaled ? 'Turnout, counted votes and the parties with at least 5% of votes.' : 'Polling stations have closed and the votes are being counted.', html: `<div class="ekkokku">${sisu()}</div>`,
-      jutt: algul === 'labi' ? 'All votes have been counted. The next view shows all parties.' : algul === 'haaletus' ? 'New numbers appear here by themselves. You do not need to press anything.' : D.erakonnad?.haaled ? 'The numbers are still changing. New ones appear here by themselves.' : 'New numbers appear here by themselves. You do not need to press anything.',
+      jutt: algul === 'labi' ? 'All votes have been counted. The result is preliminary until the electoral committee confirms it.' : algul === 'haaletus' ? 'New numbers appear here by themselves. You do not need to press anything.' : D.erakonnad?.haaled ? 'The numbers are still changing. New ones appear here by themselves.' : 'New numbers appear here by themselves. You do not need to press anything.',
       samm(t, el) {
         if (faas() !== algul) return pane('kokku'); if (seisuks !== versioon) { seisuks = versioon; t0 = t; el.querySelector('.ekkokku').innerHTML = koos(sisu()); }
         el.querySelectorAll('s[data-p]').forEach((e, i) => { e.style.setProperty('--p', kasva(t - t0 - i * .1, +e.dataset.a, +e.dataset.p) / Math.max(10, ...[...el.querySelectorAll('s[data-p]')].map(q => +q.dataset.p))); }); const u = el.querySelector('path.uus'); if (u) u.style.strokeDashoffset = rahulik.matches ? 0 : 1 - pehme((t - t0) / 2);
@@ -56,7 +62,7 @@ const VAATED = {
   } },
   /** Osalus praegu ja sama hetk eelmistel valimistel. */
   praegu: { kas: () => !!praegu(), kest: 20, tee() {
-    const [aeg, n, , p] = praegu(), A = uus()?.TOTAL || [], E = D.valimisohtu.read.find(q => q[0] === 2023)[1].TOTAL, k = A.length, a = eelmine.osalus || [0, 0], ajal = ['by Monday evening', 'by Tuesday evening', 'by Wednesday evening', 'by Thursday evening', 'by Friday evening', 'by Saturday evening', 'by noon on election day', 'by 16:00 on election day', 'by the end of election day'], suur = t => t[0].toUpperCase() + t.slice(1); eelmine.osalus = [p, n];
+    const [aeg, n, , p] = praegu(), A = uus()?.TOTAL || [], E = D.valimisohtu.read.find(q => q[0] === 2023)[1].TOTAL, k = A.length, a = eelmine.osalus || [0, 0], suur = t => t[0].toUpperCase() + t.slice(1); eelmine.osalus = [p, n];
     return { h: `${faas() === 'haaletus' ? `Turnout now ${Otse.mark('osalus')}` : 'Turnout this year'}`, a: 'Share of voters who have voted, compared with 2023.', html: `<div class="ekpaar"><div class="ekarv"><b></b><p>of voters have voted: <span></span> people in all</p></div>${kover()}</div>`,
       jutt: k ? `${suur(ajal[k - 1])}, <b>${sada(A[k - 1][1])}</b> of voters had voted. In 2023 it was <b>${sada(E[k - 1][1])}</b> at the same point.` : `In 2023, <b>${sada(E[0][1])}</b> of voters voted on the first day.`,
       samm(t, el) { kirja(el.querySelector('.ekarv b'), sada(kasva(t, a[0], p))); kirja(el.querySelector('.ekarv span'), nf(kasva(t, a[1], n))); el.querySelector('path.uus').style.strokeDashoffset = rahulik.matches ? 0 : 1 - pehme(t / 2); } };
@@ -66,7 +72,7 @@ const VAATED = {
     const U = uus(), A = U?.TOTAL.length ? U : D.valimisohtu.read.find(q => q[0] === 2023)[1], K = KOHAD.map(([k, n]) => [n, A[k].at(-1)[1], k]), P = K.map(q => q[1]), a = Math.min(...P), b = Math.max(...P), varv = v => aste(['#4a3f7d', '#a8567c', '#ff9a5c', '#ffd9a0'], b > a ? (v - a) / (b - a) : 1), R = [...K].sort((q, r) => r[1] - q[1]);
     const silt = ([n, v, k]) => { const [x, y, j] = k === 'Tallinn' ? [1790, 2440, 'end'] : k === 'Tartu linn' ? [3815, 1290, 'end'] : k === 'Tartu maakond' ? [3130, 1000, 'middle'] : k === 'Lääne maakond' ? [1335, 1640, 'middle'] : [...D.kesk[k], 'middle'], linnake = j !== 'middle'; return `<text data-k="${k}" x="${x}" y="${2520 - y + 40}" text-anchor="${j}" fill="${!linnake && (v - a) / (b - a || 1) > .3 ? '#141a3d' : '#fff'}">${linnake ? `${k.split(' ')[0]} ` : ''}${Math.round(v)}%</text>`; };
     const PEATUS = [['All voters', A.TOTAL.at(-1)[1], ''], [`Highest: ${R[0][0]}`, R[0][1], R[0][2]], [`Lowest: ${R.at(-1)[0]}`, R.at(-1)[1], R.at(-1)[2]]]; let valik = null;
-    return { h: 'Turnout by county', a: A === U ? 'Share of voters who have voted, March 2027.' : 'Share of voters who voted in the 2023 parliamentary election.', html: `<div class="ekkaart"><p class="ekesile"><span></span><b></b></p><svg class="ekeesti" viewBox="90 0 3730 2500" role="img" aria-label="Turnout by county"><g transform="matrix(1 0 0 -1 0 2520)">${[...K].sort((q, r) => linn(q[2]) - linn(r[2])).map(([, v, k]) => `<path data-k="${k}" fill="${varv(v)}" d="${D.piirid[k]}"/>`).join('')}</g><g class="ekarvud">${K.map(silt).join('')}</g></svg><p class="ekskaala"><span>${sada(a)}</span><i></i><span>${sada(b)}</span></p></div>`,
+    return { h: 'Turnout by county', a: A === U ? `Share of voters who had voted ${AJAL[A.TOTAL.length - 1]}.` : 'Share of voters who voted in the 2023 parliamentary election.', html: `<div class="ekkaart"><p class="ekesile"><span></span><b></b></p><svg class="ekeesti" viewBox="90 0 3730 2500" role="img" aria-label="Turnout by county"><g transform="matrix(1 0 0 -1 0 2520)">${[...K].sort((q, r) => linn(q[2]) - linn(r[2])).map(([, v, k]) => `<path data-k="${k}" fill="${varv(v)}" d="${D.piirid[k]}"/>`).join('')}</g><g class="ekarvud">${K.map(silt).join('')}</g></svg><p class="ekskaala"><span>${sada(a)}</span><i></i><span>${sada(b)}</span></p></div>`,
       jutt: 'The lighter the county, the more voters turned out. Tap your county on the map.',
       vajuta(e) { const k = e.dataset.k; if (!k) return; valik = K.find(q => q[2] === k); kulus = Math.min(kulus, 4); raagi(`<b>${valik[0]}</b>: ${sada(valik[1])} of voters. All voters, including those abroad: <b>${sada(A.TOTAL.at(-1)[1])}</b>.`); },
       samm(t, el) { const [n, v, k] = valik || PEATUS[Math.min(2, Math.floor(t / 7.5))]; if (el.i === n) return; el.i = n; kirja(el.querySelector('.ekesile span'), n); kirja(el.querySelector('.ekesile b'), sada(v)); for (const e of el.querySelectorAll('path[data-k]')) lyliti(e, 'on', e.dataset.k === k); const on = el.querySelector('path.on'); on?.parentNode.append(on, ...[...el.querySelectorAll('path[data-k]')].filter(e => linn(e.dataset.k))); } };
@@ -97,14 +103,14 @@ const VAATED = {
   /** Osalus kõigil Riigikogu valimistel. */
   osalus: { kas: () => !!D.valimisosalus, tee() {
     const R = D.valimisosalus.read.map(q => [q[0], q[2] / q[1] * 100]), M = R.reduce((a, b) => b[1] > a[1] ? b : a), p = praegu(), lisa = R.at(-1)[0] < 2027;
-    return { h: 'How many people vote?', a: `Share of voters who voted in each parliamentary election.${p && faas() === 'haaletus' ? ' This year’s number is still growing.' : ''}`, html: tulbad([...R.map(([y, v]) => [y, v, `${Math.round(v)}%`, y === M[0]]), ...(lisa ? [[2027, p ? p[3] : 64, p ? `${Math.round(p[3])}%` : '?', false, !p]] : [])], 80), jutt: `Turnout was highest in <b>${M[0]}</b>: ${sada(M[1])} of voters.${lisa && !p ? ' How high will it be this time?' : ''}`, samm: kasvata };
+    return { h: 'How many people vote in parliamentary elections?', a: `Share of voters who voted in each parliamentary election.${p && faas() === 'haaletus' ? ' This year’s number is still growing.' : ''}`, html: tulbad([...R.map(([y, v]) => [y, v, `${Math.round(v)}%`, y === M[0]]), ...(lisa ? [[2027, p ? p[3] : 0, p ? `${Math.round(p[3])}%` : '?', false, !p]] : [])], 80), jutt: `Turnout was highest in <b>${M[0]}</b>: ${sada(M[1])} of voters.${lisa && !p ? ' How high will it be this time?' : ''}`, samm: kasvata };
   } },
   /** Erakondade hääled: valimisõhtul loetud hääled, muidu eelmiste valimiste tulemus. Tähestiku järjekorras, ainult vaataja enda lemmikud on ees. */
   tulemus: { kas: () => !!D.erakonnad, kest: 28, tee() {
     const H = D.erakonnad.haaled, f = faas(), L = Lemmikud.ette(D.erakonnad.read.map(q => [q.n, H ? H[1][q.k] : f === 'lugemine' ? null : q.rk]).filter(q => q[1]), q => q[0]), mx = Math.max(10, ...L.map(q => q[1][1])), vana = eelmine.haaled || {};
     if (!L.length) return { h: 'Polling stations are closed', a: 'Voting is over and the votes are being counted.', html: '<div class="ekootel"><div class="urn" aria-hidden="true"><i></i><s></s></div><p>The first numbers will appear here as soon as they are published.</p></div>', jutt: 'The page asks for new numbers by itself. You do not need to tap anything.' };
-    if (H) eelmine.haaled = Object.fromEntries(L.map(([n, q]) => [n, q[1]]));
-    return { h: H ? f === 'labi' ? 'Election result' : `Votes so far ${Otse.mark('haaled')}` : 'Result of the last election', a: `Parliamentary election ${H ? 2027 : 2023}: votes and seats.`, html: `<ul class="ekread" style="--kynnis:${5 / mx}">${L.map(q => erakonnarida(q, vana)).join('')}</ul>`,
+    const muu = 100 - summa(L.map(q => q[1][1])); if (H) eelmine.haaled = Object.fromEntries(L.map(([n, q]) => [n, q[1]]));
+    return { h: H ? f === 'labi' ? 'Election result' : `Votes so far ${Otse.mark('haaled')}` : 'Result of the last election', a: `Parliamentary election ${H ? 2027 : 2023}: votes and seats.${H && f === 'labi' ? ' The result is preliminary until the electoral committee confirms it.' : ''}`, html: `<ul class="ekread" style="--kynnis:${5 / mx}">${L.map(q => erakonnarida(q, vana)).join('')}</ul>${ulejaanud(muu)}`,
       jutt: H && f !== 'labi' ? `<b>${nf(H[0][0])}</b> of ${nf(H[0][1])} polling stations counted, ${H[0][2] ? 'online votes too' : 'online votes not yet'}. Dashed line: <b>5%</b> threshold.` : `${Lemmikud.olemas() ? 'Your favourites come first, the others are in alphabetical order.' : 'Parties are in alphabetical order.'} The dashed line is the threshold: <b>5%</b> of votes.`,
       samm(t, el) { el.querySelectorAll('s[data-p]').forEach((e, i) => { e.style.setProperty('--p', kasva(t - i * .12, +e.dataset.a, +e.dataset.p) / mx); }); } };
   } },
@@ -116,7 +122,7 @@ const VAATED = {
   } },
   /** Hääletamise päevadel: kuidas saab täna hääletada. */
   kuidas: { kas: () => faas() === 'haaletus' && tana() >= 59 && tana() <= 65, tee() {
-    const d = tana(), [a, b, c] = haaletusajad(d, 'not today'); return { h: 'How can you vote today?', a: `Today is ${NADAL[(d - 59) % 7]}, ${kuup(d)}.`, html: `<ul class="ekkuidas"><li><span>Online</span><b>${a}</b></li><li><span>At a polling station</span><b>${b}</b></li><li><span>At home, if you have asked for this</span><b>${c}</b></li></ul>`, jutt: d === 65 ? 'Bring an identity document. Today you can only vote in your own district.' : 'Bring an identity document. You can change an online vote later.' };
+    const d = tana(), [a, b, c] = haaletusajad(d, 'not today'); return { h: 'How can you vote today?', a: `Today is ${NADAL[(d - 59) % 7]}, ${kuup(d)}.`, html: `<ul class="ekkuidas"><li><span>Online</span><b>${a}</b></li><li><span>At a polling station</span><b>${b}</b></li><li><span>At home, if you have asked for this</span><b>${c}</b></li></ul>`, jutt: d === 65 ? 'Bring an identity document. Today you can only vote in your own district.' : d > 62 ? 'Bring an identity document. At a polling station you can now vote only in your own district.' : 'Bring an identity document. You can change an online vote later.' };
   } },
   /** Rebase küsimus: kolm vastust, aega mõelda 15 sekundit. */
   kysimus: { kas: () => kysimused().length > 0, kest: 29, tee(eelnev) {
@@ -173,7 +179,7 @@ function jargmine() {
 /** Paneb vaate lavale; vana hajub ära. */
 function pane(k, eelnev) {
   const v = VAATED[k].tee(eelnev), el = document.createElement('div'); el.className = `vaatus v-${k}`; el.innerHTML = koos(`<h2>${v.h}</h2>${v.a ? `<p class="ekalam">${v.a}</p>` : ''}${v.html}`); for (const e of V.children) if (!e.classList.contains('lahkub')) { e.classList.add('lahkub'); e.inert = true; setTimeout(() => e.remove(), rahulik.matches ? 0 : 650); }
-  V.append(el); nyyd = { ...v, k, el }; kulus = 0; EK.dataset.vaade = k; v.samm?.(0, el); raagi(v.jutt); riba();
+  V.append(el); nyyd = { ...v, k, el }; kulus = 0; EK.dataset.vaade = k; v.samm?.(0, el); raagi(v.jutt); riba(); if (!kaib) loeEtte(`${el.querySelector('h2')?.textContent || ''}. ${v.a || ''}`.replace('?.', '?'));
 }
 /** Vaade, mis järjekorras jääks esimesest ettepoole: nii viib ka esimese vaate tagasinool kuhugi. */
 let enneJrk = 0, enneFakt = 0; function varasem() {

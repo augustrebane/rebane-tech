@@ -39,7 +39,7 @@ const rivi = () => [...Array(N).keys()].filter(i => pind(i)).sort((a, b) => pind
 function lause() {
   const a = pind(teine), b = pind(minu), q = b / a, korda = v => nf(v, v < 9.95 ? 1 : 0); if (!b) return `${suur(kus(minu))} müüdi <i>liiga vähe kortereid</i>, et hinda näidata`;
   if (minu < 0 || minu === teine || !a) return `${suur(kus(minu))} saab aastapalgaga ${minu < 0 ? 'keskmiselt ' : ''}<i>${m2(b)} korterit</i>`;
-  return q >= 1.15 ? `${suur(kus(minu))} saab aastapalgaga <i>${korda(q)}\u00a0korda suurema korteri</i> kui ${kus(teine)}` : q <= .87 ? `${suur(kus(minu))} saab aastapalgaga <i>${korda(1 / q)}\u00a0korda väiksema korteri</i> kui ${kus(teine)}` : `${suur(kus(minu))} saab aastapalgaga <i>umbes sama suure korteri</i> nagu ${kus(teine)}`;
+  return q >= 1.15 ? `${suur(kus(minu))} saab aastapalgaga <i>${korda(q)}\u00a0korda suurema korteri</i> kui ${kus(teine)}` : q <= .87 ? `${suur(kus(minu))} saab aastapalgaga <i>${korda(1 / q)}\u00a0korda väiksema korteri</i> kui ${kus(teine)}` : `${suur(kus(minu))} saab aastapalgaga <i>umbes sama suure korteri</i> kui ${kus(teine)}`;
 }
 /** Kahe koha arvud kõrvuti. */
 function vordlus() {
