@@ -3568,7 +3568,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["KUU[o] : 'Mis kuus?'", "KUU[o] : 'Which month?'"],
     ["'Vajuta ringil või siin õigele kuule.'", "'Tap the right month on the wheel or here.'"],
     ["aria-label=\"Vali kuu\"", "aria-label=\"Choose a month\""],
-    ["`Õige, see on ${KUU[oige(M.q)]}` : M.T[M.nr] ? `Loeme õigeks, täpne vastus on ${KUU[oige(M.q)]}` : `Vale vastus, õige on ${KUU[oige(M.q)]}`", "`Right, it is ${KUU[oige(M.q)]}` : M.T[M.nr] ? `We accept it, the exact answer is ${KUU[oige(M.q)]}` : `Wrong, it is ${KUU[oige(M.q)]}`"],
+    ["`Õige, see on ${KUU[oige(M.q)]}` : M.T[M.nr] ? `Loeme õigeks, täpne vastus on ${KUU[oige(M.q)]}` : M.X[M.nr] ? `Peaaegu! Õige on ${KUU[oige(M.q)]}`: `Vale vastus, õige on ${KUU[oige(M.q)]}`", "`Right, it is ${KUU[oige(M.q)]}` : M.T[M.nr] ? `We accept it, the exact answer is ${KUU[oige(M.q)]}` : M.X[M.nr] ? `Almost! It is ${KUU[oige(M.q)]}`: `Wrong, it is ${KUU[oige(M.q)]}`"],
     ["` Sina pakkusid: ${KUU[M.P[i]]}.`", "` You guessed ${KUU[M.P[i]]}.`"],
     ["`Aeg sai läbi, õige on ${KUU[oige(M.q)]}`", "`Time is up, it is ${KUU[oige(M.q)]}`"],
     ["' Sina ei jõudnud vastata.'", "' You ran out of time.'"],
