@@ -15,10 +15,12 @@ VAIKSED = ['Käsmu küla', 'Võsu alevik', 'Rõuge alevik', 'Värska alevik', 'I
 SAARED = ['Saaremaa', 'Hiiumaa', 'Muhu', 'Vormsi', 'Kassari', 'Naissaar', 'Kihnu', 'Väike-Pakri', 'Suur-Pakri', 'Ruhnu', 'Vilsandi', 'Abruka', 'Prangli', 'Osmussaar', 'Vohilaid', 'Aegna', 'Manõja', 'Kesselaid', 'Mohni']
 
 
-def loe(kaust, nimi):
-    """Värske fail kogumise kaustast; kui seda seal ei ole, siis lehe enda fail."""
+def loe(kaust, nimi, vaja=()):
+    """Värske fail kogumise kaustast; kui seda seal ei ole või sel puudub vajalik väli (kogutud enne välja lisamist), siis lehe enda fail."""
     for tee in (os.path.join(kaust, f'{nimi}.json'), os.path.join(JUUR, 'andmed', f'{nimi}.json'), os.path.join(JUUR, f'{nimi}.json')):
-        if os.path.exists(tee): return json.load(open(tee, encoding='utf-8'))
+        if not os.path.exists(tee): continue
+        d = json.load(open(tee, encoding='utf-8'))
+        if all(k in d for k in vaja): return d
     raise RuntimeError(f'mängud: faili {nimi}.json ei ole')
 
 
@@ -30,8 +32,8 @@ def rida(L):
 
 
 def koik(kaust):
-    l = lambda n: loe(kaust, n)
-    R = l('rahvastik'); rahvas = dict(zip(R['ov'], R['in'])); km = dict(zip(R['ov'], R['km']))
+    l = lambda n, *vaja: loe(kaust, n, vaja)
+    R = l('rahvastik', 'km'); rahvas = dict(zip(R['ov'], R['in'])); km = dict(zip(R['ov'], R['km']))
     # Kohad kaardil: [nimi, x, y]
     kylad = {f'{k[1]} {k[2]}': k for k in l('kula/kylad')['read']}; ilma = lambda n: n.split(' / ')[0].replace(' saar', '')
     saared = {}
