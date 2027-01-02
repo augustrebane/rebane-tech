@@ -6,7 +6,7 @@
   const V0 = 1984, failid = new Map(), lae = y => { if (!failid.has(y)) failid.set(y, N[y] ? hangi(`a/${y}.json`).catch(e => { failid.delete(y); throw e; }) : Promise.resolve([])); return failid.get(y); }, ALGNE = [$('pealkiri').textContent, $('alapealkiri').textContent];
   let y0 = V0, stiil = '', lahti = null, AV, aeg, KOHAD = [], vahetus = 0, vana = [], hiir = -1;
   const jaotus = y => [...D.v].map((v, i) => [v, D.n[y - A0][i]]).filter(q => q[1]).sort((a, b) => b[1] - a[1]), ja = L => L.length > 1 ? `${L.slice(0, -1).join(', ')} ja ${L.at(-1)}` : L[0];
-  const tekst = y => { const n = KOKKU[y - A0], J = jaotus(y); return [`${y}. aasta`, n ? `Kirjas on ${nf(n)} ${n === 1 ? 'plaat' : 'plaati'}: ${ja(J.map(([v, k]) => `${nf(k)} ${LIIK[v][+(k !== 1)]}`))}.` : 'Sellest aastast ei ole ühtegi plaati kirjas.']; };
+  const tekst = y => { const n = KOKKU[y - A0], J = jaotus(y); return [`${y}. aasta`, n ? `Kirjas on ${nf(n)} ${n === 1 ? 'plaat' : 'plaati'}: ${ja(J.map(([v, k]) => `${nf(k)}\u00a0${LIIK[v][+(k !== 1)]}`))}.` : 'Sellest aastast ei ole ühtegi plaati kirjas.']; };
   /** Mitu plaati ühes reas ja kui suured, et kõik mahuks. */
   function ruudustik(n, r, vahe) { let b = [1, 0]; for (let k = 1; k <= n; k++) { const q = Math.ceil(n / k), s = Math.min((r.w - vahe * (k - 1)) / k, (r.h - vahe * (q - 1)) / q); if (s > b[1]) b = [k, s]; } return b; }
   function joonista(t) {
