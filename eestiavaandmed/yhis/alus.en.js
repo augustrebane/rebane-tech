@@ -33,12 +33,12 @@ const TAGATEE = (() => {
   if (nr === undefined) uus(); kirja(); addEventListener('pageshow', e => { if (e.persisted) { R = loe(); kirja(); } });
   for (const k of ['popstate', 'hashchange']) addEventListener(k, () => { const n = history.state?.nr; if (n === undefined) { nr++; edasi(); enne.replaceState.call(history, { ...history.state, nr }, ''); } else nr = n; kirja(); });
   /** Aadressid selle sammu taga, viimane on lähim. */
-  const taga = () => window.navigation?.entries ? navigation.entries().slice(0, navigation.currentEntry.index).map(e => e.url) : Array.from({ length: nr }, (_, i) => R.L[i] || '');
+  const taga = () => window.navigation?.currentEntry /* iPhone'i Safaris on see vahel tühi, siis kehtib meie enda arve */ ? navigation.entries().slice(0, navigation.currentEntry.index).map(e => e.url) : Array.from({ length: nr }, (_, i) => R.L[i] || '');
   const asenda = href => { kirja({ v: 1 }); location.replace(href); };
   return { taga, asenda, /** Sulgeb lehe: läheb ajaloos tagasi sinna, kuhu nool näitab, või paneb selle siinse lehe asemele. */ sulge(href) { const T = taga(), n = T.length - T.lastIndexOf(href); if (n > T.length || n >= history.length) return asenda(href); history.go(-n); } };
 })();
 const tavavajutus = e => !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
-addEventListener('click', e => { const a = e.target.closest?.('a.teemale, a[data-keel]'); if (!a || !tavavajutus(e)) return; e.preventDefault(); if (a.matches('.teemale')) TAGATEE.sulge(a.href); else TAGATEE.asenda(a.href); });
+addEventListener('click', e => { const a = e.target.closest?.('a.teemale, a[data-keel]'); if (!a || !tavavajutus(e)) return; e.preventDefault(); try { if (a.matches('.teemale')) TAGATEE.sulge(a.href); else TAGATEE.asenda(a.href); } catch { location.href = a.href; } /* nool peab alati kuhugi viima */ });
 // Viipega või brauseri nupuga liikudes näitab ülemineku brauser ise: meie pehme vahetus tema järel paistaks nagu leht vahetuks kaks korda
 { let vajutus = -1e4; addEventListener('click', () => { vajutus = performance.now(); }, true); addEventListener('keydown', () => { vajutus = performance.now(); }, true); addEventListener('pageswap', e => { if (e.viewTransition && performance.now() - vajutus > 1500) e.viewTransition.skipTransition(); });
   // Kui ekraani suurus lehe vahetumise ajal muutub (telefon pöördub, aadressiriba kaob), jätab brauser ülemineku vahele. See ei ole viga
