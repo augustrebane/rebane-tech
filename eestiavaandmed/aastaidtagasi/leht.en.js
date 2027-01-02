@@ -20,7 +20,7 @@ async function laeIlm() {
 const temp = v => `${nf(v, 1).replace('-', '−')}`;
 const ilmaTekst = y => {
   if (!ilm) return y < 1930 ? null : ['Weather', 'loading …']; const o = ilm[y]; if (!o || o.x == null || o.n == null) return ilmViga[y < 1991 ? 0 : 1] && y > 1929 ? ['Weather', 'data not available right now'] : null;
-  const M = []; if (o.l > 0) M.push(`${nf(Math.round(o.l))} cm of snow on the ground`); if (o.s > 0) M.push(`${nf(o.s, 1)} mm of rain or snow`); else if (o.s === 0) M.push('no rain or snow'); return [`Weather ${o.linn}`, `${temp(o.n)} to ${temp(o.x)} °C${M.length ? `<small>${M.join(', ')}</small>` : ''}`];
+  const M = []; if (o.l > 0) M.push(`${nf(Math.round(o.l))} cm of snow on the ground`); if (o.s > 0) M.push(`${nf(o.s, 1)} mm of rain or snow`); else if (o.s === 0) M.push('no rain or snow'); return [`Weather ${o.linn.replace(/^I/, 'i')}`, `${temp(o.n)} to ${temp(o.x)} °C${M.length ? `<small>${M.join(', ')}</small>` : ''}`];
 };
 
 /* ---- Paneel ---- */

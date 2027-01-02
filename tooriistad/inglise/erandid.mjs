@@ -4104,7 +4104,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
   [AVA + 'aastaidtagasi/leht.js']: [
     ["['Ilm', 'laadin …']", "['Weather', 'loading …']"], ["? ['Ilm', 'andmed praegu ei avane']", "? ['Weather', 'data not available right now']"],
     ["`lund oli maas ${nf(Math.round(o.l))} cm`", "`${nf(Math.round(o.l))} cm of snow on the ground`"], ["`sadas ${nf(o.s, 1)} mm`", "`${nf(o.s, 1)} mm of rain or snow`"],
-    ["[`Ilm ${o.linn}`, `${temp(o.n)} kuni ${temp(o.x)} °C", "[`Weather ${o.linn}`, `${temp(o.n)} to ${temp(o.x)} °C"],
+    ["[`Ilm ${o.linn}`, `${temp(o.n)} kuni ${temp(o.x)} °C", "[`Weather ${o.linn.replace(/^I/, 'i')}`, `${temp(o.n)} to ${temp(o.x)} °C"],
     ["(°C|cm|m|km|mm|%|euro|krooni|inimest)", "(°C|cm|m|km|mm|%|euros?|kroons?|people)"],
     ["jutumark = t => `„${esc(t)}“`", "jutumark = t => `“${esc(t)}”`"],
     ["'Täna aasta tagasi' : `Täna ${vahe} aastat tagasi`", "'On this day a year ago' : `On this day ${vahe} years ago`"],
@@ -4120,6 +4120,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["${n}<small>aastat</small>", "${n}<small>years</small>"], ["tekst: v => `${v}. aasta`", "tekst: v => `${v}`"],
   ],
   [AVA + 'hinnakiri/leht.js']: [
+    ["`${nf(v, s < 1 ? 1 : 0)} €`", "`€${nf(v, s < 1 ? 1 : 0)}`"],
     ["toLocaleString('et-EE',", "toLocaleString('en-GB',"], ["`${nf(Math.round(v * 10) / 10, 1)} korda`", "`${nf(Math.round(v * 10) / 10, 1)} times`"],
     ["misEest = q => q.y.includes(' eest') ? q.y : `${q.y} eest`", "misEest = q => `for ${q.y}`"],
     ["`${q.n}: ${eur(v)}\\u00a0€`", "`${q.n}: €${eur(v)}`"], ["`${q.n}: hind puudub`", "`${q.n}: no price`"],

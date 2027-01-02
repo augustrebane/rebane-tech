@@ -27,7 +27,7 @@ function kava() {
   const kitsas = m && E.h < 118, kk = m ? 11.5 : piir(13, 18, E.h * .034), mx = Math.max(...R[nr].v) * 1.08, samm = sammuks(mx, kitsas ? 2 : 4), suurim = Math.floor(mx / samm) * samm; c.font = `600 ${kk}px Bricolage`; const g = { x: E.x + (m ? 16 : 34) + c.measureText(teljel(suurim, samm)).width, y: E.y + (kitsas ? 33 : m ? piir(50, 64, E.h * .36) : piir(74, 130, E.h * .27)), x1: E.x + E.w - (m ? 14 : 30), y1: E.y + E.h - (m ? 20 : 38) };
   return { r, m, kitsas, kk, samm, x, w, v, all, maja0, post, T, E, my, mh, k, g, X: a => g.x + (a - A0) / (A1 - A0) * (g.x1 - g.x), Y: q => g.y1 - q / O.max * (g.y1 - g.y) };
 }
-const teljel = (v, s) => `${nf(v, s < 1 ? 1 : 0)} €`;
+const teljel = (v, s) => `€${nf(v, s < 1 ? 1 : 0)}`;
 const kaar = (w, v, ...P) => { c.strokeStyle = v; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); P.forEach((p, i) => p.length === 2 ? i ? c.lineTo(...p) : c.moveTo(...p) : c.bezierCurveTo(...p)); c.stroke(); };
 // Iga tuba joonistatakse ruutu -1..1, põrand on y = 1
 const ESE = {
