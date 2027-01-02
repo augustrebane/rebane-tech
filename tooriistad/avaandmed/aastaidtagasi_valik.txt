@@ -1,485 +1,485 @@
 # Leht „Täna aastaid tagasi“: käsitsi valitud sündmused ja filmid. Iga sündmus on olemas failides ajatelg/lood.json või ajaleht/<kuu>.json (Vikipeedia kuupäevade artiklid);
 # siin on ainult lause lühemaks ja lihtsamaks tehtud. Aasta, siis read „päev.kuu tekst“ (0.kuu = ainult kuu teada, - = ainult aasta). F = selle aasta Eesti mängufilmid (Vikipeedia „Eesti mängufilmide loend“).
 1920
-3.1 Vabadussõjas vaikisid relvad: algas vaherahu.
-2.2 Tartu rahu: Venemaa tunnustas Eesti iseseisvust.
-3.7 Tallinnas algasid Eesti esimesed meistrivõistlused kergejõustikus.
-29.8 Tõstja Alfred Neuland võitis Eesti esimese olümpiakulla.
+3.1 Vabadussõjas vaikisid relvad: algas vaherahu. | The guns fell silent in the War of Independence: a ceasefire began.
+2.2 Tartu rahu: Venemaa tunnustas Eesti iseseisvust. | Tartu Peace Treaty: Russia recognised Estonia’s independence.
+3.7 Tallinnas algasid Eesti esimesed meistrivõistlused kergejõustikus. | Estonia’s first athletics championships began in Tallinn.
+29.8 Tõstja Alfred Neuland võitis Eesti esimese olümpiakulla. | Weightlifter Alfred Neuland won Estonia’s first Olympic gold.
 1921
-3.8 Kohtlas tehti esimesi põlevkiviõli katseid.
-29.8 Eestist jõudis Moskvasse rong toiduga Venemaa näljahädalistele.
-10.9 Kadrioru lossis avati Eesti Kunstimuuseumi esimene näitus.
+3.8 Kohtlas tehti esimesi põlevkiviõli katseid. | The first shale oil experiments were carried out in Kohtla.
+29.8 Eestist jõudis Moskvasse rong toiduga Venemaa näljahädalistele. | A train carrying food for starving people in Russia reached Moscow from Estonia.
+10.9 Kadrioru lossis avati Eesti Kunstimuuseumi esimene näitus. | The first exhibition of the Art Museum of Estonia opened in Kadriorg Palace.
 F Armastuse pisielukas
 1922
-27.5 Tallinnas avati esimene bussiliin.
-12.9 Toompeal avati Riigikogu hoone.
-28.12 Eestis loendati rahvast.
+27.5 Tallinnas avati esimene bussiliin. | The first bus route opened in Tallinn.
+12.9 Toompeal avati Riigikogu hoone. | The Riigikogu building opened on Toompea.
+28.12 Eestis loendati rahvast. | A census was held in Estonia.
 1923
-27.4 Ilmus ajakirja Looming esimene number.
-25.11 Avati Tallinna hipodroom.
-12.12 Narvas avati uus raudteesild.
+27.4 Ilmus ajakirja Looming esimene number. | The first issue of the magazine Looming came out.
+25.11 Avati Tallinna hipodroom. | Tallinn Hippodrome opened.
+12.12 Narvas avati uus raudteesild. | A new railway bridge opened in Narva.
 F Must teemant; Vanaema kingitus; Nõiakepp
 1924
-11.5 Haapsalust läks eetrisse esimene avalik raadio katsesaade.
-20.9 Esimene elektrirong sõitis Tallinnast Pääskülla.
-1.12 Kommunistid püüdsid Tallinnas võimu haarata. Mäss suruti mõne tunniga maha.
+11.5 Haapsalust läks eetrisse esimene avalik raadio katsesaade. | The first public test radio broadcast went out from Haapsalu.
+20.9 Esimene elektrirong sõitis Tallinnast Pääskülla. | The first electric train ran from Tallinn to Pääsküla.
+1.12 Kommunistid püüdsid Tallinnas võimu haarata. Mäss suruti mõne tunniga maha. | Communists tried to seize power in Tallinn. The revolt was put down within a few hours.
 F Mineviku varjud; Õnnelik korterikriisi lahendus
 1925
-29.3 Selgus Eesti esimene korvpallimeister: Tallinna Sport.
-28.10 Tallinnas Narva maanteel hakkas sõitma esimene elektritramm.
-12.12 Tallinnas avati sõjaväe keskhaigla hoone.
+29.3 Selgus Eesti esimene korvpallimeister: Tallinna Sport. | Estonia’s first basketball champion was decided: Tallinna Sport.
+28.10 Tallinnas Narva maanteel hakkas sõitma esimene elektritramm. | The first electric tram started running on Narva maantee in Tallinn.
+12.12 Tallinnas avati sõjaväe keskhaigla hoone. | The central military hospital opened in Tallinn.
 F Tšeka komissar Miroštšenko; Esimese öö õigus
 1926
-4.1 Tartus avati Vabadussild.
-29.8 Võrus avati Kreutzwaldi mälestussammas.
-18.12 Tallinnas alustas tööd Eesti esimene püsiv raadiojaam.
-- Sonda ja Mustvee vahel hakkas sõitma rong.
+4.1 Tartus avati Vabadussild. | Vabadussild (the Bridge of Freedom) opened in Tartu.
+29.8 Võrus avati Kreutzwaldi mälestussammas. | The Kreutzwald memorial was unveiled in Võru.
+18.12 Tallinnas alustas tööd Eesti esimene püsiv raadiojaam. | Estonia’s first permanent radio station started work in Tallinn.
+- Sonda ja Mustvee vahel hakkas sõitma rong. | Trains started running between Sonda and Mustvee.
 1927
-10.7 Pärnus avati uus mudaravila.
-24.9 Asutati Eesti Rahvaluule Arhiiv.
-18.12 Raadi lossis avati Eesti Rahva Muuseum.
+10.7 Pärnus avati uus mudaravila. | A new mud baths building opened in Pärnu.
+24.9 Asutati Eesti Rahvaluule Arhiiv. | The Estonian Folklore Archives were founded.
+18.12 Raadi lossis avati Eesti Rahva Muuseum. | The Estonian National Museum opened in Raadi Manor.
 F Noored kotkad; Kevade unelm
 1928
-1.1 Mark vahetati krooni vastu. Ühe krooni sai saja marga eest.
-16.2 Avati Lelle–Papiniidu raudtee. Tallinnast sai Pärnu 14 tunni asemel 6 tunniga.
-27.4 Tallinnas avati esimene autonäitus.
+1.1 Mark vahetati krooni vastu. Ühe krooni sai saja marga eest. | The mark was replaced by the kroon. One kroon cost one hundred marks.
+16.2 Avati Lelle–Papiniidu raudtee. Tallinnast sai Pärnu 14 tunni asemel 6 tunniga. | The Lelle–Papiniidu railway opened. Tallinn to Pärnu now took 6 hours instead of 14.
+27.4 Tallinnas avati esimene autonäitus. | The first car show opened in Tallinn.
 1929
-1.1 Vanade mõõtude asemel hakkasid kehtima meeter ja kilogramm.
-3.2 Rakvere lähedal avati Eesti esimene suusahüppemägi.
-10.6 Pärnus avati Lydia Koidula mälestussammas.
+1.1 Vanade mõõtude asemel hakkasid kehtima meeter ja kilogramm. | The metre and the kilogram replaced the old measures.
+3.2 Rakvere lähedal avati Eesti esimene suusahüppemägi. | Estonia’s first ski jumping hill opened near Rakvere.
+10.6 Pärnus avati Lydia Koidula mälestussammas. | The Lydia Koidula memorial was unveiled in Pärnu.
 F Dollarid; Vigased pruudid; Jüri Rumm
 1930
-25.1 Monte Carlo autoralli algas esimest korda ka Tallinnast.
-18.5 Tartus avati Faehlmanni monument.
-24.9 Üle Eesti lendas õhulaev Graf Zeppelin.
+25.1 Monte Carlo autoralli algas esimest korda ka Tallinnast. | The Monte Carlo Rally started from Tallinn, among other cities, for the first time.
+18.5 Tartus avati Faehlmanni monument. | The Faehlmann monument was unveiled in Tartu.
+24.9 Üle Eesti lendas õhulaev Graf Zeppelin. | The airship Graf Zeppelin flew across Estonia.
 F Vahva sõdur Joosep Toots; Pühapäevakütid; Kuldämblik
 1931
-10.2 Tallinna telefonikeskjaam sai ühenduse Buenos Airesega.
-25.7 Õhulaev Graf Zeppelin lendas üle Tallinna.
-1.11 Avati Tartu–Petseri raudtee.
+10.2 Tallinna telefonikeskjaam sai ühenduse Buenos Airesega. | Tallinn’s telephone exchange got a connection to Buenos Aires.
+25.7 Õhulaev Graf Zeppelin lendas üle Tallinna. | The airship Graf Zeppelin flew over Tallinn.
+1.11 Avati Tartu–Petseri raudtee. | The Tartu–Petseri railway opened.
 F Öösel; Ringi ümber tütre
 1932
-7.2 Eesti võistkond mängis esimest korda jäähokit.
-29.5 Tallinnas avati jalgratturite velodroom.
-27.11 Ahto Valter alustas jahil ümbermaailmareisi.
+7.2 Eesti võistkond mängis esimest korda jäähokit. | Estonia’s team played ice hockey for the first time.
+29.5 Tallinnas avati jalgratturite velodroom. | A cycling velodrome opened in Tallinn.
+27.11 Ahto Valter alustas jahil ümbermaailmareisi. | Ahto Valter set out to sail around the world.
 F Päikese lapsed
 1933
-1.1 Majanduskriis oli haripunkti lähedal: töötuid oli kirjas 26 000.
-11.6 Eesti jalgpallikoondis mängis esimest korda MM-i valikturniiril.
-17.9 Tartus avati Vabadussõja mälestussammas „Kalevipoeg“.
+1.1 Majanduskriis oli haripunkti lähedal: töötuid oli kirjas 26 000. | The economic crisis was close to its peak: 26,000 people were registered as unemployed.
+11.6 Eesti jalgpallikoondis mängis esimest korda MM-i valikturniiril. | Estonia’s football team played its first World Cup qualifier.
+17.9 Tartus avati Vabadussõja mälestussammas „Kalevipoeg“. | The War of Independence memorial “Kalevipoeg” was unveiled in Tartu.
 1934
-12.3 Konstantin Päts ja Johan Laidoner võtsid võimu. Algas vaikiv ajastu.
-29.5 Tallinnas tõusis õhku esimene Eestis konstrueeritud lennuk.
-15.9 Avati Tallinna Kunstihoone.
+12.3 Konstantin Päts ja Johan Laidoner võtsid võimu. Algas vaikiv ajastu. | Konstantin Päts and Johan Laidoner seized power. The Era of Silence began.
+29.5 Tallinnas tõusis õhku esimene Eestis konstrueeritud lennuk. | The first aircraft designed in Estonia took off in Tallinn.
+15.9 Avati Tallinna Kunstihoone. | Tallinn Art Hall opened.
 1935
-9.1 Paul Keres sai esimest korda Eesti malemeistriks. Ta oli 19-aastane.
-16.2 Tallinnas asutati Meremuuseum.
-- Algas nimede eestistamine: viie aastaga võttis eestipärase nime umbes 195 000 inimest.
+9.1 Paul Keres sai esimest korda Eesti malemeistriks. Ta oli 19-aastane. | Paul Keres became Estonian chess champion for the first time. He was 19.
+16.2 Tallinnas asutati Meremuuseum. | The Maritime Museum was founded in Tallinn.
+- Algas nimede eestistamine: viie aastaga võttis eestipärase nime umbes 195 000 inimest. | People began to take Estonian names: in five years about 195,000 people did so.
 1936
-20.2 Tallinnas hakkas elektritramm sõitma ka Pärnu maanteel.
-30.8 Järva-Madisel avati A. H. Tammsaare ausammas.
-20.9 Avati Ülemiste lennuväli.
+20.2 Tallinnas hakkas elektritramm sõitma ka Pärnu maanteel. | Electric trams started running on Pärnu maantee in Tallinn as well.
+30.8 Järva-Madisel avati A. H. Tammsaare ausammas. | The A. H. Tammsaare statue was unveiled in Järva-Madise.
+20.9 Avati Ülemiste lennuväli. | Ülemiste airfield opened.
 1937
-16.1 Tallinnas avati hotell Palace.
-17.6 Avati Pärnu rannahotell.
-17.7 Türil valmis 197 meetri kõrgune raadiomast.
+16.1 Tallinnas avati hotell Palace. | Hotel Palace opened in Tallinn.
+17.6 Avati Pärnu rannahotell. | Pärnu Beach Hotel opened.
+17.7 Türil valmis 197 meetri kõrgune raadiomast. | A 197-metre radio mast was completed in Türi.
 1938
-1.1 Hakkas kehtima uus põhiseadus.
-17.10 Päevalehed hakkasid ilmuma hommikuti.
-18.12 Tallinnas avati Peeteli kirik.
+1.1 Hakkas kehtima uus põhiseadus. | A new constitution came into force.
+17.10 Päevalehed hakkasid ilmuma hommikuti. | Daily newspapers began to come out in the morning.
+18.12 Tallinnas avati Peeteli kirik. | Peeteli Church opened in Tallinn.
 1939
-25.8 Avati Tallinna loomaaed.
-1.9 Algas Teine maailmasõda.
-28.9 Eesti pidi lubama oma maale Nõukogude sõjaväebaasid.
-7.10 Baltisakslased hakkasid Saksamaale lahkuma.
+25.8 Avati Tallinna loomaaed. | Tallinn Zoo opened.
+1.9 Algas Teine maailmasõda. | The Second World War began.
+28.9 Eesti pidi lubama oma maale Nõukogude sõjaväebaasid. | Estonia was forced to allow Soviet military bases on its soil.
+7.10 Baltisakslased hakkasid Saksamaale lahkuma. | Baltic Germans began to leave for Germany.
 1940
-17.1 Jõgeval mõõdeti Eesti külmarekord: −43,5 °C.
-24.2 Avati Rakvere teatrimaja.
-17.6 Nõukogude Liit okupeeris Eesti.
+17.1 Jõgeval mõõdeti Eesti külmarekord: −43,5 °C. | Estonia’s cold record was measured in Jõgeva: −43.5 °C.
+24.2 Avati Rakvere teatrimaja. | Rakvere Theatre opened.
+17.6 Nõukogude Liit okupeeris Eesti. | The Soviet Union occupied Estonia.
 1941
-14.6 Juuniküüditamine: Siberisse viidi umbes 10 000 inimest.
-- Saksa väed vallutasid suve ja sügisega Eesti.
-1.11 Saksa okupatsiooni ajal alustasid tööd koolid.
+14.6 Juuniküüditamine: Siberisse viidi umbes 10 000 inimest. | June deportation: about 10,000 people were taken to Siberia.
+- Saksa väed vallutasid suve ja sügisega Eesti. | German troops captured Estonia over the summer and autumn.
+1.11 Saksa okupatsiooni ajal alustasid tööd koolid. | Schools started work under German occupation.
 1942
-26.1 Tallinna tehnikaülikoolis algas õppetöö.
-8.3 Hakati koguma seemnevilja sõjas kannatada saanud taludele.
+26.1 Tallinna tehnikaülikoolis algas õppetöö. | Teaching began at the technical university in Tallinn.
+8.3 Hakati koguma seemnevilja sõjas kannatada saanud taludele. | Seed grain began to be collected for farms damaged in the war.
 1943
-24.2 Saksa võimud hakkasid võtma 1919.–1924. aastal sündinud noormehi sõjaväkke ja tööle.
-31.3 Vanemuises mängiti ette esimene eesti ballett, Eduard Tubina „Kratt“.
+24.2 Saksa võimud hakkasid võtma 1919.–1924. aastal sündinud noormehi sõjaväkke ja tööle. | The German authorities began to take young men born in 1919–1924 for the army and for work.
+31.3 Vanemuises mängiti ette esimene eesti ballett, Eduard Tubina „Kratt“. | The first Estonian ballet, Eduard Tubin’s “Kratt”, was performed at the Vanemuine theatre.
 1944
-9.3 Nõukogude lennukid pommitasid Tallinna. Hukkus vähemalt 757 inimest.
-0.9 Suur põgenemine: umbes 80 000 inimest lahkus Eestist.
-24.11 Viimased Saksa väed lahkusid Sõrvest.
+9.3 Nõukogude lennukid pommitasid Tallinna. Hukkus vähemalt 757 inimest. | Soviet aircraft bombed Tallinn. At least 757 people were killed.
+0.9 Suur põgenemine: umbes 80 000 inimest lahkus Eestist. | The Great Flight: about 80,000 people left Estonia.
+24.11 Viimased Saksa väed lahkusid Sõrvest. | The last German troops left Sõrve.
 1945
-1.2 Taas hakkas ilmuma ajakiri Looming.
-18.5 Tallinnas moodustati neli linnarajooni.
-15.8 Siberisse küüditati üle 400 kohaliku sakslase.
+1.2 Taas hakkas ilmuma ajakiri Looming. | The magazine Looming began to come out again.
+18.5 Tallinnas moodustati neli linnarajooni. | Tallinn was divided into four districts.
+15.8 Siberisse küüditati üle 400 kohaliku sakslase. | More than 400 local Germans were deported to Siberia.
 1946
-27.5 Tallinnas asutati Eduard Vilde majamuuseum.
-15.6 Kohtla-Järve ja Kiviõli said linnaks.
-11.8 Lydia Koidula maeti ümber Tallinna Metsakalmistule.
+27.5 Tallinnas asutati Eduard Vilde majamuuseum. | The Eduard Vilde Museum was founded in Tallinn.
+15.6 Kohtla-Järve ja Kiviõli said linnaks. | Kohtla-Järve and Kiviõli became towns.
+11.8 Lydia Koidula maeti ümber Tallinna Metsakalmistule. | Lydia Koidula was reburied at Metsakalmistu cemetery in Tallinn.
 1947
-11.1 Taastatud Kadrioru tennisehall avas uksed.
-30.8 Talud pandi uute suurte maksude alla.
-14.12 Teatati rahareformist ja toidukaartide kaotamisest.
+11.1 Taastatud Kadrioru tennisehall avas uksed. | The rebuilt Kadriorg tennis hall opened its doors.
+30.8 Talud pandi uute suurte maksude alla. | Farms were put under new heavy taxes.
+14.12 Teatati rahareformist ja toidukaartide kaotamisest. | A currency reform and the end of ration cards were announced.
 F Elu tsitadellis
 1948
-18.1 Toimusid esimesed sõjajärgsed kohalike nõukogude valimised.
-6.11 Valmis gaasijuhe Kohtla-Järvelt Leningradi.
-15.12 Tallinnas alustas tööd Vene Draamateater.
+18.1 Toimusid esimesed sõjajärgsed kohalike nõukogude valimised. | The first post-war elections of local soviets were held.
+6.11 Valmis gaasijuhe Kohtla-Järvelt Leningradi. | A gas pipeline from Kohtla-Järve to Leningrad was completed.
+15.12 Tallinnas alustas tööd Vene Draamateater. | The Russian Drama Theatre started work in Tallinn.
 1949
-6.1 Sillamäest sai tööliste alev.
-25.3 Märtsiküüditamine: Siberisse viidi üle 20 000 inimese, enamik naised ja lapsed.
+6.1 Sillamäest sai tööliste alev. | Sillamäe became a workers’ settlement.
+25.3 Märtsiküüditamine: Siberisse viidi üle 20 000 inimese, enamik naised ja lapsed. | March deportation: more than 20,000 people, most of them women and children, were taken to Siberia.
 1950
-28.4 Tartus võeti maha Kalevipoja monument.
-23.5 Tallinnast väljus esimene otserong Moskvasse.
-26.9 Maakonnad ja vallad kaotati. Nende asemele tulid rajoonid.
+28.4 Tartus võeti maha Kalevipoja monument. | The Kalevipoeg monument in Tartu was taken down.
+23.5 Tallinnast väljus esimene otserong Moskvasse. | The first direct train to Moscow left Tallinn.
+26.9 Maakonnad ja vallad kaotati. Nende asemele tulid rajoonid. | Counties and parishes were abolished. Districts took their place.
 1951
-3.6 Ameerika Hääl saatis eetrisse esimese eestikeelse saate.
-31.8 Tartus avati Eesti Põllumajanduse Akadeemia.
-28.10 Ahtmes alustas tööd soojuselektrijaam.
+3.6 Ameerika Hääl saatis eetrisse esimese eestikeelse saate. | Voice of America broadcast its first programme in Estonian.
+31.8 Tartus avati Eesti Põllumajanduse Akadeemia. | The Estonian Agricultural Academy opened in Tartu.
+28.10 Ahtmes alustas tööd soojuselektrijaam. | A heat and power station started work in Ahtme.
 F Valgus Koordis
 1952
-1.1 Tallinnas alustas tegevust nukuteater.
-27.7 Johannes Kotkas võitis Helsingi olümpial maadluses kulla.
-1.9 Tallinnas alustas tööd pedagoogiline instituut.
+1.1 Tallinnas alustas tegevust nukuteater. | A puppet theatre started work in Tallinn.
+27.7 Johannes Kotkas võitis Helsingi olümpial maadluses kulla. | Johannes Kotkas won wrestling gold at the Helsinki Olympics.
+1.9 Tallinnas alustas tööd pedagoogiline instituut. | A teacher training institute started work in Tallinn.
 1953
-5.1 Pärnu teater Endla sai uue nime Lydia Koidula järgi.
-27.6 Lõpetas koreograafiakooli esimene lend.
+5.1 Pärnu teater Endla sai uue nime Lydia Koidula järgi. | The Endla theatre in Pärnu was renamed after Lydia Koidula.
+27.6 Lõpetas koreograafiakooli esimene lend. | The ballet school’s first class graduated.
 1954
-17.6 Külanõukogusid liideti: 641-st jäi alles 320.
-1.9 Poisid ja tüdrukud hakkasid peaaegu kõigis koolides koos õppima.
+17.6 Külanõukogusid liideti: 641-st jäi alles 320. | Village soviets were merged: of 641, only 320 were left.
+1.9 Poisid ja tüdrukud hakkasid peaaegu kõigis koolides koos õppima. | Boys and girls began to study together in almost every school.
 1955
-14.7 Otepää linnuse kaevamisel leiti Otepää püss.
-19.7 Tallinnast läks eetrisse esimene telesaade.
-30.9 Narvas läks käiku hüdroelektrijaam.
+14.7 Otepää linnuse kaevamisel leiti Otepää püss. | The Otepää gun was found in the excavations of Otepää castle.
+19.7 Tallinnast läks eetrisse esimene telesaade. | The first TV programme was broadcast from Tallinn.
+30.9 Narvas läks käiku hüdroelektrijaam. | A hydroelectric power station started up in Narva.
 F Andruse õnn; Jahid merel
 1956
-16.6 Nõmme ühendati Tallinna Keskrajooniga.
-1.9 Keskkoolis ja ülikoolis kaotati õppemaks.
-7.10 Televisioonis algasid soomekeelsed saated.
+16.6 Nõmme ühendati Tallinna Keskrajooniga. | Nõmme was merged into Tallinn’s Central District.
+1.9 Keskkoolis ja ülikoolis kaotati õppemaks. | Tuition fees were abolished in secondary schools and universities.
+7.10 Televisioonis algasid soomekeelsed saated. | TV broadcasts in Finnish began.
 1957
-22.5 Asutati Eesti Vabaõhumuuseum.
-22.5 Avati Tallinna Moemaja.
-29.6 Sillamäe sai linnaks.
+22.5 Asutati Eesti Vabaõhumuuseum. | The Estonian Open Air Museum was founded.
+22.5 Avati Tallinna Moemaja. | Tallinn Fashion House opened.
+29.6 Sillamäe sai linnaks. | Sillamäe became a town.
 F Juunikuu päevad; Pöördel; Tagahoovis
 1958
-3.1 Hakkas ilmuma Spordileht.
-30.1 Avati A. H. Tammsaare majamuuseum.
-6.10 Raadios oli eetris esimene „Päevakaja“.
+3.1 Hakkas ilmuma Spordileht. | The sports paper Spordileht began to come out.
+30.1 Avati A. H. Tammsaare majamuuseum. | The A. H. Tammsaare Museum opened.
+6.10 Raadios oli eetris esimene „Päevakaja“. | The first “Päevakaja” news programme was on the radio.
 F Esimese järgu kapten
 1959
-15.1 Loendati rahvast: Eestis elas 1 196 791 inimest.
-2.11 Tartus käivitati Eesti esimene elektronarvuti Ural-1.
-30.12 Narva lähedal alustas tööd Balti elektrijaam.
+15.1 Loendati rahvast: Eestis elas 1 196 791 inimest. | A census was held: 1,196,791 people lived in Estonia.
+2.11 Tartus käivitati Eesti esimene elektronarvuti Ural-1. | Estonia’s first electronic computer, the Ural-1, was started up in Tartu.
+30.12 Narva lähedal alustas tööd Balti elektrijaam. | The Balti power station started work near Narva.
 F Vallatud kurvid; Kutsumata külalised; Veealused karid
 1960
-17.1 Peeti esimene Tartu suusamaraton.
-- Tallinna lauluväljakul valmis uus laulukaar.
-21.7 Avati Tallinna Kaubamaja.
+17.1 Peeti esimene Tartu suusamaraton. | The first Tartu Ski Marathon was held.
+- Tallinna lauluväljakul valmis uus laulukaar. | A new song festival stage was completed at the Tallinn Song Festival Grounds.
+21.7 Avati Tallinna Kaubamaja. | Tallinna Kaubamaja department store opened.
 F Perekond Männard; Vihmas ja päikeses; Näitleja Joller
 1961
-1.1 Rahareform: kümne vana rubla eest sai ühe uue.
-1.12 Asutati Tallinna botaanikaaed.
+1.1 Rahareform: kümne vana rubla eest sai ühe uue. | Currency reform: ten old roubles were exchanged for one new rouble.
+1.12 Asutati Tallinna botaanikaaed. | Tallinn Botanic Garden was founded.
 F Laulu sõber; Ohtlikud kurvid; Juhuslik kohtumine
 1962
-25.5 Põltsamaal valmis Nõukogude Liidu esimene kardirada.
-1.6 Toit kallines: liha 30% ja või 25%.
-30.6 Algas esimene koolinoorte laulu- ja tantsupidu.
+25.5 Põltsamaal valmis Nõukogude Liidu esimene kardirada. | The Soviet Union’s first go-kart track was completed in Põltsamaa.
+1.6 Toit kallines: liha 30% ja või 25%. | Food went up in price: meat by 30% and butter by 25%.
+30.6 Algas esimene koolinoorte laulu- ja tantsupidu. | The first youth song and dance festival began.
 F Jääminek; Ühe katuse all
 1963
-28.1 Asutati Eesti Spordimuuseum.
-20.7 Algas esimene üle-eestiline tantsupidu.
+28.1 Asutati Eesti Spordimuuseum. | The Estonian Sports Museum was founded.
+20.7 Algas esimene üle-eestiline tantsupidu. | The first national dance festival began.
 F Jäljed; Jalgrattataltsutajad
 1964
-6.2 Ants Antson võitis taliolümpial kiiruisutamises kulla.
-12.3 Tallinnas avati kino Kosmos, Eesti suurim kino.
-29.8 Vabaõhumuuseum avas väravad.
-- Mustamäel valmisid esimesed paneelmajad.
+6.2 Ants Antson võitis taliolümpial kiiruisutamises kulla. | Ants Antson won speed skating gold at the Winter Olympics.
+12.3 Tallinnas avati kino Kosmos, Eesti suurim kino. | Kosmos, Estonia’s largest cinema, opened in Tallinn.
+29.8 Vabaõhumuuseum avas väravad. | The Open Air Museum opened its gates.
+- Mustamäel valmisid esimesed paneelmajad. | The first prefabricated blocks of flats were completed in Mustamäe.
 F Põrgupõhja uus Vanapagan; Null kolm
 1965
-6.7 Tallinnas hakkas sõitma esimene trollibuss.
-7.7 Laev hakkas jälle sõitma Tallinna ja Helsingi vahet.
-21.12 Tartu ülikooli peahoones oli tulekahju.
+6.7 Tallinnas hakkas sõitma esimene trollibuss. | The first trolleybus started running in Tallinn.
+7.7 Laev hakkas jälle sõitma Tallinna ja Helsingi vahet. | A ship began to run between Tallinn and Helsinki again.
+21.12 Tartu ülikooli peahoones oli tulekahju. | There was a fire in the main building of the University of Tartu.
 F Mäeküla piimamees; Me olime kaheksateistkümneaastased; Külmale maale
 1966
-30.5 Televisioonis algas Valdo Pandi sari „Täna 25 aastat tagasi“.
-2.8 Tallinna vanalinn võeti riikliku kaitse alla.
-4.11 Asutati Eesti Looduskaitse Selts.
+30.5 Televisioonis algas Valdo Pandi sari „Täna 25 aastat tagasi“. | Valdo Pant’s TV series “Today 25 years ago” began.
+2.8 Tallinna vanalinn võeti riikliku kaitse alla. | Tallinn Old Town was placed under state protection.
+4.11 Asutati Eesti Looduskaitse Selts. | The Estonian Nature Conservation Society was founded.
 F Mis juhtus Andres Lapeteusega?; Kirjad Sõgedate külast; Tütarlaps mustas
 1967
-3.4 Vikerraadio alustas saateid.
-18.10 Torm ujutas Pärnu üle. Vesi tõusis 253 cm üle tavalise taseme.
-3.11 Tartus avati Vanemuise uus maja.
+3.4 Vikerraadio alustas saateid. | The radio station Vikerraadio started broadcasting.
+18.10 Torm ujutas Pärnu üle. Vesi tõusis 253 cm üle tavalise taseme. | A storm flooded Pärnu. The water rose 253 cm above its usual level.
+3.11 Tartus avati Vanemuise uus maja. | The new Vanemuine theatre building opened in Tartu.
 F Viini postmark; Keskpäevane praam
 1968
-28.4 Tallinnas kinos Kosmos peeti biitansamblite kontsert.
-25.5 Rapla ja Virtsu vahel sõitis viimane rong.
-12.10 Televisioonis algas menukas saatesari „Horoskoop“.
+28.4 Tallinnas kinos Kosmos peeti biitansamblite kontsert. | A beat band concert was held in the Kosmos cinema in Tallinn.
+25.5 Rapla ja Virtsu vahel sõitis viimane rong. | The last train ran between Rapla and Virtsu.
+12.10 Televisioonis algas menukas saatesari „Horoskoop“. | The popular TV show “Horoskoop” began.
 F Hullumeelsus; Mehed ei nuta; Libahunt
 1969
-14.6 Tartus algas laulupeo 100. aastapäeva juubelipidu.
-31.10 Estonia teatris esietendus „Pipi Pikksukk“.
-2.11 Eestit tabas väga tugev torm. Ruhnus mõõdeti tuult kuni 48 m/s.
+14.6 Tartus algas laulupeo 100. aastapäeva juubelipidu. | The festival marking 100 years of song festivals began in Tartu.
+31.10 Estonia teatris esietendus „Pipi Pikksukk“. | “Pippi Longstocking” premiered at the Estonia theatre.
+2.11 Eestit tabas väga tugev torm. Ruhnus mõõdeti tuult kuni 48 m/s. | A very strong storm hit Estonia. Winds of up to 48 m/s were measured on Ruhnu.
 F Kevade; Viimne reliikvia; Gladiaator
 1970
-4.1 Tallinnas esilinastus film „Kevade“.
-23.3 Esilinastus film „Viimne reliikvia“.
-17.6 Tallinna botaanikaaed avas väravad.
+4.1 Tallinnas esilinastus film „Kevade“. | The film “Kevade” premiered in Tallinn.
+23.3 Esilinastus film „Viimne reliikvia“. | The film “Viimne reliikvia” premiered.
+17.6 Tallinna botaanikaaed avas väravad. | Tallinn Botanic Garden opened its gates.
 F Tuulevaikus; Varastati Vana Toomas; Valge laev
 1971
-1.6 Hakati rajama Lahemaa rahvusparki.
-- Liiva ja Vääna vahel lõpetas rong sõitmise.
+1.6 Hakati rajama Lahemaa rahvusparki. | Work began on creating Lahemaa National Park.
+- Liiva ja Vääna vahel lõpetas rong sõitmise. | Trains stopped running between Liiva and Vääna.
 F Don Juan Tallinnas; Metskapten; Tuuline rand
 1972
-5.5 Tallinnas avati Viru hotell.
-10.9 Jüri Tarmak võitis olümpial kõrgushüppes kulla.
-30.12 Eesti Televisioonis näidati esimest värvilist saadet.
+5.5 Tallinnas avati Viru hotell. | Hotel Viru opened in Tallinn.
+10.9 Jüri Tarmak võitis olümpial kõrgushüppes kulla. | Jüri Tarmak won high jump gold at the Olympics.
+30.12 Eesti Televisioonis näidati esimest värvilist saadet. | Estonian Television showed its first colour programme.
 F Verekivi; Noor pensionär; Maaletulek
 1973
-26.1 Avati Tallinna Ajakirjandusmaja.
-29.6 Tallinnas algas kolmas rahvatantsupidu.
-- Mõisaküla ja Viljandi vahel lõpetas rong sõitmise.
+26.1 Avati Tallinna Ajakirjandusmaja. | The Press House opened in Tallinn.
+29.6 Tallinnas algas kolmas rahvatantsupidu. | The third folk dance festival began in Tallinn.
+- Mõisaküla ja Viljandi vahel lõpetas rong sõitmise. | Trains stopped running between Mõisaküla and Viljandi.
 F Ukuaru; Tavatu lugu; Tuli öös
 1974
-30.1 Tallinna ja Kehra vahel hakkas sõitma elektrirong.
-1.7 Eesti Televisioonis lõppesid soomekeelsed saated.
+30.1 Tallinna ja Kehra vahel hakkas sõitma elektrirong. | Electric trains started running between Tallinn and Kehra.
+1.7 Eesti Televisioonis lõppesid soomekeelsed saated. | Estonian Television’s programmes in Finnish ended.
 F Ohtlikud mängud; Värvilised unenäod; Punane viiul
 1975
-20.6 Vaba Euroopa raadiost kõlas esimene eestikeelne saade.
-30.9 Viimane kitsarööpmeline rong sõitis Mõisakülast Iklasse.
-21.11 Tallinnas avati Paul Kerese malemaja.
+20.6 Vaba Euroopa raadiost kõlas esimene eestikeelne saade. | Radio Free Europe broadcast its first programme in Estonian.
+30.9 Viimane kitsarööpmeline rong sõitis Mõisakülast Iklasse. | The last narrow-gauge train ran from Mõisaküla to Ikla.
+21.11 Tallinnas avati Paul Kerese malemaja. | The Paul Keres Chess House opened in Tallinn.
 F Indrek; Briljandid proletariaadi diktatuurile; Aeg maha!
 1976
-27.3 Esilinastus film „Suvi“.
-6.5 Pirital pandi nurgakivi olümpia purjespordikeskusele.
-18.7 Rattur Aavo Pikkuus võitis Montréali olümpial kulla.
-25.10 Osmussaare juures oli maavärin tugevusega 4,7.
+27.3 Esilinastus film „Suvi“. | The film “Suvi” premiered.
+6.5 Pirital pandi nurgakivi olümpia purjespordikeskusele. | The foundation stone of the Olympic sailing centre was laid in Pirita.
+18.7 Rattur Aavo Pikkuus võitis Montréali olümpial kulla. | Cyclist Aavo Pikkuus won gold at the Montreal Olympics.
+25.10 Osmussaare juures oli maavärin tugevusega 4,7. | There was a magnitude 4.7 earthquake near Osmussaar.
 F Suvi; Aeg elada, aeg armastada; Minu naine sai vanaemaks
 1977
-17.2 Tartus elas esimest korda üle 100 000 inimese.
-24.2 Tartus lehvis varahommikul teatri katusel keelatud sinimustvalge lipp.
-15.8 Asutati Kristjan Raua majamuuseum.
+17.2 Tartus elas esimest korda üle 100 000 inimese. | Tartu had more than 100,000 residents for the first time.
+24.2 Tartus lehvis varahommikul teatri katusel keelatud sinimustvalge lipp. | Early in the morning the banned blue-black-white flag flew on the theatre roof in Tartu.
+15.8 Asutati Kristjan Raua majamuuseum. | The Kristjan Raud Museum was founded.
 F Reigi õpetaja; Surma hinda küsi surnutelt
 1978
-30.1 Tallinnas avati A. H. Tammsaare monument.
-3.2 Tallinnas avati uus tennisehall.
-24.12 Tartu üliõpilased tulid meeleavaldusele.
+30.1 Tallinnas avati A. H. Tammsaare monument. | The A. H. Tammsaare monument was unveiled in Tallinn.
+3.2 Tallinnas avati uus tennisehall. | A new tennis hall opened in Tallinn.
+24.12 Tartu üliõpilased tulid meeleavaldusele. | Students in Tartu came out to demonstrate.
 F Naine kütab sauna; Navigaator Pirx
 1979
-17.1 Loendati rahvast: Eestis elas 1 464 476 inimest.
-10.9 Järlepas tõstis tromb laohoonelt katuse. Inimesed viga ei saanud.
+17.1 Loendati rahvast: Eestis elas 1 464 476 inimest. | A census was held: 1,464,476 people lived in Estonia.
+10.9 Järlepas tõstis tromb laohoonelt katuse. Inimesed viga ei saanud. | A tornado tore the roof off a warehouse in Järlepa. Nobody was hurt.
 F „Hukkunud Alpinisti“ hotell; Kõrboja peremees; Tuulte pesa
 1980
-11.7 Avati Tallinna teletorn.
-20.7 Tallinnas algas olümpia purjeregatt.
-25.7 Jaak Uudmäe võitis olümpial kolmikhüppes kulla.
-22.9 Tallinnas algasid koolinoorte rahutused.
+11.7 Avati Tallinna teletorn. | Tallinn TV Tower opened.
+20.7 Tallinnas algas olümpia purjeregatt. | The Olympic sailing regatta began in Tallinn.
+25.7 Jaak Uudmäe võitis olümpial kolmikhüppes kulla. | Jaak Uudmäe won triple jump gold at the Olympics.
+22.9 Tallinnas algasid koolinoorte rahutused. | Protests by school students began in Tallinn.
 F Jõulud Vigalas; Metskannikesed; Ideaalmaastik
 1981
-26.1 Tallinnas avati Kinomaja.
-17.7 Avati laia rööpmega raudtee Pärnust Riiga.
-5.12 Tartus avati Sõpruse sild.
+26.1 Tallinnas avati Kinomaja. | Kinomaja, the cinema house, opened in Tallinn.
+17.7 Avati laia rööpmega raudtee Pärnust Riiga. | A broad-gauge railway from Pärnu to Riga opened.
+5.12 Tartus avati Sõpruse sild. | Sõpruse bridge opened in Tartu.
 F Nukitsamees; Karge meri; Pihlakaväravad
 1982
-22.2 Tartu ülikooli raamatukogu avas uue maja.
-16.7 Peeti esimesed Tallinna vanalinna päevad.
-13.10 Tallinnas põles Niguliste kirik.
+22.2 Tartu ülikooli raamatukogu avas uue maja. | The University of Tartu Library opened its new building.
+16.7 Peeti esimesed Tallinna vanalinna päevad. | The first Tallinn Old Town Days were held.
+13.10 Tallinnas põles Niguliste kirik. | St Nicholas’ Church burned in Tallinn.
 F Arabella, mereröövli tütar; Šlaager; Corrida
 1983
-22.5 Tartus avati Kristjan Jaak Petersoni monument.
-21.10 Tallinnas põles remonditav draamateater.
-30.12 Tallinnas avati taas Niguliste muuseum ja kontserdisaal.
+22.5 Tartus avati Kristjan Jaak Petersoni monument. | The Kristjan Jaak Peterson monument was unveiled in Tartu.
+21.10 Tallinnas põles remonditav draamateater. | The Drama Theatre in Tallinn burned while it was being renovated.
+30.12 Tallinnas avati taas Niguliste muuseum ja kontserdisaal. | St Nicholas’ Museum and Concert Hall reopened in Tallinn.
 F Nipernaadi; Lurich; Suletud ring
 1984
-6.7 Tallinnas algas üliõpilaste laulupidu Gaudeamus.
-23.10 Tallinnas andis esimese kontserdi ansambel Vennaskond.
+6.7 Tallinnas algas üliõpilaste laulupidu Gaudeamus. | The student song festival Gaudeamus began in Tallinn.
+23.10 Tallinnas andis esimese kontserdi ansambel Vennaskond. | The band Vennaskond gave its first concert, in Tallinn.
 F Karoliine hõbelõng; Hundiseaduse aegu; Reekviem
 1985
-25.1 Avati Värska sanatoorium.
-15.2 Avati Viljandi haigla.
-20.12 Hiiumaal avati Lehtma sadam.
+25.1 Avati Värska sanatoorium. | Värska Sanatorium opened.
+15.2 Avati Viljandi haigla. | Viljandi Hospital opened.
+20.12 Hiiumaal avati Lehtma sadam. | Lehtma harbour opened on Hiiumaa.
 F Naerata ometi; Savoy ball; Kevad südames
 1986
-18.1 Vinnis andis esimese kontserdi ansambel J.M.K.E.
-2.5 Haapsalus hakati taastama lossikirikut.
-18.10 Kogunesid muinsuskaitse klubid üle Eesti.
+18.1 Vinnis andis esimese kontserdi ansambel J.M.K.E. | The band J.M.K.E. gave its first concert, in Vinni.
+2.5 Haapsalus hakati taastama lossikirikut. | Work to restore the castle church began in Haapsalu.
+18.10 Kogunesid muinsuskaitse klubid üle Eesti. | Heritage clubs from all over Estonia came together.
 F Saja aasta pärast mais; Keskea rõõmud
 1987
-25.2 Telesaade „Panda“ paljastas plaani rajada uued fosforiidikaevandused.
-23.8 Hirvepargis räägiti avalikult Hitleri ja Stalini salalepingust.
-12.12 Asutati Eesti Muinsuskaitse Selts.
+25.2 Telesaade „Panda“ paljastas plaani rajada uued fosforiidikaevandused. | The TV programme “Panda” revealed a plan to open new phosphorite mines.
+23.8 Hirvepargis räägiti avalikult Hitleri ja Stalini salalepingust. | People spoke openly in Hirvepark about the secret deal between Hitler and Stalin.
+12.12 Asutati Eesti Muinsuskaitse Selts. | The Estonian Heritage Society was founded.
 F Metsluiged; Madude oru needus; Näkimadalad
 1988
-14.5 Tartus kõlasid esimest korda Alo Mattiiseni isamaalised laulud.
-0.6 Öölaulupeod: rahvas laulis igal õhtul lauluväljakul.
-11.9 Eestimaa laul: lauluväljakule tuli kuni 300 000 inimest.
-16.11 Kuulutati välja suveräänsus: Eestis kehtivad eelkõige Eesti seadused.
+14.5 Tartus kõlasid esimest korda Alo Mattiiseni isamaalised laulud. | Alo Mattiisen’s patriotic songs were heard for the first time, in Tartu.
+0.6 Öölaulupeod: rahvas laulis igal õhtul lauluväljakul. | Night song festivals: people sang every evening at the Song Festival Grounds.
+11.9 Eestimaa laul: lauluväljakule tuli kuni 300 000 inimest. | Song of Estonia: up to 300,000 people came to the Song Festival Grounds.
+16.11 Kuulutati välja suveräänsus: Eestis kehtivad eelkõige Eesti seadused. | Sovereignty was declared: in Estonia, Estonia’s own laws come first.
 F Ma pole turist, ma elan siin; Varastatud kohtumine; Doktor Stockmann
 1989
-24.2 Pika Hermanni torni tõusis jälle sinimustvalge lipp.
-23.8 Balti kett: inimesed hoidsid kätest kinni Tallinnast Vilniuseni.
-22.9 Ilmus Eesti Ekspressi esimene number.
+24.2 Pika Hermanni torni tõusis jälle sinimustvalge lipp. | The blue-black-white flag rose again on the Pikk Hermann tower.
+23.8 Balti kett: inimesed hoidsid kätest kinni Tallinnast Vilniuseni. | The Baltic Way: people held hands from Tallinn to Vilnius.
+22.9 Ilmus Eesti Ekspressi esimene number. | The first issue of Eesti Ekspress came out.
 F Perekonnapildid; Äratus; Inimene, keda polnud
 1990
-24.2 Valiti Eesti Kongress.
-15.5 Toompea lossi õue tungisid Interrinde meeleavaldajad.
+24.2 Valiti Eesti Kongress. | The Congress of Estonia was elected.
+15.5 Toompea lossi õue tungisid Interrinde meeleavaldajad. | Interfront demonstrators forced their way into the courtyard of Toompea Castle.
 F Ainult hulludele ehk Halastajaõde; See kadunud tee; Regina
 1991
-3.3 Rahvahääletusel vastas iseseisvusele „jah“ 78% hääletajatest.
-1.6 Alustas tööd Eesti esimene mobiiltelefonivõrk.
-20.8 Eesti taastas iseseisvuse.
-1.10 Tulid müüki Eesti oma postmargid.
+3.3 Rahvahääletusel vastas iseseisvusele „jah“ 78% hääletajatest. | In a referendum, 78% of voters said “yes” to independence.
+1.6 Alustas tööd Eesti esimene mobiiltelefonivõrk. | Estonia’s first mobile phone network started work.
+20.8 Eesti taastas iseseisvuse. | Estonia restored its independence.
+1.10 Tulid müüki Eesti oma postmargid. | Estonia’s own postage stamps went on sale.
 F Surmatants; Vana mees tahab koju; Rahu tänav
 1992
-20.6 Rublad vahetati kroonide vastu.
-28.6 Rahvas kiitis heaks põhiseaduse.
-11.8 Võrus mõõdeti Eesti kuumarekord: 35,6 °C.
+20.6 Rublad vahetati kroonide vastu. | Roubles were replaced by kroons.
+28.6 Rahvas kiitis heaks põhiseaduse. | The people approved the constitution.
+11.8 Võrus mõõdeti Eesti kuumarekord: 35,6 °C. | Estonia’s heat record was measured in Võru: 35.6 °C.
 F Need vanad armastuskirjad; Armastuse lahinguväljad; Daam autos
 1993
-1.2 Parvlaev Estonia tegi esimese reisi Tallinna ja Stockholmi vahel.
-27.2 Avati Rahvusraamatukogu uus maja.
-1.10 Kanal 2 alustas saateid.
-30.10 Televisioonis algas sari „Õnne 13“.
+1.2 Parvlaev Estonia tegi esimese reisi Tallinna ja Stockholmi vahel. | The ferry Estonia made its first voyage between Tallinn and Stockholm.
+27.2 Avati Rahvusraamatukogu uus maja. | The new building of the National Library opened.
+1.10 Kanal 2 alustas saateid. | The TV channel Kanal 2 started broadcasting.
+30.10 Televisioonis algas sari „Õnne 13“. | The TV series “Õnne 13” began.
 F Tallinn pimeduses; Suflöör; Saatana pisar
 1994
-28.5 Avati Tartu Mänguasjamuuseum.
-31.8 Vene väed lahkusid Eestist.
-28.9 Parvlaev Estonia hukkus. Kaduma jäi või suri 852 inimest.
+28.5 Avati Tartu Mänguasjamuuseum. | Tartu Toy Museum opened.
+31.8 Vene väed lahkusid Eestist. | Russian troops left Estonia.
+28.9 Parvlaev Estonia hukkus. Kaduma jäi või suri 852 inimest. | The ferry Estonia sank. 852 people died or went missing.
 F Tulivesi; Jüri Rumm; Ameerika mäed
 1995
-23.1 Hiiumaal möllas suur torm.
-29.4 Tallinnas Viru tänaval avati Eesti esimene McDonald’s.
+23.1 Hiiumaal möllas suur torm. | A big storm raged on Hiiumaa.
+29.4 Tallinnas Viru tänaval avati Eesti esimene McDonald’s. | Estonia’s first McDonald’s opened on Viru Street in Tallinn.
 F Ma olen väsinud vihkamast
 1996
-31.1 Pärnu ja Mõisaküla vahel sõitis viimane reisirong.
-21.2 Algas Tiigrihüpe: koolidesse hakati viima arvuteid ja internetti.
-18.5 „Kaelakee hääl“ sai Eurovisioonil viienda koha.
-5.12 Tartus avati Kroonuaia sild.
+31.1 Pärnu ja Mõisaküla vahel sõitis viimane reisirong. | The last passenger train ran between Pärnu and Mõisaküla.
+21.2 Algas Tiigrihüpe: koolidesse hakati viima arvuteid ja internetti. | The Tiger Leap began: computers and the internet were brought to schools.
+18.5 „Kaelakee hääl“ sai Eurovisioonil viienda koha. | “Kaelakee hääl” came fifth at Eurovision.
+5.12 Tartus avati Kroonuaia sild. | Kroonuaia bridge opened in Tartu.
 1997
-16.1 Läänemerest leiti Eesti suurim meteoriidikraater, läbimõõt ligi 7 km.
-17.9 Tartu sai oma logo.
-- Sonda ja Aseri vahel suleti raudtee.
+16.1 Läänemerest leiti Eesti suurim meteoriidikraater, läbimõõt ligi 7 km. | Estonia’s largest meteorite crater, almost 7 km across, was found in the Baltic Sea.
+17.9 Tartu sai oma logo. | Tartu got its own logo.
+- Sonda ja Aseri vahel suleti raudtee. | The railway between Sonda and Aseri was closed.
 F Minu Leninid
 1998
-24.7 Tartus valmis Emajõe Ärikeskus, rahvasuus Plasku.
-20.8 Erki Nool võitis EM-il kümnevõistluses kulla.
-1.9 Tartus avati purskkaev „Suudlevad tudengid“.
+24.7 Tartus valmis Emajõe Ärikeskus, rahvasuus Plasku. | The Emajõe Business Centre, known as Plasku, was completed in Tartu.
+20.8 Erki Nool võitis EM-il kümnevõistluses kulla. | Erki Nool won decathlon gold at the European Championships.
+1.9 Tartus avati purskkaev „Suudlevad tudengid“. | The “Kissing Students” fountain opened in Tartu.
 F Georgica; Isa; Kallis härra Q
 1999
-4.1 Tartus siirdati Baltimaades esimest korda maksa.
-14.3 Emakeelepäev oli esimest korda riiklik tähtpäev.
-23.11 Alustas tööd uudiste leht Delfi.
+4.1 Tartus siirdati Baltimaades esimest korda maksa. | The first liver transplant in the Baltic states was carried out in Tartu.
+14.3 Emakeelepäev oli esimest korda riiklik tähtpäev. | Mother Tongue Day was a national day for the first time.
+23.11 Alustas tööd uudiste leht Delfi. | The news site Delfi started work.
 F Ristumine peateega; Lurjus
 2000
-31.3 Algas rahvaloendus. Eestis loeti kokku 1 370 052 elanikku.
-12.2 Tartus põles kohvik Werner.
+31.3 Algas rahvaloendus. Eestis loeti kokku 1 370 052 elanikku. | A census began. It counted 1,370,052 residents in Estonia.
+12.2 Tartus põles kohvik Werner. | The Werner café burned in Tartu.
 F Armas tuss 50 aastat hiljem
 2001
-4.3 Suurem osa Edelaraudtee reisirongidest lõpetas sõitmise.
-12.5 Eesti võitis Eurovisiooni looga „Everybody“.
-1.10 Tartus avati veekeskus Aura.
+4.3 Suurem osa Edelaraudtee reisirongidest lõpetas sõitmise. | Most of Edelaraudtee’s passenger trains stopped running.
+12.5 Eesti võitis Eurovisiooni looga „Everybody“. | Estonia won Eurovision with the song “Everybody”.
+1.10 Tartus avati veekeskus Aura. | The Aura water park opened in Tartu.
 F Head käed; Karu süda
 2002
-12.2 Andrus Veerpalu võitis taliolümpial 15 km suusatamises kulla.
-25.5 Eurovisioon toimus Tallinnas.
-24.8 Alustas eestikeelne Vikipeedia.
-7.10 Anti esimene digiallkiri.
+12.2 Andrus Veerpalu võitis taliolümpial 15 km suusatamises kulla. | Andrus Veerpalu won 15 km skiing gold at the Winter Olympics.
+25.5 Eurovisioon toimus Tallinnas. | Eurovision was held in Tallinn.
+24.8 Alustas eestikeelne Vikipeedia. | The Estonian Wikipedia was launched.
+7.10 Anti esimene digiallkiri. | The first digital signature was given.
 F Nimed marmortahvlil; Agent Sinikael
 2003
-22.2 Kristina Šmigun tuli suusatamises maailmameistriks.
-31.5 Eestis oli näha päikesevarjutust.
-- Valmis Skype: selle programmi tegid Eesti arendajad.
+22.2 Kristina Šmigun tuli suusatamises maailmameistriks. | Kristina Šmigun became world champion in skiing.
+31.5 Eestis oli näha päikesevarjutust. | A solar eclipse could be seen in Estonia.
+- Valmis Skype: selle programmi tegid Eesti arendajad. | Skype was completed: the program was made by Estonian developers.
 F Vanad ja kobedad saavad jalad alla; Somnambuul
 2004
-1.5 Eesti sai Euroopa Liidu liikmeks.
-13.6 Eestis valiti esimest korda Euroopa Parlamenti.
-- Turba ja Rohuküla vahel suleti raudtee.
+1.5 Eesti sai Euroopa Liidu liikmeks. | Estonia joined the European Union.
+13.6 Eestis valiti esimest korda Euroopa Parlamenti. | Estonia elected members of the European Parliament for the first time.
+- Turba ja Rohuküla vahel suleti raudtee. | The railway between Turba and Rohuküla was closed.
 F Sigade revolutsioon; Täna öösel me ei maga; Veepomm paksule kõutsile
 2005
-9.1 Jaanuaritorm: Pärnus tõusis meri 275 cm üle tavalise. See on Eesti rekord.
-0.10 Kohalikel valimistel sai esimest korda hääletada internetis.
+9.1 Jaanuaritorm: Pärnus tõusis meri 275 cm üle tavalise. See on Eesti rekord. | January storm: in Pärnu the sea rose 275 cm above its usual level. This is Estonia’s record.
+0.10 Kohalikel valimistel sai esimest korda hääletada internetis. | For the first time, people could vote online in local elections.
 F Malev; Röövlirahnu Martin; August 1991
 2006
-12.2 Kristina Šmigun võitis Torino olümpial suusatamises kulla. Neli päeva hiljem võitis ta teise.
-17.2 Tallinnas avati kunstimuuseum Kumu.
-17.2 Andrus Veerpalu võitis Torino olümpial 15 km suusatamises kulla.
-19.10 Eestisse tuli külla Suurbritannia kuninganna Elizabeth II.
+12.2 Kristina Šmigun võitis Torino olümpial suusatamises kulla. Neli päeva hiljem võitis ta teise. | Kristina Šmigun won skiing gold at the Turin Olympics. Four days later she won another.
+17.2 Tallinnas avati kunstimuuseum Kumu. | Kumu Art Museum opened in Tallinn.
+17.2 Andrus Veerpalu võitis Torino olümpial 15 km suusatamises kulla. | Andrus Veerpalu won 15 km skiing gold at the Turin Olympics.
+19.10 Eestisse tuli külla Suurbritannia kuninganna Elizabeth II. | Queen Elizabeth II of the United Kingdom visited Estonia.
 F Ruudi; Meeletu; Kõrini!
 2007
-0.4 Pronkssõduri teisaldamine tõi kaasa rahutused.
-16.5 Tallinnas avati uus sünagoog.
-1.6 Raadiost ja televisioonist sai Eesti Rahvusringhääling.
+0.4 Pronkssõduri teisaldamine tõi kaasa rahutused. | The removal of the Bronze Soldier led to riots.
+16.5 Tallinnas avati uus sünagoog. | A new synagogue opened in Tallinn.
+1.6 Raadiost ja televisioonist sai Eesti Rahvusringhääling. | Radio and television became Estonian Public Broadcasting.
 F Klass; Sügisball; Jan Uuspõld läheb Tartusse
 2008
-17.1 Tartus avati skulptuur „Pronkssiga“.
-1.7 Lavassaares sõitis viimane ametlik kitsarööpmeline rong.
+17.1 Tartus avati skulptuur „Pronkssiga“. | The sculpture “Bronze Pig” was unveiled in Tartu.
+1.7 Lavassaares sõitis viimane ametlik kitsarööpmeline rong. | The last official narrow-gauge train ran in Lavassaare.
 F Detsembrikuumus; Mina olin siin. Esimene arest; Taarka
 2009
-29.3 Tallinna lennujaam sai Lennart Meri nime.
-4.8 Tallinnas esines Madonna.
+29.3 Tallinna lennujaam sai Lennart Meri nime. | Tallinn Airport was named after Lennart Meri.
+4.8 Tallinnas esines Madonna. | Madonna performed in Tallinn.
 F Püha Tõnu kiusamine; Pangarööv; Vasha
 2010
-1.7 Analoogtelevisioon lülitati välja.
-8.8 Lääne-Virumaal tegi äikesetorm suurt kahju.
-9.12 Eestit tabas lumetorm Monika.
+1.7 Analoogtelevisioon lülitati välja. | Analogue television was switched off.
+8.8 Lääne-Virumaal tegi äikesetorm suurt kahju. | A thunderstorm did a lot of damage in Lääne-Viru County.
+9.12 Eestit tabas lumetorm Monika. | The snowstorm Monika hit Estonia.
 F Lumekuninganna; Punane elavhõbe; Polli päevikud
 2011
-1.1 Kroon vahetati euro vastu. Ühe euro sai 15,6466 krooni eest.
-29.8 Riigikogu valis senise presidendi tagasi.
+1.1 Kroon vahetati euro vastu. Ühe euro sai 15,6466 krooni eest. | The kroon was replaced by the euro. One euro cost 15.6466 kroons.
+29.8 Riigikogu valis senise presidendi tagasi. | The Riigikogu re-elected the president.
 F Üks mu sõber; Surnuaiavahi tütar; Kormoranid ehk Nahkpükse ei pesta
 2012
-30.4 Tartus tähistati Eesti filmi 100. sünnipäeva.
-11.2 Tallinnas ja Tartus avaldati meelt ACTA lepingu vastu.
+30.4 Tartus tähistati Eesti filmi 100. sünnipäeva. | The 100th birthday of Estonian film was celebrated in Tartu.
+11.2 Tallinnas ja Tartus avaldati meelt ACTA lepingu vastu. | People in Tallinn and Tartu protested against the ACTA agreement.
 F Seenelkäik; Eestlanna Pariisis; Kõik muusikud on kaabakad
 2013
-7.5 Orbiidile jõudis Eesti esimene satelliit ESTCube-1.
-1.7 Hakkasid sõitma uued oranžid elektrirongid.
+7.5 Orbiidile jõudis Eesti esimene satelliit ESTCube-1. | ESTCube-1, Estonia’s first satellite, reached orbit.
+1.7 Hakkasid sõitma uued oranžid elektrirongid. | New orange electric trains started running.
 F Mandariinid; Kertu; Elavad pildid
 2014
-1.1 Elron võttis üle ka Edelaraudtee rongid.
-1.12 Eesti andis välja esimese e-residendi kaardi.
+1.1 Elron võttis üle ka Edelaraudtee rongid. | Elron took over Edelaraudtee’s trains as well.
+1.12 Eesti andis välja esimese e-residendi kaardi. | Estonia issued its first e-resident card.
 F Nullpunkt; Risttuules; Kirsitubakas
 2015
-30.3 Uus Riigikogu tuli esimest korda kokku.
-8.11 Lennufirma Estonian Air lõpetas lendamise.
+30.3 Uus Riigikogu tuli esimest korda kokku. | The new Riigikogu met for the first time.
+8.11 Lennufirma Estonian Air lõpetas lendamise. | The airline Estonian Air stopped flying.
 F 1944; Vehkleja; Supilinna salaselts
 2016
-7.1 Narvas avati Paul Kerese mälestusmärk.
-3.10 Riigikogu valis uue presidendi.
+7.1 Narvas avati Paul Kerese mälestusmärk. | A memorial to Paul Keres was unveiled in Narva.
+3.10 Riigikogu valis uue presidendi. | The Riigikogu elected a new president.
 F Klassikokkutulek; Päevad, mis ajasid segadusse; Luuraja ja luuletaja
 2017
-15.10 Valiti valdade ja linnade volikogusid.
-7.7 Vasulas avati mälestuskivi muusik Gunnar Grapsile.
+15.10 Valiti valdade ja linnade volikogusid. | Municipal and city councils were elected.
+7.7 Vasulas avati mälestuskivi muusik Gunnar Grapsile. | A memorial stone to the musician Gunnar Graps was unveiled in Vasula.
 F November; Sangarid; Minu näoga onu
 2018
-25.9 Tallinnas käis paavst Franciscus.
-15.11 Tallinnas avati Gonsiori tänaval Eesti esimene muutuva suunaga sõidurada.
-8.12 Tallinnast väljus viimane Pärnu rong.
+25.9 Tallinnas käis paavst Franciscus. | Pope Francis visited Tallinn.
+15.11 Tallinnas avati Gonsiori tänaval Eesti esimene muutuva suunaga sõidurada. | Estonia’s first reversible traffic lane opened on Gonsiori Street in Tallinn.
+8.12 Tallinnast väljus viimane Pärnu rong. | The last train to Pärnu left Tallinn.
 F Seltsimees laps; Võta või jäta; Eia jõulud Tondikakul
 2019
-3.3 Valiti Riigikogu.
-8.12 Rongid hakkasid jälle sõitma Turbasse.
+3.3 Valiti Riigikogu. | The Riigikogu was elected.
+8.12 Rongid hakkasid jälle sõitma Turbasse. | Trains began to run to Turba again.
 F Tõde ja õigus; Klassikokkutulek 3. Ristiisad; Kõhedad muinaslood
 2020
-27.2 Eestis leiti esimene koroonaviirusega nakatunu.
-12.3 Koroona tõttu kuulutati välja eriolukord. Koolid läksid koduõppele.
+27.2 Eestis leiti esimene koroonaviirusega nakatunu. | The first coronavirus case was found in Estonia.
+12.3 Koroona tõttu kuulutati välja eriolukord. Koolid läksid koduõppele. | A state of emergency was declared because of the coronavirus. Schools moved to home learning.
 F Talve; Kratt; Hüvasti, NSVL
 2021
-31.8 Riigikogu valis uue presidendi.
+31.8 Riigikogu valis uue presidendi. | The Riigikogu elected a new president.
 F Eesti matus; Kupee nr 6; Jahihooaeg
 2022
-15.2 Kelly Sildaru võitis Pekingi olümpial pronksi.
-24.2 Venemaa ründas Ukrainat. Eestisse jõudis kümneid tuhandeid põgenikke.
-20.7 Tallinna lauluväljakul esines Rammstein.
+15.2 Kelly Sildaru võitis Pekingi olümpial pronksi. | Kelly Sildaru won bronze at the Beijing Olympics.
+24.2 Venemaa ründas Ukrainat. Eestisse jõudis kümneid tuhandeid põgenikke. | Russia attacked Ukraine. Tens of thousands of refugees came to Estonia.
+20.7 Tallinna lauluväljakul esines Rammstein. | Rammstein performed at the Tallinn Song Festival Grounds.
 F Apteeker Melchior; Kalev; Tagurpidi torn
 2023
-10.4 Uus Riigikogu tuli esimest korda kokku.
+10.4 Uus Riigikogu tuli esimest korda kokku. | The new Riigikogu met for the first time.
 F Vigased pruudid; Suvitajad; Viimane vahipost
 2024
 F Elu ja armastus; Vari; Emalõvi
 2025
-8.2 Eesti lahkus Venemaa elektrivõrgust. Päev hiljem ühenduti Mandri-Euroopa võrguga.
+8.2 Eesti lahkus Venemaa elektrivõrgust. Päev hiljem ühenduti Mandri-Euroopa võrguga. | Estonia left the Russian power grid. A day later it joined the grid of continental Europe.
 F Fränk; Aurora; Jan Uuspõld läheb koju
 2026
 F Säärane mulk; Meie Erika; Täiuslikud võõrad

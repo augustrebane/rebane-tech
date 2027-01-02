@@ -9,7 +9,7 @@ const suur = s => s[0].toUpperCase() + s.slice(1), joutakse = s => s.replace('°
 const kuupaev = y => { const p = Math.min(TANA[2], new Date(Date.UTC(y, TANA[1] + 1, 0)).getUTCDate()), d = new Date(Date.UTC(y, TANA[1], p, 12)); return { p, k: TANA[1], t: +d, n: d.getUTCDay() }; };
 
 /* ---- Andmed ---- */
-const rida = nimi => ARV.read.find(r => r.n[0] === nimi), vaartus = (r, y) => r?.v[y - r.a] ?? null, viimane = r => { for (let i = r.v.length - 1; i >= 0; i--) if (r.v[i] !== null) return [r.a + i, r.v[i]]; };
+const rida = nimi => ARV.read.find(r => r.n.includes(nimi)), vaartus = (r, y) => r?.v[y - r.a] ?? null, viimane = r => { for (let i = r.v.length - 1; i >= 0; i--) if (r.v[i] !== null) return [r.a + i, r.v[i]]; };
 /** Päeva ilm: kuni 1990 Tallinna või (1930–1935) Tartu vana andmestik, edasi Keskkonnaagentuuri Tallinna jaam. */
 async function laeIlm() {
   const k = TANA[1] + 1, V = {}, vana = async (jaam, linn) => { const q = await hangi(`../synnipaev/vanad/${jaam}-${k}.json`); for (let y = q.a; y <= 1990; y++) { const { p } = kuupaev(y), x = q.x[p - 1]?.[y - q.a], n = q.n[p - 1]?.[y - q.a]; if (x != null && n != null && !V[y]) V[y] = { linn, x: x / 10, n: n / 10 }; } };
@@ -206,7 +206,9 @@ const puuduta = (x, y) => { if (performance.now() - (lohista.hiljuti || 0) < 300
   K?.scrollTo({ top: K.scrollTop + h.getBoundingClientRect().top - K.getBoundingClientRect().top - (K.contains($('lehepea')) ? 90 : 12), behavior: rahulik.matches ? 'auto' : 'smooth' }); h.classList.remove('valitudosa'); void h.offsetWidth; h.classList.add('valitudosa'); };
 
 (async () => {
-  try { [D, ARV, NIMED] = await Promise.all([hangi('aastad.json'), hangi('../ajatelg/aastad.json'), hangi('../nimed/edetabel.json')]); } catch (e) { return viga($('info'), e); }
+  let INGL = null;
+  try { [D, ARV, NIMED, INGL] = await Promise.all([hangi('aastad.json'), hangi('../ajatelg/aastad.json'), hangi('../nimed/edetabel.json'), document.documentElement.lang === 'en' ? hangi('aastad_en.json') : null]); } catch (e) { return viga($('info'), e); }
+  if (INGL) for (const y in INGL) INGL[y].forEach((t, i) => { D.a[y].s[i][1] = t; });
   const lingist = () => { const y = +location.hash.slice(1); return y >= A0 && y <= A1 ? y : 0; }; a = lingist() || TANA[0] - 50;
   document.querySelector('.mitu').innerHTML = KIIRED.map(n => `<button type="button" data-tagasi="${n}" aria-pressed="false">${n}<small>aastat</small></button>`).join(''); document.querySelector('.mitu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) sea(TANA[0] - b.dataset.tagasi); });
   riba = ajariba({ min: A0, max: A1, v: a, nimi: 'Aasta', tekst: v => `${v}. aasta`, margid: [A0, 1940, 1960, 1980, 2000, A1].map(v => [v, `${v}`]), mangi: 3, puhkab: A1, muutus: v => { if (v === a) return; a = v; naita(); } });

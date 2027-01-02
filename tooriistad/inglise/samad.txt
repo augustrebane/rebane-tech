@@ -117,3 +117,10 @@ Ruja|Terminaator|Smilers|Apelsin|Vennaskond|Ultima Thule|Metsatöll|Curly String
 The whole area|The whole sea|Gotland
 ^(Riia/Riga|Pihkva/Pskov)$
 ^(?:linnus|laev|tare|kindlus|kirik|tuulik|ylikool|mois|vabrik|vedur|torn|paneel|laulukaar|teletorn|klaastorn|elektrituulik|elron|talu|kuhi|vene|poder|kuusk|mand|mammut)(?: (?:linnus|laev|tare|kindlus|kirik|tuulik|ylikool|mois|vabrik|vedur|torn|paneel|laulukaar|teletorn|klaastorn|elektrituulik|elron|talu|kuhi|vene|poder|kuusk|mand|mammut))+$
+Kadriorg
+Kopli
+Tondi
+Nõmme
+Mustamäe
+Väike-Õismäe
+Viru

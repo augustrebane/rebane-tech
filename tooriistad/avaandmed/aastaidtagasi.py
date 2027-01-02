@@ -11,16 +11,16 @@ loe = lambda nimi: json.loads((LEHED / nimi).read_text('utf-8'))
 ALGUS, VALIK = 1920, pathlib.Path(__file__).with_name('aastaidtagasi_valik.txt')
 
 def valik():
-    """Sündmused [[päev, kuu] | [0, kuu] | 0, lause] ja filmid aasta järgi."""
-    S, F, a = {}, {}, None
+    """Sündmused [[päev, kuu] | [0, kuu] | 0, lause], filmid ja samade lausete ingliskeelne tekst (failis pärast märki |) aasta järgi."""
+    S, F, I, a = {}, {}, {}, None
     for rida in VALIK.read_text('utf-8').splitlines():
         rida = rida.strip()
         if not rida or rida[0] == '#': continue
         if re.fullmatch(r'\d{4}', rida): a = rida; continue
         aeg, tekst = rida.split(' ', 1)
         if aeg == 'F': F[a] = tekst.split('; ')
-        else: S.setdefault(a, []).append([0 if aeg == '-' else [int(x) for x in aeg.split('.')], tekst])
-    return S, F
+        else: et, en = tekst.split(' | '); S.setdefault(a, []).append([0 if aeg == '-' else [int(x) for x in aeg.split('.')], et]); I.setdefault(a, []).append(en)
+    return S, F, I
 
 JATA = re.compile(r'orelid|rahu ?tervitus|preemia laure|ooperisolist|läbu laulud|megamix|kuldsed hitid|parimad|greatest|jõul|kingimuusika|kuulsaid eestlasi|käigumarsid|laulab\b|laulaa|solist|vol\.|osa \d', re.I)
 JATA_KES = re.compile(r'baptisti|korjus|sümfooniaorkester|kammerorkester|uusväli|lepnurm|staatskapelle|victor|concert|stockholm|toronto|teater|laretei|kooristuudio|laulustuudio', re.I)
@@ -39,7 +39,7 @@ def plaadid(N):
     return V
 
 def main():
-    S, F = valik(); H = loe('aastahitid/hitid.json'); E = loe('eestilaul/laulud.json'); N = loe('heliplaadid/naidised.json'); R = {}
+    S, F, I = valik(); H = loe('aastahitid/hitid.json'); E = loe('eestilaul/laulud.json'); N = loe('heliplaadid/naidised.json'); R = {}
     P = plaadid(N)
     KINO = {str(a): [n, v] for n, a, v in reversed(loe('andmed/kino.json')['read'])} # iga aasta kõige vaadatum Eesti film
     for a in map(str, range(ALGUS, datetime.date.today().year + 1)):
@@ -53,6 +53,7 @@ def main():
         if r: R[a] = {k: v for k, v in r.items() if v is not None}
     fail = LEHED / 'aastaidtagasi' / 'aastad.json'
     fail.write_text(json.dumps({'algus': ALGUS, 'a': R}, ensure_ascii=False, separators=(',', ':')), 'utf-8')
+    (fail.parent / 'aastad_en.json').write_text(json.dumps(I, ensure_ascii=False, separators=(',', ':')), 'utf-8')
     print('aastaidtagasi', fail.stat().st_size, 'baiti,', len(R), 'aastat')
 
 if __name__ == '__main__': main()

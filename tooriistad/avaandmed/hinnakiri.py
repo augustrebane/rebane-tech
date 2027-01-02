@@ -36,6 +36,26 @@ MUUTUS = dict(
     mrt='2009. aastal jagati uuring mitmeks hinnareaks. Näitame tavalist uuringut.', ultraheli='Kuni 2009. aastani oli kõigil ultraheliuuringutel üks hind.',
     psyhhiaater='2006. aastal jagati vastuvõtt mitmeks hinnareaks.', hemogramm='2007. aastal vahetati laborianalüüside hinnaread välja.')
 
+# sama inglise keeles: nimi, mille eest, selgitus
+EN = dict(
+    eriarst_esmane=['Specialist, first visit', 'one visit'], eriarst_korduv=['Specialist, follow-up visit', 'one visit'], ode=['Nurse appointment', 'one visit'],
+    psyhhiaater=['Psychiatrist appointment', 'one visit', 'In 2006 the appointment was split into several prices.'], psyhholoog=['Psychologist appointment', 'one visit'], vaimse_tervise_ode=['Mental health nurse', 'one visit'],
+    perearst_pearaha=['Family doctor, payment per patient', 'one adult a month', 'Until 2011 this is the payment for people aged 2–69, in 2012–2025 for people aged 7–49 and since 2026 for people aged 7 and over.'],
+    perearst_baasraha=['Family doctor, basic payment', 'one patient list a month', 'The way family doctors are funded changed in 2026.'], nouandeliin=['Advice line 1220', 'the whole phone line a month'],
+    voodipaev_sise=['A day in hospital', 'one day'], intensiiv1=['Intensive care, lighter', 'one day', 'In 2017 a new price was introduced and it almost doubled at once.'], intensiiv3=['Intensive care, heavier', 'one day'],
+    oendusabi=['Nursing hospital', 'one day', 'Until 2013 this was a day of long-term care.'], koduoendus=['Home nurse', 'one visit'],
+    synnitus=['Childbirth', 'one birth', 'What the price covers changed in 2018.'], keisriloige=['Caesarean section', 'one operation', 'Until 2016 this is the price of the operation only, without hospital days and anaesthesia.'], ivf=['IVF', 'one cycle'],
+    pimesool=['Appendix operation', 'one operation'], sapipois=['Gallbladder operation', 'one operation'], kubemesong=['Hernia operation', 'one operation'],
+    puus=['Hip replacement', 'one operation', 'Until 2013 hip and knee operations had one shared price.'], polv=['Knee replacement', 'one operation', 'Until 2013 hip and knee operations had one shared price.'],
+    kae=['Cataract operation', 'one operation'], mandlid=['Tonsil operation', 'one operation'],
+    kt=['CT scan', 'one scan'], mrt=['MRI scan', 'one scan', 'In 2009 the scan was split into several prices. We show the standard scan.'], rontgen=['Chest X-ray', 'one image'],
+    ultraheli=['Abdominal ultrasound', 'one scan', 'Until 2009 all ultrasound scans had one price.'], mammograafia=['Mammogram', 'one breast'], ekg=['ECG (heart)', 'one test'],
+    gastroskoopia=['Gastroscopy', 'one examination'], koloskoopia=['Colonoscopy', 'one examination'],
+    hemogramm=['Blood count', 'one test', 'In 2007 the prices of laboratory tests were replaced with new ones.'], glykoos=['Blood sugar', 'one test'], kolesterool=['Cholesterol', 'one test'],
+    fysio=['Physiotherapy', 'one session', 'Until 2011 this was the price of 60 minutes, later of 30 minutes.'], dialyys=['Dialysis', 'one session'],
+    hamba_eemaldamine=['Tooth extraction', 'one tooth'], taidis=['Dental filling', 'one filling'])
+assert EN.keys() == T.keys() and all((len(EN[i]) == 3) == (i in MUUTUS) for i in T)
+
 
 def muutused(fail):
     """Mitu hinda 1. jaanuaril 2027 tõusis, langes ja jäi samaks; nullhinnaga read jäävad välja."""
@@ -61,7 +81,7 @@ def main(too):
         # kui vanim hind on üksik (1997 ja siis auk), on see eraldi
         v = [a[i]['hind_eur'] for i in range(y, 2028)]; enne = [[i, a[i]['hind'], a[i]['hind_eur']] for i in sorted(a) if i < y]; kr = [round(a[i]['hind'], 2) for i in range(y, 2011)]
         assert all(v) and len(enne) <= 1 and all(a[i]['valuuta'] == ('EEK' if i < 2011 else 'EUR') for i in a), t['id']
-        tuba, nimi, yks = T[t['id']]; R.append(dict(i=t['id'], t=tuba, n=nimi, y=yks, a=y, v=v, **({'k': kr} if kr else {}), **({'m': MUUTUS[t['id']]} if t['id'] in MUUTUS else {}), **({'enne': enne[0]} if enne else {})))
+        tuba, nimi, yks = T[t['id']]; R.append(dict(i=t['id'], t=tuba, n=nimi, y=yks, a=y, v=v, **({'k': kr} if kr else {}), **({'m': MUUTUS[t['id']]} if t['id'] in MUUTUS else {}), e=EN[t['id']], **({'enne': enne[0]} if enne else {})))
     M = muutused(f'{too}/toor/csv/teenused_jan27_Teenused.csv')
     s = json.dumps(dict(seis='2027-01-01', kurss=15.6466, muutus=M, read='@'), ensure_ascii=False)
     open(VALJA, 'w', encoding='utf-8').write(s.replace('"@"', '[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in R) + '\n]') + '\n')
