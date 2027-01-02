@@ -123,7 +123,7 @@ const MAJA = { 'Üksikelamu': 'Detached house', 'Kahe korteriga elamu': 'House w
     ['${esc(b[1])}, ${koma(b[2])} ${yhik(b[3], b[2])}', "${esc(nimi(b[1]))}, ${koma(b[2])} ${yhik(b[3], b[2])}"], ["`, kokku ${b[4]} proovi`", "`, ${b[4]} tests in total`"],
   ],
   [AVA + 'saared/leht.js']: [
-    ["meresaart ja laidu on Eesti keskkonnaregistris. Järvede saari, näiteks Piirissaart, siin ei ole. Nimi on neist ${nf(E.filter(s => s.n).length)}-l.", "sea islands and islets are in the Estonian environmental register. ${nf(E.filter(s => s.n).length)} of them have a name. Lake islands such as Piirissaar are not included."],
+    ["meresaart ja laidu on Eesti keskkonnaregistris. Nimi on neist ${nf(E.filter(s => s.n).length)}-l.", "sea islands and islets are in the Estonian environmental register. ${nf(E.filter(s => s.n).length)} of them have a name."],
     ["`umbes ${nf(Math.round(v))} jalgpalliväljakut`", "`about the size of ${nf(Math.round(v))} football pitches`"],
     ["SILT[s.o] === 'Saar' ?", '!s.o ?'],
   ],
