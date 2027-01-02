@@ -443,7 +443,13 @@ for k in sorted(set(LISA) | {k for k, b in ERBN.items() if eestikeelne(b)} | {bv
     if len(L2) == 1 and not P or not L2 and not P and not a[0]: continue   # ainult nimi ei ütle midagi
     BANDID3[b] = (P, L2, a)
     if q['s'] and not any(x for x in stiilb[b] if x): stiilb[b][q['s']] += 1
+# Katkised nimed allikates: kaks inimest ühes, pill nime sees, külaline või muu, mis ei ole inimene
+PARIS = {'HK = Henrik Kotkas': ['Henrik Kotkas'], 'Mihkel Mattisen Juss Tamm': ['Mihkel Mattisen', 'Juss Tamm'], 'Martin Jürman Loit Linnamägi': ['Martin Jürman', 'Loit Linnamägi'], 'Tommyboy & Typicalflow': ['Tommyboy', 'Typicalflow'], 'Tallinn 73': [], 'Duo Ruut ja Eesti Rahvusmeeskoor': []}
+parisnimed = lambda n: PARIS.get(n) if n in PARIS else [] if re.match(r'külali|\d+$', n) else [re.sub(r'\s+(?:laul|vokaal|kitarr|bass|trummid)$', '', n)]
 for b, (P, L2, _) in BANDID3.items():
+    for n in [n for n in L2 if parisnimed(n) != [n]]:
+        v = L2.pop(n)
+        for m in parisnimed(n): q = L2.setdefault(m, [C(), set(), []]); q[0].update(v[0]); q[1].update(v[1]); q[2] += [s for s in v[2] if s not in q[2]]
     for n in L2: ISIK3[n].add(b)
 print('lisaallikatega bände', len(BANDID3), 'liikmeteta', sum(not v[1] for v in BANDID3.values()), 'plaatideta', sum(not v[0] for v in BANDID3.values()), 'inimesi', len(ISIK3))
 IN = sorted(set(ISIK3) | {n for n in plaat1 if ' ' in n}, key=lambda n: (-len(ISIK3.get(n, ())) - len(plaat1.get(n, {})), n)); INR = {n: i for i, n in enumerate(IN)}

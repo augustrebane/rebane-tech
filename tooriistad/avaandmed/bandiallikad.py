@@ -26,18 +26,24 @@ def viki():
         return re.sub(r"'{2,}|<[^>]+>", ' ', s).strip()
     NIMI = re.compile(r"^((?:[A-ZÕÄÖÜŠŽ][\wõäöüšžÕÄÖÜŠŽé'’.-]*\s+){1,3}[A-ZÕÄÖÜŠŽ][\wõäöüšžé'’-]+)")
     PILL = r'laul|vokaal|kitarr|bass|trumm|löök|klahv|klaver|süntes|viiul|akordion|lõõts|flööt|saks|tromp|tšello|kannel|perkus|solist|orel|torupill|parmupill|plokk|klarnet|tromboon|mandoliin|bandžo|ukulele|biit|DJ|räpp|arvuti|elektroon'
+    PNIMI = r'(?:Basskitarr|Kitarr|Bass|Vokaal|Trummid|Laul|Klahvpillid|Klahvid|Klahv)\d?'
+    EILIIGE = re.compile(r'helitehnik|helirežis|mänedž|manager|tantsija|insener|produtseer', re.I)   # meeskond, mitte pillimehed
     def rida(s):
-        s = puhas(re.sub(r'^[*#:\s]+', '', s)); m = NIMI.match(s)
-        if not m: return None
+        if re.search(r'külali|ainult kontser', s, re.I): return None
+        s = puhas(re.sub(r'^[*#:\s]+', '', s)); s = re.sub(r'^' + PNIMI + r'\s*[:–-]?\s+(?=[A-ZÕÄÖÜŠŽ])', '', re.sub(r'\s+["„“”][^"„“”]{1,20}["“”]\s+', ' ', s)); m = NIMI.match(s)
+        if not m or EILIIGE.search(s) and not re.search(PILL, s, re.I): return None
         r = s[len(m[0]):]; y = re.search(r'(?<!\d)((?:19|20)\d\d)\s*[–—-]\s*((?:19|20)\d\d)?(?!\d)', r); a = re.search(r'alates\s+(?:\w+\s+)?((?:19|20)\d\d)', r); k = re.search(r'kuni\s+(?:\w+\s+)?((?:19|20)\d\d)', r)
         t = (y[1], y[2]) if y else (a[1] if a else None, k[1] if k else None)
         P = [p.strip(' .') for p in re.split(r'[,;/]|\bja\b', re.sub(r'\([^)]*\)', '', re.sub(r'^\s*(?:["„“][^"„“”]*["“”]|\([^)]*\))?\s*[–—:,-]?\s*', '', r))) if re.search(PILL, p, re.I) and len(p) < 30]
-        return [m[1].strip(), P[:4], [int(v) if v else None for v in t]]
+        return [re.sub('-(?:' + PNIMI + ')?$', '', m[1].strip()), P[:4], [int(v) if v else None for v in t]]
     R = {}
     for t, x in E.items():
         L = []
         for osa in re.finditer(r'^(=+)\s*([^=\n]*(?:koosseis|liikmed)[^=\n]*?)\s*=+\s*\n(.*?)(?=^=+[^=\n]|\[\[Kategooria|\Z)', x, re.M | re.S | re.I):
-            L += [q for s in osa[3].split('\n') if s.startswith(('*', '#')) and (q := rida(s))]
+            tarn, lisa = re.search(r"^\W*ainult kontser|^\W*mängis ainult kontser", osa[3], re.M | re.I), re.compile(r'tehnili|tuuri|^\W*asendus', re.I); vahele = lisa.search(osa[2])   # tärniga nimi: mängis ainult kontserdil
+            for s in osa[3].split('\n'):
+                if s.strip() and not s.startswith(('*', '#')): vahele = lisa.search(osa[2]) or lisa.search(s) and len(s) < 60
+                elif s.startswith(('*', '#')) and not vahele and not (tarn and re.search(r'\]\]\s*\*|\w\*(?:\s|$)', s)) and (q := rida(s)): L.append(q)
         for v in ('koosseis', 'endised_liikmed'):
             if m := re.search(r'^\s*\|\s*' + v + r'\s*=(.*?)(?=^\s*\||^\}\})', x, re.M | re.S | re.I): L += [q for s in re.split(r'<br\s*/?>|\n|(?<=\]\]),|•', m[1]) if (q := rida(s))]
         D = {}
