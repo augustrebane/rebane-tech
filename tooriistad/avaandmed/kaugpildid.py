@@ -123,7 +123,7 @@ def rohelus():
         if g.area < 4e5: continue
         for r in [g.exterior, *[h for h in g.interiors if shapely.Polygon(h).area > 1e6]]:
             z = np.array(r.coords); z = np.round(T((z[:, 0] - 5.5e5) / 2e5, (z[:, 1] - 6.5e6) / 2e5) @ C * 500).astype(int); z = z[np.r_[True, np.any(np.diff(z, axis=0), 1)]]; L.append([int(v) for v in np.diff(z, axis=0, prepend=[[0, 0]]).ravel()])
-    salvesta('rohelus', 'piir.json', L)
+    salvesta('yhis', 'eestimaa.json', L)
     # samale kohale kui yhis/reljeef-oo.webp: PIND.nurk = lääs 21.3, lõuna 57.32, ida 28.62, põhi 59.93
     w = 440; h = round(w * (my(59.93) - my(57.32)) / (28.62 - 21.3)); lo = 21.3 + (np.arange(w) + .5) * 7.32 / w; la = tagasi(my(59.93) - (np.arange(h) + .5) * (my(59.93) - my(57.32)) / h)
     J = np.clip(((lo - 21.3) / 7.4 * W).astype(int), 0, W - 1); I = np.clip(((59.94 - la) / 2.64 * H).astype(int), 0, H - 1)

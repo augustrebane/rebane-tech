@@ -586,6 +586,16 @@ def tulevik():
         if os.path.exists(os.path.join(VALJA, f + '.json')): os.remove(os.path.join(VALJA, f + '.json'))
 
 
+def poed(P, seis):
+    """Lehe „poekett“ jaoks eraldi väike fail: poed keti kaupa, iga rida [x ja y vahe eelmisest, nimi]."""
+    KETT = dict(maxima='Maxima', selver='Selver', lidl='Lidl', grossi='Gross', coop='Coop|Konsum|Maksimarket', rimi='Rimi|hyper|iseteeninduspood'); R, E, x, y = {k: [] for k in KETT}, {k: (0, 0) for k in KETT}, 0, 0
+    for i in range(0, len(P), 3):
+        x += P[i]; y = P[i + 1]; k = next((k for k, r in KETT.items() if re.search(r, P[i + 2])), None)
+        if k: R[k] += [x - E[k][0], y - E[k][1], P[i + 2]]; E[k] = (x, y)
+        else: print('pood ilma ketita:', P[i + 2])
+    json.dump({'seis': seis, 'P': R}, open(os.path.join(VALJA, 'poed.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('poed', {k: len(v) // 3 for k, v in R.items()})
+
+
 def kodu():
     import kant as K
     tee = os.path.join(VALJA, 'kodu.json')
@@ -593,6 +603,7 @@ def kodu():
     except (OSError, ValueError): vana = {}
     d, vead = K.kodu(vana, MALU)
     json.dump(d, open(tee, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    poed(d['kohad']['pood'], d['seis'])
     print('kodu', len(d['peatused']) // 6, {k: len(v) // 3 for k, v in d['kohad'].items()})
     for f in ('kant', 'hind', 'vargus'):      # nende asemel on nüüd kodu, hinnad ja vargused
         if os.path.exists(os.path.join(VALJA, f + '.json')): os.remove(os.path.join(VALJA, f + '.json'))

@@ -686,7 +686,8 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
   ],
   [AVA + 'bussiga/leht.js']: [
     ["`${lubatud} minutiga jõuad kuni ${kmt(f.km)} kaugusele` : `${lubatud} minutiga ei jõua siit kuhugi`", "`In ${lubatud} minutes you can get up to ${kmt(f.km)} away` : `You cannot get anywhere from here in ${lubatud} minutes`"],
-    ["`${k.naide ? 'Näide: lähed Tartu bussijaamast' : 'Lähed välja'} kell ${kell(algus)}. Kõige kaugem peatus on ${S.P[f.p][2]}.`", "`${k.naide ? 'Example: you leave Tartu bus station' : 'You leave'} at ${kell(algus)}. The farthest stop is ${S.P[f.p][2]}.`"],
+    ["`${k.naide ? 'Näide: lähed Tartu bussijaamast' : 'Lähed välja'} kell ${kell(algus)}. Kõige kaugem peatus on ${kohanimi(f.p)}.`", "`${k.naide ? 'Example: you leave Tartu bus station' : 'You leave'} at ${kell(algus)}. The farthest stop is ${kohanimi(f.p)}.`"],
+    ["`Kõige kaugem: ${kohanimi(p)}`", "`Farthest: ${kohanimi(p)}`"], ["`${l[0] === 'Tallinn' ? 'Tallinna' : l[0]} kesklinn`", "`${l[0]} city centre`"],
     ["`Linnad, kuhu jõuad ${lubatud} minutiga` : 'Siia linna jõuad kõige kiiremini'", "`Towns you can reach in ${lubatud} minutes` : 'The town you can reach fastest'"],
     ["Sama aeg, ${lubatud} minutit, ja sama kellaaeg. Kaugus on linnulennult.", "The same ${lubatud} minutes and the same start time. The distance is in a straight line."],
     ["/ 1000)} linnulennult</small>", "/ 1000)} in a straight line</small>"],
