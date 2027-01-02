@@ -246,7 +246,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mis aasta hitt see on?](https://rebane.tech/eestiavaandmed/hitiraadio/): Raadio mängib ühe aasta kolme Eesti hitti. Keera nuppu ja leia õige aasta 1994 ja 2026 vahel.
 - [Kes laulab seda laulu?](https://rebane.tech/eestiavaandmed/keslaulab/): Neli laulu ja neli esitajat on segamini. Ühenda need juhtmetega ja vaata, mitu läks õigesti.
 - [Kes mängisid selles bändis?](https://rebane.tech/eestiavaandmed/bandkokku/): Laval on kolm vaba kohta. Vali kuue nime seast need kolm, kes selles bändis päriselt mängisid.
-- [Kes võitis Eesti Laulu?](https://rebane.tech/eestiavaandmed/lauluvoitja/): Ühe aasta neli finalisti on laval. Vali see, kes võitis ja sõitis Eurovisioonile.
+- [Arva ära, kes võitis Eesti Laulu](https://rebane.tech/eestiavaandmed/lauluvoitja/): Mäng: laval on neli finalisti ühe aasta Eurolaulust või Eesti Laulust. Kes neist võitis?
 - [Kui hästi tunned Eesti muusikat?](https://rebane.tech/eestiavaandmed/muusikaviktoriin/): Kaheksa küsimust hittidest, bändidest, pillidest, albumitest ja Eesti Laulust. Vali neljast vastusest õige.
 - [Mida on sinu kodukant sõdades näinud?](https://rebane.tech/eestiavaandmed/sojadkodus/): 800 aastat sõdu sinu kodukandis: lahingud, rinded, valitsejad, metsavennad ja küüditamine ühel liikuval kaardil. Kirjuta aadress ja vaata, mis siin juhtus.
 - [Kes on mis bändis mänginud?](https://rebane.tech/eestiavaandmed/muusikud/): Üle 2000 Eesti bändi ja nende muusikud ühes võrgus: kes on millal mänginud ja millistel albumitel. Otsi bändi või muusikut ja liigu ühelt teisele.
