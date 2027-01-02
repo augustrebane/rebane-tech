@@ -66,7 +66,7 @@ aasta     | raha       | riigiraha toiduhinnad
 aasta     | pood       | hooajakaup kodumasinad kohv netiost puuviljad rahakott riided tehased vahuvein
 aasta     | riik       | vallaraha
 aasta     | turva      | torm vargus
-aasta     | -          | eestisuurus linnud matk muna nimed pettus pollud riigieksam seadusesona seened
+aasta     | -          | ajatelg eestisuurus linnud matk muna nimed pettus pollud riigieksam seadusesona seened
 harva_uus | raha       | ametid
 harva_uus | tervishoid | helkur suits uni
 harva_uus | talu       | talud
@@ -90,7 +90,7 @@ VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid koh
 ANDMED = dict(suplus='rannailm', hinnad='tarbijahind', palgakodu='rahvastik', vordle='rahvastik', fraktsioonid='riigikogu', saadik='riigikogu', koolitee='onnetus', varjumiskoht='varju', meri='meretase',
               kohajagamine='kohahind', valimisekraan='erakonnad', minuvalimised='erakonnad', suletud='metsateated', bussiga='', oopaev='', tulevik='', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()}, yksilone='metsalokked', magirada='rajakorgus', kuhutana='metsarajad', **{k: 'metsafaktid' for k in 'laudtee metsavesi mitutelki rahvuspargid rajaaares telgitahed vaatetornid'.split()})
 # Kuupäev lehtedel, mille andmetel oma faili kaustas andmed/ ei ole
-KUNI = dict(koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01', seadusesona='2026-12-30')
+KUNI = dict(ajatelg='2027-01-02', koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01', seadusesona='2026-12-30')
 
 
 def mark(k):

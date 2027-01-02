@@ -57,6 +57,7 @@ LEHED = [
     ('nimed', 'Nime lugu'),
     ('ajaleht', 'Päev ajalehes'),
     ('kohanimed', 'Nimede lõpud'),
+    ('ajatelg', 'Ajatelg'),
     ('parand', 'Pärand'),
     ('emo', 'Lähim EMO'),
     ('veri', 'Verevarud'),
@@ -257,13 +258,14 @@ LEHED = [
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
+    'ajatelg': 'kelleall lahingud laulevrevolutsioon muistne raudteed rahvastik',
     # Teema „Sõjad ja vabadus“
-    'sojadkodus': 'kelleall lahingud sojajaljed metsavennad kula rinne1944', 'kelleall': 'sojadkodus vabadusvoitlus liivisoda pohjasoda murded moisad',
+    'sojadkodus': 'kelleall lahingud sojajaljed metsavennad kula rinne1944', 'kelleall': 'ajatelg sojadkodus vabadusvoitlus liivisoda pohjasoda murded',
     'vabadusvoitlus': 'jyrioo kelleall lahingud muistne sojadkodus liivisoda', 'jyrioo': 'vabadusvoitlus liivisoda kelleall lahingud moisad sojadkodus',
     'liivisoda': 'pohjasoda jyrioo kelleall lahingud sojadkodus moisad', 'pohjasoda': 'liivisoda rinne1918 kelleall lahingud vrakid sojadkodus',
     'rinne1918': 'vabadussoda rinne1941 lahingud raudteed sojadkodus ajaleht', 'rinne1941': 'rinne1944 rinne1918 metsavennad lahingud sojajaljed sojadkodus',
     'rinne1944': 'rinne1941 metsavennad sojajaljed lahingud sojadkodus vrakid', 'metsavennad': 'martsirongid sojajaljed rinne1944 lahingud sojadkodus parand',
-    'martsirongid': 'metsavennad laulevrevolutsioon rinne1944 raudteed sojadkodus baltikett', 'laulevrevolutsioon': 'baltikett laulupeod martsirongid rinne1918 kelleall vabadussoda',
+    'martsirongid': 'metsavennad laulevrevolutsioon rinne1944 raudteed sojadkodus baltikett', 'laulevrevolutsioon': 'baltikett ajatelg laulupeod martsirongid rinne1918 kelleall',
     'baltikett': 'laulevrevolutsioon laulupeod martsirongid vabadussoda sojadkodus kelleall', 'lahingud': 'sojajaljed sojadkodus vabadussoda metsavennad rinne1944 vabadusvoitlus',
     'sojajaljed': 'lahingud metsavennad vabadussoda sojadkodus parand varjumiskoht',
     'kodu': 'vanad majad palgakodu tulevik bussiga kodulaen', 'vanad': 'vanapilt fotod kula majad raudteed kodu',
@@ -278,7 +280,7 @@ SEOTUD = {k: v.split() for k, v in {
     'meri': 'laevad suplus saared tuul tuletornid kala', 'matk': 'marjad linnud kaitseala seened mets maapind',
     'laevad': 'meri vrakid tuletornid saared lennud kala', 'linnud': 'loomad matk saared mesilased mets suplus',
     'suplus': 'vesi meri saared matk jarved vihmapiisk', 'saared': 'tuletornid meri laevad vrakid suplus maapind',
-    'parand': 'moisad muistne kula majad muuseumid vabadussoda', 'rahvastik': 'vordle palgakodu koolid nimed ametid riigiraha', 'palgakodu': 'rahvastik kodu majad tulevik kodulaen ametid', 'laadimine': 'elekter eksam bussiga koolitee autod kytus',
+    'parand': 'ajatelg moisad muistne kula majad muuseumid', 'rahvastik': 'vordle palgakodu koolid nimed ametid riigiraha', 'palgakodu': 'rahvastik kodu majad tulevik kodulaen ametid', 'laadimine': 'elekter eksam bussiga koolitee autod kytus',
     'elekter': 'laadimine palgakodu paike hinnad kytus hanked', 'eksam': 'laadimine koolitee loomad onnetused kiirus kodu',
     'hanked': 'tulevik elekter maksud riigiraha talud palgakodu', 'muistne': 'parand moisad kula vabadusvoitlus maapind matk',
     'moisad': 'parand kula muuseumid vanapilt kohanimed kelleall', 'raudteed': 'vanad vanapilt vabadussoda moisad oopaev maanteed',
