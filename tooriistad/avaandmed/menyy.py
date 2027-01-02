@@ -277,7 +277,7 @@ SEOTUD = {k: v.split() for k, v in {
     'muusikastiilid': 'heliplaadid laulukeel pillid aastahitid laulud muusikud', 'pillid': 'muusikud muusikastiilid bandiahel laulukeel heliplaadid laulupeod',
     'laulukeel': 'muusikastiilid laulud heliplaadid murded keeled eestilaul',
     'ajatelg': 'kelleall lahingud laulevrevolutsioon muistne raudteed rahvastik',
-    # Teema „Sõjad ja vabadus“
+    # Teema „Sõda ja rahu“
     'sojadkodus': 'kelleall lahingud sojajaljed metsavennad kula rinne1944', 'kelleall': 'ajatelg sojadkodus vabadusvoitlus liivisoda pohjasoda murded',
     'vabadusvoitlus': 'jyrioo kelleall lahingud muistne sojadkodus liivisoda', 'jyrioo': 'vabadusvoitlus liivisoda kelleall lahingud moisad sojadkodus',
     'liivisoda': 'pohjasoda jyrioo kelleall lahingud sojadkodus moisad', 'pohjasoda': 'liivisoda rinne1918 kelleall lahingud vrakid sojadkodus',

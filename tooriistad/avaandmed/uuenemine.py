@@ -66,7 +66,7 @@ aasta     | raha       | riigiraha toiduhinnad
 aasta     | pood       | hooajakaup kodumasinad kohv netiost puuviljad rahakott riided tehased vahuvein
 aasta     | riik       | vallaraha
 aasta     | turva      | torm vargus
-aasta     | -          | ajatelg eestisuurus linnud matk muna nimed pettus pollud riigieksam seadusesona seened
+aasta     | -          | ajatelg eestisuurus muusikud laulud heliplaadid aastahitid eestilaul laulukirjutajad bandiahel muusikakant muusikastiilid pillid laulukeel linnud matk muna nimed pettus pollud riigieksam seadusesona seened
 harva_uus | raha       | ametid
 harva_uus | tervishoid | helkur suits uni
 harva_uus | talu       | talud
@@ -76,7 +76,7 @@ harva_uus | pood       | kodusuurus
 harva_uus | -          | emakeel fotod kodanikud koduvaru kylarahvas laulupeod linnarahvas maapind majad marjad paevakava paikesepaneel saared tuulikud usk
 valimised | riik       | ehaal
 valimised | -          | osalus valimised
-ei        | -          | ajaleht autism kohanimed kula lahjendus lastevahk moisad muistne murded otse parand pikkus raudteed synnipaev tuletornid vaade vabadussoda sojadkodus muusikud laulud heliplaadid aastahitid eestilaul laulukirjutajad bandiahel muusikakant muusikastiilid pillid laulukeel kelleall vabadusvoitlus jyrioo liivisoda pohjasoda rinne1918 rinne1941 rinne1944 metsavennad martsirongid laulevrevolutsioon baltikett lahingud sojajaljed vanad vanapilt varinad vihmapiisk vrakid
+ei        | -          | ajaleht autism kohanimed kula lahjendus lastevahk moisad muistne murded otse parand pikkus raudteed synnipaev tuletornid vaade vabadussoda sojadkodus kelleall vabadusvoitlus jyrioo liivisoda pohjasoda rinne1918 rinne1941 rinne1944 metsavennad martsirongid laulevrevolutsioon baltikett lahingud sojajaljed vanad vanapilt varinad vihmapiisk vrakid
 '''
 UUENEB = {k: (kui, '' if osa == '-' else osa) for kui, osa, L in ([x.strip() for x in r.split('|')] for r in TABEL.strip().splitlines()) for k in L.split()}
 SILT = dict(pidev='Uueneb kogu aeg', avades='Alati värske', arvutus='Uueneb iga päev', iga_tund='Uueneb iga tund', borss='Uueneb iga päev', paev='Uueneb iga päev', nadal='Uueneb iga nädal', kuu='Uueneb iga kuu',
@@ -90,7 +90,7 @@ VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid koh
 ANDMED = dict(suplus='rannailm', hinnad='tarbijahind', palgakodu='rahvastik', vordle='rahvastik', fraktsioonid='riigikogu', saadik='riigikogu', koolitee='onnetus', varjumiskoht='varju', meri='meretase',
               kohajagamine='kohahind', valimisekraan='erakonnad', minuvalimised='erakonnad', suletud='metsateated', bussiga='', oopaev='', tulevik='', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()}, yksilone='metsalokked', magirada='rajakorgus', kuhutana='metsarajad', **{k: 'metsafaktid' for k in 'laudtee metsavesi mitutelki rahvuspargid rajaaares telgitahed vaatetornid'.split()})
 # Kuupäev lehtedel, mille andmetel oma faili kaustas andmed/ ei ole
-KUNI = dict(ajatelg='2027-01-02', koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01', seadusesona='2026-12-30')
+KUNI = dict(ajatelg='2027-01-02', **{k: '2027-01' for k in 'muusikud laulud heliplaadid aastahitid eestilaul laulukirjutajad bandiahel muusikakant muusikastiilid pillid laulukeel'.split()}, koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01', seadusesona='2026-12-30')
 
 
 def mark(k):

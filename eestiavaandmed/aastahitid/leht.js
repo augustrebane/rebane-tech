@@ -5,7 +5,7 @@
   const nimi = h => `„${h[1]}“`, tekst = y => { const [E, V] = D[y]; return [`${y}. aasta hitt oli ${nimi(E[0])}`, `Seda esitas ${E[0][0]}. Välismaa lugudest meeldis kõige rohkem ${nimi(V[0])}, mille esitas ${V[0][0]}.`]; };
   const JARGUD = ['#7fd8b0', '#a9dc8c', '#f0d873', '#f5ab5c', '#ef7a5f'];
   function joonista(t) {
-    const m = MOB(), r = vaba(); saal(t); const L = D[y0][mis].slice(0, 5), haali = L[0][2], x = r.x + (m ? 34 : 84), w = r.x + r.w - x, rida = Math.min(r.h / 5, m ? 66 : 150), y1 = r.y + (r.h - rida * 5) / 2, f = rahulik.matches ? 1 : piir(0, 1, (performance.now() - hetk) / 900);
+    const m = MOB(), r = vaba(); saal(t); const mitu = piir(3, 5, Math.floor(r.h / 44)), L = D[y0][mis].slice(0, mitu), haali = L[0][2], x = r.x + (m ? 34 : 84), w = r.x + r.w - x, rida = Math.min(r.h / mitu, m ? 66 : 150), y1 = r.y + (r.h - rida * mitu) / 2, f = rahulik.matches ? 1 : piir(0, 1, (performance.now() - hetk) / 900);
     L.forEach((h, i) => {
       const y = y1 + i * rida, k = m ? i ? 15 : 18 : i ? 25 : 32, k2 = m ? 12.5 : 18, arv = h[2] ? `${nf(h[2])} häält` : '', aw = arv ? laius(arv, k2, 650) + 10 : 0; silt(`${i + 1}`, r.x + (m ? 12 : 34), y + rida * .56, { k: m ? i ? 24 : 32 : i ? 48 : 66, p: 800, v: i ? '#cdb4e6' : '#ffd58a', s: '#1b0f33' });
       const [pk] = mahutaRead(h[1], w, k, 800, 1); silt(pk, x, y + k * .95, { k, p: 800, j: 'left', s: '#1b0f33' }); silt(mahutaRead(h[0], w - aw, k2, 600, 1)[0], x, y + k * .95 + k2 * 1.25, { k: k2, p: 600, j: 'left', v: '#e3d5f3', s: '#1b0f33', l: 3 }); if (arv) silt(arv, x + w, y + k * .95 + k2 * 1.25, { k: k2, p: 650, j: 'right', v: '#ffd9a8', s: '#1b0f33', l: 3 });

@@ -138,7 +138,14 @@ for o in O:
         if n and k != n and re.match(r'^(\w\.[ -]?)+\s*\S', k): LY[k][n] += 1
 LYHI = {k: c.most_common(1)[0][0] for k, c in LY.items() if c.most_common(1)[0][1] >= .8 * sum(c.values())}
 LYHI |= {'J. S. Bach': 'Johann Sebastian Bach', 'W. A. Mozart': 'Wolfgang Amadeus Mozart', 'G. F. Händel': 'Georg Friedrich Händel', 'K. A. Hermann': 'Karl August Hermann', 'F. R. Kreutzwald': 'Friedrich Reinhold Kreutzwald', 'J. V. Jannsen': 'Johann Voldemar Jannsen', 'Aavo Valtna': 'Avo Valtna'}
-nimi = lambda n: LYHI.get(n, n)
+def hyydnimeta(n):
+    """„Andres "Anz" Rohtma" → „Andres Rohtma": muidu on sama inimene andmetes kaks korda."""
+    n = re.sub(r'^\S+ \[(\S+ [^\])]+)[\])]$', r'\1', n); n = re.sub(r'(?<=\w)[\[(](\w+)[\])]', r'\1', n)
+    x = re.sub(r'\s+', ' ', re.sub(r'\s*["“”„«][^"“”„«»]{1,25}(?:["“”»]|$)\s*', ' ', n)).strip(' ]['); return x if ' ' in x else re.sub(r'["“”„«»\]\[]', '', n).strip()
+def nimi(n): n = hyydnimeta(n); return LYHI.get(n, n)
+def lugu(t):
+    """Loo pealkiri plaadi loendis: paralleelpealkiri teises keeles jääb ära."""
+    return re.sub(r'\s+', ' ', re.sub(r'\s+([:;,.])\s', r'\1 ', re.split(r'\s=\s', t)[0])).strip(' ;:=')
 MB = json.load(open(f'{T}/liikmed.json')); VIKI = json.load(open(f'{T}/muusik.json'))
 EESTI = {re.sub(r' \(.*', '', n) for n, t in VIKI.items() if len(t) > 80} | {a['n'] for i, a in MB['A'].items() if a['ala'] and a['ala'] in ('67',)}
 
@@ -266,7 +273,7 @@ MBB = DD(lambda: DD(list)); MBA = {}
 for a, b, s, e in MB['S']:
     A, B = AL.get(a), AL.get(b)
     if not A or not B or re.search(r'orkest|koor$|orchestra|choir|big band|bigbänd|collegium|vox clam', B['n'], re.I): continue
-    MBB[B['n']][A['n']].append([int(s) if s else None, int(e) if e else None]); MBA[B['n']] = [int(B['a']) if B['a'] else None, int(B['l']) if B['l'] else None]
+    MBB[B['n']][nimi(A['n'])].append([int(s) if s else None, int(e) if e else None]); MBA[B['n']] = [int(B['a']) if B['a'] else None, int(B['l']) if B['l'] else None]
 SUUR = re.compile(r'orkest|koor\b|koor$|kollegium|collegium|big ?b[aä]nd|sümfoonia|puhkpill|lapsed|laste|stuudio|ooper|teater|vox clam|kammer|philharm', re.I)
 BL = DD(list)
 for i, o in enumerate(O):
@@ -387,6 +394,7 @@ for l in LAULUD:
     if VALE.match(l[0]) or not (l[1] or l[2] or l[3] > 1): continue
     F[voti(l[0])].append([l[0], l[1], l[2], [[y, e] for y, e in l[4]]])
 for k, L in F.items(): kirjuta(f'laulud/l/{k}.json', L)
+LAULUNIMED = {l[0] for L in F.values() for l in L}
 A = [l for l in LAULUD if l[3] >= 6 and not VALE.match(l[0]) and (l[1] or l[2])]
 EPOP = [l for l in A if (any(omamaine(n) for n in l[1] + l[2]) or 'rahvaviis' in l[1]) and any(omamaine(n) for n in l[2])]
 print('laulud', len(F), sum(map(len, F.values())), sum(os.path.getsize(f'{JUUR}/laulud/l/{k}.json') for k in F), kirjuta('laulud/laulud.json', dict(f=sorted(F), n=sum(map(len, F.values())), s=[[l[0], l[1][:1] or l[2][:1], l[3]] for l in A], t=[[l[0], l[1], l[2], l[3], l[4][0]] for l in EPOP[:60]])))
@@ -417,18 +425,21 @@ print('autorid', len(AN), kirjuta('laulukirjutajad/autorid.json', AN), sum(os.pa
 # ---------- Failid: plaadid, stiilid, keeled ----------
 puhtaks('heliplaadid/a'); YF = DD(dict); KOKKU = DD(C); ST, KE = DD(C), DD(C); NA = {}
 KEELED = {'est': 'e', 'eng': 'i', 'rus': 'v', 'fin': 's', 'zxx': '0'}
+# Lugu, mille kohta ei ole oma lehte, läheb faili nimekirjana [pealkiri]: selle nimi ei ole link
+PEA = lambda t: re.sub(r'\s*\([^)]*\)$', '', t).split(': ')[0].strip('"“”„ ')
 for o in O:
     y = o['y']
     if not y or not o['t'] or y < 1901: continue
     e = o['b'][0] if len(o['b']) == 1 or o['b'] and not o['e'] and len(o['b']) < 3 else '' if len(o['b']) > 2 or len(o['e']) > 4 else ', '.join(o['b'] + o['e']); e = ', '.join(o['b']) if 0 < len(o['b']) < 3 else e
-    z = stiil(o); k = (lame(o['t']), lame(e), o['v']); L = [t for t, *_ in o['l']]; p = YF[y].get(k)
+    z = stiil(o); k = (lame(o['t']), lame(e), o['v']); L = [t if PEA(t) in LAULUNIMED else [t] for t in (lugu(t) for t, *_ in o['l'] if re.search(r'[^\W\d_]', t) and not re.match('[а-я]', t))]; p = YF[y].get(k)
     if p and len(p[4]) >= len(L): continue
     if not p: KOKKU[y][o['v']] += 1; ST[y][z] += 1; KE[y][KEELED.get(o['k'], 'm')] += 1
-    YF[y][k] = [o['t'], e, o['v'], z, L]
+    YF[y][k] = [lugu(o['t']), e, o['v'], z, L]
     if z: NA.setdefault((y - y % 5, z), []).append((-len(o['b']) - len(o['e']), o['t'], e))
 AA = range(min(YF), max(YF) + 1)
 # Näidised lavale: iga aasta tuntuimate esitajate plaadid, igalt esitajalt üks
-ESN = C(p[1] for d in YF.values() for p in d.values() if p[1] and re.search('[õäöü]', ' '.join([p[0], *p[4]]), re.I)); ND = {}
+ESN = C(p[1] for d in YF.values() for p in d.values() if p[1] and re.search('[õäöü]', ' '.join([p[0], *(t if isinstance(t, str) else t[0] for t in p[4])]), re.I))
+KOIKI = C(p[1] for d in YF.values() for p in d.values() if p[1]); ESN = C({n: k if k * 2 >= KOIKI[n] else k // 9 for n, k in ESN.items()}); ND = {}
 for y, d in YF.items(): kirjuta(f'heliplaadid/a/{y}.json', sorted(d.values(), key=lambda p: (not p[4], not p[1], -ESN[p[1]], lame(p[0]))))
 for y, d in YF.items():
     L, on = [], set()

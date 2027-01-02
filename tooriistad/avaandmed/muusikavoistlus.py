@@ -3,7 +3,7 @@
 Kasutus: python3 -B tooriistad/avaandmed/muusikavoistlus.py <kaust>
 Kaustas on Vikipeedia koopiast (dumps.wikimedia.org, etwiki pages-articles) välja võetud artiklid {pealkiri: tekst}:
 muusik.json (muusika kategooriad) ja euro.json (Eurolaul, Eurovisioon, auhinnad).
-Kirjutab failid aastahitid/hitid.json, eestilaul/laulud.json ja eurovisioon/kohad.json. Korda kord aastas.
+Kirjutab failid aastahitid/hitid.json ja eestilaul/laulud.json. Korda kord aastas.
 """
 import json, os, re, sys
 from vikitabel import puhas, tabelid, pealkiri
