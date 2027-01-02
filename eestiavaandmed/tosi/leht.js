@@ -44,12 +44,12 @@ function uued() {
 const anna = (v, M) => { if (M.olek === 'k') M.vasta(v === M.q.on, v); };
 /** Üks kaart. `p`: kui selgelt on tempel näha, `e`: templi löömine (1 = paigas). */
 function kaart9(t, w, h, n, on, p, e = 1) {
-  const m = MOB(); kast(-w / 2, -h / 2, w, h, n, '#fbf8ff'); const [k, R] = mahutatud(t, w - (m ? 40 : 84), h - (m ? 70 : 130), m ? 30 : 46, 15), y0 = -R.length * k * 1.14 / 2 + k * .8 - (m ? 10 : 12); R.forEach((s, i) => silt(s, 0, y0 + i * k * 1.14, { k, p: 800, v: '#1d1745', l: 0 })); if (p < .05) return;
+  const m = MOB(); kast(-w / 2, -h / 2, w, h, n, '#1a1d4e'); servaga(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, n - 1, 'rgba(223,230,245,.3)', 1.5); const [k, R] = mahutatud(t, w - (m ? 40 : 84), h - (m ? 70 : 130), m ? 30 : 46, 15), y0 = -R.length * k * 1.14 / 2 + k * .8 - (m ? 10 : 12); R.forEach((s, i) => silt(s, 0, y0 + i * k * 1.14, { k, p: 800, v: '#fff', l: 0 })); if (p < .05) return;
   const s = m ? 22 : 34, sona = on ? 'TÕSI' : 'VALE', sw = laius(sona, s, 800) + s; c.save(); c.globalAlpha *= p; c.translate(on ? w / 2 - sw / 2 - 14 : -w / 2 + sw / 2 + 14, h / 2 - (m ? 26 : 40)); c.rotate(on ? -.08 : .08); c.scale(2.4 - 1.4 * e, 2.4 - 1.4 * e); kast(-sw / 2, -s * .8, sw, s * 1.6, 10, on ? '#1f7350' : '#b4460f'); silt(sona, 0, s * .36, { k: s, p: 800, l: 0 }); c.restore();
 }
 function joonista(t, r, M) {
   mangutaust(...TAUST); const m = MOB(), q = M.q, v = M.olek === 'v', w = Math.min(r.w - (m ? 52 : 90), m ? 340 : 560), h = Math.min(r.h - (m ? 26 : 60), w * (m ? .8 : .7)), cx = r.x + r.w / 2, cy = r.y + r.h / 2 - (m ? 4 : 0), n = m ? 18 : 26, d = m ? 7 : 12, uus = v || M.olek === 'a' ? 1 : M.hoog(320), e = v ? M.hoog(260) : 1, lahti = lahkub && !rahulik.matches ? piir(0, 1, (performance.now() - lahkub.t) / 380) : 1;
-  for (let i = Math.min(2, M.Q.length - M.nr - 1); i > 0; i--) { c.save(); c.translate(cx, cy + (i + 1 - uus) * d); c.rotate((i % 2 ? 1 : -1) * .035 * (i + 1 - uus)); kast(-w / 2, -h / 2, w, h, n, segu('#efe9ff', '#6d5aa4', .35 * i)); c.restore(); }
+  for (let i = Math.min(2, M.Q.length - M.nr - 1); i > 0; i--) { c.save(); c.translate(cx, cy + (i + 1 - uus) * d); c.rotate((i % 2 ? 1 : -1) * .035 * (i + 1 - uus)); kast(-w / 2, -h / 2, w, h, n, segu('#3b3580', '#5a4d9c', .5 * i)); servaga(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, n - 1, 'rgba(223,230,245,.2)', 1.5); c.restore(); }
   const x = v ? kaart_.x * (1 - e) : kaart_.x; c.save(); c.translate(cx + x, cy + (1 - uus) * d); c.rotate(x / 1400 + (1 - uus) * .035); kaart9(M.olek === 'a' ? 'Lohista kaart paremale, kui lause on tõsi, ja vasakule, kui ei ole' : q.t, w, h, n, v ? q.on : x > 0, v ? Math.min(1, e * 2) : piir(0, 1, Math.abs(x) / 90), e); c.restore();
   if (lahti < 1) { M.uuesti(); c.save(); c.globalAlpha = 1 - lahti * lahti; c.translate(cx + lahkub.s * lahti * (r.w * .7 + w * .4), cy - lahti * 20); c.rotate(lahkub.s * lahti * .35); kaart9(lahkub.q.t, w, h, n, lahkub.q.on, 1); c.restore(); }
 }

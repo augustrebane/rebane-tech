@@ -21,16 +21,50 @@ function naita() {
 }
 
 /* Joonis */
+const TAUST = {};
+/** Liikumatu taust eraldi lõuendil: uue joonistame siis, kui lõuend või vaba ruum on muutunud. Kuni paneeli lohistatakse, venitame vana pilti. */
+function taustaks(f) {
+  const s = c.canvas.width / W, r = vaba(), v = [c.canvas.width, c.canvas.height, r.x, r.y, r.w, r.h].map(Math.round).join(), t = performance.now(); if (TAUST.v !== v) {
+    if (TAUST.siht !== v) { TAUST.siht = v; TAUST.t = t; clearTimeout(TAUST.aeg); TAUST.aeg = setTimeout(() => L?.uuesti(), 150); } if (MOB() && TAUST.C?.width === c.canvas.width && TAUST.C.height === c.canvas.height && t - TAUST.t < 140) { const k = r.h / TAUST.h; c.drawImage(TAUST.C, 0, r.y * (1 - k), W, H * k); return; }
+    const C = TAUST.C ||= document.createElement('canvas'), lava0 = c; C.width = c.canvas.width; C.height = c.canvas.height; c = C.getContext('2d'); c.setTransform(s, 0, 0, s, 0, 0); f(r); c = lava0; TAUST.v = v; TAUST.h = r.h;
+  }
+  c.drawImage(TAUST.C, 0, 0, W, H);
+}
+const yleminek = (x0, y0, x1, y1, ...V) => { const G = c.createLinearGradient(x0, y0, x1, y1); V.forEach((v, i) => G.addColorStop(i / (V.length - 1), v)); return G; };
+/** Istungisaal õhtul: sein kõrgete akendega, laevalgus, põrand ja kuulajad seljaga. Kõik on ühes toonis, et sõnade värvid jääksid esile. */
+function istungisaal(r) {
+  const m = MOB(), all = m ? r.y + r.h + 16 : H, h = all - (m ? r.y - 20 : 0), y0 = all - h, j = juhus(7), R = (x, y, w, k, v) => { c.fillStyle = v; c.fillRect(x, y, w, k); }, lagi = m ? r.y - 7 : h * .048, paneel = y0 + h * .74, porand = y0 + h * .86;
+  R(0, 0, W, H, yleminek(0, 0, 0, all, '#1a1d52', '#2b2c6c', '#35306c')); hele(r.x + r.w / 2, y0 + h * .4, r.w * .6, '#7f7cd0', .26);
+  // aknad: väljas on sinine õhtu
+  const n = Math.max(3, Math.round(r.w / (m ? 84 : 205))), s = r.w / n, w = s * .46, ya = y0 + h * .17, yb = paneel - h * .035; for (let i = -Math.ceil(r.x / s); i < n + 1; i++) {
+    const x = r.x + s * (i + .5), kaar = k => { c.moveTo(x - w / 2 - k, yb + k); c.lineTo(x - w / 2 - k, ya + w / 2); c.arc(x, ya + w / 2, w / 2 + k, Math.PI, 0); c.lineTo(x + w / 2 + k, yb + k); c.closePath(); };
+    R(x - s / 2 - s * .055, lagi, s * .11, paneel - lagi, yleminek(x - s * .555, 0, x - s * .445, 0, 'rgba(255,255,255,.02)', 'rgba(220,215,255,.1)', 'rgba(10,10,40,.22)'));
+    taida('rgba(226,222,255,.12)', () => kaar(m ? 2.5 : 7)); taida(yleminek(0, ya, 0, yb, '#1b2a6a', '#2e4590', '#4860a6'), () => kaar(0)); c.save(); c.beginPath(); kaar(0); c.clip(); for (let q = 0; q < 7; q++) { c.globalAlpha = .5; ketas(x + (j() - .5) * w, ya + j() * (yb - ya) * .5, m ? .6 : 1.2, '#dfe7ff'); } c.globalAlpha = 1;
+    R(x - (m ? .6 : 1.5), ya, m ? 1.2 : 3, yb - ya, 'rgba(24,26,78,.75)'); for (const q of [.3, .53, .76]) R(x - w / 2, ya + (yb - ya) * q, w, m ? 1 : 2.5, 'rgba(24,26,78,.75)');
+    for (const e of [-1, 1]) taida(yleminek(x + e * w * .5, 0, x + e * w * .16, 0, '#3b2f74', 'rgba(74,58,134,.55)'), () => { c.moveTo(x + e * w * .52, ya - w); c.lineTo(x + e * w * .2, ya - w); c.quadraticCurveTo(x + e * w * .22, (ya + yb) / 2, x + e * w * .4, ya + (yb - ya) * .68); c.lineTo(x + e * w * .34, yb); c.lineTo(x + e * w * .52, yb); }); c.restore();
+  }
+  // laevalgus
+  R(0, 0, W, lagi, yleminek(0, 0, 0, lagi, '#0f1138', '#1b1d54')); R(0, lagi, W, m ? 1.5 : 4, 'rgba(226,222,255,.16)'); for (let i = -Math.ceil(r.x / s); i < n + 1; i++) { const x = r.x + s * (i + .5); c.save(); c.translate(x, lagi); c.scale(1, .5); hele(0, 0, s * .6, '#e8e2ff', .3); c.restore(); R(x - s * .16, lagi - (m ? 1.5 : 3), s * .32, m ? 1.5 : 3, 'rgba(245,240,255,.8)'); }
+  // puitpaneel, põrand ja kuulajad
+  R(0, paneel, W, porand - paneel, yleminek(0, paneel, 0, porand, '#2f2a62', '#231f50')); R(0, paneel, W, m ? 1 : 3, 'rgba(226,222,255,.2)'); for (let x = r.x % (s / 3) - s / 3; x < W; x += s / 3) { c.strokeStyle = 'rgba(226,222,255,.07)'; c.lineWidth = 1; c.strokeRect(x + s * .03, paneel + h * .02, s * .27, (porand - paneel) * .62); }
+  R(0, porand, W, H - porand, yleminek(0, porand, 0, all, '#2a2759', '#15163f')); for (let i = -2; i < n + 1; i++) taida('rgba(150,170,235,.05)', () => { const x = r.x + s * (i + .5), q = r.x + r.w / 2; c.moveTo(x - w * .4, porand); c.lineTo(x + w * .4, porand); c.lineTo(q + (x + w * .4 - q) * 1.2, all); c.lineTo(q + (x - w * .4 - q) * 1.2, all); });
+  for (const [dy, k, v, serv] of [[m ? 5 : 20, m ? .8 : .84, '#232459', 'rgba(190,190,255,.3)'], [m ? 11 : 52, 1, '#12143c', 'rgba(190,190,255,.34)']]) for (let x = -20 + (k < 1 ? 20 : 0); x < W + 40; x += (m ? 27 : 70) * k * (.94 + j() * .14)) {
+    const q = (m ? 6 : 16) * k * (.94 + j() * .12), y = all - (m ? 12 : 52) * k + dy - j() * q * .3, juus = j(), kuju = () => { c.roundRect(x - q * 1.75, y + q * 1.12, q * 3.5, q * 6, q * 1.15); c.moveTo(x + q, y); c.ellipse(x, y, q * .92, q * 1.06, 0, 0, 7); if (juus > .66) { c.moveTo(x + q * .46, y - q * 1.05); c.arc(x, y - q * 1.05, q * .46, 0, 7); } else if (juus > .33) c.roundRect(x - q * 1.02, y - q * .3, q * 2.04, q * 1.7, q * .5); };
+    c.save(); c.translate(0, m ? -.8 : -1.6); taida(serv, kuju); c.restore(); taida(v, kuju);
+  }
+}
 function joonista(t) {
-  const m = MOB(), r = vaba(); taevas(t, ['#0a0e2b', '#1a1c50', '#2f2a66']); if (!X.length) return;
-  const [a, b] = X, n = D.kuud.length, sk = m ? 25 : 54, pais = m ? 40 : 92, all = m ? 40 : 88, x0 = r.x + (m ? 6 : 30), lai = r.w - (m ? 12 : 60), bw = lai / n, cy = r.y + pais + (r.h - pais - all) / 2, pool = (r.h - pais - all) / 2 - (m ? 24 : 40), mx = Math.max(...X.flatMap(q => N.map(i => kuus(q, i)))) || 1, e = t / 1000, px = x0 + (K + .5) * bw;
-  const g = c.createLinearGradient(px - bw * 4, 0, px + bw * 4, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(px - bw * 4, cy - pool - 14, bw * 8, pool * 2 + 28);
-  let liigub = false; [a, b || a].forEach((q, j) => { const s = j ? 1 : -1; for (let i = 0; i < n; i++) {
-    const v = kuus(q, i), siht = (v ?? 0) / mx, k = lahene(nait, `${j}|${i}`, siht, .14), x = x0 + (i + .5) * bw, on = i === K; if (Math.abs(k - siht) > .003) liigub = true; if (v === null) { ketas(x, cy + s * (m ? 3 : 5), m ? 1 : 1.6, 'rgba(200,212,255,.3)'); continue; }
-    const h = Math.max(m ? 2 : 3, k * pool * (1 + (t ? .035 * Math.sin(e * 3 + i * .9 + j) : 0))), w = bw * .62, V = b || !j ? VARV[j] : VARV[0]; c.globalAlpha = on ? 1 : b || !j ? .78 : .4; const G = c.createLinearGradient(0, cy, 0, cy + s * h); G.addColorStop(0, segu(V, '#1a1c50', .55)); G.addColorStop(1, on ? '#ffffff' : V); c.fillStyle = G; c.beginPath(); c.roundRect(x - w / 2, s < 0 ? cy - h - (m ? 1 : 2) : cy + (m ? 1 : 2), w, h, w / 2); c.fill(); c.globalAlpha = 1;
+  const m = MOB(), r = vaba(); taustaks(istungisaal); if (!X.length) return;
+  const [a, b] = X, n = D.kuud.length, sk = m ? 25 : piir(54, 80, r.h * .066), pais = m ? 40 : sk + 58, all = m ? 40 : sk + 78, x0 = r.x + (m ? 6 : 30), lai = r.w - (m ? 12 : 60), bw = lai / n, cy = r.y + pais + (r.h - pais - all) / 2, pool = (r.h - pais - all) / 2 - (m ? 22 : 30), mx = Math.max(...X.flatMap(q => N.map(i => kuus(q, i)))) || 1, e = t / 1000, px = x0 + (K + .5) * bw;
+  // valgusvihk laest valitud kuule
+  const vx = lahene(nait, 'vihk', px, .18), vy = m ? r.y - 6 : 0; let liigub = Math.abs(vx - px) > .3; const vihk = (k, v) => taida(v, () => { c.moveTo(vx - bw * .5 * k, vy); c.lineTo(vx + bw * .5 * k, vy); c.lineTo(vx + bw * 2.2 * k, cy + pool + 20); c.lineTo(vx - bw * 2.2 * k, cy + pool + 20); }), G0 = yleminek(0, vy, 0, cy + pool + 20, 'rgba(240,238,255,.2)', 'rgba(240,238,255,.13)', 'rgba(240,238,255,0)'); vihk(1, G0); vihk(.55, G0);
+  [a, b || a].forEach((q, j) => { const s = j ? 1 : -1; for (let i = 0; i < n; i++) {
+    const v = kuus(q, i), siht = (v ?? 0) / mx, k = lahene(nait, `${j}|${i}`, siht, .14), x = x0 + (i + .5) * bw, on = i === K; if (Math.abs(k - siht) > .003) liigub = true; if (v === null) { ketas(x, cy + s * (m ? 3 : 5), m ? 1 : 1.8, 'rgba(210,220,255,.5)'); continue; }
+    const h = Math.max(m ? 2 : 3, k * pool * (1 + (t ? .035 * Math.sin(e * 3 + i * .9 + j) : 0))), w = bw * .72, V = b || !j ? VARV[j] : VARV[0], y = s < 0 ? cy - h - (m ? 1 : 2) : cy + (m ? 1 : 2), tuhm = b || !j ? 1 : .5; c.globalAlpha = .16 * tuhm; kast(x - bw * .62, y - bw * .26, bw * 1.24, h + bw * .52, bw * .6, V);
+    c.globalAlpha = tuhm; c.fillStyle = on ? yleminek(0, cy, 0, cy + s * h, V, '#ffffff') : yleminek(0, cy, 0, cy + s * h, segu(V, '#2a2b68', .5), V, segu(V, '#ffffff', .22)); c.beginPath(); c.roundRect(x - w / 2, y, w, h, w / 2); c.fill(); c.globalAlpha = 1;
   } }); if (liigub) L.uuesti();
-  c.fillStyle = 'rgba(223,230,245,.5)'; c.fillRect(x0, cy - .5, lai, 1); D.kuud.forEach((k, i) => { if (i && !k.endsWith('-01')) return; const x = x0 + i * bw; if (i) { c.fillStyle = 'rgba(223,230,245,.28)'; c.fillRect(x, cy - pool, 1, pool * 2); } const y = +k.slice(0, 4); if (i || !m) kiri(y, i ? x + (m ? 18 : 30) : x + 24, r.y + r.h - all + (m ? 2 : 6), m ? 12 : 16, '#aebbe8', 600); });
-  const nimed = (q, y, v) => { let k = sk; const nimi = q.s + selgitus(q.s); while (k > 14 && laius(nimi, k, 800) > r.w - (m ? 20 : 60)) k -= 2; silt(nimi, r.x + r.w / 2, y, { k, p: 800, v, s: '#0f1440', l: 6 }); }; nimed(a, r.y + (m ? 22 : 56), VARV[0]); if (b) nimed(b, r.y + r.h - (m ? 6 : 18), VARV[1]);
+  c.fillStyle = 'rgba(232,236,250,.6)'; c.fillRect(x0, cy - .5, lai, 1); D.kuud.forEach((k, i) => { if (i && !k.endsWith('-01')) return; const x = x0 + i * bw; if (i) { c.fillStyle = 'rgba(232,236,250,.34)'; c.fillRect(x, cy - pool, 1, pool * 2); } const y = +k.slice(0, 4); if (i || !m) silt(y, i ? x + (m ? 18 : 30) : x + 24, r.y + r.h - all + (m ? 2 : 4), { k: m ? 12 : sk * .32, p: 600, v: '#d3dcf8', s: '#1d1f55', l: 3 }); });
+  const nimed = (q, y, v) => { let k = sk; const nimi = q.s + selgitus(q.s); while (k > 14 && laius(nimi, k, 800) > r.w - (m ? 20 : 60)) k -= 2; silt(nimi, r.x + r.w / 2, y, { k, p: 800, v, s: '#14174a', l: m ? 6 : 9 }); }; nimed(a, r.y + (m ? 22 : sk + 16), VARV[0]); if (b) nimed(b, r.y + r.h - (m ? 6 : 62), VARV[1]);
   // Valitud kuu arvud laine otsas
   X.forEach((q, j) => { const v = kuus(q, K); if (v === null) return; const s = j ? 1 : -1, h = nait[`${j}|${K}`] * pool, w = laius(kord(v), m ? 15 : 24, 800) / 2; silt(kord(v), piir(r.x + w, r.x + r.w - w, px), cy + s * (h + (m ? 8 : 14)) + (j ? (m ? 11 : 18) : 0), { k: m ? 15 : 24, p: 800, s: '#0f1440' }); });
 }

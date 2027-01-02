@@ -40,7 +40,9 @@ const TAGATEE = (() => {
 const tavavajutus = e => !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 addEventListener('click', e => { const a = e.target.closest?.('a.teemale, a[data-keel]'); if (!a || !tavavajutus(e)) return; e.preventDefault(); if (a.matches('.teemale')) TAGATEE.sulge(a.href); else TAGATEE.asenda(a.href); });
 // Viipega või brauseri nupuga liikudes näitab ülemineku brauser ise: meie pehme vahetus tema järel paistaks nagu leht vahetuks kaks korda
-{ let vajutus = -1e4; addEventListener('click', () => { vajutus = performance.now(); }, true); addEventListener('keydown', () => { vajutus = performance.now(); }, true); addEventListener('pageswap', e => { if (e.viewTransition && performance.now() - vajutus > 1500) e.viewTransition.skipTransition(); }); }
+{ let vajutus = -1e4; addEventListener('click', () => { vajutus = performance.now(); }, true); addEventListener('keydown', () => { vajutus = performance.now(); }, true); addEventListener('pageswap', e => { if (e.viewTransition && performance.now() - vajutus > 1500) e.viewTransition.skipTransition(); });
+  // Kui ekraani suurus lehe vahetumise ajal muutub (telefon pöördub, aadressiriba kaob), jätab brauser ülemineku vahele. See ei ole viga
+  for (const n of ['pageswap', 'pagereveal']) addEventListener(n, e => { for (const p of [e.viewTransition?.ready, e.viewTransition?.finished]) p?.catch(() => {}); }); }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = (n, d = 0) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: d });
 const pct = x => Math.round(x * 100) + '%';

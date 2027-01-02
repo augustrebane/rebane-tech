@@ -13,8 +13,21 @@ const mangliugur = ({ min, max, samm = 1, v, nimi, loe }) => `<div class="mangli
 /** Jooksev punkt, täpp ja täht lõuendil. */
 const mummu = (x, y, r, v) => { c.fillStyle = v; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }, servaga = (x, y, w, h, r, v, l = 2) => { c.strokeStyle = v; c.lineWidth = l; c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke(); };
 const taht = (x, y, r, v) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .46 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = v; c.lineWidth = r * .22; c.stroke(); c.fill(); };
-/** Taust kahe värviga ja valguslaik joonise taga. */
-const mangutaust = (a, b, v) => { const g = c.createLinearGradient(0, 0, 0, H), r = vaba(); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, W, H); hele(r.x + r.w / 2, r.y + r.h * .35, Math.max(r.w, r.h) * .62, v, .2); return r; };
+/** Kõigi mängude ühine välimus laval: pealkirja värv, pealkiri, vastuse kaart ja künkad. Mängud küsivad need siit, et nad näeksid välja nagu üks pere. */
+const LAVAKIRI = '#fff3dc', KAESKIRI = '#3a1a10', KAARDISEIS = { '': ['rgba(16,22,58,.9)', 'rgba(223,230,245,.26)', '#fff'], hiir: ['rgba(30,39,92,.95)', '#fff', '#fff'], kaes: ['#ffcf8f', '#fff3dc', KAESKIRI], hea: ['rgba(18,62,52,.97)', OIGE, '#fff'], vale: ['rgba(74,34,26,.97)', PAKUTUD, '#fff'], tyhi: ['rgba(16,22,58,.5)', 'rgba(223,230,245,.16)', TUHM], jargmine: ['rgba(16,22,58,.7)', PAKUTUD, '#ffd2b0'] };
+/** Pealkiri vaba ala ülaservas; `kuni`: kui kõrge riba selle jaoks on. */
+const lavanimi = (tekst, r, kuni = MOB() ? 34 : 86, serv = 0) => { let k = MOB() ? 24 : 54; while (k > 14 && laius(tekst, k, 800) > r.w * .94) k--; silt(tekst, r.x + r.w / 2, r.y + kuni / 2 + k * .36, { k, p: 800, l: serv, s: 'rgba(12,18,56,.75)', v: LAVAKIRI }); };
+/** Vastuse kaart. `seis`: '' (ootab), hiir, kaes (valitud või näpu all), hea, vale, tyhi, jargmine. Tagastab teksti värvi. */
+const vastusekaart = (x, y, w, h, seis = '') => { const n = Math.min(h / 2, MOB() ? 14 : 20), [pind, serv, kiri] = KAARDISEIS[seis]; kast(x, y, w, h, n, pind); servaga(x + 1, y + 1, w - 2, h - 2, n - 1, serv, seis && seis !== 'tyhi' ? 2.5 : 1.5); return kiri; };
+/** Künkad vaba ala all servas, kahes reas. */
+const kynkad = (y, k, V) => { V.forEach((v, j) => { c.fillStyle = v; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, y - k * (1 - j * .5) - Math.sin(x / W * 5 * (.9 + j * .7) + j * 2) * k * .36 - Math.sin(x / W * 11 * (.9 + j * .7) + j * 2) * k * .12); c.lineTo(W, H); c.fill(); }); };
+/** Taust kahe värviga, tähed, künkad ja valguslaik joonise taga. `sees`: mäng käib toas, tähti ega künkaid ei ole. */
+const mangutaust = (a, b, v, sees = false) => { const r = vaba(); if (sees) { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, W, H); } else { taevas(performance.now(), [a, b]); kynkad(r.y + r.h, Math.min(r.h * .16, 90), [segu(a, b, .62), segu(a, b, .38)]); } hele(r.x + r.w / 2, r.y + r.h * .35, Math.max(r.w, r.h) * .62, v, .2); return r; };
+/** Kaardimängude maa: sama öine taust, maa paks serv ja päris reljeef. Valdade värv tuleb peale poolläbipaistvalt. */
+const mangumaa = (taust, serv) => { joonistaPind(); mangutaust(...taust); if (!MKUJU.length) return; const p = MOB() ? 6 : 13; vahele('mangumaa', serv, () => {
+  for (let y = p * 2.2; y > 0; y -= 1) { c.save(); c.translate(0, y); c.globalAlpha = y > p ? .05 : 1; kaardil(() => { c.fillStyle = y > p ? '#02040f' : serv; for (const q of MKUJU) c.fill(q.tee); }); c.restore(); }
+  kaardil(() => { const maa = new Path2D(); for (const q of MKUJU) maa.addPath(q.tee); c.clip(maa); c.fillStyle = '#46508c'; c.fill(maa); if (!PIND.pilt) return; const [l, u, i, o] = PIND.nurk, y0 = -laiuseks(o), y1 = -laiuseks(u); for (const v of ['source-over', 'lighter', 'lighter']) { c.globalCompositeOperation = v; c.drawImage(PIND.pilt, l, y0, i - l, y1 - y0); } });
+}); };
 /** Murrab teksti ridadeks ja leiab suurima kirja, millega see kasti mahub: [kiri, read]. */
 const ridadeks = (t, k, w, p = 800) => { const R = ['']; for (const s of t.split(' ')) { const q = R.at(-1) ? `${R.at(-1)} ${s}` : s; if (R.at(-1) && laius(q, k, p) > w) R.push(s); else R[R.length - 1] = q; } return R; };
 const mahutatud = (t, w, h, k, vahim = 13) => { for (;; k--) { const R = ridadeks(t, k, w); if (k <= vahim || R.length * k * 1.14 <= h && R.every(r => laius(r, k, 800) <= w)) return [k, R]; } };
