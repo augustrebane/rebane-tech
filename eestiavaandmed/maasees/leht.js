@@ -138,7 +138,7 @@ function naide() { siin = null; naideOn = true; let i = 0; for (let j = 1; j < P
 function kaardile(k, w, lend) {
   if (!m) return; nool?.remove(); nool = null; const x = w && (w.x ?? w[0]), y = w && (w.y ?? w[1]); if (k && !k.kaev) nool = mark(m, k.x, k.y, { ikoon: 'kodu', varv: '#f2701c', nimi: k.t, valitud: true });
   const d = k && w ? Math.hypot(k.x - x, k.y - y) : 0; allikas(m, 'valik', FC(w ? [punkt(x, y), ...(d > 15 ? [joon([[k.x, k.y], [x, y]])] : [])] : [])); if (!lend || !k) return; if (d < 60) return lenda(m, k.x, k.y, 14.5);
-  m.fitBounds([LEST.ll(Math.min(k.x, x), Math.min(k.y, y)), LEST.ll(Math.max(k.x, x), Math.max(k.y, y))], { padding: varu(lai.matches ? 110 : 46, true), maxZoom: 15, duration: rahulik.matches ? 0 : 700 });
+  m.fitBounds([LEST.ll(Math.min(k.x, x), Math.min(k.y, y)), LEST.ll(Math.max(k.x, x), Math.max(k.y, y))], { padding: varu(lai.matches ? 110 : 46), maxZoom: 15, duration: rahulik.matches ? 0 : 700 });
 }
 (async () => {
   $('info').innerHTML = '<p class="ootab">Laen kaeve …</p>'; let koht0 = null; const h = decodeURIComponent(location.hash.slice(1)).split('|'), siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); if (P.length) vali(k); else koht0 = k; });

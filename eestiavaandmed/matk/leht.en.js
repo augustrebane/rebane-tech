@@ -26,7 +26,7 @@ function loend(vaade = true) {
   hash(); if (!m) return; margi(); joonista(); if (!vaade) return; if (!siin) return m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(26), duration: rahulik.matches ? 0 : 700 }); if (!v) return lenda(m, siin.x, siin.y, 10);
   raam([[siin.x, siin.y], ...(v.p < 25000 ? loigud(v).flatMap(l => l[1]) : [v.l]), ...R.slice(1, 3).filter(r => r[0].d < Math.max(5000, v.d * 1.5)).map(r => r[0].l)], 44);
 }
-const raam = (P, v) => { const X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(v, true), maxZoom: 15, duration: rahulik.matches ? 0 : 700 }); };
+const raam = (P, v) => { const X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(v), maxZoom: 15, duration: rahulik.matches ? 0 : 700 }); };
 function margi() { nool?.remove(); nool = siin ? mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }) : null; }
 /** Raja leht: pikkus, kuivus, kõrgused ja mis tee peal on. */
 function naita(v, lend = true) {

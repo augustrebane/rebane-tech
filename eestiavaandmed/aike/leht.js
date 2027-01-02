@@ -114,7 +114,7 @@ function margid() {
   legend(m, D?.L.length ? [...[0, .25, .5, .75, 1].map(f => ['punkt', rgb(varv(f)), `Kell ${kell(tund(D.a + (D.b - D.a) * f)).replace(/^0.00$/, f ? '24.00' : '0.00')}`]), ['punkt vaike', '#8f9ad0', 'Välk pilvedes'], q && ['valk', '#7a56e0', 'Lähim välk'], siin && ['kodu', '#f2701c', 'Valitud koht']] : [siin && ['kodu', '#f2701c', 'Valitud koht']]);
 }
 function vaade(kiirelt) {
-  if (!m) return; const L = siin && D && lahim(siin), d = { duration: kiirelt || rahulik.matches ? 0 : 800, padding: varu(lai.matches ? 16 : 2, true) }; if (!siin) return void m.fitBounds([[21.7, 57.5], [28.25, 59.75]], d);
+  if (!m) return; const L = siin && D && lahim(siin), d = { duration: kiirelt || rahulik.matches ? 0 : 800, padding: varu(lai.matches ? 16 : 2) }; if (!siin) return void m.fitBounds([[21.7, 57.5], [28.25, 59.75]], d);
   const R = Math.max(20000, Math.min(60000, (L?.d || 0) * 1.25)); m.fitBounds([LEST.ll(siin.x - R, siin.y - R), LEST.ll(siin.x + R, siin.y + R)], { ...d, maxZoom: 11 });
 }
 /** Uus ajariba iga päeva jaoks: algab ja lõpeb siis, kui äike käis. Vana riba kuulajad kaovad koos temaga. */
