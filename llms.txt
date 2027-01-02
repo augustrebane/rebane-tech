@@ -258,7 +258,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kus varjasid end metsavennad?](https://rebane.tech/eestiavaandmed/metsavennad/): Üle 200 metsavendade punkri ja kümme lahingut Eesti kaardil. Kirjuta aadress ja vaata, kas sinu kandis oli punker.
 - [Kuhu viidi inimesed 1949. aasta märtsis?](https://rebane.tech/eestiavaandmed/martsirongid/): 1949. aasta märtsiküüditamine tunnist tundi liikuval kaardil: 19 rongi 16 jaamast, üle 20 000 inimese. Vaata, milline jaam oli sinu kodule lähim ja kuhu sealt viidi.
 - [Kuidas laulis Eesti end vabaks?](https://rebane.tech/eestiavaandmed/laulevrevolutsioon/): Laulev revolutsioon 1987–1991 liikuval pildil: Hirvepark, öölaulupeod, Eestimaa laul, Balti kett ja 20. august. Vaata, kuidas rahvahulk kasvas.
-- [Kui lähedalt käis Balti kett sinu kodust mööda?](https://rebane.tech/eestiavaandmed/baltikett/): Balti kett 23. augustil 1989 liikuval kaardil: 675 kilomeetrit inimesi Tallinnast läbi Riia Vilniuseni. Vaata, kui lähedalt kett sinu kodust möödus.
+- [Kui lähedalt käis Balti kett sinu kodust mööda?](https://rebane.tech/eestiavaandmed/baltikett/): Sõida mööda Balti ketti: 23. augustil 1989 seisid inimesed käsikäes Tallinnast läbi Riia Vilniuseni. Vaata, kui lähedalt kett sinu kodust möödus.
 - [Kus on Eestis lahinguid peetud?](https://rebane.tech/eestiavaandmed/lahingud/): Üle saja lahingu ja piiramise Eesti kaardil: Ümera ja Madisepäeva lahingust Sinimägedeni. Kes võitlesid, kes võitis ja mis juhtus.
 - [Millised sõja jäljed on sinu kandis alles?](https://rebane.tech/eestiavaandmed/sojajaljed/): Linnuste varemed, kaevikud, punkrid, patareid, raketibaasid ja pelgupaigad: üle tuhande sõja jälje Eesti kaardil.
 - [Milline on mere põhi?](https://rebane.tech/eestiavaandmed/merepohi/): Lase Läänemerest vesi välja ja vaata, milline on põhi: süvikud, madalikud ja teed saartele. Kui palju peaks meri langema, et saaks jala Saaremaale?
@@ -269,8 +269,9 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kuidas su linn kasvas?](https://rebane.tech/eestiavaandmed/linnakasv/): Vaata, kuidas 25 Eesti linna on maja haaval kasvanud aastast 1850 tänaseni. Vali linn, vajuta nuppu ja näed, millal sinu kant valmis ehitati.
 - [Kuhu mahub pool Eesti rahvast?](https://rebane.tech/eestiavaandmed/rahvamaed/): Eesti rahvaarv mägedena: iga ruutkilomeeter on nii kõrge, kui palju seal inimesi elab. Keera kaarti ja vaata, kui väikesele alale mahub pool rahvast.
 - [Kui palju inimesi elab vee ääres?](https://rebane.tech/eestiavaandmed/veeaares/): Kui palju Eesti inimesi elab mere, järve või jõe ääres? Lohista kaugust ja vaata kaardilt. Kirjuta aadress ja näed, milline veekogu on sulle lähim.
-- [Milline poekett on sulle lähim?](https://rebane.tech/eestiavaandmed/poekett/): Milline poekett on sinu kodule lähim ja kui paljud inimesed elavad poe lähedal? Kirjuta aadress ja näed iga keti lähimat poodi: Coop, Maxima, Rimi, Selver, Grossi ja Lidl.
+- [Milline poekett on sulle lähim?](https://rebane.tech/eestiavaandmed/poekett/): Kirjuta aadress ja näed iga keti lähimat poodi: Coop, Maxima, Rimi, Selver, Grossi ja Lidl. Vaata ka, kui paljud inimesed elavad poe lähedal.
 - [Kes elab meiega samal laiusel?](https://rebane.tech/eestiavaandmed/samallaiusel/): Pöörlev maakera näitab, kui palju inimesi ja millised linnad on meiega samal laiuskraadil. Liigu põhjast lõunasse ja vaata, kus elab maailma rahvas.
+- [Mis metsast seeni otsida?](https://rebane.tech/eestiavaandmed/seenekaart/): Kust leida kukeseeni, puravikke ja riisikaid? Kaart võrdleb seeneleide metsaregistriga ja näitab, kus kasvab seentele sobivat metsa. Kirjuta aadress.
 - [Kas tunned linna tänavate järgi ära?](https://rebane.tech/eestiavaandmed/tanavad/): Linna tänavad ilmuvad ükshaaval keskelt väljapoole. Mida varem ütled, mis linn see on, seda rohkem punkte saad. Mängus on kõik 47 Eesti linna.
 
 ## Muu

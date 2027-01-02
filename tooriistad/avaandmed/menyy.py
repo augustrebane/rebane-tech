@@ -276,11 +276,13 @@ LEHED = [
     ('veeaares', 'Elu vee ääres'),
     ('poekett', 'Lähim poekett'),
     ('samallaiusel', 'Samal laiusel'),
+    ('seenekaart', 'Seenekaart'),
     ('tanavad', 'Mis linn see on?'),
 ]
 # „Vaata ka": iga lehe juures kuus kõige lähedasemat lehte, ülejäänud leiab lingist „Kõik lehed"
 SEOTUD = {k: v.split() for k, v in {
     # Uued ideed 2027
+    'seenekaart': 'seened marjad mets kellemaa rohelus matk',
     'samallaiusel': 'otse eestisuurus kodanikud rahvamaed linnuteed kosmos',
     'linnuteed': 'linnud samallaiusel saared lennud loomad rohelus',
     'rohelus': 'mets kosmos pollud marjad linnuteed triibud',
@@ -367,10 +369,10 @@ SEOTUD = {k: v.split() for k, v in {
     'ookylm': 'triibud joulud tuul marjad tolm pollud',
     'tuul': 'triibud ookylm aike meri ohk vrakid',
     'jarved': 'vesi suplus meri saared mets merepohi',
-    'mets': 'loomad linnud rohelus jarved marjad seened',
+    'mets': 'loomad linnud rohelus marjad seened seenekaart',
     'pollud': 'talud omatoit ookylm kula triibud marjad',
-    'seened': 'marjad mets puugid matk loomad pollud',
-    'marjad': 'seened mets puugid mesilased kula matk',
+    'seened': 'seenekaart marjad mets puugid matk pollud',
+    'marjad': 'seened seenekaart mets puugid mesilased matk',
     'kala': 'jarved meri omatoit laevad piim suplus',
     'piim': 'kari talud omatoit muna hinnad kala',
     'omatoit': 'pollud piim hinnad muna kari seened',
@@ -438,7 +440,7 @@ SEOTUD = {k: v.split() for k, v in {
     'rahvaalgatus': 'riigikogu seadused valimised osalus loomad mets',
     'riigikogu': 'saadik fraktsioonid eelnoutee kohalolek seadused koned',
     'vallaraha': 'vordle kellemaa riigiraha maksud koolid rahvastik',
-    'kellemaa': 'majad kodu tulevik kaitseala mets vallaraha',
+    'kellemaa': 'majad kodu seenekaart kaitseala mets vallaraha',
     'kyber': 'pettus xtee internet ehaal eresidendid seadused',
     'eresidendid': 'ehaal xtee kodanikud internet ametid turistid',
     'internet': 'kyber xtee ehaal eresidendid elekter kodu',
