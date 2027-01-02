@@ -1,12 +1,12 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Ajas liikuv lugu lõuendil (martsirongid, baltikett, laulevrevolutsioon): suur nupp „Vaata algusest lõpuni“, liugur, tekst paneeli alguses, aadressiotsing ja tagasinupp. Vajab pind, alus, kaart, lava ja vallakaart
 /** `tekst(v)` annab [pealkiri, lause] liuguri väärtuse kohta; `koht(k)` saab valitud aadressi või nulli ja võib anda [pealkiri, lause], mis seisab paneeli alguses, kuni liugurit liigutatakse; `klops(x, y)` lõuendi vajutus. Annab { L, riba, v(), vali(k), ytle([pealkiri, lause]) }. `aadress`: false, kui lehel aadressi ei otsita. */
-function ajalava({ min = 0, max, samm = 1, v = min, nimi, tekst, silt, margid, mangi, muutus, joonista, klops, koht, aadress = true, suum }) {
+function ajalava({ min = 0, max, samm = 1, v = min, nimi, tekst, silt, margid, mangi, muutus, joonista, klops, koht, aadress = true, suum, tulbad }) {
   const PILT = ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch from start to end', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>Pause']; let nyyd = v, vastus = null, kirjuta = () => {}, L;
   $('alapealkiri').insertAdjacentHTML('afterend', `<div id="soidunupud" class="soidunupud"><button type="button" class="nupp" id="sodakaima">${PILT[0]}</button></div><div id="ajad" class="ajad vaba soiduriba"></div>`);
   document.querySelector('.sisu').insertAdjacentHTML('afterbegin', '<div id="sammud" class="jutt"></div>'); const nupp = $('sodakaima'), jutt = $('sammud');
   const kirja = () => { const [a, b] = vastus || tekst(nyyd), h = `<b>${a}</b><p>${b}</p>`; if (jutt._h === h) return; jutt._h = h; jutt.innerHTML = h; L?.nimi(`${$('pealkiri').textContent} ${a}`); };
-  const riba = ajariba({ min, max, samm, v, nimi, tekst: x => tekst(x)[0], silt, margid, mangi, puhkab: v === max ? max : min, muutus: x => { nyyd = x; vastus = null; kirja(); muutus?.(x); L?.uuesti(); } });
+  const riba = ajariba({ min, max, samm, v, nimi, tekst: x => tekst(x)[0], silt, margid, mangi, puhkab: v === max ? max : min, tulbad, muutus: x => { nyyd = x; vastus = null; kirja(); muutus?.(x); L?.uuesti(); } });
   new MutationObserver(() => { nupp.innerHTML = PILT[+riba.kaib()]; }).observe($('ajad').querySelector('.mangi'), { childList: true }); nupp.addEventListener('click', e => { e.stopPropagation(); if (riba.kaib()) riba.peata(); else riba.mangi(); });
   $('kaarditeade') || $('kaart').insertAdjacentHTML('afterend', '<p id="kaarditeade" class="kaarditeade" role="status" hidden></p>');
   const sea = k => { vastus = koht?.(k) || null; kirja(); L?.uuesti(); }, vali = k => { ajalukku(kohaAadress(k)); sea(k); }, tyhjaks = () => { kirjuta(''); ajalukku(location.pathname); sea(null); };
