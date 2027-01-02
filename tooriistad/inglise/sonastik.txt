@@ -9190,3 +9190,4 @@ Albumid sellest ajast => Albums from this time
 Teised stiilid => Other styles
 Vajuta stiilile ja vaata selle albumeid ja tegijaid. => Press a style to see its albums and artists.
 Kirjas on ka Eesti muusikute albumid, mis on tehtud välismaal. => Albums that Estonian musicians made abroad are included too.
+Kus laine katkeb, sealt on teada liiga vähe albumeid. => Where a wave breaks off, too few albums are known.
