@@ -38,7 +38,7 @@
   const C = L.L.C; C.style.cursor = 'grab'; C.addEventListener('pointerdown', e => { if (e.button) return; C.setPointerCapture(e.pointerId); veab = [e.clientX, e.clientY, e.timeStamp]; puututud = 1; hoog = 0; C.style.cursor = 'grabbing'; });
   C.addEventListener('pointermove', e => { if (!veab) return; const d = (e.clientX - veab[0]) / 220, dt = Math.max(8, e.timeStamp - veab[2]); nurk += d; hoog = piir(-.004, .004, d / dt); kalle = piir(.38, 1.35, kalle + (e.clientY - veab[1]) / 300); veab = [e.clientX, e.clientY, e.timeStamp]; L.L.uuesti(); }); for (const n of ['pointerup', 'pointercancel']) C.addEventListener(n, () => { veab = null; C.style.cursor = 'grab'; });
   function naita() {
-    info.innerHTML = `${siin ? `<section class="sinukant">${tagasiNool('All of Estonia')}</section>` : ''}<h2>How many square kilometres does it take?</h2>${seisuread([25, 50, 75, 90, 100].map(p => [OSA.get(p)[0], rahvast(p).replace('Estonia’s people', 'the people'), `${nf(OSA.get(p)[0])} km²`, p === osa]))}<h2>The most crowded square kilometre</h2><p class="selgus">Up to ${nf(SUURIM)} people live in one square kilometre.</p>`;
+    info.innerHTML = `${siin ? `<section class="sinukant">${tagasiNool('All of Estonia')}</section>` : ''}<h2>How many square kilometres does it take?</h2>${seisuread([25, 50, 75, 90, 100].map(p => [OSA.get(p)[0], (p === 100 ? 'Everyone' : rahvast(p).replace(' of Estonia’s people', '')), `${nf(OSA.get(p)[0])} km²`, p === osa]))}<h2>The most crowded square kilometre</h2><p class="selgus">Up to ${nf(SUURIM)} people live in one square kilometre.</p>`;
   }
   naita();
 })();

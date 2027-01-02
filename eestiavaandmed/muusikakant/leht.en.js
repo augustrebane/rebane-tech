@@ -10,7 +10,7 @@ const LEHT = {
   leid: (r, q) => { const L = r[5].L.filter(m => lame(m[0]).includes(q)); return L.length ? `Born here: ${L.slice(0, 3).map(m => m[0]).join(', ')}${L.length > 3 ? ' and others' : ''}` : `Birthplace, ${r[5].l}`; },
   koht: (r, d) => `<h2>Who was born here?</h2>${muusikuread(d.L)}`,
   juures: (k, L) => { const lahi = L.filter(l => l[1] < 20000), N = lahi.reduce((a, [i]) => a + K[i][5].L.length, 0), M = L.slice(0, 12).flatMap(([i]) => K[i][5].L.slice(0, 4).map(m => [...m, K[i][3]])).slice(0, 8); return `<h2>Musicians from your area</h2><p>${N ? `${muusikuid(N)} ${N === 1 ? 'was' : 'were'} born within 20 km.` : 'The data has no musicians born within 20 km.'} These are the nearest:</p>${muusikuread(M)}`; },
-  algus: K => `The map shows ${nf(K.reduce((a, r) => a + r[5].L.length, 0))} musicians, singers and composers in ${nf(K.length)} birthplaces. The number in the circle shows how many of them were born there.`,
+  algus: K => `The map shows ${nf(K.length)} places where ${nf(K.reduce((a, r) => a + r[5].L.length, 0))} musicians, singers and composers were born. The number in the circle shows how many come from there.`,
   algusLisa: K => `<h2>Where were the most musicians born?</h2>${tulbaread(K.map((r, i) => [r[5].L.length, r[3], nf(r[5].L.length), i]).slice(0, 10), 'i')}`,
 };
 /** Nimede loend. Kui muusik on bändides või laulude autor, viib nimi sellele lehele. */

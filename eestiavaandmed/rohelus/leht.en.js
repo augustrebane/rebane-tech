@@ -2,7 +2,7 @@
 // Millal läheb Eesti roheliseks: satelliidipiltide järgi keskmine aasta 2001–2026. Andmed: rohelus.webp ja aastad.json (tooriistad/avaandmed/kaugpildid.py)
 (async () => {
   const info = $('info'); info.innerHTML = '<p class="ootab">Loading …</p>'; let D, I, S; try { [D, S, I] = await Promise.all([hangi('aastad.json'), hangi('../yhis/eestimaa.json'), new Promise((v, x) => { const p = new Image(); p.onload = () => v(p); p.onerror = x; p.src = 'rohelus.webp'; })]); } catch (e) { return viga(info, e); }
-  const KUUD = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], KUUL = KUUD, kuup = (v, K = KUUD) => { const d = new Date(Date.UTC(2026, 0, v)); return `${d.getUTCDate()}. ${K[d.getUTCMonth()]}`; };
+  const KUUD = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], KUUL = KUUD, kuup = (v, K = KUUD) => { const d = new Date(Date.UTC(2026, 0, v)); return `${d.getUTCDate()} ${K[d.getUTCMonth()]}`; };
   const { w, h, v: V, paevad: P, kesk: Q } = D, n = P.length, PIIR = .55, L = document.createElement('canvas'), l = L.getContext('2d', { willReadFrequently: true }); L.width = w; L.height = h;
   const KAADER = Array.from({ length: n + 1 }, (_, k) => { l.clearRect(0, 0, w, h); l.drawImage(I, -(k % V) * w, -Math.floor(k / V) * h); const a = l.getImageData(0, 0, w, h).data, o = new Uint8Array(w * h); for (let i = 0; i < o.length; i++) o[i] = a[i * 4]; return o; }), MASK = KAADER.pop();
   /** Päev aastas → kaks lähimat pilti ja nende vahekord; aasta lõpp läheb sujuvalt algusesse üle. */
