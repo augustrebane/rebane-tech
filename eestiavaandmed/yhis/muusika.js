@@ -39,8 +39,23 @@ function nimeotsing({ otsi, ava, algus }) {
   const kirjuta = otsing($('otsi'), $('vasted'), otsi, k => mine(k.v ?? k.t), () => algus()); ajalugu.algus = () => { kirjuta(''); algus(); }; ajalugu.taasta = h => { if (!h) { kirjuta(''); algus(); } else sea(h); return true; };
   const h = kohaTunnus(location.hash); if (h) sea(h).then(t => { if (!t) algus(); }, () => { /* leht näitab veateadet ise */ }); else algus(); return mine;
 }
-/** Read ajateljel. Rida: { nimi, alla, v (nupu tunnus), ajad: [[algus, lõpp]], punktid: [aastad] }. */
+/** Kas rida kehtis aastal y: teadaolevad aastad, selle aasta plaat või aeg esimese ja viimase plaadi vahel. r.ajad: [[algus, lõpp]], r.punktid: [[aasta, plaat]]. */
+const kehtib = (r, y) => r.ajad.some(([a, z]) => y >= a && y <= z) || r.punktid.some(p => p[0] === y) || !r.ajad.length && r.punktid.some(p => p[0] < y) && r.punktid.some(p => p[0] > y);
+/** Ajaread: vasakul nimi, mida saab vajutada, paremal triibud ja plaatide täpid aastatel a–b. */
 function ajaread(L, a, b, voti) {
-  const X = y => `${piir(0, 100, (y - a) / Math.max(1, b - a) * 100).toFixed(2)}%`, W = (y, z) => `${Math.max(1.2, (Math.min(b, z) - Math.max(a, y)) / Math.max(1, b - a) * 100).toFixed(2)}%`;
-  return `<ul class="ajaread">${L.map(r => `<li><button type="button" data-${voti}="${kulge(r.v)}"><span><b>${esc(r.nimi)}</b>${r.alla ? `<small>${esc(r.alla)}</small>` : ''}</span><i aria-hidden="true">${r.ajad.map(([y, z]) => `<u style="left:${X(y)};width:${W(y, z)}"></u>`).join('')}${r.punktid.map(y => `<s style="left:${X(y)}"></s>`).join('')}</i></button></li>`).join('')}</ul><p class="ajatelje" aria-hidden="true"><span>${a}</span><span>${b}</span></p>`;
+  const X = y => piir(0, 1, (y - a) / Math.max(1, b - a)), pr = x => `${(x * 100).toFixed(2)}%`;
+  return `<ul class="ajaread">${L.map((r, n) => `<li style="--j:${Math.min(n, 14)}"><button type="button" data-${voti}="${kulge(r.v)}"><b>${esc(r.nimi)}</b>${r.alla ? `<small>${esc(r.alla)}</small>` : ''}</button><i aria-hidden="true">${r.ajad.map(([y, z]) => { const q = X(y), w = Math.max(.012, X(z) - q); return `<u style="left:${pr(q)};width:${pr(w)};--a:${q.toFixed(4)};--w:${w.toFixed(4)}"></u>`; }).join('')}${r.punktid.map(([y, t]) => `<s style="left:${pr(X(y))}" data-y="${y}" title="${kulge(`${y}: ${t}`)}"></s>`).join('')}</i></li>`).join('')}</ul><p class="ajatelje" aria-hidden="true"><span>${a}</span><span>${b}</span></p>`;
+}
+/** Ajaridade kohal olev ajariba: nupp, tulbad (mitu rida sel aastal kehtis) ja jutt. Triipe saab ka ise sõrmega lohistada. tekst(y, read) → [pealkiri, lause] */
+const aastariba = vihje => `<div id="ajad" class="ajad vaba"></div><p class="aastajutt" id="aastajutt"><span>${vihje}</span></p>`;
+function aastakaupa({ L, a, b, nimi, tekst, muutus }) {
+  const U = document.querySelector('.ajaread'), R = [...U.children], jutt = $('aastajutt'), N = Array.from({ length: b - a + 1 }, (_, i) => L.filter(r => kehtib(r, a + i)).length), suurim = Math.max(1, ...N), M = [a]; for (let y = Math.ceil((a + 3) / 10) * 10; y < b - 2; y += 10) M.push(y); M.push(b);
+  const sea = y => {
+    const K = L.filter((r, i) => { const on = kehtib(r, y); R[i].classList.toggle('on', on); return on; }); U.classList.add('kaib'); U.style.setProperty('--nyyd', (y - a) / Math.max(1, b - a)); for (const s of U.querySelectorAll('s')) s.className = +s.dataset.y === y ? 'nyyd' : +s.dataset.y > y ? 'ees' : '';
+    const [pea, all] = tekst(y, K); jutt.innerHTML = `<b>${y}</b><span><strong>${esc(pea)}</strong>${esc(all)}</span>`; muutus(y, K);
+  };
+  const riba = ajariba({ min: a, max: b, v: b, nimi, tekst: y => `${y}, ${tekst(y, L.filter(r => kehtib(r, y))).join('. ')}`, silt: String, margid: M.map(y => [y, y]), mangi: 1.6, tulbad: b - a > 2 ? () => N.map(n => n / suurim) : undefined, muutus: sea }); let alla = null;
+  const aasta = (e, tapiks) => { const i = alla.i.getBoundingClientRect(), T = tapiks ? [...alla.i.querySelectorAll('s')].map(s => { const r = s.getBoundingClientRect(); return [Math.abs(r.left + r.width / 2 - e.clientX), +s.dataset.y]; }).sort((p, q) => p[0] - q[0])[0] : null; riba.sea(T && T[0] < 12 ? T[1] : Math.round(a + piir(0, 1, (e.clientX - i.left) / i.width) * (b - a))); };
+  U.addEventListener('pointerdown', e => { const i = e.target.closest('i'); if (!i || e.button) return; alla = { i, x: e.clientX }; U.setPointerCapture(e.pointerId); if (e.pointerType === 'mouse') aasta(e, true); });
+  U.addEventListener('pointermove', e => { if (alla && (alla.liigub ||= Math.abs(e.clientX - alla.x) > 4)) aasta(e); }); U.addEventListener('pointerup', e => { if (alla && !alla.liigub && e.pointerType !== 'mouse') aasta(e, true); alla = null; }); U.addEventListener('pointercancel', () => { alla = null; });
 }

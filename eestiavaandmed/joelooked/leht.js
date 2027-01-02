@@ -1,4 +1,4 @@
-// Jõgede vanad lookded: kui palju kõrgemal jõe veepinnast on maa. Liugur tõstab vett ja vanad jõekäärud täituvad. Andmed: kohad.json ja pildid (tooriistad/avaandmed/joelooked.py)
+// Jõgede vanad lookded: kui palju kõrgemal jõe veepinnast on maa. Liugur tõstab vett ja vanad jõelooked täituvad. Andmed: kohad.json ja pildid (tooriistad/avaandmed/joelooked.py)
 (async () => {
   const info = $('info'); info.innerHTML = '<p class="ootab">Laen andmeid …</p>'; PIND.tervik = document.documentElement.lang === 'en' ? 'The whole area' : 'Kogu lõik'; let K; try { K = await hangi('kohad.json'); } catch (e) { return viga(info, e); }
   const LOUEND = document.createElement('canvas'), q = LOUEND.getContext('2d', { willReadFrequently: true }), B = new Map(); let on = K[0], pilt = null, vesi = 0, naidis = 0, eelmine = 0, tehtud = '', algus = 0, A;

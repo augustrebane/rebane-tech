@@ -94,7 +94,7 @@
         // väga lähedal olev kodu läheb pildil natuke eemale, muidu jääks see inimeste taha
         const [lx, ly] = lahim.l, L = Math.hypot(hx - lx, hy - ly), a = suund(lahim.km) + Math.PI / 2, [ex, ey] = L > .2 ? [(hx - lx) / L, (hy - ly) / L] : [Math.cos(a), Math.sin(a)], N = Math.max(L, 6.5); siin = { t: k.t, l: lahim.l, n: [lx + ex * N, ly + ey * N] }; }
       naita(); document.querySelector('.sisu').scrollTop = 0; if (!lahim) return null; const a = Math.round(lahim.km), b = Math.round(LOPP - lahim.km);
-      return [lahim.d < 1500 ? 'Kett läks siitsamast mööda' : `Kett läks mööda ${vm(lahim.d)} kauguselt`, a < 4 ? `Kõige lähemal oli keti algus Tallinnas. Sealt seisis inimesi käsikäes ${nf(675)} km kaugusele, Vilniuseni välja.` : `Lähim koht ketis oli ${kk(ligi(lahim.km)[0])}. Sealt jätkus ketti ${nf(a)} km Tallinnani ja ${nf(b)} km Vilniuseni.`];
+      return [lahim.d < 1500 ? 'Kett läks siitsamast mööda' : `Kett möödus ${vm(lahim.d)} kauguselt`, a < 4 ? `Kõige lähemal oli keti algus Tallinnas. Sealt läks kett ${nf(675)} km kaugusele Vilniusesse.` : `Lähim koht ketis oli ${kk(ligi(lahim.km)[0])}. Sealt oli ketti mööda ${nf(a)} km Tallinnani ja ${nf(b)} km Vilniuseni.`];
     } });
   function naita() {
     const kaart = (i, n, km, r) => `<li><i style="background:linear-gradient(${LIPP[i].map((v, j) => `${v} ${j * 33.4}% ${(j + 1) * 33.4}%`)})"></i><b>${n}</b><span>${km}</span><small>${r}</small></li>`;

@@ -9,7 +9,7 @@
   // Ajad, mil plaate on piisavalt: [algus, lõpp] aastate järjekorranumbritena. Vahepeal laine katkeb
   const LOIGUD = []; KOKKU.forEach((_, i) => { if (OSA[JRK[0]][i] === null) return; const l = LOIGUD.at(-1); if (l && l[1] === i - 1) l[1] = i; else LOIGUD.push([i, i]); });
   const aeg = y => `${Math.max(A0, y - 2)}–${Math.min(A1, y + 2)}`, TOP = y => JRK.map(s => [OSA[s][y - A0], s]).filter(q => q[0] !== null && q[0] >= .5).sort((a, b) => b[0] - a[0]), vaike = s => NIMI[s][0].toLowerCase() + NIMI[s].slice(1);
-  const tekst = y => { const T = TOP(y); return [`${y}. aasta paiku`, T.length ? `Sajast plaadist ${Math.round(T[0][0])} oli ${vaike(T[0][1])}${T[1] ? ` ning ${Math.round(T[1][0])} ${vaike(T[1][1])}` : ''}.` : 'Sellest ajast on plaate liiga vähe, et midagi öelda.']; };
+  const tekst = y => { const T = TOP(y); return [`${y}. aasta paiku`, T.length ? `Sajast albumist ${Math.round(T[0][0])} oli ${vaike(T[0][1])}${T[1] ? ` ning ${Math.round(T[1][0])} ${vaike(T[1][1])}` : ''}.` : 'Sellest ajast on andmeid liiga vähe, et midagi öelda.']; };
   function joonista(t) {
     const m = MOB(), r = vaba(); saal(t, undefined, false); const k = piir(8.5, m ? 12.5 : 17, (r.h - 40) / 12.7 * 1.05), lw = Math.max(...JRK.map(s => laius(NIMI[s], k, 700))) + (m ? 8 : 20), x0 = r.x + lw, w = r.w - lw - (m ? 4 : 20), yl = r.y + (m ? 20 : 40), h = r.y + r.h - yl - (m ? 20 : 40), samm = h / (JRK.length + 1.7), X = y => x0 + (y - A0) / (A1 - A0) * w, mx = Math.max(...sile.flat()), korg = samm * 2.6; READ = [];
     let eel = -99; for (let y = 1920; y <= 2020; y += 20) { c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(y), yl - 6); c.lineTo(X(y), yl + h); c.stroke(); const aw = laius(`${y}`, m ? 11.5 : 15, 600) / 2; if (X(y) - aw < eel + 7) continue; eel = X(y) + aw; silt(`${y}`, X(y), yl + h + (m ? 15 : 24), { k: m ? 11.5 : 15, p: 600, v: '#dccdea', s: '#1b0f33', l: 3 }); }
@@ -27,7 +27,7 @@
   }
   const klops = (x, y) => { const q = READ.find(z => y > z[0] && y < z[0] + z[1]); if (q) vali(q[2]); }, vali = s => { on = on === s ? null : s; paneel(); AV.L.uuesti(); };
   function paneel() {
-    const T = TOP(y0); sisuks(T.length ? `<h2>Plaadid stiili järgi ${aeg(y0)}</h2>${tulbaread(T.map(([v, s]) => [v, NIMI[s], `${nf(v, v < 9.5 ? 1 : 0)}%`, s]), 's', on)}<p class="mut">${nf(KOKKU[y0 - A0])} plaati, mille stiil on teada.</p>${on ? `<p>${NIMI[on]} oli plaatidel kõige populaarsem ${A0 + TIPP[on]}. aasta paiku: siis oli seda stiili ${nf(OSA[on][TIPP[on]])}% plaatidest.</p>` : '<p class="mut">Vajuta stiilile, et näha ainult selle lainet.</p>'}` : '');
+    const T = TOP(y0); sisuks(T.length ? `<h2>Albumite stiilid ${aeg(y0)}</h2>${tulbaread(T.map(([v, s]) => [v, NIMI[s], `${nf(v, v < 9.5 ? 1 : 0)}%`, s]), 's', on)}<p class="mut">Arvesse läks ${nf(KOKKU[y0 - A0])} albumit, mille stiil on teada.</p>${on ? `<p>${NIMI[on]} oli kõige populaarsem ${A0 + TIPP[on]}. aasta paiku: siis oli seda stiili ${nf(OSA[on][TIPP[on]])}% albumitest.</p>` : '<p class="mut">Vajuta stiilile, et näha ainult selle lainet.</p>'}` : '');
   }
   AV = ajalava({ min: A0, max: A1, v: A1, nimi: 'Aasta', tekst, silt: y => `${y}`, margid: [A0, 1930, 1960, 1990, A1].map(y => [y, `${y}`]), mangi: 7, muutus: y => { y0 = y; paneel(); }, joonista, klops, aadress: false }); paneel();
   info.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) vali(b.dataset.s); }); ajalugu.lisa.s = [() => on, k => { if (k && NIMI[k]) { on = k; paneel(); AV.L.uuesti(); } }];

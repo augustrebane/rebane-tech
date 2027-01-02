@@ -12,7 +12,7 @@
   const maali = v => { if (v === maalitud) return; maalitud = v; const [a, b, f] = vahel(v), A = KAADER[a], C = KAADER[b]; for (let i = 0; i < B.length; i++) B[i] = VARV[A[i] + (C[i] - A[i]) * f | 0]; l.putImageData(PILT, 0, 0); };
   /** Millal keskmine rohelus kevadel üle piiri tõuseb ja sügisel alla langeb. */
   const ajad = K => { let k = null, s = null; for (let v = 60; v < 200; v++) if (kohal(v, K) >= PIIR) { k = v; break; } for (let v = 361; v > 200; v--) if (kohal(v, K) >= PIIR) { s = v; break; } return [k, s]; }, EESTI = ajad(Q);
-  const tekst = v => { const p = osa(v), kas = v < 200; return [kuup(v), p < 8 ? 'Maa on pruun või lume all.' : p > 95 ? 'Maa on kõige rohelisem.' : kas ? `Kevad on jõudnud ${p} protsendini suvisest rohelusest.` : `Suvisest rohelusest on alles ${p} protsenti.`]; };
+  const tekst = v => { const p = osa(v), kas = v < 200; return [kuup(v), p < 8 ? 'Maa on pruun või lume all.' : p > 95 ? 'Maa on kõige rohelisem.' : kas ? `Loodus läheb roheliseks. Rohelust on ${p}% suvisest.` : `Loodus närbub. Rohelust on alles ${p}% suvisest.`]; };
   function joonista() {
     const m = MOB(); joonistaPind(); maali(paev); const [a, u, i, o] = PIND.nurk, [x, y] = punktiks(a, o), [p, q] = punktiks(i, u); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.save(); c.translate(PIND.x, PIND.y); c.scale(PIND.s, PIND.s); c.clip(EESTIMAA, 'evenodd'); c.setTransform(c.canvas.width / W, 0, 0, c.canvas.width / W, 0, 0); c.drawImage(L, x, y, p - x, q - y); c.restore(); KATE = [];
     if (siin) { const [x, y] = lestis(siin.x, siin.y); c.fillStyle = '#ff9a5c'; c.beginPath(); c.arc(x, y, m ? 6 : 8, 0, 7); c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#fff'; c.stroke(); KATE.push([x - 9, y - 9, x + 9, y + 9]); }
