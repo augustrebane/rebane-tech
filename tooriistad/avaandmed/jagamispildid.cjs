@@ -29,6 +29,21 @@ const L = {
   nimed: ['Kus nad elavad ja kui vanad nad on', 'Where they live and how old they are'],
   raudteed: ['Sõida rongiga vanal kaardil', 'Ride a train on a 1930s map'],
   vabadussoda: ['Vabadussõja paigad 1918–1920', 'War of Independence sites 1918–1920'],
+  sojadkodus: ['800 aastat ühes loos', '800 years in one story'],
+  kelleall: ['Üle 800 aasta ühel kaardil', 'Over 800 years on one map'],
+  vabadusvoitlus: ['Ümerast Muhu linnuseni 1208–1227', 'From Ümera to Muhu, 1208–1227'],
+  jyrioo: ['Harjumaast Saaremaani 1343–1345', 'From Harjumaa to Saaremaa, 1343–1345'],
+  liivisoda: ['Moskva, Rootsi, Poola ja Taani', 'Moscow, Sweden, Poland and Denmark'],
+  pohjasoda: ['Põhjasõda ja suur katk 1700–1721', 'The great war and the plague, 1700–1721'],
+  rinne1918: ['Päevast päeva liikuval kaardil', 'Day by day on a moving map'],
+  rinne1941: ['Lõunapiirilt Hiiumaale nelja kuuga', 'From the southern border to Hiiumaa'],
+  rinne1944: ['Narvast Sõrveni liikuval kaardil', 'From Narva to Sõrve on a moving map'],
+  metsavennad: ['Punkrid ja lahingud Eesti metsades', 'Bunkers and battles in Estonia’s forests'],
+  martsirongid: ['19 rongi tunnist tundi', '19 trains hour by hour'],
+  laulevrevolutsioon: ['Hirvepargist 20. augustini', 'From Hirvepark to 20 August'],
+  baltikett: ['675 kilomeetrit käsikäes', '675 kilometres hand in hand'],
+  lahingud: ['Üle saja lahingu ja piiramise', 'Over a hundred battles and sieges'],
+  sojajaljed: ['Linnused, kaevikud, punkrid ja patareid', 'Castles, trenches, bunkers and batteries'],
   vrakid: ['Allveelaevad, sõjalaevad ja purjekad', 'Submarines, warships and sailing ships'],
   tuletornid: ['Millal see valmis ja kui kõrge see on', 'When it was built and how tall it is'],
   varinad: ['Maavärinad ja meteoriidikraatrid', 'Earthquakes and meteorite craters'],
@@ -265,6 +280,9 @@ const V = {
   paevavald: { lava: 1, seeme: 5, tee: "pakutud = ['Hiiumaa vald', 'Rapla vald', 'Mulgi vald'].map(n => VALD.findIndex(v => v.n === n)); peidus = VALD.findIndex(v => v.n === 'Kastre vald'); naita()" }, kaardile: { lava: 1, seeme: 5, tee: "document.querySelector('[data-mang=alusta]').click(); { const r = vaba(); document.getElementById('lava').dispatchEvent(new MouseEvent('click', { clientX: r.x + r.w * .62, clientY: r.y + r.h * .55, bubbles: true })); }" },
   tosi: { lava: 1, seeme: 5, tee: "document.querySelector('[data-mang=alusta]').click()" }, joonistaise: { lava: 1, seeme: 5, tee: "document.querySelector('[data-mang=alusta]').click(); for (let i = 18; i < 47; i++) J[i] = 25100 - 6900 * Math.sin((i - 17) / 19) - 700 * Math.sin(i / 2); dispatchEvent(new Event('resize'))" }, sada: { lava: 1, seeme: 1, tee: "document.querySelector('[data-mang=alusta]').click()" }, mismaksis: { lava: 1, seeme: 5, tee: "document.querySelector('[data-mang=alusta]').click()" }, miskuus: { lava: 1, seeme: 5, tee: "document.querySelector('[data-mang=alusta]').click()" }, misaasta: { lava: 1, seeme: 5, tee: "document.querySelector('[data-mang=alusta]').click(); for (let i = 0; i < 3; i++) document.querySelector('[data-vihje]').click()" }, piltohust: { lava: 1, seeme: 5, tee: "document.querySelector('[data-mang=alusta]').click()" }, jarjekord: { lava: 1, seeme: 10, tee: "document.querySelector('[data-mang=alusta]').click()" },
   vaatetornid: { lava: 1 }, metsavesi: { lava: 1 }, rajaaares: { lava: 1 }, laudtee: { lava: 1 }, magirada: { lava: 1 }, telgitahed: { lava: 1 }, yksilone: { lava: 1 }, rahvuspargid: { lava: 1 }, kuhutana: { lava: 1, seeme: 5 }, mitutelki: { lava: 1 },
+  kelleall: { lava: 1, tee: "document.querySelector('[data-s=\"4\"]').click()" }, vabadusvoitlus: { lava: 1, tee: "document.querySelector('[data-s=\"8\"]').click()" }, jyrioo: { lava: 1, tee: "document.querySelector('[data-s=\"5\"]').click()" }, liivisoda: { lava: 1, tee: "document.querySelector('[data-s=\"7\"]').click()" }, pohjasoda: { lava: 1, tee: "document.querySelector('[data-s=\"1\"]').click()" }, rinne1918: { lava: 1, tee: "document.querySelector('[data-s=\"4\"]').click()" }, rinne1941: { lava: 1, tee: "document.querySelector('[data-s=\"3\"]').click()" }, rinne1944: { lava: 1, tee: "document.querySelector('[data-s=\"7\"]').click()" },
+  martsirongid: { lava: 1, tee: "[...document.querySelectorAll('[data-t]')][9].click()" }, laulevrevolutsioon: { lava: 1, tee: "document.querySelector('[data-i=\"5\"]').click()" }, baltikett: { lava: 430 }, sojadkodus: { lava: 1, koht: 1, tee: "[...document.querySelectorAll('[data-e]')].find(b => b.textContent.includes('1704')).click()" },
+  lahingud: { c: [25.3, 58.85], z: 6.9 }, metsavennad: { c: [25.3, 58.85], z: 6.9 }, sojajaljed: { c: [25.3, 58.85], z: 6.9 },
   valimiskalender: { lava: 1 }, haaletuskoht: { lava: 1 }, kandidaadid: { lava: 1 }, kohajagamine: { lava: 1 }, kohahind: { lava: 1 }, haaletusaeg: { lava: 1 }, valismaal: { lava: 1 }, vordle: { lava: 1 }, erakonnad: { lava: 1 }, erakonnaraha: { lava: 1 }, valimisosalus: { lava: 1 }, valimisohtu: { lava: 1 }, valimisekraan: { lava: 1 }, minuvalimised: { lava: 1 },
 };
 // Kaardita lehed: joonise laius pikslites, vasak serv ja ülemine serv. Joonis katab alati kogu parempoolse osa
@@ -288,7 +306,7 @@ async function pildista(b, u, k, kast = '') { // kast: '' jagamispilt, 'lai' võ
   if (lava) { // peidetud paneel jätab joonisele sama vaba osa, mis pildil: jagamispildil parem pool, kastis kogu pind
     // verevaru muutub iga tund: pildil on kõik tilgad ühepalju täis
     await p.route(/andmed\/veri\.json/, async r => { const v = await r.fetch(), d = await v.json(); d.read = d.read.map(q => [q[0], 4, 0]); r.fulfill({ response: v, json: d }); });
-    for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart), .hea dd, .tervik { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
+    for (const l of kitsas ? [''] : ['', 'en']) { await p.goto(u + 'eestiavaandmed/' + k + '/' + (l && l + '.html')); await p.addStyleTag({ content: `body > :not(#kaart), .hea dd, .tervik, .sammud .on { visibility: hidden !important } #leht { position: fixed !important; inset: ${kitsas ? KITSAS.lava - 4 + 'px 0 auto 0' : '0 auto 0 0'} !important; width: ${kitsas ? '100%' : (lava > 1 ? lava : 590) + 'px'} !important; margin: 0 !important; translate: none !important; transform: none !important } .otsi { position: fixed !important; top: -60px !important }` });
     if (kitsas || ['valimisekraan', 'minuvalimised', 'seadusesona', 'riigikogu', 'kandidaadid', 'kuhutana'].includes(k)) await p.evaluate(kast => window.pildiks?.(kast), kitsas); if (tee) { await p.waitForTimeout(900); await p.evaluate(tee); } await p.waitForTimeout(1500); await klops(k + (l && '-en')); } return x.close();
   }
   await p.route(/yhis\/kaart\.js/, async r => { const v = await r.fetch(); r.fulfill({ response: v, body: (await v.text()).replace('new maplibregl.Map(', 'window.KK = new maplibregl.Map(') }); });
@@ -339,7 +357,7 @@ async function mahuta() {
     await b.close(); s.close(); return console.log('Kastide pildid valmis');
   }
   await koik([...T], 3, async k => {
-    const v = css.match(new RegExp(`\\.${k} \\{ --v: (#\\w+)`))[1], hele = k === 'koolitee', kaart = V[k], p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto(u + 'privaatsus/');
+    const v = css.match(new RegExp(`\\.${k}(?:, \\.\\w+)*\\s*\\{\\s*--v: (#\\w+)`))[1], hele = k === 'koolitee', kaart = V[k], p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto(u + 'privaatsus/');
     for (const [n, [fail, H]] of KEELED.entries()) {
       if (!H[k]) throw Error(`Pealkirja ei ole: ${k} ${fail}`); const [w, x, y] = J[k] || [];
       await p.setContent(`<!doctype html><meta charset="utf-8"><style>@font-face{font-family:B;src:url(${u}font/bricolage.woff2);font-weight:200 800}*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:B;color:${hele ? '#1d1604' : '#f6f7ff'};background:${v}}.i{position:absolute;left:0;top:0;width:1200px;height:630px}

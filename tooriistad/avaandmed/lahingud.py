@@ -2,6 +2,7 @@
 """Lahingute kaart: lahingud.txt → eestiavaandmed/lahingud/kohad.json (yhis/kohad.js kuju, tekstid [eesti, inglise]).
 Kasutus: python3 -B tooriistad/avaandmed/lahingud.py"""
 import json
+import math
 import pathlib
 import re
 
@@ -42,9 +43,24 @@ def loe(fail):
     return sorted(K, key=lambda k: k[6])
 
 
+def laiali(K, samas=300, raadius=230):
+    """Samas linnas peetud lahingud ringi, et iga märk oleks linna vaates eraldi näha ja vajutatav. Linnuse täpset kohta kaart niikuinii ei väida."""
+    tehtud = set()
+    for k in K:
+        r = [q for q in K if id(q) not in tehtud and abs(q[0] - k[0]) < samas and abs(q[1] - k[1]) < samas]
+        if id(k) in tehtud or len(r) < 2:
+            continue
+        x, y = k[0], k[1]
+        for i, q in enumerate(r):
+            n = 2 * math.pi * i / len(r)
+            q[0], q[1] = round(x + raadius * math.sin(n)), round(y + raadius * math.cos(n))
+            tehtud.add(id(q))
+
+
 if __name__ == '__main__':
     K = loe('lahingud.txt')
     K = [k[:6] for k in K]
+    laiali(K)
     VALJA.parent.mkdir(exist_ok=True)
     VALJA.write_text('{"seis":"2027-01-01","k":[\n' + ',\n'.join(json.dumps(k, ensure_ascii=False, separators=(',', ':')) for k in K) + '\n]}\n')
     print(len(K), 'lahingut', VALJA.stat().st_size // 1024, 'KB', [sum(k[2] == g for k in K) for g in range(7)])

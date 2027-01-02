@@ -608,8 +608,13 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["['Vabadus!', 'Brīvība!', 'Laisvė!']", "['Vabadus!', 'Brīvība!', 'Laisvė!']"],
     ["koikON = '23. august 1989, kell 19.00'", "koikON = '23 August 1989, 7 pm'"],
     ["v === MAX ? 'Vilnius'", "v === MAX ? 'Vilnius'"], ["[MAX, 'Vilnius']", "[MAX, 'Vilnius']"],
+    ["`Märgusõna on käinud ${nf(v)} kilomeetrit`", "`The word has travelled ${nf(v)} kilometres`"],
+    ["Kett on koos: inimesed hoiavad kätest kinni Tallinnast Vilniuseni. Pikkus on umbes ${nf(676)} kilomeetrit.", "The chain is complete: people hold hands from Tallinn to Vilnius. Its length is about ${nf(676)} kilometres."],
     ["`Kett läks siit ${vm(lahim.d)} kaugusel`", "`The chain passed ${vm(lahim.d)} from here`"],
     ["km Tallinnast</i>", "km from Tallinn</i>"],
+  ],
+  [AVA + 'lahingud/leht.js']: [
+    ["lahingut, piiramist ja muud sündmust. Vanim on aastast ${Math.min(...A)} ja uusim aastast ${Math.max(...A)}. Vali sõda või vajuta märgile.", "battles, sieges and other events. The oldest is from ${Math.min(...A)} and the newest from ${Math.max(...A)}. Choose a war or tap a mark."],
   ],
   [AVA + 'sojadkodus/leht.js']: [
     ["`${k.n} kihelkond`", "`${k.n} parish`"],

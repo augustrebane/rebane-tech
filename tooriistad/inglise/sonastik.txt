@@ -8369,7 +8369,6 @@ Linnad ja lõikude pikkused on teada. Teekonna linnade vahel panime kokku tänap
 Allikad: eestikeelne Vikipeedia (jaanuar 2027); teed: OpenStreetMap ja OSRM; riikide piirid: Natural Earth; aadressiotsing: Maa- ja Ruumiamet. => Sources: Estonian Wikipedia (January 2027); roads: OpenStreetMap and OSRM; country borders: Natural Earth; address search: Land and Spatial Development Board.
 Kui kaugele on märgusõna jõudnud => How far the word has travelled
 Eesti-Läti piir => Estonian–Latvian border
-Kett on koos: inimesed hoiavad kätest kinni Tallinnast Vilniuseni. Pikkus on umbes => The chain is complete: people hold hands from Tallinn to Vilnius. Its length is about
 Märgusõna on käinud => The word has travelled
 Tallinna poole minev sõna on siin: => Heading for Tallinn, the word has reached
 . Vilniuse poole minev sõna on siin: => . Heading for Vilnius, it has reached
@@ -8416,7 +8415,6 @@ Vabadussõda 1918–1920 => War of Independence 1918–1920
 Teine maailmasõda => Second World War
 Muud sündmused => Other events
 Muu sündmus => Other event
-lahingut, piiramist ja muud sündmust. Vanim on aastast 1030 ja uusim aastast 1992. Vali sõda või vajuta märgile. => battles, sieges and other events. The oldest is from 1030 and the newest from 1992. Choose a war or tap a mark.
 Laulev revolutsioon 1987–1991 liikuval pildil: Hirvepark, öölaulupeod, Eestimaa laul, Balti kett ja 20. august 1991. Vaata, kuidas väikesest rahvahulgast sai sadu tuhandeid inimesi. => The Singing Revolution of 1987–1991 as a moving picture: Hirvepark, the night song festivals, the Song of Estonia, the Baltic Way and 20 August 1991. See how a small crowd grew into hundreds of thousands of people.
 Viis suve, mil rahvahulk aina kasvas. => Five summers when the crowd kept growing.
 Kust tuleb nimi „laulev revolutsioon“? => Where does the name “Singing Revolution” come from?

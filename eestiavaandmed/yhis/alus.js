@@ -94,7 +94,7 @@ if (!/\/eestiavaandmed\/(?:(?:aike|ajaleht|fraktsioonid|kodu|kohanimed|koned|kos
   const tunnus = (s, koik) => { let h = 7; for (const x of koik ? s : s.replace(/[^\p{L}]/gu, '') || s) h = (h * 31 + x.codePointAt()) % 46656; return h.toString(36); }, arv = e => e.labels?.[0]?.textContent || '';
   /** Lehe seis: võti → { l: liik, on: [[väärtus, tunnus]], e: elemendid }. */
   const loe = () => {
-    const S = new Map(), r = document.querySelector('#ajad input[type=range]'); if (r) S.set('ajad', { l: 'riba', on: [[r.value, tunnus(r.tekst?.(+r.value) ?? '', 1)]], e: [r] });
+    const S = new Map(), r = document.querySelector('#ajad input[type=range]'); if (r) { const v = r.aste?.() ?? +r.value; /* libisemise ajal on nupp kahe astme vahel */ S.set('ajad', { l: 'riba', on: [[`${v}`, tunnus(r.tekst?.(v) ?? '', 1)]], e: [r] }); }
     for (const e of document.querySelectorAll('.sisu button[aria-pressed], .sisu select[id], .sisu input[id]')) {
       if (e.closest(MUU) || e.closest('[hidden]')) continue; if (e.localName === 'select') { const o = e.selectedOptions[0]; S.set(e.id, { l: 'menyy', on: [[e.value, tunnus(o?.textContent ?? '')]], e: [e] }); continue; }
       if (e.localName === 'input') { if (/^(checkbox|range|number)$/.test(e.type)) S.set(e.id, { l: e.type === 'checkbox' ? 'linnuke' : 'vali', on: [[e.type === 'checkbox' ? String(+e.checked) : e.value, tunnus(arv(e))]], e: [e] }); continue; }
