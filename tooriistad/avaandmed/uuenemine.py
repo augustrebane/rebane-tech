@@ -23,6 +23,7 @@ paev      | hanked     | hanked
 paev      | meretase   | meri
 paev      | valimine   | erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid kohahind kohajagamine valimisohtu valimisosalus valismaal valimisekraan minuvalimised
 paev      | metsateated | suletud
+nadal     | nimistud   | nimistud
 nadal     | liinid     | bussiga oopaev
 nadal     | rmk        | bussmetsa keeluaeg kuhutana laudtee lokkekohad magirada metsaoo metsavesi mitutelki nutimang pikkmatk pimedat rahvuspargid rajaaares ratastool telgitahed vaatetornid yksilone
 nadal     | kodu       | kodu
@@ -67,7 +68,7 @@ aasta     | raha       | riigiraha toiduhinnad
 aasta     | pood       | hooajakaup kodumasinad kohv netiost puuviljad rahakott riided tehased vahuvein
 aasta     | riik       | vallaraha
 aasta     | turva      | torm vargus
-aasta     | -          | ajatelg seenekaart linnuteed rohelus merejaa linnakasv eestisuurus muusikud laulud heliplaadid aastahitid eestilaul laulukirjutajad bandiahel muusikakant muusikastiilid pillid laulukeel linnud matk muna nimed pettus pollud riigieksam seadusesona seened
+aasta     | -          | aastaidtagasi hinnakiri tallinnatransport ajatelg seenekaart linnuteed rohelus merejaa linnakasv eestisuurus muusikud laulud heliplaadid aastahitid eestilaul laulukirjutajad bandiahel muusikakant muusikastiilid pillid laulukeel linnud matk muna nimed pettus pollud riigieksam seadusesona seened
 harva_uus | raha       | ametid
 harva_uus | tervishoid | helkur suits uni
 harva_uus | talu       | talud
@@ -91,7 +92,7 @@ VALIMISTE = set('erakonnad erakonnaraha haaletusaeg haaletuskoht kandidaadid koh
 ANDMED = dict(poekett='poed', suplus='rannailm', hinnad='tarbijahind', palgakodu='rahvastik', vordle='rahvastik', fraktsioonid='riigikogu', saadik='riigikogu', koolitee='onnetus', varjumiskoht='varju', meri='meretase',
               kohajagamine='kohahind', valimisekraan='erakonnad', minuvalimised='erakonnad', suletud='metsateated', bussiga='', oopaev='', tulevik='', **{k: 'rmk' for k in 'bussmetsa lokkekohad metsaoo nutimang pimedat ratastool'.split()}, yksilone='metsalokked', magirada='rajakorgus', kuhutana='metsarajad', **{k: 'metsafaktid' for k in 'laudtee metsavesi mitutelki rahvuspargid rajaaares telgitahed vaatetornid'.split()})
 # Kuupäev lehtedel, mille andmetel oma faili kaustas andmed/ ei ole
-KUNI = dict(ajatelg='2027-01-02', seenekaart='2027-01', linnuteed='2026', rohelus='2026', merejaa='2026', linnakasv='2027-01', rahvamaed='2021', veeaares='2021', samallaiusel='2026', merepohi='2024', joelooked='2021–2024', **{k: '2027-01' for k in 'muusikud laulud heliplaadid aastahitid eestilaul laulukirjutajad bandiahel muusikakant muusikastiilid pillid laulukeel'.split()}, koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01', seadusesona='2026-12-30')
+KUNI = dict(ajatelg='2027-01-02', aastaidtagasi='2027-01-02', hinnakiri='2027-01', tallinnatransport='2027-01', seenekaart='2027-01', linnuteed='2026', rohelus='2026', merejaa='2026', linnakasv='2027-01', rahvamaed='2021', veeaares='2021', samallaiusel='2026', merepohi='2024', joelooked='2021–2024', **{k: '2027-01' for k in 'muusikud laulud heliplaadid aastahitid eestilaul laulukirjutajad bandiahel muusikakant muusikastiilid pillid laulukeel'.split()}, koduvaru='2026-12', majad='2026-12', fotod='2026-12', saared='2026-12', maapind='2021–2024', linnud='2026', nimed='2026-01', riigieksam='2026', matk='2026-12-01', seadusesona='2026-12-30')
 
 
 def mark(k):

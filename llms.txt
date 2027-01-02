@@ -44,6 +44,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Muistsed kohad: linnused, kalmed ja kiviaeg](https://rebane.tech/eestiavaandmed/muistne/): Kui kaugel on sinu kodust lähim linnus, kivikalme või kiviaja asula? Üle 6500 kaitstud koha ühel kaardil.
 - [Mõisate kaart: milline mõis siin oli?](https://rebane.tech/eestiavaandmed/moisad/): Ligi 2500 Eesti mõisat, enamik koos vana nime ja kihelkonnaga. Vaata, mis on sinu kodu lähedal.
 - [Kadunud raudteed: kus kord rong sõitis?](https://rebane.tech/eestiavaandmed/raudteed/): Suletud raudteed, jaamad, sillad ja veetornid üle Eesti. Vaata, kui lähedalt sinu kodust rong kunagi läks.
+- [Tallinna ühistransport läbi aegade](https://rebane.tech/eestiavaandmed/tallinnatransport/): Vaata kaardil, kuidas Tallinna trammi-, trolli- ja bussiliinid tekkisid ja kadusid: hobutrammist 1888. aastal kuni tänaste akutrollideni.
 - [Vabadussõda sinu kodukandis](https://rebane.tech/eestiavaandmed/vabadussoda/): Lahingupaigad, mälestussambad ja sõjahauad üle Eesti. Kirjuta aadress ja vaata, mis on sulle lähim.
 - [Laevavrakid: mis laevad on Eesti merepõhjas?](https://rebane.tech/eestiavaandmed/vrakid/): Allveelaevad, sõjalaevad, purjelaevad ja aurikud: üle saja kaitstud laevavraki Eesti vetes ühel kaardil.
 - [Eesti tuletornid kaardil](https://rebane.tech/eestiavaandmed/tuletornid/): 60 tuletorni ja meremärki: millal need valmisid, kui kõrged need on ja milline on sulle lähim.
@@ -53,6 +54,7 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mis seisis selle päeva ajalehes?](https://rebane.tech/eestiavaandmed/ajaleht/): Otsi vanadest Eesti ajalehtedest sõna või nime, lappa sünnipäeva lehte ja loe, mida kirjutati sinu kodukohast.
 - [Mida tähendab -vere küla nime lõpus?](https://rebane.tech/eestiavaandmed/kohanimed/): Eesti külade, alevike, alevite ja linnade nimed kaardil. Kirjuta nimi või selle lõpp, näiteks -vere, ja vaata, kus selliseid nimesid on.
 - [Mida on Eesti läbi elanud?](https://rebane.tech/eestiavaandmed/ajatelg/): Kogu Eesti ajalugu ühel ajateljel: esimestest kivimitest ja mammutitest tänaseni. Lohista aega, suurenda ja vaata, mis siin juhtus.
+- [Täna aastaid tagasi: üks aasta ühe pilguga](https://rebane.tech/eestiavaandmed/aastaidtagasi/): Vali aasta ja vaata, mis päev siis täna oli: ilm, päike, rahvaarv, palk, leiva hind, hitid, filmid ja sündmused Eestis.
 - [Pärandi kaart: veskid, kõrtsid, hiied ja lood](https://rebane.tech/eestiavaandmed/parand/): Üle 50 000 koha üle Eesti: vanad talud, veskid, kõrtsid, ohvrikivid, põlispuud ja punkrid. Vaata, mis on sinu lähedal.
 - [Kus on lähim EMO?](https://rebane.tech/eestiavaandmed/emo/): Kirjuta aadress ja vaata, millisesse EMO-sse jõuab sealt autoga kõige kiiremini, kui kaua see aega võtab ja kui palju patsiente seal käib.
 - [Millist verd on praegu vaja?](https://rebane.tech/eestiavaandmed/veri/): Vaata, millise veregrupi verd on verekeskusel praegu vähe, kellele sinu veri sobib ja kus saab lähiajal verd anda.
@@ -70,6 +72,8 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kui levinud on sarlakid ja tuulerõuged?](https://rebane.tech/eestiavaandmed/nakkus/): Sarlakid, tuulerõuged, punetised ja B-viirushepatiit: vaata, kui palju on neid haigusi Eestis alates 2000. aastast registreeritud.
 - [Milliseid operatsioone Eestis tehakse?](https://rebane.tech/eestiavaandmed/opid/): Vaata keha pealt, mida Eestis kõige rohkem opereeritakse ja kui palju on see alates 2005. aastast muutunud.
 - [Kui vanad on Eesti arstid ja õed?](https://rebane.tech/eestiavaandmed/arstid/): Vaata, kui vanad on Eesti arstid, perearstid, hambaarstid, õed, ämmaemandad ja hooldajad ning kui paljud neist on vähemalt 65-aastased.
+- [Kui palju maksab ravi Tervisekassale?](https://rebane.tech/eestiavaandmed/hinnakiri/): Vali vastuvõtt, uuring või lõikus ja vaata, kui palju on haigekassa ja Tervisekassa selle eest maksnud 1997. aastast 2027. aastani.
+- [Kus on perearsti nimistus ruumi?](https://rebane.tech/eestiavaandmed/nimistud/): Vaata kaardilt, millistes perearstide nimistutes on arvutuslikult vabu kohti, millised on täis ja kus püsivat arsti ei ole.
 - [Kui vanalt saadakse emaks?](https://rebane.tech/eestiavaandmed/emad/): Vaata, kui vanalt on Eesti naised igal aastal alates 1992. aastast sünnitanud ja kui palju on esimese lapse saamine edasi nihkunud.
 - [Kui paljud lapsed magavad liiga vähe?](https://rebane.tech/eestiavaandmed/uni/): Sada akent öises majas: vaata, kui paljud 11-, 13- ja 15-aastased magavad koolipäeval liiga vähe.
 - [Kui paljud suitsetavad iga päev?](https://rebane.tech/eestiavaandmed/suits/): Vaata, kui suur osa Eesti meestest ja naistest on alates 1990. aastast iga päev suitsetanud.
@@ -245,13 +249,13 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Arva ära, kes võitis Eesti Laulu](https://rebane.tech/eestiavaandmed/lauluvoitja/): Mäng: laval on neli finalisti ühe aasta Eurolaulust või Eesti Laulust. Kes neist võitis?
 - [Kui hästi tunned Eesti muusikat?](https://rebane.tech/eestiavaandmed/muusikaviktoriin/): Kaheksa küsimust hittidest, bändidest, pillidest, albumitest ja Eesti Laulust. Vali neljast vastusest õige.
 - [Mida on sinu kodukant sõdades näinud?](https://rebane.tech/eestiavaandmed/sojadkodus/): 800 aastat sõdu sinu kodukandis: lahingud, rinded, valitsejad, metsavennad ja küüditamine ühel liikuval kaardil. Kirjuta aadress ja vaata, mis siin juhtus.
-- [Kes on mis bändis mänginud?](https://rebane.tech/eestiavaandmed/muusikud/): Üle 900 Eesti bändi ja nende muusikud ühes võrgus: kes on millal mänginud ja millistel albumitel. Otsi bändi või muusikut ja liigu ühelt teisele.
+- [Kes on mis bändis mänginud?](https://rebane.tech/eestiavaandmed/muusikud/): Üle 2000 Eesti bändi ja nende muusikud ühes võrgus: kes on millal mänginud ja millistel albumitel. Otsi bändi või muusikut ja liigu ühelt teisele.
 - [Kes selle laulu kirjutas?](https://rebane.tech/eestiavaandmed/laulud/): Üle 82 000 laulu ja pala: kes kirjutas viisi ja sõnad, kes on neid laulnud ja millal. Otsi oma lemmiklaulu.
 - [Mis muusika ilmus sinu sünniaastal?](https://rebane.tech/eestiavaandmed/heliplaadid/): Üle 17 000 albumi ja singli aastatest 1901–2026: vinüülplaadid, kassetid, CD-d ja internetialbumid. Vali aasta ja vaata, mis Eesti muusika siis ilmus.
 - [Mis oli aasta hitt?](https://rebane.tech/eestiavaandmed/aastahitid/): Raadio 2 aastahitid 1994–2026: kuulajate valitud parimad Eesti ja välismaa laulud. Vali aasta ja vaata, mida siis kuulati.
 - [Kes võitis Eesti Laulu?](https://rebane.tech/eestiavaandmed/eestilaul/): Eurolaul ja Eesti Laul 1993–2026: kõik finaalid, võitjad, žürii ja rahva hääled. Vaata, kelle oleks valinud rahvas ja kelle žürii.
 - [Kelle laule on kõige rohkem salvestatud?](https://rebane.tech/eestiavaandmed/laulukirjutajad/): Eesti laulude autorid kümnendite kaupa: kelle viise ja sõnu on albumitel kõige rohkem. Otsi autorit ja vaata tema laule.
-- [Mitme bändi kaudu on kaks muusikut seotud?](https://rebane.tech/eestiavaandmed/bandiahel/): Vali kaks Eesti muusikut ja leia lühim tee ühelt teiseni: kes kellega on samas bändis mänginud. Töötab üle 3800 muusikuga.
+- [Mitme bändi kaudu on kaks muusikut seotud?](https://rebane.tech/eestiavaandmed/bandiahel/): Vali kaks Eesti muusikut ja leia lühim tee ühelt teiseni: kes kellega on samas bändis mänginud. Töötab üle 5400 muusikuga.
 - [Kes muusikutest on sinu kandist pärit?](https://rebane.tech/eestiavaandmed/muusikakant/): Üle 900 Eesti muusiku, laulja ja helilooja sünnikohad kaardil. Kirjuta aadress ja vaata, kes on sinu kandist pärit.
 - [Mis stiilis muusikat on Eestis tehtud?](https://rebane.tech/eestiavaandmed/muusikastiilid/): Eesti muusika stiilid 1901–2026: rahvamuusika, koorilaul, estraad, rokk, džäss, hiphop ja elektrooniline muusika. Vaata, mis millal populaarne oli.
 - [Mis pille Eesti bändides mängitakse?](https://rebane.tech/eestiavaandmed/pillid/): Kitarr, trummid, akordion, kannel ja teised: mis pille on Eesti bändides eri kümnenditel mängitud ja kes mängib neid kõige rohkematel albumitel.

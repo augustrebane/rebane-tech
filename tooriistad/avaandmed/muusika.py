@@ -4,6 +4,7 @@ Kasutus: python3 -B tooriistad/avaandmed/muusika.py <kaust>
 Allikad kaustas:
 - ERB_helisalvestis.zip — Eesti rahvusbibliograafia helisalvestised (data.digar.ee, CC BY-SA 3.0). Puudumisel laaditakse alla.
 - liikmed.json — MusicBrainzi andmetest (CC0) Eesti esitajad ja bändide liikmed aastatega.
+- lisabandid.json — veel Eesti bände, liikmeid ja plaate Discogsist, MusicBrainzist ja Vikipeediast (bandiallikad.py).
 - asustus.json — asulate keskkohad (kula/2-asulad.py väljund ay2.json).
 - isikud.json — Vikipeedia artiklid nimede kohta, mille kirjutab võti --nimed faili nimed.json.
 - muusik.json — eestikeelse Vikipeedia muusikaartiklid {pealkiri: tekst}; kasutatakse nimede ja sünnikohtade jaoks.
@@ -402,9 +403,58 @@ kirjutas = C(n for l in LAULUD for n in set(l[1]) | set(l[2]))
 stiilb = DD(C)
 for o in O:
     for b in o['b']: stiilb[b][stiil(o)] += 1
-IN = sorted(set(ISIK) | {n for n in plaat1 if ' ' in n}, key=lambda n: (-len(ISIK.get(n, ())) - len(plaat1.get(n, {})), n)); INR = {n: i for i, n in enumerate(IN)}
+
+# Lisaallikad ainult bändide lehele: teiste lehtede arvud jäävad rahvusbibliograafia järgi
+import copy, difflib
+YLDNIMI = {'Vanemuine', 'Tallinn', 'Noorus', 'Segakvartett', 'Sekstett', 'Meeskvartett', 'Naiskvartett', 'Kvartett', 'Trio', 'Duo', 'Kvintett', 'Ansambel', 'Meesansambel', 'Naisansambel', 'Estonia', 'Koor', 'Rahvas'}
+bvoti = lambda b: re.sub(r'^the ', '', lame(b)) or b.lower()
+LISA, HN = (json.load(open(f'{T}/{f}.json')) for f in ('lisabandid', 'hyydnimed')); BANDID3, ISIK3, KEELES = copy.deepcopy(BANDID), DD(set), DD(C); ON = {bvoti(b): b for b in BANDID}
+OMAPL = DD(dict)   # bändi enda plaadid rahvusbibliograafias
+for o in O:
+    for b in set(o['b']):
+        KEELES[b][o['k']] += 1
+        if o['y'] and o['t'] and len(o['b']) + len(o['e']) <= 2: q = OMAPL[b].setdefault(lame(o['t']), [o['y'], o['t'], 1]); q[0] = min(q[0], o['y'])
+ERBN = {bvoti(b): b for b in sorted(OMAPL, key=lambda b: plaate[b])}
+def eestikeelne(b): k = KEELES[b]; return k['est'] >= .6 * sum(k.values()) and len(OMAPL[b]) >= 2
+for k in sorted(set(LISA) | {k for k, b in ERBN.items() if eestikeelne(b)} | {bvoti(b) for b in MBB}):
+    q = LISA.get(k, dict(n=ERBN.get(k), a=None, l=None, m={}, p=[], s='')); vana = ON.get(k); b = vana or q['n'] or next(x for x in MBB if bvoti(x) == k)
+    if not vana and (SUUR.search(b) or b in ALIAS or b in YLDNIMI or not re.search(r'[a-zäöõüа-я\d]', b, re.I) or re.search(r'solistid|selts|kool$|festival|konkurs|kogudus|kirik|kultuurihoone|orchest|orkester|оркестр|symphon|sinfoni|kremerata|^Homocord|variouse|esitajad', b, re.I)): continue
+    P, L2, a = BANDID3.get(b, ({}, {}, [None, None])); P, L2, a = P, L2, list(a)
+    for t, v in (OMAPL.get(ERBN.get(k), {}) if not vana else {}).items(): P.setdefault(t, v)
+    for y, t in q['p']:
+        pk = lame(t) or t; vp = P.get(pk)
+        if vp is None and not any(len(pk) > 5 and (x.startswith(pk) or pk.startswith(x) and len(x) > 5) for x in P): P[pk] = [y, t, 1]
+        elif vp and y < vp[0]: vp[0] = y
+    LN = {lame(n): n for n in L2}; LP = {(x.split()[0], x.split()[-1]): n for x, n in LN.items() if ' ' in x}
+    def leia(n):
+        x = re.sub(r'^(dj|mc) ', '', lame(n)); y = lame(HN.get(x, '')); v = LN.get(x) or LN.get('dj ' + x) or LN.get(y) or LP.get((x.split()[0], x.split()[-1]) if ' ' in x else '')
+        return v or next((LN[z] for z in LN if z[:2] == x[:2] and len(x) > 8 and difflib.SequenceMatcher(None, z, x).ratio() >= .87 or lame(HN.get(z, '-')) == x), None)
+    if not vana:
+        for n, A in MBB.get(b, {}).items():
+            if ' ' in n or n in EESTI: L2.setdefault(n, [C(), set(), []])[2] += [s for s in A if s[0] or s[1]]; LN[lame(n)] = n
+    for n, (pill, ajad) in q['m'].items():
+        n = nimi(n); m = leia(n)
+        if m is None: L2[m := n] = [C(), set(), []]; LN[lame(n)] = n
+        L2[m][0].update({p for p in map(pillinimi, pill) if p})
+        if not L2[m][2]: L2[m][2] += [s for s in ajad if s[0] or s[1]]
+    a = [a[0] or q['a'], a[1] or q['l']]
+    if a[0] and a[1] and a[1] < a[0]: a = [None, None]
+    if len(L2) > 45 or ' ' not in b and any(n.split(' ')[0] == b for n in L2): continue
+    if len(L2) == 1 and not P or not L2 and not P and not a[0]: continue   # ainult nimi ei ütle midagi
+    BANDID3[b] = (P, L2, a)
+    if q['s'] and not any(x for x in stiilb[b] if x): stiilb[b][q['s']] += 1
+# Katkised nimed allikates: kaks inimest ühes, pill nime sees, külaline või muu, mis ei ole inimene
+PARIS = {'HK = Henrik Kotkas': ['Henrik Kotkas'], 'Mihkel Mattisen Juss Tamm': ['Mihkel Mattisen', 'Juss Tamm'], 'Martin Jürman Loit Linnamägi': ['Martin Jürman', 'Loit Linnamägi'], 'Tommyboy & Typicalflow': ['Tommyboy', 'Typicalflow'], 'Tallinn 73': [], 'Duo Ruut ja Eesti Rahvusmeeskoor': []}
+parisnimed = lambda n: PARIS.get(n) if n in PARIS else [] if re.match(r'külali|\d+$', n) else [re.sub(r'\s+(?:laul|vokaal|kitarr|bass|trummid)$', '', n)]
+for b, (P, L2, _) in BANDID3.items():
+    for n in [n for n in L2 if parisnimed(n) != [n]]:
+        v = L2.pop(n)
+        for m in parisnimed(n): q = L2.setdefault(m, [C(), set(), []]); q[0].update(v[0]); q[1].update(v[1]); q[2] += [s for s in v[2] if s not in q[2]]
+    for n in L2: ISIK3[n].add(b)
+print('lisaallikatega bände', len(BANDID3), 'liikmeteta', sum(not v[1] for v in BANDID3.values()), 'plaatideta', sum(not v[0] for v in BANDID3.values()), 'inimesi', len(ISIK3))
+IN = sorted(set(ISIK3) | {n for n in plaat1 if ' ' in n}, key=lambda n: (-len(ISIK3.get(n, ())) - len(plaat1.get(n, {})), n)); INR = {n: i for i, n in enumerate(IN)}
 PN = sorted({n for _, n in PILLID}); BV = []
-for b, (P, L2, a) in sorted(BANDID.items(), key=lambda v: -len(v[1][0])):
+for b, (P, L2, a) in sorted(BANDID3.items(), key=lambda v: -len(v[1][0])):
     pk = sorted(P, key=lambda k: P[k]); nr = {k: i for i, k in enumerate(pk)}; zz = stiilb[b].copy(); zz.pop('', None)
     BV.append([b, a[0], a[1], [P[k] for k in pk], [[INR[n], [PN.index(p) for p, _ in c.most_common(3)], sorted(nr[k] for k in s), t] for n, (c, s, t) in sorted(L2.items(), key=lambda q: (min([P[k][0] for k in q[1][1]] + [t[0] for t in q[1][2] if t[0]], default=9999), -len(q[1][1])))], max(zz, key=zz.get) if zz else ''])
 print('muusikud', kirjuta('muusikud/bandid.json', dict(p=PN, i=[[n, sorted(plaat1.get(n, {}).values()), kirjutas.get(n, 0)] for n in IN], b=BV)), len(BV), len(IN))
