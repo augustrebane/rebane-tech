@@ -6418,7 +6418,7 @@ Allikas avaldab uued arvud kord kvartalis. Meie kontrollime neid igal esmaspäev
 Allikas avaldab uued arvud kord aastas. Meie kontrollime neid igal esmaspäeval. => The source publishes new figures once a year. We check for them every Monday.
 Allikas avaldab uued arvud harvem kui kord aastas. Meie kontrollime neid igal esmaspäeval. => The source publishes new figures less than once a year. We check for them every Monday.
 Uued arvud tulevad pärast valimisi. => New figures arrive after elections.
-Siin on ajaloo, looduse või valmis uuringu andmed. Need ei muutu. Kui leiame vea, parandame selle. => This page shows history, nature or a finished study. The data does not change. If we find a mistake, we fix it.
+Siin on ajaloo, looduse või valmis uuringu andmed, mis enam ei muutu. Kui leiame vea, parandame selle. => This page shows history, nature or a finished study, so the data no longer changes. If we find a mistake, we fix it.
 Uued arvud lisame ise, kui allikas need avaldab. Täpset päeva me ette ei tea. => We add new figures by hand when the source publishes them. We do not know the exact day in advance.
 Viimati kontrollisime => Last checked
 Viimati => Last updated

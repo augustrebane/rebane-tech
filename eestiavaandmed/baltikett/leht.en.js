@@ -25,21 +25,21 @@
   const pool = km => Math.cos(suund(km)) > .12 ? -1 : 1;
   /** Kogu kett korraga: põhi on üleval nagu kaardil ikka. Kaugus ja keskkoht tulevad sellest, et kett täidaks vaba ala. */
   let koguV = '', koguK; function kogupilt(m, r, f) {
-    const voti = [m, r.x, r.y, r.w, r.h].map(Math.round).join(); if (voti === koguV) return koguK; koguV = voti; const S = { x: 0, y: 0, a: Math.PI / 2, p: 1.16, d: 700 }, ALA = m ? [.16, .84, .22, .95] : [.14, .86, .14, .95];
-    for (let n = 0; n < 40; n++) { const Q = pilt(S, r, f), L = T.map(q => Q(q[0], q[1])), X = L.map(q => q[0]), Y = L.map(q => q[1]), [x1, x2, y1, y2] = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)], k = f / S.d; S.x += ((x1 + x2) / 2 - r.x - r.w * (ALA[0] + ALA[1]) / 2) / k * .7; S.y -= ((y1 + y2) / 2 - r.y - r.h * (ALA[2] + ALA[3]) / 2) / k / Math.sin(S.p) * .7; S.d *= Math.max((x2 - x1) / r.w / (ALA[1] - ALA[0]), (y2 - y1) / r.h / (ALA[3] - ALA[2])) ** .7; }
+    const voti = [m, r.x, r.y, r.w, r.h].map(Math.round).join(); if (voti === koguV) return koguK; koguV = voti; const S = { x: 0, y: 0, a: Math.PI / 2, p: 1.16, d: 700, f: Math.max(f, r.h * 1.2) }, ALA = m ? [.16, .84, .22, .95] : [.14, .86, .14, .95];
+    for (let n = 0; n < 40; n++) { const Q = pilt(S, r), L = T.map(q => Q(q[0], q[1])), X = L.map(q => q[0]), Y = L.map(q => q[1]), [x1, x2, y1, y2] = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)], k = S.f / S.d; S.x += ((x1 + x2) / 2 - r.x - r.w * (ALA[0] + ALA[1]) / 2) / k * .7; S.y -= ((y1 + y2) / 2 - r.y - r.h * (ALA[2] + ALA[3]) / 2) / k / Math.sin(S.p) * .7; S.d *= Math.max((x2 - x1) / r.w / (ALA[1] - ALA[0]), (y2 - y1) / r.h / (ALA[3] - ALA[2])) ** .7; }
     return koguK = S;
   }
   function soov(m, r, f) {
     const kogu = kogupilt(m, r, f), sujub = { p: Math.atan(.6 * r.h / f), d: m ? 25 : 31 };
-    if (lahedal && siin) { const [hx, hy] = siin.n, [lx, ly] = siin.l, L = Math.hypot(hx - lx, hy - ly), b = Math.atan2(hy - ly, hx - lx), c1 = b + Math.PI / 2, c2 = b - Math.PI / 2; return { x: (hx + lx) / 2, y: (hy + ly) / 2, a: Math.sin(c1) > Math.sin(c2) ? c1 : c2, p: .46, d: Math.max(m ? 21 : 27, f * L * 1.55 / r.w) }; }
-    const u = sujuv(piir(0, 1, (naidis - 638) / 36)), [x, y] = sile(piir(3, LOPP - 6, naidis)); return { x: sega(x, kogu.x, u), y: sega(y, kogu.y, u), a: sega(suund(naidis) + .55, kogu.a, u), p: sega(sujub.p, kogu.p, u), d: Math.exp(sega(Math.log(sujub.d), Math.log(kogu.d), u)) };
+    if (lahedal && siin) { const [hx, hy] = siin.n, [lx, ly] = siin.l, L = Math.hypot(hx - lx, hy - ly), b = Math.atan2(hy - ly, hx - lx), c1 = b + Math.PI / 2, c2 = b - Math.PI / 2; return { x: (hx + lx) / 2, y: (hy + ly) / 2, a: Math.sin(c1) > Math.sin(c2) ? c1 : c2, p: .46, f, d: Math.max(m ? 21 : 27, f * L * 1.55 / r.w) }; }
+    const u = sujuv(piir(0, 1, (naidis - 638) / 36)), [x, y] = sile(piir(3, LOPP - 6, naidis)); return { x: sega(x, kogu.x, u), y: sega(y, kogu.y, u), a: sega(suund(naidis) + .55, kogu.a, u), p: sega(sujub.p, kogu.p, u), f: sega(f, kogu.f, u), d: Math.exp(sega(Math.log(sujub.d), Math.log(kogu.d), u)) };
   }
   function vaata(m, r, f, h) {
-    const S = soov(m, r, f); S.a += poore; S.d /= lahi; if (!K) K = { ...S }; else { K.a = nurk(S.a, K.a); for (const q of ['x', 'y', 'a', 'p']) K[q] = sega(K[q], S[q], h); K.d = Math.exp(sega(Math.log(K.d), Math.log(S.d), h)); }
-    P = pilt(K, r, f);
+    const S = soov(m, r, f); S.a += poore; S.d /= lahi; if (!K) K = { ...S }; else { K.a = nurk(S.a, K.a); for (const q of ['x', 'y', 'a', 'p', 'f']) K[q] = sega(K[q], S[q], h); K.d = Math.exp(sega(Math.log(K.d), Math.log(S.d), h)); }
+    P = pilt(K, r);
   }
-  function pilt(K, r, f) {
-    const ux = Math.cos(K.a), uy = Math.sin(K.a), cp = Math.cos(K.p), sp = Math.sin(K.p), Cx = K.x - ux * cp * K.d, Cy = K.y - uy * cp * K.d, Cz = sp * K.d, X0 = r.x + r.w / 2, Y0 = r.y + r.h * .72;
+  function pilt(K, r) {
+    const f = K.f, ux = Math.cos(K.a), uy = Math.sin(K.a), cp = Math.cos(K.p), sp = Math.sin(K.p), Cx = K.x - ux * cp * K.d, Cy = K.y - uy * cp * K.d, Cz = sp * K.d, X0 = r.x + r.w / 2, Y0 = r.y + r.h * .72;
     /** [ekraani x, y, kaugus kaamerast, mitu pikslit on üks kilomeeter] */
     const P = (x, y, z = 0) => { const dx = x - Cx, dy = y - Cy, dz = z - Cz, e = dx * ux + dy * uy, s = e * cp - dz * sp, k = f / s; return [X0 + (dx * uy - dy * ux) * k, Y0 - (e * sp + dz * cp) * k, s, k]; };
     P.silmapiir = Y0 - f * Math.tan(K.p); P.maas = s => P.silmapiir + f * Cz / (s * cp) / cp; P.sugavus = (x, y) => (x - Cx) * ux * cp + (y - Cy) * uy * cp + Cz * sp; P.X0 = X0; P.f = f; return P;
@@ -73,7 +73,7 @@
     const sp = P.silmapiir, hele1 = Math.max(0, sp); if (sp > 0) { const g = c.createLinearGradient(0, Math.min(0, sp - r.h * .8), 0, sp); g.addColorStop(0, '#232a63'); g.addColorStop(.45, '#5d4c86'); g.addColorStop(.8, '#c37d78'); g.addColorStop(1, '#f4b678'); c.fillStyle = g; c.fillRect(0, 0, W, sp + 1);
       for (const [a, e, w] of PILVED) { const q = nurk(0, a - K.a + (R ? 0 : t / 2.4e6)); if (Math.abs(q) > 1.25) continue; const x = P.X0 - Math.tan(q) * f, y = sp - e * f, k = w * f; c.fillStyle = 'rgba(255,214,190,.2)'; for (const [i, j, s] of [[0, 0, 1], [-.5, .05, .62], [.52, .06, .7], [.1, -.06, .55]]) { c.beginPath(); c.ellipse(x + i * k, y + j * k, k * .5 * s, k * .085 * s, 0, 0, 7); c.fill(); } } }
     const g = c.createLinearGradient(0, hele1, 0, H); g.addColorStop(0, '#8f7f9d'); g.addColorStop(.3, '#3b5692'); g.addColorStop(1, '#20356f'); c.fillStyle = g; c.fillRect(0, hele1, W, H - hele1); c.lineJoin = 'round';
-    for (const [k, Q] of MAA) { c.beginPath(); rajaks(Q); c.fillStyle = { x: '#3f5a55', E: '#5b8a5e', L: '#71935a', D: '#879a58' }[k]; c.fill(); c.strokeStyle = k === 'x' ? 'rgba(255,255,255,.16)' : 'rgba(255,246,225,.62)'; c.lineWidth = m ? 1 : 1.5; c.stroke(); }
+    if (K.d > 150) { c.beginPath(); rajaks([[-1100, -790], [1100, -790], [1100, -2600], [-1100, -2600]]); c.fillStyle = '#3f5a55'; c.fill(); } for (const [k, Q] of MAA) { c.beginPath(); rajaks(Q); c.fillStyle = { x: '#3f5a55', E: '#5b8a5e', L: '#71935a', D: '#879a58' }[k]; c.fill(); if (k === 'x') { c.strokeStyle = '#3f5a55'; c.lineWidth = m ? 2.5 : 4; c.stroke(); } c.strokeStyle = k === 'x' ? 'rgba(255,255,255,.16)' : 'rgba(255,246,225,.62)'; c.lineWidth = m ? 1 : 1.5; c.stroke(); }
     const suur = suurus(K.d, m), lahidal = piir(0, 1, 2.6 - K.d / 60), naha = s => s > K.d * .16 && s < K.d * 6.5;
     if (lahidal > 0) { c.globalAlpha = lahidal; for (const [Q, v] of LAPID) { const s = P.sugavus(...Q[0]); if (!naha(s) || s > K.d * 4) continue; const q = P(...Q[0]); if (q[0] < -200 || q[0] > W + 200) continue; c.beginPath(); rajaks(Q); c.fillStyle = v; c.fill(); } c.globalAlpha = 1; }
     const udu = piir(0, 1, (1.1 - K.p) / .35); if (sp > -H && udu > 0) { c.globalAlpha = udu; const q = piir(0, 1, (K.d - 150) / 250), a = P.maas(K.d * sega(7, 2.8, q)), b = P.maas(K.d * sega(1.9, 1.25, q)), ots = Math.min(sp, a), u = c.createLinearGradient(0, ots, 0, b), k = sega(.25, piir(.05, .9, (a - ots) / (b - ots)), q); u.addColorStop(0, `rgba(244,182,128,${sega(.95, 1, q)})`); u.addColorStop(k, `rgba(203,146,138,${sega(.7, 1, q)})`); u.addColorStop(k + (1 - k) * .45, `rgba(185,138,140,${sega(.38, .5, q)})`); u.addColorStop(1, 'rgba(185,138,140,0)'); c.fillStyle = u; c.fillRect(0, Math.max(0, sp), W, b - Math.max(0, sp)); c.globalAlpha = 1; }

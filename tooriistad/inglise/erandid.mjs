@@ -2607,7 +2607,7 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ['`Täna, ${+paevake(', '`Today, ${+paevake('],
     ['`<i>${kuniAeg.slice(0, 10) > paevake(Date.now()) ? \'Andmed kuni \' : \'Andmed: \'}</i>', '`<i>${kuniAeg.slice(0, 10) > paevake(Date.now()) ? \'Data until \' : \'Data: \'}</i>'],
     ['/^Uueneb /.test(silt) && kui === \'paev\' && silt !== \'Uueneb iga päev\' ? ` Uued arvud tulevad ${silt.slice(7)}.`', '/^Updates /.test(silt) && kui === \'paev\' && silt !== \'Updates every day\' ? ` New figures come ${silt.slice(8)}.`'],
-    ['\'<small>Andmete seis</small>\'', '\'<small>Data as of</small>\''],
+    ['<small>Andmete seis</small> ${suur}', '<small>Data as of</small> ${suur}'],
   ],
   'eestiavaandmed/yhis/rmk.js': [
     ['<p class="mut">Teade kehtib kuni ${kp(t[4])}.</p>', '<p class="mut">Notice valid until ${kp(t[4])}.</p>'],

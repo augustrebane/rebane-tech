@@ -93,7 +93,7 @@ function kaardile(raami) {
   if (raami) raamiks();
 }
 /** Kogu ala, kuhu valitud ajaga jõuab, mahub ekraanile. */
-const raamiks = () => { const k = tulemus.k, L = tulemus.T.filter(r => r.min <= lubatud).map(r => [S.P[r.p][0], S.P[r.p][1]]); mahutaKohad(m, L.length > 3 ? [...L, [k.x, k.y]] : [[k.x - 4000, k.y - 4000], [k.x + 4000, k.y + 4000]], { maxZoom: 12, padding: varu(56) }); };
+const raamiks = () => { const k = tulemus.k, L = tulemus.T.filter(r => r.min <= lubatud).map(r => [S.P[r.p][0], S.P[r.p][1]]); mahutaKohad(m, L.length > 3 ? [...L, [k.x, k.y]] : [[k.x - 4000, k.y - 4000], [k.x + 4000, k.y + 4000]], { maxZoom: 12, padding: { ...varu(56), top: varu(56).top + 36 } }); };
 const tsooniks = () => allikas(m, 'tsoonid', tsoonid());
 function joonista() {
   reljeef(m, '../yhis/reljeef-oo.webp', { kuni: [9.5, 11.5] }); const N = nimedeAlla(m), px = km => ['interpolate', ['exponential', 2], ['zoom'], 6, km * .795, 11, km * 25.4], varv = ['step', ['get', 'm'], VARV[0][1], ...VARV.slice(0, -1).flatMap(([a], i) => [a + 1, VARV[i + 1][1]])];
