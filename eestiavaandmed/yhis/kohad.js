@@ -63,7 +63,7 @@ const juhu = () => { const L = K.map((r, i) => i).filter(i => sobib(K[i]) && (LE
 async function otsiKohta(q) {
   const n = lame(q), V = []; let A = null; try { A = await aadressid(q); } catch { /* kohti saab otsida ka siis, kui aadressiteenus ei vasta */ }
   if (n.length > 1) K.forEach((r, i) => { const s = lame([nimi(r), r[LISA]?.s, r[LISA]?.l].filter(Boolean).join(' ')), k = s.indexOf(n); if (k >= 0) V.push([(k ? s[k - 1] === ' ' ? 1 : 2 : 0) + (r[LISA]?.w ? 0 : .5) + s.length / 200, i]); });
-  const P = V.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([, i]) => ({ t: nimi(K[i]), pikk: [liik(K[i]), asukoht(K[i][KUS], 1), K[i][LISA]?.s].filter(Boolean).join(', '), i })); if (!A && !P.length) throw Error('otsing');
+  const P = V.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([, i]) => ({ t: nimi(K[i]), pikk: LEHT.leid?.(K[i], n) ?? [liik(K[i]), asukoht(K[i][KUS], 1), K[i][LISA]?.s].filter(Boolean).join(', '), i })); if (!A && !P.length) throw Error('otsing');
   return /\d/.test(q) ? [...P.slice(0, 2), ...(A || []).slice(0, 6)] : [...P.slice(0, 4), ...(A || []).slice(0, 5)];
 }
 const punktid = () => FC(K.flatMap((r, i) => sobib(r) ? [punkt(r[X], r[Y], { i, r: r[R], n: nimi(r), j: r[LISA]?.w ? 0 : 1, s: LEHT.suurus?.(r) || 7, e: ryhm !== '' || !LEHT.esil || LEHT.esil(r) ? 1 : 0 })] : []));

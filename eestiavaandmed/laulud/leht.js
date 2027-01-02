@@ -1,0 +1,36 @@
+// Laulu lugu: autorid ja kõik salvestused. Andmed: laulud.json (tuntumad ja failide loend) ning l/<kaks algustähte>.json (tooriistad/avaandmed/muusika.py)
+// laulud.json: f failid, n laulude arv, s [[pealkiri, [esimene autor], plaate]], t [[pealkiri, viis, sõnad, plaate, [aasta, esitaja]]]; l/xx.json: [[pealkiri, [viis], [sõnad], [[aasta, esitaja]]]]
+(async () => {
+  const info = $('info'); info.innerHTML = '<p class="ootab">Laen andmeid …</p>'; let A; try { A = await hangi('laulud.json'); } catch (e) { return viga(info, e); }
+  const ALGNE = [$('pealkiri').textContent, $('alapealkiri').textContent], F = new Set(A.f), failid = new Map(), puhas = t => t.toLowerCase().normalize('NFKD').replace(/[^\x00-\x7f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), fail = t => { const k = puhas(t).replace(/ /g, '_'); return /^[a-z]/.test(k) ? (k + '_').slice(0, 2) : '0'; };
+  const lae = k => { if (!F.has(k)) return Promise.resolve([]); if (!failid.has(k)) failid.set(k, hangi(`l/${k}.json`).catch(e => { failid.delete(k); throw e; })); return failid.get(k); };
+  const voti = l => `${l[0]}|${l[1][0] || l[2][0] || ''}`, loe = L => L.filter(Boolean).join(', '), A0 = 1900, A1 = 2026; let laul = null, L, hetk = 0;
+  const aastad = l => l[3].map(s => s[0]).filter(Boolean);
+  function joonista(t) {
+    const m = MOB(), r = vaba(); saal(t); if (!laul) return; const Y = aastad(laul), alla = m ? 44 : 92, R = Math.min((r.h - alla) * .47, r.w * (m ? .27 : .25)), x = r.x + R + (m ? 2 : 24), y = r.y + (r.h - alla) / 2, e = ymbris(laul[0]), kaib = (t - hetk) / 900; hele(x, y, R * 1.7, '#ffb56b', .22); vinyyl(x, y, R, kaib, e[0], e[2]);
+    // nõelahoob
+    const hx = x + R * 1.1, hy = y - R * .92, w = R * .05, nx = x + R * (.66 + .05 * Math.sin(t / 2100)), ny = y + R * .36; c.lineCap = 'round'; c.strokeStyle = '#d9d4e6'; c.lineWidth = w; c.beginPath(); c.moveTo(hx, hy); c.quadraticCurveTo(hx + R * .06, y + R * .05, nx, ny); c.stroke(); c.fillStyle = '#8f87a8'; c.beginPath(); c.arc(hx, hy, w * 2.4, 0, 7); c.fill(); c.fillStyle = '#e9e5f2'; c.beginPath(); c.arc(hx, hy, w * 1.2, 0, 7); c.fill(); c.save(); c.translate(nx, ny); c.rotate(.5); c.fillStyle = '#c9584c'; c.fillRect(-w * 1.1, -w * .6, w * 2.2, w * 2.6); c.restore();
+    // kõrval pealkiri ja arvud
+    const tx = hx + R * (m ? .2 : .3), tw = r.x + r.w - tx, k = m ? 20 : 40, P = mahutaRead(laul[0], tw, k, 800, m ? 4 : 3), k2 = m ? 13 : 20, a = Math.min(...Y), n = laul[3].length, read = [n === 1 ? '1 plaadil' : `${n} plaadil`, ...(Y.length ? [`esimest korda ${a}`] : [])]; let ty = y - (P.length * k * 1.1 + read.length * k2 * 1.4) / 2 + k * .8; for (const s of P) { silt(s, tx, ty, { k, p: 800, j: 'left', s: '#1b0f33' }); ty += k * 1.1; } ty += k2 * .3; for (const s of read) { silt(s, tx, ty, { k: k2, p: 650, j: 'left', v: '#ffd9a8', s: '#1b0f33' }); ty += k2 * 1.4; }
+    // ajatelg: iga tuluke on üks plaat
+    const y0 = r.y + r.h - (m ? 20 : 40), X = q => r.x + 8 + (q - A0) / (A1 - A0) * (r.w - 16), K = new Map(); c.strokeStyle = 'rgba(255,226,189,.35)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(A0), y0); c.lineTo(X(A1), y0); c.stroke(); for (const q of [1900, 1925, 1950, 1975, 2000, 2025]) { c.fillStyle = 'rgba(255,226,189,.6)'; c.fillRect(X(q) - .75, y0, 1.5, 5); silt(`${q}`, piir(r.x + 12, r.x + r.w - 14, X(q)), y0 + (m ? 17 : 24), { k: m ? 11.5 : 15, p: 600, v: '#e6dcf3', s: '#1b0f33', l: 3 }); }
+    const kaal = Math.min(1, (t - hetk) / 1400 || 1), d = m ? 3.1 : 5; Y.forEach((q, i) => { if (rahulik.matches || i / Y.length <= kaal) { const j = K.get(q) || 0; K.set(q, j + 1); if (j < (m ? 5 : 7)) { c.globalAlpha = .75 + .25 * Math.sin(t / 500 + i); c.fillStyle = e[0] === '#1f2a5c' || e[0] === '#2f5f8f' || e[0] === '#5b3a78' ? '#ffd9a0' : e[0]; c.beginPath(); c.arc(X(q), y0 - d * 1.5 - j * d * 1.9, d * .9, 0, 7); c.fill(); } } }); c.globalAlpha = 1;
+  }
+  const naitaLaulu = l => { laul = l; hetk = performance.now(); L?.nimi(`${l[0]}, ${l[3].length} plaadil`); L?.uuesti(); };
+  const rida = (a, b) => b.length ? [[a, b.map(n => esc(n)).join(', ')]] : [];
+  function paneel(l) {
+    const V = [...l[3]].sort((a, b) => (a[0] || 9999) - (b[0] || 9999)), Y = aastad(l), E = new Map(); for (const [, e] of V) if (e) E.set(e, (E.get(e) || 0) + 1); const sage = [...E].sort((a, b) => b[1] - a[1])[0], read = S => S.map(([y, e]) => `<li><b>${y || '?'}</b><span>${e ? esc(e) : '<small>Esitajat ei ole kirjas</small>'}</span></li>`).join('');
+    $('pealkiri').textContent = l[0]; $('alapealkiri').textContent = `${l[3].length === 1 ? 'Seda on plaadil üks kord' : `Seda on ${l[3].length} plaadil`}${Y.length ? Y.length === 1 || Math.min(...Y) === Math.max(...Y) ? `, aastal ${Math.min(...Y)}` : `, esimest korda ${Math.min(...Y)}. aastal` : ''}.`;
+    sisuks(`${tagasiNool('Tuntud laulud', ' data-t="algus"')}<h2>Kes selle kirjutas?</h2>${l[1].length || l[2].length ? faktid([...rida(l[2].length ? 'Viis' : 'Muusika', l[1]), ...rida('Sõnad', l[2])]) : '<p>Autor ei ole plaatidel kirjas.</p>'}<h2>Kes on seda plaadile laulnud või mänginud?</h2>${sage?.[1] > 2 ? `<p class="mut">Kõige sagedamini ${esc(sage[0])}: ${sage[1]} plaadil.</p>` : ''}<ul class="plaadirida">${read(V.slice(0, 12))}</ul>${V.length > 12 ? `<details class="veel"><summary>Näita kõiki (${V.length})</summary><ul class="plaadirida">${read(V.slice(12))}</ul></details>` : ''}`);
+  }
+  const ava = async v => { const [n, a = ''] = v.split('|'); let V; try { V = (await lae(fail(n))).filter(l => l[0] === n); } catch (e) { viga(info, e); return false; } const l = V.find(l => voti(l) === v) || V.sort((p, q) => q[3].length - p[3].length)[0]; if (!l) return false; naitaLaulu(l); paneel(l); return l[0]; };
+  const alga = async () => {
+    [$('pealkiri').textContent, $('alapealkiri').textContent] = ALGNE; const T = A.t.slice(0, 20); sisuks(`<h2>Kõige rohkem plaadistatud Eesti laulud</h2>${tulbaread(T.map(l => [l[3], `${esc(l[0])}<small>${esc(loe([l[1][0], l[2][0] !== l[1][0] && l[2][0]]))}</small>`, `${l[3]} plaadil`, voti(l)]), 'l')}<p class="mut">Kokku on siin ${nf(A.n)} laulu ja pala.</p>`);
+    try { const l = (await lae(fail('Saaremaa valss'))).filter(q => q[0] === 'Saaremaa valss').sort((p, q) => q[3].length - p[3].length)[0]; if (l && $('pealkiri').textContent === ALGNE[0]) naitaLaulu(l); } catch { /* laval jääb plaat tühjaks */ }
+  };
+  const otsi = async q => {
+    const T = leiaNimed(q, A.s, s => s[0], 12).map(s => ({ t: s[0], pikk: `${s[1][0] || ''}, ${s[2]} plaadil`.replace(/^, /, ''), v: `${s[0]}|${s[1][0] || ''}` })), V = []; try { V.push(...leiaNimed(q, [...await lae(fail(q))].sort((a, b) => b[3].length - a[3].length), l => l[0], 14)); } catch (e) { if (!T.length) throw e; }
+    const on = new Set(), R = []; for (const k of [...T.slice(0, 5), ...V.map(l => ({ t: l[0], pikk: `${l[1][0] || l[2][0] || ''}, ${l[3].length} plaadil`.replace(/^, /, ''), v: voti(l) })), ...T.slice(5)]) { if (!on.has(k.v) && !on.has(`${k.t}|${k.pikk}`)) { on.add(k.v); on.add(`${k.t}|${k.pikk}`); R.push(k); } } return R.slice(0, 8);
+  };
+  ajalugu.osi = 2; L = lava(joonista); const mine = nimeotsing({ otsi, ava, algus: alga }); info.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) mine(b.dataset.l); else if (e.target.closest('[data-t]')) { ajalukku(location.pathname); ajalugu.algus(); document.querySelector('.sisu').scrollTop = 0; } });
+})();

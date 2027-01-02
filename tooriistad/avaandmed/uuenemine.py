@@ -76,7 +76,7 @@ harva_uus | pood       | kodusuurus
 harva_uus | -          | emakeel fotod kodanikud koduvaru kylarahvas laulupeod linnarahvas maapind majad marjad paevakava paikesepaneel saared tuulikud usk
 valimised | riik       | ehaal
 valimised | -          | osalus valimised
-ei        | -          | ajaleht autism kohanimed kula lahjendus lastevahk moisad muistne murded otse parand pikkus raudteed synnipaev tuletornid vaade vabadussoda sojadkodus kelleall vabadusvoitlus jyrioo liivisoda pohjasoda rinne1918 rinne1941 rinne1944 metsavennad martsirongid laulevrevolutsioon baltikett lahingud sojajaljed vanad vanapilt varinad vihmapiisk vrakid
+ei        | -          | ajaleht autism kohanimed kula lahjendus lastevahk moisad muistne murded otse parand pikkus raudteed synnipaev tuletornid vaade vabadussoda sojadkodus muusikud laulud heliplaadid aastahitid eestilaul laulukirjutajad bandiahel muusikakant muusikastiilid pillid laulukeel kelleall vabadusvoitlus jyrioo liivisoda pohjasoda rinne1918 rinne1941 rinne1944 metsavennad martsirongid laulevrevolutsioon baltikett lahingud sojajaljed vanad vanapilt varinad vihmapiisk vrakid
 '''
 UUENEB = {k: (kui, '' if osa == '-' else osa) for kui, osa, L in ([x.strip() for x in r.split('|')] for r in TABEL.strip().splitlines()) for k in L.split()}
 SILT = dict(pidev='Uueneb kogu aeg', avades='Alati värske', arvutus='Uueneb iga päev', iga_tund='Uueneb iga tund', borss='Uueneb iga päev', paev='Uueneb iga päev', nadal='Uueneb iga nädal', kuu='Uueneb iga kuu',
