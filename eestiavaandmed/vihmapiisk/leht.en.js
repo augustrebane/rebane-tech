@@ -2,6 +2,9 @@
 // Kuhu voolab sinu vihmapiisk: jõed ja nende järgnevus on failis joed.json (tooriistad/avaandmed/joed.py), teekonna leiab leht ise
 const MERED = [['Gulf of Finland', 'the drop reaches the Gulf of Finland', 'the Gulf of Finland', '#4a97f2'], ['Väinameri Sea', 'the drop reaches the Väinameri Sea', 'the Väinameri Sea', '#3fbf86'], ['Gulf of Riga', 'the drop reaches the Gulf of Riga', 'the Gulf of Riga', '#e07fb8'], ['Baltic Sea', 'the drop reaches the open Baltic Sea', 'the open Baltic Sea', '#d9a52e'], ['Gulf of Riga', 'the drop reaches Latvia and then the Gulf of Riga', 'the Gulf of Riga through Latvia', '#e07fb8'], ['Lake Ülemiste', 'the drop reaches Lake Ülemiste, Tallinn’s drinking water', 'Lake Ülemiste', '#cfe2ff'], ['', 'the drop goes underground or stays in a lake', '', '#8089c4']];
 const PAIGAD = [['Emumägi', 626100, 6533900], ['Viljandi', 593600, 6470500], ['Valga', 620300, 6406300], ['Kuressaare', 411200, 6457900]], X0 = 365000, Y1 = 6635000, RUUT = 2000;
+/** Suuremate jõgede valgalade värvid: naabrid on eri värvi. */
+const JOEVARV = { 'Emajõgi': '#4f9ef0', 'Pärnu jõgi': '#f0954a', 'Kasari jõgi': '#57c48c', 'Jägala jõgi': '#e07ab8', 'Võhandu jõgi': '#f2c84e', 'Koiva jõgi': '#b48df2', 'Pirita jõgi': '#f4716d', 'Purtse jõgi': '#f2a65a', 'Narva jõgi': '#6fd3d9', 'Keila jõgi': '#d3dd5a', 'Kullavere jõgi': '#9ddb78', 'Rannapungerja jõgi': '#ff95a6', 'Kunda jõgi': '#8fa8ff', 'Piusa jõgi': '#5bd2b1', 'Vihterpalu jõgi': '#dcaaff', 'Audru jõgi': '#8fd0ff' };
+let JOGEDE = null, jogi = false;
 let m, J, L, MAA, VORK, tee, siin, algusM, piiskM, kaader = 0, pikim, kirjuta = () => {};
 /* ---- Andmed ---- */
 /** Milline meri on selle rannapunkti ees. Sama jaotus on failis joed.py. */
@@ -60,6 +63,21 @@ function naitaTeed(raami = true) {
   piiskM ??= new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'piisk', innerHTML: PIISK }), anchor: 'bottom' }).setLngLat([25, 58]).addTo(m);
   if (raami) mahutaKohad(m, tee.T, { maxZoom: 12 }); voola();
 }
+/** Kelle vesi see on: viimane jõgi enne merd või Peipsi järve. */
+const koguja = R => { const p = R.findIndex(r => r.jarv && r.n === 'Peipsi järv'), L2 = (p > 0 ? R.slice(0, p) : R).filter(r => !r.jarv); return L2.at(-1)?.n; };
+const valgaladeKaart = () => { if (!m || !JOGEDE || m.getSource('valgalad')) return; const kuju = d => { let x = 0, y = 0; const P = []; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; P.push(LEST.ll(X0 + x * 100, Y1 - y * 100)); } return [...P, P[0]]; };
+  allikas(m, 'valgalad', FC(JOGEDE.V.map(([n, , , K]) => { const O = []; for (const [auk, d] of K) auk ? O.at(-1).push(kuju(d)) : O.push([kuju(d)]); return { type: 'Feature', properties: { n, v: JOEVARV[n] || '#8fa3c8' }, geometry: { type: 'MultiPolygon', coordinates: O } }; }))); allikas(m, 'valganimed', FC(JOGEDE.V.map(([n, , s, K]) => { const d = K.filter(k => !k[0]).sort((a, b) => b[1].length - a[1].length)[0][1]; let x = 0, y = 0, sx = 0, sy = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; sx += x; sy += y; } const k = d.length / 2; return punkt(X0 + sx / k * 100, Y1 - sy / k * 100, { t: liiginimi(n), s }); })));
+  const nahtav = { 'fill-opacity': 0, 'fill-opacity-transition': { duration: rahulik.matches ? 0 : 700 } }; m.addLayer({ id: 'valgalad', type: 'fill', source: 'valgalad', paint: { 'fill-color': ['get', 'v'], ...nahtav } }, 'joed'); m.addLayer({ id: 'valgapiir', type: 'line', source: 'valgalad', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b0f2d', 'line-width': 1.6, 'line-opacity': 0 } }, 'joed');
+  m.addLayer({ id: 'valganimed', type: 'symbol', source: 'valganimed', layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 6, 12, 9, 16], 'symbol-sort-key': ['-', ['get', 's']], 'text-max-width': 6, visibility: 'none' }, paint: { 'text-color': '#fff', 'text-halo-color': '#0b0f2d', 'text-halo-width': 2.2 } }, 'merenimi'); };
+const MERELEGEND = () => [0, 1, 2, 3].map(i => ['joon', MERED[i][3], `Flows to ${MERED[i][2]}`]), TEELEGEND = () => ['joon', '#ffb27d', 'Your drop’s route'];
+/** Kaart värvitud kas mere või jõe järgi. */
+async function varvi(on) {
+  jogi = on; for (const b of $('varvimine').children) b.setAttribute('aria-pressed', (b.dataset.v === 'jogi') === on); ajalugu.varsti();
+  if (on && !JOGEDE) try { JOGEDE = await hangi('valgalad.json'); } catch (e) { console.warn(e.message); teade('The river basins could not be loaded right now.'); return varvi(false); }
+  if (tee && $('kogujad')) $('kogujad').outerHTML = vesi(); if (!m?.getLayer('joed')) return; valgaladeKaart(); if (!m.getLayer('valgalad')) return;
+  m.setPaintProperty('valgalad', 'fill-opacity', jogi ? .62 : 0); m.setPaintProperty('valgapiir', 'line-opacity', jogi ? .8 : 0); m.setLayoutProperty('valganimed', 'visibility', jogi ? 'visible' : 'none'); m.setPaintProperty('joed', 'line-color', jogi ? 'rgba(255,255,255,.55)' : ['match', ['get', 'k'], ...MERED.flatMap((r, i) => [i, r[3]]), '#8089c4']);
+  legend(m, jogi ? [['ruut', '#4f9ef0', 'Basin of one river'], ['joon', '#dfe6fb', 'River or stream'], TEELEGEND()] : [...MERELEGEND(), TEELEGEND()]);
+}
 function joonista() {
   reljeef(m, '../yhis/reljeef-oo.webp', { kuni: [9.2, 11] }); const S = nimedeAlla(m), laius = (z, a, b) => [z, ['+', a, ['*', b, ['min', 90, ['sqrt', ['get', 'u']]]]]];
   allikas(m, 'joed', FC(L.map(l => joon(l.P, { k: l.meri, u: l.u }))), { tolerance: .5 });
@@ -69,18 +87,20 @@ function joonista() {
   m.addLayer({ id: 'teekuma', type: 'line', source: 'tee', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-gradient': varvid(0), 'line-width': 13, 'line-blur': 9, 'line-opacity': .5 } }, S);
   m.addLayer({ id: 'tee', type: 'line', source: 'tee', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-gradient': varvid(0), 'line-width': 4 } }, S);
   m.addLayer({ id: 'merenimi', type: 'symbol', source: 'merenimi', layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 15, 'text-variable-anchor': ['top', 'left', 'right', 'bottom'], 'text-radial-offset': 1.1, 'text-allow-overlap': true, visibility: 'none' }, paint: { 'text-color': '#ffd2b3', 'text-halo-color': '#0b0f2d', 'text-halo-width': 2 } });
-  legend(m, [...[0, 1, 2, 3].map(i => ['joon', MERED[i][3], `Flows to ${MERED[i][2]}`]), ['joon', '#ffb27d', 'Your drop’s route']]);
+  legend(m, [...MERELEGEND(), TEELEGEND()]); if (jogi) varvi(true);
   m.on('click', e => siit(e.lngLat.lng, e.lngLat.lat));
 }
 /* ---- Leht ---- */
 const kmTekst = n => n < 1 ? vm(Math.max(100, Math.round(n * 10) * 100)) : `${nf(n, n < 10 ? 1 : 0)} km`;
 const nupud = () => `<div class="kiibid">${PAIGAD.map((p, i) => `<button type="button" data-paik="${i}">${p[0]}</button>`).join('')}<button type="button" data-pikim>Longest route in Estonia</button></div>`;
 const osad = () => { const O = [[0, J.osa[0]], [2, J.osa[2] + J.osa[4]], [1, J.osa[1]], [3, J.osa[3]]].sort((a, b) => b[1] - a[1]); return `<h2>Where does Estonia’s water flow? <small>Share of Estonia’s land area</small></h2><div class="osad" role="img" aria-label="${O.map(([i, n]) => `${MERED[i][0]} ${nf(n)}%`).join(', ')}">${O.map(([i, n]) => `<i style="flex:${n};background:${MERED[i][3]}"></i>`).join('')}</div><ul class="osaread">${O.map(([i, n]) => `<li><i style="background:${MERED[i][3]}"></i>${MERED[i][0]}<b>${nf(n)}%</b></li>`).join('')}</ul><p class="mut">We calculated the percentages ourselves.</p>`; };
+/** Paneeli osa: kui palju Eesti veest läheb igasse merre või mis jõed koguvad kõige rohkem vett. */
+const vesi = () => { const n = siin && tee ? koguja(tee.R) : ''; return `<div id="kogujad">${jogi && JOGEDE ? `<h2>Which river collects water from the largest area?</h2>${n ? `<p>The first large river the water reaches from here: ${esc(liiginimi(n))}.</p>` : ''}<ul class="maakonnad jaamad joeread">${JOGEDE.V.map(([v, , s], i) => `<li><button type="button" data-valg="${i}"${v === n ? ' aria-pressed="true"' : ''}><span>${esc(liiginimi(v))}</span><i style="--p:${s / JOGEDE.V[0][2] * 100}%;--c:${JOEVARV[v] || '#8fa3c8'}"></i><b>${nf(s)} km²</b></button></li>`).join('')}</ul><p class="mut">The area a river collects its water from is called its basin. The sizes cover Estonia only and are our own calculation. Uncoloured areas belong to smaller rivers. Rivers flowing into Lake Peipus are shown separately, although their water goes on into the Narva River.</p>` : osad()}</div>`; };
 function vastus(k, naidis) {
   const t = tee, [meri, lause] = MERED[t.meri], jogesid = t.R.filter(r => !r.jarv).length, K = t.R.filter((r, i) => r.jarv || r.km >= .3 || !i);
   $('pealkiri').textContent = naidis ? 'Estonia’s longest route to the sea' : k.t; $('alapealkiri').textContent = t.otse ? `The sea is right here: after ${kmTekst(t.km)} ${lause}.` : `After ${kmTekst(t.km)} ${lause}.`;
   $('info').innerHTML = `<h2>${t.otse ? 'The drop’s route' : jogesid === 1 ? 'The drop’s route along one river' : `The drop’s route along ${nf(jogesid)} rivers and streams`}</h2><ol class="teekond" style="--v:${MERED[t.meri][3]}">${K.map(r => `<li${r.jarv ? ' class="jarv"' : ''}>${esc(liiginimi(r.n))}${r.jarv ? '' : `<span>${kmTekst(r.km)}</span>`}</li>`).join('')}<li class="meri">${t.meri === 4 ? 'Latvian rivers and the Gulf of Riga' : t.meri === 6 ? 'Our data ends here' : meri}</li></ol>
-    <button type="button" class="nupp" data-uuesti>Let the drop go again</button><h2>Try another place</h2>${nupud()}${osad()}` + (naidis ? '' : `<h2 class="veel">More about this place</h2><div class="lingid">${siia(k, ['kodu', 'maapind', 'vesi', 'suplus', 'maasees', 'matk'])}</div>`);
+    <button type="button" class="nupp" data-uuesti>Let the drop go again</button><h2>Try another place</h2>${nupud()}${vesi()}` + (naidis ? '' : `<h2 class="veel">More about this place</h2><div class="lingid">${siia(k, ['kodu', 'maapind', 'vesi', 'suplus', 'maasees', 'matk'])}</div>`);
   document.querySelector('.sisu').scrollTop = 0;
 }
 function vali(k) {
@@ -94,11 +114,12 @@ const siit = (lon, lat) => kaardilt(lon, lat, k => { kirjuta(k.t); vali(k); });
   $('info').innerHTML = '<p class="ootab">Loading rivers …</p>'; try { J = await hangi('joed.json'); } catch (e) { return viga($('info'), e); } valmista();
   const kokku = L.map(() => -1), alla = (i, sees = new Set()) => { if (kokku[i] >= 0 || sees.has(i)) return Math.max(0, kokku[i]); sees.add(i); const l = L[i]; if (l.a < 0) return kokku[i] = l.km; const a = L[l.a]; let s = 0; for (let n = l.v + 1; n < a.P.length; n++) s += Math.hypot(a.P[n][0] - a.P[n - 1][0], a.P[n][1] - a.P[n - 1][1]); return kokku[i] = l.km + alla(l.a, sees) - a.km + s * a.f; };
   const e = L.reduce((b, l, i) => alla(i) > kokku[b] ? i : b, 0); { const T = [], R = [], v = allavoolu(e, 0, T, R); pikim = { T, R, ...v }; }
-  $('info').innerHTML = `<h2>Try one of these places</h2>${nupud()}${osad()}<p class="mut">The drop on the map follows Estonia’s longest route: ${esc(liiginimi(L[e].n))}, ${kmTekst(pikim.km)} to the sea.</p>`;
+  $('info').innerHTML = `<h2>Try one of these places</h2>${nupud()}${vesi()}<p class="mut">The drop on the map follows Estonia’s longest route: ${esc(liiginimi(L[e].n))}, ${kmTekst(pikim.km)} to the sea.</p>`;
   const algusse = algvaade(), algusesse = () => { siin = null; tee = pikim; algusse(m); naitaTeed(false); };
   kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }, algusesse); tee = pikim;
   ajalugu.lisa.pikim = [() => !siin && $('pealkiri').textContent === 'Eesti pikim tee merre' ? 1 : '', v => { if (v) naitaPikimat(); }];
-  $('info').onclick = ev => { const d = ev.target.closest('button')?.dataset; if (!d) return; if ('uuesti' in d) { if (!lai.matches) leheKoht(1); mahutaKohad(m, tee.T, { maxZoom: 12 }); voola(); } else if ('pikim' in d) { kirjuta(''); ajalukku(location.pathname); leheKoht(1); naitaPikimat(); } else if (d.paik) { const [t, x, y] = PAIGAD[d.paik]; kirjuta(t); leheKoht(1); vali({ t, x, y }); } };
+  ajalugu.lisa.v = [() => jogi ? 'jogi' : '', v => { if (jogi !== (v === 'jogi')) varvi(v === 'jogi'); }]; $('varvimine').onclick = e => { const v = e.target.dataset.v; if (v) { varvi(v === 'jogi'); if (v === 'jogi' && !siin && m) m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: rahulik.matches ? 0 : 800 }); } };
+  $('info').onclick = ev => { const d = ev.target.closest('button')?.dataset; if (!d) return; if ('uuesti' in d) { if (!lai.matches) leheKoht(1); mahutaKohad(m, tee.T, { maxZoom: 12 }); voola(); } else if (d.valg) { const P = []; for (const [auk, r] of JOGEDE.V[d.valg][3]) { if (auk) continue; let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; P.push([X0 + x * 100, Y1 - y * 100]); } } leheKoht(1); mahutaKohad(m, P, { maxZoom: 11 }); } else if ('pikim' in d) { kirjuta(''); ajalukku(location.pathname); leheKoht(1); naitaPikimat(); } else if (d.paik) { const [t, x, y] = PAIGAD[d.paik]; kirjuta(t); leheKoht(1); vali({ t, x, y }); } };
   const k = lingiKoht(); if (k) { kirjuta(k.t); vali(k); } else meenuta(k => { kirjuta(k.t); return vali(k); });
   m = await kaartP; siitOk(); joonista(); if (!siin) m.fitBounds([[21.8, 57.5], [28.2, 59.7]], { padding: varu(10), duration: 0 }); naitaTeed(!!siin);
 })();

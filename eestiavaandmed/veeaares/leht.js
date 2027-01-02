@@ -17,7 +17,7 @@
   }
   A0 = ajalava({ min: 0, max: TASE.length - 1, v: i0, puhkab: 0, nimi: 'Kaugus veest', nupp: 'Mine veest kaugemale', mangi: 1.6, tekst, silt: i => kaugus(TASE[i]), margid: [[0, '1 km'], [6, '5 km'], [10, '10 km'], [19, '100 km']], joonista, suum: true, muutus: i => { i0 = i; naita(); }, koht: k => {
     siin = k; naita(); if (!k) return null; let b = null, d = 1e12, r = 0; R.forEach((q, i) => { const e = (q.x - k.x) ** 2 + (q.y - k.y) ** 2; if (e < d) { d = e; b = q; r = i; } }); if (Math.sqrt(d) > 4000) return ['Siin ei ela kedagi', 'Selle koha lähedal ei ole ühtegi asustatud ruutu, seepärast me kaugust ei arvuta.'];
-    return [`Lähim jõgi on ${K.vn[K.v[r]]}, ${umbes(b.jogi)}`, `Lähim suurem järv on ${K.jn[K.j[r]] || 'nimetu järv'}, ${umbes(b.jarv)}. Mereni on ${umbes(b.meri)}.`];
+    return [`Lähim jõgi on ${liiginimi(K.vn[K.v[r]])}, ${umbes(b.jogi)}`, `Lähim suurem järv on ${K.jn[K.j[r]] ? liiginimi(K.jn[K.j[r]]) : 'nimetu järv'}, ${umbes(b.jarv)}. Mereni on ${umbes(b.meri)}.`];
   } });
   function naita() {
     const d = TASE[i0]; info.innerHTML = `${siin ? `<section class="sinukant">${tagasiNool('Kogu Eesti')}</section>` : ''}<h2>Milline vesi?</h2>${valik('liik', Object.entries(LIIK).map(([k, v]) => [k, v[0]]), liik, 'Milline vesi')}<h2>Kui paljud elavad kuni ${kaugus(d)} kaugusel?</h2>${seisuread(Object.keys(LIIK).map(l => [summa(l, d) / KOKKU * 100, LIIK[l][0], `${nf(Math.round(summa(l, d) / KOKKU * 100))}%`, l === liik]).sort((a, b) => b[0] - a[0]))}`;

@@ -261,6 +261,17 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Kui lähedalt käis Balti kett sinu kodust mööda?](https://rebane.tech/eestiavaandmed/baltikett/): Balti kett 23. augustil 1989 liikuval kaardil: 675 kilomeetrit inimesi Tallinnast läbi Riia Vilniuseni. Vaata, kui lähedalt kett sinu kodust möödus.
 - [Kus on Eestis lahinguid peetud?](https://rebane.tech/eestiavaandmed/lahingud/): Üle saja lahingu ja piiramise Eesti kaardil: Ümera ja Madisepäeva lahingust Sinimägedeni. Kes võitlesid, kes võitis ja mis juhtus.
 - [Millised sõja jäljed on sinu kandis alles?](https://rebane.tech/eestiavaandmed/sojajaljed/): Linnuste varemed, kaevikud, punkrid, patareid, raketibaasid ja pelgupaigad: üle tuhande sõja jälje Eesti kaardil.
+- [Milline on mere põhi?](https://rebane.tech/eestiavaandmed/merepohi/): Lase Läänemerest vesi välja ja vaata, milline on põhi: süvikud, madalikud ja teed saartele. Kui palju peaks meri langema, et saaks jala Saaremaale?
+- [Kui suur osa merest jäätub?](https://rebane.tech/eestiavaandmed/merejaa/): Vaata satelliidi järgi, kui suur osa Läänemerest igal talvel jäätus: 2011. aastal 63 protsenti, 2020. aastal ainult 8. Mitu päeva oli jääs Pärnu laht?
+- [Kus voolas jõgi vanasti?](https://rebane.tech/eestiavaandmed/joelooked/): Koiva, Mustjõgi, Pedja ja Piusa laserkaardil: näe vanu jõekääre, mida maastikul ei märka. Tõsta vett ja vaata, kuidas vanad lookded täituvad.
+- [Kuhu meie linnud talveks lendavad?](https://rebane.tech/eestiavaandmed/linnuteed/): Kalakotkas Kongosse, kurg Etioopiasse: saatjaga lindude päris teekonnad liikuval kaardil. Vaata päev päeva järel, kus meie linnud talvel on.
+- [Millal läheb Eesti roheliseks?](https://rebane.tech/eestiavaandmed/rohelus/): Satelliidipildid näitavad, kuidas Eesti kevadel roheliseks läheb ja sügisel pruuniks muutub. Kirjuta aadress ja vaata, mis päeval läheb roheliseks sinu kodukant.
+- [Kuidas su linn kasvas?](https://rebane.tech/eestiavaandmed/linnakasv/): Vaata, kuidas 25 Eesti linna on maja haaval kasvanud aastast 1850 tänaseni. Vali linn, vajuta nuppu ja näed, millal sinu kant valmis ehitati.
+- [Kuhu mahub pool Eesti rahvast?](https://rebane.tech/eestiavaandmed/rahvamaed/): Eesti rahvaarv mägedena: iga ruutkilomeeter on nii kõrge, kui palju seal inimesi elab. Keera kaarti ja vaata, kui väikesele alale mahub pool rahvast.
+- [Kui palju inimesi elab vee ääres?](https://rebane.tech/eestiavaandmed/veeaares/): Kui palju Eesti inimesi elab mere, järve või jõe ääres? Lohista kaugust ja vaata kaardilt. Kirjuta aadress ja näed, milline veekogu on sulle lähim.
+- [Milline poekett on sulle lähim?](https://rebane.tech/eestiavaandmed/poekett/): Milline poekett on sinu kodule lähim ja kui paljud inimesed elavad poe lähedal? Kirjuta aadress ja näed iga keti lähimat poodi: Coop, Maxima, Rimi, Selver, Grossi ja Lidl.
+- [Kes elab meiega samal laiusel?](https://rebane.tech/eestiavaandmed/samallaiusel/): Pöörlev maakera näitab, kui palju inimesi ja millised linnad on meiega samal laiuskraadil. Liigu põhjast lõunasse ja vaata, kus elab maailma rahvas.
+- [Kas tunned linna tänavate järgi ära?](https://rebane.tech/eestiavaandmed/tanavad/): Linna tänavad ilmuvad ükshaaval keskelt väljapoole. Mida varem ütled, mis linn see on, seda rohkem punkte saad. Mängus on kõik 47 Eesti linna.
 
 ## Muu
 

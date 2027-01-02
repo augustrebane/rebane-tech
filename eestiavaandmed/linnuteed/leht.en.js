@@ -1,0 +1,41 @@
+// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
+// Kuhu meie linnud talveks lendavad: saatjaga lindude päris teekonnad juulist juunini. Andmed: linnud.json ja maa.json (tooriistad/avaandmed/kaugpildid.py)
+(async () => {
+  const info = $('info'); info.innerHTML = '<p class="ootab">Loading …</p>'; let B, M; try { [B, M] = await Promise.all([hangi('linnud.json'), hangi('maa.json')]); } catch (e) { return viga(info, e); }
+  const LIIK = { kala: ['osprey', '#6fd3e8'], kurg: ['common crane', '#ffd27d'], must: ['black stork', '#ff8f6b'], konn: ['greater spotted eagle', '#c9a2ff'] }, KUUD = ['July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March', 'April', 'May', 'June'], KUUL = KUUD, ALGUS = Date.UTC(2026, 6, 1);
+  const MUU = { BY: 'in Belarus', TN: 'in Tunisia', RU: 'in Russia', CF: 'in the Central African Republic', ER: 'in Eritrea', CM: 'in Cameroon', SD: 'in Sudan', BA: 'in Bosnia and Herzegovina', IL: 'in Israel', CG: 'in the Republic of the Congo', LB: 'in Lebanon', DZ: 'in Algeria', NE: 'in Niger', TR: 'in Türkiye', CD: 'in the DR Congo', MD: 'in Moldova', ET: 'in Ethiopia', TD: 'in Chad', SY: 'in Syria', UA: 'in Ukraine', EG: 'in Egypt', JO: 'in Jordan', LY: 'in Libya', SA: 'in Saudi Arabia', PS: 'in Palestine', 'N. Cyprus': 'in Cyprus', '': 'over the sea' }, kus = k => RIIGIS[k] || MUU[k] || RIIGID[k];
+  const kuup = (v, K = KUUD) => { const d = new Date(ALGUS + v * 864e5); return `${d.getUTCDate()} ${K[(d.getUTCMonth() + 6) % 12]}`; }, lahti = q => { let x = 0, y = 0; const o = []; for (let i = 0; i < q.length; i += 2) o.push([(x += q[i]) / 20, -laiuseks((y += q[i + 1]) / 20)]); return o; }, rada = L => { const t = new Path2D(); for (const q of L) { lahti(q).forEach((p, i) => i ? t.lineTo(...p) : t.moveTo(...p)); t.closePath(); } return t; };
+  const MAA = rada(M.maa), RIIK = rada(M.riigid), RAAM = [-12, -6.5, 49, 64.5]; B.forEach((b, i) => { b.i = i; b.D = []; for (let k = 0; k < b.P.length; k += 3) b.D.push([b.P[k], b.P[k + 2] / 10, -laiuseks(b.P[k + 1] / 10), b.P[k + 1] / 10]); b.v = LIIK[b.l][1]; b.louna = b.D.reduce((a, p) => p[3] < a[3] ? p : a); b.maa = b.R.filter(r => r[0] <= b.louna[0]).at(-1)[1]; });
+  /** Kus lind päeval v on: mõõtmiste vahel liigub sirgjoonel; enne esimest ja pärast viimast mõõtmist teda kaardil ei ole. */
+  const asukoht = (b, v) => { const L = b.D; if (v < L[0][0] - 1 || v > L.at(-1)[0] + 1) return null; let i = L.findIndex(p => p[0] >= v); if (i < 1) i = i < 0 ? L.length : 1; const p = L[i - 1], q = L[i] || p, f = q === p ? 0 : piir(0, 1, (v - p[0]) / (q[0] - p[0])); return [p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f, i]; }, riik = (b, v) => b.R.filter(r => r[0] <= v).at(-1)?.[1] ?? b.R[0][1];
+  let paev = 198, naidis = 198, valitud = null, eelmine = 0;
+  const tekst = v => {
+    const O = B.filter(b => asukoht(b, v)), kohas = new Map(); for (const b of O) { const k = kus(riik(b, v)); kohas.set(k, [...kohas.get(k) || [], b.n]); } const L = [...kohas].sort((a, b) => b[1].length - a[1].length).map(([k, N], i) => `${N.length > 1 ? `${N.slice(0, -1).join(', ')} and ${N.at(-1)}` : N[0]}${i ? '' : N.length > 1 ? ' are' : ' is'} ${k}`);
+    return [kuup(v), `${L.join(', ')}.`];
+  };
+  function joonista(t) {
+    const m = MOB(), r = vaba(), dt = Math.min(80, t - eelmine || 16); eelmine = t; naidis = rahulik.matches || Math.abs(paev - naidis) > 60 ? paev : naidis + (paev - naidis) * (1 - Math.exp(-dt / 120)); if (Math.abs(paev - naidis) > .01) A?.L.uuesti();
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0d1440'); g.addColorStop(1, '#101c55'); c.fillStyle = g; c.fillRect(0, 0, W, H); const q = raamiPaik(RAAM, r), X = x => q.x + x * q.s, Y = y => q.y + y * q.s, L = n => n / q.s;
+    c.save(); c.translate(q.x, q.y); c.scale(q.s, q.s); c.fillStyle = '#2d3a73'; c.fill(MAA, 'evenodd'); c.lineWidth = L(.7); c.strokeStyle = 'rgba(200,214,255,.16)'; c.stroke(RIIK); c.lineWidth = L(1); c.strokeStyle = 'rgba(200,214,255,.34)'; c.stroke(MAA); c.restore(); KATE = [];
+    const k = m ? 12 : 16, e = [X(25.6), Y(-laiuseks(58.7))]; 
+    c.strokeStyle = 'rgba(200,214,255,.22)'; c.setLineDash([3, 6]); c.lineWidth = 1; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.stroke(); c.setLineDash([]); c.lineJoin = c.lineCap = 'round';
+    const O = [...B].sort((a, b) => (a === valitud) - (b === valitud)), PEAD = [];
+    for (const b of O) {
+      const tuhm = valitud && valitud !== b, a = asukoht(b, naidis), N = a ? a[2] : naidis < b.D[0][0] ? 0 : b.D.length, tee = (i, j, v, w, q) => { c.beginPath(); for (let n = i; n < j; n++) c.lineTo(X(b.D[n][1]), Y(b.D[n][2])); if (j === N && a) c.lineTo(X(a[0]), Y(a[1])); c.strokeStyle = v; c.globalAlpha = q; c.lineWidth = w; c.stroke(); c.globalAlpha = 1; };
+      tee(0, N, b.v, m ? 1.2 : 1.8, tuhm ? .1 : valitud === b ? .8 : .3); if (!tuhm) tee(Math.max(0, N - 24), N, b.v, m ? 2.4 : 3.6, .95); if (a) PEAD.push([b, X(a[0]), Y(a[1]), tuhm, N > 1 ? Math.atan2(a[1] - b.D[Math.max(0, N - 4)][2], a[0] - b.D[Math.max(0, N - 4)][1]) : 0]);
+    }
+    c.fillStyle = '#ff8a47'; c.beginPath(); c.arc(...e, m ? 4 : 6, 0, 7); c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke(); KATE.push([e[0] - 7, e[1] - 7, e[0] + 7, e[1] + 7]); for (const p of PEAD) KATE.push([p[1] - 9, p[2] - 9, p[1] + 9, p[2] + 9]);
+    for (const [b, x, y, tuhm] of PEAD) { c.globalAlpha = tuhm ? .35 : 1; lind(x, y, m ? 8 : 13, b.v, t / 190 + b.i); c.globalAlpha = 1; b.X = x; b.Y = y; } for (const b of B) if (!PEAD.some(p => p[0] === b)) b.X = null;
+    for (const [b, x, y, tuhm] of PEAD.reverse()) { if (tuhm) continue; const w = laius(b.n, k, 750) / 2; for (const [x1, y1] of [[x + w + 13, y + k * .35], [x - w - 13, y + k * .35], [x, y - 14], [x, y + k + 13], [x + w + 15, y + k * 1.3], [x - w - 15, y + k * 1.3], [x + w + 15, y - k * .6], [x - w - 15, y - k * .6]]) if (pisisilt(b.n, x1, y1, { k, p: 750, s: '#0b0f2d', l: m ? 3.5 : 5 })) break; }
+    for (const [x, y, j] of [[e[0] + 9, e[1] - 5, 1], [e[0] - 9, e[1] - 5, -1], [e[0], e[1] - 11, 0]]) { const w = laius('Estonia', k, 800) / 2; if (pisisilt('Estonia', x + j * w, y, { k, p: 800, s: '#0b0f2d', v: '#ffc39a', l: m ? 4 : 5 })) break; }
+    for (const [n, lo, la] of [['Sahara Desert', 8, 22.5], ['Mediterranean', 19, 34.4], ['Equator', -8, .8], ['Atlantic Ocean', -18, 36], ['Indian Ocean', 58, 5]]) pisisilt(n, X(lo), Y(-laiuseks(la)), { k: m ? 11 : 15, p: 600, v: 'rgba(200,214,255,.62)', l: 0 });
+  }
+  /** Lendav lind: kaks tiiba, mis liiguvad. */
+  function lind(x, y, s, v, f) { const w = rahulik.matches ? .3 : Math.sin(f) * .5; c.strokeStyle = '#0b0f2d'; for (const l of [s * .52, s * .3]) { c.lineWidth = l; c.beginPath(); c.moveTo(x - s, y - s * w); c.quadraticCurveTo(x - s * .4, y - s * .45, x, y); c.quadraticCurveTo(x + s * .4, y - s * .45, x + s, y - s * w); c.stroke(); c.strokeStyle = v; } }
+  let A; A = ajalava({ min: 0, max: 364, v: paev, puhkab: 0, nimi: 'Date from July to June', nupp: 'Watch the whole year', mangi: 15, tekst, silt: kuup, margid: [[62, 'September'], [184, 'January'], [304, 'May']], joonista, aadress: false, suum: 'sormed', muutus: v => { paev = v; }, klops: (x, y) => { const b = B.filter(b => b.X !== null && Math.hypot(b.X - x, b.Y - y) < 26).sort((a, b) => Math.hypot(a.X - x, a.Y - y) - Math.hypot(b.X - x, b.Y - y))[0]; valitud = b && b !== valitud ? b : null; naita(); A.L.uuesti(); } });
+  function naita() {
+    info.innerHTML = `<h2>Pick a bird</h2><ul class="sodaread linnuread">${B.map(b => `<li><button type="button" data-lind="${b.i}" aria-pressed="${b === valitud}"><i><em style="background:${b.v}"></em>${LIIK[b.l][0]}</i><span>${b.n} was furthest south on ${kuup(b.louna[0], KUUL)}: ${kus(b.maa)}</span><small>In ${b.y}/${String(b.y + 1).slice(2)} it flew about ${nf(b.km)} km</small></button></li>`).join('')}</ul>`;
+  }
+  info.addEventListener('click', e => { const b = e.target.closest('[data-lind]'); if (!b) return; const q = B[+b.dataset.lind]; valitud = q === valitud ? null : q; info.querySelectorAll('[data-lind]').forEach(n => n.setAttribute('aria-pressed', n === b && !!valitud)); if (valitud && !asukoht(q, paev)) A.riba.sea(q.louna[0]); A.L.uuesti(); if (valitud && !lai.matches) leheKoht(1); });
+  naita();
+})();
