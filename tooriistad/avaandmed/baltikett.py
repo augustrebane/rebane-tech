@@ -41,7 +41,19 @@ def lihtsusta(P, e):
 
 
 # ---- teekond: pikkus riigiti klapitatud artikli arvudega
-G, L = T['g'], [0]
+def sirgeks(G):
+    """Linnadesse sisse ja sama teed tagasi käimine välja, et kilomeetrid kasvaksid järjest."""
+    L, P, i = [0], [], 0
+    for a, b in zip(G, G[1:]):
+        L.append(L[-1] + km(a, b))
+    while i < len(G):
+        P.append(G[i])
+        j = max((j for j in range(i + 1, len(G)) if L[j] - L[i] < 12 and km(G[i], G[j]) < .04), default=i + 1)
+        i = max(i + 1, j)
+    return P
+
+
+G, L = sirgeks(T['g']), [0]
 for a, b in zip(G, G[1:]):
     L.append(L[-1] + km(a, b))
 kus = lambda la, lo: min(range(len(G)), key=lambda i: km(G[i], (lo, la)))

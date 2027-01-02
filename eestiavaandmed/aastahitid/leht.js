@@ -1,8 +1,8 @@
 // Raadio 2 aastahitid: viis parimat laval nagu helitugevuse tuled, paneelis kõik kohad. Andmed: hitid.json {aasta: [[[esitaja, laul, hääled]], [välismaa samamoodi]]} (tooriistad/avaandmed/muusikavoistlus.py)
 (async () => {
-  const info = $('info'); info.innerHTML = '<p class="ootab">Laen andmeid …</p>'; let D; try { D = await hangi('hitid.json'); } catch (e) { return viga(info, e); }
+  const info = $('info'); info.innerHTML = '<p class="ootab">Laen andmeid …</p>'; let D; try { D = await hangi('hitid.json'); if (document.documentElement.lang === 'en') for (const h of Object.values(D).flat(2)) h[0] = h[0].replaceAll(' ja ', ' and '); } catch (e) { return viga(info, e); }
   const Y = Object.keys(D).map(Number).sort((a, b) => a - b), A0 = Y[0], A1 = Y.at(-1); let y0 = A1, mis = 0, AV, hetk = 0; const TULP = [];
-  const nimi = h => `„${h[1]}“`, tekst = y => { const [E, V] = D[y]; return [`${y}. aasta hitt oli ${nimi(E[0])}`, `Seda esitas ${E[0][0]}. Välismaa lugudest meeldis kõige rohkem ${nimi(V[0])}, mille esitas ${V[0][0]}.`]; };
+  const nimi = h => `„${h[1]}“`, tekst = y => { const [E, V] = D[y]; return [`${y}. aasta hitt oli ${nimi(E[0])}`, `Esitaja: ${E[0][0]}. Välismaa lugudest meeldis kõige rohkem ${nimi(V[0])} (${V[0][0]}).`]; };
   const JARGUD = ['#7fd8b0', '#a9dc8c', '#f0d873', '#f5ab5c', '#ef7a5f'];
   function joonista(t) {
     const m = MOB(), r = vaba(); saal(t); const mitu = piir(3, 5, Math.floor(r.h / 44)), L = D[y0][mis].slice(0, mitu), haali = L[0][2], x = r.x + (m ? 34 : 84), w = r.x + r.w - x, rida = Math.min(r.h / mitu, m ? 66 : 150), y1 = r.y + (r.h - rida * mitu) / 2, f = rahulik.matches ? 1 : piir(0, 1, (performance.now() - hetk) / 900);

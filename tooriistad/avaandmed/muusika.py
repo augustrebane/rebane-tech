@@ -13,6 +13,8 @@ import collections, json, os, re, sys, unicodedata, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 
 JUUR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'eestiavaandmed')
+if os.environ.get('PYTHONHASHSEED') != '0':   # võrdsete järjestus on igal käivitusel sama
+    os.environ['PYTHONHASHSEED'] = '0'; os.execv(sys.executable, [sys.executable, '-B', *sys.argv])
 T = sys.argv[1]; C = collections.Counter; DD = collections.defaultdict
 ZIP = f'{T}/ERB_helisalvestis.zip'
 if not os.path.exists(ZIP):
@@ -73,7 +75,7 @@ def isikud(t, M):
     o = []
     for p in re.split(r',| ja | & | and |/', re.sub(r'\[[^\]]*\]|\([^)]*\)', '', t)):
         p = p.strip(' .;:[]')
-        if not p or len(p) > 40 or (p[0].islower() and p != 'trad') or not re.search('[a-zäöõü]', p): continue
+        if not p or len(p) > 40 or (p[0].islower() and p != 'trad') or not re.search('[a-zäöõü]', p) or re.search(r'\d|\bsaj\b|\bCD\b| - |:', p): continue
         o.append(M.get(p) or p)
     return o
 
@@ -97,9 +99,9 @@ def vastutus(t, M):
 def kandja(r):
     a = ' '.join(v for x in r.get('300', []) for c, v in x if c == 'a')
     if re.search(r'78 p|šellak', a): return 's'
-    if re.search(r'heliplaat|33|45 p|vinüül', a): return 'v'
-    if re.search(r'kassett', a): return 'k'
-    if re.search(r'\bCD|laserplaat|DVD|minidisk', a): return 'c'
+    if re.search(r'heliplaat|33 (?:1/3 )?p|45 p|vinüül', a): return 'v'
+    if re.search(r'kas+ett', a): return 'k'
+    if re.search(r'CD\b|laserplaat|DVD|minidisk', a): return 'c'
     if re.search(r'võrgu|helifail|digi|MP3', a): return 'd'
     return 'm'
 
@@ -142,7 +144,18 @@ def hyydnimeta(n):
     """„Andres "Anz" Rohtma" → „Andres Rohtma": muidu on sama inimene andmetes kaks korda."""
     n = re.sub(r'^\S+ \[(\S+ [^\])]+)[\])]$', r'\1', n); n = re.sub(r'(?<=\w)[\[(](\w+)[\])]', r'\1', n)
     x = re.sub(r'\s+', ' ', re.sub(r'\s*["“”„«][^"“”„«»]{1,25}(?:["“”»]|$)\s*', ' ', n)).strip(' ]['); return x if ' ' in x else re.sub(r'["“”„«»\]\[]', '', n).strip()
-def nimi(n): n = hyydnimeta(n); return LYHI.get(n, n)
+# Sama inimene eri kujul: hüüdnimed ja plaaditrüki vead, mida reeglid ise kokku ei vii
+SAMA = {'Lauri Varulven': 'Lauri Õunapuu', 'Varulven': 'Lauri Õunapuu', 'Kuriraivo': 'Raivo Piirsalu', 'Vjatšeslav Korbin': 'Vjatšeslav Kobrin', 'Slavka Kobrin': 'Vjatšeslav Kobrin', 'Mati Naude': 'Mati Nuude', 'Eva Talsi': 'Eeva Talsi', 'Vabarna Jalmar': 'Jalmar Vabarna', 'Tynu Aaare': 'Tõnu Aare', 'Olev Ehala': 'Olav Ehala', 'Harry Kõrvits': 'Harri Kõrvits'}
+KIRI = dict(zip('абвгдежзийклмнопрстуфхцчшщъыьэюя', 'a b v g d e ž z i i k l m n o p r s t u f h ts tš š štš _ õ _ e ju ja'.split())) | {'ё': 'jo'}
+def ladina(n):
+    """Vene tähtedega nimi eesti kirjapildis („Сергей Соловьёв“ → „Sergei Solovjov“), et sama inimene ei oleks kaks korda."""
+    if not re.search('[а-яё]', n, re.I): return n
+    o = ''
+    for i, c in enumerate(n):
+        x = KIRI.get(c.lower(), c).replace('_', ''); x = 'j' + x if c.lower() == 'е' and (not i or n[i - 1].lower() in ' -аеёиоуыэюяьъ') else x
+        o += x[:1].upper() + x[1:] if c.isupper() else x
+    return o
+def nimi(n): n = ladina(n); n = hyydnimeta(re.split(r'\s+(?:aka|a\.k\.a\.|ehk|alias)\s+', n)[0]); n = LYHI.get(n, n); return SAMA.get(n, n)
 def lugu(t):
     """Loo pealkiri plaadi loendis: paralleelpealkiri teises keeles jääb ära."""
     return re.sub(r'\s+', ' ', re.sub(r'\s+([:;,.])\s', r'\1 ', re.split(r'\s=\s', t)[0])).strip(' ;:=')
@@ -172,6 +185,7 @@ for i, o in enumerate(O):
         if len(k) < 2 or len(n) > 70 or k in nahtud: continue
         if not H and not S and len(o['he']) == 1: H = list(o['he'])
         nahtud.add(k); G[k].append((i, n, [nimi(h) for h in H], [nimi(s) for s in S], K))
+RAHVA = {'trad', 'rahvaviis', 'rahvalaul', 'eesti rahvaviis'}
 LAULUD = []
 for k, V in G.items():
     R = DD(list); tund = []
@@ -196,6 +210,11 @@ for k, V in G.items():
         suur = max(R, key=lambda c: len(R[c])) if R else None
         if suur is not None and len(R[suur]) >= .34 * len(yksi) and len(R[suur]) >= .6 * sum(map(len, R.values())): R[suur] += yksi
         else: R[frozenset()] = yksi
+    # Kui üks autor on peaaegu kõigil plaatidel, on ülejäänud kirjed sama laul teise kirjapildiga
+    if len(R) > 1 and k not in YLD:
+        suur = max(R, key=lambda c: len(R[c]))
+        if len(R[suur]) >= 10 and len(R[suur]) >= .75 * sum(map(len, R.values())):
+            for c in [c for c in R if c != suur]: R[suur] += R.pop(c)
     for c, W in R.items():
         if not W: continue
         pl = {}
@@ -206,8 +225,8 @@ for k, V in G.items():
             a = C(n for v in W for n in dict.fromkeys(v[j])); m = max(a.values(), default=0); ko = sum(bool(v[j]) for v in W)
             u = {}
             for n, kk in a.most_common():
-                if kk >= .3 * ko or kk == m: u.setdefault((pere(n), n[0]), n)
-            L = list(u.values()); lyh = lambda n: bool(re.match(r'^(\w\.[ -]?)+', n))
+                if kk >= .3 * ko or kk == m and (m > 1 or len(a) == 1): u.setdefault((pere(n), n[0]), n)
+            L = list(u.values()); L = [n for n in L if ' ' in n or n.lower() in RAHVA or not any(q != n and pere(q) == pere(n) or q.lower() in RAHVA for q in L)]; lyh = lambda n: bool(re.match(r'^(\w\.[ -]?)+', n))
             return [n for n in L if not lyh(n) or not any(pere(q) == pere(n) and not lyh(q) for q in L)][:5]
         nimekujud = C(v[1] for v in W); LAULUD.append([nimekujud.most_common(1)[0][0], enam(2), enam(3), len(pl), sorted(pl.values(), key=lambda q: q[0] or 9999)])
 LAULUD.sort(key=lambda l: -l[3])
@@ -217,7 +236,7 @@ if __name__ == '__main__' and '--vaata' in sys.argv:
 
 
 # ---------- Bändid ja muusikud ----------
-PILL = re.compile(r'^(?:\(|[a-zäöõüšž\d"\'*&+]|Rhodes|Hammond|Moog|Korg|Roland|Wurlitzer|Fender|DJ$|MC$|MIDI|FX|Theremin|TB-|TR-|Yamaha|Ableton|Mellotron|Chapman|EWI)')
+PILL = re.compile(r'^(?:\(|[a-zäöõüšžа-яё\d"\'*&+]|Rhodes|Hammond|Moog|Korg|Roland|Wurlitzer|Fender|DJ$|MC$|MIDI|FX|Theremin|TB-|TR-|Yamaha|Ableton|Mellotron|Chapman|EWI)')
 POLE = re.compile(r'^(Esita|Lisaks|Külali|Solist|Kaasa|Salvest|Pille|Pillim|Koor|Taust|Veel|Muusik|Osal|Liikm|Laulja|Kujund|Produ|Helir)')
 def jupid(s):
     o, t, k = [], '', 0
@@ -242,11 +261,14 @@ def koosseisud(o):
             for j in jupid(re.split(r'\s\+\s|Lisaks:|Külali|[Ee]sita(?:ja|va)d? ka:', m[2])[0].strip(' .')):
                 j = re.sub(r'\[[^\]]*\]', '', j).strip(' .')
                 if not j: continue
+                if m2 := re.match(r'^(.+?)\s*:\s+(.+)$', j):   # siit algab kogumikplaadi järgmine bänd või plaat
+                    if lame(m2[1]) != lame(m2[2]): break
+                    j = m2[1]
                 if PILL.match(j):
                     if L: L[-1][1].append(re.sub(r'\s*\(.*?\)', '', j).strip())
                     continue
                 for p in re.split(r' ja | & ', re.sub(r'\s*\([^)]*\)', '', j).strip(' ."')):
-                    if p and len(p) < 45 and not re.search(r'orkest|koor|ansamb|kvart', p, re.I): L.append([nimi(o['M'].get(p) or p), []])
+                    if p and len(p) < 45 and not re.search(r'orkest|koor|ansamb|kvart|\d|kitarr|kannel|viiul|sopran|tenor|luuper|protsessor|osaleb|клавиш|süntes|trumm|\bCD\b|palvekell|kellad$', p, re.I): L.append([nimi(o['M'].get(p) or p), []])
             V.append((b, L))
     return V
 
@@ -269,11 +291,20 @@ PILLID = [(r'taust|backing', 'taustalaul'), (r'vokaal|laul|hääl|tenor$|sopran$
 
 ALIAS = {'Lenna': 'Lenna Kuurmaa', 'Laura': 'Laura Põldvere', 'Ines': 'Eda-Ines Etti', 'Birgit': 'Birgit Õigemeel', 'Kerli': 'Kerli Kõiv', 'Tanja': 'Tanja Mihhailova', 'Maarja': 'Maarja-Liis Ilus', 'Getter': 'Getter Jaani', 'Genka': 'Genka'}
 AL = {i: a for i, a in MB['A'].items()}
+# Sama bänd kahe kirjapildiga („Tuberkuloited“ ja „The Tuberkuloited“): jääb sagedasem
+BK = DD(C)
+for o in O:
+    for b in o['b']: BK[re.sub(r'^the ', '', lame(b))][b] += 1
+for a in AL.values():
+    if a: BK[re.sub(r'^the ', '', lame(a['n']))][a['n']] += 0
+MBN = {a['n'] for a in AL.values() if a}   # eelistus: MusicBrainzi kirjapilt, siis „The“-ga nimi, siis sagedasem
+BM = {b: max(c, key=lambda x: (x in MBN, x.startswith('The '), c[x], x)) for k, c in BK.items() if k and len(c) > 1 for b in c}; BM = {b: n for b, n in BM.items() if b != n}
+for o in O: o['b'] = list(dict.fromkeys(BM.get(b, b) for b in o['b']))
 MBB = DD(lambda: DD(list)); MBA = {}
 for a, b, s, e in MB['S']:
     A, B = AL.get(a), AL.get(b)
     if not A or not B or re.search(r'orkest|koor$|orchestra|choir|big band|bigbänd|collegium|vox clam', B['n'], re.I): continue
-    MBB[B['n']][nimi(A['n'])].append([int(s) if s else None, int(e) if e else None]); MBA[B['n']] = [int(B['a']) if B['a'] else None, int(B['l']) if B['l'] else None]
+    bn = BM.get(B['n'], B['n']); MBB[bn][nimi(A['n'])].append([int(s) if s else None, int(e) if e else None]); MBA[bn] = [int(B['a']) if B['a'] else None, int(B['l']) if B['l'] else None]
 SUUR = re.compile(r'orkest|koor\b|koor$|kollegium|collegium|big ?b[aä]nd|sümfoonia|puhkpill|lapsed|laste|stuudio|ooper|teater|vox clam|kammer|philharm', re.I)
 BL = DD(list)
 for i, o in enumerate(O):
@@ -281,9 +312,32 @@ for i, o in enumerate(O):
         if L and not SUUR.search(b): BL[b].append((i, L))
 VB = {re.sub(r' \(.*', '', n) for n in VIKI}
 plaate = C(b for o in O for b in set(o['b']))
-BANDID, ISIK = {}, DD(set)
-for b in set(BL) | set(MBB):
-    if SUUR.search(b): continue
+BANDID, ISIK, PP, RI = {}, DD(set), DD(set), DD(set)   # PP: (bänd, inimene, pill) → plaadid; RI: (bänd, inimene) → kirjed
+def vahe(a, b):
+    """Mitu tähte on vaja muuta, et sõnast a saaks b."""
+    r = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        e, r[0] = r[0], i
+        for j, y in enumerate(b, 1): e, r[j] = r[j], min(r[j] + 1, r[j - 1] + 1, e + (x != y))
+    return r[-1]
+
+
+YHED = []
+def yhenda(b, L2):
+    """Bändi sees sama inimene kahe kirjapildiga: sõnad teises järjekorras või kuni kaks tähte erinev, aga mitte kunagi samal plaadil."""
+    N = sorted(L2, key=lambda n: (-len(L2[n][1]), -len(L2[n][2]), n))
+    for i, a in enumerate(N):
+        for n in N[i + 1:]:
+            if a not in L2 or n not in L2 or ' ' not in a or ' ' not in n or RI[b, a] & RI[b, n]: continue
+            x, y = lame(a), lame(n)
+            if not x or not y: continue
+            if sorted(x.split()) == sorted(y.split()) or (x.split()[0], x.split()[-1]) == (y.split()[0], y.split()[-1]) or x.replace(' ', '') == y.replace(' ', '') or x[0] == y[0] and len(L2[n][1]) < 3 and not L2[n][2] and vahe(x, y) <= (2 if len(x) > 13 else 1):
+                q = L2.pop(n); L2[a][0].update(q[0]); L2[a][1] |= q[1]; L2[a][2] += q[2]; RI[b, a] |= RI[b, n]; YHED.append((b, n, a))
+                for k in [k for k in PP if k[0] == b and k[1] == n]: PP[b, a, k[2]] |= PP.pop(k)
+
+
+for b in sorted(set(BL) | set(MBB)):
+    if SUUR.search(b) or b in ALIAS: continue
     V, mb = BL.get(b, []), MBB.get(b, {})
     taisn = {n for _, L in V for n, _ in L if ' ' in n and not re.match(r'^\w\.', n)} | {n for n in mb if ' ' in n}
     def lahenda(n):
@@ -293,23 +347,25 @@ for b in set(BL) | set(MBB):
         return K[0] if len(K) == 1 else None
     P, L2 = {}, {}
     for i, L in V:
-        o = O[i]; y = o['d'][0] if o['d'] and o['y'] and o['d'][0] <= o['y'] else o['y']
+        o = O[i]; y = o['y']
         if not y: continue
         pk = lame(o['t']); q = P.setdefault(pk, [y, o['t'], 0]); q[0] = min(q[0], y)
         for n, I in L:
             n = lahenda(n)
             if not n: continue
-            r = L2.setdefault(n, [C(), set(), []]); r[0].update(p for p in {pillinimi(x) for x in I} if p); r[1].add(pk)
+            r = L2.setdefault(n, [C(), set(), []]); Q = {p for p in map(pillinimi, I) if p}; r[0].update(Q); r[1].add(pk); RI[b, n].add(i)
+            for p in Q: PP[b, n, p].add(pk)
     for n, S in mb.items():
         if ' ' not in n and n not in EESTI: continue
         n = ALIAS.get(n, n) if ' ' not in n else n
         if ' ' not in n: n = lahenda(n) or n
         L2.setdefault(n, [C(), set(), []])[2] += [s for s in S if s[0] or s[1]]
-    if len(L2) < 2 or len(L2) > 45: continue
+    yhenda(b, L2)
+    if len(L2) < 2 or len(L2) > 45 or ' ' not in b and any(n.split(' ')[0] == b for n in L2): continue   # „Lenna“ on laulja, mitte bänd
     BANDID[b] = (P, L2, MBA.get(b, [None, None]))
 for i, o in enumerate(O):
     for b in set(o['b']) & set(BANDID):
-        y = o['d'][0] if len(o['d']) == 1 and o['y'] and o['d'][0] <= o['y'] else o['y']
+        y = o['y']
         if y and o['t'] and len(o['b']) + len(o['e']) <= 2: q = BANDID[b][0].setdefault(lame(o['t']), [y, o['t'], 1]); q[0] = min(q[0], y); q[2] = 1
 BANDID = {b: v for b, v in BANDID.items() if sum(q[2] for q in v[0].values()) >= 2 or b in VB or (b in MBB and len(v[0]))}
 for b, (P, L2, _) in BANDID.items():
@@ -335,7 +391,7 @@ for o in O:
     for n in o['e']:
         n = nimi(n)
         if o['y'] and o['t'] and not o['b'] and len(o['e']) <= 2 and (n in ISIK or n in EESTI):
-            y = o['d'][0] if len(o['d']) == 1 and o['d'][0] <= o['y'] else o['y']; q = plaat1.setdefault(n, {}).setdefault(lame(o['t']), [y, o['t']]); q[0] = min(q[0], y)
+            y = o['y']; q = plaat1.setdefault(n, {}).setdefault(lame(o['t']), [y, o['t']]); q[0] = min(q[0], y)
 kirjutas = C(n for l in LAULUD for n in set(l[1]) | set(l[2]))
 stiilb = DD(C)
 for o in O:
@@ -365,6 +421,7 @@ def intro(t):
 
 
 SYND = {}; EESTLANE = {}; ERIALA = {}
+VALIS = set('Soome Norra Rootsi Läti Leedu Venemaa Ukraina Valgevene Saksamaa Taani USA Kanada Suurbritannia Inglismaa Austraalia Prantsusmaa Itaalia Gruusia Armeenia Kasahstan Poola Ungari Iirimaa'.split()) | {'Ameerika Ühendriigid'}   # neil on Eestis samanimelisi külasid
 for n, t in IS.items():
     u = intro(t); m = re.search(r"\'\'\'.{2,90}?\'\'\'", u, re.S)
     if not m: continue
@@ -372,10 +429,10 @@ for n, t in IS.items():
     EESTLANE[n] = bool(q and re.search(r'\beest(?:i|lan|lasest|imaal|lastest)|\bEesti\b', q[1][:160]))
     if q: ERIALA[n] = [k for k, r in AMET if re.search(r, q[1].split('. ')[0], re.I)][:3]
     # sünnikoht: esimene link pärast sünniaastat ja enne surma kriipsu
-    w = re.search(r'\d{4}(?:\]\])?(.{0,160})', re.split(r'\s[–—-]\s|†|surnud', x[x.find('('):], maxsplit=1)[0], re.S)
+    w = re.search(r'\d{4}(?:\]\])?(.{0,160})', re.split(r'\s[–—-]\s|†|surnud|\)\s*(?:on|oli)\b', x[x.find('('):], maxsplit=1)[0], re.S)
     k = [a for a, _ in re.findall(r'\[\[([^\]|]*)(\|[^\]]*)?\]\]', w[1]) if not re.match(r'^\d|.*(\d{4}|aasta)$', a)] if w else []
     if not k and (w2 := re.search(r'\|\s*(?:sünnikoht|synnikoht|sünnilinn|sünd)\s*=\s*([^\n]*)', t)): k = [a for a, _ in re.findall(r'\[\[([^\]|]*)(\|[^\]]*)?\]\]', w2[1]) if not re.match(r'^\d|.*(\d{4}|aasta|jaanuar|veebruar|märts|aprill|mai|juuni|juuli|august|september|oktoober|november|detsember)$', a)]
-    if k: SYND[n] = k
+    if k and not VALIS & set(k[:4]): SYND[n] = k
 MBE = {a['n'] for a in MB['A'].values() if a['ala'] == '67'}
 omamaine = lambda n: EESTLANE[n] if n in EESTLANE else n in MBE
 print('isikuid', len(IS), 'eestlasi', sum(EESTLANE.values()), 'sünnikoht', len(SYND))
@@ -387,7 +444,6 @@ def puhtaks(kaust):
     for f in os.listdir(d): os.remove(f'{d}/{f}')
 def voti(t): k = lame(t).replace(' ', '_'); return (k + '_')[:2] if k and k[0].isalpha() else '0'
 puhtaks('laulud/l'); F = DD(list); ALG = []; VALE = re.compile(r'^(ajad ja kombed|ajalooline taust|juhis kuulajale|mõju loomingule|teadmiste kontroll|huvitavaid fakte|sissejuhatus|lugu|laul|viis|\d+)$', re.I)
-RAHVA = {'trad', 'rahvaviis', 'rahvalaul', 'eesti rahvaviis'}
 def korda(L): return list(dict.fromkeys('rahvaviis' if n.lower() in RAHVA else n for n in L))
 for l in LAULUD:
     l[1], l[2] = korda(l[1]), ['rahvalaul' if n == 'rahvaviis' else n for n in korda(l[2])]
@@ -396,7 +452,7 @@ for l in LAULUD:
 for k, L in F.items(): kirjuta(f'laulud/l/{k}.json', L)
 LAULUNIMED = {l[0] for L in F.values() for l in L}
 A = [l for l in LAULUD if l[3] >= 6 and not VALE.match(l[0]) and (l[1] or l[2])]
-EPOP = [l for l in A if (any(omamaine(n) for n in l[1] + l[2]) or 'rahvaviis' in l[1]) and any(omamaine(n) for n in l[2])]
+EPOP = [l for l in A if l[1] and all(omamaine(n) or n == 'rahvaviis' for n in l[1]) and any(omamaine(n) or n == 'rahvalaul' for n in l[2])]   # viis on Eesti autorilt või rahvaviis
 print('laulud', len(F), sum(map(len, F.values())), sum(os.path.getsize(f'{JUUR}/laulud/l/{k}.json') for k in F), kirjuta('laulud/laulud.json', dict(f=sorted(F), n=sum(map(len, F.values())), s=[[l[0], l[1][:1] or l[2][:1], l[3]] for l in A], t=[[l[0], l[1], l[2], l[3], l[4][0]] for l in EPOP[:60]])))
 
 # ---------- Failid: laulukirjutajad ----------
@@ -458,7 +514,7 @@ for b, V in BL.items():
     if b not in BANDID: continue
     tn = {n for n in BANDID[b][1]}
     for i, L in V:
-        o = O[i]; y = o['d'][0] if o['d'] and o['y'] and o['d'][0] <= o['y'] else o['y']
+        o = O[i]; y = o['y']
         if not y: continue
         q = {p for _, I in L for p in {pillinimi(x) for x in I} if p}
         if len(q) < 2: continue
@@ -467,9 +523,9 @@ for b, V in BL.items():
 for b, (P, L2, _) in BANDID.items():
     for n, (c_, s, t) in L2.items():
         for p, v in c_.items():
-            if ' ' in n and v: PM[p][n] += len(s) if v >= .3 * max(c_.values()) else 0
+            if ' ' in n and v: PM[p][n] += len(PP[b, n, p])
 KYM = [d for d in range(1960, 2030, 10)]
-print('pillid', kirjuta('pillid/pillid.json', dict(d=KYM, b=[len(PB[d]['*']) for d in KYM], p=[[p, [len(PB[d][p]) for d in KYM], [[n, v] for n, v in PM[p].most_common(12) if v], sum(v > 0 for v in PM[p].values())] for p in PN])))
+print('pillid', kirjuta('pillid/pillid.json', dict(d=KYM, b=[len(PB[d]['*']) for d in KYM], p=[[p, [len(PB[d][p]) for d in KYM], [[n, v] for n, v in sorted(PM[p].items(), key=lambda q: (-q[1], q[0]))[:12] if v], sum(v > 0 for v in PM[p].values())] for p in PN])))
 print([(p, [len(PB[d][p]) for d in KYM], PM[p].most_common(3)) for p in PN], [len(PB[d]['*']) for d in KYM])
 
 # ---------- Failid: muusikakant (kus muusikud on sündinud) ----------
@@ -496,7 +552,7 @@ def paik(K):
 PLN = C(nimi(n) for o in O for n in set(o['e'])); MK = DD(list); puudu = []
 MUUS = {n for n in IS if n in {re.sub(r' \(.*', '', v) for v in VIKI}}
 for n, K in SYND.items():
-    if n not in MUUS or not ERIALA.get(n) or re.search(r'\bpoliitik|Riigikogu (?:\w+ )?liige', intro(IS[n])[:900]) or EESTLANE.get(n) is False and PLN[n] < 2: continue
+    if n not in MUUS or not set(ERIALA.get(n, [])) - {'näitleja', 'kirjanik', 'tõlkija', 'luuletaja'} or re.search(r'\bpoliitik|Riigikogu (?:\w+ )?liige', intro(IS[n])[:900]) or EESTLANE.get(n) is False and PLN[n] < 2: continue
     q = paik(K)
     if q: MK[q].append([n, ERIALA[n], PLN[n] + kirjutas.get(n, 0) // 3])
     else: puudu.append((n, K[:2]))

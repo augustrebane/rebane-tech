@@ -34,6 +34,7 @@ def lugu(r):
     if q: l = q[1]; k = (r[:q.start()] + ' ' + r[q.end():])
     elif re.search(r'\s[–-]\s', r): k, l = re.split(r'\s[–-]\s', r, maxsplit=1)
     else: return None
+    if m := re.search(r'\s*[–-]?\s*\(([^)]*\b(?:remix|edit|mix))\)\s*', k, re.I): k, l = k[:m.start()] + ' ' + k[m.end():], f'{l.strip()} ({m[1]})'   # töötluse nimi kuulub loo, mitte esitaja juurde
     k = re.sub(r'\s+', ' ', re.sub(r'^\s*[–-]\s*|\s*[–-]\s*$', '', k.strip())).strip(' "“”„'); l = l.strip(' "“”„')
     return [k, l, n] if k and l else None
 
@@ -52,12 +53,14 @@ for y in H:
     for i, V in enumerate(R[:2]):
         if V[0][1].lower()[:6] != H[y][i][0][1].lower()[:6]: print('  ei klapi:', y, i, V[0], H[y][i][0]); continue
         H[y][i] = H[y][i][:5] + V[5:20]
-OIGE = {'Best B4': 'Best B4', 'Maarja-Liis': 'Maarja-Liis Ilus'}
+OIGE = {'Maarja-Liis': 'Maarja-Liis Ilus', 'Villemdrillem': 'villemdrillem', 'Triibupasta': 'triibupasta', '5miinust': '5MIINUST', '5Miinust': '5MIINUST', 'Nublu': 'nublu', 'Säm': 'säm'}   # nii kirjutavad esitajad ise
 for y, (a, b) in H.items():
     for q in a + b:
-        if m := re.match(r'^\(feat\. ([^)]*)\)\s*[–-]?\s*(.*)$', q[0]): q[0] = f'{m[2]} ja {m[1]}'
-        q[0] = re.sub(r'^Nublu\b', 'nublu', q[0]); q[0] = re.sub(r'^Säm\b', 'säm', q[0]); q[0] = OIGE.get(q[0], q[0]).replace(' feat. ', ' ja ').replace(' & ', ' ja ').replace(' x ', ' ja ')
+        if m := re.match(r'^\(?feat\. ([^)]*?)\)?\s*[–-]\s*(.*)$', q[0]): q[0] = f'{m[2]} ja {m[1]}'
+        q[0] = re.sub(r'\s*[–-]?\s*\(?\b(?:kaastegev|ft|feat)\b\.?\s+([^)]*)\)?', r' ja \1', q[0])
+        E_ = [OIGE.get(e, e) for e in re.split(r' & | x | ja |, ' if q in a else r' & | x | ja ', q[0])]; q[0] = f"{', '.join(E_[:-1])} ja {E_[-1]}" if len(E_) > 1 else E_[0]
     print(y, len(a), len(b), a[0], b[0][:2])
+assert '<' not in json.dumps([H], ensure_ascii=False)   # leht paneb nimed otse HTML-i
 kirjuta('aastahitid/hitid.json', H)
 
 # ---------- Eurolaul 1993–2008 ja Eesti Laul alates 2009 ----------
@@ -73,7 +76,7 @@ def veerud(T):
         elif 'koht' in p or p == 'tulemus': V['k'] = c
         elif 'kokku' in p or p in ('punktid', 'punkte'): V['p'] = c
         elif 'žürii' in p: V.setdefault('z', []).append(c)
-        elif re.search('hääl|telef', p): V.setdefault('h', []).append(c)
+        elif re.search(r'hääl|telef|^tel\b', p): V.setdefault('h', []).append(c)
     return V, T[k:]
 
 
@@ -117,4 +120,5 @@ for y in range(1993, 2027):
     print(y, kus, len(V), V[0])
 for y, V in L.items():
     for v in V: v[1] = v[1].replace('street', 'Street') if 'Rockefeller' in v[1] else v[1]
+assert '<' not in json.dumps([L], ensure_ascii=False)
 kirjuta('eestilaul/laulud.json', L)

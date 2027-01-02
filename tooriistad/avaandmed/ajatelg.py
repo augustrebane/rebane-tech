@@ -26,8 +26,8 @@ def koodid(tabel):
 def aastast(t):
     """Kuupäev tekstina → aasta murdarvuna."""
     a = int(re.findall(r'\b(1[0-9]{3}|20[0-9]{2})\b', t)[0]); v = t.lower()
-    for i, k in enumerate(KUUD):
-        if k in v:
+    for _, i in sorted((v.find(k), i) for i, k in enumerate(KUUD) if k in v):   # kuu, mis on tekstis esimene
+        if True:
             p = re.search(r'(\d{1,2})\.(?: |–)', v); return round(a + (i + (int(p[1]) / 31 if p else .5)) / 12, 3)
     return next((a + x for k, x in AEG.items() if k in v), a)
 
@@ -50,33 +50,34 @@ def sundmused():
     lahingud = []
     for x, y, r, n, kus, d in loe('lahingud/kohad.json')['k']:
         a = aastast(d['a'][0])
-        if not n[0].startswith('Sõda algab') and not sama(a, n[0]) and not lahedal(a, [s for s in sojad + kasin if s[2] == 'V' and s[0] > 1000], .012): lahingud.append([a, 4, 'V', 'lahingud', d['a'], n, d['s']])
+        if not n[0].startswith(('Sõda algab', 'Krivasoo')) and not sama(a, n[0]) and not lahedal(a, [s for s in sojad + kasin if s[2] == 'V' and s[0] > 1000], .012): lahingud.append([a, 4, 'V', 'lahingud', d['a'], n, d['s']])
     S += sojad + laul + lahingud
     for i, (a, tartu, kooride, n, *_) in enumerate(loe('andmed/laulupeod.json')['read']):
-        if i: S.append([a + .5, 4, 'K', 'laulupeod', [str(a)] * 2, [f'{i + 1}. üldlaulupidu', f'Song Festival no. {i + 1}'], [f"{'Tartus' if tartu else 'Tallinnas'} esineb {nf(n)} inimest.", f"{nfe(n)} people perform in {'Tartu' if tartu else 'Tallinn'}."]])
+        if i: S.append([a + .5, 4, 'K', 'laulupeod', [str(a)] * 2, [f'{i + 1}. üldlaulupidu', f"The {i + 1}{'th' if 10 < i + 1 < 14 else {1: 'st', 2: 'nd', 3: 'rd'}.get((i + 1) % 10, 'th')} Song Festival"], [f"{'Tartus' if tartu else 'Tallinnas'} esineb {nf(n)} inimest.", f"{nfe(n)} people perform in {'Tartu' if tartu else 'Tallinn'}."]])
     V = sorted((-d['M'], aastast(aeg), aeg, kus) for x, y, r, aeg, kus, d in loe('varinad/kohad.json')['k'] if r == 0 and d.get('a') and d.get('M')); varin = []
     for m, a, aeg, kus in V:   # järeltõugetest jääb ainult kõige tugevam
         if not lahedal(a, varin, .2): kus, _, km = kus.partition('|'); kus = re.sub(r' linn$', '', kus); ken = re.sub(r' küla$', ' village', re.sub(r' saar$', ' island', kus)); km = round(float(km or 0)); varin.append([a, 4, 'L', 'varinad', [aeg, inglise(aeg)], [f'Maavärin: {kus}', f'Earthquake: {ken}'], [f"Tugevus oli {str(-m).replace('.', ',')}.{f' Keskus oli sellest kohast umbes {km} kilomeetri kaugusel.' if km > 4 else ''}", f"The magnitude was {-m}.{f' The centre was about {km} kilometres away.' if km > 4 else ''}"]])
     S += varin
     for x, y, r, n, kus, d in loe('tuletornid/kohad.json')['k']:
-        if d.get('a') and (d['a'] < 1900 or d.get('h', 0) >= 20): S.append([d['a'], 4, 'T', 'tuletornid', [f"{'Umbes ' if d.get('q') else ''}{d['a']}", f"{'About ' if d.get('q') else ''}{d['a']}"], [n, re.sub(r' tuletorn$', ' lighthouse', n)], [f"Valmib praegune torn{kohas(d)}.", f"The present tower is completed{kohas(d, 1)}."]])
+        if d.get('a') and (d['a'] < 1900 or d.get('h', 0) >= 20): S.append([d['a'], 4, 'T', 'tuletornid', [f"{'Umbes ' if d.get('q') else ''}{d['a']}", f"{'About ' if d.get('q') else ''}{d['a']}"], [n, re.sub(r' (vana|ülemine|alumine) tuletorn$', lambda m: {'vana': ' old', 'ülemine': ' upper', 'alumine': ' lower'}[m[1]] + ' lighthouse', re.sub('^Tallinna ', 'Tallinn ', n)).replace(' tuletorn', ' lighthouse')], [f"Valmib praegune torn{kohas(d)}.", f"The present tower is completed{kohas(d, 1)}."]])
     for n, a, b in re.findall(r"^  '([^']+)': \{ a: '[^']*', km: \d+, w: '[^']*', o: \[\[(\d+), (\d+)", open(os.path.join(AVA, 'raudteed', 'leht.js'), encoding='utf-8').read(), re.M):
         S.append([int(a) + .5, 4, 'T', 'raudteed', [a, a], [f'Rong hakkab käima: {n}', f'Trains start running: {n}'], [f'Seda raudteed enam ei ole. See suleti {b}. aastal.', f'This railway is gone. It was closed in {b}.']])
         S.append([int(b) + .5, 4, 'T', 'raudteed', [b, b], [f'Raudtee suletakse: {n}', f'Railway closes: {n}'], [f'Rong käis siin {int(b) - int(a)} aastat.', f'Trains ran here for {int(b) - int(a)} years.']])
     for n, linn, a, b, *muu in loe('ajaleht/lehed.json'):
         if not muu and n not in ('Perno Postimees', 'Edasi') and b - a >= 15: S.append([a + .5, 4, 'K', 'ajaleht', [str(a)] * 2, [f'Ilmuma hakkab {n}', f'{n} begins to appear'], [f'Ajaleht ilmus {linna(linn)} kuni {b}. aastani.', f'The newspaper appeared in {linn} until {b}.']])
     for f in loe('andmed/kino.json')['read'][:20]: S.append([f[1] + .5, 4, 'K', 'kino', [str(f[1])] * 2, [f'Kinos: „{f[0]}“', f'In cinemas: “{f[0]}”'], [f'Seda Eesti filmi on kinos vaadatud {nf(f[2])} korda.', f'This Estonian film has been seen {nfe(f[2])} times in cinemas.']])
-    for y, (L, *_) in loe('aastahitid/hitid.json').items(): e, n, v = L[0]; S.append([int(y) + .96, 4, 'K', 'aastahitid', [y] * 2, [f'Aastahitt: „{n}“', f'Hit of the year: “{n}”'], [f'Raadio 2 kuulajate lemmik Eesti laul. Esitaja on {e}.', f'The favourite Estonian song of Raadio 2 listeners. Performed by {e.replace(" ja ", " and ")}.']])
+    for y, (L, *_) in loe('aastahitid/hitid.json').items(): e, n, v = L[0]; S.append([int(y) + .96, 4, 'K', 'aastahitid', [y] * 2, [f'Aastahitt: „{n}“', f'Hit of the year: “{n}”'], [f'Raadio 2 kuulajate lemmik Eesti laul. Esitaja: {e}.', f'The favourite Estonian song of Raadio 2 listeners. Performed by {e.replace(" ja ", " and ")}.']])
     for y, L in loe('eestilaul/laulud.json').items():
-        if y != '2001': S.append([int(y) + .13, 4, 'K', 'eestilaul', [y] * 2, [f"{'Eurolaulu' if int(y) < 2009 else 'Eesti Laulu'} võidab „{L[0][1]}“", f"“{L[0][1]}” wins {'Eurolaul' if int(y) < 2009 else 'Eesti Laul'}"], [f'Esitaja on {L[0][0]}. Nii valiti Eesti laul Eurovisiooni jaoks.', f'Performed by {L[0][0].replace(" ja ", " and ")}. This is how Estonia chose its song for Eurovision.']])
-    for n, p, *_ in loe('andmed/koosseisud.json')['read']: a = aastast(f'{int(p[8:])}. {KUUD[int(p[5:7]) - 1]} {p[:4]}'); S.append([a, 3 if n == 7 else 4, 'V', 'koosseisud', [f'{int(p[8:])}. {KUUD[int(p[5:7]) - 1]} {p[:4]}', inglise(f'{int(p[8:])}. {KUUD[int(p[5:7]) - 1]} {p[:4]}')], [f'{n}. Riigikogu alustab', f'The {n}th Riigikogu begins'], ['Esimene Riigikogu pärast iseseisvuse taastamist.' if n == 7 else 'Rahva valitud saadikud tulevad esimest korda kokku.', 'The first Riigikogu since independence was restored.' if n == 7 else 'The newly elected members meet for the first time.']])
+        if y != '2001': S.append([int(y) + .13, 4, 'K', 'eestilaul', [y] * 2, [f"{'Eurolaulu' if int(y) < 2009 else 'Eesti Laulu'} võidab „{L[0][1]}“", f"“{L[0][1]}” wins {'Eurolaul' if int(y) < 2009 else 'Eesti Laul'}"], [f'Esitaja: {L[0][0]}. Sellel võistlusel valitakse Eesti laul Eurovisioonile.', f'Performed by {L[0][0].replace(" ja ", " and ")}. This contest picks Estonia’s song for Eurovision.']])
+    AVAB = {7: '1992-10-05', 8: '1995-03-21', 9: '1999-03-18', 10: '2003-03-31', 11: '2007-04-02', 12: '2011-04-04', 13: '2015-03-30', 14: '2019-04-04', 15: '2023-04-10'}   # esimene istung stenogrammide järgi
+    for n, p, *_ in loe('andmed/koosseisud.json')['read']: p = AVAB.get(n, p); a = aastast(f'{int(p[8:])}. {KUUD[int(p[5:7]) - 1]} {p[:4]}'); S.append([a, 3 if n == 7 else 4, 'V', 'koosseisud', [f'{int(p[8:])}. {KUUD[int(p[5:7]) - 1]} {p[:4]}', inglise(f'{int(p[8:])}. {KUUD[int(p[5:7]) - 1]} {p[:4]}')], [f'{n}. Riigikogu alustab', f'The {n}th Riigikogu begins'], ['Esimene Riigikogu pärast iseseisvuse taastamist.' if n == 7 else 'Pärast valimisi tuleb uus Riigikogu esimest korda kokku.', 'The first Riigikogu since independence was restored.' if n == 7 else 'The newly elected members meet for the first time.']])
     L = loe('andmed/linnarahvas.json'); T = loe('andmed/triibud.json')['read'][0]; M = [(v, T[1] + i) for i, v in enumerate(T[2]) if v is not None]
     for v, a in (min(M), max(M)): soe = v == max(M)[0]; S.append([a + .5, 3, 'L', 'triibud', [str(a)] * 2, ['Tallinna kõige soojem aasta' if soe else 'Tallinna kõige külmem aasta', 'Tallinn’s warmest year' if soe else 'Tallinn’s coldest year'], [f"Aasta keskmine temperatuur on {str(v / 10).replace('.', ',')} °C. Ilma on siin mõõdetud alates {T[1]}. aastast.".replace('-', '−'), f'The average temperature of the year is {v / 10} °C. Weather has been measured here since {T[1]}.'.replace('-', '−')]])
     S.sort(key=lambda s: (s[0], s[1])); return S
 
 
 linna = lambda n: {'Tallinn': 'Tallinnas', 'Tartu': 'Tartus', 'Viljandi': 'Viljandis', 'Rakvere': 'Rakveres', 'Paide': 'Paides', 'Kuressaare': 'Kuressaares', 'Pärnu': 'Pärnus', 'Narva': 'Narvas', 'Võru': 'Võrus', 'Valga': 'Valgas', 'Haapsalu': 'Haapsalus'}[n]
-kohas = lambda d, en=0: (f", see on {str(d['h']).replace('.', ',')} meetrit kõrge" if not en else f", {d['h']} metres tall") if d.get('h') else ''
+kohas = lambda d, en=0: (f", see on {f"{d['h']:g}".replace('.', ',')} meetrit kõrge" if not en else f", {d['h']:g} metres tall") if d.get('h') else ''
 
 
 def inglise(t):
@@ -98,13 +99,13 @@ def aastad():
     rida('synnikuu', ['Sündis lapsi', 'Children born'], ['{}', '{}'], Y[0], v[::2]); rida('eluiga', ['Suri inimesi', 'People died'], ['{}', '{}'], Y[0], v[1::2])
     V = koodid('RV047')['Näitaja']; Y, v = stat('RV047', Aasta='*', **{'Näitaja': [V['Abielusid kokku'], V['Lahutusi kokku']]}); Y = [int(y) for y in Y]
     rida('pulmad', ['Abielluti', 'Marriages'], ['{} korda', '{}'], Y[0], v[::2]); rida('pulmad', ['Lahutati', 'Divorces'], ['{} korda', '{}'], Y[0], v[1::2])
-    a, v = reast(loe('andmed/imikud.json')['read']); rida('imikud', ['Suri esimesel eluaastal', 'Died in the first year of life'], ['{} last 1000-st', '{} in 1,000 children'], a, v, k=1)
+    a, v = reast(loe('andmed/imikud.json')['read']); rida('imikud', ['Suri esimesel eluaastal', 'Died in the first year of life'], ['{} last 1000-st', '{} per 1,000 births'], a, v, k=1)
     E = loe('andmed/eluiga.json'); rida('eluiga', ['Oodatav eluiga sünnil', 'Life expectancy at birth'], ['{} aastat', '{} years'], E['aastad'][0], E['synnil']['k'], k=1)
-    T = loe('andmed/triibud.json')['read'][0]; rida('triibud', ['Tallinna aasta keskmine soojus', 'Average temperature in Tallinn'], ['{} °C', '{} °C'], T[1], [None if x is None else x / 10 for x in T[2]], k=1)
+    T = loe('andmed/triibud.json')['read'][0]; rida('triibud', ['Tallinna aasta keskmine temperatuur', 'Average temperature in Tallinn'], ['{} °C', '{} °C'], T[1], [None if x is None else x / 10 for x in T[2]], k=1)
     K = loe('andmed/koolid.json'); o = {**{a: n for a, n in K['ennem']}, **{r[0]: r[1] for r in K['read']}}; rida('koolid', ['Üldhariduskoole', 'General education schools'], ['{}', '{}'], min(o), [o.get(y) for y in range(min(o), max(o) + 1)])
     L = loe('andmed/laulupeod.json')['read']; o = {r[0]: r[3] for r in L}; rida('laulupeod', ['Laulupeol esinejaid', 'Song Festival performers'], ['{}', '{}'], min(o), [o.get(y) for y in range(min(o), max(o) + 1)])
-    P = loe('andmed/pikkus.json')['read'][0]; rida('pikkus', ['Sel aastal sündinud naised kasvasid', 'Women born that year grew to'], ['{} cm', '{} cm'], 1896, P[1], k=1); rida('pikkus', ['Sel aastal sündinud mehed kasvasid', 'Men born that year grew to'], ['{} cm', '{} cm'], 1896, P[2], k=1)
-    T = loe('andmed/toiduhinnad.json'); H = dict((r[0], r[1]) for r in T['read']); rida('toiduhinnad', ['Keskmine palk', 'Average wage'], ['{} €', '€{}'], T['algus'], T['palk']); rida('toiduhinnad', ['Leivakilo hind', 'Price of a kilo of bread'], ['{} €', '€{}'], T['algus'], H['leib'], k=2)
+    P = loe('andmed/pikkus.json')['read'][0]; rida('pikkus', ['Sel aastal sündinud naised kasvasid', 'Women born that year grew to'], ['{} cm pikkuseks', '{} cm'], 1896, P[1], k=1); rida('pikkus', ['Sel aastal sündinud mehed kasvasid', 'Men born that year grew to'], ['{} cm pikkuseks', '{} cm'], 1896, P[2], k=1)
+    T = loe('andmed/toiduhinnad.json'); H = dict((r[0], r[1]) for r in T['read']); rida('toiduhinnad', ['Keskmine brutopalk kuus', 'Average gross monthly wage'], ['{} €', '€{}'], T['algus'], T['palk']); rida('toiduhinnad', ['Leivakilo hind', 'Price of a kilo of bread'], ['{} €', '€{}'], T['algus'], H['leib'], k=2)
     a, v = reast(loe('andmed/vool.json')['read']); rida('vool', ['Eestis tehti elektrit', 'Electricity made in Estonia'], ['{} TWh', '{} TWh'], a, [x / 1000 for x in v], k=1)
     a, v = reast(loe('andmed/polevkivi.json')['read']); rida('polevkivi', ['Kaevandati põlevkivi', 'Oil shale mined'], ['{} mln tonni', '{} million tonnes'], a, [x / 1000 for x in v], k=1)
     a, v = reast(loe('andmed/piim.json')['read']); rida('piim', ['Lehm andis aastas piima', 'Milk from one cow'], ['{} kg', '{} kg'], a, [None if x is None else round(x) for x in v])
@@ -126,7 +127,7 @@ def nimed():
 def valitsejad():
     """Kes valitses Tallinnat, Tartut ja Kuressaaret (vastavad kihelkonnad)."""
     D = loe('andmed/soda_kelleall.json'); K = [k[0] for k in loe('andmed/murded.json')['kihelkonnad']]
-    return {'v': {k: [q[0], q[1], q[2], q[3]] for k, q in D['pooled'].items()}, 'r': [[n, e, [[round(1 + t / 365.2425, 2), p] for t, p in D['k'][K.index(k)]]] for n, e, k in (('Põhja', 'North', 'Jüri'), ('Lõuna', 'South', 'Tartu-Maarja'), ('Saared', 'Islands', 'Kaarma'))]}
+    return {'v': {k: [q[0], q[1], q[2], q[3]] for k, q in D['pooled'].items()}, 'r': [[n, e, [[round(1 + t / 365.2425, 2), p] for t, p in D['k'][K.index(k)]]] for n, e, k in (('Tallinn', 'Tallinn', 'Jüri'), ('Tartu', 'Tartu', 'Tartu-Maarja'), ('Kuressaare', 'Kuressaare', 'Kaarma'))]}
 
 
 if __name__ == '__main__':

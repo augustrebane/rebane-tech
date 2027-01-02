@@ -82,6 +82,7 @@ for liik, x, y, q, nimi, kus, seis, lugu, markus in PARAND:
         continue
     nimi = re.sub(r'\s+', ' ', nimi).strip(' .,')
     nimi = nimi[0].upper() + nimi[1:]
+    nimi = re.sub(r'^.*[A-ZÕÄÖÜ]\w+ [A-ZÕÄÖÜ]\w+ (peidupaik|pelgupaik|varjupaik|punker)$', lambda m: m[1].capitalize(), nimi)   # eraisiku nime ei näita
     e = EN.get(nimi.lower())
     kus = ', '.join(s.strip() for s in kus.split(','))
     J.append([x, y, g, nimi, kus, {'q': q, **({'o': seis} if seis else {}), **({'j': 1} if len(lugu) > 40 else {}), **({'e': e} if e else {})}])

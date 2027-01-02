@@ -5,12 +5,17 @@ function ajalava({ min = 0, max, samm = 1, v = min, nimi, tekst, silt, margid, m
   const PILT = ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch from start to end', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>Pause']; let nyyd = v, vastus = null, kirjuta = () => {}, L;
   $('alapealkiri').insertAdjacentHTML('afterend', `<div id="soidunupud" class="soidunupud"><button type="button" class="nupp" id="sodakaima">${PILT[0]}</button></div><div id="ajad" class="ajad vaba soiduriba"></div>`);
   document.querySelector('.sisu').insertAdjacentHTML('afterbegin', '<div id="sammud" class="jutt"></div>'); const nupp = $('sodakaima'), jutt = $('sammud');
+  // Teksti kast on kohe nii kõrge kui pikim tekst: liugurit vedades ei hüppa miski üles ega alla
+  const mahuta = () => {
+    const w = jutt.clientWidth; if (!w) return; const T = new Set(); for (let x = min; x <= max; x += samm) { const [a, b] = tekst(x); T.add(`<b>${a}</b><p>${b}</p>`); } if (T.size > 900) return;
+    const e = document.createElement('div'); e.className = 'jutt'; e.style.cssText = `position:absolute;visibility:hidden;min-height:0;width:${w}px`; e.innerHTML = [...T].map(h => `<div style="display:flow-root">${h}</div>`).join(''); jutt.parentNode.append(e); const k = Math.max(...[...e.children].map(d => d.offsetHeight)); e.remove(); jutt.style.minHeight = `${Math.ceil(k)}px`; mahuta.w = w;
+  };
   const kirja = () => { const [a, b] = vastus || tekst(nyyd), h = `<b>${a}</b><p>${b}</p>`; if (jutt._h === h) return; jutt._h = h; jutt.innerHTML = h; L?.nimi(`${$('pealkiri').textContent} ${a}`); };
   const riba = ajariba({ min, max, samm, v, nimi, tekst: x => tekst(x)[0], silt, margid, mangi, puhkab: v === max ? max : min, tulbad, muutus: x => { nyyd = x; vastus = null; kirja(); muutus?.(x); L?.uuesti(); } });
   new MutationObserver(() => { nupp.innerHTML = PILT[+riba.kaib()]; }).observe($('ajad').querySelector('.mangi'), { childList: true }); nupp.addEventListener('click', e => { e.stopPropagation(); if (riba.kaib()) riba.peata(); else riba.mangi(); });
   $('kaarditeade') || $('kaart').insertAdjacentHTML('afterend', '<p id="kaarditeade" class="kaarditeade" role="status" hidden></p>');
-  const sea = k => { vastus = koht?.(k) || null; kirja(); L?.uuesti(); }, vali = k => { ajalukku(kohaAadress(k)); sea(k); }, tyhjaks = () => { kirjuta(''); ajalukku(location.pathname); sea(null); };
-  L = lava(joonista, { klops: klops && ((x, y) => klops(x, y)), ...(suum === undefined ? {} : { suum, kaart: suum }) }); kirja();
+  const sea = k => { vastus = koht?.(k) || null; kirja(); mahuta(); L?.uuesti(); }, vali = k => { ajalukku(kohaAadress(k)); sea(k); }, tyhjaks = () => { kirjuta(''); ajalukku(location.pathname); sea(null); };
+  L = lava(joonista, { klops: klops && ((x, y) => klops(x, y)), ...(suum === undefined ? {} : { suum, kaart: suum }) }); kirja(); mahuta(); document.fonts?.ready.then(mahuta); new ResizeObserver(() => { if (jutt.clientWidth !== mahuta.w) mahuta(); }).observe(jutt);
   if (aadress) {
     $('info').addEventListener('click', e => { if (e.target.closest('.tagasi')) tyhjaks(); });
     kirjuta = otsing($('otsi'), $('vasted'), aadressid, k => { leheKoht(1); vali(k); }, () => sea(null)); ajalugu.taasta = h => { const k = h && (ajalugu.kohad.get(h) || lingiKoht()); if (h && !k) return false; kirjuta(k ? k.t : ''); sea(k || null); return true; };

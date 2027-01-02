@@ -12,7 +12,7 @@ Sõda algab: Otepää põletamine | The war begins: burning of Otepää
 Sügis 1208 | Autumn 1208
 Riia väed, latgalid ja ugalased | Riga, the Latgalians and the people of Ugandi
 Linnus põletati | The hillfort was burnt
-Ordu ja latgalid rüüstasid Ugandi maakonda ja süütasid Otepää linnuse. Sellest sõjakäigust loetakse eestlaste muistse vabadusvõitluse algust. | The order and the Latgalians raided Ugandi and set the Otepää hillfort on fire. This raid is seen as the start of the Estonians’ ancient fight for freedom.
+Ordu ja latgalid rüüstasid Ugandi maakonda ja süütasid Otepää linnuse. Sellest sõjakäigust loetakse eestlaste muistse vabadusvõitluse algust. | The order and the Latgalians raided Ugandi and set the Otepää hillfort on fire. This raid is seen as the start of the Estonian Crusade.
 
 0 1210-03-01 646885,6437793 Otepää @Otepää lahing (1210)
 Novgorod piirab Otepääd | Novgorod besieges Otepää
@@ -26,7 +26,7 @@ Novgorodi ja Pihkva vürstid piirasid linnust kaheksa päeva. Kui vesi ja toit o
 Sügis 1210 | Autumn 1210
 Eestlased ning ordu, latgalid ja liivlased | Estonians, and the order, Latgalians and Livonians
 Eestlaste võit | Estonian victory
-Eestlased taganesid Võnnu alt, jäljel jälitajad. Ümera jõe ääres metsas ootas neid varitsus. See oli eestlaste üks suuremaid võite selles sõjas. Lahingupaik on tänapäeva Lätis Valmiera lähedal. | The Estonians withdrew from Cēsis with the enemy on their heels. An ambush waited in the forest by the Ümera river. It was one of their greatest victories of the war. The site is in today’s Latvia, near Valmiera.
+Eestlased taganesid Võnnu alt ja vaenlane tuli neile järele. Ümera jõe ääres metsas ootas jälitajaid varitsus. See oli eestlaste üks suuremaid võite selles sõjas. Lahingupaik on tänapäeva Lätis Valmiera lähedal. | The Estonians withdrew from Cēsis with the enemy on their heels. An ambush waited in the forest by the Ümera river. It was one of their greatest victories of the war. The site is in today’s Latvia, near Valmiera.
 
 0 1211-03-01 593137,6469928 Viljandi @Viljandi piiramine (1211)
 Viljandi esimene piiramine | First siege of Viljandi
@@ -49,7 +49,7 @@ Saarlased ning ristisõdijad | The islanders and the crusaders
 Ristisõdijad pääsesid minema | The crusaders got away
 Üheksa ristisõdijate laeva otsis tormi eest varju. Saarlased kogusid laevaväe ja uputasid sadama suudmesse kividega täidetud puuehitisi, et laevad sisse sulgeda. | Nine crusader ships sought shelter from a storm. The islanders gathered a fleet and sank stone-filled timber frames at the harbour mouth to trap them.
 
-0 1216-01-15 496800,6484500 Soontagana maalinn
+0 1216-01-15 509399,6502416 Soontagana maalinn
 Soontagana piiramine | Siege of Soontagana
 Talv 1216 | Winter 1216
 Läänemaalased ning Riia väed | The people of Läänemaa, and Riga
@@ -89,7 +89,7 @@ Lihula vallutamine | Capture of Lihula
 August 1220 | August 1220
 Saarlased ja läänemaalased ning Rootsi | The islanders and the people of Läänemaa, and Sweden
 Eestlaste võit | Estonian victory
-Rootsi kuningas oli jätnud Lihulasse oma mehed. Eestlased süütasid linnuse ja tapsid peaaegu kõik rootslased. Rohkem Rootsi siin sõdima ei tulnud, järgmist korda alles 1561. aastal. | The king of Sweden had left his men in Lihula. The Estonians set the fort on fire and killed almost all the Swedes. Sweden did not return to fight here until 1561.
+Rootsi kuningas oli jätnud Lihulasse oma mehed. Eestlased süütasid linnuse ja tapsid peaaegu kõik rootslased. Järgmine kord tuli Rootsi siia sõdima alles 1561. aastal. | The king of Sweden had left his men in Lihula. The Estonians set the fort on fire and killed almost all the Swedes. Sweden did not return to fight here until 1561.
 
 0 1221-04-01 542300,6589000 Tallinn, Toompea @Tallinna piiramine (1221)
 Saarlased piiravad Tallinna | The islanders besiege Tallinn
@@ -110,7 +110,7 @@ Suur ülestõus algab Viljandis | The great uprising begins in Viljandi
 29. jaanuar 1223 | 29 January 1223
 Sakalased ning ordu | The people of Sakala and the order
 Eestlased vabastasid linnuse | The Estonians freed the fort
-Sakalased tapsid linnuses elanud orduvennad. Paari nädalaga vabanes peaaegu kogu mandri-Eesti. | The people of Sakala killed the knights living in the fort. Within weeks almost all of mainland Estonia was free.
+Sakalased tapsid linnuses elanud orduvennad. Paari nädalaga vabanes peaaegu kogu Mandri-Eesti. | The people of Sakala killed the knights living in the fort. Within weeks almost all of mainland Estonia was free.
 
 0 1223-08-01 593137,6469928 Viljandi @Viljandi piiramine (1223)
 Viljandi langeb | Viljandi falls
@@ -138,7 +138,7 @@ Lohu linnuse piiramine | Siege of Lohu
 Talv 1224 | Winter 1224
 Harjulased ning Riia, ordu ja Taani | The people of Harju, and Riga, the order and Denmark
 Linnus alistus | The hillfort surrendered
-Piiramine kestis üle kahe nädala. Kiviheitemasinad tapsid linnuses palju inimesi ja loomi. Pärast Lohu langemist alistusid ka järvalased ja virulased. | The siege lasted more than two weeks. Stone-throwers killed many people and animals inside. After Lohu fell, Järva and Viru submitted too.
+Piiramine kestis kaks nädalat. Kiviheitemasinad tapsid linnuses palju inimesi ja loomi. Pärast Lohu langemist alistusid ka järvalased ja virulased. | The siege lasted two weeks. Stone-throwers killed many people and animals inside. After Lohu fell, Järva and Viru submitted too.
 
 0 1224-08-15 659100,6474300 Tartu, Toomemägi @Tartu lahing (1224)
 Tartu langeb | Tartu falls
@@ -152,14 +152,14 @@ Muhu linnuse langemine | Fall of the Muhu fort
 29. jaanuar – 3. veebruar 1227 | 29 January – 3 February 1227
 Saarlased ning Riia, ordu ja alistatud eestlased | The islanders, and Riga, the order and subjugated Estonians
 Linnus vallutati | The fort was stormed
-Suur vägi tuli üle külmunud mere. Linnus langes kuuendal päeval ja kaitsjad tapeti. Mõni päev hiljem andis alla Valjala ja muistne vabadusvõitlus oli läbi. | A great army came across the frozen sea. The fort fell on the sixth day and its defenders were killed. Days later Valjala surrendered and the ancient fight for freedom was over.
+Suur vägi tuli üle külmunud mere. Linnus langes kuuendal päeval ja kaitsjad tapeti. Mõni päev hiljem andis alla Valjala ja muistne vabadusvõitlus oli läbi. | A great army came across the frozen sea. The fort fell on the sixth day and its defenders were killed. Days later Valjala surrendered and the Estonian Crusade was over.
 
 0 1234-03-15 662500,6474800 Emajõgi, Tartu lähedal ? @Emajõe lahing (1234)
 Emajõe lahing | Battle on the Emajõgi
 Kevad 1234 | Spring 1234
 Novgorod ja Vladimir ning ordu | Novgorod and Vladimir, and the order
 Novgorodi võit | Novgorod victory
-Novgorodi vürst Jaroslav võitis orduväge Tartu all. Lahingus oli kaasas tema 14-aastane poeg Aleksander, hilisem Aleksander Nevski. | Prince Yaroslav of Novgorod beat the order’s army near Tartu. With him was his 14-year-old son Alexander, later known as Alexander Nevsky.
+Novgorodi vürst Jaroslav võitis orduväge Tartu all. Lahingus oli kaasas tema noor poeg Aleksander, hilisem Aleksander Nevski. | Prince Yaroslav of Novgorod beat the order’s army near Tartu. With him was his young son Alexander, later known as Alexander Nevsky.
 
 0 1268-02-18 643352,6595000 Kunda jõgi ? @Rakvere lahing (1268)
 Rakvere lahing | Battle of Rakvere
@@ -175,7 +175,7 @@ Leedu ning ordu ja liitlased | Lithuania, and the order and its allies
 Leedulaste võit | Lithuanian victory
 Leedulased tulid tagasi Saaremaalt, kuhu nad olid üle külmunud mere rüüstama läinud. Merejääl peetud lahingus langes ka ordu juht, maameister Otto von Lutterberg. | The Lithuanians were returning from Saaremaa, where they had gone across the frozen sea to plunder. The order’s leader, Master Otto von Lutterberg, fell in the fighting on the ice.
 
-1 1343-04-23 515500,6572300 Padise klooster
+1 1343-04-23 508050,6565470 Padise klooster
 Padise kloostri põletamine | Burning of Padise Abbey
 Aprill 1343 | April 1343
 Ülestõusnud harjulased ning mungad | Rebels from Harju and the monks
@@ -210,14 +210,14 @@ Pihkva ning ordu | Pskov and the order
 Selget võitjat ei olnud | No clear winner
 Pihkva vägi kasutas ülestõusu ära ja rüüstas Kagu-Eestit Otepääni. Tagasiteel jõudis ordu neile järele. Kroonikad kirjutavad tulemusest erinevalt. | The Pskov army used the uprising to plunder south-eastern Estonia as far as Otepää. On the way back the order caught up with them. The chronicles disagree about the outcome.
 
-1 1343-07-24 443500,6490500 Pöide ordulinnus
+1 1343-07-24 444420,6486900 Pöide ordulinnus
 Pöide linnuse vallutamine | Capture of Pöide castle
 Juuli 1343 | July 1343
 Saarlased ning ordu | The islanders and the order
 Saarlaste võit | Victory for the islanders
 Saarlased piirasid linnust kaheksa päeva. Kaitsjatele lubati vaba lahkumine, aga väljas visati nad kividega surnuks. | The islanders besieged the castle for eight days. The defenders were promised free passage, but were stoned to death outside.
 
-1 1344-02-20 437300,6492300 Purtsa maalinn, Saaremaa ?
+1 1344-02-20 416065,6485487 Purtsa maalinn, Saaremaa ?
 Saarlaste linnuse vallutamine | Storming of the islanders’ fort
 Veebruar 1344 | February 1344
 Saarlased ning ordu | The islanders and the order
@@ -259,7 +259,7 @@ Moskva ning ordu | Moscow and the order
 Linnus alistus | The castle surrendered
 Viljandi oli ordu tugevaim linnus Eestis. Selle andsid üle Saksa palgasõdurid, kellele polnud palka makstud. Vangi langes ka ordu endine meister Fürstenberg. | Viljandi was the order’s strongest castle in Estonia. It was handed over by German mercenaries who had not been paid. The former master Fürstenberg was captured too.
 
-2 1560-09-11 541300,6585700 Tallinn, Tõnismägi ? @Jeruusalemma mäe lahing
+2 1560-09-11 541300,6585700 Tallinn, Tondi ? @Jeruusalemma mäe lahing
 Jeruusalemma mäe lahing | Battle of Jerusalem Hill
 11. september 1560 | 11 September 1560
 Tallinna linn ning Moskva | The town of Tallinn and Moscow
@@ -301,7 +301,7 @@ Moskva ning Rootsi | Moscow and Sweden
 Tallinn jäi vallutamata | Tallinn was not taken
 Linna pommitati üle seitsme nädala. Kaitsjaid aitas talupoegade salk, mida juhtis Ivo Schenkenberg. Pirita klooster hävis ja seda enam ei taastatud. | The town was bombarded for more than seven weeks. A band of peasants led by Ivo Schenkenberg helped to defend it. Pirita Convent was destroyed and never rebuilt.
 
-2 1580-12-28 515500,6572300 Padise klooster
+2 1580-12-28 508050,6565470 Padise klooster
 Padise näljapiiramine | Starvation siege of Padise
 September – detsember 1580 | September – December 1580
 Rootsi ning Moskva | Sweden and Moscow
@@ -322,12 +322,12 @@ Rootsi ning Moskva | Sweden and Moscow
 Linnus alistus | The castle surrendered
 Piirajad ehitasid linnuse ümber kantsid ja kraavid ning ootasid, kuni kaitsjatel toit otsa sai. | The besiegers built forts and ditches around the castle and waited until the defenders ran out of food.
 
-3 1600-10-29 593266,6442659 Karksi linnus @Karksi lahing
+3 1600-10-29 592260,6441560 Karksi linnus @Karksi lahing
 Karksi lahing | Battle of Karksi
 29. oktoober 1600 | 29 October 1600
 Poola ning Rootsi | Poland and Sweden
 Poola võit | Polish victory
-Rootsi kuningaks saav hertsog Karl tahtis Poolalt Lõuna-Eestit ära võtta. Karksi juures tema väed kaotasid. | Duke Charles, the future king of Sweden, wanted to take southern Estonia from Poland. At Karksi his troops lost.
+Hertsog Karl, hilisem Rootsi kuningas, tahtis Poolalt Lõuna-Eestit ära võtta. Karksi juures tema väed kaotasid. | Duke Charles, the future king of Sweden, wanted to take southern Estonia from Poland. At Karksi his troops lost.
 
 3 1602-05-17 593137,6469928 Viljandi linnus @Viljandi lahing (1602)
 Poola vallutab Viljandi | Poland takes Viljandi
@@ -376,7 +376,7 @@ Narva lahing | Battle of Narva
 30. november 1700 | 30 November 1700
 Rootsi ning Venemaa | Sweden and Russia
 Rootsi võit | Swedish victory
-Karl XII ründas 10 500 mehega mitu korda suuremat väge. Tuul puhus lumetuisu venelastele näkku. Kuningas oli siis 18-aastane. | Charles XII attacked an army several times larger with 10 500 men. The wind blew a snowstorm into the Russians’ faces. The king was 18 years old.
+Karl XII ründas 10 500 mehega üle kolme korra suuremat väge. Tuul puhus lumetuisu venelastele näkku. Kuningas oli siis 18-aastane. | Charles XII attacked an army more than three times larger with 10 500 men. The wind blew a snowstorm into the Russians’ faces. The king was 18 years old.
 
 3 1701-09-15 703848,6445104 Räpina @Räpina-Lokuta lahing
 Räpina-Lokuta lahing | Battle of Räpina-Lokuta
@@ -439,7 +439,7 @@ Vabadussõja esimene lahing | First battle of the War of Independence
 28. november 1918 | 28 November 1918
 Eesti ja Saksa väed ning Punaarmee | Estonian and German troops, and the Red Army
 Narva langes | Narva fell
-Joala all peatas Kaitseliidu salk koos Saksa sõduritega punaste esimese rünnaku. Õhtuks tuli Narva siiski maha jätta. Seda päeva loetakse Vabadussõja alguseks. | At Joala a Home Guard unit and German soldiers stopped the first Red attack. By evening Narva still had to be given up. This day is counted as the start of the war.
+Joala all peatas Kaitseliidu salk koos Saksa sõduritega punaste esimese rünnaku. Õhtuks tuli Narva siiski maha jätta. Seda päeva loetakse Vabadussõja alguseks. | At Joala a Defence League unit and German soldiers stopped the first Red attack. By evening Narva still had to be given up. This day is counted as the start of the war.
 
 4 1918-12-23 557847,6443600 Tihemetsa @Punapargi lahing
 Punapargi lahing | Battle of Punapark
@@ -467,7 +467,7 @@ Kehra lahing | Battle of Kehra
 4. jaanuar 1919 | 4 January 1919
 Eesti ning Punaarmee | Estonia and the Red Army
 Eesti võit | Estonian victory
-Kaitseliitlased pidid taanduma, aga kutsusid appi soomusrongi, mis oli just remondist tulnud. Ootamatu rünnak ajas punased laiali. | The Home Guard had to fall back but called in an armoured train fresh from repairs. Its surprise attack scattered the Reds.
+Kaitseliitlased pidid taanduma, aga kutsusid appi soomusrongi, mis oli just remondist tulnud. Ootamatu rünnak ajas punased laiali. | The Defence League men had to fall back but called in an armoured train fresh from repairs. Its surprise attack scattered the Reds.
 
 4 1919-01-09 611098,6569931 Tapa @Tapa vallutamine
 Tapa vabastamine | Liberation of Tapa
@@ -481,7 +481,7 @@ Tartu vabastamine | Liberation of Tartu
 13.–14. jaanuar 1919 | 13–14 January 1919
 Eesti ning läti punased kütid | Estonia and the Latvian Red Riflemen
 Eesti võit | Estonian victory
-Soomusrongid ja Kuperjanovi partisanid tulid nii kiiresti, et linna saadi peaaegu ilma võitluseta. Krediidikassa keldrist leiti 19 tapetud vangi. | Armoured trains and Kuperjanov’s partisans came so fast that the town was taken almost without a fight. Nineteen murdered prisoners were found in the cellar of the Credit Bank.
+Soomusrongid ja Kuperjanovi partisanid tulid nii kiiresti, et linn saadi kätte peaaegu võitluseta. Krediidikassa keldrist leiti 19 tapetud vangi. | Armoured trains and Kuperjanov’s partisans came so fast that the town was taken almost without a fight. Nineteen murdered prisoners were found in the cellar of the Credit Bank.
 
 4 1919-01-16 693318,6573827 Pagari @Pagari lahing
 Pagari lahing | Battle of Pagari
@@ -527,7 +527,7 @@ Mehed ründasid üle lageda lumevälja kuulipildujate poole. Julius Kuperjanov s
 
 4 1919-02-18 430000,6481000 Saaremaa
 Saaremaa mäss | Saaremaa uprising
-16.–22. veebruar 1919 | 16–22 February 1919
+16.–21. veebruar 1919 | 16–21 February 1919
 Mässajad ning valitsuse väed | Rebels and government troops
 Mäss suruti maha | The uprising was crushed
 Saaremaa mehed ei tahtnud sõtta minna ja tapsid kohalikke ametnikke. Mandrilt saadetud üksus surus mässu maha, paljud mässajad hukati. | The men of Saaremaa did not want to go to war and killed local officials. A unit sent from the mainland crushed the uprising and many rebels were executed.
@@ -562,7 +562,7 @@ Metsavennad olid Kilingi-Nõmmes võimu enda kätte võtnud. Järgmisel päeval 
 
 5 1941-07-12 659500,6473900 Tartu
 Rinne keset Tartut | The front through the middle of Tartu
-10.–28. juuli 1941 | 10–28 July 1941
+10.–25. juuli 1941 | 10–25 July 1941
 Saksa väed ja metsavennad ning Punaarmee | German troops and forest brothers, and the Red Army
 Saksa võit | German victory
 Kaks nädalat lasti üksteise pihta üle Emajõe. Kivisild õhiti ja suur osa kesklinnast põles maha. | For two weeks the sides fired at each other across the Emajõgi. The Stone Bridge was blown up and much of the town centre burnt down.
@@ -607,7 +607,7 @@ Sõrve 1941 | Sõrve 1941
 20. september – 5. oktoober 1941 | 20 September – 5 October 1941
 Saksa väed ning Punaarmee | German troops and the Red Army
 Saksa võit | German victory
-Punaarmee suured rannakaitsekahurid Sõrve tipus ei lasknud Saksa laevu Liivi lahele. Poolsaart kaitsti kaks nädalat. | The Red Army’s big coastal guns at the tip of Sõrve kept German ships out of the Gulf of Riga. The peninsula was defended for two weeks.
+Punaarmee suured rannakaitsekahurid Sõrve tipus ei lasknud Saksa laevu Liivi lahte. Poolsaart kaitsti kaks nädalat. | The Red Army’s big coastal guns at the tip of Sõrve kept German ships out of the Gulf of Riga. The peninsula was defended for two weeks.
 
 5 1944-02-14 724601,6591739 Meriküla
 Meriküla dessant | Meriküla landing
@@ -645,7 +645,7 @@ Punaarmee löödi tagasi | The Red Army was beaten back
 Kui Punaarmee oleks siit läbi murdnud, oleksid Narva kaitsjad jäänud kotti. Kaitse pidas vastu ja nad jõudsid Sinimägedesse taanduda. | If the Red Army had broken through here, the defenders of Narva would have been trapped. The line held and they managed to withdraw to Sinimäed.
 
 5 1944-08-02 718300,6586900 Sinimäed @Sinimägede lahing
-Sinimägede lahing | Battle of Sinimäed
+Sinimägede lahing | Battle of the Blue Hills (Sinimäed)
 25. juuli – 10. august 1944 | 25 July – 10 August 1944
 Punaarmee ning Saksa väed, nende seas eestlased | The Red Army, and German troops, including Estonians
 Rinne jäi paigale | The front held
@@ -684,7 +684,7 @@ Kärevere lahing | Battle of Kärevere
 25.–29. august 1944 | 25–29 August 1944
 Punaarmee ning eestlaste pataljonid | The Red Army and Estonian battalions
 Punaarmee peatati | The Red Army was stopped
-Punaarmee sai Tartust ülesvoolu üle Emajõe silla. Kaks eestlaste politseipataljoni tõrjus ta vasturünnakuga tagasi. | The Red Army got across the Emajõgi bridge upstream of Tartu. Two Estonian police battalions pushed it back with a counter-attack.
+Punaarmee pääses Tartust ülesvoolu silda mööda üle Emajõe. Kaks eestlaste politseipataljoni lõid ründajad vasturünnakuga tagasi. | The Red Army got across the Emajõgi bridge upstream of Tartu. Two Estonian police battalions pushed it back with a counter-attack.
 
 5 1944-09-19 672500,6545500 Avinurme @Avinurme lahing
 Avinurme lahing | Battle of Avinurme
@@ -747,7 +747,7 @@ Inglise laevad Paldiski all | British ships off Paldiski
 August – september 1808 | August – September 1808
 Inglise ja Rootsi laevastik ning Venemaa | The British and Swedish fleets, and Russia
 Venemaa kaotas suure laeva | Russia lost a large ship
-Inglased süütasid Vene sõjalaeva Vsevolod, kus sai surma, haavata või jäi kadunuks 303 meest. Ülejäänud Vene laevad olid Paldiski lahes umbes kuu aega lõksus. | The British set the Russian warship Vsevolod on fire; 303 of her men were killed, wounded or missing. The other Russian ships were trapped in Paldiski Bay for about a month.
+Inglased süütasid Vene sõjalaeva „Vsevolod“, kus sai surma, haavata või jäi kadunuks 303 meest. Ülejäänud Vene laevad olid Paldiski lahes umbes kuu aega lõksus. | The British set the Russian warship Vsevolod on fire; 303 of her men were killed, wounded or missing. The other Russian ships were trapped in Paldiski Bay for about a month.
 
 6 1858-06-14 557908,6551522 Mahtra @Mahtra sõda
 Mahtra sõda | The Mahtra War

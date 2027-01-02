@@ -8,7 +8,7 @@ import re
 
 SIIN = pathlib.Path(__file__).resolve().parent
 VALJA = SIIN.parents[1] / 'eestiavaandmed/lahingud/kohad.json'
-KOHT_EN = [(r' ordulinnus$', ' Castle'), (r' (maalinn|linnamägi)(,|$)', r' hillfort\2'), (r' linnus$', ' Castle'), (r' klooster$', ' Abbey'), (r' rand$', ' beach'), (r' jõgi', ' river'), (r', Läti$', ', Latvia'), (r' küla', ' village'), (r' vald$', ' municipality'),
+KOHT_EN = [(r'^(\S+) lähedal, ', r'Near \1, '), (r' mets(,|$)', r' forest\1'), (r' kandis$', ' area'), (r' ordulinnus$', ' Castle'), (r' (maalinn|linnamägi)(,|$)', r' hillfort\2'), (r' linnus$', ' Castle'), (r' klooster$', ' Abbey'), (r' rand$', ' beach'), (r' jõgi', ' river'), (r', Läti$', ', Latvia'), (r' küla', ' village'), (r' vald$', ' municipality'),
            (r'Tallinna laht$', 'Tallinn Bay'), (r' laht$', ' Bay'), (r' poolsaar$', ' Peninsula'), (r'Väinameri Muhu ja Virtsu vahel', 'The strait between Muhu and Virtsu'), (r'^(.*), (.*) lähedal$', r'\1, near \2'), (r'^Emajõgi', 'Emajõgi river'), (r'Soome laht, Juminda neem', 'Gulf of Finland, Cape Juminda'),
            (r' mõis$', ' manor'), (r' sild$', ' bridge'), (r' metsad$', ' forests'), (r' tänav$', ' Street'), (r' talu,', ' farm,'), (r'Jüriöö park', 'Jüriöö Park'), (r' ja ', ' and ')]
 
@@ -20,7 +20,7 @@ def koht_en(s):
 
 
 def kaks(s, p):
-    et, en = (x.strip() for x in s.split(' | '))
+    et, en = (x.strip() for x in s.split(' | ')); en = re.sub(r'(?<=\d) (?=\d{3}\b)', ',', en)   # inglise tekstis 10,000
     assert et and en and '|' not in et + en, s
     assert len(et) <= p and len(en) <= p * 1.2, (len(et), len(en), s)
     return [et, en]

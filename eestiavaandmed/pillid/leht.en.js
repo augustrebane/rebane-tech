@@ -20,7 +20,7 @@
       if (v) LA.push([p, X, Y + (m ? SU * .5 : s * .5), v, alfa]);
     }
     // nimed pärast pilte, et ükski pill neid ei kataks
-    const k = m ? MOB() ? r.w < 340 ? 10 : 11.5 : 14 : piir(16, 24, r.w / 75); for (const [p, X, Y, v, alfa] of LA) { c.globalAlpha = alfa; silt(NIMI[p], X, Y + k * .95, { k, p: 750, s: '#1b0f33', l: 3.5 }); silt(`${Math.round(v)}%`, X, Y + k * 2, { k, p: 650, v: '#ffd9a8', s: '#1b0f33', l: 3.5 }); } c.globalAlpha = 1;
+    const k = m ? MOB() ? r.w < 340 ? 9.5 : 11.5 : 14 : piir(16, 24, r.w / 75); for (const [p, X, Y, v, alfa] of LA) { c.globalAlpha = alfa; silt(NIMI[p], X, Y + k * .95, { k, p: 750, s: '#1b0f33', l: 3.5 }); silt(`${Math.round(v)}%`, X, Y + k * 2, { k, p: 650, v: '#ffd9a8', s: '#1b0f33', l: 3.5 }); } c.globalAlpha = 1;
     if (rahulik.matches && KOIK.some(p => Math.abs(S[p] - Math.sqrt(osa(p, n0) / 100)) > .01)) AV.L.uuesti();
   }
   const klops = (x, y) => { const r = vaba(), m = MOB() || r.w < 620; let d = m ? 36 : 80, q = null; for (const p of KOIK) { const [X, Y] = koht(p, r, m), e = Math.hypot(X - x, Y + 8 - y); if (e < d && osa(p, n0)) { d = e; q = p; } } if (q) vali(q); }, vali = p => { on = on === p ? null : p; paneel(); AV.L.uuesti(); if (on) leheKoht(1); };

@@ -37,7 +37,7 @@ function leiaNimed(q, L, nimi = x => x, n = 8) { const k = lame(q).replace(/[^\p
 function nimeotsing({ otsi, ava, algus }) {
   const sea = async v => { const t = await ava(v); if (t) kirjuta(t); return t; }, mine = async v => { ajalukku('#' + encodeURIComponent(v)); leheKoht(1); document.querySelector('.sisu').scrollTop = 0; return sea(v); };
   const kirjuta = otsing($('otsi'), $('vasted'), otsi, k => mine(k.v ?? k.t), () => algus()); ajalugu.algus = () => { kirjuta(''); algus(); }; ajalugu.taasta = h => { if (!h) { kirjuta(''); algus(); } else sea(h); return true; };
-  const h = kohaTunnus(location.hash); if (h) sea(h).then(t => { if (!t) algus(); }); else algus(); return mine;
+  const h = kohaTunnus(location.hash); if (h) sea(h).then(t => { if (!t) algus(); }, () => { /* leht näitab veateadet ise */ }); else algus(); return mine;
 }
 /** Read ajateljel. Rida: { nimi, alla, v (nupu tunnus), ajad: [[algus, lõpp]], punktid: [aastad] }. */
 function ajaread(L, a, b, voti) {

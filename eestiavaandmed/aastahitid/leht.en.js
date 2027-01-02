@@ -1,7 +1,7 @@
 // Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
 // Raadio 2 aastahitid: viis parimat laval nagu helitugevuse tuled, paneelis kõik kohad. Andmed: hitid.json {aasta: [[[esitaja, laul, hääled]], [välismaa samamoodi]]} (tooriistad/avaandmed/muusikavoistlus.py)
 (async () => {
-  const info = $('info'); info.innerHTML = '<p class="ootab">Loading …</p>'; let D; try { D = await hangi('hitid.json'); } catch (e) { return viga(info, e); }
+  const info = $('info'); info.innerHTML = '<p class="ootab">Loading …</p>'; let D; try { D = await hangi('hitid.json'); if (document.documentElement.lang === 'en') for (const h of Object.values(D).flat(2)) h[0] = h[0].replaceAll(' and ', ' and '); } catch (e) { return viga(info, e); }
   const Y = Object.keys(D).map(Number).sort((a, b) => a - b), A0 = Y[0], A1 = Y.at(-1); let y0 = A1, mis = 0, AV, hetk = 0; const TULP = [];
   const nimi = h => `“${h[1]}”`, tekst = y => { const [E, V] = D[y]; return [`The hit of ${y} was ${nimi(E[0])}`, `It was performed by ${E[0][0]}. The favourite foreign song was ${nimi(V[0])} by ${V[0][0]}.`]; };
   const JARGUD = ['#7fd8b0', '#a9dc8c', '#f0d873', '#f5ab5c', '#ef7a5f'];
