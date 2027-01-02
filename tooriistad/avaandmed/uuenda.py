@@ -744,6 +744,13 @@ def mangud():
     T.koik(VALJA)
 
 
+def nimistud():
+    """Perearstide nimistud: mitu inimest nimistus on ja kui palju sinna mahub. Arstide nimesid ega isikukoode ei loe."""
+    import nimistud as T
+    with tempfile.TemporaryDirectory() as k:
+        T.main(k, True, VALJA)
+
+
 def rmk():
     """RMK rajad, lõkkekohad, metsaonnid ja majad, matkatee lõigud ja kevadsuvised liikumiskeelud."""
     import rmk as T
@@ -867,7 +874,7 @@ if __name__ == '__main__':
     mis, VALJA = sys.argv[1], sys.argv[2]
     MALU = sys.argv[3] if len(sys.argv) > 3 else ''
     os.makedirs(VALJA, exist_ok=True)
-    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid, toimib, raha, liiklus, loodus, pold, talu, kooliaeg, kultuur, rahvas, turva, energia, maailm, pood, riik, toompea, rmk, mangud], [valimine, metsateated, hanked, elekter, meretase, suplus, rannailm, aike, veri, gripp, ohk, tolm]
+    nadal, paev = [eksam, vesi, vargus, onnetus, varju, kool, laadimine, hind, rahvastik, kodu, liinid, tulevik, joulud, tervishoid, nimistud, toimib, raha, liiklus, loodus, pold, talu, kooliaeg, kultuur, rahvas, turva, energia, maailm, pood, riik, toompea, rmk, mangud], [valimine, metsateated, hanked, elekter, meretase, suplus, rannailm, aike, veri, gripp, ohk, tolm]
     tund = [rannailm, veri, ohk, teater] + ([valimisohtu] if datetime.date(2027, 3, 1) <= TANA <= datetime.date(2027, 3, 10) else [])
     vead, tulemus = 0, {}
     osad = kaes(tund, paev, nadal) if mis == 'aeg' else {'tund': tund, 'paev': paev, 'nadal': nadal, 'koik': nadal + paev}.get(mis) or [globals()[mis]]

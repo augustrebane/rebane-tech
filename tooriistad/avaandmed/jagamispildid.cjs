@@ -30,7 +30,7 @@ const L = {
   nimed: ['Kus nad elavad ja kui vanad nad on', 'Where they live and how old they are'],
   raudteed: ['Sõida rongiga vanal kaardil', 'Ride a train on a 1930s map'],
   vabadussoda: ['Vabadussõja paigad 1918–1920', 'War of Independence sites 1918–1920'],
-  muusikud: ['Üle 900 bändi ja nende muusikud ühes võrgus', 'Over 900 bands and their musicians'],
+  muusikud: ['Üle 2000 bändi ja nende muusikud ühes võrgus', 'Over 2,000 bands and their musicians'],
   laulud: ['Viisi ja sõnade autorid ning esitajad', 'Composers, lyricists and performers'],
   laulukirjutajad: ['Kõige rohkem salvestatud autorid noodilehel', 'The most recorded songwriters as notes'],
   heliplaadid: ['Šellakplaadist internetini', 'From shellac discs to the internet'],

@@ -1,0 +1,485 @@
+# Leht „Täna aastaid tagasi“: käsitsi valitud sündmused ja filmid. Iga sündmus on olemas failides ajatelg/lood.json või ajaleht/<kuu>.json (Vikipeedia kuupäevade artiklid);
+# siin on ainult lause lühemaks ja lihtsamaks tehtud. Aasta, siis read „päev.kuu tekst“ (0.kuu = ainult kuu teada, - = ainult aasta). F = selle aasta Eesti mängufilmid (Vikipeedia „Eesti mängufilmide loend“).
+1920
+3.1 Vabadussõjas vaikisid relvad: algas vaherahu.
+2.2 Tartu rahu: Venemaa tunnustas Eesti iseseisvust.
+3.7 Tallinnas algasid Eesti esimesed meistrivõistlused kergejõustikus.
+29.8 Tõstja Alfred Neuland võitis Eesti esimese olümpiakulla.
+1921
+3.8 Kohtlas tehti esimesi põlevkiviõli katseid.
+29.8 Eestist jõudis Moskvasse rong toiduga Venemaa näljahädalistele.
+10.9 Kadrioru lossis avati Eesti Kunstimuuseumi esimene näitus.
+F Armastuse pisielukas
+1922
+27.5 Tallinnas avati esimene bussiliin.
+12.9 Toompeal avati Riigikogu hoone.
+28.12 Eestis loendati rahvast.
+1923
+27.4 Ilmus ajakirja Looming esimene number.
+25.11 Avati Tallinna hipodroom.
+12.12 Narvas avati uus raudteesild.
+F Must teemant; Vanaema kingitus; Nõiakepp
+1924
+11.5 Haapsalust läks eetrisse esimene avalik raadio katsesaade.
+20.9 Esimene elektrirong sõitis Tallinnast Pääskülla.
+1.12 Kommunistid püüdsid Tallinnas võimu haarata. Mäss suruti mõne tunniga maha.
+F Mineviku varjud; Õnnelik korterikriisi lahendus
+1925
+29.3 Selgus Eesti esimene korvpallimeister: Tallinna Sport.
+28.10 Tallinnas Narva maanteel hakkas sõitma esimene elektritramm.
+12.12 Tallinnas avati sõjaväe keskhaigla hoone.
+F Tšeka komissar Miroštšenko; Esimese öö õigus
+1926
+4.1 Tartus avati Vabadussild.
+29.8 Võrus avati Kreutzwaldi mälestussammas.
+18.12 Tallinnas alustas tööd Eesti esimene püsiv raadiojaam.
+- Sonda ja Mustvee vahel hakkas sõitma rong.
+1927
+10.7 Pärnus avati uus mudaravila.
+24.9 Asutati Eesti Rahvaluule Arhiiv.
+18.12 Raadi lossis avati Eesti Rahva Muuseum.
+F Noored kotkad; Kevade unelm
+1928
+1.1 Mark vahetati krooni vastu. Ühe krooni sai saja marga eest.
+16.2 Avati Lelle–Papiniidu raudtee. Tallinnast sai Pärnu 14 tunni asemel 6 tunniga.
+27.4 Tallinnas avati esimene autonäitus.
+1929
+1.1 Vanade mõõtude asemel hakkasid kehtima meeter ja kilogramm.
+3.2 Rakvere lähedal avati Eesti esimene suusahüppemägi.
+10.6 Pärnus avati Lydia Koidula mälestussammas.
+F Dollarid; Vigased pruudid; Jüri Rumm
+1930
+25.1 Monte Carlo autoralli algas esimest korda ka Tallinnast.
+18.5 Tartus avati Faehlmanni monument.
+24.9 Üle Eesti lendas õhulaev Graf Zeppelin.
+F Vahva sõdur Joosep Toots; Pühapäevakütid; Kuldämblik
+1931
+10.2 Tallinna telefonikeskjaam sai ühenduse Buenos Airesega.
+25.7 Õhulaev Graf Zeppelin lendas üle Tallinna.
+1.11 Avati Tartu–Petseri raudtee.
+F Öösel; Ringi ümber tütre
+1932
+7.2 Eesti võistkond mängis esimest korda jäähokit.
+29.5 Tallinnas avati jalgratturite velodroom.
+27.11 Ahto Valter alustas jahil ümbermaailmareisi.
+F Päikese lapsed
+1933
+1.1 Majanduskriis oli haripunkti lähedal: töötuid oli kirjas 26 000.
+11.6 Eesti jalgpallikoondis mängis esimest korda MM-i valikturniiril.
+17.9 Tartus avati Vabadussõja mälestussammas „Kalevipoeg“.
+1934
+12.3 Konstantin Päts ja Johan Laidoner võtsid võimu. Algas vaikiv ajastu.
+29.5 Tallinnas tõusis õhku esimene Eestis konstrueeritud lennuk.
+15.9 Avati Tallinna Kunstihoone.
+1935
+9.1 Paul Keres sai esimest korda Eesti malemeistriks. Ta oli 19-aastane.
+16.2 Tallinnas asutati Meremuuseum.
+- Algas nimede eestistamine: viie aastaga võttis eestipärase nime umbes 195 000 inimest.
+1936
+20.2 Tallinnas hakkas elektritramm sõitma ka Pärnu maanteel.
+30.8 Järva-Madisel avati A. H. Tammsaare ausammas.
+20.9 Avati Ülemiste lennuväli.
+1937
+16.1 Tallinnas avati hotell Palace.
+17.6 Avati Pärnu rannahotell.
+17.7 Türil valmis 197 meetri kõrgune raadiomast.
+1938
+1.1 Hakkas kehtima uus põhiseadus.
+17.10 Päevalehed hakkasid ilmuma hommikuti.
+18.12 Tallinnas avati Peeteli kirik.
+1939
+25.8 Avati Tallinna loomaaed.
+1.9 Algas Teine maailmasõda.
+28.9 Eesti pidi lubama oma maale Nõukogude sõjaväebaasid.
+7.10 Baltisakslased hakkasid Saksamaale lahkuma.
+1940
+17.1 Jõgeval mõõdeti Eesti külmarekord: −43,5 °C.
+24.2 Avati Rakvere teatrimaja.
+17.6 Nõukogude Liit okupeeris Eesti.
+1941
+14.6 Juuniküüditamine: Siberisse viidi umbes 10 000 inimest.
+- Saksa väed vallutasid suve ja sügisega Eesti.
+1.11 Saksa okupatsiooni ajal alustasid tööd koolid.
+1942
+26.1 Tallinna tehnikaülikoolis algas õppetöö.
+8.3 Hakati koguma seemnevilja sõjas kannatada saanud taludele.
+1943
+24.2 Saksa võimud hakkasid võtma 1919.–1924. aastal sündinud noormehi sõjaväkke ja tööle.
+31.3 Vanemuises mängiti ette esimene eesti ballett, Eduard Tubina „Kratt“.
+1944
+9.3 Nõukogude lennukid pommitasid Tallinna. Hukkus vähemalt 757 inimest.
+0.9 Suur põgenemine: umbes 80 000 inimest lahkus Eestist.
+24.11 Viimased Saksa väed lahkusid Sõrvest.
+1945
+1.2 Taas hakkas ilmuma ajakiri Looming.
+18.5 Tallinnas moodustati neli linnarajooni.
+15.8 Siberisse küüditati üle 400 kohaliku sakslase.
+1946
+27.5 Tallinnas asutati Eduard Vilde majamuuseum.
+15.6 Kohtla-Järve ja Kiviõli said linnaks.
+11.8 Lydia Koidula maeti ümber Tallinna Metsakalmistule.
+1947
+11.1 Taastatud Kadrioru tennisehall avas uksed.
+30.8 Talud pandi uute suurte maksude alla.
+14.12 Teatati rahareformist ja toidukaartide kaotamisest.
+F Elu tsitadellis
+1948
+18.1 Toimusid esimesed sõjajärgsed kohalike nõukogude valimised.
+6.11 Valmis gaasijuhe Kohtla-Järvelt Leningradi.
+15.12 Tallinnas alustas tööd Vene Draamateater.
+1949
+6.1 Sillamäest sai tööliste alev.
+25.3 Märtsiküüditamine: Siberisse viidi üle 20 000 inimese, enamik naised ja lapsed.
+1950
+28.4 Tartus võeti maha Kalevipoja monument.
+23.5 Tallinnast väljus esimene otserong Moskvasse.
+26.9 Maakonnad ja vallad kaotati. Nende asemele tulid rajoonid.
+1951
+3.6 Ameerika Hääl saatis eetrisse esimese eestikeelse saate.
+31.8 Tartus avati Eesti Põllumajanduse Akadeemia.
+28.10 Ahtmes alustas tööd soojuselektrijaam.
+F Valgus Koordis
+1952
+1.1 Tallinnas alustas tegevust nukuteater.
+27.7 Johannes Kotkas võitis Helsingi olümpial maadluses kulla.
+1.9 Tallinnas alustas tööd pedagoogiline instituut.
+1953
+5.1 Pärnu teater Endla sai uue nime Lydia Koidula järgi.
+27.6 Lõpetas koreograafiakooli esimene lend.
+1954
+17.6 Külanõukogusid liideti: 641-st jäi alles 320.
+1.9 Poisid ja tüdrukud hakkasid peaaegu kõigis koolides koos õppima.
+1955
+14.7 Otepää linnuse kaevamisel leiti Otepää püss.
+19.7 Tallinnast läks eetrisse esimene telesaade.
+30.9 Narvas läks käiku hüdroelektrijaam.
+F Andruse õnn; Jahid merel
+1956
+16.6 Nõmme ühendati Tallinna Keskrajooniga.
+1.9 Keskkoolis ja ülikoolis kaotati õppemaks.
+7.10 Televisioonis algasid soomekeelsed saated.
+1957
+22.5 Asutati Eesti Vabaõhumuuseum.
+22.5 Avati Tallinna Moemaja.
+29.6 Sillamäe sai linnaks.
+F Juunikuu päevad; Pöördel; Tagahoovis
+1958
+3.1 Hakkas ilmuma Spordileht.
+30.1 Avati A. H. Tammsaare majamuuseum.
+6.10 Raadios oli eetris esimene „Päevakaja“.
+F Esimese järgu kapten
+1959
+15.1 Loendati rahvast: Eestis elas 1 196 791 inimest.
+2.11 Tartus käivitati Eesti esimene elektronarvuti Ural-1.
+30.12 Narva lähedal alustas tööd Balti elektrijaam.
+F Vallatud kurvid; Kutsumata külalised; Veealused karid
+1960
+17.1 Peeti esimene Tartu suusamaraton.
+- Tallinna lauluväljakul valmis uus laulukaar.
+21.7 Avati Tallinna Kaubamaja.
+F Perekond Männard; Vihmas ja päikeses; Näitleja Joller
+1961
+1.1 Rahareform: kümne vana rubla eest sai ühe uue.
+1.12 Asutati Tallinna botaanikaaed.
+F Laulu sõber; Ohtlikud kurvid; Juhuslik kohtumine
+1962
+25.5 Põltsamaal valmis Nõukogude Liidu esimene kardirada.
+1.6 Toit kallines: liha 30% ja või 25%.
+30.6 Algas esimene koolinoorte laulu- ja tantsupidu.
+F Jääminek; Ühe katuse all
+1963
+28.1 Asutati Eesti Spordimuuseum.
+20.7 Algas esimene üle-eestiline tantsupidu.
+F Jäljed; Jalgrattataltsutajad
+1964
+6.2 Ants Antson võitis taliolümpial kiiruisutamises kulla.
+12.3 Tallinnas avati kino Kosmos, Eesti suurim kino.
+29.8 Vabaõhumuuseum avas väravad.
+- Mustamäel valmisid esimesed paneelmajad.
+F Põrgupõhja uus Vanapagan; Null kolm
+1965
+6.7 Tallinnas hakkas sõitma esimene trollibuss.
+7.7 Laev hakkas jälle sõitma Tallinna ja Helsingi vahet.
+21.12 Tartu ülikooli peahoones oli tulekahju.
+F Mäeküla piimamees; Me olime kaheksateistkümneaastased; Külmale maale
+1966
+30.5 Televisioonis algas Valdo Pandi sari „Täna 25 aastat tagasi“.
+2.8 Tallinna vanalinn võeti riikliku kaitse alla.
+4.11 Asutati Eesti Looduskaitse Selts.
+F Mis juhtus Andres Lapeteusega?; Kirjad Sõgedate külast; Tütarlaps mustas
+1967
+3.4 Vikerraadio alustas saateid.
+18.10 Torm ujutas Pärnu üle. Vesi tõusis 253 cm üle tavalise taseme.
+3.11 Tartus avati Vanemuise uus maja.
+F Viini postmark; Keskpäevane praam
+1968
+28.4 Tallinnas kinos Kosmos peeti biitansamblite kontsert.
+25.5 Rapla ja Virtsu vahel sõitis viimane rong.
+12.10 Televisioonis algas menukas saatesari „Horoskoop“.
+F Hullumeelsus; Mehed ei nuta; Libahunt
+1969
+14.6 Tartus algas laulupeo 100. aastapäeva juubelipidu.
+31.10 Estonia teatris esietendus „Pipi Pikksukk“.
+2.11 Eestit tabas väga tugev torm. Ruhnus mõõdeti tuult kuni 48 m/s.
+F Kevade; Viimne reliikvia; Gladiaator
+1970
+4.1 Tallinnas esilinastus film „Kevade“.
+23.3 Esilinastus film „Viimne reliikvia“.
+17.6 Tallinna botaanikaaed avas väravad.
+F Tuulevaikus; Varastati Vana Toomas; Valge laev
+1971
+1.6 Hakati rajama Lahemaa rahvusparki.
+- Liiva ja Vääna vahel lõpetas rong sõitmise.
+F Don Juan Tallinnas; Metskapten; Tuuline rand
+1972
+5.5 Tallinnas avati Viru hotell.
+10.9 Jüri Tarmak võitis olümpial kõrgushüppes kulla.
+30.12 Eesti Televisioonis näidati esimest värvilist saadet.
+F Verekivi; Noor pensionär; Maaletulek
+1973
+26.1 Avati Tallinna Ajakirjandusmaja.
+29.6 Tallinnas algas kolmas rahvatantsupidu.
+- Mõisaküla ja Viljandi vahel lõpetas rong sõitmise.
+F Ukuaru; Tavatu lugu; Tuli öös
+1974
+30.1 Tallinna ja Kehra vahel hakkas sõitma elektrirong.
+1.7 Eesti Televisioonis lõppesid soomekeelsed saated.
+F Ohtlikud mängud; Värvilised unenäod; Punane viiul
+1975
+20.6 Vaba Euroopa raadiost kõlas esimene eestikeelne saade.
+30.9 Viimane kitsarööpmeline rong sõitis Mõisakülast Iklasse.
+21.11 Tallinnas avati Paul Kerese malemaja.
+F Indrek; Briljandid proletariaadi diktatuurile; Aeg maha!
+1976
+27.3 Esilinastus film „Suvi“.
+6.5 Pirital pandi nurgakivi olümpia purjespordikeskusele.
+18.7 Rattur Aavo Pikkuus võitis Montréali olümpial kulla.
+25.10 Osmussaare juures oli maavärin tugevusega 4,7.
+F Suvi; Aeg elada, aeg armastada; Minu naine sai vanaemaks
+1977
+17.2 Tartus elas esimest korda üle 100 000 inimese.
+24.2 Tartus lehvis varahommikul teatri katusel keelatud sinimustvalge lipp.
+15.8 Asutati Kristjan Raua majamuuseum.
+F Reigi õpetaja; Surma hinda küsi surnutelt
+1978
+30.1 Tallinnas avati A. H. Tammsaare monument.
+3.2 Tallinnas avati uus tennisehall.
+24.12 Tartu üliõpilased tulid meeleavaldusele.
+F Naine kütab sauna; Navigaator Pirx
+1979
+17.1 Loendati rahvast: Eestis elas 1 464 476 inimest.
+10.9 Järlepas tõstis tromb laohoonelt katuse. Inimesed viga ei saanud.
+F „Hukkunud Alpinisti“ hotell; Kõrboja peremees; Tuulte pesa
+1980
+11.7 Avati Tallinna teletorn.
+20.7 Tallinnas algas olümpia purjeregatt.
+25.7 Jaak Uudmäe võitis olümpial kolmikhüppes kulla.
+22.9 Tallinnas algasid koolinoorte rahutused.
+F Jõulud Vigalas; Metskannikesed; Ideaalmaastik
+1981
+26.1 Tallinnas avati Kinomaja.
+17.7 Avati laia rööpmega raudtee Pärnust Riiga.
+5.12 Tartus avati Sõpruse sild.
+F Nukitsamees; Karge meri; Pihlakaväravad
+1982
+22.2 Tartu ülikooli raamatukogu avas uue maja.
+16.7 Peeti esimesed Tallinna vanalinna päevad.
+13.10 Tallinnas põles Niguliste kirik.
+F Arabella, mereröövli tütar; Šlaager; Corrida
+1983
+22.5 Tartus avati Kristjan Jaak Petersoni monument.
+21.10 Tallinnas põles remonditav draamateater.
+30.12 Tallinnas avati taas Niguliste muuseum ja kontserdisaal.
+F Nipernaadi; Lurich; Suletud ring
+1984
+6.7 Tallinnas algas üliõpilaste laulupidu Gaudeamus.
+23.10 Tallinnas andis esimese kontserdi ansambel Vennaskond.
+F Karoliine hõbelõng; Hundiseaduse aegu; Reekviem
+1985
+25.1 Avati Värska sanatoorium.
+15.2 Avati Viljandi haigla.
+20.12 Hiiumaal avati Lehtma sadam.
+F Naerata ometi; Savoy ball; Kevad südames
+1986
+18.1 Vinnis andis esimese kontserdi ansambel J.M.K.E.
+2.5 Haapsalus hakati taastama lossikirikut.
+18.10 Kogunesid muinsuskaitse klubid üle Eesti.
+F Saja aasta pärast mais; Keskea rõõmud
+1987
+25.2 Telesaade „Panda“ paljastas plaani rajada uued fosforiidikaevandused.
+23.8 Hirvepargis räägiti avalikult Hitleri ja Stalini salalepingust.
+12.12 Asutati Eesti Muinsuskaitse Selts.
+F Metsluiged; Madude oru needus; Näkimadalad
+1988
+14.5 Tartus kõlasid esimest korda Alo Mattiiseni isamaalised laulud.
+0.6 Öölaulupeod: rahvas laulis igal õhtul lauluväljakul.
+11.9 Eestimaa laul: lauluväljakule tuli kuni 300 000 inimest.
+16.11 Kuulutati välja suveräänsus: Eestis kehtivad eelkõige Eesti seadused.
+F Ma pole turist, ma elan siin; Varastatud kohtumine; Doktor Stockmann
+1989
+24.2 Pika Hermanni torni tõusis jälle sinimustvalge lipp.
+23.8 Balti kett: inimesed hoidsid kätest kinni Tallinnast Vilniuseni.
+22.9 Ilmus Eesti Ekspressi esimene number.
+F Perekonnapildid; Äratus; Inimene, keda polnud
+1990
+24.2 Valiti Eesti Kongress.
+15.5 Toompea lossi õue tungisid Interrinde meeleavaldajad.
+F Ainult hulludele ehk Halastajaõde; See kadunud tee; Regina
+1991
+3.3 Rahvahääletusel vastas iseseisvusele „jah“ 78% hääletajatest.
+1.6 Alustas tööd Eesti esimene mobiiltelefonivõrk.
+20.8 Eesti taastas iseseisvuse.
+1.10 Tulid müüki Eesti oma postmargid.
+F Surmatants; Vana mees tahab koju; Rahu tänav
+1992
+20.6 Rublad vahetati kroonide vastu.
+28.6 Rahvas kiitis heaks põhiseaduse.
+11.8 Võrus mõõdeti Eesti kuumarekord: 35,6 °C.
+F Need vanad armastuskirjad; Armastuse lahinguväljad; Daam autos
+1993
+1.2 Parvlaev Estonia tegi esimese reisi Tallinna ja Stockholmi vahel.
+27.2 Avati Rahvusraamatukogu uus maja.
+1.10 Kanal 2 alustas saateid.
+30.10 Televisioonis algas sari „Õnne 13“.
+F Tallinn pimeduses; Suflöör; Saatana pisar
+1994
+28.5 Avati Tartu Mänguasjamuuseum.
+31.8 Vene väed lahkusid Eestist.
+28.9 Parvlaev Estonia hukkus. Kaduma jäi või suri 852 inimest.
+F Tulivesi; Jüri Rumm; Ameerika mäed
+1995
+23.1 Hiiumaal möllas suur torm.
+29.4 Tallinnas Viru tänaval avati Eesti esimene McDonald’s.
+F Ma olen väsinud vihkamast
+1996
+31.1 Pärnu ja Mõisaküla vahel sõitis viimane reisirong.
+21.2 Algas Tiigrihüpe: koolidesse hakati viima arvuteid ja internetti.
+18.5 „Kaelakee hääl“ sai Eurovisioonil viienda koha.
+5.12 Tartus avati Kroonuaia sild.
+1997
+16.1 Läänemerest leiti Eesti suurim meteoriidikraater, läbimõõt ligi 7 km.
+17.9 Tartu sai oma logo.
+- Sonda ja Aseri vahel suleti raudtee.
+F Minu Leninid
+1998
+24.7 Tartus valmis Emajõe Ärikeskus, rahvasuus Plasku.
+20.8 Erki Nool võitis EM-il kümnevõistluses kulla.
+1.9 Tartus avati purskkaev „Suudlevad tudengid“.
+F Georgica; Isa; Kallis härra Q
+1999
+4.1 Tartus siirdati Baltimaades esimest korda maksa.
+14.3 Emakeelepäev oli esimest korda riiklik tähtpäev.
+23.11 Alustas tööd uudiste leht Delfi.
+F Ristumine peateega; Lurjus
+2000
+31.3 Algas rahvaloendus. Eestis loeti kokku 1 370 052 elanikku.
+12.2 Tartus põles kohvik Werner.
+F Armas tuss 50 aastat hiljem
+2001
+4.3 Suurem osa Edelaraudtee reisirongidest lõpetas sõitmise.
+12.5 Eesti võitis Eurovisiooni looga „Everybody“.
+1.10 Tartus avati veekeskus Aura.
+F Head käed; Karu süda
+2002
+12.2 Andrus Veerpalu võitis taliolümpial 15 km suusatamises kulla.
+25.5 Eurovisioon toimus Tallinnas.
+24.8 Alustas eestikeelne Vikipeedia.
+7.10 Anti esimene digiallkiri.
+F Nimed marmortahvlil; Agent Sinikael
+2003
+22.2 Kristina Šmigun tuli suusatamises maailmameistriks.
+31.5 Eestis oli näha päikesevarjutust.
+- Valmis Skype: selle programmi tegid Eesti arendajad.
+F Vanad ja kobedad saavad jalad alla; Somnambuul
+2004
+1.5 Eesti sai Euroopa Liidu liikmeks.
+13.6 Eestis valiti esimest korda Euroopa Parlamenti.
+- Turba ja Rohuküla vahel suleti raudtee.
+F Sigade revolutsioon; Täna öösel me ei maga; Veepomm paksule kõutsile
+2005
+9.1 Jaanuaritorm: Pärnus tõusis meri 275 cm üle tavalise. See on Eesti rekord.
+0.10 Kohalikel valimistel sai esimest korda hääletada internetis.
+F Malev; Röövlirahnu Martin; August 1991
+2006
+12.2 Kristina Šmigun võitis Torino olümpial suusatamises kulla. Neli päeva hiljem võitis ta teise.
+17.2 Tallinnas avati kunstimuuseum Kumu.
+17.2 Andrus Veerpalu võitis Torino olümpial 15 km suusatamises kulla.
+19.10 Eestisse tuli külla Suurbritannia kuninganna Elizabeth II.
+F Ruudi; Meeletu; Kõrini!
+2007
+0.4 Pronkssõduri teisaldamine tõi kaasa rahutused.
+16.5 Tallinnas avati uus sünagoog.
+1.6 Raadiost ja televisioonist sai Eesti Rahvusringhääling.
+F Klass; Sügisball; Jan Uuspõld läheb Tartusse
+2008
+17.1 Tartus avati skulptuur „Pronkssiga“.
+1.7 Lavassaares sõitis viimane ametlik kitsarööpmeline rong.
+F Detsembrikuumus; Mina olin siin. Esimene arest; Taarka
+2009
+29.3 Tallinna lennujaam sai Lennart Meri nime.
+4.8 Tallinnas esines Madonna.
+F Püha Tõnu kiusamine; Pangarööv; Vasha
+2010
+1.7 Analoogtelevisioon lülitati välja.
+8.8 Lääne-Virumaal tegi äikesetorm suurt kahju.
+9.12 Eestit tabas lumetorm Monika.
+F Lumekuninganna; Punane elavhõbe; Polli päevikud
+2011
+1.1 Kroon vahetati euro vastu. Ühe euro sai 15,6466 krooni eest.
+29.8 Riigikogu valis senise presidendi tagasi.
+F Üks mu sõber; Surnuaiavahi tütar; Kormoranid ehk Nahkpükse ei pesta
+2012
+30.4 Tartus tähistati Eesti filmi 100. sünnipäeva.
+11.2 Tallinnas ja Tartus avaldati meelt ACTA lepingu vastu.
+F Seenelkäik; Eestlanna Pariisis; Kõik muusikud on kaabakad
+2013
+7.5 Orbiidile jõudis Eesti esimene satelliit ESTCube-1.
+1.7 Hakkasid sõitma uued oranžid elektrirongid.
+F Mandariinid; Kertu; Elavad pildid
+2014
+1.1 Elron võttis üle ka Edelaraudtee rongid.
+1.12 Eesti andis välja esimese e-residendi kaardi.
+F Nullpunkt; Risttuules; Kirsitubakas
+2015
+30.3 Uus Riigikogu tuli esimest korda kokku.
+8.11 Lennufirma Estonian Air lõpetas lendamise.
+F 1944; Vehkleja; Supilinna salaselts
+2016
+7.1 Narvas avati Paul Kerese mälestusmärk.
+3.10 Riigikogu valis uue presidendi.
+F Klassikokkutulek; Päevad, mis ajasid segadusse; Luuraja ja luuletaja
+2017
+15.10 Valiti valdade ja linnade volikogusid.
+7.7 Vasulas avati mälestuskivi muusik Gunnar Grapsile.
+F November; Sangarid; Minu näoga onu
+2018
+25.9 Tallinnas käis paavst Franciscus.
+15.11 Tallinnas avati Gonsiori tänaval Eesti esimene muutuva suunaga sõidurada.
+8.12 Tallinnast väljus viimane Pärnu rong.
+F Seltsimees laps; Võta või jäta; Eia jõulud Tondikakul
+2019
+3.3 Valiti Riigikogu.
+8.12 Rongid hakkasid jälle sõitma Turbasse.
+F Tõde ja õigus; Klassikokkutulek 3. Ristiisad; Kõhedad muinaslood
+2020
+27.2 Eestis leiti esimene koroonaviirusega nakatunu.
+12.3 Koroona tõttu kuulutati välja eriolukord. Koolid läksid koduõppele.
+F Talve; Kratt; Hüvasti, NSVL
+2021
+31.8 Riigikogu valis uue presidendi.
+F Eesti matus; Kupee nr 6; Jahihooaeg
+2022
+15.2 Kelly Sildaru võitis Pekingi olümpial pronksi.
+24.2 Venemaa ründas Ukrainat. Eestisse jõudis kümneid tuhandeid põgenikke.
+20.7 Tallinna lauluväljakul esines Rammstein.
+F Apteeker Melchior; Kalev; Tagurpidi torn
+2023
+10.4 Uus Riigikogu tuli esimest korda kokku.
+F Vigased pruudid; Suvitajad; Viimane vahipost
+2024
+F Elu ja armastus; Vari; Emalõvi
+2025
+8.2 Eesti lahkus Venemaa elektrivõrgust. Päev hiljem ühenduti Mandri-Euroopa võrguga.
+F Fränk; Aurora; Jan Uuspõld läheb koju
+2026
+F Säärane mulk; Meie Erika; Täiuslikud võõrad
