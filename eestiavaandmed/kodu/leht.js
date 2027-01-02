@@ -220,7 +220,7 @@ function kaart(lend) {
 /** Terve ring ja lähimad kohad vabasse ossa. Kui paneel läheb kokku või lahti, sätime uuesti, aga ainult siis, kui inimene ei ole kaarti ise liigutanud. */
 let puutus = false, raam;
 function raami(k, a, R) {
-  puutus = false; raam = () => raami(k, a, R); const aar = varu(lai.matches ? 20 : 6, true); if (!lai.matches) { aar.left = aar.right = 26; aar.top += .8 * Math.max(0, innerHeight - aar.top - aar.bottom - (innerWidth - 52)); } // telefonis jäävad nupud paremal üleval vabaks
+  puutus = false; raam = () => raami(k, a, R); const aar = varu(lai.matches ? 20 : 6); if (!lai.matches) { aar.left = aar.right = 26; aar.top += .8 * Math.max(0, innerHeight - aar.top - aar.bottom - (innerWidth - 52)); } // telefonis jäävad nupud paremal üleval vabaks
   const Q = [[a.x - R * 1.04, a.y - R * 1.04], [a.x + R * 1.04, a.y + R * 1.04], ...k.mark.filter((z, i) => i < 3 ? z.d < 6000 : z.d < R * 1.3).map(z => [z.x, z.y])], X = Q.map(q => q[0]), Y = Q.map(q => q[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: aar, maxZoom: 15, duration: rahulik.matches ? 0 : 700 });
 }
 /** Kodu märgi alla jääv nööpnõel kaldub kõrvale, sinna poole, kus on rohkem ruumi: paremale, vasakule või alla. */

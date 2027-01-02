@@ -13,7 +13,8 @@ const lahimad = (k, v = -1, f = sobib) => { const L = []; for (let i = 0; i < K.
 const juhuNupp = () => K.some(r => r[LISA]?.w || LEHT.lood) ? `<div class="kiibid"><button type="button" data-k="juhu">${LEHT.juhu || 'Juhuslik koht'}</button></div>` : '';
 
 /** Koha fotod libistatava reana, vajutus avab täisekraanil. F: [[fail, silt]] */
-let lahtised = []; const EESTI = () => [[21.8, 57.5], [28.2, LEHT.merel ? 59.95 : 59.7]];
+let lahtised = []; let servad; /** Kogu Eesti ja selle taga ka need kohad, mis on üle piiri või merel: ükski märk ei jää serva taha. */
+const EESTI = () => { if (servad || !K.length) return servad || [[21.8, 57.5], [28.2, 59.7]]; const a = [21.8, 57.5], b = [28.2, LEHT.merel ? 59.95 : 59.7]; for (const r of K) { const [x, y] = LEST.ll(r[X], r[Y]); if (x < 20.5 || x > 29.5 || y < 56.8 || y > 60.3) continue; a[0] = Math.min(a[0], x - .06); a[1] = Math.min(a[1], y - .05); b[0] = Math.max(b[0], x + .06); b[1] = Math.max(b[1], y + .05); } return servad = [a, b]; };
 const pildid = async (F, alt) => pildireaks((await fotod(F.map(f => f[0])).catch(() => Promise.all(F.map(otsepilt)))).map((x, i) => x && { ...x, silt: F[i][1] }).filter(Boolean), alt);
 const pildireaks = (L, alt) => {
   lahtised = L.map(x => ({ alt, ...x })); if (!lahtised.length) throw Error('pildid');

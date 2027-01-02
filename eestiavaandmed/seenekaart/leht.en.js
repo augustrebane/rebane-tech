@@ -68,7 +68,7 @@ function allikas2(L) { if (m?.getSource('tee')) allikas(m, 'tee', FC(L ? [joon([
 let kysin = 0; async function lahedal() {
   if (!m || m.getZoom() < 12.3) return joonistaMetsad(); const nr = ++kysin, [x, y] = LEST.xy(m.getCenter().lng, m.getCenter().lat), L = kastis(...vaade()).map(([i, j]) => [i, j, Math.hypot((i + .5) * RUUT - x, (j + .5) * RUUT - y)]).sort((a, b) => a[2] - b[2]).slice(0, 16); joonistaMetsad(); let aeg = 0; await Promise.all(L.map(([i, j]) => metsaruut(i, j).then(() => { if (nr === kysin && !aeg) aeg = setTimeout(() => { aeg = 0; joonistaMetsad(); }, 250); }).catch(() => {})));
 }
-function kaardile(raami) { if (!m) return; koduM?.remove(); koduM = siin ? mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }) : null; allikas2(null); if (siin && raami) mahutaKohad(m, [[siin.x - 750, siin.y - 750], [siin.x + 750, siin.y + 750]], { maxZoom: 14, padding: varu(10, true) }); }
+function kaardile(raami) { if (!m) return; koduM?.remove(); koduM = siin ? mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }) : null; allikas2(null); if (siin && raami) mahutaKohad(m, [[siin.x - 750, siin.y - 750], [siin.x + 750, siin.y + 750]], { maxZoom: 14, padding: varu(10) }); }
 function joonista() {
   const N = nimedeAlla(m), z = (...a) => ['interpolate', ['linear'], ['zoom'], ...a]; m.addSource('sobiv', { type: 'image', url: pildiks(), coordinates: NURGAD }); m.addLayer({ id: 'sobiv', type: 'raster', source: 'sobiv', maxzoom: 13.4, paint: { 'raster-opacity': z(6, .95, 11, .8, 12.2, .6, 13.3, 0), 'raster-fade-duration': 0 } }, N);
   for (const i of ['metsad', 'tee']) allikas(m, i, FC([])); allikas(m, 'leiud', leiud());

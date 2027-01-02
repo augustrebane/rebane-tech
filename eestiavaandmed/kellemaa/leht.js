@@ -68,8 +68,8 @@ let kysin = 0; async function lahedal() {
 let PIIRID; const vallaPiir = async n => { PIIRID ??= hangi('../rahvastik/piirid.json'); const K = (await PIIRID).k[n]; return K && K.map(q => { let x = 0, y = 0; const o = []; for (let i = 0; i < q.length; i += 2) o.push([36e4 + (x += q[i]) * 100, 637e4 + (y += q[i + 1]) * 100]); return [...o, o[0]]; }); };
 async function kaardile(raami) {
   if (!m) return; koduM?.remove(); koduM = siin ? mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }) : null; tykid(); allikas(m, 'vald', FC([])); const n = vald;
-  if (siin && raami) mahutaKohad(m, [[siin.x - 420, siin.y - 420], [siin.x + 420, siin.y + 420]], { maxZoom: 15.4, padding: varu(20, true) });
-  if (n) { let K; try { K = await vallaPiir(n); } catch { return; } if (K && vald === n) { allikas(m, 'vald', FC(K.map(R => joon(R)))); if (raami) mahutaKohad(m, K.flat(), { padding: varu(30, true) }); } }
+  if (siin && raami) mahutaKohad(m, [[siin.x - 420, siin.y - 420], [siin.x + 420, siin.y + 420]], { maxZoom: 15.4, padding: varu(20) });
+  if (n) { let K; try { K = await vallaPiir(n); } catch { return; } if (K && vald === n) { allikas(m, 'vald', FC(K.map(R => joon(R)))); if (raami) mahutaKohad(m, K.flat(), { padding: varu(30) }); } }
 }
 function joonista() {
   const N = nimedeAlla(m), z = (...a) => ['interpolate', ['linear'], ['zoom'], ...a]; reljeef(m, '../yhis/reljeef-oo.webp', { kuni: [9.5, 11.5] }); m.addSource('riigimaa', { type: 'image', url: 'riigimaa.webp', coordinates: KAST });

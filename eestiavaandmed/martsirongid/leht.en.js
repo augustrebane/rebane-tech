@@ -11,7 +11,7 @@
     c.beginPath(); for (let i = 0; i < r.w; i++) { const u = f - i * vahe; if (u < 0) break; if (u > 1) continue; const a = p(u), b = p(Math.max(0, u - vahe * .72)); c.moveTo(...a); c.lineTo(...b); } c.stroke(); if (f < 1) hele(...p(f), m ? 12 : 20, '#fff2dc', .8);
   }
   function joonista() {
-    const nyyd = performance.now(), m = MOB(), dt = Math.min(100, nyyd - eelmine); eelmine = nyyd; naidis = rahulik.matches ? t0 : Math.abs(t0 - naidis) > 12 ? t0 : naidis + (t0 - naidis) * (1 - Math.exp(-dt / 90)); joonistaPind(); KATE = []; for (const r of R) rong(r, m);
+    const nyyd = performance.now(), m = MOB(), dt = Math.min(100, nyyd - eelmine); eelmine = nyyd; naidis = rahulik.matches ? t0 : Math.abs(t0 - naidis) > 12 ? t0 : naidis + (t0 - naidis) * (1 - Math.exp(-dt / 90)); joonistaPind(); joonistaNaabrid(); KATE = []; for (const r of R) rong(r, m);
     for (const q of JAAMAD) { const [x, y] = lestis(q.x, q.y), n = q.r.reduce((s, r) => s + (r.t <= naidis ? r.n : 0), 0); q.n = n; q.X = x; q.Y = y; q.k = n ? Math.sqrt(n) * (m ? .36 : .62) : m ? 4 : 6; KATE.push([x - q.k, y - q.k, x + q.k, y + q.k]); const v = Math.max(0, ...q.r.map(r => naidis >= r.t ? 1 - (naidis - r.t) / 5 : 0)); if (v > 0) { c.strokeStyle = `rgba(255,217,168,${v * .9})`; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, q.k + (1 - v) * (m ? 22 : 36), 0, 7); c.stroke(); } c.fillStyle = n ? 'rgba(207,95,78,.88)' : '#8f9bd0'; c.beginPath(); c.arc(x, y, q.k, 0, 7); c.fill(); c.lineWidth = q === lahim ? 3.5 : 1.6; c.strokeStyle = q === lahim ? '#ffd9a8' : '#fff'; c.stroke(); }
     if (siin) { const [x, y] = lestis(siin.x, siin.y); if (lahim) { c.setLineDash([4, 5]); c.lineWidth = 2; c.strokeStyle = '#ffd9a8'; c.beginPath(); c.moveTo(x, y); c.lineTo(lahim.X, lahim.Y); c.stroke(); c.setLineDash([]); } c.fillStyle = '#ff9a5c'; c.beginPath(); c.arc(x, y, m ? 6 : 8, 0, 7); c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#fff'; c.stroke(); KATE.push([x - 9, y - 9, x + 9, y + 9]); }
     for (const q of [...JAAMAD].sort((a, b) => (b === lahim) - (a === lahim) || b.n - a.n)) { const k = m ? 13 : 17, o = { k, p: 750, s: '#0b0f2d', l: m ? 4 : 5, v: q.n ? '#fff' : '#c3cdea' }; if (q.n && q.k > (m ? 10 : 15)) silt(nf(q.n), q.X, q.Y + k * .32, { k: k - (m ? 3 : 3), p: 800, s: '#7d2c20', l: 2.5 }); const w = laius(q.j, k, 750) / 2; for (const [x, y] of [[q.X, q.Y + q.k + k], [q.X, q.Y - q.k - 5], [q.X - q.k - w - 5, q.Y + k * .35], [q.X + q.k + w + 5, q.Y + k * .35]]) if (pisisilt(q.j, x, y, o)) break; }
@@ -27,5 +27,5 @@
       + `<h2>All 19 trains</h2><ul class="sodaread">${R.map(r => `<li><button type="button" data-t="${r.t}"><i>${kk(r.v)}</i><span>${r.j} – ${kk(r.k)}, ${mitu(r.n)}</span></button></li>`).join('')}</ul>`;
   }
   info.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; A.riba.peata(); A.riba.sea(Math.min(LOPP, Math.ceil(b.dataset.t * 4) / 4)); if (!lai.matches) document.querySelector('.sisu').scrollTop = 0; });
-  naita(); laePind(A.L.uuesti);
+  naita(); laePind(A.L.uuesti), laeNaabrid(A.L.uuesti);
 })();

@@ -22,8 +22,25 @@ try { decodeURIComponent(location.hash); } catch { let h = location.hash.replace
 const $ = i => document.getElementById(i);
 // Lehe esimene avanemine: kuni andmed on teel, on joonis ja paneeli tekst peidus; kui sisu on käes, ilmub kõik korraga pehmelt (stiil.css, html.sisuga)
 { const I = $('info'), D = document.documentElement.classList, valmis = () => { D.add('sisuga', 'ilmumas'); setTimeout(() => D.remove('ilmumas'), 700); }; if (!I) valmis(); else { const M = new MutationObserver(() => { if (!I.childElementCount || I.querySelector(':scope > .ootab')) return; M.disconnect(); valmis(); }); M.observe(I, { childList: true }); } }
-// Nupp „tagasi teema juurde“: kui teemast just tuldi, läheb brauser ise tagasi. Siis on teema kohe ees ja samas kohas, kus see jäi
-addEventListener('click', e => { const a = e.target.closest?.('a.teemale'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.navigation?.entries) return; if (navigation.entries()[navigation.currentEntry?.index - 1]?.url === a.href) { e.preventDefault(); history.back(); } });
+/* Viipega tagasi liikumine on igal lehel ühesugune: viibe teeb sama, mis nähtav tagasinupp. Avatud koht läheb kinni, seejärel tuleb teema ja siis esileht. Noolega suletud leht enam viipega tagasi ei tule.
+ * Selleks peab teadma, mis lehed on ajaloos selle lehe taga. Uuem brauser ütleb selle ise; vanemas peame arvet siin: iga samm saab numbri (`history.state.nr`) ja aadress läheb selle vahekaardi mällu. */
+const TAGATEE = (() => {
+  const loe = () => { try { return JSON.parse(sessionStorage.getItem('sammud')) || { L: {} }; } catch { return { L: {} }; } }, tee = u => u.split('#')[0]; let R = loe(), nr = history.state?.nr;
+  const kirja = (muu = {}) => { for (const k in R.L) if (k > nr + 40 || k < nr - 40) delete R.L[k]; R = { n: nr, L: { ...R.L, [nr]: location.href }, ...muu }; try { sessionStorage.setItem('sammud', JSON.stringify(R)); } catch { /* salvestus keelatud */ } };
+  const edasi = () => { for (const k in R.L) if (k > nr) delete R.L[k]; }, enne = {};
+  for (const k of ['pushState', 'replaceState']) { enne[k] = history[k]; history[k] = function (seis, ...a) { if (k === 'pushState') { nr++; edasi(); } enne[k].call(this, { ...seis, nr }, ...a); kirja(); }; }
+  const uus = () => { if (!R.v && R.n !== undefined && tee(document.referrer) !== tee(R.L[R.n] || '')) R.L = {}; /* vahepeal oldi lehel, mille üle siin arvet ei peeta */ nr = (R.n ?? -1) + (R.v ? 0 : 1); edasi(); enne.replaceState.call(history, { ...history.state, nr }, ''); };
+  if (nr === undefined) uus(); kirja(); addEventListener('pageshow', e => { if (e.persisted) { R = loe(); kirja(); } });
+  for (const k of ['popstate', 'hashchange']) addEventListener(k, () => { const n = history.state?.nr; if (n === undefined) { nr++; edasi(); enne.replaceState.call(history, { ...history.state, nr }, ''); } else nr = n; kirja(); });
+  /** Aadressid selle sammu taga, viimane on lähim. */
+  const taga = () => window.navigation?.entries ? navigation.entries().slice(0, navigation.currentEntry.index).map(e => e.url) : Array.from({ length: nr }, (_, i) => R.L[i] || '');
+  const asenda = href => { kirja({ v: 1 }); location.replace(href); };
+  return { taga, asenda, /** Sulgeb lehe: läheb ajaloos tagasi sinna, kuhu nool näitab, või paneb selle siinse lehe asemele. */ sulge(href) { const T = taga(), n = T.length - T.lastIndexOf(href); if (n > T.length || n >= history.length) return asenda(href); history.go(-n); } };
+})();
+const tavavajutus = e => !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+addEventListener('click', e => { const a = e.target.closest?.('a.teemale, a[data-keel]'); if (!a || !tavavajutus(e)) return; e.preventDefault(); if (a.matches('.teemale')) TAGATEE.sulge(a.href); else TAGATEE.asenda(a.href); });
+// Viipega või brauseri nupuga liikudes näitab ülemineku brauser ise: meie pehme vahetus tema järel paistaks nagu leht vahetuks kaks korda
+{ let vajutus = -1e4; addEventListener('click', () => { vajutus = performance.now(); }, true); addEventListener('keydown', () => { vajutus = performance.now(); }, true); addEventListener('pageswap', e => { if (e.viewTransition && performance.now() - vajutus > 1500) e.viewTransition.skipTransition(); }); }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = (n, d = 0) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: d });
 const pct = x => Math.round(x * 100) + '%';
@@ -67,7 +84,7 @@ const loeKoht = s => { try { const k = JSON.parse(window[s].getItem('koht')); re
 const omaKoht = () => loeKoht('localStorage'), valitudKoht = () => loeKoht('sessionStorage') || omaKoht(), loendil = document.body.classList.contains('ava');
 const jataKoht = (k, oma) => { for (const s of oma ? ['sessionStorage', 'localStorage'] : ['sessionStorage']) try { k ? window[s].setItem('koht', JSON.stringify(k)) : window[s].removeItem('koht'); } catch { /* salvestus keelatud */ } };
 
-/* Koht aadressiribal. Uus koht läheb brauseri ajalukku: telefoni tagasinupp viib eelmise koha juurde, mitte lehelt ära. Sama koha muu seis (aeg, kiht) ainult asendab aadressi. */
+/* Koht aadressiribal. Lehe algusest avatud koht on ajaloos üks samm: viibe või telefoni tagasinupp paneb selle kinni, järgmine viib lehelt ära. Ühelt kohalt teisele minek ja koha muu seis (aeg, kiht) ainult asendavad aadressi. Kui leht ei oska algusesse tagasi minna, siis eraldi sammu ei ole. */
 const kohaTunnus = h => { let s = h.replace(/^[^#]*#?/, ''); try { s = decodeURIComponent(s); } catch { /* vigane link */ } return s.split('|').filter(x => !x.startsWith('v=')).slice(0, ajalugu.osi).join('|').replace(/^\|+$/, ''); };
 /** `osi`: mitu osa aadressist teeb koha; `taasta(k)`: lehe enda tagasitee, kui aadressis ei ole punkti `#nimi|x|y`; `algus()`: lehe algvaade. */
 const ajalugu = { osi: 3, on: false, koht: '', kohad: new Map(), taasta: null, algus: null, vali: null, v: '', lisa: {}, kirja() {}, varsti() {} };
@@ -75,7 +92,11 @@ const ajalugu = { osi: 3, on: false, koht: '', kohad: new Map(), taasta: null, a
 const onKoht = k => { document.body.classList.toggle('kohaga', !!k); if (k?.x) ajalugu.kohad.set(kohaTunnus(kohaAadress(k)), k); }, kohaAadress = k => '#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'));
 ajalugu.koht = kohaTunnus(location.hash);
 const valikuga = a => ajalugu.v ? `${a}${a.includes('#') ? '%7C' : '#'}v=${ajalugu.v}` : a;
-const ajalukku = aadress => { const uus = kohaTunnus(aadress); aadress = valikuga(aadress); history[uus !== ajalugu.koht && navigator.userActivation?.hasBeenActive !== false ? 'pushState' : 'replaceState'](null, '', aadress); ajalugu.on = true; ajalugu.koht = uus; onKoht(!!uus); ajalugu.varsti(); };
+let sulgub9 = 0; const ajalukku = aadress => {
+  const uus = kohaTunnus(aadress), enne = ajalugu.koht, eel = TAGATEE.taga().at(-1), algusTaga = !!eel && eel.split('#')[0] === location.href.split('#')[0] && !kohaTunnus(eel.slice(eel.split('#')[0].length)); clearTimeout(sulgub9);
+  history[uus && !enne && !algusTaga && (ajalugu.algus || ajalugu.taasta) && navigator.userActivation?.hasBeenActive !== false ? 'pushState' : 'replaceState'](null, '', valikuga(aadress)); ajalugu.on = true; ajalugu.koht = uus; onKoht(!!uus); ajalugu.varsti();
+  if (!uus && enne && algusTaga) sulgub9 = setTimeout(() => history.back(), 60); // algus on ajaloos juba olemas: läheme sinna tagasi, mitte ei tee teist
+};
 addEventListener('popstate', () => {
   const uus = kohaTunnus(location.hash); if (uus === ajalugu.koht || !ajalugu.on && !(ajalugu.vali && lingiKoht())) return; ajalugu.on = true; ajalugu.koht = uus; onKoht(!!uus); if (ajalugu.taasta?.(uus)) return; const k = uus && (ajalugu.kohad.get(uus) || lingiKoht());
   if (k && ajalugu.vali) ajalugu.vali(k); else if (!uus && ajalugu.algus) ajalugu.algus(); else { if (!uus) try { sessionStorage.setItem('algusesse', '1'); } catch { /* salvestus keelatud */ } location.reload(); }

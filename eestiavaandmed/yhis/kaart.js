@@ -85,7 +85,7 @@ function tagasi(m, M, nimi, pilt) {
 const lai = matchMedia('(min-width: 900px)');
 const leht = $('leht');
 /** Kui palju kaardist on lehe või paneeli all: vaade jääb vabasse ossa. `ka`: arvesta ka lahtist legendi, kui aken on piisavalt lai. */
-const varu = (v = 48, ka = false) => lai.matches ? { top: v, right: v + 40, bottom: v, left: (ka && legendike?.open && innerWidth > 1150 ? legendike.getBoundingClientRect().right : leht.offsetWidth) + v } : { top: 84 + v / 2, right: Math.max(v + 40, Math.min(88, v + 56)), left: v, bottom: Math.min(innerHeight * .55, parseFloat(document.documentElement.style.getPropertyValue('--h')) || leht.offsetHeight) + 34 + v / 2 };
+const varu = (v = 48) => lai.matches ? { top: v, right: v + 40, bottom: v + legendiRiba(), left: leht.offsetWidth + v } : { top: 84 + v / 2, right: Math.max(v + 40, Math.min(88, v + 56)), left: v, bottom: Math.min(innerHeight * .55, parseFloat(document.documentElement.style.getPropertyValue('--h')) || leht.offsetHeight) + 34 + v / 2 };
 
 // Alumine leht: kolm kõrgust, lohistatakse käepidemest või päisest. Madalaim mõõdab ise: terve päis ja teemade rida, sisu on peidus. data-madal võib öelda, kui madalale vähemalt ei lähe
 if ($('leht')) { // avaandmete loendil kaarti ei ole, sealt võetakse siit ainult aadressi leidmine
@@ -275,17 +275,19 @@ function ajariba({ min, max, samm = 1, v, nimi, tekst, margid = [], mangi = 0, p
 }
 const rahulik = matchMedia('(prefers-reduced-motion: reduce)');
 /** Teek liidab uue veerise vanale: pärast aadressi juurde lendamist ei mahuks telefonis enam midagi ära. Enne raamimist viime vana veerise nulli nii, et pilt paigast ei liigu. */
-const puhasRaam = m => { const raami = m.fitBounds.bind(m); m.fitBounds = (b, o) => { const p = m.getPadding(), c = m.getContainer(); if (p.top || p.bottom || p.left || p.right) m.jumpTo({ center: m.unproject([c.clientWidth / 2, c.clientHeight / 2]), padding: { top: 0, right: 0, bottom: 0, left: 0 } }); return raami(b, o); }; return m; };
+const puhasRaam = m => { for (const n of ['easeTo', 'flyTo']) { const f = m[n].bind(m); m[n] = (o, e) => f(o?.duration >= 400 && !o.easing ? { ...o, duration: Math.min(o.duration * 1.6, 2400), easing: t => t * t * (3 - 2 * t) } : o, e); } /* kaart hakkab liikuma ja jääb seisma pehmelt */ const raami = m.fitBounds.bind(m); m.fitBounds = (b, o) => { const p = m.getPadding(), c = m.getContainer(); if (p.top || p.bottom || p.left || p.right) m.jumpTo({ center: m.unproject([c.clientWidth / 2, c.clientHeight / 2]), padding: { top: 0, right: 0, bottom: 0, left: 0 } }); return raami(b, o); }; return m; };
 /** Kõik punktid [x, y] jäävad vaatesse, ka siis, kui leht katab poole kaardist. */
 const mahutaKohad = (m, P, muu = {}) => { const X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { padding: varu(50), maxZoom: 13, duration: rahulik.matches ? 0 : 700, ...muu }); };
 const lenda = (m, x, y, zoom) => m.easeTo({ center: LEST.ll(x, y), zoom, padding: varu(20), duration: rahulik.matches ? 0 : 700 });
 /** Mida märgid kaardil tähendavad. Rida: [kuju, värv, tekst]; kuju on punkt, ring, ruut, joon, tapid või märgi ikoon. Arvutis on legend lahti, telefonis avab selle nupp. */
+/** Kui palju katab laial ekraanil all servas olev märkide riba. */
+const legendiRiba = () => legendike?.open && innerWidth >= 1150 ? legendike.offsetHeight + 12 : 0;
 let legendike; function legend(m, read) {
   if (!legendike) {
     const d = legendike = document.createElement('details'); d.className = 'maplibregl-ctrl legend'; let oli; try { oli = sessionStorage.getItem('legend'); } catch { /* salvestus keelatud */ }
     d.open = lai.matches && oli !== '0'; d.innerHTML = '<summary title="Mida märgid tähendavad"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="6" r="1.6"/><path d="M11 6h9M11 12h9M11 18h9"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/></svg><b>Märgid kaardil</b></summary><ul></ul>';
     d.addEventListener('toggle', () => { if (lai.matches) try { sessionStorage.setItem('legend', d.open ? 1 : 0); } catch { /* salvestus keelatud */ } });
-    document.addEventListener('click', e => { if (!lai.matches && !d.contains(e.target)) d.open = false; }); d.addEventListener('keydown', e => { if (e.key === 'Escape') { d.open = false; d.firstChild.focus(); } }); m.addControl({ onAdd: () => d, onRemove: () => d.remove() }, 'top-right');
+    document.addEventListener('click', e => { if (!lai.matches && !d.contains(e.target)) d.open = false; }); d.addEventListener('keydown', e => { if (e.key === 'Escape') { d.open = false; d.firstChild.focus(); } }); m.addControl({ onAdd: () => d, onRemove: () => d.remove() }, 'top-right'); new ResizeObserver(() => document.documentElement.style.setProperty('--lg', `${legendiRiba()}px`)).observe(d);
   }
   legendike.lastChild.innerHTML = read.filter(Boolean).map(([k, v, t]) => `<li><i class="${IKOON[k] ? 'tilgake' : k}" style="--v:${v}">${IKOON[k] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${IKOON[k]}</svg>` : ''}</i>${t}</li>`).join('');
 }

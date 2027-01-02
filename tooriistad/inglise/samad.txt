@@ -115,3 +115,4 @@ Mõisaküla|Mõniste|Aseri|Vääna|[A-ZÕÄÖÜ][a-zõäöü]+(–[A-ZÕÄÖÜ][
 Ruja|Terminaator|Smilers|Apelsin|Vennaskond|Ultima Thule|Metsatöll|Curly Strings|Tõnis Mägi|Jaagup Kreem|Saaremaa valss|Eurolaul|Eesti Laul|Viola da gamba|Pop
 ">Which bands has|löökpillid|flööt
 The whole area|The whole sea|Gotland
+^(Riia/Riga|Pihkva/Pskov)$

@@ -6,7 +6,7 @@ const KLASS = [[5e3, '#7df0b2', 'kuni 5 km'], [1e4, '#cfe37a', '5–10 km'], [2e
 /** Apteegid mööda teed järjest. Kaugel olevaid ei arvuta. */
 const jarjest = k => { if (teele.k !== k) { const otse = a => Math.hypot(a.x - k.x, a.y - k.y); teele = { k, L: Teed.jarjest(k, A.filter(a => a !== k).sort((a, b) => otse(a) - otse(b)).slice(0, 40), 'm') }; } return teele.L; }, nr = a => A.indexOf(a), ules = () => { document.querySelector('.sisu').scrollTop = 0; };
 /** Vaba ruum kaardi servades: kodu märk vajab ülal ja nimi all rohkem kohta, arvutis katab nurka märkide selgitus. */
-const ruum = () => { const v = varu(70, true); return { ...v, top: v.top + 34 }; };
+const ruum = () => { const v = varu(70); return { ...v, top: v.top + 34 }; };
 const nimi = a => a.haru ? `Haruapteek, ${a.asula}` : a.n, asub = a => a.haru ? a.n : a.asula, read = L => `<ul class="kohad teega">${L.map(r => `<li><button type="button" data-a="${nr(r.o)}"><b>${esc(nimi(r.o))}</b><small>${esc(asub(r.o))}${r.praam ? ', teel on praam' : ''}</small>${Teed.rida(r, 'm')}</button></li>`).join('')}</ul>`;
 /** Asulate kaugused arvutab leht ise, kui teedevõrk on käes. */
 function kaugel() {

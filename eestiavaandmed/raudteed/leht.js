@@ -131,7 +131,7 @@ function liin(n) {
   viki(w).then(h => { if (nr === jrk) $('viki').innerHTML = h; }, () => { if (nr === jrk) $('viki').innerHTML = '<p class="mut">Lugu ei saanud praegu laadida.</p>'; });
   liinile(); document.querySelector('.sisu').scrollTop = 0;
 }
-const liinile = () => { if (valik === null) return false; if (m) mahutaKohad(m, LIINID[valik].P.flat(), { padding: varu(24, true), maxZoom: 14 }); return true; };
+const liinile = () => { if (valik === null) return false; if (m) mahutaKohad(m, LIINID[valik].P.flat(), { padding: varu(24), maxZoom: 14 }); return true; };
 /** Harul, millel on pärandkaardil oma lugu, on tunnuseks -1 - koha number: vajutus avab loo. */
 const ots = (i, k) => { const n = k ? K.findIndex(r => r[X] === k[0] && r[Y] === k[1]) : -1; return n >= 0 ? -1 - n : i; };
 const KADUNUD = '#c04a10', OLEMAS = '#2b3352', HARU = '#cf9b7d';

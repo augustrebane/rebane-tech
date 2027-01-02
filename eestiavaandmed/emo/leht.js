@@ -41,7 +41,7 @@ function kaardile(raami) {
   allikas(m, 'haiglad', FC(E.filter(h => h.emo || h === on || !siin).map(h => { const i = koht(h), esi = h === on, tahtis = esi || i >= 0; return punkt(h.x, h.y, { i: nr(h), n: siin && !tahtis ? '' : h.n, l: h.n === LASTE ? 'Lastehaigla' : h.n.replace(/ (Keskh|Regionaalh|H)aigla$| Ülikooli Kliinikum$/, ''), y: siin && h.y > siin.y ? 1 : 0, d: i >= 0 ? L[i].min === null ? vm(L[i].d) : Teed.aeg(L[i].min) : '', k: i >= 0 ? String(i + 1) : '+', r: esi ? 13 : i >= 0 ? 11 : h.emo && !siin ? 8 : 6, s: esi ? 9 : i >= 0 ? 8 - i : h.emo ? h.kokku / 1e5 : -1, v: esi ? '#ff9a5c' : i >= 0 || h.emo && !siin ? '#f3f6ff' : '#8ea3e6', kv: esi ? '#3a1605' : '#27327c', nv: esi ? '#ffd6b8' : '#fff' }); })));
   allikas(m, 'teed', FC((koht(on) < 0 && siin && on ? [{ o: on }, ...L] : L).map(r => joon(Teed.rada(siin, r.o), { e: r.o === on }))));
   koduM?.remove(); koduM = siin ? mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }) : null;
-  if (raami && siin) mahutaKohad(m, [[siin.x, siin.y], ...L.filter(r => (r.min ?? r.d / 1e3) <= Math.max((L[0].min ?? L[0].d / 1e3) * 1.6, 10)).flatMap(r => Teed.rada(siin, r.o))], { maxZoom: 12.5, padding: { ...varu(tel ? 74 : 110, true), ...(tel ? { top: 150 } : {}) } });
+  if (raami && siin) mahutaKohad(m, [[siin.x, siin.y], ...L.filter(r => (r.min ?? r.d / 1e3) <= Math.max((L[0].min ?? L[0].d / 1e3) * 1.6, 10)).flatMap(r => Teed.rada(siin, r.o))], { maxZoom: 12.5, padding: { ...varu(tel ? 74 : 110), ...(tel ? { top: 150 } : {}) } });
 }
 function joonista() {
   reljeef(m, '../yhis/reljeef-oo.webp', { kuni: [9.5, 11.5] }); const N = nimedeAlla(m); for (const i of ['alad', 'teed', 'haiglad']) allikas(m, i, FC([]));

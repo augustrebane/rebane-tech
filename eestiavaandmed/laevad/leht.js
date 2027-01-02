@@ -137,13 +137,13 @@ function kihid() {
   silt('nimed', ['all', ['==', ['get', 'k'], 1], ['==', ['get', 'v'], 0]], 8.2); silt('nimed-seisab', ['all', ['==', ['get', 'k'], 0], ['==', ['get', 'v'], 0]], 12.4); silt('nimi-valitud', ['==', ['get', 'v'], 1], 0); m.setLayoutProperty('nimi-valitud', 'text-radial-offset', 2.2);
   legend(m, [...Object.values(LIIGID).map(v => ['laevake', v[2], v[0]]), ['tapp', '#55617d', 'Laev seisab'], ['saba', '#165480', 'Mida pikem jälg, seda kiirem'], siin && ['kodu', '#f2701c', 'Valitud koht']]);
 }
-const vahe = p => ({ padding: varu(p, true), duration: rahulik.matches ? 0 : 700 });
+const vahe = p => ({ padding: varu(p), duration: rahulik.matches ? 0 : 700 });
 function vaade(lend = true) {
   if (!m) return; koduMark?.remove(); koduMark = siin ? mark(m, siin.x, siin.y, { ikoon: 'kodu', varv: '#f2701c', nimi: siin.t, valitud: true }) : null; if (!lend) return;
   if (!siin) return void m.fitBounds(lai.matches ? [[22.4, 58.8], [27.9, 60.25]] : [[23.2, 59.05], [26.5, 60.2]], { ...vahe(4) });
   const P = [[siin.x, siin.y], ...naabrid.filter(([d], i) => i < 3 && d < Math.max(60000, naabrid[0][0] * 1.3)).map(([, s]) => LEST.xy(...asub(s)))], X = P.map(p => p[0]), Y = P.map(p => p[1]); m.fitBounds([LEST.ll(Math.min(...X), Math.min(...Y)), LEST.ll(Math.max(...X), Math.max(...Y))], { ...vahe(44), maxZoom: 12.5 });
 }
-function valiLaev(id, lend = true) { const s = L.get(+id); if (!s) return; valitud = s; leheKoht(1); naita(); document.querySelector('.sisu').scrollTop = 0; if (!m) return; const q = m.project(asub(s)), v = varu(30, true), W = innerWidth, H = innerHeight; if (lend || q.x < v.left || q.x > W - v.right || q.y < v.top || q.y > H - v.bottom - 40) m.easeTo({ center: asub(s), zoom: Math.max(m.getZoom(), lend ? 9.3 : 0), ...vahe(56) }); }
+function valiLaev(id, lend = true) { const s = L.get(+id); if (!s) return; valitud = s; leheKoht(1); naita(); document.querySelector('.sisu').scrollTop = 0; if (!m) return; const q = m.project(asub(s)), v = varu(30), W = innerWidth, H = innerHeight; if (lend || q.x < v.left || q.x > W - v.right || q.y < v.top || q.y > H - v.bottom - 40) m.easeTo({ center: asub(s), zoom: Math.max(m.getZoom(), lend ? 9.3 : 0), ...vahe(56) }); }
 let ootab = false; function valiKoht(k) { siin = k; valitud = null; ajalukku('#' + encodeURIComponent([k.t, Math.round(k.x), Math.round(k.y)].join('|'))); naita(); document.querySelector('.sisu').scrollTop = 0; ootab = !L.size; vaade(); }
 function algus() { siin = valitud = null; if (location.hash) ajalukku(location.pathname); kirjuta(''); naita(); vaade(); }
 

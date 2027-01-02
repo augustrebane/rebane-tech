@@ -63,7 +63,7 @@ function margid() {
 }
 /** Viib vaate alale. Kaardile varem jäetud servavaru liituks uuega, seepärast nullime selle enne: pilt jääb samaks. */
 function vaatele([a, b], varuga, maxZoom, kestus = 700) { m.fitBounds([a, b], { padding: varuga, ...(maxZoom ? { maxZoom } : {}), duration: rahulik.matches ? 0 : kestus }); }
-const EESTI = [[21.8, 57.5], [28.2, 59.75]], ringile = (kestus = 700) => vaatele([LEST.ll(siin.x - R, siin.y - R), LEST.ll(siin.x + R, siin.y + R)], varu(lai.matches ? 16 : 4, true), 0, kestus);
+const EESTI = [[21.8, 57.5], [28.2, 59.75]], ringile = (kestus = 700) => vaatele([LEST.ll(siin.x - R, siin.y - R), LEST.ll(siin.x + R, siin.y + R)], varu(lai.matches ? 16 : 4), 0, kestus);
 const lahtista = (A, n) => { const L = []; let x = 0; for (let i = 0; i < A.length; i += n) { x += A[i]; L.push([x, A[i + 1] + 6370000, ...A.slice(i + 2, i + n)]); } return L; };
 /** Kaardi vaates küsib andmed juurde, kui on piisavalt lähedal. */
 async function laeVaade() {
