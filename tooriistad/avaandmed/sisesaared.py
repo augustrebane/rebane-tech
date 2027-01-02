@@ -14,6 +14,10 @@ from shapely.strtree import STRtree
 KAART, PIIRID = sys.argv[1:3]
 KAUST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../eestiavaandmed/saared')
 LEST = Transformer.from_crs(4326, 3301, always_xy=True)
+# Saared, mille veekogu kaardilt ei selgu (suure järve kaart on poolik või on jõgi kaardil joonena): kontrollitud asukoha ja Vikipeedia järgi
+VETES = {n: v for v, L in {
+    'Peipsi järv': 'Piirissaar', 'Lämmijärv': 'Tagasaar|Sakinukk', 'Värska laht': 'Lobotka|Kirbusaar', 'Võrtsjärv': 'Tondisaar|Pähksaar|Ainsaar', 'Ermistu järv': 'Kivissaar', 'Emajõgi': 'Otisaar', 'Võhandu jõgi': 'Volbasaar',
+    'Narva jõgi': 'Permisküla saar|Suursaar|Väikesaar|Kreenholmi saar|Joaoru saar', 'Narva veehoidla': 'Kuningasaar|Põhja-Svariksaar|Lõuna-Svariksaar'}.items() for n in L.split('|')}
 VESI = lambda t: t.get('natural') == 'water' or t.get('waterway') == 'riverbank'
 SAAR = lambda t: t.get('place') in ('island', 'islet')
 nimi = lambda t: t.get('name:et') or t.get('name') or ''
@@ -94,8 +98,9 @@ for n, x, y in K.nimed:
     for j in T.query(Point(*LEST.transform(x, y)), predicate='intersects'): U[j][3] = U[j][3] or n
 R = []
 for p, vesi, liik, n in U:
+    vesi = 'Võhandu jõgi' if vesi == 'Võhandu' else vesi or VETES.get(n, '')
     if not n and (not vesi or p.area < 100) or len(MT.query(p.buffer(30), predicate='contains')): continue
-    k = p.representative_point(); x, y = round(k.x), round(k.y); q = max(p.geoms, key=lambda g: g.area) if p.geom_type == 'MultiPolygon' else p; q = q.simplify(max(1, min(8, math.sqrt(q.area) / 60))); J, a, b = [], x, y
+    k = p.representative_point(); x, y = round(k.x), round(k.y); q = max(p.geoms, key=lambda g: g.area) if p.geom_type == 'MultiPolygon' else p; q = q.simplify(max(.7, min(4, math.sqrt(q.area) / 150))); J, a, b = [], x, y
     for u, v in q.exterior.coords[:-1]: u, v = round(u), round(v); J += [u - a, v - b]; a, b = u, v
     ha = p.area / 1e4; R.append([x // 10 * 10 ** 6 + y // 10, x, y, round(ha, 3 if ha < 1 else 1), n, vesi, koht(p), J])
 R.sort(key=lambda r: -r[3]); assert len({r[0] for r in R}) == len(R)
