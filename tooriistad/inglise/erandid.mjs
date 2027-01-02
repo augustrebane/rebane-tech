@@ -592,6 +592,35 @@ const inglise = s => EHR_SONAD[s] || (/^bituumen/.test(s) ? 'bitumen or PVC' : s
     ["'Allveelaev', '#17181a'", "'Submarine', '#17181a'"],
     ["['vrakk', 'vrakki']", "['wreck', 'wrecks']"],
   ],
+  // Teema „Sõjad ja vabadus“
+  [AVA + 'yhis/sojad.js']: [
+    ["`${k.n} kihelkond`", "`${k.n} parish`"],
+    ["return 'alguses'; if (ajad === 'paev') return `umbes ${pikalt(t)}`", "return 'at first'; if (ajad === 'paev') return `around ${pikalt(t)}`"],
+    ["v < 1 ? 'alla aasta' : Math.round(v) === 1 ? '1 aasta' : `${Math.round(v)} aastat`", "v < 1 ? 'less than a year' : Math.round(v) === 1 ? '1 year' : `${Math.round(v)} years`"],
+  ],
+  [AVA + 'martsirongid/leht.js']: [
+    ["`${p}. märts`, mitu = n => `${nf(n)} inimest`", "`${p} March`, mitu = n => `${nf(n)} people`"],
+    ["`Kell ${aeg(r.t)[1]} väljus rong: ${r.j} jaam, ${mitu(r.n)}. Kokku on teel ${T.length === 1 ? 'üks rong' : `${T.length} rongi`}.`", "`A train left ${r.j} station at ${aeg(r.t)[1]} with ${mitu(r.n)}. ${T.length === 1 ? 'One train has left' : `${T.length} trains have left`} so far.`"],
+    ["`Jaam on linnulennult ${vm(Math.hypot(lahim.x - siin.x, lahim.y - siin.y))} kaugusel. Kust täpselt sinu kandi inimesed rongi pandi, me ei tea.`", "`The station is ${vm(Math.hypot(lahim.x - siin.x, lahim.y - siin.y))} away in a straight line. We do not know exactly where people from your area were put on a train.`"],
+    ["`, siit umbes ${nf(r.km)} km`", "`, about ${nf(r.km)} km from here`"],
+  ],
+  [AVA + 'baltikett/leht.js']: [
+    ["['Vabadus!', 'Brīvība!', 'Laisvė!']", "['Vabadus!', 'Brīvība!', 'Laisvė!']"],
+    ["koikON = '23. august 1989, kell 19.00'", "koikON = '23 August 1989, 7 pm'"],
+    ["v === MAX ? 'Vilnius'", "v === MAX ? 'Vilnius'"], ["[MAX, 'Vilnius']", "[MAX, 'Vilnius']"],
+    ["`Kett läks siit ${vm(lahim.d)} kaugusel`", "`The chain passed ${vm(lahim.d)} from here`"],
+    ["km Tallinnast</i>", "km from Tallinn</i>"],
+  ],
+  [AVA + 'sojadkodus/leht.js']: [
+    ["`${k.n} kihelkond`", "`${k.n} parish`"],
+    ["`Nii jääb see ${kuni - Math.floor(a) < 2 ? 'ainult lühikeseks ajaks' : `umbes ${kuni - Math.floor(a)} aastaks`}.`", "`It stays this way for ${kuni - Math.floor(a) < 2 ? 'only a short time' : `about ${kuni - Math.floor(a)} years`}.`"],
+    ["`Umbes ${pikalt(t)}`", "`Around ${pikalt(t)}`"], ["'siinsamas'", "'right here'"],
+    ["`Jaam on siit ${vm(kaugel(r.x, r.y))} kaugusel. Sealt viidi Siberisse ${nf(R.reduce((s, q) => s + q.n, 0))} inimest.`", "`The station is ${vm(kaugel(r.x, r.y))} away. From there ${nf(R.reduce((s, q) => s + q.n, 0))} people were taken to Siberia.`"],
+    ["`Lähim teadaolev punkrikoht on siit ${vm(u[0])} kaugusel.${u[1] < 15e3 ? ` 15 kilomeetri raadiuses on neid ${u.filter(d => d < 15e3).length}.` : ''}`", "`The nearest known bunker site is ${vm(u[0])} away.${u[1] < 15e3 ? ` There are ${u.filter(d => d < 15e3).length} within 15 kilometres.` : ''}`"],
+    ["'23. august 1989'", "'23 August 1989'"], ["`Balti kett möödub ${vm(kd)} kauguselt`", "`The Baltic Way passes ${vm(kd)} away`"],
+    ["`${n} ${n === 1 ? 'lahing' : 'lahingut'} lähedal` : 'lahinguid lähedal ei olnud'", "`${n} ${n === 1 ? 'battle' : 'battles'} nearby` : 'no battles nearby'"],
+    ["`20. sajandi sõdades liikus rinne siit läbi ${R === 1 ? 'ühe korra' : `${R} korda`}.`", "`In the wars of the 20th century the front moved through here ${R === 1 ? 'once' : `${R} times`}.`"],
+  ],
   [AVA + 'vabadussoda/leht.js']: [
     ["['mälestuskoht', 'mälestuskohta']", "['memorial site', 'memorial sites']"],
   ],

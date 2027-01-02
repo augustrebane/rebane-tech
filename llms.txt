@@ -234,6 +234,21 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mis aasta see oli?](https://rebane.tech/eestiavaandmed/misaasta/): Viis vihjet ühe aasta kohta: sünnid, pulmad, Eurovisiooni punktid, palk ja film. Mida vähem vihjeid vajad, seda rohkem punkte saad.
 - [Kas tunned koha õhust ära?](https://rebane.tech/eestiavaandmed/piltohust/): Näed Eestit lennukist, aga ainult kaheksa sekundit. Siis tulevad pilved ette ja pead mälu järgi ütlema, mis koht see oli.
 - [Mida on rohkem ja mida vähem?](https://rebane.tech/eestiavaandmed/jarjekord/): Linnad, saared, filmid, järved ja trennid: lohista neli kaarti õigesse järjekorda ja vaata, kas need läksid õigesti.
+- [Mida on sinu kodukant sõdades näinud?](https://rebane.tech/eestiavaandmed/sojadkodus/): 800 aastat sõdu sinu kodukandis: lahingud, rinded, valitsejad, metsavennad ja küüditamine ühel liikuval kaardil. Kirjuta aadress ja vaata, mis siin juhtus.
+- [Kelle võimu all on sinu kodu olnud?](https://rebane.tech/eestiavaandmed/kelleall/): Vaata 800 aastat ühel kaardil: kelle võimu all on sinu kodukant olnud ja kui kaua – ordu, piiskopid, Taani, Rootsi, Poola, Venemaa, Saksamaa, Nõukogude Liit ja Eesti.
+- [Kuidas eestlased kaotasid muistse vabaduse?](https://rebane.tech/eestiavaandmed/vabadusvoitlus/): Muistne vabadusvõitlus 1208–1227 liikuval kaardil: Ümera lahing, Madisepäeva lahing, Lindanise, Tartu ja Muhu langemine. Vaata, mis juhtus sinu kandis.
+- [Mis juhtus Jüriöö ülestõusus?](https://rebane.tech/eestiavaandmed/jyrioo/): Jüriöö ülestõus 1343–1345 liikuval kaardil: Harjumaa, Padise klooster, neli kuningat Paides, Sõjamäe lahing ja Saaremaa. Vaata, mis juhtus sinu kandis.
+- [Kes sõdis Eestis Liivi sõja ajal?](https://rebane.tech/eestiavaandmed/liivisoda/): Liivi sõda 1558–1583 liikuval kaardil: Narva ja Tartu langemine, Saaremaa müük, Tallinna piiramised ja rahu. Vaata, kelle käes oli sinu kant.
+- [Kuidas läks Eesti Rootsilt Venemaale?](https://rebane.tech/eestiavaandmed/pohjasoda/): Põhjasõda Eestis 1700–1721 liikuval kaardil: Narva lahing, Erastvere, Tartu ja Narva langemine, suur katk ja Uusikaupunki rahu. Vaata, mis juhtus sinu kandis.
+- [Kuidas liikus rinne Vabadussõjas?](https://rebane.tech/eestiavaandmed/rinne1918/): Vabadussõja rinne päevast päeva liikuval kaardil: 28. november 1918 kuni Tartu rahu. Vaata, millal jõudis rinne sinu kanti ja millal see vabastati.
+- [Kuidas liikus rinne 1941. aasta suvel?](https://rebane.tech/eestiavaandmed/rinne1941/): Suvesõda 1941 liikuval kaardil: metsavennad, Emajõe rinne, Kautla, Tallinna langemine ja saarte vallutamine. Vaata, millal jõudis rinne sinu kanti.
+- [Kuidas liikus rinne 1944. aastal?](https://rebane.tech/eestiavaandmed/rinne1944/): Eesti 1944. aastal liikuval kaardil: Narva rinne, Sinimäed, Tartu langemine, Tallinn septembris ja Sõrve lahingud. Vaata, millal jõudis rinne sinu kanti.
+- [Kus varjasid end metsavennad?](https://rebane.tech/eestiavaandmed/metsavennad/): Üle 200 metsavendade punkri ja kümme lahingut Eesti kaardil. Kirjuta aadress ja vaata, kas sinu kandis oli punker.
+- [Kuhu viidi inimesed 1949. aasta märtsis?](https://rebane.tech/eestiavaandmed/martsirongid/): 1949. aasta märtsiküüditamine tunnist tundi liikuval kaardil: 19 rongi 16 jaamast, üle 20 000 inimese. Vaata, milline jaam oli sinu kodule lähim ja kuhu sealt viidi.
+- [Kuidas laulis Eesti end vabaks?](https://rebane.tech/eestiavaandmed/laulevrevolutsioon/): Laulev revolutsioon 1987–1991 liikuval pildil: Hirvepark, öölaulupeod, Eestimaa laul, Balti kett ja 20. august 1991. Vaata, kuidas väikesest rahvahulgast sai sadu tuhandeid inimesi.
+- [Kui lähedalt käis Balti kett sinu kodust mööda?](https://rebane.tech/eestiavaandmed/baltikett/): Balti kett 23. augustil 1989 liikuval kaardil: 675 kilomeetrit inimesi Tallinnast läbi Riia Vilniuseni. Vaata, kuidas märgusõna käest kätte liikus ja kui lähedalt kett sinu kodust möödus.
+- [Kus on Eestis lahinguid peetud?](https://rebane.tech/eestiavaandmed/lahingud/): Üle saja lahingu ja piiramise Eesti kaardil: Ümera ja Madisepäeva lahingust Sinimägedeni. Kes võitlesid, kes võitis ja mis juhtus.
+- [Millised sõja jäljed on sinu kandis alles?](https://rebane.tech/eestiavaandmed/sojajaljed/): Linnuste varemed, kaevikud, punkrid, patareid, raketibaasid ja pelgupaigad: üle tuhande sõja jälje Eesti kaardil.
 
 ## Muu
 
