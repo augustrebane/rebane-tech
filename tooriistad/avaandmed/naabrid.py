@@ -13,7 +13,7 @@ from shapely.ops import transform, unary_union
 
 KAUST, AVA = Path(sys.argv[1]), Path(__file__).resolve().parents[2] / 'eestiavaandmed'
 LEST = Transformer.from_crs(4326, 3301, always_xy=True).transform
-RAAM = box(19.3, 55.9, 31.8, 61.2)
+RAAM = box(11, 51.5, 41, 66)  # kõrgel telefoniekraanil on näha ka Leedu ja Poola rannik
 
 
 def maa():
@@ -51,11 +51,15 @@ koik, eesti = transform(LEST, maa().difference(jarved)), kihelkonnad()
 muu = [p for p in getattr(koik.difference(eesti.buffer(4500)), 'geoms', []) if p.area > 6e6 and p.distance(eesti) < 4e5]
 muu = [p for p in muu if not (p.area < 4e8 and p.distance(eesti) < 9000)]
 naabrid = unary_union(muu).buffer(7000).intersection(koik).simplify(420).difference(eesti.buffer(150)).buffer(-250).buffer(250, join_style='mitre').simplify(120)
+# Kaugem rand on ainult taust: seal piisab palju jämedamast joonest
+LAHI = transform(LEST, box(19.3, 55.9, 31.8, 61.2).segmentize(.5))
+kaugel = unary_union([p for p in naabrid.geoms if p.area > 4e8]).simplify(3200).buffer(0)
+naabrid = unary_union([naabrid.intersection(LAHI.buffer(300)), kaugel.difference(LAHI)]).buffer(0)
 V = []
 for p in sorted(getattr(naabrid, 'geoms', [naabrid]), key=lambda p: -p.area):
-    if p.area < 5e6:
+    if p.area < (5e6 if p.intersects(LAHI) else 3e8):
         continue
-    for r in [p.exterior, *[h for h in p.interiors if Polygon(h).area > 8e6]]:
+    for r in [p.exterior, *[h for h in p.interiors if Polygon(h).area > (8e6 if Polygon(h).intersects(LAHI) else 6e8)]]:
         q, x0, y0 = [], 0, 0
         for x, y in list(r.coords)[:-1]:
             a, b = round((x - 36e4) / 100), round((y - 637e4) / 100); q += [a - x0, b - y0]; x0, y0 = a, b
