@@ -195,7 +195,11 @@ function otsing(inp, ul, otsi, vali, algus) {
 /** Avaandmete lehed märksõnade järgi, enim sobivad ja lehe nimega kattuvad ees. Küsimuses ei loe täitesõnad; numbri või komaga otsing on aadress. */
 const TAITED = new Set('kus kas kes kui mis mida miks millal milline kuidas kust on ja või minu mina mulle mul meie sinu siin seal see selle oma koht lähim lähima lähedal palju mitu saab juures juurde the what where when how is my in of and near nearest'.split(' ').map(lame));
 const leheloend = juur => [...juur.querySelectorAll('.plaadid a')].map(a => ({ t: a.querySelector('h3').textContent, pikk: 'Leht: ' + a.querySelector('small').textContent, href: a.getAttribute('href'), n: lame(a.querySelector('small').textContent).split(' ').length, s: lame(a.querySelector('small').textContent + ' ' + a.querySelector('h3').textContent.replace('?', '') + ' ' + (a.dataset.otsi || '')).split(' ') }));
-const leiaLehed = (q, L) => { if (/[\d,]/.test(q)) return []; const S = lame(q).split(' ').filter(w => w.length > 2 && !TAITED.has(w)); const sobib = s => w => s.some(s => s.startsWith(w) || s.length > 4 && w.startsWith(s)); return L.map(l => [l, S.filter(sobib(l.s)).length, S.filter(sobib(l.s.slice(0, l.n))).length]).filter(l => l[1]).sort((a, b) => b[1] - a[1] || b[2] - a[2]).map(l => l[0]); };
+const leiaLehed = (q, L) => {
+  const S = lame(q).split(' ').filter(w => w.length > 2 && !TAITED.has(w)); if (/,/.test(q) || S.some(w => /\d/.test(w) && !/^(1[2-9]|20)\d\d$/.test(w))) return []; // majanumbriga otsing on aadress, aastaarv võib olla leht
+  const kaal = s => w => Math.max(0, ...s.map(s => s === w ? 3 : s.startsWith(w) ? 2 : s.length > 4 && w.startsWith(s) ? s.length > w.length * .6 ? 1 : .5 : 0)), kokku = s => S.map(kaal(s)).reduce((a, b) => a + b, 0);
+  const V = L.map(l => [l, kokku(l.s), kokku(l.s.slice(0, l.n))]).filter(l => l[1]).sort((a, b) => b[1] - a[1] || b[2] - a[2]); return V.filter(l => l[1] >= 1 || V[0][1] < 1).map(l => l[0]);
+};
 /** Leht ilma oma otsinguta: riba otsib teisi avaandmete lehti. Loend tuleb koondlehelt siis, kui otsima hakatakse. */
 if ($('leheotsi')) {
   const inp = $('leheotsi'), kodu = inp.parentNode.querySelector('a').href; let L; const lehed = () => L ??= fetch(kodu).then(r => { if (!r.ok) throw Error(kodu); return r.text(); }).then(t => leheloend(new DOMParser().parseFromString(t, 'text/html'))).catch(e => { L = null; throw e; });
@@ -260,6 +264,12 @@ function laadijaHind(hinnad, r, kw = kwOn(r)) {
   const H = hinnad[r.v]; if (!H) return null; const R = kw ? [H.r.find(x => kw <= x[0])] : H.r;
   return { a: Math.min(...R.map(x => x[1])), b: Math.max(...R.map(x => x[2])), k: Math.max(...R.map(x => x[3])) };
 }
+// Telefoni Chrome'i jagamisnupp saadab lehe põhiaadressi, mitte aadressiriba: paneme avatud teema, koha või aasta ka sinna. Ilma külastaja vajutuseta jääb põhiaadress puhtaks (otsingumootorid)
+{ const pohi = document.querySelector('link[rel=canonical]'), lingilt = !!location.hash; if (pohi) {
+  pohi.dataset.leht = pohi.href; const sea = () => { const uus = pohi.dataset.leht + (lingilt || navigator.userActivation?.hasBeenActive !== false ? location.hash : ''); if (pohi.href !== uus) pohi.href = uus; };
+  for (const k of ['pushState', 'replaceState']) { const enne = history[k]; history[k] = function (...a) { enne.apply(this, a); sea(); }; }
+  for (const k of ['hashchange', 'popstate', 'click']) addEventListener(k, sea); sea();
+} }
 // Jagamise nupp ja pilt (yhis/jaga.js), laadib pärast lehe enda koodi
 { const s = document.currentScript?.src; if (s) addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { src: s.replace(/alus(?=(\.en)?\.js)/, 'jaga') }))); }
 /** Kas vajutati akna taha (mitte akna enda servale)? */

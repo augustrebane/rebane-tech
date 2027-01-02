@@ -2,7 +2,7 @@
 // Jagamine: teeb lehe leiust pildi ja aitab selle edasi saata. Aadress jääb pildilt ja lingist välja, kuni inimene ise linnukese paneb.
 (() => { // oma ruum, et nimed ei satuks lehe enda funktsioonidega kokku
   if (!document.querySelector('link[rel=canonical]')) return; // jagada saab ainult avalikku lehte
-  const M = n => document.querySelector(`meta[property="og:${n}"]`)?.content || '', LEHT = document.querySelector('link[rel=canonical]').href, YHIS = document.currentScript.src.replace(/[^/]*$/, ''), NIMI = document.body.classList, KYSIMUS = NIMI.contains('kodu') ? 'What is around your home?' : M('title');
+  const M = n => document.querySelector(`meta[property="og:${n}"]`)?.content || '', LEHT = document.querySelector('link[rel=canonical]').dataset.leht || document.querySelector('link[rel=canonical]').href, YHIS = document.currentScript.src.replace(/[^/]*$/, ''), NIMI = document.body.classList, KYSIMUS = NIMI.contains('kodu') ? 'What is around your home?' : M('title');
   const MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12.500V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.500"/></svg>';
   /** Kanalid ringidena: [tegevus, silt, värv, ikoon]. */
   const joon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`, KANALID = [

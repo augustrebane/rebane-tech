@@ -1,0 +1,70 @@
+# Metsavendade lahingud pärast 1944. aastat. Kuju on sama mis failis lahingud.txt
+1 1945-12-28 667906,6407930 Lükkä küla, Võru vald @Lükkä punkrilahing
+Lükkä punkrilahing | Battle of the Lükkä bunker
+28. detsember 1945 | 28 December 1945
+Metsavennad ning Nõukogude siseväed | Forest brothers and Soviet interior troops
+Langes kümme metsavenda | Ten forest brothers fell
+Rünnak algas enne koitu, kui mehed magasid ja valvurit ei olnud. Punker läks põlema. Kaks meest pääses, üks neist elas vabaduses vanaduseni. | The attack began before dawn, when the men were asleep and no guard was posted. The bunker caught fire. Two men got away; one of them lived in freedom into old age.
+
+1 1946-03-11 642116,6564162 Aruküla lähedal, Vinni vald ? @Aruküla punkrilahing
+Aruküla punkrilahing | Battle of the Aruküla bunker
+11. märts 1946 | 11 March 1946
+Metsavennad ning julgeolekuväed | Forest brothers and state security troops
+Neli meest pääses pimedas | Four men got away in the dark
+Punkris oli neli meest. Igas nurgas oli laskeava, mida granaatide eest kattis traatvõrk. Mehed lõid tagasi kolm rünnakut ja lahkusid pimedas. Punker hävitati. | There were four men in the bunker. It had a firing slit in each corner, covered with wire mesh against grenades. The men beat back three attacks and left after dark. The bunker was destroyed.
+
+1 1946-04-01 664786,6422981 Haamaste küla, Võru vald @Osula lahing
+Osula lahing | Battle of Osula
+1. aprill 1946 | 1 April 1946
+Metsavennad ning 120 sõdurit ja hävituspataljon | Forest brothers, and 120 soldiers with a destruction battalion
+Langes kaheksa metsavenda | Eight forest brothers fell
+Talu piirati sisse varahommikul. Lahing kestis umbes kaheksa tundi. Lõpuks panid mehed aknale sinimustvalge lipu ja võitlesid, kuni põlev maja kokku langes. | The farm was surrounded early in the morning. The battle lasted about eight hours. In the end the men put the Estonian flag in a window and fought on until the burning house collapsed.
+
+1 1947-12-31 519628,6516303 Põrgupõhja, Tiduvere küla, Märjamaa vald
+Põrgupõhja punkri ründamine | Attack on the Põrgupõhja bunker
+31. detsember 1947 | 31 December 1947
+Relvastatud Võitluse Liit ning julgeolekuväed | The Armed Resistance League and state security troops
+Enamik pääses | Most of the men escaped
+Siin oli metsavendade suurima organisatsiooni, Relvastatud Võitluse Liidu staap. Lörtsisajus jooksid ründajad valvurile peaaegu sülle ja mehed jõudsid välja murda. Langes kaks metsavenda. | This was the headquarters of the forest brothers’ largest organisation, the Armed Resistance League. In the sleet the attackers almost ran into the guard and the men managed to break out. Two forest brothers fell.
+
+1 1948-10-15 511179,6516006 Käntu mets, Märjamaa vald
+Käntu punkri lahing | Battle of the Käntu bunker
+15. oktoober 1948 | 15 October 1948
+Relvastatud Võitluse Liit ning umbes sada sõdurit | The Armed Resistance League and about a hundred soldiers
+Osa pääses üle jõe | Some escaped across the river
+Mehed murdsid piiramisrõngast läbi ja said paadiga üle Teenuse jõe. Jõe ääres põletati selle pärast maha talu. | The men broke through the ring and crossed the Teenuse river by boat. A farm by the river was burnt down because of it.
+
+1 1949-02-27 530901,6494280 Kodesma, Halinga kandis ?
+Kodesma punkri lahing | Battle of the Kodesma bunker
+27. veebruar 1949 | 27 February 1949
+Relvastatud Võitluse Liit ning 350 sõdurit | The Armed Resistance League and 350 soldiers
+Langes üheksa metsavenda | Nine forest brothers fell
+Punker piirati sisse tuisusel hommikul. Ühel mehel õnnestus põgeneda. Sellega oli Relvastatud Võitluse Liidu staap hävitatud. | The bunker was surrounded on a morning of blowing snow. One man managed to escape. This was the end of the League’s headquarters.
+
+1 1951-03-07 685440,6403093 Saika küla, Rõuge vald @Saika punkrilahing
+Saika punkrilahing | Battle of the Saika bunker
+7. märts 1951 | 7 March 1951
+Kaheksa metsavenda ning julgeolekuväed | Eight forest brothers and state security troops
+Langes kuus metsavenda | Six forest brothers fell
+Lahing kestis umbes neli tundi. Kaks meest jõudis tallu, võttis hobuse ja põgenes edasi. Hobune tuli ise koju tagasi. | The battle lasted about four hours. Two men reached a farm, took a horse and fled. The horse came home on its own.
+
+1 1951-09-02 466500,6563500 Põõsaspea, Spithami rand @Põõsaspea lahing
+Põõsaspea rannalahing | Clash on the beach at Põõsaspea
+2. september 1951 | 2 September 1951
+Rootsist tulnud eestlased ning Nõukogude piirivalve | Estonians who came from Sweden, and Soviet border guards
+Langesid kõik neli | All four were killed
+Rootsis välja õpetatud luurerühm tuli pimedas paadiga randa, aga seal ootas neid varitsus. Arvatavasti teadis julgeolek retkest ette. | An intelligence team trained in Sweden landed by boat in the dark, but an ambush was waiting. The security service probably knew about the trip in advance.
+
+1 1953-03-29 695383,6410548 Sutte küla, Võru vald @Puutlipalu lahing
+Puutlipalu lahing | Battle of Puutlipalu
+29. märts 1953 | 29 March 1953
+Kaheksa metsavenda ning julgeolekuväed | Eight forest brothers and state security troops
+Langesid kõik kaheksa | All eight were killed
+Punkris olid viis meest ja kolm naist. Lahing kestis kolm tundi. | There were five men and three women in the bunker. The battle lasted three hours.
+
+1 1978-09-28 687498,6423626 Võhandu jõgi, Paidra küla ? @August Sabbe
+Eesti viimane metsavend | Estonia’s last forest brother
+28. september 1978 | 28 September 1978
+August Sabbe ning julgeolekutöötajad | August Sabbe and state security officers
+Sabbe uppus | Sabbe drowned
+August Sabbe oli end varjanud peaaegu 30 aastat ja oli 69-aastane. Julgeolekumehed tulid jõe äärde kalameesteks riietatult. Rüseluses sattus ta jõkke ja uppus. Mis täpselt juhtus, ei ole teada. | August Sabbe had been in hiding for almost 30 years and was 69 years old. Security officers came to the river disguised as anglers. In the struggle he ended up in the river and drowned. What exactly happened is not known.
