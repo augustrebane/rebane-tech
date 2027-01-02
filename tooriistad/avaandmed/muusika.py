@@ -513,6 +513,16 @@ for y, d in YF.items():
     ND[y] = L
 print('näidised', kirjuta('heliplaadid/naidised.json', ND))
 print('plaadid', kirjuta('heliplaadid/plaadid.json', dict(a=min(YF), v='svkcdm', n=[[KOKKU[y][v] for v in 'svkcdm'] for y in AA])), sum(os.path.getsize(f'{JUUR}/heliplaadid/a/{y}.json') for y in YF), max(os.path.getsize(f'{JUUR}/heliplaadid/a/{y}.json') for y in YF))
+# Iga stiili oma fail lehele muusikastiilid: {n: {aasta: [[pealkiri, esitaja, kandja]]}, e: [[esitaja, albumeid, esimene aasta, viimane aasta, on lehel muusikud]]}
+puhtaks('muusikastiilid/a'); SN, SE = DD(dict), DD(lambda: DD(list)); ONLEHT = {lame(b[0]) for b in BV} | {lame(n) for n in IN}
+for y, d in YF.items():
+    for p in sorted(d.values(), key=lambda p: (not p[1], -ESN[p[1]] * (2 if re.search('[õäöü]', p[0], re.I) else 1), not p[4], lame(p[0]))):
+        if not p[3]: continue
+        L = SN[p[3]].setdefault(y, [])
+        if len(L) < 7 and len(p[0]) < 60 and p[1] not in [q[1] for q in L]: L.append(p[:3])
+        if p[1]: SE[p[3]][p[1]].append(y)
+for z in SN: kirjuta(f'muusikastiilid/a/{z}.json', dict(n=dict(sorted(SN[z].items())), e=[[e, len(L), min(L), max(L), int(lame(e) in ONLEHT)] for e, L in sorted(SE[z].items(), key=lambda q: (-len(q[1]), lame(q[0]))) if len(L) > 1][:12]))
+print('stiilide failid', {z: [e for e in list(json.load(open(f'{JUUR}/muusikastiilid/a/{z}.json'))['e'])[:4]] for z in SN})
 VS = [k for k, _ in STIILID]
 print('stiilid', kirjuta('muusikastiilid/stiilid.json', dict(a=min(YF), s=VS, n=[[ST[y][z] for z in VS] for y in AA])), 'keeled', kirjuta('laulukeel/keeled.json', dict(a=min(YF), k='eivsm0', n=[[KE[y][k] for k in 'eivsm0'] for y in AA])))
 print({d: [(z, sum(ST[y][z] for y in range(d, d + 10))) for z in VS + ['']] for d in (1930, 1960, 1980, 2000, 2020)})

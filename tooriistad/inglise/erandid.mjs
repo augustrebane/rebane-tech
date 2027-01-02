@@ -3870,10 +3870,14 @@ const RYHM = { 'Vererõhk': 'Blood pressure', Kolesterool: 'Cholesterol', 'Valu 
     ["`Kaardil on ${nf(K.length)} kohta, kus on sündinud ${nf(K.reduce((a, r) => a + r[5].L.length, 0))} muusikut, lauljat ja heliloojat. Arv ringis näitab, mitu neist on sealt pärit.`", "`The map shows ${nf(K.length)} places where ${nf(K.reduce((a, r) => a + r[5].L.length, 0))} musicians, singers and composers were born. The number in the circle shows how many come from there.`"],
   ],
   [AVA + 'muusikastiilid/leht.js']: [
+    ["if (on) { const o = OSA[on][y - A0]; return [`${y}. aasta paiku`,", "if (on) { const o = OSA[on][y - A0]; return [`Around ${y}`,"],
+    ["`${NIMI[on]}: ${ymar(o)}% albumitest.`", "`${NIMI[on]}: ${ymar(o)}% of albums.`"],
+    ["`Kõrgaeg ${A0 + tipp}: ${Math.round(V)}%`", "`Peak in ${A0 + tipp}: ${Math.round(V)}%`"],
+    ["${nf(k)} albumit, ${a}–${b}", "${nf(k)} albums, ${a}–${b}"],
     ["return [`${y}. aasta paiku`, T.length ? `Sajast albumist ${Math.round(T[0][0])} oli ${vaike(T[0][1])}${T[1] ? ` ning ${Math.round(T[1][0])} ${vaike(T[1][1])}` : ''}.` : ", "return [`Around ${y}`, T.length ? `Out of 100 albums, ${Math.round(T[0][0])} were ${vaike(T[0][1])}${T[1] ? ` and ${Math.round(T[1][0])} ${vaike(T[1][1])}` : ''}.` : "],
     ["<h2>Albumite stiilid ${aeg(y0)}</h2>", "<h2>Albums by style, ${aeg(y0)}</h2>"],
     ["Arvesse läks ${nf(KOKKU[y0 - A0])} albumit, mille stiil on teada.", "Counted: ${nf(KOKKU[y0 - A0])} albums whose style is known."],
-    ["${NIMI[on]} oli kõige populaarsem ${A0 + TIPP[on]}. aasta paiku: siis oli seda stiili ${nf(OSA[on][TIPP[on]])}% albumitest.", "${NIMI[on]}: the peak was around ${A0 + TIPP[on]}, with ${nf(OSA[on][TIPP[on]])}% of albums."],
+    ["Kõige populaarsem oli see stiil ${A0 + TIPP[on]}. aasta paiku: siis oli seda ${ymar(OSA[on][TIPP[on]])}% albumitest.", "This style was most popular around ${A0 + TIPP[on]}, when it made up ${ymar(OSA[on][TIPP[on]])}% of albums."],
   ],
   [AVA + 'pillid/leht.js']: [
     ["laul: 'Laul',", "laul: 'Vocals',"],
