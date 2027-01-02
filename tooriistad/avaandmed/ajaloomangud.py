@@ -135,6 +135,32 @@ def sundmused():
 def voim():
     V = loe('ajatelg/lood.json')['voim']; salvesta('kesvalitses/voim.json', {'v': {k: [v[3], v[2]] for k, v in V['v'].items()}, 'r': [[r[0], r[2]] for r in V['r']]})
 
+# Muusikaviktoriini albumid: tuntud pealkirjad, mis bändi nime ette ei ütle. Aasta tuleb andmetest
+ALBUMID = '''
+Curly Strings|Üle ilma; Pidu meis eneses
+Dagö|Toiduklubi; Hiired tuules; Plaan Delta
+Ewert and The Two Dragons|Good man down; Hands around the moon
+J.M.K.E.|Külmale maale; Savist saar; Gringode kultuur
+Jäääär|Tartu - väike puust linn; Pojaga restoranis
+Justament|Murumängud Munamäel; Teadjamees
+Kukerpillid|Pojad on mul õige naksid; Merel sündind
+Metsatöll|Hiiekoda; Iivakivi; Äio; Karjajuht
+Naised köögis|See tantsusaal on nugadega kaetud; Uhke ja vaba
+Ruja|Kivi veereb; Põhi, lõuna, ida, lääs
+Singer Vinger|Reanimatsioon; Amneesia
+Smilers|Olen kuul; Mõistus on kadunud; Upun su silmadesse; Ainult unustamiseks
+Sõpruse Puiestee|XX sajandi lapsed; Oota mind ära; Planeetidegi vahel kehtib raskus; Mõistlikult ja mugavalt
+Terminaator|Minu väike paradiis; Pühertoonia; Singapur; Head uudised; Nagu esimene kord; Ingli puudutus
+The Sun|Veidi valjem kui vaikus; Ma näen sind
+The Tuberkuloited|Klassiõhtu; Lilleke rohus; Põlevad väljad
+Trad.Attack!|Ah!; Kullakarva; Make your move; Bring it on
+Traffic|Leidmatu; Eeter
+Ultima Thule|Mis maa see on; Jälgede jälgedes
+Untsakad|Nuur ma olli, ull ma olli; Karmi elu sunnil
+Vennaskond|Rockipiraadid; Võluri tagasitulek; Insener Garini hüperboloid; Mina ja George
+Zetod|Lätsi vällä kaema; Lätsi tarrõ tagasi
+'''
+
 
 def bandid():
     D = loe('muusikud/bandid.json'); P, I = D['p'], D['i']; B = {b[0]: b for b in D['b']}; kus = {}
@@ -144,9 +170,11 @@ def bandid():
     for rida in BANDID.strip().split('\n'):
         n, L = rida.split('|'); b = B[n]; liikmed = {I[m[0]][0]: [P[p] for p in m[1]] for m in b[4]}; V = []
         for q in L.split(', '):
-            k, pill = q.split(': '); assert pill in liikmed[k], (n, k, pill, liikmed.get(k)); M.setdefault(k, len(M)); V.append([M[k], pill])
+            k, pill = q.split(': '); assert pill in liikmed[k], (n, k, pill, liikmed.get(k)); M.setdefault(k, len(M)); V.append([M[k], pill, [x for x in liikmed[k] if x != pill]])
         R.append([n, b[1], b[2], V])
     nimed = {r[0]: i for i, r in enumerate(R)}
+    for rida in ALBUMID.strip().split('\n'):
+        n, L = rida.split('|'); aastad = {a[1]: a[0] for a in reversed(B[n][3])}; R[nimed[n]].append([[x, aastad[x]] for x in L.split('; ')])
     # [[nimi, [bändid, kus ta on mänginud: number selles loendis]]], et valeks vastuseks ei satuks keegi, kes tegelikult ka selles bändis mängis
     salvesta('bandkokku/bandid.json', {'m': [[k, sorted(nimed[x] for x in kus[k] if x in nimed)] for k in M], 'b': R})
 

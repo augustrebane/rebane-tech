@@ -116,3 +116,4 @@ Ruja|Terminaator|Smilers|Apelsin|Vennaskond|Ultima Thule|Metsatöll|Curly String
 ">Which bands has|löökpillid|flööt
 The whole area|The whole sea|Gotland
 ^(Riia/Riga|Pihkva/Pskov)$
+^(?:linnus|laev|tare|kindlus|kirik|tuulik|ylikool|mois|vabrik|vedur|torn|paneel|laulukaar|teletorn|klaastorn|elektrituulik|elron|talu|kuhi|vene|poder|kuusk|mand|mammut)(?: (?:linnus|laev|tare|kindlus|kirik|tuulik|ylikool|mois|vabrik|vedur|torn|paneel|laulukaar|teletorn|klaastorn|elektrituulik|elron|talu|kuhi|vene|poder|kuusk|mand|mammut))+$

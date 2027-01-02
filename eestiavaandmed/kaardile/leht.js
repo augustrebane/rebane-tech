@@ -5,8 +5,8 @@ const eksis = (p, k) => Math.max(0, Math.hypot(p[0] - k[1], p[1] - k[2]) / 1000 
 /** Kui kaua on täpp kukkunud: 0…1, väikese põrkega. */
 const kukkunud = t0 => { const q = rahulik.matches ? 1 : piir(0, 1, (performance.now() - t0) / 420); return q < .6 ? (q / .6) ** 2 : 1 - .18 * Math.sin((q - .6) / .4 * Math.PI); };
 function joonista(t, r, M) {
-  const m = MOB(); sihi(eestiRaam(m ? 30 : 46)); if (liigub()) M.uuesti(); joonistaPind(); if (!VALD.length) return;
-  vahele('kaardile', 'v', () => kaardil(() => { for (const q of MKUJU) { c.fillStyle = '#3f7a70'; c.globalAlpha = .9; c.fill(q.tee); c.globalAlpha = 1; c.lineWidth = px(1); c.strokeStyle = '#1c4249'; c.stroke(q.tee); } }));
+  const m = MOB(); sihi(eestiRaam(m ? 30 : 46)); if (liigub()) M.uuesti(); mangumaa(TAUST, '#123a3c'); if (!VALD.length) return;
+  vahele('kaardile', 'v', () => kaardil(() => { for (const q of MKUJU) { c.fillStyle = '#3f8577'; c.globalAlpha = .72; c.fill(q.tee); c.globalAlpha = 1; c.lineWidth = px(1); c.strokeStyle = '#1c4249'; c.stroke(q.tee); } }));
   const J = (M.olek === 'l' ? M.Q.map((_, i) => i) : M.olek === 'v' ? [M.nr] : []), e = M.olek === 'v' ? M.hoog(700) : 1, f = m ? 14 : W > 1500 ? 22 : 18; KATE = [];
   if (M.olek === 'k' && siin) { const k = kukkunud(kukub), [x, y0] = lestis(...siin), y = y0 - (1 - k) * (m ? 60 : 90); if (performance.now() - kukub < 430) M.uuesti(); ovaal(x, y0, (m ? 9 : 11) * k, 4 * k, 'rgba(0,0,0,.4)'); mummu(x, y, m ? 9 : 11, '#0d2130'); mummu(x, y, m ? 7 : 9, PAKUTUD); mummu(x, y, m ? 2.5 : 3.5, '#fff'); }
   if (M.olek === 'a') for (const [x0, y0, t0] of demo9) { const [x, y1] = lestis(x0, y0), q = (performance.now() - t0) / 2600, k = kukkunud(t0), y = y1 - (1 - k) * (m ? 60 : 90); if (q > 1) continue; c.globalAlpha = Math.min(1, (1 - q) * 3); mummu(x, y, m ? 8 : 10, '#0d2130'); mummu(x, y, m ? 6 : 8, PAKUTUD); mummu(x, y, m ? 2.5 : 3.5, '#fff'); c.globalAlpha = 1; }

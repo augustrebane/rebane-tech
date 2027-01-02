@@ -235,6 +235,15 @@ Kõik lehed on tasuta ja kontota. Andmed tulevad riigi ja teiste asutuste avaand
 - [Mis aasta see oli?](https://rebane.tech/eestiavaandmed/misaasta/): Viis vihjet ühe aasta kohta: sünnid, pulmad, Eurovisiooni punktid, palk ja film. Mida vähem vihjeid vajad, seda rohkem punkte saad.
 - [Kas tunned koha õhust ära?](https://rebane.tech/eestiavaandmed/piltohust/): Näed Eestit lennukist, aga ainult kaheksa sekundit. Siis tulevad pilved ette ja pead mälu järgi ütlema, mis koht see oli.
 - [Mida on rohkem ja mida vähem?](https://rebane.tech/eestiavaandmed/jarjekord/): Linnad, saared, filmid, järved ja trennid: lohista neli kaarti õigesse järjekorda ja vaata, kas need läksid õigesti.
+- [Kumb koht võidab?](https://rebane.tech/eestiavaandmed/kakskohta/): Kaks valda või linna ja üks küsimus: kummas elab rohkem inimesi, kummas on korter kallim ja kummas teenitakse rohkem?
+- [Mis oli enne ja mis pärast?](https://rebane.tech/eestiavaandmed/ehitaajatelg/): Kuus sündmust Eesti ajaloost: lohista iga kaart ajateljel õigesse kohta ja vaata, kuidas telg kasvab.
+- [Mis siia ei kuulu?](https://rebane.tech/eestiavaandmed/valeaeg/): Pildil on üks aasta Eesti ajaloost ja üks asi, mis sellesse aega ei kuulu. Leia see üles enne, kui aeg läbi saab.
+- [Kes valitses Eesti linnu?](https://rebane.tech/eestiavaandmed/kesvalitses/): Tallinn, Tartu ja Kuressaare läbi 800 aasta: vali õige lipp ja vaata, kelle käes linn oli enne ja pärast.
+- [Mis aasta hitt see on?](https://rebane.tech/eestiavaandmed/hitiraadio/): Raadio mängib ühe aasta kolme Eesti hitti. Keera nuppu ja leia õige aasta 1994 ja 2026 vahel.
+- [Kes laulab seda laulu?](https://rebane.tech/eestiavaandmed/keslaulab/): Neli laulu ja neli esitajat on segamini. Ühenda need juhtmetega ja vaata, mitu läks õigesti.
+- [Kes mängisid selles bändis?](https://rebane.tech/eestiavaandmed/bandkokku/): Laval on kolm vaba kohta. Vali kuue nime seast need kolm, kes selles bändis päriselt mängisid.
+- [Kes võitis Eesti Laulu?](https://rebane.tech/eestiavaandmed/lauluvoitja/): Ühe aasta neli finalisti on laval. Vali see, kes võitis ja sõitis Eurovisioonile.
+- [Kui hästi tunned Eesti muusikat?](https://rebane.tech/eestiavaandmed/muusikaviktoriin/): Kaheksa küsimust hittidest, bändidest, pillidest, albumitest ja Eesti Laulust. Vali neljast vastusest õige.
 - [Mida on sinu kodukant sõdades näinud?](https://rebane.tech/eestiavaandmed/sojadkodus/): 800 aastat sõdu sinu kodukandis: lahingud, rinded, valitsejad, metsavennad ja küüditamine ühel liikuval kaardil. Kirjuta aadress ja vaata, mis siin juhtus.
 - [Kes on mis bändis mänginud?](https://rebane.tech/eestiavaandmed/muusikud/): Üle 900 Eesti bändi ja nende muusikud ühes võrgus: kes on millal mänginud ja millistel albumitel. Otsi bändi või muusikut ja liigu ühelt teisele.
 - [Kes selle laulu kirjutas?](https://rebane.tech/eestiavaandmed/laulud/): Üle 82 000 laulu ja pala: kes kirjutas viisi ja sõnad, kes on neid laulnud ja millal. Otsi oma lemmiklaulu.
