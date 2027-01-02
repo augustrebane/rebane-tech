@@ -121,7 +121,9 @@ def loe():
         for x in read505(r):
             t, _, v = x.partition(' / '); h = vastutus(v, M) if v else ([], [], []); t = PUHAS(re.sub(r'\s*\(\d+[:.\']\d+[\'"]*\)', '', t))
             if t: L.append((t, *h))
-        d = sorted({int(a) for x in r.get('518', []) for a in re.findall(r'\b(19\d\d|20[0-2]\d)\b', dict(x).get('a', ''))})
+        # Salvestamise aasta loeb ainult siis, kui see on täpne: „1925-39“ ja „1920/30-ndatel“ jäävad välja
+        aeg518 = ' '.join(dict(x).get('a', '') for x in r.get('518', []))
+        d = [] if re.search(r'\d{4}\s*[-–/]\s*\d|ndat|ndail|aastat', aeg518) else sorted({int(a) for a in re.findall(r'\b(19\d\d|20[0-2]\d)\b', aeg518)})
         O.append(dict(y=int(y) if y.isdigit() else None, ke=y[:3] if y[:3].isdigit() else '', t=pea, b=b, e=es, M=M, he={n for n, q in ro.items() if any('helilooja' in w for w in q)}, z=z, v=kandja(r), k=r['008'][0][35:38], l=L,
                       r=[dict(x).get('a', '') for x in r.get('511', [])], d=d, pikk=(dict((r.get('300') or [[]])[0]).get('a', ''))))
     return O
@@ -187,6 +189,7 @@ for i, o in enumerate(O):
         nahtud.add(k); G[k].append((i, n, [nimi(h) for h in H], [nimi(s) for s in S], K))
 RAHVA = {'trad', 'rahvaviis', 'rahvalaul', 'eesti rahvaviis'}
 LAULUD = []
+def aasta_(v): o = O[v[0]]; return o['d'][0] if len(o['d']) == 1 and o['y'] and o['d'][0] < o['y'] else o['y']
 for k, V in G.items():
     R = DD(list); tund = []
     for v in V:
@@ -209,7 +212,7 @@ for k, V in G.items():
     if yksi and k not in YLD:
         suur = max(R, key=lambda c: len(R[c])) if R else None
         if suur is not None and len(R[suur]) >= .34 * len(yksi) and len(R[suur]) >= .6 * sum(map(len, R.values())): R[suur] += yksi
-        else: R[frozenset()] = yksi
+        elif yksi: R[frozenset()] = yksi
     # Kui üks autor on peaaegu kõigil plaatidel, on ülejäänud kirjed sama laul teise kirjapildiga
     if len(R) > 1 and k not in YLD:
         suur = max(R, key=lambda c: len(R[c]))
@@ -217,9 +220,12 @@ for k, V in G.items():
             for c in [c for c in R if c != suur]: R[suur] += R.pop(c)
     for c, W in R.items():
         if not W: continue
+        # Üle 20 aasta vanem salvestus, kus seda autorit kirjas ei ole, on teine samanimeline laul
+        oma = lambda v: {pere(x) for x in v[2]} & c or {'s ' + pere(x) for x in v[3]} & c; Y = [aasta_(v) for v in W if aasta_(v) and oma(v)]
+        if Y: W = [v for v in W if oma(v) or not aasta_(v) or aasta_(v) >= min(Y) - 20]
         pl = {}
         for i, n, H, S, K in W:
-            o = O[i]; y = o['d'][0] if len(o['d']) == 1 and o['y'] and o['d'][0] < o['y'] else o['y']; ks = ' ja '.join(dict.fromkeys(K[:2])) or esitaja(o)
+            o = O[i]; y = aasta_((i,)); ks = ' ja '.join(dict.fromkeys(K[:2])) or esitaja(o)
             q = pl.setdefault((lame(o['t']), lame(esitaja(o))), [y, ks]); q[0] = min(filter(None, (q[0], y)), default=None)
         def enam(j):
             a = C(n for v in W for n in dict.fromkeys(v[j])); m = max(a.values(), default=0); ko = sum(bool(v[j]) for v in W)
@@ -228,7 +234,7 @@ for k, V in G.items():
                 if kk >= .3 * ko or kk == m and (m > 1 or len(a) == 1): u.setdefault((pere(n), n[0]), n)
             L = list(u.values()); L = [n for n in L if ' ' in n or n.lower() in RAHVA or not any(q != n and pere(q) == pere(n) or q.lower() in RAHVA for q in L)]; lyh = lambda n: bool(re.match(r'^(\w\.[ -]?)+', n))
             return [n for n in L if not lyh(n) or not any(pere(q) == pere(n) and not lyh(q) for q in L)][:5]
-        nimekujud = C(v[1] for v in W); LAULUD.append([nimekujud.most_common(1)[0][0], enam(2), enam(3), len(pl), sorted(pl.values(), key=lambda q: q[0] or 9999)])
+        nimekujud = C(v[1] for v in W); LAULUD.append([nimekujud.most_common(1)[0][0], enam(2), enam(3), len(pl), sorted(pl.values(), key=lambda q: q[0] or 9999), W])
 LAULUD.sort(key=lambda l: -l[3])
 print('laule', len(LAULUD), 'autoriga', sum(bool(l[1] or l[2]) for l in LAULUD), 'vähemalt viiel plaadil', sum(l[3] >= 5 for l in LAULUD))
 if __name__ == '__main__' and '--vaata' in sys.argv:
@@ -461,7 +467,10 @@ for l in LAULUD:
     if VALE.match(l[0]): continue
     for j, r in ((1, 'v'), (2, 's')):
         for n in l[j]:
-            q = AU[n]; q[2].setdefault((l[0], id(l)), [l[0], '', l[3], l[4][0][0], l[4][0][1]])[1] += r
+            # Kui autori nimi on kirjas alles üle 20 aasta hilisematel albumitel (uued sõnad vanale viisile), loeme ainult neid
+            arv, y1, kes = l[3], l[4][0][0], l[4][0][1]; OM = [v for v in l[5] if pere(n) in {pere(x) for x in v[2] + v[3]} and aasta_(v)]
+            if OM and y1 and min(map(aasta_, OM)) > y1 + 20: v = min(OM, key=aasta_); arv, y1, kes = len({(lame(O[v[0]]['t']), lame(esitaja(O[v[0]]))) for v in OM}), aasta_(v), ' ja '.join(dict.fromkeys(v[4][:2])) or esitaja(O[v[0]])
+            q = AU[n]; q[2].setdefault((l[0], id(l)), [l[0], '', arv, y1, kes])[1] += r
 PL = DD(lambda: [DD(set), DD(set)])          # autor → kümnend → plaadid
 for i, o in enumerate(O):
     y = o['y'] or (int(o['ke'] + '0') if o['ke'] else None)
@@ -504,6 +513,16 @@ for y, d in YF.items():
     ND[y] = L
 print('näidised', kirjuta('heliplaadid/naidised.json', ND))
 print('plaadid', kirjuta('heliplaadid/plaadid.json', dict(a=min(YF), v='svkcdm', n=[[KOKKU[y][v] for v in 'svkcdm'] for y in AA])), sum(os.path.getsize(f'{JUUR}/heliplaadid/a/{y}.json') for y in YF), max(os.path.getsize(f'{JUUR}/heliplaadid/a/{y}.json') for y in YF))
+# Iga stiili oma fail lehele muusikastiilid: {n: {aasta: [[pealkiri, esitaja, kandja]]}, e: [[esitaja, albumeid, esimene aasta, viimane aasta, on lehel muusikud]]}
+puhtaks('muusikastiilid/a'); SN, SE = DD(dict), DD(lambda: DD(list)); ONLEHT = {lame(b[0]) for b in BV} | {lame(n) for n in IN}
+for y, d in YF.items():
+    for p in sorted(d.values(), key=lambda p: (not p[1], -ESN[p[1]] * (2 if re.search('[õäöü]', p[0], re.I) else 1), not p[4], lame(p[0]))):
+        if not p[3]: continue
+        L = SN[p[3]].setdefault(y, [])
+        if len(L) < 7 and len(p[0]) < 60 and p[1] not in [q[1] for q in L]: L.append(p[:3])
+        if p[1]: SE[p[3]][p[1]].append(y)
+for z in SN: kirjuta(f'muusikastiilid/a/{z}.json', dict(n=dict(sorted(SN[z].items())), e=[[e, len(L), min(L), max(L), int(lame(e) in ONLEHT)] for e, L in sorted(SE[z].items(), key=lambda q: (-len(q[1]), lame(q[0]))) if len(L) > 1][:12]))
+print('stiilide failid', {z: [e for e in list(json.load(open(f'{JUUR}/muusikastiilid/a/{z}.json'))['e'])[:4]] for z in SN})
 VS = [k for k, _ in STIILID]
 print('stiilid', kirjuta('muusikastiilid/stiilid.json', dict(a=min(YF), s=VS, n=[[ST[y][z] for z in VS] for y in AA])), 'keeled', kirjuta('laulukeel/keeled.json', dict(a=min(YF), k='eivsm0', n=[[KE[y][k] for k in 'eivsm0'] for y in AA])))
 print({d: [(z, sum(ST[y][z] for y in range(d, d + 10))) for z in VS + ['']] for d in (1930, 1960, 1980, 2000, 2020)})

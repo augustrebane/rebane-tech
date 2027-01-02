@@ -13,6 +13,7 @@
   /** Aeg lühidalt: „455 mln a tagasi“, „9000 eKr“, „1343“. */
   const lyhidalt = a => a < -1e6 ? a <= -1e9 ? `${arv(+(-a / 1e9).toFixed(1))} mld a tagasi` : `${nf(Math.round(-a / 1e6))} mln a tagasi` : a < 0 ? `${a > -9999 ? Math.round(-a) : nf(Math.round(-a))} eKr` : `${Math.floor(a)}`;
   const ESIL = new Set([-1.9e9, -4.3e8, -21000, -9000, -1500, 1343.31, 1632.5, 1869.49, 1918.15, 1949.23, 1991.63]);   // üks sündmus ajastu kohta on näha ka siis, kui kogu ajalugu on ekraanil
+  const TEEL = new Set([-1.9e9, -4.3e8, -21000, -13000, -9000, -2800, -1500, 750, 1208.71, 1343.31, 1558.36, 1632.5, 1710.77, 1816.5, 1869.49, 1918.15, 1920.09, 1940.46, 1949.23, 1988.69, 1991.63, 2004.33, 2027]);   // „Vaata algusest lõpuni“ käib minutiga läbi kõik ajastud; ülejäänud sündmused leiab liuguriga
   const S = A.s.map(([a, k, l, leht, aeg, p, x], i) => ({ i, a, u: U(a), k, l, leht, aeg: aeg ? kk(aeg) : String(Math.floor(a)), p: kk(p), x: kk(x), o: 0 })), PEA = S.filter(s => s.k === 1); PEA.forEach((s, i) => { s.nr = i + 1; s.esil = ESIL.has(s.a); }); S.at(-1).lyhike = S.at(-1).aeg;
   const luhike = s => s.lyhike || lyhidalt(s.a), ajastu = u => piir(0, 9, Math.floor(u + 1e-9)), TAHTIS = [...S].sort((p, q) => p.k - q.k || p.a - q.a);
   let liik = '', valitud = null, aasta = null, joonNr = 0, T, r, ygS = 0;
@@ -152,7 +153,7 @@
     kaest = false; kojuNupp.hidden = !v; if (valitud && /kraater|asteroid|meteorii|Kaali|Ilumets/i.test(S[valitud.i].p + S[valitud.i].x) && valitud.l === 'L') { KRAATER = valitud; meteoor = 0; } else KRAATER = null; varsti();
   };
   r = vaba(); const onAlgus = e => PEA.find(s => ajastu(s.u) === e).nr;
-  T = ajalava({ min: 0, max: PEA.length, v: 0, nimi: 'Sündmus ajateljel', tekst: v => v ? lugu(PEA[v - 1]) : ALGUS, silt: v => omaSilt?.[0] === v ? omaSilt[1] : v ? luhike(PEA[v - 1]) : 'Algus', margid: [[0, 'Algus'], [onAlgus(4), 'Keskaeg'], [onAlgus(7), '1918'], [PEA.length, 'Täna']], mangi: .34, muutus, joonista, aadress: false, suum: false });
+  T = ajalava({ min: 0, max: PEA.length, v: 0, nimi: 'Sündmus ajateljel', tekst: v => v ? lugu(PEA[v - 1]) : ALGUS, silt: v => omaSilt?.[0] === v ? omaSilt[1] : v ? luhike(PEA[v - 1]) : 'Algus', margid: [[0, 'Algus'], [onAlgus(4), 'Keskaeg'], [onAlgus(7), '1918'], [PEA.length, 'Täna']], mangi: .37, peatused: PEA.filter(s => TEEL.has(s.a)).map(s => s.nr), muutus, joonista, aadress: false, suum: false });
   /* ---------- Näpp, hiir ja hiireratas ---------- */
   const C = T.L.C, NAPUD = new Map(); let G = null, liigutas = false, viimane = [0, 0, 0]; const siin = e => { const q = C.getBoundingClientRect(); return [e.clientX - q.left, e.clientY - q.top]; };
   const haara = () => { const [a, b] = [...NAPUD.values()]; G = b ? { d: Math.max(24, Math.abs(a[0] - b[0]), Math.hypot(a[0] - b[0], a[1] - b[1])), s: V.s, u: uX((a[0] + b[0]) / 2) } : { x: a[0], u: V.u }; }, nihuta = (u, s) => { [V.u, V.s] = piirita(u, s); V.tu = V.u; V.ts = V.s; V.kogu = V.s <= vahim() * 1.03; V.lend = false; T.L.uuesti(); };

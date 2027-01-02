@@ -1,0 +1,20 @@
+// Selle faili teeb tooriistad/inglise/tee.mjs; muuda eestikeelset faili ja sõnastikku.
+// Öised tuled läbi aastate: kuus viie aasta keskmist ühes pildis (aastad.webp, tooriistad/avaandmed/taiendused.py), Eesti piir failist yhis/eestimaa.json
+(() => {
+  const AJAD = ['1992–1996', '1997–2001', '2003–2007', '2009–2013', '2014–2018', '2020–2024'], KAST = [21.6, 57.45, 28.3, 59.95], C = $('aastapilt'), c = C.getContext('2d'), N = $('aastanupud'); let P, I, a = 0, b = 0, f = 1, mangib = false, kell2 = 0, kaader = 0, W = 0, H = 0;
+  N.innerHTML = AJAD.map((t, i) => `<button type="button" data-a="${i}" aria-pressed="${!i}">${t}</button>`).join('');
+  const px = (lo, la) => [(lo - KAST[0]) / (KAST[2] - KAST[0]) * W, (KAST[3] - la) / (KAST[3] - KAST[1]) * H];
+  function joonista() {
+    if (!I || !W) return; const D = Math.min(2, devicePixelRatio || 1); c.setTransform(D, 0, 0, D, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = '#080c26'; c.fillRect(0, 0, W, H); c.fillStyle = '#161d4a'; c.strokeStyle = 'rgba(190,204,255,.4)'; c.lineWidth = .8; c.beginPath();
+    for (const R of P) { let x = 0, y = 0; for (let i = 0; i < R.length; i += 2) { x += R[i]; y += R[i + 1]; c[i ? 'lineTo' : 'moveTo'](...px(x / 500, y / 500)); } c.closePath(); } c.fill('evenodd'); c.stroke();
+    const h = I.height / 6; c.globalCompositeOperation = 'lighter'; for (const [k, v] of a === b ? [[b, 1]] : [[a, 1 - f], [b, f]]) { c.globalAlpha = v; c.drawImage(I, 0, k * h, I.width, h, 0, 0, W, H); } c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.font = '800 22px Bricolage, system-ui, sans-serif'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.shadowColor = '#080c26'; c.shadowBlur = 6; c.fillText(AJAD[f < .5 ? a : b], 12, H - 14); c.shadowBlur = 0;
+  }
+  function mine(k) { a = b; b = k; f = 0; [...N.children].forEach((n, i) => n.setAttribute('aria-pressed', i === k)); C.setAttribute('aria-label', `Estonia’s night lights in ${AJAD[k]}`); const t0 = performance.now(), ms = rahulik.matches ? 1 : 900; cancelAnimationFrame(kaader); (function samm(t) { f = Math.min(1, Math.max(0, (t - t0) / ms)); joonista(); if (f < 1) kaader = requestAnimationFrame(samm); else a = b; })(t0); }
+  const nupuks = (t, d) => { $('aastamang').lastChild.textContent = t; $('aastamang').querySelector('path').setAttribute('d', d); }, peatu = () => { mangib = false; clearTimeout(kell2); nupuks('Play from start to end', 'M8 5v14l11-7z'); }, edasi = () => { if (!mangib) return; if (b === 5) return peatu(); mine(b + 1); kell2 = setTimeout(edasi, 1900); };
+  $('aastamang').onclick = () => { if (mangib) return peatu(); mangib = true; nupuks('Pause', 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z'); mine(0); kell2 = setTimeout(edasi, 1500); }; N.onclick = e => { const k = e.target.dataset.a; if (k === undefined) return; peatu(); mine(+k); };
+  /** Hall pilt soojaks valguseks: must jääb läbipaistvaks. */
+  const soojaks = i => { const q = document.createElement('canvas'); q.width = i.width; q.height = i.height; const g = q.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, q.width, q.height), D = d.data; for (let k = 0; k < D.length; k += 4) { const v = D[k] / 255; D[k] = 255; D[k + 1] = 168 + 80 * v; D[k + 2] = 84 + 130 * v * v; D[k + 3] = Math.max(0, v - .03) * 262; } g.putImageData(d, 0, 0); return q; };
+  const suurus = () => { const r = C.getBoundingClientRect(), D = Math.min(2, devicePixelRatio || 1); if (!r.width) return; W = r.width; H = r.height; C.width = Math.round(W * D); C.height = Math.round(H * D); joonista(); }; new ResizeObserver(suurus).observe(C);
+  const vaatab = new IntersectionObserver(async E => { if (!E.some(e => e.isIntersecting)) return; vaatab.disconnect(); try { const [p, i] = await Promise.all([hangi('../yhis/eestimaa.json'), new Promise((v, x) => { const q = new Image(); q.onload = () => v(q); q.onerror = x; q.src = 'aastad.webp'; })]); P = p; I = soojaks(i); suurus(); if (!rahulik.matches) $('aastamang').click(); } catch (e) { console.warn(e.message); $('aastad').hidden = true; } }, { rootMargin: '120px' }); vaatab.observe(C);
+})();
