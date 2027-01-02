@@ -1,4 +1,5 @@
 // Ehita ajatelg: iga sündmus tuleb panna ajateljel õigesse vahesse ja telg kasvab. Sündmused on failist kaardid.json (tooriistad/avaandmed/ajaloomangud.py), joonistused failist ajatelg/pildid.js
+{
 let S, tase = 'koik', koht = 0, veab = null, KOHAD = {}, viimased = new Set(), NAIDE = []; const KEEL = document.documentElement.lang === 'en' ? 1 : 0, TAUST = ['#0d1236', '#2b3a74', '#f0b46a'], TASE = [['koik', 'Kõik ajad'], ['uus', 'Viimased 200 aastat']];
 /** Kui kõrge joonis on (100 ühikut on ühe maja kõrgus): kõrged tornid peavad samasse ruumi mahtuma. */
 const KORGUS = { kirik: 290, teletorn: 370, torn: 290, klaastorn: 226, elektrituulik: 295, kindlus: 240, linnus: 150, tuulik: 200, vabrik: 200, koda: 130, kask: 130 }, korgus = n => KORGUS[n] || 120;
@@ -23,7 +24,7 @@ function maastik(t, M) {
 }
 /** Lai vaade: telg on maapind, iga sündmuse kohal seisab selle ajastu pilt. */
 function laialt(t, r, M, T) {
-  const n = T.length + (M.olek === 'k' ? 1 : 0), w = r.w / n, y = r.y + r.h * .63, kohal = r.y + (M.olek === 'k' ? r.h * .24 : r.h * .03); c.fillStyle = '#131940'; c.fillRect(0, y, W, H - y); kast(r.x - 12, y - 3, r.w + 24, 6, 3, '#e9c46a');
+  const n = T.length + (M.olek === 'k' ? 1 : 0), w = r.w / n, y = r.y + r.h * .73, kohal = r.y + (M.olek === 'k' ? r.h * .24 : r.h * .05); c.fillStyle = '#131940'; c.fillRect(0, y, W, H - y); kast(r.x - 12, y - 3, r.w + 24, 6, 3, '#e9c46a');
   T.forEach((q, i) => {
     const s = M.olek === 'k' && i >= koht ? i + 1 : i, x = r.x + w * (libise(M, q[1][0] + q[2][0], s) + .5), uus = M.olek === 'v' && q === M.q, e = uus ? M.hoog(520, 120) : M.olek === 'a' && !rahulik.matches ? piir(0, 1, (t % 9000 - i * 700) / 500) * piir(0, 1, (8800 - t % 9000) / 400) : 1, p = Math.min(w * .8 / PILDID.lai(q[5]), (y - kohal) * .96 / korgus(q[5]), 1.5) * 100; if (e <= 0) return;
     PILDID.pane(q[5], x, y - 2, p * (e < 1 ? Math.max(.05, 1 + Math.sin(e * Math.PI) * .12) * e : 1), rahulik.matches ? 0 : t, 1); c.globalAlpha = e; const v = uus ? M.T[M.nr] ? OIGE : PAKUTUD : '#ffd99a'; mummu(x, y, 11, '#131940'); mummu(x, y, 7, v);
@@ -51,3 +52,4 @@ manglaadija(async () => {
     kysi: M => ({ p: M.q[2][KEEL], a: 'Kuhu see ajateljel käib? Lohista kaart õigesse vahesse.', html: `<div class="mangnupud"><button type="button" class="nupp" data-vasta>Vasta</button></div><div class="mangnupud"><button type="button" class="nupp vaikne" data-nihe="-1"${koht ? '' : ' disabled'}>Varasemaks</button><button type="button" class="nupp vaikne" data-nihe="1"${koht < M.nr + 1 ? '' : ' disabled'}>Hilisemaks</button></div><p class="mut" id="kusonkaart">${kusOn(M)}</p>` }),
     vastus: M => ({ kys: M.q[2][KEEL], p: M.T[M.nr] ? 'Õige koht!' : 'Läks valesse vahesse', a: `${M.q[1][KEEL]}. ${M.q[3][KEEL]}`, leht: ['ajatelg', 'Ajatelg'] }), rida: q => [q[2][KEEL], `${q[1][KEEL]}.`, null] });
 });
+}
