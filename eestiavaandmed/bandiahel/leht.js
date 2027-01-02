@@ -5,7 +5,7 @@
   /** Laiutiotsing muusikust `a`: mitme bändi kaugusel on iga teine muusik. */
   function teed(a) { const K = new Map([[a, 0]]), nahtud = new Set(); let L = [a]; while (L.length) { const U = []; for (const i of L) for (const b of KUS[i]) { if (nahtud.has(b)) continue; nahtud.add(b); for (const [j] of B[b][4]) if (!K.has(j)) { K.set(j, K.get(i) + 1); U.push(j); } } L = U; } return K; }
   // Juhusliku paari jaoks: suure võrgu kõige tuntumad muusikud
-  const SUUR = (() => { let p = []; for (const a of KOIK.slice(0, 5)) { const L = [...teed(a).keys()]; if (L.length > p.length) p = L; } return p; })(), SEES = new Set(SUUR), HEAD = KOIK.filter(i => SEES.has(i)).slice(0, 220), VAIKIMISI = ['Tõnis Mägi', 'Jaagup Kreem'].map(n => OMA.get(n));
+  const SUUR = (() => { let p = []; for (const a of KOIK.slice(0, 5)) { const L = [...teed(a).keys()]; if (L.length > p.length) p = L; } return p; })(), SEES = new Set(SUUR), HEAD = KOIK.filter(i => SEES.has(i)).slice(0, 220), VAIKIMISI = ['Tõnis Mägi', 'Rein Rannap'].map(n => OMA.get(n));
   let [a, b] = VAIKIMISI, RADA = [], TEED = [], KAUGUS = new Map(), valik1 = 0, kaugel = 0, hetk = 0, KOHAD = [], hiir = null;
   const OTSI = KOIK.map(i => ({ t: I[i][0], a: KUS[i].slice(0, 3).map(k => B[k][0]).join(', ') })), otsi = q => leiaNimed(q, OTSI, k => k.t).map(k => ({ t: k.t, pikk: k.a }));
   /** Kõik sama lühikesed teed (kuni 200), tuntumate muusikutega enne. Tee: [['i', muusik], ['b', bänd], ['i', muusik] …] */
@@ -26,7 +26,7 @@
   /** Bänd laval: ümbris, mille tagant tuleb pöörlev plaat välja. u 0–1: kui palju on plaat väljas */
   function plaat(q, x, y, s, t, u) { const b = B[q[1]], k = b[3].at(-1), v = ymbris(b[0]); vinyyl(x + s * .62 * u, y, s * .86, t / 1500, v[0], v[2]); kandja('v', x - s * (.86 + .3 * u), y - s * .86, s * 1.72, k ? k[1] : b[0], k ? b[0] : '', t); }
   function joonista(t) {
-    const m = MOB(), r = vaba(), q0 = rahulik.matches; saal(t); const katki = !RADA.length, N = katki ? [['i', a], ['i', b]] : RADA, n = N.length, vr = Math.min(n, m ? n <= 6 ? 3 : n <= 8 ? 4 : 5 : n <= 7 ? n : n <= 12 ? 4 : 5), ridu = Math.ceil(n / vr), teised = !m && ridu === 1 && r.h > 560 && !katki;
+    const m = MOB(), r = vaba(), q0 = rahulik.matches; saal(t); const katki = !RADA.length, N = katki ? [['i', a], ['i', b]] : RADA, n = N.length, vr = Math.min(n, m && (r.w < 700 || n > 7) ? n <= 6 ? 3 : n <= 8 ? 4 : 5 : n <= 7 ? n : n <= 12 ? 4 : 5), ridu = Math.ceil(n / vr), teised = !m && ridu === 1 && r.h > 560 && !katki;
     const yla = m ? 0 : 74, all = m ? 0 : r.h * .1, rw = r.w / vr, rh = Math.min((r.h - yla - all) / ridu, m ? 150 : 400), k = m ? vr > 4 ? 11.5 : vr > 3 ? 12.5 : 14 : piir(16, 25, rw / 9), R = Math.min(rw * (m ? .3 : .34), (rh - k * 2.9) * .44, m ? 44 : 112), y0 = r.y + yla + (r.h - yla - all - rh * ridu) / 2 + (teised ? Math.min(70, R * .6) : 0);
     if (!m) publik(t, H - 8, piir(26, 42, W / 42)); KOHAD = [];
     const laine = (i, t) => q0 || m ? 0 : Math.sin(t / 1100 + i * 1.7) * 7, P = N.map((q, i) => { const e = Math.floor(i / vr), j = e % 2 ? vr - 1 - i % vr : i % vr; return [r.x + (r.w - (ridu > 1 ? vr : n) * rw) / 2 + (j + .5) * rw, y0 + e * rh + R + (rh - R * 2 - k * 2.6) / 2 + (ridu === 1 && n > 3 ? (i % 2 ? -1 : 1) * Math.min(rh * .1, m ? 10 : 40) : 0) + laine(i, t), q]; }), f = q0 ? n : (performance.now() - hetk) / 330;
