@@ -9567,3 +9567,5 @@ Järve või jõe saar => Lake or river island
 Allikad: meresaared Keskkonnaagentuur, keskkonnaregistri saarte andmed (Eesti Looduse Infosüsteem), detsember 2026 (CC BY 4.0). Järvede ja jõgede saared OpenStreetMap (ODbL), nende vald ja küla Maa- ja Ruumiamet. => Sources: sea islands from the Estonian Environment Agency, environmental register data on islands (Estonian Nature Information System), December 2026 (CC BY 4.0). Lake and river islands from OpenStreetMap (ODbL), their municipality and village from the Land and Spatial Development Board.
 Arva ära, kes võitis Eesti Laulu => Guess who won Eesti Laul
 Arva ära, kes võitis Eesti Laulu | rebane.tech => Guess who won Eesti Laul | rebane.tech
+See on suurim saar Eesti järvedes ja jõgedes. => It is the largest island in Estonia’s lakes and rivers.
+See on Eesti suurim meresaar. => It is Estonia’s largest sea island.
